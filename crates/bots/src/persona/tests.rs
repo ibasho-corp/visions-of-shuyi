@@ -1785,6 +1785,10 @@ fn a_cover_keeps_an_enemy_off_a_lord_and_only_a_lord() {
     // The nearer the lord of two that keep him off, wherever it comes.
     let both = vec![yard.clone(), inside.clone()];
     assert_eq!(cover(&s, both), vec![inside.2.clone()]);
+    // How good it is: one enemy kept off, two tiles from the lord (the
+    // nearer the better, so the distance counts against it).
+    let valued = covers(&s, &threats(&s), vec![inside.clone()]);
+    assert_eq!(valued, vec![(inside.2.clone(), (1, -2))]);
     // The first of two alike.
     let twice = vec![inside.clone(), (inside.0, inside.1, Command::EndPhase)];
     assert_eq!(cover(&s, twice), vec![inside.2.clone()]);

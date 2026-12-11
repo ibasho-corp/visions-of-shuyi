@@ -285,6 +285,7 @@ fn approach(start: &BattleState, end: &BattleState, memo: &Memo) -> i64 {
 /// village's standing houses): the engine's [`GoalDistance`], as the enemy
 /// AI walks ([`next_command`]), kept in a [`Memo`] for the next state with
 /// the same goals.
+#[derive(Debug, Clone)]
 struct Goals {
     walk: Rc<RefCell<GoalDistance<MovementTypeId>>>,
 }
@@ -597,22 +598,9 @@ pub struct PersonaHooks {
     ways: Vec<Way>,
 }
 
-impl std::fmt::Debug for Goals {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("Goals")
-    }
-}
-
-impl Clone for Goals {
-    fn clone(&self) -> Self {
-        Goals {
-            walk: Rc::clone(&self.walk),
-        }
-    }
-}
-
 /// What a strike, a heal or an escape is one of, numbered for the
-/// engine's [`Kind`]: an action with its target left out, or a heal.
+/// engine's [`Kind`]: an action (a strike's with its target, which the
+/// engine's key holds too), or a heal.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Way {
     Action(UnitAction),
@@ -662,7 +650,7 @@ impl OrderHooks<BattleState> for PersonaHooks {
             return Kind::Strike {
                 piece,
                 target,
-                way: self.number(Way::Action(without_target(action))),
+                way: self.number(Way::Action(action.clone())),
                 value: (expected_damage(&forecast.attacker), -taken),
             };
         }
@@ -723,20 +711,6 @@ impl OrderHooks<BattleState> for PersonaHooks {
     fn safe(&self, _: &BattleState, at: Pos) -> bool {
         self.threats.safe(at)
     }
-}
-
-/// `action` with the unit it strikes left out: its way of striking.
-fn without_target(action: &UnitAction) -> UnitAction {
-    let mut way = action.clone();
-    match &mut way {
-        UnitAction::Attack { target, .. }
-        | UnitAction::Cast {
-            target: CastTarget::Unit(target),
-            ..
-        } => *target = UnitId(0),
-        _ => {}
-    }
-    way
 }
 
 /// Each ready unit's cover, the most covering first, with how good it is
