@@ -452,30 +452,15 @@ pub fn path_cost(
     Ok(total)
 }
 
-// engine-friction: engine#2131, moves (game 1180 deletes it)
 /// Every tile at Manhattan distance `min..=max` from a stoppable tile of
 /// `reach`, except the stoppable tiles themselves. Empty if `min > max`.
+/// The engine's strike area ([`threat::strike_area`]) less the stops.
 pub fn attack_tiles(reach: &Reach, min: u32, max: u32) -> TileSet {
     let stoppable = reach.stoppable();
     let mut out = TileSet::new(stoppable.width(), stoppable.height());
-    let (width, height) = (i64::from(stoppable.width()), i64::from(stoppable.height()));
-    let max = i64::from(max);
-    for from in stoppable.iter() {
-        let (fx, fy) = (i64::from(from.x), i64::from(from.y));
-        // The diamond of radius `max`, clipped to the map's rows and columns.
-        for y in (fy - max).max(0)..(fy + max + 1).min(height) {
-            let rest = max - (y - fy).abs();
-            for x in (fx - rest).max(0)..(fx + rest + 1).min(width) {
-                // Inside the map, so both fit.
-                let (Ok(x), Ok(y)) = (i32::try_from(x), i32::try_from(y)) else {
-                    continue;
-                };
-                let to = Pos::new(x, y);
-                if Pos::manhattan(from, to) >= min && !stoppable.contains(to) {
-                    out.insert(to);
-                }
-            }
-        }
+    let area = threat::strike_area(stoppable, &[(min, max)]);
+    for to in area.iter().filter(|&to| !stoppable.contains(to)) {
+        out.insert(to);
     }
     out
 }
@@ -495,11 +480,10 @@ pub fn area_tiles(width: u16, height: u16, center: Pos, radius: u32) -> TileSet 
     out
 }
 
-// engine-friction: engine#2131, moves (game 1180 deletes it)
 /// The tiles unit `unit` threatens this turn with attacks of the given
 /// ranges (in a battle: [`Unit::threat_ranges`], its weapons, castable
-/// attack spells, arts and actives): its stoppable tiles plus their attack tiles. Empty if
-/// `ranges` is empty.
+/// attack spells, arts and actives): its stoppable tiles plus their attack
+/// tiles, the engine's [`threat::strike_area`]. Empty if `ranges` is empty.
 pub fn threat_area(
     map: &BattleMap,
     terrain: &TerrainTable,
@@ -512,12 +496,12 @@ pub fn threat_area(
     Ok(area_of(&reach, ranges))
 }
 
-// engine-friction: engine#2131, moves (game 1180 deletes it)
 /// The tiles unit `unit` threatens this turn, as the player is shown them
 /// and the threat arrows count them: its [`threat_area`], except that one
 /// that never moves ([`AiBehavior::Stationary`]) threatens only from its
-/// own tile: that tile and every tile at a distance one of `ranges` covers
-/// (ticket 0450). Empty if `ranges` is empty.
+/// own tile ([`threat::strike_area_from`]): that tile and every tile at a
+/// distance one of `ranges` covers (ticket 0450). Empty if `ranges` is
+/// empty.
 pub fn threat_tiles(
     map: &BattleMap,
     terrain: &TerrainTable,
@@ -533,42 +517,24 @@ pub fn threat_tiles(
         return threat_area(map, terrain, classes, units, unit, ranges);
     }
     let tiles = &map.tiles;
-    let mut set = TileSet::new(tiles.width(), tiles.height());
-    if ranges.is_empty() {
-        return Ok(set);
-    }
-    for at in tiles.positions() {
-        let distance = Pos::manhattan(u.pos, at);
-        if distance == 0
-            || ranges
-                .iter()
-                .any(|&(min, max)| (min..=max).contains(&distance))
-        {
-            set.insert(at);
-        }
-    }
-    Ok(set)
+    Ok(threat::strike_area_from(
+        tiles.width(),
+        tiles.height(),
+        u.pos,
+        ranges,
+    ))
 }
 
-// engine-friction: engine#2131, moves (game 1180 deletes it)
 /// The threat area of `reach` with attacks of `ranges` ([`threat_area`]).
 fn area_of(reach: &Reach, ranges: &[AttackRange]) -> TileSet {
-    let stoppable = reach.stoppable();
-    if ranges.is_empty() {
-        return TileSet::new(stoppable.width(), stoppable.height());
-    }
-    let mut set = stoppable.clone();
-    for &(min, max) in ranges {
-        set.union_with(&attack_tiles(reach, min, max));
-    }
-    set
+    threat::strike_area(reach.stoppable(), ranges)
 }
 
-// engine-friction: engine#2131, moves (game 1180 deletes it)
 /// The union of the tiles every unit hostile to `faction` threatens
 /// ([`threat_tiles`]: one that never moves only from its own tile), with
 /// each unit's attack ranges given by `ranges` (in a battle:
 /// [`Unit::threat_ranges`], the ranges of what it can attack with now).
+/// The map's size, and empty, when there is none.
 pub fn danger_zone(
     map: &BattleMap,
     terrain: &TerrainTable,
@@ -580,7 +546,6 @@ pub fn danger_zone(
     zone_of(map, terrain, classes, units, faction, ranges, threat_tiles)
 }
 
-// engine-friction: engine#2131, moves (game 1180 deletes it)
 /// The AI's danger zone: the union of the [`threat_area`]s of every unit
 /// hostile to `faction`, one that never moves counted as if it walked its
 /// full Mov too ([`danger_zone`] before ticket 0450, kept so the AI plays
@@ -606,8 +571,29 @@ type AreaFn = fn(
     &[AttackRange],
 ) -> Result<TileSet, MoveError>;
 
-// engine-friction: engine#2131, moves (game 1180 deletes it)
-/// The union of `area` for every unit hostile to `faction`.
+/// The threats of every unit hostile to `faction`, each its `area`, in the
+/// order of `units`.
+fn hostile_threats(
+    map: &BattleMap,
+    terrain: &TerrainTable,
+    classes: &ClassTable,
+    units: &[Unit],
+    faction: Faction,
+    ranges: impl Fn(&Unit) -> Vec<AttackRange>,
+    area: AreaFn,
+) -> Result<threat::Threats<UnitId>, MoveError> {
+    let hostile = units.iter().filter(|u| u.faction.is_hostile_to(faction));
+    hostile
+        .map(|u| {
+            let tiles = area(map, terrain, classes, units, u.id, &ranges(u))?;
+            Ok(threat::Threat::new(u.id, tiles))
+        })
+        .collect()
+}
+
+/// The danger zone of `area` for every unit hostile to `faction`
+/// ([`threat::Threats::zone`]); the map's size, and empty, when there is
+/// none.
 fn zone_of(
     map: &BattleMap,
     terrain: &TerrainTable,
@@ -617,21 +603,21 @@ fn zone_of(
     ranges: impl Fn(&Unit) -> Vec<AttackRange>,
     area: AreaFn,
 ) -> Result<TileSet, MoveError> {
-    let mut zone = TileSet::new(map.tiles.width(), map.tiles.height());
-    for u in units.iter().filter(|u| u.faction.is_hostile_to(faction)) {
-        zone.union_with(&area(map, terrain, classes, units, u.id, &ranges(u))?);
+    let threats = hostile_threats(map, terrain, classes, units, faction, ranges, area)?;
+    if threats.is_empty() {
+        return Ok(TileSet::new(map.tiles.width(), map.tiles.height()));
     }
-    Ok(zone)
+    Ok(threats.zone())
 }
 
-// engine-friction: engine#2131, moves (game 1180 deletes it)
 /// The units hostile to unit `unit` that could attack it in their next
 /// phase if it stood on `at` (`docs/design/turn-structure.md`, *Threat
 /// arrows*), in the order of `units`: `at` is in their [`threat_tiles`]
 /// (one that never moves threatens only from its own tile), worked out
-/// with `unit` on `at` instead of its own tile. Whether their AI would
-/// choose to doesn't matter. `ranges` gives each unit's attack ranges, as
-/// for [`danger_zone`].
+/// with `unit` on `at` instead of its own tile
+/// ([`threat::Threats::reaches`]). Whether their AI would choose to
+/// doesn't matter. `ranges` gives each unit's attack ranges, as for
+/// [`danger_zone`].
 pub fn threats_at(
     map: &BattleMap,
     terrain: &TerrainTable,
@@ -649,13 +635,8 @@ pub fn threats_at(
     for u in moved.iter_mut().filter(|u| u.id == unit) {
         u.pos = at;
     }
-    let mut out = Vec::new();
-    for u in moved.iter().filter(|u| u.faction.is_hostile_to(faction)) {
-        if threat_tiles(map, terrain, classes, &moved, u.id, &ranges(u))?.contains(at) {
-            out.push(u.id);
-        }
-    }
-    Ok(out)
+    let threats = hostile_threats(map, terrain, classes, &moved, faction, ranges, threat_tiles)?;
+    Ok(threats.reaches(at).copied().collect())
 }
 
 // engine-friction: engine#2152, moves (game 1420 deletes it)

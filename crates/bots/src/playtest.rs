@@ -5,10 +5,9 @@
 //! battle's tier). Playing the tries, judging them and the table are the
 //! engine's (`shuyi_core::bots::playtest`).
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 
-use serde::Deserialize;
-use shuyi_core::bots::playtest::{Band, Check, Condition, Entrant, Measure, Measures, Want};
+use shuyi_core::bots::playtest::{self, Check, Entrant, Measure, Measures};
 use shuyi_core::prelude::{Bot, Report};
 use trpg_core::{
     AiWeights, BattleDef, BattleKind, BattleSetup, BattleState, Command, Difficulty, Event,
@@ -76,7 +75,7 @@ impl BattleStage {
 }
 
 /// Who plays the Player phase.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Player {
     /// The enemy AI on the player's side ([`BaselineBot`]).
     Baseline,
@@ -135,7 +134,7 @@ impl BattleEntrant {
         ai: AiWeights,
         stage: &BattleStage,
     ) -> Self {
-        Self::new(name, persona.mode, Player::Persona(persona), ai, stage)
+        Self::new(name, persona.game.mode, Player::Persona(persona), ai, stage)
     }
 
     /// The mode it plays in.
@@ -285,65 +284,62 @@ pub fn unit_measure(measures: &Measures, what: &str, name: &str) -> i64 {
         .unwrap_or(0)
 }
 
-// engine-friction: engine#2148, moves (game 1180 deletes it)
 /// What the personas should achieve (`docs/design/playtest-bots.md`), as
-/// `targets.ron` holds it.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Targets {
-    /// What makes a try a success, per persona.
-    pub success: BTreeMap<String, Vec<Condition>>,
-    /// The band of successes wanted, per tier and persona.
-    pub bands: HashMap<Difficulty, BTreeMap<String, Band>>,
-    /// A skirmish's bands, per tier and persona; a tier it doesn't list has
-    /// [`bands`](Self::bands)' (Nick, ticket 0510).
-    pub skirmish_bands: HashMap<Difficulty, BTreeMap<String, Band>>,
-    /// A hold's bands (a story battle or side quest won by surviving), per
-    /// tier and persona, over [`bands`](Self::bands)': a persona it doesn't
-    /// list keeps those (Nick, ticket 0851). A skirmish keeps its own.
-    #[serde(default)]
-    pub hold_bands: HashMap<Difficulty, BTreeMap<String, Band>>,
-    /// The share of successes under which the change is blocked, per
-    /// persona that has one.
-    pub floors: BTreeMap<String, u32>,
-    /// A persona whose median of a measure must be lower than another's.
-    pub faster: Faster,
-}
+/// `targets.ron` holds it: the engine's targets over the game's tiers,
+/// with two kinds of battle ([`SKIRMISH`], [`HOLD`]) and Hardcore's median
+/// turns under Normal's.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Targets(pub playtest::Targets<Difficulty>);
 
-// engine-friction: engine#2129, moves (game 1180 deletes it)
-/// [`Targets::faster`].
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Faster {
-    /// The persona that should be faster.
-    pub entrant: String,
-    /// The persona it is compared with.
-    pub than: String,
-    /// The measure.
-    pub measure: String,
-    /// The tries both medians are taken over.
-    pub among: Vec<Condition>,
-}
+/// The kind of a skirmish, fixed or random: its own bands, per tier and
+/// persona; a tier it doesn't list has the tier's (Nick, ticket 0510).
+pub const SKIRMISH: &str = "skirmish";
+
+/// The kind of a hold (a story battle or side quest won by surviving): its
+/// bands, per tier and persona, over the tier's (Nick, ticket 0851), and
+/// no medians: a hold lasts its turns however it is played (*the agent's
+/// reading*, 0851). A skirmish keeps its own bands.
+pub const HOLD: &str = "hold";
 
 impl Targets {
-    /// Reads `targets.ron`.
+    /// Reads `targets.ron`. A skirmish's bands for a tier must name every
+    /// persona the tier's and a hold's name: they replace them whole.
     pub fn from_ron(text: &str) -> Result<Targets, String> {
-        ron::from_str(text).map_err(|e| format!("targets: {e}"))
+        let targets: playtest::Targets<Difficulty> =
+            ron::from_str(text).map_err(|e| format!("targets: {e}"))?;
+        let bands = |kind: &str, tier: &Difficulty| {
+            let kind = targets.kinds.get(kind)?;
+            kind.bands.get(tier)
+        };
+        for tier in targets
+            .kinds
+            .get(SKIRMISH)
+            .into_iter()
+            .flat_map(|k| k.bands.keys())
+        {
+            let own = bands(SKIRMISH, tier).into_iter().flat_map(BTreeMap::keys);
+            let others = [targets.bands.get(tier), bands(HOLD, tier)];
+            let named = others.into_iter().flatten().flat_map(BTreeMap::keys);
+            let own: Vec<&String> = own.collect();
+            if let Some(missing) = named.into_iter().find(|name| !own.contains(name)) {
+                return Err(format!(
+                    "targets: the {SKIRMISH} bands of {tier:?} leave out {missing}"
+                ));
+            }
+        }
+        Ok(Targets(targets))
     }
 
-    // engine-friction: engine#2148, moves (game 1180 deletes it)
     /// The checks of a battle of `tier` played by `entrants`: each one's
-    /// success band, with its floor, then the faster check when both of its
+    /// success band, with its floor, then the median turns when both of its
     /// personas play. An entrant with no target (the baseline) gets none.
     pub fn checks(&self, tier: Difficulty, entrants: &[&str]) -> Vec<Check> {
-        self.checks_with(self.bands.get(&tier), true, entrants)
+        self.0.checks(&tier, entrants)
     }
 
-    // engine-friction: engine#2148, moves (game 1180 deletes it)
     /// [`checks`](Self::checks) for a battle of `kind`, a hold or not
     /// ([`is_hold`]): a skirmish is judged by its own bands, and any other
-    /// hold by its own where it has them. A hold lasts its turns however it
-    /// is played, so it has no faster check (*the agent's reading*, 0851).
+    /// hold by its own where it has them, without the median.
     pub fn checks_of(
         &self,
         tier: Difficulty,
@@ -352,41 +348,11 @@ impl Targets {
         entrants: &[&str],
     ) -> Vec<Check> {
         let skirmish = matches!(kind, BattleKind::FixedSkirmish | BattleKind::RandomSkirmish);
-        let own = self.skirmish_bands.get(&tier).filter(|_| skirmish);
-        let mut bands = own.or_else(|| self.bands.get(&tier)).cloned();
-        let hold_bands = self.hold_bands.get(&tier).filter(|_| hold && own.is_none());
-        if let (Some(bands), Some(over)) = (&mut bands, hold_bands) {
-            bands.extend(over.iter().map(|(name, band)| (name.clone(), *band)));
-        }
-        self.checks_with(bands.as_ref(), !hold, entrants)
-    }
-
-    // engine-friction: engine#2148, moves (game 1180 deletes it)
-    fn checks_with(
-        &self,
-        bands: Option<&BTreeMap<String, Band>>,
-        faster_check: bool,
-        entrants: &[&str],
-    ) -> Vec<Check> {
-        let mut checks: Vec<Check> = entrants
-            .iter()
-            .filter_map(|&name| {
-                Some(
-                    Check::rate(name, self.success.get(name)?.clone(), *bands?.get(name)?)
-                        .with_floor(self.floors.get(name).copied()),
-                )
-            })
+        let kinds: Vec<&str> = [(hold, HOLD), (skirmish, SKIRMISH)]
+            .into_iter()
+            .filter_map(|(is, kind)| is.then_some(kind))
             .collect();
-        let faster = &self.faster;
-        let both =
-            entrants.contains(&faster.entrant.as_str()) && entrants.contains(&faster.than.as_str());
-        if faster_check && both {
-            checks.push(
-                Check::median(&faster.entrant, &faster.measure, Want::Lower, &faster.than)
-                    .with_among(faster.among.clone()),
-            );
-        }
-        checks
+        self.0.checks_of(&tier, &kinds, entrants)
     }
 }
 

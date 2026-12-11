@@ -1291,20 +1291,6 @@ proptest! {
     }
 
     #[test]
-    fn attack_tiles_match_brute_force(s in arb_scene(), min in 0u32..4, len in 0u32..4) {
-        let reach = s.reach(MOVER).unwrap();
-        let max = min + len;
-        let attack = attack_tiles(&reach, min, max);
-        for pos in s.map.tiles.positions() {
-            let expected = !reach.is_stoppable(pos)
-                && reach.stoppable().iter().any(|from| {
-                    (min..=max).contains(&Pos::manhattan(from, pos))
-                });
-            prop_assert_eq!(attack.contains(pos), expected, "{:?}", pos);
-        }
-    }
-
-    #[test]
     fn a_unit_is_a_threat_exactly_when_the_tile_is_in_its_threat_area(
         s in arb_scene(),
         (x, y) in (0i32..10, 0i32..10),

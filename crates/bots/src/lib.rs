@@ -49,11 +49,12 @@ pub use balance::{TunedBattle, generated_knobs, knobs};
 pub use bot::{BaselineBot, PlayerBot};
 pub use measures::{BattleMeasures, UnitTally};
 pub use persona::{
-    Persona, PersonaBot, PersonaOrder, Personas, Scoring, Tally, Weights, order, personas_from_ron,
+    Counts, FEATURES, Persona, PersonaBot, PersonaGame, PersonaHooks, PersonaOrder, Personas,
+    Scoring, Tally, Weights, order, personas_from_ron, scoring, weights_of,
 };
 pub use playtest::{
-    BattleEntrant, BattleMeasure, BattleStage, Faster, Player, StageArmy, Targets, UNIT_DEALT,
-    UNIT_EXP, UNIT_KILLS, UNIT_LEVELS, is_hold, unit_measure,
+    BattleEntrant, BattleMeasure, BattleStage, HOLD, Player, SKIRMISH, StageArmy, Targets,
+    UNIT_DEALT, UNIT_EXP, UNIT_KILLS, UNIT_LEVELS, is_hold, unit_measure,
 };
 pub use record::{Recorded, Wanted, lost, play, play_others, record};
 pub use skirmish::{Generated, Kind, Request, Units, add_place, add_to_pool, generate};

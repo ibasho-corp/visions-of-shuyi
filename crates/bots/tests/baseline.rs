@@ -81,7 +81,7 @@ fn the_personas_finish_the_rule_battles() {
         let stage = stage(&content, &content.battles[id]);
         let mut won = 0;
         for (name, persona) in &personas {
-            let entrant = BattleEntrant::persona(name, *persona, content.ai, &stage);
+            let entrant = BattleEntrant::persona(name, persona.clone(), content.ai, &stage);
             let tries = play_tries(&stage, &entrant, 1..4, 60)
                 .unwrap_or_else(|e| panic!("{id}, {name}: {e}"));
             let unfinished: Vec<u64> = tries

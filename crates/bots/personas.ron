@@ -13,6 +13,10 @@
 // the enemy's turn out: like a player, it knows the danger zone and the
 // forecasts, not whom the enemy will choose (Nick, 2026-10-21).
 //
+// Each is the engine's persona (shuyi_core::Persona): its settings, its
+// weights by feature name (trpg_bots::FEATURES; one left out weighs 0, one
+// misspelt is an error) and the game's part, the mode it plays.
+//
 // settings (how it thinks; skill = thinking budget + mistakes):
 //   width        partial turns kept at each step, to extend at the next
 //   candidates   commands tried from each partial turn (attacks first, see
@@ -59,7 +63,6 @@
     // plans only two ahead, keeps few plans on few copies, and strays. Plans two commands ahead, a narrow plan on few copies,
     // and it strays: a casual player.
     "casual": (
-        mode: Casual,
         settings: (
             width: 2,
             candidates: 10,
@@ -67,25 +70,26 @@
             samples: 2,
             temperature: 100,
         ),
-        weights: (
-            won: 10000,
-            lost: -10000,
-            lord_fell: -10000,
-            unit_fell: -1000,
-            hp_lost: 0,
-            lord_hp_lost: -20,
-            enemy_fell: 100,
-            progress: 10,
-            approach: 2,
-            exposed: 0,
-            lord_exposed: -20,
-            at_risk: -300,
-            lord_at_risk: -5000,
-            counter: 10,
-            turns: 0,
-            items: 0,
-            houses: 500,
-        ),
+        weights: {
+            "won": 10000,
+            "lost": -10000,
+            "lord_fell": -10000,
+            "unit_fell": -1000,
+            "hp_lost": 0,
+            "lord_hp_lost": -20,
+            "enemy_fell": 100,
+            "progress": 10,
+            "approach": 2,
+            "exposed": 0,
+            "lord_exposed": -20,
+            "at_risk": -300,
+            "lord_at_risk": -5000,
+            "counter": 10,
+            "turns": 0,
+            "items": 0,
+            "houses": 500,
+        },
+        game: (mode: Casual),
     ),
     // Plays Classic and wants nobody dead: a fallen unit costs more than a
     // win is worth, and so does leaving one where it could fall. HP costs
@@ -94,7 +98,6 @@
     // 10 HP is worth an item), doesn't hurry. Plans three commands ahead,
     // strays a little.
     "normal": (
-        mode: Classic,
         settings: (
             width: 4,
             candidates: 10,
@@ -102,25 +105,26 @@
             samples: 4,
             temperature: 25,
         ),
-        weights: (
-            won: 10000,
-            lost: -10000,
-            lord_fell: -10000,
-            unit_fell: -15000,
-            hp_lost: -5,
-            lord_hp_lost: -5,
-            enemy_fell: 100,
-            progress: 10,
-            approach: 2,
-            exposed: -5,
-            lord_exposed: -5,
-            at_risk: -3000,
-            lord_at_risk: -5000,
-            counter: 10,
-            turns: 0,
-            items: -50,
-            houses: 500,
-        ),
+        weights: {
+            "won": 10000,
+            "lost": -10000,
+            "lord_fell": -10000,
+            "unit_fell": -15000,
+            "hp_lost": -5,
+            "lord_hp_lost": -5,
+            "enemy_fell": 100,
+            "progress": 10,
+            "approach": 2,
+            "exposed": -5,
+            "lord_exposed": -5,
+            "at_risk": -3000,
+            "lord_at_risk": -5000,
+            "counter": 10,
+            "turns": 0,
+            "items": -50,
+            "houses": 500,
+        },
+        game: (mode: Classic),
     ),
     // Plays Classic like a veteran: nobody dead, few turns, few items, and
     // plays better than Normal ("hardcore should play better than
@@ -129,7 +133,6 @@
     // are worth more). It won't spend items, so it guards its HP twice as
     // hard as Normal (Nick, 2026-10-22: fewer potions).
     "hardcore": (
-        mode: Classic,
         settings: (
             width: 8,
             candidates: 12,
@@ -137,24 +140,25 @@
             samples: 6,
             temperature: 0,
         ),
-        weights: (
-            won: 10000,
-            lost: -10000,
-            lord_fell: -10000,
-            unit_fell: -15000,
-            hp_lost: -10,
-            lord_hp_lost: -10,
-            enemy_fell: 150,
-            progress: 15,
-            approach: 3,
-            exposed: -10,
-            lord_exposed: -10,
-            at_risk: -3000,
-            lord_at_risk: -5000,
-            counter: 15,
-            turns: -200,
-            items: -300,
-            houses: 500,
-        ),
+        weights: {
+            "won": 10000,
+            "lost": -10000,
+            "lord_fell": -10000,
+            "unit_fell": -15000,
+            "hp_lost": -10,
+            "lord_hp_lost": -10,
+            "enemy_fell": 150,
+            "progress": 15,
+            "approach": 3,
+            "exposed": -10,
+            "lord_exposed": -10,
+            "at_risk": -3000,
+            "lord_at_risk": -5000,
+            "counter": 15,
+            "turns": -200,
+            "items": -300,
+            "houses": 500,
+        },
+        game: (mode: Classic),
     ),
 }

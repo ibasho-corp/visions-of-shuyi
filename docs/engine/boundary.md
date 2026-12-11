@@ -317,8 +317,22 @@ table), over `TurnRules` and `Sides`. The game keeps `Determinize` for
 `BattleState` and `threat_forecast` (in `trpg-core`), and in
 `trpg-bots` its bots
 (`BaselineBot`, `PersonaBot`; `PlayerBot` is any `Bot<BattleState>`), the
-personas' order and scoring, the battle's `Measure` and `Entrant`s, and
-`targets.ron` turned into the engine's checks.
+battle's `Measure` and `Entrant`s.
+
+Done (1180, engine#2129, engine#2130, engine#2131, engine#2132,
+engine#2148): the personas' score is the engine's `Weighted` over
+`Weights` and `Persona` (`personas.ron` is a map of the engine's
+personas), the danger zone and the danger at a tile are `Threats`, the
+walks to the goals are `GoalDistance` (the persona's, the record
+search's seize and the enemy AI's walk to its targets), the candidate
+order is `TacticsOrder`, and `targets.ron` is the engine's
+`Targets<Difficulty>` with the kinds `skirmish` and `hold`.
+`trpg_core::movement`'s threat areas (`attack_tiles`, `threat_area`,
+`threat_tiles`, `danger_zone`, `threats_at`) answer through
+`strike_area`, `strike_area_from` and `Threats`. The game keeps the
+hooks: what is counted (`Tally`), the forecasts and caps, what each
+command is to the order (`PersonaHooks`), the AI's pick, the talk rule,
+the memo of walks and areas (0537), the stop tiles and the ranges.
 
 ## What other game styles would break (for engine ADR-0003)
 

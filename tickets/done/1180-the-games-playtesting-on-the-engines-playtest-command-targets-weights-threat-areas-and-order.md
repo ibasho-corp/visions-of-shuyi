@@ -5,10 +5,10 @@ type: feature
 milestone: "Engine: carve"
 model: sonnet-5 / gpt-6.1-terra
 effort: high
-status: todo
-blocked_by: ["0506", "engine#2129", "engine#2130", "engine#2131", "engine#2132", "engine#2532", "engine#2533", "engine#2021"]
+status: done
+blocked_by: ["0506", "engine#2129", "engine#2130", "engine#2131", "engine#2132", "engine#2148", "engine#2532", "engine#2533", "engine#2021"]
 nick_input: none
-completed:
+completed: 2026-12-11
 ---
 
 # 1180 — The bots on the engine's playtest pieces
@@ -245,31 +245,31 @@ not an optional split based only on added production lines.
 
 ## Acceptance criteria
 
-- [ ] Pin is past the eight named engine tickets (engine#2148 included);
+- [x] Pin is past the eight named engine tickets (engine#2148 included);
       `ticket-lint --check-engine` passes.
-- [ ] Seeded command traces, per-try measures and verdicts agree with the
+- [x] Seeded command traces, per-try measures and verdicts agree with the
       pre-migration baseline, including retreat/escape and stationary
       enemies. Existing AI and `crates/bots/tests/baseline.rs` tests pass.
-- [ ] Decoded personas/targets retain every weight/setting/band/floor;
+- [x] Decoded personas/targets retain every weight/setting/band/floor;
       `unknown_entrants` is empty for baseline/casual/normal/hardcore.
-- [ ] Tests compare the 16 feature names, persona settings, weights and
+- [x] Tests compare the 16 feature names, persona settings, weights and
       decoded target numbers against an explicit pre-migration table;
       the old `faster` comparison is represented by the same median rule.
-- [ ] Game-local generic score accumulation, threat storage/danger sum,
+- [x] Game-local generic score accumulation, threat storage/danger sum,
       goal-distance traversal, candidate ranking and target evaluation
       are removed, not renamed. Semantic hooks remain game-owned.
-- [ ] `attack_tiles`, `threat_area`, `danger_zone` and `threats_at` in
+- [x] `attack_tiles`, `threat_area`, `danger_zone` and `threats_at` in
       `crates/core/src/movement.rs` answer through `shuyi_core::threat`
       with no diamond loop of their own; their existing callers and
       tests pass unchanged, and an empty `danger_zone` is map-sized.
-- [ ] The AI's hostile-target flow is a `GoalDistance`; the escape and
+- [x] The AI's hostile-target flow is a `GoalDistance`; the escape and
       raid flows are unchanged, and the seeded traces above agree.
-- [ ] The existing xtask playtest still works; 1207 has the remaining
+- [x] The existing xtask playtest still works; 1207 has the remaining
       CLI/history/workflow handoff and the friction log records this step.
-- [ ] Completion notes name the seven engine PRs/revisions and record
+- [x] Completion notes name the seven engine PRs/revisions and record
       production-line counts before this ticket, so 1207 can verify the
       original combined reduction of at least 700 production lines.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -280,5 +280,118 @@ not an optional split based only on added production lines.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: baseline comparison,
-engine APIs used, removals, deviations and the remaining 1207 handoff.)*
+**Engine pieces used** (the pin, `0839c3e5`, is past every one):
+
+| Engine ticket | Closed by | Used for |
+| --- | --- | --- |
+| engine#2129 | `9cf995a5` (#59) | `Targets<Difficulty>`: success rules, bands per tier, floors, medians |
+| engine#2130 | `13342b64` (#60) | `Weights<17>`, `Weighted`, `Persona<PersonaGame>` |
+| engine#2131 | `659a9278` (#102) | `strike_area`, `strike_area_from`, `Threats` (and `Threats::danger`), `GoalDistance` |
+| engine#2132 | `35683d32` (#104) | `TacticsOrder`, `OrderHooks`, `Kind` |
+| engine#2148 | `65b52e59` (#561) | `with_targets_after_steps`, `Kind::Spare`, `Targets::kinds` |
+| engine#2532, engine#2533, engine#2021 | `67ec6fc7` (#72), `2659928c` (#105), `94e85875` (#106) | Not used here: 1207's (the command, history, summaries, workflow) |
+
+**What moved** (game ⇢ engine):
+
+- `persona.rs`: `Weights` (a struct of 17 fields) is the engine's
+  `Weights<17>` over `FEATURES`, `Tally::score` is gone (the score is
+  `Weighted` over `Tally::counts`), and `Persona` is the engine's
+  `Persona<PersonaGame>` (the mode in `game`). `personas.ron` is a map
+  of the engine's personas, the same numbers; `personas_from_ron`
+  refuses a weight that names no feature.
+- `danger` sums through `Threats::danger` (the game keeps the forecasts,
+  the caps at the unit's HP and each enemy's HP, `at_risk` and the
+  lone-lord rule); `threats` gives a `Threats<UnitId>`; `Goals` and
+  `seize_distance` walk with `GoalDistance`.
+- `order`, `split_attacks`, `once_per_action`, `advance`, `hold` and the
+  ranking are gone: `PersonaOrder` is the engine's `TacticsOrder` with
+  `PersonaHooks` (strikes valued `(expected dealt, −expected taken)`,
+  their way the action less its target; heals `Extra` group 0 by missing
+  HP, a healer's own tile first; escapes and seizes `Extra` group 1;
+  covers `Extra` group 2 valued `(kept off, −distance to the lord)`;
+  waits `Step`, `Spare` with no foe left; `Equip`/`Talk` `Drop`;
+  `SetMount` `Spare { step: None }`, tried only as the AI's pick, as
+  before; `EndPhase` `End`; the rest `Other`). With no goals the
+  distance hook answers how far from where the unit stands, for a unit
+  in reach only (0529's hold).
+- `persona::memo` (0537) keeps the engine's `GoalDistance` per set of
+  goals (each with its fields per movement type) in place of raw flow
+  grids, and the threat areas as before. Its tests are ported.
+- `playtest.rs`: `Targets` wraps the engine's `Targets<Difficulty>`
+  (`Difficulty` derives `Ord`); `targets.ron` is in the engine's format
+  with kinds `skirmish` and `hold` (`medians: false`), the old `faster`
+  a `medians` entry. `checks_of` passes `[hold, skirmish]`.
+  `Targets::from_ron` stays the game's reader and refuses a skirmish
+  band row that leaves out a persona its tier or the hold names (the
+  engine lays kinds over the tier persona by persona; the game's
+  skirmish rows replaced the tier's whole). `Faster` is gone.
+- `record.rs`: `seize_field` is `seize_walk` on `GoalDistance`.
+- `core/src/movement.rs`: `attack_tiles` (the strike area less the
+  stops), `threat_area`, `threat_tiles` (`strike_area_from` for a unit
+  that never moves), `danger_zone`/`ai_danger_zone` (`Threats::zone`, a
+  map-sized empty set when there is none) and `threats_at`
+  (`Threats::reaches` with the unit moved) answer through
+  `shuyi_core::threat`, signatures unchanged; no diamond loop is left.
+  The geometry proptest `attack_tiles_match_brute_force` is deleted.
+- `core/src/ai.rs`: the AI's walk to its targets is a `GoalDistance`
+  per side and movement type in the planner's `RefCell` map (one per
+  movement type, not per side: on a dark floor with no target seen, the
+  player's side explores tiles that depend on the movement type, 1278).
+  The exit walk and `raid_flow` stay on `path::flow_field`; the danger
+  zone goes through the adapters above.
+
+**Baseline comparison.** Before editing, on the pin, 20 seeds each of
+`ch01` (with its stationary enemies), `test_escape`, `test_retreat`,
+`test_hold`, `test_village`, `test_green` and `test_beast`, for the
+baseline and the three personas (560 tries, every phase's commands
+recorded), plus the decoded checks of every tier, battle kind and hold.
+After the move: every command trace, every try's measures and outcome,
+and every decoded check list are identical (no diff in 560 tries). The
+kept regression test is `the_order_is_the_recorded_one`
+(`persona/order.fixture.txt`): the candidate order of six positions
+(a rout with a stationary enemy, a seize, an escape with and without an
+enemy, a door to stand in, a wounded unit in a hold) at caps 12 and 30,
+recorded by the pre-migration code. The case the ticket worried about
+(a cover that is also a unit's advance) never came up in the traces.
+
+**Deviations.**
+
+- One `GoalDistance` per side *and movement type* in the AI (above).
+- `PersonaOrder` hands its commands' waits to the hooks before the
+  engine's `prepare`, since a cover is each unit's best of all its waits
+  and `prepare` sees no commands.
+- With no `EndPhase` among the commands, `order` now keeps the first
+  `cap` (the engine's rule) where it kept them all; the planner only
+  ever tries `cap`.
+
+**Speed.** The seeded results are the same, but the engine's
+`strike_area` walks every row of the map for each stop tile (the game's
+loop walked only the rows in range): on Chapter 1 a danger zone takes
+177 µs (67 before) and every unit's threat area 277 µs (125); a persona
+try is 20–40% longer than with 0537's memo alone. An engine
+optimization (clip the rows to the farthest range) fixes it; its engine
+ticket waits for Nick's OK (`docs/engine/friction.md`, 1180's row). CI's
+`bench` job shows whether a frame budget moved.
+
+**Production lines before this ticket** (for 1207's check of the original
+combined reduction): `cargo xtask code-lines` on this change gives
+436 added and 534 removed in the game (bots 360/448, core 73/83, tools
+3/3), net −98. The playtest command, its tests and the workflow
+(`crates/tools/src/playtest.rs` and `playtest/`, `playtest.yml`) are
+untouched and still work: they are what 1207 moves (its Context has a
+dated line for the persona clone).
+
+**Remaining for 1207:** the `playtest` command onto the engine's
+`shuyi playtest` (engine#2532), its history and summary lines
+(engine#2533), the reusable workflow (engine#2021), and deleting the
+xtask wrapper, as 1207 says.
+
+Engine friction: estimate 350, measured 436 added, net −98 (a refactor,
+no ratio); signals: workaround no · third copy no · budget yes (2: the
+engine's `strike_area` speed, engine ticket awaiting Nick's OK).
+
+### For the Act 1 playtest (1064)
+
+Nothing for the playtest: the personas, the enemy AI and the danger
+zone the player sees choose and show exactly what they did before (560
+seeded tries and every decoded target compared); no rule was decided.
