@@ -302,7 +302,7 @@ pub fn sidecar_stub(character: &str, expressions: &[String]) -> String {
     format!(
         "// Made by `cargo xtask portrait-import`. The first five are the expressions\n\
          // dialogue needs: point each at the closest bought one (ticket 0706).\n\
-         (\n    character: \"{character}\",\n    expressions: {{\n{lines}    }},\n)\n"
+         (\n    id: \"{character}\",\n    pictures: {{\n{lines}    }},\n)\n"
     )
 }
 

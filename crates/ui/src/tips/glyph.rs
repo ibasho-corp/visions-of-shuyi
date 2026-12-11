@@ -459,11 +459,12 @@ mod tests {
     fn with_guide() -> Ctx {
         let mut c = ctx();
         let mut guide = c.game.content.portraits["test_lord"].clone();
-        let smile = guide.expressions[1].clone();
-        guide.expressions.push(trpg_content::portrait::Expression {
-            name: "smile".into(),
-            ..smile
-        });
+        let smile = guide.pictures[1].clone();
+        guide.pictures.push(trpg_content::portrait::Expression::new(
+            "smile",
+            smile.image,
+            smile.size,
+        ));
         c.game.content.portraits.insert("guide".into(), guide);
         c
     }

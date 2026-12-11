@@ -106,11 +106,12 @@ fn the_tip_box_is_the_guides() {
     assert_eq!(view.close.plain(), "f close");
     // With the guide's portrait (the bought art), the face.
     let mut guide = c.game.content.portraits["test_lord"].clone();
-    let smile = guide.expressions[1].clone();
-    guide.expressions.push(trpg_content::portrait::Expression {
-        name: "smile".into(),
-        ..smile
-    });
+    let smile = guide.pictures[1].clone();
+    guide.pictures.push(trpg_content::portrait::Expression::new(
+        "smile",
+        smile.image,
+        smile.size,
+    ));
     c.game.content.portraits.insert("guide".into(), guide);
     // A tip naming no expression smiles.
     let tips = c.game.content.tips.tips.iter_mut();

@@ -103,7 +103,7 @@ fn a_face_is_drawn_in_the_frame() {
     let art = &c.game.content.portraits["test_lord"];
     let face = FaceView {
         portrait: "test_lord".into(),
-        expression: art.expressions[0].name.clone(),
+        expression: art.pictures[0].name.clone(),
     };
     let buf = painted(&gains(Some(face), vec![]));
     assert!(shows_face_of(&buf, &c, "test_lord"));
