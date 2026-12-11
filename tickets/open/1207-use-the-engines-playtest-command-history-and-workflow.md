@@ -57,6 +57,16 @@ playtest runner moved from `shuyi_core::bots::playtest` to the engine's
 prelude, `shuyi_platform::prelude::test` (the same items). A `use` line
 only: engine#2532 needs no change for it.
 
+**2026-12-11, ticket 1180:** a persona is now the engine's
+`shuyi_core::Persona<PersonaGame>` (its mode in `game`, its weights a map
+by feature name), which isn't `Copy`: `crates/tools/src/playtest.rs`
+clones it into `BattleEntrant::persona`. `targets.ron` is the engine's
+`Targets<Difficulty>` (kinds `skirmish` and `hold`, the old `faster` as
+a `medians` entry), read by the game's `Targets::from_ron`. A clone and
+a type only: engine#2532 needs no change for it. What 1180 leaves for
+this ticket: the command, its history and summary lines, the workflow
+and the xtask wrapper, all unchanged by 1180.
+
 ## Nick input
 
 None. Reports and seeded results are verified against the existing

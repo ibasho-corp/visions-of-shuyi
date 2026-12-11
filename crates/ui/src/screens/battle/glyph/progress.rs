@@ -195,7 +195,7 @@ pub(crate) fn shows_face_of(buf: &GlyphBuffer, ctx: &Ctx, id: &str) -> bool {
     let portrait = &ctx.game.content.portraits[id];
     buf.sprites()
         .iter()
-        .any(|s| portrait.expressions.iter().any(|e| e.image == s.image))
+        .any(|s| portrait.pictures.iter().any(|e| e.image == s.image))
 }
 
 #[cfg(test)]

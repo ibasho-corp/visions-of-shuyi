@@ -50,49 +50,63 @@
             "hardcore": (min: 35, max: 60),
         },
     },
-    // The same for a skirmish, fixed or random, by its tier (Nick, 2026-11-01,
-    // ticket 0510): a fight of a few turns, where winning is far easier than
-    // nobody dying. Casual's numbers and the 5 points easier for Normal and
-    // Hardcore are Claude's starting values, tunable.
-    skirmish_bands: {
-        Easy: {
-            "casual": (min: 70, max: 100),
-            "normal": (min: 70, max: 95),
-            "hardcore": (min: 70, max: 95),
-        },
-        Normal: {
-            "casual": (min: 70, max: 100),
-            "normal": (min: 55, max: 80),
-            "hardcore": (min: 55, max: 80),
-        },
-    },
-    // The Casual bot's band in a hold, a story battle or side quest won by
-    // surviving its turns, by its tier, over `bands` (Nick, 2026-11-08,
-    // ticket 0851: "maybe for casual we can aim for 40-70%"): it guards only
-    // the lead, who can wait out a hold indoors, so it wins more of them.
-    // Nick fixed the Normal row; the other rows move the same way (+10 and
-    // +15 points), Claude's starting values, tunable. A skirmish keeps its
-    // own bands. A hold has no faster check: it lasts its turns however it
-    // is played.
-    hold_bands: {
-        Easy: {"casual": (min: 55, max: 85)},
-        Normal: {"casual": (min: 40, max: 70)},
-        Hard: {"casual": (min: 35, max: 65)},
-        Finale: {"casual": (min: 30, max: 60)},
-    },
     // Casual succeeding in under 20% of tries blocks the change: the battle
     // is basically unwinnable (starting value, tunable).
     floors: {"casual": 20},
     // Hardcore must be faster than Normal: its median turns lower. Both
     // medians are over the tries won with nobody dying, what both success
     // rules share (the engine's check takes one set of tries for both).
-    faster: (
-        entrant: "hardcore",
-        than: "normal",
-        measure: "turns",
-        among: [
-            (measure: "won", min: Some(1)),
-            (measure: "deaths", max: Some(0)),
-        ],
-    ),
+    medians: [
+        (
+            entrant: "hardcore",
+            measure: "turns",
+            among: [
+                (measure: "won", min: Some(1)),
+                (measure: "deaths", max: Some(0)),
+            ],
+            want: Lower,
+            than: "normal",
+        ),
+    ],
+    // What changes on a battle of each kind (trpg_bots::SKIRMISH, HOLD): its
+    // bands, laid over the tier's persona by persona, and whether the
+    // medians are checked. A skirmish's bands for a tier name every persona,
+    // so they stand for the tier's whole (the reader checks it).
+    kinds: {
+        // The same for a skirmish, fixed or random, by its tier (Nick, 2026-11-01,
+        // ticket 0510): a fight of a few turns, where winning is far easier than
+        // nobody dying. Casual's numbers and the 5 points easier for Normal and
+        // Hardcore are Claude's starting values, tunable.
+        "skirmish": (
+            bands: {
+                Easy: {
+                    "casual": (min: 70, max: 100),
+                    "normal": (min: 70, max: 95),
+                    "hardcore": (min: 70, max: 95),
+                },
+                Normal: {
+                    "casual": (min: 70, max: 100),
+                    "normal": (min: 55, max: 80),
+                    "hardcore": (min: 55, max: 80),
+                },
+            },
+        ),
+        // The Casual bot's band in a hold, a story battle or side quest won by
+        // surviving its turns, by its tier, over `bands` (Nick, 2026-11-08,
+        // ticket 0851: "maybe for casual we can aim for 40-70%"): it guards only
+        // the lead, who can wait out a hold indoors, so it wins more of them.
+        // Nick fixed the Normal row; the other rows move the same way (+10 and
+        // +15 points), Claude's starting values, tunable. A skirmish keeps its
+        // own bands. A hold checks no median: it lasts its turns however it
+        // is played.
+        "hold": (
+            bands: {
+                Easy: {"casual": (min: 55, max: 85)},
+                Normal: {"casual": (min: 40, max: 70)},
+                Hard: {"casual": (min: 35, max: 65)},
+                Finale: {"casual": (min: 30, max: 60)},
+            },
+            medians: false,
+        ),
+    },
 )

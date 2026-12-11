@@ -39,8 +39,11 @@ and they build the game's `main` at its pin.
    requests (ADR-0135 §4) and before it folds, checks out the private
    `main` (`game/`, `library/`, `content/`) under the game's `main`,
    runs `cargo xtask tileset-import --check`, and when the files are
-   stale packs them, commits them to the private `main` (`Pack the tileset
-   for the game's <commit>`) and pushes. The fold then moves
+   stale packs them and commits them (`Pack the tileset for the game's
+   <commit>`). The private `main` takes pull requests only (ADR-0117),
+   so the commit goes on a branch of its own, `land/pack-tileset-<run>`,
+   whose pull request the run opens and squash-merges, as it merges the
+   landings, then deletes (ticket 1475: a direct push was refused). The fold then moves
    `assets-private.rev` to that commit (`[pin] Land …`, or `[pin] Pack the
    tileset` when nothing else landed). The workflow also runs when a push
    to `main` changes the mapping or the importer without a pin file.

@@ -61,11 +61,6 @@ pub const MAX_REACTION_TEXTS: usize = 4;
 /// Longest line the lead may speak outside reply choices
 /// (`assets-private/story/design/setting-and-tone.md`, "Rules for writing the lead").
 pub const MAX_LEAD_LINE_LEN: usize = 40;
-// engine-friction: engine#2246, moves (game 1222 deletes it)
-/// The expressions every portrait has: the ones a script may use for a
-/// character without a portrait. A character with one may use exactly its
-/// portrait's expressions.
-pub const STANDARD_EXPRESSIONS: [&str; 5] = ["neutral", "happy", "angry", "sad", "surprised"];
 
 /// The game's dialogue box and reply menu: what scripts and the language
 /// packs' lines are checked against.

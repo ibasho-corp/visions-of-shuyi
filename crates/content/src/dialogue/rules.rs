@@ -8,14 +8,12 @@ use shuyi_assets::dialogue::{DialogueLimits, SceneRules, Tokens};
 use trpg_core::CharacterId;
 use trpg_core::lead::{self, LEAD_ID, PORTRAIT_FEMALE, PORTRAIT_MALE};
 
-use super::{
-    LIMITS, MAX_LEAD_LINE_LEN, ParsedScene, STANDARD_EXPRESSIONS, Stage, deaths, openings,
-};
+use super::{LIMITS, MAX_LEAD_LINE_LEN, ParsedScene, Stage, deaths, openings};
 use crate::audio::AudioManifest;
 use crate::character::CharacterTable;
 use crate::error::ContentError;
 use crate::names::Names;
-use crate::portrait::{Portrait, PortraitTable};
+use crate::portrait::{self, Portrait, PortraitTable};
 
 /// The lead's tokens (`{lead}`, `{they}`, `{them}`, `{their}`, `{theirs}`,
 /// `{themself}`, capitalised too), filled in by
@@ -155,33 +153,11 @@ impl SceneRules<Stage> for Rules<'_> {
         self.characters.is_none_or(|t| t.can_speak(character))
     }
 
-    // engine-friction: engine#2246, moves (game 1222 deletes it)
     /// `expression` must be one of the character's portraits' expressions
     /// when they have any (the lead: both portraits'), else one of the
-    /// [`STANDARD_EXPRESSIONS`].
+    /// [`EXPRESSIONS`](portrait::EXPRESSIONS).
     fn expression_problem(&self, character: &CharacterId, expression: &str) -> Option<String> {
-        let portraits = self.portraits_of(character);
-        if let Some(portrait) = portraits
-            .iter()
-            .find(|p| p.expression(expression).is_none())
-        {
-            let names: Vec<&str> = portrait
-                .expressions
-                .iter()
-                .map(|e| e.name.as_str())
-                .collect();
-            return Some(format!(
-                "\"{}\"'s portrait has no expression \"{expression}\"; use one of {}",
-                portrait.character,
-                names.join(", ")
-            ));
-        }
-        (portraits.is_empty() && !STANDARD_EXPRESSIONS.contains(&expression)).then(|| {
-            format!(
-                "unknown expression \"{expression}\"; use one of {}",
-                STANDARD_EXPRESSIONS.join(", ")
-            )
-        })
+        portrait::expression_problem(&self.portraits_of(character), expression)
     }
 
     /// The lead speaks in short lines.

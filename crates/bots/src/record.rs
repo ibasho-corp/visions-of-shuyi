@@ -8,11 +8,11 @@
 //! The other phases are played as the game plays them, here and in every
 //! replay ([`play`]): the enemy AI's command, else the phase's end.
 
-use shuyi_core::prelude::{Grid, flow_field};
+use shuyi_core::threat::GoalDistance;
 use trpg_content::Content;
 use trpg_core::{
-    BattleState, Command, Faction, Objective, Outcome, Phase, Pos, RandomSource, SimRng,
-    UnitAction, legal_commands, next_command,
+    BattleState, Command, Faction, MovementTypeId, Objective, Outcome, Phase, Pos, RandomSource,
+    SimRng, UnitAction, legal_commands, next_command,
 };
 
 /// A win that counts for [`record`]'s search.
@@ -185,7 +185,7 @@ fn worth(state: &BattleState, wanted: Wanted<'_>) -> i64 {
         let units = state.units().iter();
         units.filter(|u| u.faction.is_hostile_to(Faction::Player))
     };
-    let seize = seize_field(state);
+    let mut seize = seize_walk(state);
     for unit in state.units() {
         let hp = i64::from(unit.hp);
         if unit.faction == Faction::Player {
@@ -195,8 +195,8 @@ fn worth(state: &BattleState, wanted: Wanted<'_>) -> i64 {
             let nearest = enemies().map(|e| Pos::manhattan(e.pos, unit.pos)).min();
             worth -= i64::from(nearest.unwrap_or(0));
             // And the lord toward a tile to seize, walking: only it wins it.
-            if let Some(field) = seize.as_ref().filter(|_| unit.is_lord) {
-                let walk = field.get(unit.pos).copied().flatten();
+            if let Some(seize) = seize.as_mut().filter(|_| unit.is_lord) {
+                let walk = seize(unit.pos);
                 worth -= 20 * i64::from(walk.unwrap_or(u32::MAX / 64));
             }
         } else {
@@ -212,25 +212,22 @@ fn worth(state: &BattleState, wanted: Wanted<'_>) -> i64 {
     worth - 5_000 * i64::try_from(lost(state).len()).unwrap_or(0)
 }
 
-// engine-friction: engine#2131, moves (game 1180 deletes it)
-/// How far the lord walks from each tile to the tile to seize, in a Seize
-/// battle: as the crow flies, a lead on a shore would walk away from the
-/// only way across (0849).
-fn seize_field(state: &BattleState) -> Option<Grid<Option<u32>>> {
+/// How far the lord walks from a tile to the tile to seize, in a Seize
+/// battle (the engine's [`GoalDistance`]): as the crow flies, a lead on a
+/// shore would walk away from the only way across (0849).
+fn seize_walk(state: &BattleState) -> Option<impl FnMut(Pos) -> Option<u32> + '_> {
     let Objective::Seize { pos, .. } = state.objective() else {
         return None;
     };
     let lord = state.units().iter().find(|u| u.is_lord)?;
-    let movement = lord.movement_type(state.classes().get(&lord.class)?);
+    let movement: MovementTypeId = lord.movement_type(state.classes().get(&lord.class)?);
     let tiles = &state.map().tiles;
-    let cost = |tile: Pos| {
-        if tile == pos {
-            return Some(0);
-        }
+    let cost = move |tile: Pos| {
         let terrain = tiles.get(tile)?;
         state.terrain().move_cost(*terrain, movement).map(u32::from)
     };
-    Some(flow_field(tiles.width(), tiles.height(), [pos], cost))
+    let mut goal = GoalDistance::new(tiles.width(), tiles.height(), vec![pos]);
+    Some(move |from| goal.distance(movement, from, cost))
 }
 
 /// More commands than any Player phase plays: a try stops there, where a

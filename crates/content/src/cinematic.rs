@@ -23,8 +23,7 @@ use crate::battle::bare;
 use crate::bundle;
 use crate::character::CharacterTable;
 use crate::dialogue::{
-    BOX_LINES, BOX_WIDTH, DialogueTable, LeadTokens, Present, STANDARD_EXPRESSIONS, Scene, Side,
-    Step,
+    BOX_LINES, BOX_WIDTH, DialogueTable, LeadTokens, Present, Scene, Side, Step,
 };
 use crate::error::ContentError;
 use crate::formats::{self, AssetPath, Formats};
@@ -562,19 +561,7 @@ fn characters_problems(refs: Refs<'_>, who: &[String], expression: &str) -> Vec<
             &[id.as_str()]
         };
         let portraits: Vec<_> = ids.iter().filter_map(|p| refs.portraits.get(*p)).collect();
-        for portrait in &portraits {
-            if portrait.expression(expression).is_none() {
-                problems.push(format!(
-                    "\"{}\"'s portrait has no expression \"{expression}\"",
-                    portrait.character
-                ));
-            }
-        }
-        if portraits.is_empty() && !STANDARD_EXPRESSIONS.contains(&expression) {
-            problems.push(format!(
-                "\"{id}\" has no portrait, and \"{expression}\" is not a standard expression"
-            ));
-        }
+        problems.extend(crate::portrait::expression_problem(&portraits, expression));
     }
     problems
 }

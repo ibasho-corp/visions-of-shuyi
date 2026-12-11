@@ -1,6 +1,9 @@
 # ADR-0095: Playtest personas plan their own turn on the engine's turn planner and score what a player sees; their settings and targets are dev-tooling RON files
 
-- **Status:** Accepted; §2's order amended by ADR-0112, ADR-0114 and ADR-0115
+- **Status:** Accepted; §2's order amended by ADR-0112, ADR-0114 and ADR-0115;
+  since ticket 1180 the score, the danger zone, the walks, the order and
+  the targets are the engine's pieces (engine#2129–2132, engine#2148), the
+  game's rules kept in their hooks (`docs/engine/boundary.md`, `bots`)
 - **Date:** 2026-10-22
 - **Related tickets:** 0506, 0033, 0505, 0508, 0509; engine#2125, engine#2126, engine#2128
 

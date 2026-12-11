@@ -12,8 +12,9 @@ name: Private land
 # Between the two, it packs the tileset (ADR-0141, ticket 1468): no branch
 # commits the packed sheet, which two art changes would conflict on, so this
 # run packs it from main's mapping and the private main's bought pictures
-# with `cargo xtask tileset-import`, and commits it to the private main when
-# it changed. It also runs when a merge changes the mapping or the importer
+# with `cargo xtask tileset-import`, and when it changed merges it into the
+# private main through a pull request of its own (that main takes pull
+# requests only; ticket 1475). It also runs when a merge changes the mapping or the importer
 # without a pin file.
 #
 # PRIVATE_LAND_TOKEN is a fine-grained token of Nick's: contents read and
@@ -192,8 +193,33 @@ jobs:
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Pack the tileset for the game's ${GITHUB_SHA:0:10}" \
             -m "From the game's assets-src/tilesets/tiny_tales.ron and the bought pictures here (private-land.yml, ADR-0141)."
-          a -c "$header" push -q origin HEAD:refs/heads/main
           a log -1 --stat --format='%H%n%B'
+          # The private main takes pull requests only (its ruleset has no
+          # bypass, ADR-0117), so the pack goes through one, merged here as
+          # the landings are (ticket 1475).
+          g() { GH_TOKEN="$TOKEN" gh "$@"; }
+          branch="land/pack-tileset-$GITHUB_RUN_ID"
+          head=$(a rev-parse HEAD)
+          a -c "$header" push -q origin "HEAD:refs/heads/$branch"
+          url=$(g pr create -R "$ASSETS" --base main --head "$branch" \
+            --title "Pack the tileset for the game's ${GITHUB_SHA:0:10}" \
+            --body "Packed by private-land.yml from the game's ${GITHUB_SHA} (ADR-0141), and merged by it.")
+          number=${url##*/}
+          merge() {
+            g api -X PUT "repos/$ASSETS/pulls/$number/merge" \
+              -f merge_method=squash -f sha="$head" \
+              -f commit_title="Pack the tileset for the game's ${GITHUB_SHA:0:10} (#$number)" \
+              -f commit_message="From the game's assets-src/tilesets/tiny_tales.ron and the bought pictures here (private-land.yml, ADR-0141)." > /dev/null
+          }
+          # GitHub may still be working out whether a new pull request merges.
+          if ! { merge || { sleep 10; merge; } || { sleep 30; merge; }; }; then
+            g pr close "$number" -R "$ASSETS" --delete-branch \
+              --comment "private-land.yml couldn't merge it; the private-land issue says so." || true
+            echo "::error::Couldn't merge the pack's pull request, $url."
+            exit 1
+          fi
+          g api -X DELETE "repos/$ASSETS/git/refs/heads/$branch" > /dev/null || true
+          echo "Packed: merged $url."
           echo "packed=true" >> "$GITHUB_OUTPUT"
       - name: Fold the landed pins into assets-private.rev
         if: steps.token.outputs.ok == 'true' && (steps.land.outputs.landed != '' || steps.pack.outputs.packed == 'true')

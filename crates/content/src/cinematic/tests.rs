@@ -418,18 +418,17 @@ fn a_characters_shot_names_characters_and_an_expression_they_have() {
         ["shot 1: who: a characters shot needs at least one character"]
     );
     // Someone unknown; a portrait without the expression (the lead has
-    // two, and both are checked); a character without a portrait wears
-    // only the standard expressions.
+    // two: the first that lacks it is named); a character without a
+    // portrait wears only the standard expressions.
     assert!(c.portraits.contains_key("test_lord") && !c.portraits.contains_key("test_archer"));
     let who = "\"nobody\", \"test_lord\", \"lead\", \"test_archer\"";
     assert_eq!(
         problems(&c, &faces(who, ", expression: \"smug\"")),
         [
             "shot 1: no character \"nobody\"",
-            "shot 1: \"test_lord\"'s portrait has no expression \"smug\"",
-            "shot 1: \"lead_m\"'s portrait has no expression \"smug\"",
-            "shot 1: \"lead_f\"'s portrait has no expression \"smug\"",
-            "shot 1: \"test_archer\" has no portrait, and \"smug\" is not a standard expression",
+            "shot 1: \"test_lord\"'s portrait has no expression \"smug\"; use one of neutral, happy, angry, sad, surprised",
+            "shot 1: \"lead_m\"'s portrait has no expression \"smug\"; use one of neutral, happy, angry, sad, surprised",
+            "shot 1: unknown expression \"smug\"; use one of neutral, happy, angry, sad, surprised",
         ]
     );
     let sad = ", expression: \"sad\"";
@@ -437,14 +436,16 @@ fn a_characters_shot_names_characters_and_an_expression_they_have() {
     // Only one of the lead's looks lacks it.
     let mut portraits = c.portraits.clone();
     let lead_f = portraits.get_mut("lead_f").unwrap();
-    lead_f.expressions.retain(|e| e.name != "sad");
+    lead_f.pictures.retain(|e| e.name != "sad");
     let refs = Refs {
         portraits: &portraits,
         ..Refs::of(&c)
     };
     assert_eq!(
         problems_with(refs, &faces("\"lead\"", sad)),
-        ["shot 1: \"lead_f\"'s portrait has no expression \"sad\""]
+        [
+            "shot 1: \"lead_f\"'s portrait has no expression \"sad\"; use one of neutral, happy, angry, surprised"
+        ]
     );
     // A lead without portraits is a character without one.
     portraits.remove("lead_m");
@@ -456,6 +457,6 @@ fn a_characters_shot_names_characters_and_an_expression_they_have() {
     assert!(from_source("c.ron", "t", &faces("\"lead\"", sad), refs).is_ok());
     assert_eq!(
         problems_with(refs, &faces("\"lead\"", ", expression: \"smug\"")),
-        ["shot 1: \"lead\" has no portrait, and \"smug\" is not a standard expression"]
+        ["shot 1: unknown expression \"smug\"; use one of neutral, happy, angry, sad, surprised"]
     );
 }

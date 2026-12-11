@@ -19,7 +19,7 @@ fn danger(state: &BattleState) -> Danger {
     super::danger(state, fresh())
 }
 
-fn threats(state: &BattleState) -> Vec<Threat<'static>> {
+fn threats(state: &BattleState) -> Threats<UnitId> {
     super::threats(state, fresh())
 }
 
@@ -40,7 +40,18 @@ fn personas() -> Personas {
 }
 
 fn persona(name: &str) -> Persona {
-    personas()[name]
+    personas()[name].clone()
+}
+
+/// `name`'s weights.
+fn weights(name: &str) -> Weights {
+    weights_of(&persona(name))
+}
+
+/// The weights named in `named`, the rest 0.
+fn named(named: &[(&str, i32)]) -> Weights {
+    let by_name = named.iter().map(|&(n, w)| (n.to_owned(), w)).collect();
+    Weights::from_named(&FEATURES, &by_name).unwrap()
 }
 
 fn bot(name: &str, seed: u64) -> PersonaBot {
@@ -75,9 +86,9 @@ fn personas_file_lists_the_three_types() {
     let personas = personas();
     let names: Vec<&str> = personas.keys().map(String::as_str).collect();
     assert_eq!(names, ["casual", "hardcore", "normal"]);
-    assert_eq!(personas["casual"].mode, GameMode::Casual);
-    assert_eq!(personas["normal"].mode, GameMode::Classic);
-    assert_eq!(personas["hardcore"].mode, GameMode::Classic);
+    assert_eq!(personas["casual"].game.mode, GameMode::Casual);
+    assert_eq!(personas["normal"].game.mode, GameMode::Classic);
+    assert_eq!(personas["hardcore"].game.mode, GameMode::Classic);
     // Hardcore plays better than Normal, and Normal than Casual: a wider,
     // deeper plan on more copies, and fewer strays.
     let budget = |name: &str| {
@@ -89,6 +100,67 @@ fn personas_file_lists_the_three_types() {
     assert!(hardcore.1 > normal.1 && normal.1 > casual.1);
     assert!(hardcore.2 == 0 && normal.2 < casual.2);
     assert!(personas_from_ron("{\"x\": (mode: Classic)}").is_err());
+    // A weight naming no feature is refused.
+    let settings = "(width: 1, candidates: 1, depth: 1, samples: 1, temperature: 0)";
+    let misspelt = format!("{{\"x\": (settings: {settings}, weights: {{\"wins\": 1}})}}");
+    let error = personas_from_ron(&misspelt).unwrap_err();
+    assert!(error.contains("wins"), "{error}");
+}
+
+/// The personas as `personas.ron` held them before the engine's persona
+/// format (ticket 1180): every setting and weight, feature by feature in
+/// the order of [`FEATURES`], and the mode.
+#[test]
+fn the_personas_keep_every_setting_and_weight() {
+    /// A persona's name, mode, width, candidates, depth and samples,
+    /// temperature and weights.
+    type Row = (&'static str, GameMode, [u32; 4], u32, [i32; 17]);
+    #[rustfmt::skip]
+    let table: [Row; 3] = [
+        ("casual", GameMode::Casual, [2, 10, 2, 2], 100,
+            [10000, -10000, -10000, -1000, 0, -20, 100, 10, 2, 0, -20, -300, -5000, 10, 0, 0, 500]),
+        ("normal", GameMode::Classic, [4, 10, 3, 4], 25,
+            [10000, -10000, -10000, -15000, -5, -5, 100, 10, 2, -5, -5, -3000, -5000, 10, 0, -50, 500]),
+        ("hardcore", GameMode::Classic, [8, 12, 4, 6], 0,
+            [10000, -10000, -10000, -15000, -10, -10, 150, 15, 3, -10, -10, -3000, -5000, 15, -200, -300, 500]),
+    ];
+    assert_eq!(
+        FEATURES,
+        [
+            "won",
+            "lost",
+            "lord_fell",
+            "unit_fell",
+            "hp_lost",
+            "lord_hp_lost",
+            "enemy_fell",
+            "progress",
+            "approach",
+            "exposed",
+            "lord_exposed",
+            "at_risk",
+            "lord_at_risk",
+            "counter",
+            "turns",
+            "items",
+            "houses",
+        ]
+    );
+    let personas = personas();
+    assert_eq!(personas.len(), table.len());
+    for (name, mode, [width, candidates, depth, samples], temperature, weights) in table {
+        let persona = &personas[name];
+        assert_eq!(persona.game.mode, mode, "{name}");
+        let s = persona.settings;
+        assert_eq!(
+            (s.width, s.candidates, s.depth, s.samples, s.temperature),
+            (width, candidates, depth, samples, temperature),
+            "{name}"
+        );
+        assert_eq!(weights_of(persona).0, weights, "{name}");
+        // Every feature is weighed in the file, none left to the default.
+        assert_eq!(persona.weights.len(), FEATURES.len(), "{name}");
+    }
 }
 
 // ---- Scoring ------------------------------------------------------------------
@@ -114,72 +186,32 @@ fn score_weighs_every_count() {
         items: 10,
         houses: 17,
     };
-    let only = |set: fn(&mut Weights)| {
-        let mut weights = Weights::default();
-        set(&mut weights);
-        tally.score(&weights)
-    };
-    assert_eq!(only(|w| w.won = 1000), 1000);
-    assert_eq!(only(|w| w.lost = 1000), 2000);
-    assert_eq!(only(|w| w.lord_fell = 1000), 3000);
-    assert_eq!(only(|w| w.unit_fell = 1000), 4000);
-    assert_eq!(only(|w| w.hp_lost = 1000), 5000);
-    assert_eq!(only(|w| w.lord_hp_lost = 1000), 6000);
-    assert_eq!(only(|w| w.enemy_fell = 1000), 7000);
-    assert_eq!(only(|w| w.progress = 1000), 8000);
-    assert_eq!(only(|w| w.approach = 1000), 11_000);
-    assert_eq!(only(|w| w.exposed = 1000), 12_000);
-    assert_eq!(only(|w| w.lord_exposed = 1000), 13_000);
-    assert_eq!(only(|w| w.at_risk = 1000), 14_000);
-    assert_eq!(only(|w| w.lord_at_risk = 1000), 15_000);
-    assert_eq!(only(|w| w.counter = 1000), 16_000);
-    assert_eq!(only(|w| w.turns = 1000), 9000);
-    assert_eq!(only(|w| w.items = -1000), -10_000);
-    assert_eq!(only(|w| w.houses = 1000), 17_000);
-    let all = Weights {
-        won: 1,
-        lost: 1,
-        lord_fell: 1,
-        unit_fell: 1,
-        hp_lost: 1,
-        lord_hp_lost: 1,
-        enemy_fell: 1,
-        progress: 1,
-        approach: 1,
-        exposed: 1,
-        lord_exposed: 1,
-        at_risk: 1,
-        lord_at_risk: 1,
-        counter: 1,
-        turns: 1,
-        items: 1,
-        houses: 1,
-    };
-    assert_eq!(tally.score(&all), 153);
+    let counts = tally.counts();
+    assert_eq!(
+        counts,
+        [1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 9, 10, 17]
+    );
+    // Each feature's weight counts its own count only.
+    for (name, count) in FEATURES.into_iter().zip(counts) {
+        assert_eq!(
+            named(&[(name, 1000)]).score(&counts),
+            1000 * i32::try_from(count).unwrap()
+        );
+    }
+    let all: Vec<(&str, i32)> = FEATURES.iter().map(|&name| (name, 1)).collect();
+    assert_eq!(named(&all).score(&counts), 153);
     // Clamped, never wrapped.
     let huge = Tally {
         progress: i64::from(i32::MAX),
         ..Tally::default()
     };
-    assert_eq!(
-        huge.score(&Weights {
-            progress: 2,
-            ..Weights::default()
-        }),
-        i32::MAX
-    );
-    assert_eq!(
-        huge.score(&Weights {
-            progress: -2,
-            ..Weights::default()
-        }),
-        i32::MIN
-    );
+    assert_eq!(named(&[("progress", 2)]).score(&huge.counts()), i32::MAX);
+    assert_eq!(named(&[("progress", -2)]).score(&huge.counts()), i32::MIN);
 }
 
 #[test]
 fn scoring_per_persona() {
-    let score = |name: &str, tally: Tally| tally.score(&persona(name).weights);
+    let score = |name: &str, tally: Tally| weights(name).score(&tally.counts());
     let won = Tally {
         won: 1,
         ..Tally::default()
@@ -486,7 +518,8 @@ fn escaping_scores_more_than_waiting_on_the_exit() {
     assert_eq!(approach(&begin, &escaped), 5);
     assert_eq!(approach(&begin, &waited), 5);
     for (name, persona) in &personas() {
-        let score = |end: &BattleState| Tally::between(&begin, end).score(&persona.weights);
+        let weights = weights_of(persona);
+        let score = |end: &BattleState| weights.score(&Tally::between(&begin, end).counts());
         assert!(score(&escaped) > score(&waited), "{name}");
     }
 }
@@ -953,7 +986,7 @@ fn order_offers_each_ready_unit_its_advance() {
     let mut far = stationary(enemy(9, 0));
     far.pos = Pos::new(13, 4);
     let s = start(vec![player(1, 0), player(2, 1), far]);
-    let mut goals = Goals::of(&s, fresh()).unwrap();
+    let goals = Goals::of(&s, fresh()).unwrap();
     let legal = legal_commands(&s);
     // Each unit's nearest wait, the first in the legal order on a tie.
     let expected: Vec<Command> = [1, 2]
@@ -963,9 +996,9 @@ fn order_offers_each_ready_unit_its_advance() {
             let waits = legal.iter().filter(|c| {
                 matches!(c, Command::Act { unit, action: UnitAction::Wait, .. } if *unit == UnitId(id))
             });
-            let here = goals.distance(&mover, mover.pos).unwrap();
-            let mut distance = |c: &Command| match c {
-                Command::Act { dest, .. } => goals.distance(&mover, *dest).unwrap(),
+            let here = goals.distance(&s, &mover, mover.pos).unwrap();
+            let distance = |c: &Command| match c {
+                Command::Act { dest, .. } => goals.distance(&s, &mover, *dest).unwrap(),
                 _ => unreachable!(),
             };
             let best = waits.min_by_key(|c| distance(c)).unwrap().clone();
@@ -992,66 +1025,12 @@ fn order_offers_each_ready_unit_its_advance() {
         let at = ordered.iter().position(|c| c == advance).unwrap();
         assert!(at < first_other_wait, "{advance:?} at {at}");
     }
-    // A unit already as near as it can get has none; a nearer wait
-    // replaces a farther one, never the other way round.
+    // A unit already as near as it can get (on the goal's doorstep, the
+    // step onto the goal free) has none: no wait is nearer.
     let near = start(vec![player(1, 7), stationary(enemy(9, 8))]);
-    let mut goals = Goals::of(&near, fresh()).unwrap();
-    let wait_at = |x| Command::Act {
-        unit: UnitId(1),
-        dest: tile(x),
-        action: UnitAction::Wait,
-        mount: None,
-    };
-    let mut advances = Vec::new();
-    advance(
-        &near,
-        &mut goals,
-        UnitId(1),
-        tile(6),
-        &wait_at(6),
-        &mut advances,
-    );
-    assert_eq!(
-        advances,
-        [] as [(trpg_core::UnitId, i64, trpg_core::Command); 0]
-    );
-    let mut goals = Goals::of(&s, fresh()).unwrap();
-    advance(
-        &s,
-        &mut goals,
-        UnitId(1),
-        tile(2),
-        &wait_at(2),
-        &mut advances,
-    );
-    advance(
-        &s,
-        &mut goals,
-        UnitId(1),
-        tile(4),
-        &wait_at(4),
-        &mut advances,
-    );
-    advance(
-        &s,
-        &mut goals,
-        UnitId(1),
-        tile(3),
-        &wait_at(3),
-        &mut advances,
-    );
-    let kept: Vec<&Command> = advances.iter().map(|a| &a.2).collect();
-    assert_eq!(kept, [&wait_at(4)]);
-    // A unit that isn't on the map has none.
-    advance(
-        &s,
-        &mut goals,
-        UnitId(7),
-        tile(5),
-        &wait_at(5),
-        &mut advances,
-    );
-    assert_eq!(advances.len(), 1);
+    let goals = Goals::of(&near, fresh()).unwrap();
+    let mover = near.unit(UnitId(1)).unwrap();
+    assert_eq!(goals.distance(&near, mover, mover.pos), Some(0));
 }
 
 #[test]
@@ -1081,13 +1060,13 @@ fn the_ais_pick_comes_first_even_when_it_is_no_advance() {
     let pick = next_command(&s, &content().ai).unwrap();
     let ordered = order(&s, legal_commands(&s), &content().ai, usize::MAX);
     assert_eq!(ordered[0], pick);
-    let mut goals = Goals::of(&s, fresh()).unwrap();
+    let goals = Goals::of(&s, fresh()).unwrap();
     let Command::Act { unit, dest, .. } = &pick else {
         unreachable!()
     };
     let mover = s.unit(*unit).unwrap();
     assert!(
-        goals.distance(mover, *dest) >= goals.distance(mover, mover.pos),
+        goals.distance(&s, mover, *dest) >= goals.distance(&s, mover, mover.pos),
         "{pick:?}"
     );
     // Nothing is listed twice, though each unit's hold is its advance here
@@ -1128,8 +1107,8 @@ fn order_offers_each_ready_unit_its_hold_out_of_reach() {
     let s = start(vec![player(1, 0), player(2, 1), enemy(9, 8)]);
     let legal = legal_commands(&s);
     let threats = threats(&s);
-    let safe = |at: Pos| !threats.iter().any(|(_, strikes)| strikes(at));
-    let mut goals = Goals::of(&s, fresh()).unwrap();
+    let safe = |at: Pos| threats.safe(at);
+    let goals = Goals::of(&s, fresh()).unwrap();
     let ordered = order(&s, legal.clone(), &content().ai, usize::MAX);
     let pick = next_command(&s, &content().ai).unwrap();
     // Each unit's nearest wait and nearest safe wait (its advance and its
@@ -1138,8 +1117,8 @@ fn order_offers_each_ready_unit_its_hold_out_of_reach() {
     let mut holds = Vec::new();
     for id in [1, 2] {
         let mover = s.unit(UnitId(id)).unwrap().clone();
-        let mut nearest = |only_safe: bool| {
-            let mut best: Option<(i64, &Command)> = None;
+        let nearest = |only_safe: bool| {
+            let mut best: Option<(u32, &Command)> = None;
             for c in &legal {
                 if let Command::Act {
                     unit,
@@ -1150,7 +1129,7 @@ fn order_offers_each_ready_unit_its_hold_out_of_reach() {
                     && *unit == UnitId(id)
                     && (safe(*dest) || !only_safe)
                 {
-                    let d = goals.distance(&mover, *dest).unwrap();
+                    let d = goals.distance(&s, &mover, *dest).unwrap();
                     if best.is_none_or(|(b, _)| d < b) {
                         best = Some((d, c));
                     }
@@ -1199,69 +1178,51 @@ fn order_offers_each_ready_unit_its_hold_out_of_reach() {
 }
 
 #[test]
-fn hold_and_advance_keep_each_units_nearest_the_first_on_a_tie() {
+fn each_command_is_what_the_order_makes_of_it() {
     let mut far = stationary(enemy(9, 0));
     far.pos = Pos::new(13, 4);
     let s = start(vec![player(1, 0), player(2, 1), far]);
-    let mut goals = Goals::of(&s, fresh()).unwrap();
-    let wait = |unit, x| Command::Act {
+    let mut hooks = hooks(&s);
+    let act = |unit, x, action| Command::Act {
         unit: UnitId(unit),
         dest: tile(x),
-        action: UnitAction::Wait,
+        action,
         mount: None,
     };
-    let other = |unit, x| Command::Act {
-        unit: UnitId(unit),
-        dest: tile(x),
-        action: UnitAction::Seize,
-        mount: None,
+    let wait = act(1, 4, UnitAction::Wait);
+    let step = Kind::Step {
+        piece: UnitId(1),
+        dest: tile(4),
     };
-    let mut keep = |id, at, command: &Command, holds: &mut Vec<_>| {
-        hold(&s, Some(&mut goals), &|_| true, id, at, command, holds);
+    assert_eq!(hooks.classify(&s, &wait), step);
+    assert!(matches!(
+        hooks.classify(&s, &act(1, 4, UnitAction::Seize)),
+        Kind::Extra { group: 1, .. }
+    ));
+    assert_eq!(hooks.classify(&s, &Command::EndPhase), Kind::End);
+    let talk = Command::Talk {
+        unit: UnitId(1),
+        target: UnitId(2),
+        dest: tile(1),
     };
-    let mut holds = Vec::new();
-    keep(UnitId(1), tile(2), &wait(1, 2), &mut holds);
-    keep(UnitId(2), tile(3), &wait(2, 3), &mut holds);
-    keep(UnitId(1), tile(4), &wait(1, 4), &mut holds);
-    keep(UnitId(1), tile(3), &wait(1, 3), &mut holds);
-    keep(UnitId(1), tile(4), &other(1, 4), &mut holds);
-    keep(UnitId(7), tile(5), &wait(7, 5), &mut holds);
-    let kept: Vec<&Command> = holds.iter().map(|h| &h.2).collect();
-    assert_eq!(kept, [&wait(1, 4), &wait(2, 3)]);
-    let mut advances = Vec::new();
-    // Staying put is no advance.
-    advance(
-        &s,
-        &mut goals,
-        UnitId(1),
-        tile(0),
-        &wait(1, 0),
-        &mut advances,
-    );
+    assert_eq!(hooks.classify(&s, &talk), Kind::Drop);
+    // With no enemy of the player left, a wait is only an advance or a
+    // hold, and any other action never tried in the rest (0517).
+    let cleared = start(vec![player(1, 0), player(2, 1)]);
+    let mut hooks = self::hooks(&cleared);
     assert_eq!(
-        advances,
-        [] as [(trpg_core::UnitId, i64, trpg_core::Command); 0]
+        hooks.classify(&cleared, &wait),
+        Kind::Spare {
+            step: Some((UnitId(1), tile(4)))
+        }
     );
-    advance(
-        &s,
-        &mut goals,
-        UnitId(1),
-        tile(4),
-        &wait(1, 4),
-        &mut advances,
+    let evacuate = act(1, 4, UnitAction::Evacuate);
+    assert_eq!(
+        hooks.classify(&cleared, &evacuate),
+        Kind::Spare { step: None }
     );
-    advance(
-        &s,
-        &mut goals,
-        UnitId(1),
-        tile(4),
-        &other(1, 4),
-        &mut advances,
-    );
-    let kept: Vec<&Command> = advances.iter().map(|a| &a.2).collect();
-    assert_eq!(kept, [&wait(1, 4)]);
     // A wait is no attack: its key has no target.
-    assert_eq!(attack_key(&wait(2, 3)), (UnitId(2), None));
+    assert_eq!(attack_key(&wait), (UnitId(1), None));
 }
 
 #[test]
@@ -1309,9 +1270,9 @@ fn goals_are_measured_walking() {
     let mut open = enemy(9, 0);
     open.pos = Pos::new(5, 6);
     let s = start(vec![walker.clone(), walled, open]);
-    let mut goals = Goals::of(&s, fresh()).unwrap();
+    let goals = Goals::of(&s, fresh()).unwrap();
     // Two steps onto plain; the step onto the enemy's tile is free.
-    assert_eq!(goals.distance(&walker, walker.pos), Some(2));
+    assert_eq!(goals.distance(&s, &walker, walker.pos), Some(2));
     // A survive has no goals.
     let survive = BattleState::new(BattleSetup {
         objective: Objective::Survive { turns: 2 },
@@ -1502,7 +1463,8 @@ fn a_persona_draws_from_the_bot_seed_not_the_battles_luck() {
         let persona = persona("casual");
         let cap = usize::try_from(persona.settings.candidates).unwrap_or(usize::MAX);
         let order = PersonaOrder::new(content().ai, cap);
-        let plan = TurnPlan::new(order, Scoring::new(persona.weights), persona.settings, seed);
+        let scoring = scoring(weights_of(&persona));
+        let plan = TurnPlan::new(order, scoring, persona.settings, seed);
         PersonaBot {
             plan,
             talked: Vec::new(),
@@ -1814,12 +1776,19 @@ fn wait_at(id: u32, x: i32, y: i32) -> (UnitId, Pos, Command) {
 #[test]
 fn a_cover_keeps_an_enemy_off_a_lord_and_only_a_lord() {
     let hold = Objective::Survive { turns: 1 };
-    let cover = |s: &BattleState, waits: Vec<(UnitId, Pos, Command)>| covers(s, &threats(s), waits);
+    let cover = |s: &BattleState, waits: Vec<(UnitId, Pos, Command)>| -> Vec<Command> {
+        let covers = covers(s, &threats(s), waits).into_iter();
+        covers.map(|(c, _)| c).collect()
+    };
     let s = house_with_a_door(hold);
     let (inside, yard) = (wait_at(2, 3, 3), wait_at(2, 5, 3));
     // The nearer the lord of two that keep him off, wherever it comes.
     let both = vec![yard.clone(), inside.clone()];
     assert_eq!(cover(&s, both), vec![inside.2.clone()]);
+    // How good it is: one enemy kept off, two tiles from the lord (the
+    // nearer the better, so the distance counts against it).
+    let valued = covers(&s, &threats(&s), vec![inside.clone()]);
+    assert_eq!(valued, vec![(inside.2.clone(), (1, -2))]);
     // The first of two alike.
     let twice = vec![inside.clone(), (inside.0, inside.1, Command::EndPhase)];
     assert_eq!(cover(&s, twice), vec![inside.2.clone()]);
@@ -1882,7 +1851,7 @@ fn a_persona_stands_in_the_door_between_the_lord_and_the_enemy() {
     // their moves: no cover.
     let rout = house_with_a_door(Objective::Rout { turn_limit: None });
     let waits = vec![(UnitId(2), Pos::new(3, 3), door)];
-    assert_eq!(covers(&rout, &threats(&rout), waits), Vec::<Command>::new());
+    assert_eq!(covers(&rout, &threats(&rout), waits), Vec::new());
 }
 
 /// One row of plain: [`a_wounded_unit_steps_out_of_reach_in_a_hold`].
@@ -1944,20 +1913,106 @@ fn a_wounded_unit_steps_out_of_reach_in_a_hold() {
     assert_eq!(first_wait, Some(&out_of_reach), "{ordered:?}");
 }
 
+/// The hooks of `state`'s order, prepared as the order prepares them.
+fn hooks(state: &BattleState) -> PersonaHooks {
+    let mut order = PersonaOrder::new(content().ai, usize::MAX);
+    let _ = order.order(state, Vec::new());
+    order.tactics.hooks
+}
+
 #[test]
 fn a_hold_in_a_survive_is_only_for_a_unit_in_reach_and_nearest_where_it_stands() {
     let s = wounded_in_a_field(Objective::Survive { turns: 1 });
-    let threats = threats(&s);
-    let safe = |at: Pos| !threats.iter().any(|(_, strikes)| strikes(at));
-    let mut holds = Vec::new();
-    for (id, dest, command) in [wait_at(2, 3, 0), wait_at(2, 5, 0), wait_at(2, 4, 0)] {
-        hold(&s, None, &safe, id, dest, &command, &mut holds);
-    }
-    let nearest: Vec<Command> = holds.into_iter().map(|h| h.2).collect();
-    assert_eq!(nearest, vec![wait_at(2, 5, 0).2]);
+    let mut hooks = hooks(&s);
+    // No goals: how far from where the unit stands, its hold the nearest
+    // safe tile (the engine's).
+    let mut far = |x| hooks.distance(&s, UnitId(2), Pos::new(x, 0));
+    assert_eq!([far(3), far(4), far(5)], [Some(3), Some(2), Some(1)]);
+    assert!(hooks.safe(&s, Pos::new(5, 0)) && !hooks.safe(&s, Pos::new(6, 0)));
     // The lord stands out of reach: nothing to retreat from.
-    let (id, dest, command) = wait_at(1, 1, 0);
-    let mut holds = Vec::new();
-    hold(&s, None, &safe, id, dest, &command, &mut holds);
-    assert_eq!(holds, Vec::new());
+    assert_eq!(hooks.distance(&s, UnitId(1), Pos::new(1, 0)), None);
+}
+
+// ---- The recorded order ---------------------------------------------------------
+
+/// A persona's candidate order in a few positions, one command a line, each
+/// position under its name: a rout with a stationary enemy and two units
+/// with targets, a seize, an escape with and without an enemy left, a hold
+/// with a door to stand in and a wounded unit in reach.
+fn recorded_orders() -> String {
+    use std::fmt::Write as _;
+    let mut far = stationary(enemy(9, 0));
+    far.pos = Pos::new(13, 4);
+    let mut runner = player(1, 1);
+    runner.stats.mov = 8;
+    let with = |objective, units| {
+        BattleState::new(BattleSetup {
+            objective,
+            ..setup(units)
+        })
+        .0
+    };
+    let exit = Objective::Escape {
+        area: trpg_core::TileRect {
+            x: 7,
+            y: 4,
+            w: 2,
+            h: 1,
+        },
+    };
+    let seize = Objective::Seize {
+        pos: tile(3),
+        by_lord: true,
+        turn_limit: None,
+    };
+    let positions = [
+        (
+            "rout",
+            start(vec![
+                lord(player(1, 3)),
+                player(2, 5),
+                enemy(3, 6),
+                stationary(enemy(4, 7)),
+                far.clone(),
+            ]),
+        ),
+        (
+            "seize",
+            with(seize, vec![lord(player(1, 1)), player(2, 0), far.clone()]),
+        ),
+        (
+            "escape",
+            with(exit, vec![runner.clone(), lord(player(2, 0)), enemy(3, 8)]),
+        ),
+        ("cleared", with(exit, vec![runner, lord(player(2, 0))])),
+        ("door", house_with_a_door(Objective::Survive { turns: 1 })),
+        (
+            "wounded",
+            wounded_in_a_field(Objective::Survive { turns: 1 }),
+        ),
+    ];
+    let mut out = String::new();
+    for (name, s) in positions {
+        writeln!(out, "{name}:").unwrap();
+        for cap in [12, 30] {
+            for c in order(&s, legal_commands(&s), &content().ai, cap) {
+                writeln!(out, "  {c:?}").unwrap();
+            }
+            out.push_str("  --\n");
+        }
+    }
+    out
+}
+
+/// The candidate order of [`recorded_orders`]' positions is the one
+/// recorded before the order moved onto the engine's (ticket 1180), in
+/// `order.fixture.txt`.
+#[test]
+fn the_order_is_the_recorded_one() {
+    let order = recorded_orders();
+    if std::env::var_os("WRITE_ORDER_FIXTURE").is_some() {
+        std::fs::write("src/persona/order.fixture.txt", &order).unwrap();
+    }
+    let recorded = include_str!("order.fixture.txt").replace("\r\n", "\n");
+    assert!(order == recorded, "the order changed:\n{order}");
 }

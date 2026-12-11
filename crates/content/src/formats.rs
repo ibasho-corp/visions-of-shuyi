@@ -16,10 +16,13 @@ use shuyi_assets::format::{NOT_FOUND, RegisterError, TEXT_MAX_BYTES, text};
 use shuyi_assets::keymap::KeymapRon;
 use shuyi_assets::lighting::LightingRon;
 use shuyi_assets::palette::PaletteRon;
+use shuyi_assets::picture_set::PictureSetRon;
 pub use shuyi_assets::{AssetKind, AssetPath, DecodeCx, Format, Formats};
 
 use crate::error::ContentError;
-use crate::{audio, bundle, cinematic, dialogue, font, keymap, lighting, map, palette, terrain};
+use crate::{
+    audio, bundle, cinematic, dialogue, font, keymap, lighting, map, palette, portrait, terrain,
+};
 
 /// The registry, once built.
 static FORMATS: OnceBox<Formats> = OnceBox::new();
@@ -51,6 +54,7 @@ pub fn register(formats: &mut Formats) -> Result<(), RegisterError> {
     // are refused as the scripts load (`dialogue::ScriptsLoad`).
     formats.register(Dlg::<dialogue::Stage>::new().with_text_chars(dialogue::LIMITS.text_chars))?;
     formats.register(KeymapRon::<keymap::Action>::new())?;
+    formats.register(PictureSetRon::new(portrait::RULES))?;
     // The legend's terrain ids, as the terrain file lists them (every
     // bundle the game reads has the same one); its colours are checked
     // when the terrain loads.

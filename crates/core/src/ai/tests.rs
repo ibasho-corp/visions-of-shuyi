@@ -2184,8 +2184,9 @@ fn flow_distances_walk_to_a_tile_next_to_a_target() {
         "....#.", //
         "......", //
     ]);
-    let flow = flow_field(&state, Faction::Enemy, MovementTypeId(0));
-    let at = |x, y| flow.get(p(x, y)).copied().flatten();
+    let weights = AiWeights::default();
+    let planner = Planner::new(&state, &weights);
+    let at = |x, y| planner.walk(Faction::Enemy, MovementTypeId(0), p(x, y));
     // Next to the player: 0. Then the cost of each tile walked onto.
     assert_eq!(at(0, 0), Some(0));
     assert_eq!(at(1, 0), Some(0));
@@ -2197,8 +2198,12 @@ fn flow_distances_walk_to_a_tile_next_to_a_target() {
     assert_eq!(at(5, 2), Some(6));
     assert_eq!(at(5, 0), Some(8));
     // No targets: no distances.
-    let flow = flow_field(&state, Faction::Neutral, MovementTypeId(0));
-    assert!(flow.cells().iter().all(Option::is_none));
+    let mut tiles = state.map().tiles.positions();
+    assert!(tiles.all(|t| {
+        planner
+            .walk(Faction::Neutral, MovementTypeId(0), t)
+            .is_none()
+    }));
 }
 
 #[test]
@@ -2212,13 +2217,15 @@ fn approach_prefers_the_cheapest_of_equally_near_tiles() {
         UnitId(2),
     )
     .unwrap();
-    let flow = flow_field(&state, Faction::Enemy, MovementTypeId(0));
+    let weights = AiWeights::default();
+    let planner = Planner::new(&state, &weights);
+    let flow = |at| planner.walk(Faction::Enemy, MovementTypeId(0), at);
     let dests: Vec<Pos> = reach.stoppable().iter().collect();
     assert_eq!(approach(&reach, &dests, &flow), Some(p(1, 0)));
     // Already next to the target: stays.
     assert_eq!(approach(&reach, &[p(4, 0), p(1, 0)], &flow), Some(p(1, 0)));
     let near = [p(1, 0), p(4, 0)];
-    let far = flow_field(&state, Faction::Neutral, MovementTypeId(0));
+    let far = |at| planner.walk(Faction::Neutral, MovementTypeId(0), at);
     assert_eq!(approach(&reach, &near, &far), None);
 }
 

@@ -308,12 +308,7 @@ fn a_talk_shot_looks_like_the_dialogue_screen_without_what_waits_for_a_key() {
 #[test]
 fn a_talk_shot_shows_the_lead_it_was_given() {
     let ctx = ctx();
-    let portrait = |id: &str| {
-        ctx.game.content.portraits[id]
-            .expression("neutral")
-            .unwrap()
-            .image
-    };
+    let portrait = |id: &str| ctx.game.content.portraits[id].get("neutral").unwrap().image;
     let shown = |lead: Option<LeadProfile>| {
         let player = CinematicPlayer::new(&ctx, "test", lead).unwrap();
         let buf = draw(&ctx, &player, 9.5);
@@ -454,12 +449,7 @@ fn a_characters_shot_moves_its_faces_across_the_screen() {
 fn a_characters_shot_draws_each_face_in_its_frame_over_its_name() {
     let ctx = ctx();
     let player = player(&ctx);
-    let image = |id: &str| {
-        ctx.game.content.portraits[id]
-            .expression("neutral")
-            .unwrap()
-            .image
-    };
+    let image = |id: &str| ctx.game.content.portraits[id].get("neutral").unwrap().image;
     let cell_w = i32::from(ConsoleSpec::PC.cell_w);
     // The lead in the middle of the screen, the lord half in behind.
     let buf = draw(&ctx, &player, 11.73);
@@ -524,12 +514,7 @@ fn a_characters_shot_shows_the_lead_it_was_given_and_comes_from_its_side() {
         Frame::Characters { x: 33, step: -50 }
     );
     let buf = draw(&ctx, &player, 11.73);
-    let image = |id: &str| {
-        ctx.game.content.portraits[id]
-            .expression("neutral")
-            .unwrap()
-            .image
-    };
+    let image = |id: &str| ctx.game.content.portraits[id].get("neutral").unwrap().image;
     let sprites = buf.sprites();
     let shown: Vec<_> = sprites.iter().map(|s| s.image).collect();
     assert_eq!(shown, [image("lead_f"), image("test_lord")]);

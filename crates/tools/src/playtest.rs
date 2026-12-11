@@ -650,7 +650,12 @@ pub fn play(
         .entrants()
         .into_iter()
         .map(|name| match personas.get(name) {
-            Some(persona) => Ok(BattleEntrant::persona(name, *persona, content.ai, &stage)),
+            Some(persona) => Ok(BattleEntrant::persona(
+                name,
+                persona.clone(),
+                content.ai,
+                &stage,
+            )),
             None if name == "baseline" => Ok(BattleEntrant::new(
                 name,
                 options.mode,
