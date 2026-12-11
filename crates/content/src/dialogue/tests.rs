@@ -170,22 +170,63 @@ fn non_ascii_text() {
             "test_lord: \u{2018}Hi\u{2019} \u{201C}you\u{201D}\u{2026}\n> A\u{2014}B\u{2013}C\n  x\u{e9}\n@caption Heth\u{a0}x\ntest_knight[sad]: a\tb"
         )),
         [
-            "t.dlg:4:12: non-ASCII punctuation '\u{2018}'; use ' instead",
-            "t.dlg:4:15: non-ASCII punctuation '\u{2019}'; use ' instead",
-            "t.dlg:4:17: non-ASCII punctuation '\u{201C}'; use \" instead",
-            "t.dlg:4:21: non-ASCII punctuation '\u{201D}'; use \" instead",
-            "t.dlg:4:22: non-ASCII punctuation '\u{2026}'; use ... instead",
-            "t.dlg:5:4: non-ASCII punctuation '\u{2014}'; use -- instead",
-            "t.dlg:5:6: non-ASCII punctuation '\u{2013}'; use - instead",
-            "t.dlg:6:4: unsupported character '\u{e9}'; dialogue text is plain ASCII",
-            "t.dlg:7:14: unsupported character '\\u{a0}'; dialogue text is plain ASCII",
-            "t.dlg:8:20: unsupported character '\\t'; dialogue text is plain ASCII",
+            "t.dlg:4:12: '\u{2018}' (U+2018) in dialogue text isn't plain ASCII; write ' instead",
+            "t.dlg:4:15: '\u{2019}' (U+2019) in dialogue text isn't plain ASCII; write ' instead",
+            "t.dlg:4:17: '\u{201C}' (U+201C) in dialogue text isn't plain ASCII; write \" instead",
+            "t.dlg:4:21: '\u{201D}' (U+201D) in dialogue text isn't plain ASCII; write \" instead",
+            "t.dlg:4:22: '\u{2026}' (U+2026) in dialogue text isn't plain ASCII; write ... instead",
+            "t.dlg:5:4: '\u{2014}' (U+2014) in dialogue text isn't plain ASCII; write -- instead",
+            "t.dlg:5:6: '\u{2013}' (U+2013) in dialogue text isn't plain ASCII; write - instead",
+            "t.dlg:6:4: '\u{e9}' (U+00E9) in dialogue text isn't plain ASCII",
+            "t.dlg:7:14: '\\u{a0}' (U+00A0) in dialogue text isn't plain ASCII",
+            "t.dlg:8:20: control character U+0009 in dialogue text",
         ]
     );
     // A reply's text too.
     assert_eq!(
         errors(&scene("> x\n@choice\n* a: Xyz\u{e9}.\n* b: B.\n@endchoice")),
-        ["t.dlg:6:9: unsupported character '\u{e9}'; dialogue text is plain ASCII"]
+        ["t.dlg:6:9: '\u{e9}' (U+00E9) in dialogue text isn't plain ASCII"]
+    );
+}
+
+/// The scripts the game loads are read through its format registry,
+/// whose `.dlg` holds text to the engine's ASCII policy
+/// ([`LIMITS`]' `text_chars`): `’` fails at its line and column,
+/// suggesting `'`. And the story lines the game refuses are refused there
+/// too, as the scripts load.
+#[test]
+fn the_registry_reads_scripts_as_plain_ascii_and_refuses_story_lines() {
+    use shuyi_assets::{AssetPath, DecodeCx};
+
+    assert_eq!(LIMITS.text_chars, engine::TextChars::Ascii);
+    let path = AssetPath::new("dialogue/t.dlg");
+    let decode = |src: &str| {
+        crate::formats::install().decode::<engine::DialogueFile<Stage>>(
+            &path,
+            src.as_bytes(),
+            &DecodeCx::new(),
+        )
+    };
+    let errors: Vec<String> = decode("@scene s\n> It\u{2019}s late.\n@end\n")
+        .unwrap_err()
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert!(
+        errors[0].ends_with(
+            ":2:5: '\u{2019}' (U+2019) in dialogue text isn't plain ASCII; write ' instead"
+        ),
+        "{errors:?}"
+    );
+    let file = decode("@scene s\n@set $met = true\n> a\n@end\n").unwrap();
+    let load = ScriptsLoad::of(vec![file], Vec::new());
+    let errors = load.finish(None, None, None, None).unwrap_err();
+    assert!(
+        errors
+            .iter()
+            .any(|e| e.line == Some(2) && e.message.starts_with("@set isn't read by this game")),
+        "{errors:?}"
     );
 }
 

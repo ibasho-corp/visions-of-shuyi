@@ -338,7 +338,7 @@ mod tests {
 
         let (code, out, err) = story_check(&[shown(&dialogue)], &none);
         assert_eq!((code, err.as_str()), (1, ""));
-        let problem = format!("{}/a.dlg:3:5: non-ASCII punctuation", shown(&dialogue));
+        let problem = format!("{}/a.dlg:3:5: '\u{2019}' (U+2019)", shown(&dialogue));
         assert!(out.contains(&problem), "{out}");
 
         let (code, out, err) = story_check(&[shown(&fine)], &dialogue);

@@ -20,7 +20,9 @@ use trpg_core::{
     BattleDef, CampEvent, CharacterId, LEAD_ID, Phase, SideQuest, SupportTable, TriggerWhen, Who,
 };
 
-use super::{Lines, ParsedScene, Step};
+use shuyi_assets::dialogue::StepAt;
+
+use super::{ParsedScene, Stage, Step};
 use crate::chapter::{ChapterDef, NewGameDef};
 use crate::error::ContentError;
 
@@ -263,25 +265,41 @@ pub fn check_presence(parsed: &ParsedScene, cast: &Cast) -> Vec<ContentError> {
     let mut walk = Walk {
         file: &parsed.file,
         cast,
-        here: core::iter::once(&lead)
+        certain: core::iter::once(&lead)
             .chain(certain.into_iter().flatten())
             .collect(),
-        gone: Vec::new(),
+        blocks: Vec::new(),
         errors: Vec::new(),
     };
-    walk.steps(&parsed.scene.steps, &parsed.lines);
+    parsed.walk(|at| walk.step(at));
     walk.errors
 }
 
-/// A walk through a scene's steps.
+/// What a walk through a scene's steps ([`ParsedScene::walk`]) knows at
+/// the step reached.
 struct Walk<'a> {
     file: &'a str,
     cast: &'a Cast,
-    /// Who is known to be there at the step reached.
-    here: Vec<&'a CharacterId>,
-    /// Who is known to be gone there.
-    gone: Vec<&'a CharacterId>,
+    /// Who is there at every step: the lead, and those the scene can't
+    /// play without.
+    certain: Vec<&'a CharacterId>,
+    /// The `@if <character>` blocks the step reached is in, outermost
+    /// first.
+    blocks: Vec<IfBlock<'a>>,
     errors: Vec<ContentError>,
+}
+
+// engine-friction: 1476
+/// An `@if <character>` block a walk is in.
+struct IfBlock<'a> {
+    /// How many blocks deep its `@if` is.
+    depth: usize,
+    character: &'a CharacterId,
+    /// The line of the first step of its `@else`: from there on, its steps
+    /// play without them.
+    otherwise_from: u32,
+    /// Whether the walk has reached its `@else`'s steps.
+    in_else: bool,
 }
 
 impl<'a> Walk<'a> {
@@ -290,58 +308,56 @@ impl<'a> Walk<'a> {
             .push(ContentError::new(self.file, message).at(line, None));
     }
 
-    // engine-friction: engine#2289, moves (game 1408 deletes it)
-    fn steps(&mut self, steps: &'a [Step], lines: &Lines) {
-        let mut blocks = lines.blocks.iter();
-        for (step, &line) in steps.iter().zip(&lines.steps) {
-            match step {
-                Step::Place { character, .. } => self.appears(character, line),
-                Step::Say { speaker, .. } => self.appears(speaker, line),
-                Step::Choice { options } => {
-                    let parts = blocks.next().into_iter().flatten();
-                    for (option, part) in options.iter().zip(parts) {
-                        self.steps(&option.steps, &part.lines);
-                    }
-                }
-                Step::If {
-                    character,
-                    then,
-                    otherwise,
-                } => {
-                    self.settled(character, line);
-                    let Some([with, without]) = blocks.next().map(Vec::as_slice) else {
-                        continue;
-                    };
-                    self.here.push(character);
-                    self.steps(then, &with.lines);
-                    self.here.pop();
-                    self.gone.push(character);
-                    self.steps(otherwise, &without.lines);
-                    self.gone.pop();
-                }
-                // Refused by `parse_dlg` (ADR-0055); its parts are walked as
-                // the scene stands, crediting no one.
-                Step::IfTest {
-                    then, otherwise, ..
-                } => {
-                    let Some([with, without]) = blocks.next().map(Vec::as_slice) else {
-                        continue;
-                    };
-                    self.steps(then, &with.lines);
-                    self.steps(otherwise, &without.lines);
-                }
-                // Captions, clears, narration, music, directives, `@set`
-                // and the steps the format grows later bring no one in.
-                _ => {}
-            }
+    /// Takes in one step of the walk.
+    fn step(&mut self, at: StepAt<'a, Stage>) {
+        self.blocks.retain(|block| block.depth < at.depth);
+        if let Some(block) = self.blocks.last_mut()
+            && block.depth + 1 == at.depth
+            && at.line >= block.otherwise_from
+        {
+            block.in_else = true;
         }
+        match at.step {
+            Step::Place { character, .. } => self.appears(character, at.line),
+            Step::Say { speaker, .. } => self.appears(speaker, at.line),
+            Step::If { character, .. } => {
+                self.settled(character, at.line);
+                let otherwise = at.parts.get(1).and_then(|part| part.lines.steps.first());
+                self.blocks.push(IfBlock {
+                    depth: at.depth,
+                    character,
+                    otherwise_from: otherwise.copied().unwrap_or(u32::MAX),
+                    in_else: false,
+                });
+            }
+            // An `@if <test>` (refused, ADR-0055) credits no one; captions,
+            // clears, narration, music, directives, `@set` and the steps
+            // the format grows later bring no one in.
+            _ => {}
+        }
+    }
+
+    /// Whether `character` is known to be there at the step reached.
+    fn here(&self, character: &CharacterId) -> bool {
+        self.certain.contains(&character)
+            || self
+                .blocks
+                .iter()
+                .any(|block| !block.in_else && block.character == character)
+    }
+
+    /// Whether `character` is known to be gone at the step reached.
+    fn gone(&self, character: &CharacterId) -> bool {
+        self.blocks
+            .iter()
+            .any(|block| block.in_else && block.character == character)
     }
 
     /// Reports an `@if` block for `character` on `line` where it is
     /// already known whether they are there.
     fn settled(&mut self, character: &CharacterId, line: u32) {
         let id = &character.0;
-        if self.gone.contains(&character) {
+        if self.gone(character) {
             self.err(
                 line,
                 format!(
@@ -349,7 +365,7 @@ impl<'a> Walk<'a> {
                      \"@if {id}\"); this block's first part would never play"
                 ),
             );
-        } else if self.here.contains(&character) {
+        } else if self.here(character) {
             let why = if id == LEAD_ID {
                 "the lead is in every scene's army"
             } else {
@@ -369,12 +385,12 @@ impl<'a> Walk<'a> {
     /// or are, gone.
     fn appears(&mut self, character: &CharacterId, line: u32) {
         let id = &character.0;
-        if self.gone.contains(&character) {
+        if self.gone(character) {
             self.err(
                 line,
                 format!("\"{id}\" is gone here: this is the @else of \"@if {id}\""),
             );
-        } else if self.cast.may_be_absent.contains(character) && !self.here.contains(&character) {
+        } else if self.cast.may_be_absent.contains(character) && !self.here(character) {
             self.err(
                 line,
                 format!(

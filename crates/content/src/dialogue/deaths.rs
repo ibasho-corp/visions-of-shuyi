@@ -15,7 +15,7 @@ use crate::prelude::*;
 
 use trpg_core::{CharacterId, LEAD_ID};
 
-use super::{Lines, ParsedScene, Scene, Stage, Step, is_id};
+use super::{ParsedScene, Scene, Stage, Step, is_id};
 use crate::character::CharacterTable;
 use crate::error::ContentError;
 
@@ -54,16 +54,11 @@ fn top_level(scene: &Scene, pick: fn(&Stage) -> Option<&CharacterId>) -> Vec<Cha
 /// blocks: who the scene may recruit.
 pub fn joined(parsed: &ParsedScene) -> Vec<CharacterId> {
     let mut found = Vec::new();
-    walk(
-        &parsed.scene.steps,
-        &parsed.lines,
-        false,
-        &mut |_, (name, c), _| {
-            if name == "joins" {
-                found.push(c.clone());
-            }
-        },
-    );
+    walk(parsed, |_, (name, c), _| {
+        if name == "joins" {
+            found.push(c.clone());
+        }
+    });
     found
 }
 
@@ -78,64 +73,32 @@ pub(super) fn problems(
     let mut err = |line: u32, message: String| {
         errors.push(ContentError::new(&parsed.file, message).at(line, None));
     };
-    walk(
-        &parsed.scene.steps,
-        &parsed.lines,
-        false,
-        &mut |line, (name, c), reply| {
-            if reply {
-                err(
-                    line,
-                    format!(
-                        "a @{name} goes at a scene's top level or in an @if block, not in a \
-                         reply's reaction"
-                    ),
-                );
-            }
-            if c.0 == LEAD_ID {
-                err(line, format!("the lead never {name} in a scene"));
-            } else if is_id(&c.0) && characters.is_some_and(|t| !t.characters.contains_key(c)) {
-                err(line, format!("@{name}: no character \"{}\"", c.0));
-            }
-        },
-    );
+    walk(parsed, |line, (name, c), reply| {
+        if reply {
+            err(
+                line,
+                format!(
+                    "a @{name} goes at a scene's top level or in an @if block, not in a \
+                     reply's reaction"
+                ),
+            );
+        }
+        if c.0 == LEAD_ID {
+            err(line, format!("the lead never {name} in a scene"));
+        } else if is_id(&c.0) && characters.is_some_and(|t| !t.characters.contains_key(c)) {
+            err(line, format!("@{name}: no character \"{}\"", c.0));
+        }
+    });
     errors
 }
 
-// engine-friction: engine#2289, moves (game 1408 deletes it)
-/// Calls `found` with each `@dies` or `@joins` of `steps` (written at
-/// `lines`): its line, its directive's name and character, and whether it
-/// is in a reply's reaction (`reply`).
-fn walk(
-    steps: &[Step],
-    lines: &Lines,
-    reply: bool,
-    found: &mut impl FnMut(u32, (&str, &CharacterId), bool),
-) {
-    let mut blocks = lines.blocks.iter();
-    for (step, &line) in steps.iter().zip(&lines.steps) {
-        let (parts, in_reply): (Vec<&[Step]>, bool) = match step {
-            Step::Choice { options } => (options.iter().map(|o| &o.steps[..]).collect(), true),
-            Step::If {
-                then, otherwise, ..
-            }
-            | Step::IfTest {
-                then, otherwise, ..
-            } => (vec![then, otherwise], reply),
-            Step::Directive(Stage::Dies(c)) => {
-                found(line, ("dies", c), reply);
-                continue;
-            }
-            Step::Directive(Stage::Joins(c)) => {
-                found(line, ("joins", c), reply);
-                continue;
-            }
-            _ => continue,
-        };
-        if let Some(block) = blocks.next() {
-            for (part, at) in parts.into_iter().zip(block) {
-                walk(part, &at.lines, in_reply, found);
-            }
-        }
-    }
+/// Calls `found` with each `@dies` or `@joins` of `parsed`: its line, its
+/// directive's name and character, and whether it is in a reply's
+/// reaction.
+fn walk<'a>(parsed: &'a ParsedScene, mut found: impl FnMut(u32, (&str, &'a CharacterId), bool)) {
+    parsed.walk(|at| match at.step {
+        Step::Directive(Stage::Dies(c)) => found(at.line, ("dies", c), at.in_reply),
+        Step::Directive(Stage::Joins(c)) => found(at.line, ("joins", c), at.in_reply),
+        _ => {}
+    });
 }
