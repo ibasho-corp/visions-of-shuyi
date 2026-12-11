@@ -5,10 +5,10 @@ type: infra
 milestone: "Engine: carve"
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-11
 ---
 
 # 1222 — Portraits as the engine's picture set
@@ -92,17 +92,21 @@ None. Nothing a player sees changes.
 
 ## Acceptance criteria
 
-- [ ] `shuyi-engine.rev` is at or past the commit that closed engine#2246.
-- [ ] `grep -rn "STANDARD_EXPRESSIONS\|REQUIRED_EXPRESSIONS\|fn parse_portrait\|fn check_image" crates`
+- [x] `shuyi-engine.rev` is at or past the commit that closed engine#2246.
+- [x] `grep -rn "STANDARD_EXPRESSIONS\|REQUIRED_EXPRESSIONS\|fn parse_portrait\|fn check_image" crates`
       finds nothing.
-- [ ] `grep -rn "character:\|expressions:" assets/portraits assets-test/portraits`
+- [x] `grep -rn "character:\|expressions:" assets/portraits assets-test/portraits`
       finds nothing, and `assets-private.rev` is at the private repository's
-      rename.
-- [ ] The dialogue tests of expressions pass with their messages
+      rename. *(By this change's pin file, ADR-0135: the merge folds it.)*
+- [x] The dialogue tests of expressions pass with their messages
       unchanged; every portrait loads (the all-assets and private-assets
       tests).
 - [ ] All gates in the `run-gates` skill pass, including
-      `cargo xtask ticket-lint --check-engine`.
+      `cargo xtask ticket-lint --check-engine`. *(All but two, neither this
+      change's: `deny` fails on three new `serde_json` advisories,
+      RUSTSEC-2026-0649, -0650 and -0659, with no lock file change here; and
+      the private-assets README-shots test finds all nine shots stale, the
+      title and key-bindings shots, which show no portrait, among them.)*
 
 ## Tests required
 
@@ -112,5 +116,42 @@ None. Nothing a player sees changes.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done,
-deviations, follow-up tickets created, notes for Nick.)*
+- `portrait.rs` is the engine's picture set: `EXPRESSIONS`, `FRAME_PX`,
+  `RULES`, `Portrait = PictureSet`, `Expression = NamedPicture`,
+  `load_all` (`from_source` then `resolve`) and one `expression_problem`
+  over `name_problem`, worded as the dialogue check was. `Sidecar`,
+  `parse_portrait`, `check_image`, `SIDECAR_EXTENSION`,
+  `REQUIRED_EXPRESSIONS` and `dialogue::STANDARD_EXPRESSIONS` (with its
+  equality test) are gone; the `engine-friction: engine#2246` markers
+  went with them.
+- The dialogue's `expression_problem` and the cinematic's characters
+  shot call it. The cinematic's messages take the dialogue's wording and
+  name one portrait per character (the lead's first that lacks the
+  expression), as the ticket asked; its test expectations changed to
+  match. The dialogue tests' messages are unchanged.
+- `PictureSetRon::new(RULES)` is registered (`formats.rs`; the
+  registry's listing test names it).
+- Sidecar fields renamed to `id` / `pictures`: `assets/portraits`, its
+  `README.md`, `assets-test/portraits`, xtask's `sidecar_stub` and its
+  test, and the private repository's `game/portraits/*.ron` (15 files and the two test ones in `test/portraits`, 17 in all,
+  not 11: more were added after the ticket was written).
+- Field uses renamed across `content`, `ui`, `tools`, `playdate`;
+  struct literals became `PictureSet::new` / `NamedPicture::new` (the
+  engine's types are `#[non_exhaustive]`).
+- `portrait/tests.rs` keeps the rules (five names, 256 px), the embedded
+  portraits loading, and every error coming back with its sidecar's file.
+- `docs/engine/boundary.md`: 1219 and 1233 were both done, so the
+  `portrait.rs` row is the separate one 1233 left; it now says moved.
+
+**Deviation:** the private rename lands by its own pin file
+(`assets-private.d/t1222-portraits-picture-set.rev`, `cargo xtask
+assets-pin --add`), not `private-assets --pin` and `assets-private.rev`:
+ADR-0135 replaced that flow after this ticket was written. The game's
+merge lands the private pull request and folds `assets-private.rev`.
+
+Friction: estimate 30 added / 90 removed production lines; measured 57
+added / 161 removed (1.9×, under 2×: 14 of the added are the `ui`
+renames, the rest the wider check's wording).
+
+Nothing for the playtest: no rule or look changes, only where the
+portrait files are read and checked.

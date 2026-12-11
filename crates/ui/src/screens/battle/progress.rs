@@ -652,9 +652,9 @@ fn face_of(
     let expression = LEVEL_UP_EXPRESSIONS
         .iter()
         .copied()
-        .find(|e| art.expression(e).is_some())
+        .find(|e| art.get(e).is_some())
         // check-text: not a data name (an expression's)
-        .or_else(|| art.expressions.first().map(|e| e.name.as_str()))?;
+        .or_else(|| art.pictures.first().map(|e| e.name.as_str()))?;
     Some(FaceView {
         portrait: id.to_owned(),
         expression: expression.to_owned(),
