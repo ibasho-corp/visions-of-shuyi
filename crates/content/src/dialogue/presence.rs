@@ -289,7 +289,7 @@ struct Walk<'a> {
     errors: Vec<ContentError>,
 }
 
-// engine-friction: 1475
+// engine-friction: 1476
 /// An `@if <character>` block a walk is in.
 struct IfBlock<'a> {
     /// How many blocks deep its `@if` is.

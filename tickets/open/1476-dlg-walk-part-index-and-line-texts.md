@@ -1,5 +1,5 @@
 ---
-id: "1475"
+id: "1476"
 title: "The .dlg walk tells a step's block part, and texts_mut tells a line from a caption"
 type: feature
 milestone: "Engine: carve"
@@ -11,7 +11,7 @@ nick_input: none
 completed:
 ---
 
-# 1475 — The `.dlg` walk tells a step's block part, and `texts_mut` tells a line from a caption
+# 1476 — The `.dlg` walk tells a step's block part, and `texts_mut` tells a line from a caption
 
 ## Context
 
@@ -19,7 +19,7 @@ Ticket 1408 moved the game's `.dlg` checks onto the engine's
 `ParsedScene::walk` and `Scene::texts_mut` (engine 2289). Its
 engine-friction review (`docs/engine/friction.md`, the 1408 row) found two
 workarounds, both engine ergonomics (outcome 2), each marked
-`// engine-friction: 1475`:
+`// engine-friction: 1476`:
 
 - `dialogue/presence.rs` needs to know whether a step is in an `@if`
   block's first part or its `@else`. `StepAt` says how deep a step is
@@ -54,7 +54,7 @@ None (the engine ticket itself is asked about in the session that files it).
   each text with whether it is a line (its `LineId`) or a caption.
 - Here, after the pin moves past it: `presence.rs`' `IfBlock` line
   comparison and `stand_in.rs`' address test go onto them; the two
-  `engine-friction: 1475` markers go.
+  `engine-friction: 1476` markers go.
 
 **Out (do not do):**
 - What presence or the stand-ins decide: it stays.
@@ -67,7 +67,7 @@ None (the engine ticket itself is asked about in the session that files it).
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "engine-friction: 1475" crates/` finds nothing.
+- [ ] `grep -rn "engine-friction: 1476" crates/` finds nothing.
 - [ ] `presence.rs` and `stand_in.rs` compare no lines or text addresses to
       find a block part or a caption.
 - [ ] All gates in the `run-gates` skill pass.

@@ -67,7 +67,7 @@ fn says_bare_name(text: &str) -> bool {
     lead::split_tokens(text).any(|part| matches!(part, Part::Token(lead::NAME_TOKEN)))
 }
 
-// engine-friction: 1475
+// engine-friction: 1476
 /// Calls `f` on the text of every line of `scene` (speech, narration,
 /// replies and their reactions), in the order of [`Scene::lines`]: the
 /// engine's [`Scene::texts_mut`] without the captions, which have no line

@@ -115,13 +115,13 @@ None.
   adds it too.
 - **Engine friction**: estimate 30 added, measured 146 added, net −181:
   a refactor, no ratio. Two workarounds (signals), both engine
-  ergonomics, shipped and marked `engine-friction: 1475`: `StepAt` doesn't
+  ergonomics, shipped and marked `engine-friction: 1476`: `StepAt` doesn't
   say which part of an `@if` a step is in (presence compares each step's
   line with the `@else`'s first step), and `Scene::texts_mut` visits
   captions with no way to tell them from lines (stand-ins tell a line by
   its text's address; new test
   `a_caption_takes_no_stand_in_from_the_lines_around_it`). Follow-up
-  ticket 1475; its engine ticket waits on Nick's OK.
+  ticket 1476; its engine ticket waits on Nick's OK.
 
 ### For the Act 1 playtest (1064)
 
