@@ -563,10 +563,13 @@ recruit joins outside battle.
   Chapters 3–5): **0337** barricades · **0338** doors and ledges →
   **1474** placed in Act 1's battles.
 - **M. Element states in Act 1** (Nick, 2026-12-01, 0085: "can start at
-  ch1 but slowly ramp up interactions"): **1442** who carries which
-  element and each chapter's element (Nick decides) · **1091** the tile
+  ch1 but slowly ramp up interactions"): ~~**1442**~~ ✅ decided
+  2026-12-11 (named characters carry one, the lead picks; Wind in
+  Chapter 2, Ice in 3, Lightning in 4) · **1091** the tile
   states → **1439** marks on units · **1441** innate elements and the
-  new spells (also after 1442) · **1443** powder kegs → **1440** on
+  new spells · **1477** a thrown flask per element (after 1439) ·
+  **1478** Vix teaches the elements (after 1440, 1441, 1477) ·
+  **1443** powder kegs → **1440** on
   screen (after 1439) → **1444** Act 1's battles bring them in, a
   chapter at a time (before 1064). Chapters 6–8's battles (0852–0854)
   take them in either order.
@@ -720,8 +723,8 @@ early so every later PR is checked by them.
   Building starts after the Act 1 playtest (1064), with tickets on one
   row able to run side by side:
   1. **1091** element states on tiles (then **1439** marks on units ·
-     **1441** innate elements and the new spells, after 1442 · **1443**
-     powder kegs; then **1440** the states and marks on screen, after
+     **1441** innate elements and the new spells · **1477** a thrown
+     flask per element, after 1439 · **1443** powder kegs; then **1440** the states and marks on screen, after
      1439; all of them → **1444** in Act 1, Lane M) · **1092** timed presses in the
      rules · **1095** the beast army and its Beast Phase · **1099**
      materials and forging gated by chapter · **1277** dungeon delves

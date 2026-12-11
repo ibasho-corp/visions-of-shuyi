@@ -872,7 +872,9 @@ Flier [F] (Sp) ──────┬─► Sky Lancer [F] Sp Sw     ──► St
   the lord's classes (actives on unlock, passives on mastery, as for every
   class). There is **no** extra personal skill, spell or weapon on top.
   Named characters may still have personal spells (`magic.md`), but **the
-  lord has none**.
+  lord has none**. *Since 1442 (2026-12-11):* one exception, the lead
+  picks an innate element before each battle (Nick: "like eevee";
+  `magic.md`, *Who carries which element*).
 - **Numbers** (Nick: "rest sound ok"): the Exile is a bit sturdier and
   slower than the Swordsman, with better Res (so enemy mages don't easily
   kill the lead) and slightly higher total growths (300 against the

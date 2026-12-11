@@ -6,7 +6,7 @@ milestone: Post–Chapter 1
 model: opus-5.5 / gpt-6.1-sol
 effort: high
 status: todo
-blocked_by: ["1091", "1439", "1440", "1441", "1442"]
+blocked_by: ["1091", "1439", "1440", "1441", "1442", "1477"]
 blocks: ["1064"] # Nick (0085): the elements start in Chapter 1, so the Act 1 playtest plays them
 nick_input: answer-first
 completed:
@@ -27,8 +27,18 @@ growing chapter by chapter (Nick):
 > not get too attached to current act 1 "fully balanced" bc we've gotten
 > ahead of the writing so its time to invest in gameplay"
 
-1091, 1439, 1440 and 1441 build the system; 1442 decides who carries
-which element and which element Chapters 2 and 3 add. This ticket puts
+1091, 1439, 1440, 1441 and 1477 build the system. 1442 (2026-12-11,
+`magic.md`, *Who carries which element*) decided the rest: Chapter 1
+has Fire, Water and Oil, Chapter 2 adds **Wind**, Chapter 3 **Ice**,
+and **Lightning** comes in some of Chapter 4's battles, with a table of
+Chapter 4's battles one by one (the agent's starting set: this ticket
+may move one for balance, and says so). Named characters and bosses
+carry an element (the cast and boss tables there); generic enemies
+carry none. Enemies carry no consumables (0501), so an enemy's element
+comes from a boss's arts, a spell the battle file gives an enemy caster
+(the new vows included) and the tiles the battle starts with. The party
+gets a chapter's new element from the flasks the shop sells from that
+chapter (1477) before a recruit brings it. This ticket puts
 it into the battles that are already built: Chapters 1–5's story battles
 (`assets-private/content/battles/ch01.ron` … `ch05.ron`), their fixed
 skirmishes and Act 1's random-skirmish pool (`act1_random_*.ron`), and
@@ -46,10 +56,12 @@ play goes in the Completion notes, under `### For the Act 1 playtest
 ## Scope
 
 **In:**
-- For each built Act 1 battle: the elements its chapter brings (1442),
-  starting tile states from its battle file where the map has a reason
-  (a flooded field, oil in a storehouse), and enemies with innate
-  elements where 1442 gives them.
+- For each built Act 1 battle: the elements its chapter brings (1442's
+  ramp and Chapter 4 tables), starting tile states from its battle file
+  where the map has a reason (a flooded field, oil in a storehouse),
+  bosses with the elements 1442 gives them, and enemy casters given a
+  spell of the chapter's elements where the battle needs a source
+  (Chapter 2's Wind comes from the enemy first).
 - Powder kegs on a map or two if 1443 is done and the map has a place
   for them (Nick: "just some"); otherwise none.
 - The bots' bands for every changed battle back where `playtest-bots.md`
@@ -59,8 +71,8 @@ play goes in the Completion notes, under `### For the Act 1 playtest
   repository's pull request and this PR's pin file).
 
 **Out (do not do):**
-- New lessons, tips or battle notes about reactions: they wait for the
-  writer (0766). If a chapter needs one to be fair, say so in the
+- Vix's lessons and tips about the elements (1478). Battle notes about
+  reactions wait for the writer (0766). If a chapter needs one to be fair, say so in the
   Completion notes and file the writing ticket.
 - New maps (a battle that needs new terrain for its element gets a
   ticket of its own).

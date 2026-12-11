@@ -34,12 +34,22 @@ terrains with their own pictures; a terrain change flashes
 (`crates/core/src/battle/arts.rs`); aiming a tile cast shows the
 terrain a tile would become (`TileView::becomes`).
 
+Since 1442 (2026-12-11): named characters carry an innate element and
+resist their own, so the player must be able to see a unit's element
+(Nick: "we will need some UI mark either on battle map or on hover in
+unit info panel or both to show element if we're doing defenses").
+1441 adds the element's line to the unit info screen and the side
+panel; whether the map shows a mark too, and the picture of each
+element beside its name, is asked here.
+
 ## Nick input
 
 **Decision** (asked before building, `ask-nick`, with picture-look
 mockups): the picture of each state on a tile (wet ground, steam,
 charged, oily; frozen wet ground beside today's ice; burning as today),
-the mark over a unit, and the moment a reaction happens. Search the
+the mark over a unit, the moment a reaction happens, and how a unit's
+own element shows (a mark on the map, on the side panel and unit info,
+or both; 1442). Search the
 bought packs first (`assets-private/library/`, ByteWright's effects
 already in use, 1323), then free ones under ADR-0013. Nick wants drawn
 animation over faked motion and accepts bought art (`look-and-feel.md`,
@@ -54,6 +64,10 @@ and `cargo shuyi frame-png` pictures in the PR.
 - The six states on the battle map in the map scene, painted by every
   map skin (ADR-0038): picture, glyph, Playdate (its pattern map).
 - A unit's mark over its sprite in the scene and every skin.
+- A unit's own element as Nick picks it (1442): its picture beside the
+  info and side panel line, and a map mark if he wants one. If 1441
+  isn't done, leave the picture in the skin's data and a line in 1441
+  to use it.
 - A flash when a state changes, as a terrain change flashes, and a short
   effect when a reaction fires (from Nick's pick).
 - The forecast's reaction line in `ForecastView::notes` (words in
@@ -63,7 +77,8 @@ and `cargo shuyi frame-png` pictures in the PR.
   `THIRD_PARTY_ASSETS.md`; bought art in its credit's `private` list).
 
 **Out (do not do):**
-- The unit info line of a unit's innate element (1441).
+- The unit info and side panel line of a unit's element (1441); this
+  ticket gives it its picture, and the map mark if Nick picks one.
 - Kegs on screen (1443).
 - Changing a rule. A reaction Nick drops for its look goes back to 0085's
   section in `magic.md` in this PR, quoted.
