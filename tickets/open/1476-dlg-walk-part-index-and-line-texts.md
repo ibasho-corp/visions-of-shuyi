@@ -5,8 +5,8 @@ type: feature
 milestone: "Engine: carve"
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
-blocked_by: []
+status: in-progress
+blocked_by: ["engine#3817"]
 nick_input: none
 completed:
 ---
