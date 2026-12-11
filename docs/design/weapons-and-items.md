@@ -620,6 +620,11 @@ Any unit can wear any accessory.
 | Hi-Potion | Restore **40** HP (never above max) (Nick, 0044) | 900 |
 | Elixir | Restore all HP | 3000 |
 
+**Flasks** (1442): one thrown flask per element (Fire, Ice, Water,
+Lightning, Wind, Oil), 200 gold each, thrown 1–3 tiles with an action
+of its own; their rules and when the shop sells each are in `magic.md`,
+*Who carries which element*, *Flasks*.
+
 There is **no third healing tier** between the Hi-Potion and the Elixir
 (Nick: a Mega Potion "doesn't need to exist since it's close to the HP
 limit anyway"). Names are placeholders. Ticket 0013 kept the FE-sized

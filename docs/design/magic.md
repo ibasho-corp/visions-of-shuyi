@@ -469,7 +469,9 @@ Where a strike's element comes from (Nick: "Both"):
   traits themselves are 1434's.
 
 Which class or character has which element, the new spells and who
-learns them, are decided by ticket 1442.
+learns them, are decided by ticket 1442. *Since 1442 (2026-12-11):*
+named characters carry one and classes none; a unit also resists its
+own element; see *Who carries which element*.
 
 ### What a tile can hold
 
@@ -599,12 +601,279 @@ The system is on **from Chapter 1** and grows chapter by chapter (Nick):
 | 4 (the open map) | Different ones per skirmish |
 | 5 on | Everything decided so far |
 
-Which element arrives in Chapters 2 and 3 is ticket 1442's. Act 1's
+*Since 1442 (2026-12-11):* Chapter 1 has Fire, Water and Oil, Chapter 2
+adds **Wind**, Chapter 3 **Ice**, and **Lightning** comes in some of
+Chapter 4's battles; see *Who carries which element*, *The chapter
+ramp*. Act 1's
 built battles are rebalanced around it (Nick: "lets not get too attached
 to current act 1 'fully balanced'"): ticket 1444. A battle may start
 with tiles already in a state (a flooded field, oil in a storehouse),
 from its battle file. Any lesson, tip or battle note about a reaction
 waits for the writer (0766).
+
+### Who carries which element
+
+Decided: 2026-12-11
+Source: ticket 1442
+
+This part fills in what 0085 left open. It changes one rule of *The
+elements* above: classes carry no element; named characters do. The
+story part (where the new vows come from) is in the private
+repository's `story/design/elements.md`.
+
+#### Nick's words
+
+Asked in three rounds with the question pop-up and a page of options
+(<https://claude.ai/artifact/YJ4aZFdrt23EhZXudQBEWL>: the chapter ramp as
+a grid, the cast as a table, each option with a real game and the
+numbers in play), 2026-12-05 to 2026-12-11.
+
+Round 1:
+
+> **Who carries an element** (each named character, like Genshin / each
+> class line from tier 2 / only the gifted, like Triangle Strategy's
+> mages): "I don't hate the idea of A but then I think ch1 needs more
+> variety. It's ok to have some chars with overlap but 1) probably main
+> char can be like eevee (player will be able to select an element,
+> either once permanently or maybe once per battle in prep or some other
+> way) 2) having 2 pairs of overlap in ch1 seems like a lot, I understand
+> we want to ease the onboarding of elements, so it makes some sense, so
+> hopefully they can like element transition later...? like i.e. Maud
+> can optionally "upgrade" to Ice and Tamsin can optionally swap to
+> Lightning or smth? / otherwise B and C are more clean... but if we can
+> make A work it might be the best way... we just have to balance it
+> carefully, like does it mean they get a skill each or infuse their
+> basics or how do we handle, it will be complicated"
+>
+> **Which element Chapters 2 and 3 add** (A: Wind then Ice / B: Oil then
+> Ice / C: Lightning then Ice): "whichever is most flavorful from A or C,
+> works best within the map and the characters"
+>
+> **Oil and Water: vows or things you carry** (Oil a flask and Water a
+> vow / both flasks / all vows): "prob both, prob we can have all
+> elements as consumables in some way"
+
+Round 2:
+
+> **How the lead picks** (once, for good / before each battle / during
+> battle): "probably B, but add capability for C if we decide to swap to
+> that model later, lets not be rigid"
+>
+> **How a character moves to a second element** (on promotion, for good
+> / on promotion, then either / at a story beat): "story beat, but later
+> than act 1, probably at max supp lv or some act 2 main story beat"
+>
+> **What a character's element does:** "research approaches"
+>
+> **What the consumables are like** (thrown flasks / weapon coatings /
+> both): "probably the flasks if we're giving chars innate element since
+> otherwise coating and innate ele conflict"
+>
+> While answering: "we will need some UI mark either on battle map or on
+> hover in unit info panel or both to show element if we're doing
+> defenses"
+
+Round 3, shown six approaches from real games on one fight (Tamsin,
+Fire, attacking a Hound rider in a forest): A, arts carry it (Genshin's
+skill and burst); B, every attack (Honkai: Star Rail); C, a charged move
+(Genshin's burst energy); D, an infusion stance (Genshin's Chongyun); E,
+a same-element boost (Pokémon's same-type bonus, Tactics Ogre: Reborn's
+weapon match); F, a defense (Persona 5's Personas; Fire Emblem: Path of
+Radiance's affinities):
+
+> **What it does:** "A. Arts carry it" and "F. A defense"
+>
+> The two story questions are in the private story part.
+
+The games compared, as checked before asking: Genshin Impact (one
+element per character from their Vision; most normal attacks physical,
+the skill and burst elemental; Chongyun's skill infuses melee attacks
+with Cryo; a burst needs energy), Tactics Ogre: Reborn (one of eight
+elements per unit; ×1.1 when the weapon's matches), Triangle Strategy
+(Frederica casts fire, Corentin ice), Baldur's Gate 3 (the Oil Flask
+and Grease Bottle, thrown, leave a surface fire ignites), Divinity:
+Original Sin 2 (the Water Balloon: no damage, a water surface, Wet for 2
+turns), Honkai: Star Rail (a character's basic attack, skill and
+ultimate all deal their type), Pokémon (a move of its user's type does
+×1.5), Persona 5 (the hero's strengths and weaknesses follow the Persona
+he wears; in Strikers he switches mid-fight), Fire Emblem: Path of
+Radiance (an affinity per unit sets support bonuses), Dark Souls
+(Charcoal and Gold Pine Resin coat a weapon with fire or lightning for a
+minute), Fire Emblem's Thunder tomes (harder, less accurate, more crit
+than Fire).
+
+Rows marked *the agent's starting rule* fill a gap, and Nick may veto
+them. Every number is *tunable*.
+
+#### Who carries one
+
+- **Every named character carries one innate element**: the playable
+  cast and the named bosses (Nick, "A"). **Classes carry none**: Nick
+  picked this over class lines. Generic soldiers have none; a battle
+  file may give one a spell of the chapter's elements, as it can give
+  spells today. Enemies carry no consumables (0501,
+  `weapons-and-items.md`), so no enemy throws a flask. Elementals keep their affinities and cast their spells.
+- **What it does** (Nick: "A" with "F"):
+  - **Its arts strike with it**; plain attacks stay neutral (0085's rule
+    stands). Arts cost weapon durability, so a unit strikes with its
+    element about 2 to 4 times a battle. Example: Tamsin (Fire) uses
+    Unhorse (2 of an Iron Spear's 20 durability) on a Hound rider in a
+    forest: he is marked with Fire and his forest catches. Her plain
+    thrust leaves nothing.
+  - **It defends**: a hit of the unit's own element does **half**
+    (rounded down, as `Resist`) and **leaves no mark**. The tile under
+    the unit still reacts (*the agent's starting rule*). If the unit's
+    class also has an affinity for that element, the stronger one
+    applies, `Absorb` over `Resist`, and they never stack (*the agent's
+    starting rule*). Example: Rue's Fire on Red Harl (Fire) does half what it
+    would do to anyone else, and leaves no mark.
+- **It must show** (Nick: "we will need some UI mark either on battle
+  map or on hover in unit info panel or both"). Whether it is a mark on
+  the map, a line on the side panel and unit info, or both, and how it
+  looks, is asked with mockups in 1440; 1441 builds the info line.
+
+#### The lead picks one
+
+- The lead (Nick: "like eevee") **picks an element before each battle**,
+  in Preparations, from the elements that battle has (*The chapter ramp*
+  below), so the ramp holds by itself (Nick, "B"). Chapter 1's battle
+  has no Preparations: the pick is made before its first Player Phase
+  (*the agent's starting rule*). The last pick stays until changed
+  (*the agent's starting rule*).
+- **Built so a switch during battle can be turned on later** (Nick: "add
+  capability for C if we decide to swap to that model later, lets not be
+  rigid"): when the lead may change element is one setting in the data,
+  not a rule written into the code.
+- This is an exception to the lord's rule in `progression.md` (*The
+  lord's line*: no personal spell, skill or weapon on top of the class).
+
+#### The cast
+
+The agent's assignment, shown to Nick in rounds 1 and 2 (he asked for
+the lead's pick and second elements, and kept the rest). Why each fits
+is in the private story part.
+
+| Who | Class | Joins | Element | Second element, after Act 1 |
+| --- | ----- | ----- | ------- | --------------------------- |
+| The lead | Exile | Ch 1 | picks before each battle | — |
+| Hollis | Guard | Ch 1 | Water | — |
+| Tamsin | Rider | Ch 1 | Fire | Lightning (Nick's example) |
+| Aske | Archer | Ch 1 | Oil | Wind |
+| Maud | Cleric | Ch 1 | Water | Ice (Nick's example) |
+| Rue | Mage | Ch 1 | Fire | — (her upgrade is Kept Promise, 0056) |
+| Joss | Swordsman | Ch 2 | Wind | — |
+| Gil | Brawler | Ch 4 (optional) | Lightning | — |
+| Hedda | Raider | Ch 5 | Ice | — |
+| Oriel | Sorcerer | Ch 6 | Fire | — |
+
+| Boss | Class | Battle | Element |
+| ---- | ----- | ------ | ------- |
+| Red Harl | Brigand | Chapter 1 | Fire |
+| Hendry | Raider | Chapter 2 | Wind |
+| The prior | Mage | Chapter 3 | Ice |
+| Dace | Shadowblade | Chapter 4 (and 8) | Lightning |
+| Chapter 7's boss | set by 0853 | Chapter 7 | set with her battle |
+
+Later named characters get theirs with their chapter's ticket.
+
+#### Second elements, after Act 1
+
+Chapter 1's five fixed characters share three elements, so two pairs
+overlap through Act 1 (Nick: "it makes some sense"). **After Act 1, at a
+story beat** (Nick: "probably at max supp lv or some act 2 main story
+beat"), Tamsin can move to Lightning, Maud to Ice and Aske to Wind.
+Which beat is decided with Act 2. Once unlocked, the player picks
+between the two in Preparations (*the agent's starting rule*: Nick picked
+what unlocks it, not what follows).
+
+#### The chapter ramp
+
+Nick left the pick between Wind-then-Ice and Lightning-then-Ice to the
+agent ("whichever is most flavorful … works best within the map and the
+characters"). **The agent's pick: Wind, then Ice**, Nick may veto it.
+Chapter 2's battle is a race to save a burning village, and Wind is what
+carries a fire onward; Chapter 3's abbey stands in deep water that Ice
+freezes into paths, its boss already casts Frost and Rue learns Frost at
+about the same time (Mage class level 5); Lightning on that much water
+in Chapter 3 would chain across the whole map, so it waits for Chapter
+4, where Gil brings it.
+
+| Chapter | Battle and its terrain | Elements in play | Where they come from |
+| ------- | ---------------------- | ---------------- | -------------------- |
+| 1 | Harrowby Ford: shallow water (22 tiles, wet for good), 52 forest | Fire, Water, Oil | Rue, Tamsin, Harl (Fire); Hollis, Maud, the river (Water); Aske (Oil) |
+| 2 | Kell's Ford: shallow water (44), 33 forest, 5 houses | + **Wind** | Hendry's arts and Hounds given a Wind spell (enemy first); Wind flasks in the first Preparations; Joss joins after |
+| 3 | Greywater Abbey: deep water (166) round the island, the causeway | + **Ice** | the boss's Frost; Rue's Frost; Ice flasks |
+| 4 | Veyne Hall, its skirmishes and the random pool | + **Lightning**, in some battles | Gil at Millhaven Road, Dace at Veyne Hall; Lightning flasks |
+| 5 on | everything | all six | |
+
+Chapter 4, battle by battle (the agent's starting set; 1444 may move
+one for balance):
+
+| Battle | Elements | Terrain that uses them |
+| ------ | -------- | ---------------------- |
+| Aldwater Toll Bridge | Water, Ice, Wind | freeze the river (22) to flank the bridge; push Hounds off it |
+| Millhaven Road | Lightning, Fire, Oil | Gil fights the party with Lightning before he joins; forest, thicket and 12 houses |
+| Veyne Hall | all so far, Lightning from Dace | the river and mill pond past the east wall (41) |
+| Random: burnt farmland | Fire, Wind | 33 burnt tiles, 6 forest |
+| Random: a shallow ford | Water, Ice, Lightning | 18 water tiles |
+| Random: a valley road | Fire, Oil, Wind | 22 forest |
+
+"In play" means what the battle's enemies, starting tile states and
+shop bring; a party member whose element arrived earlier still uses it.
+
+#### Flasks: every element as a consumable
+
+Nick: "prob we can have all elements as consumables in some way", as
+**thrown flasks** ("probably the flasks if we're giving chars innate
+element since otherwise coating and innate ele conflict"). Six, one per
+element. Their numbers are *the agent's starting rules*:
+
+- **Throw** is an action of its own, like using a Potion: it ends the
+  unit's action. A flask goes onto any tile 1–3 away, occupied or not.
+- It does what a **tile cast** of its element does there (*An element
+  meeting a tile*), and **marks a unit** standing on the tile with its
+  element (absorbed or own element: no mark, as above). No damage, no
+  hit roll, no counter.
+- A flask is a **consumable**, brought in the battle pack like a
+  Potion (`weapons-and-items.md`, *Battle pack*). One use each, **200
+  gold** (a Potion is 300).
+- The shop sells each from the chapter its element arrives, the shop
+  opening in Chapter 2: Fire, Water, Oil and Wind flasks from Chapter
+  2, Ice from Chapter 3, Lightning from Chapter 4.
+- Enemies carry none (0501).
+
+#### The new vows
+
+Every element also keeps a vow (Nick: "prob both"). The numbers, in the
+starter spells' format (*the agent's starting rules*; Thunder follows
+Fire Emblem's Thunder: harder, less sure, more crit):
+
+| Spell | Element | Mt | Hit | Crit | Rng | Uses | Cast on a tile |
+| ----- | ------- | -- | --- | ---- | --- | ---- | -------------- |
+| Tide | Water | 3 | 100 | 0 | 1–2 | 10 | Water's row: wet, puts out a fire, washes off oil |
+| Thunder | Lightning | 6 | 75 | 10 | 1–2 | 8 | Lightning's row: wet → charged |
+| Gust | Wind | 3 | 90 | 0 | 1–2 | 8 | Wind's row: a push, a fire jumping on, a swirl |
+| Slick | Oil | 2 | 95 | 0 | 1–2 | 8 | Oil's row: open ground → oily |
+
+Names are placeholders. In the story they are the vows of lost gods come
+back (the private story part), and **who learns them is left to the
+writer** (Nick: "the writer can figure it out. mark it for the writer to
+figure out later"): the bible says class spells are vows a tradition
+teaches, and the Vigil calls these heresy. Until the writer decides, no
+class list has them (*the agent's starting rule*: the class lists stay
+as `progression.md` has them); a battle file may give them to an enemy
+caster of the right chapter. The lists shown to Nick, for the writer
+to start from: Cleric Tide (5); Sorcerer Thunder (1), Slick (3), Gust
+(5); Mystic and Priest Tide (1); Archmage Thunder, Gust, Slick; Arcanist
+and Oracle Tide.
+
+#### Open
+
+- Who learns the new vows, and why a fighter who isn't gifted strikes
+  with an element: the writer's (the private story part).
+- Which story beat unlocks a second element: decided with Act 2.
+- A switch of the lead's element during battle: off, ready to turn on.
+- The element's mark on screen: 1440, with Nick.
 
 ### Light on dark floors
 
@@ -633,8 +902,9 @@ floors (1278).
 ### Open sub-questions
 
 - Which class and character carries which element, the new elements'
-  spells and who learns them, and which element Chapters 2 and 3 bring
-  (1442).
+  spells and who learns them, and which element Chapters 2 and 3 bring:
+  decided by 1442 (*Who carries which element*), with its own open
+  questions there.
 - The pictures of the states, the marks on units and the reactions in
   the picture look (1440, with Nick, from bought art).
 - Forged weapons' traits (1434).
@@ -671,7 +941,7 @@ Every spell has:
 | ----- | ------- |
 | `id`, `name` | |
 | `kind` | `Attack` or `Heal` |
-| `element` | `Fire`, `Ice`, `None` |
+| `element` | `Fire`, `Ice`, `Water`, `Lightning`, `Wind`, `Oil`, `None` (0085) |
 | `might`, `hit`, `crit` | Attack spells only |
 | `heal_power` | Heal spells only |
 | `min_range`, `max_range` | Tiles (Manhattan distance) |
@@ -692,6 +962,8 @@ Every spell has:
 Which classes learn which spell, and at what level, is ticket 0005.
 Whether each one appears in Chapter 1 depends on the roster (0009 and 0803).
 Personal signature spells are added when the cast is written (0701).
+The vows of the new elements (Tide, Thunder, Gust, Slick) are in
+*Who carries which element* (1442).
 
 ### Personal signature spells (*tunable*)
 

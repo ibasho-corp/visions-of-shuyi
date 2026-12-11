@@ -5,10 +5,10 @@ type: design-decision
 milestone: Design decisions
 model: opus-5.5 / gpt-6.1-sol
 effort: high
-status: todo
+status: done
 blocked_by: []
 nick_input: decision
-completed:
+completed: 2026-12-11
 ---
 
 # 1442 — Decide: who carries which element, the new spells, and each chapter's element
@@ -101,5 +101,76 @@ terrain that uses them). Several rounds are likely.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+Decided with Nick over three rounds of the question pop-up (2026-12-05
+to 2026-12-11), with a page of options
+(<https://claude.ai/artifact/YJ4aZFdrt23EhZXudQBEWL>): the chapter ramp
+as a grid switchable between the three ramps, the cast and bosses as
+tables, each option with a real game and the numbers in play. Recorded
+in `docs/design/magic.md`, *Who carries which element*, with Nick's
+words verbatim; the story part is in the private
+`story/design/elements.md` (ibasho-corp/visions-of-shuyi-assets, branch
+`t1442-element-carriers`, its pin file in this PR).
+
+**What Nick decided:**
+- **Named characters carry an element, classes none** ("if we can make
+  A work it might be the best way"). Chapter 1's overlaps are fine for
+  Act 1; Tamsin, Maud and Aske gain a second element at a story beat
+  **after Act 1** ("probably at max supp lv or some act 2 main story
+  beat").
+- **The lead picks one before each battle** ("like eevee"; "probably B,
+  but add capability for C … lets not be rigid": a switch during battle
+  is a setting, off for now).
+- **What it does:** a unit's **arts strike with it** (0085's rule) and
+  it **resists its own element**: half damage, no mark (picked from six
+  approaches researched at his request).
+- **Every element is also a thrown flask** ("prob we can have all
+  elements as consumables in some way"; flasks, not coatings, which
+  would clash with innate elements), and every element keeps a vow.
+- **The new vows are lost gods' vows, come back**; who learns them and
+  why fighters carry elements are left to the writer ("mark it for the
+  writer to figure out later").
+- **A UI mark for a unit's element** on the map, the info panel or both
+  ("we will need some UI mark …"): asked in 1440, the line built by 1441.
+- The ramp between Wind-then-Ice and Lightning-then-Ice he left to the
+  agent ("whichever is most flavorful"): **Wind in Chapter 2, Ice in
+  Chapter 3, Lightning in some of Chapter 4's battles**.
+
+**Deviations from the ticket:**
+- Q1's answer changed 0085's starting rule (a class or a character):
+  classes carry none.
+- "Oil might be an item": Nick made every element both an item and a
+  vow, so a sixth flask and a fourth vow (Slick, Oil) were added.
+- The class lists for the new vows aren't decided: Nick left them to
+  the writer, so no class gets them for now (the agent's starting rule,
+  the null choice), and the lists shown to him are kept for the writer.
+- Enemies throw no flasks: 0501 ("enemies carry no consumables") already
+  says so; the proposal shown in round 2 didn't, and was corrected
+  before recording.
+- One game claim was narrowed after checking: Persona's mid-fight
+  Persona switch was confirmed for Persona 5 Strikers, so the record
+  says that.
+
+**Follow-up tickets:** **1477** a thrown flask for every element (split
+from 1441 to keep each one PR; blocks 1064 through 1444). 1441 rewritten
+(characters only, the defense, the lead's pick and its setting, the four
+vows in no class list, the info lines; title changed to match), 1444
+(the ramp, enemy sources, blocked by 1477), 1440 (a unit's element on
+screen, asked with Nick). `docs/ROADMAP.md` Lane M and the hook's row 1.
+
+### For the Act 1 playtest (1064)
+
+The agent's starting rules in *Who carries which element*, for Nick to
+veto when he plays:
+- Wind in Chapter 2 and Ice in Chapter 3 (his pick delegated), and the
+  Chapter 4 battle-by-battle table.
+- The cast's and bosses' elements (Hollis and Maud Water, Tamsin and Rue
+  Fire, Aske Oil, Joss Wind, Gil Lightning, Hedda Ice, Oriel Fire; Harl
+  Fire, Hendry Wind, the Greywater prior Ice, Dace Lightning).
+- The own-element defense: the tile still reacts; with a class affinity
+  the stronger one applies, never both.
+- The lead's pick: Chapter 1 asks before the first Player Phase; the
+  last pick stays.
+- Flasks: an action that ends the unit's action, 1–3 tiles, a tile cast
+  of the element plus a mark, no damage, 200 gold, sold from the chapter
+  the element arrives.
+- The four vows' numbers (Tide, Thunder, Gust, Slick).
