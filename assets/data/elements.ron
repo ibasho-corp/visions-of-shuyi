@@ -28,6 +28,10 @@
 //   damage: n), Bump(n), Root, Shock(through: "state", reach: n), Hurt(n),
 //   HurtAround(n), Swirl("state"), Onward, Push(n). "The unit" is the one
 //   on the tile. Ids are terrain.ron's and this file's.
+// keg: powder kegs (ticket 1443, magic.md "Powder kegs"): how far the
+//   cross blast reaches each way, its damage to each unit in it, the enemy
+//   actions a lit fuse burns for, and the state a kicked keg slides over
+//   without stopping (any other rough ground stops it).
 (
     ground: "foot",
     states: [
@@ -79,4 +83,5 @@
         (Oil, State("burning"), [Longer(1)]),
         (Oil, Ground, [Set("oily")]),
     ],
+    keg: Some((reach: 2, damage: 10, fuse: 3, slick: Some("frozen"))),
 )

@@ -5,10 +5,10 @@ type: design-decision
 milestone: Design decisions
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: decision
-completed:
+completed: 2026-12-05
 ---
 
 # 0099 — Decide: deep water in rivers, and who can swim
@@ -81,10 +81,10 @@ list).
 
 ## Acceptance criteria
 
-- [ ] `docs/design/terrain.md` says what deep water is, who crosses it at
+- [x] `docs/design/terrain.md` says what deep water is, who crosses it at
       what cost, what ice does to it, and which maps use it.
-- [ ] 0336's steps match the answer.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] 0336's steps match the answer.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -92,3 +92,38 @@ list).
 
 ## Completion notes
 
+Asked on an artifact page with picture-look renders (a staged river with
+deep stretches, a shallow ford and a bridge; Chapter 1's river with deep
+stretches swapped in), then three follow-ups in the question pop-up.
+Recorded in `docs/design/terrain.md` (*Deep water and who swims*, the
+movement table with a `swimming` column, the avoid table) and the design
+index:
+
+- One **deep water** tile: today's `sea` renamed (Nick: sea is deep
+  water; design notes no longer split "sea" from "deep river"), always
+  animated, its look per map. Fliers 1, swimmers 2, nobody else.
+- **The High Lancer swims** (shallow 1, deep 2, land as mounted), beside
+  the Flier at the Lancer's tier-3 choice; its name and mount change
+  later (0611).
+- **Ice** freezes deep water as shallow water, for now.
+- **Maps:** Chapter 1 unchanged; Chapter 2 and the ford skirmish get deep
+  stretches (0336); later Act 1–3 maps choose.
+- **Currents:** probably, on a set-piece river map, not Chapter 1 (0339).
+
+Deviations: mockups in the picture look only (Nick, 2026-11-23: no glyph
+renders for now), not both looks as the ticket said. The staged map file
+(`zz_`) couldn't take Chapter 1's look, so Chapter 1 was rendered by a
+throwaway edit of its own map, put back after. No picture is committed
+(ADR-0118, ADR-0040).
+
+0336 rewritten to match: rename `sea`, add `swimming`, the High Lancer,
+the animated look, ice, Chapter 2 and the ford skirmish; now unblocked by
+this ticket. New tickets: 0611 (decide the swimming rider's name, mount
+and look), 0339 (currents on a set-piece map).
+
+### For the Act 1 playtest (1064)
+
+Nothing for the playtest: a decision only, and Chapter 1 doesn't change.
+The agent's starting rules for 0336 (in `terrain.md`): the swimmer's land
+costs are the mounted ones, it keeps the `Mounted` tag and can't get off
+on deep water; deep water's glyph is the old sea's.

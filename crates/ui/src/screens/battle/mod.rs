@@ -112,6 +112,7 @@ use crate::audio::{MenuSound, SoundId};
 use crate::frames;
 use crate::glyph_buffer::GlyphBuffer;
 use crate::input::Action;
+use crate::map_view::scene::keg;
 use crate::map_view::sprite::drift::Drift;
 use crate::map_view::{CursorView, MapScene, MapSkin, Place, UnitView, range};
 use crate::screen::{
@@ -1758,6 +1759,7 @@ impl BattleScreen {
             },
             Mode::ItemTarget(_) | Mode::SkillTarget(_) => "battle.help.use_target",
             Mode::TalkTarget(_) => "battle.help.talk_target",
+            Mode::KickTarget(_) => "battle.help.kick_target",
             Mode::Targeting(t) => return (Self::help_targeting(ctx, t), None),
             Mode::Combat(_) => "battle.help.combat",
             Mode::AiAction(_) => "battle.help.ai",
@@ -1963,6 +1965,7 @@ impl BattleScreen {
         let mut scene = terrain_scene(&self.state, origin, size);
         scene.clock_ms = clock_ms(ctx);
         scene.look.clone_from(&self.look);
+        keg::lay(&mut scene, &self.state);
         for flash in &self.effects.flashes {
             if let Some(tile) = scene.tile_mut(flash.pos) {
                 tile.flashes.push(flash.strength());
@@ -2027,6 +2030,8 @@ impl BattleScreen {
             Objective::Seize { pos, .. } => scene.tint([pos], range::SEIZE),
             _ => {}
         }
+        // Where the lit kegs would blow up, while their fuses burn.
+        scene.tint(self.state.blast_area(), range::BLAST);
         if let Some(zone) = self.threat.danger() {
             scene.tint(all(zone), range::DANGER);
         }
@@ -2145,6 +2150,7 @@ impl BattleScreen {
             | Mode::SkillTarget(_)
             | Mode::ItemTarget(_)
             | Mode::TalkTarget(_)
+            | Mode::KickTarget(_)
             | Mode::AiAction(_)
             | Mode::MapMenu { .. } => {}
         }
@@ -3186,6 +3192,8 @@ mod heal_aim_tests;
 #[cfg(test)]
 mod item_tests;
 
+#[cfg(test)]
+mod keg_tests;
 #[cfg(test)]
 mod magic_tests;
 #[cfg(test)]

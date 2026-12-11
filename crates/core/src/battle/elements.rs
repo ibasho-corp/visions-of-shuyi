@@ -215,7 +215,7 @@ impl BattleState {
 
     /// Each living unit on `tiles` takes `damage` (it may fall), in the
     /// order of `tiles`.
-    fn hurt_on(
+    pub(super) fn hurt_on(
         &mut self,
         tiles: &[Pos],
         damage: StatValue,
@@ -317,6 +317,7 @@ impl BattleState {
 
     /// Sets `pos` burning, made by `side` ([`crate::element::BurningRule`]):
     /// it burns out at that side's next phase, as a tile cast's fire does.
+    /// A keg there goes off.
     fn ignite(&mut self, pos: Pos, side: Phase, events: &mut Vec<Event>) {
         let table = self.terrain_rules();
         let Some(rule) = table.elements.burning.as_ref() else {
@@ -337,6 +338,7 @@ impl BattleState {
             then: rule.leaves.get(&terrain).copied().unwrap_or(terrain),
             damage: rule.damage,
         });
+        self.set_off_keg(pos);
         self.state_changed(pos, before, events);
     }
 

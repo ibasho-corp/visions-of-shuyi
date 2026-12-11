@@ -98,6 +98,7 @@ fn ranges_are_named_by_their_colours() {
         (range::HEAL, "heal_range"),
         (range::EXIT, "exit_area"),
         (range::SEIZE, "seize_point"),
+        (range::BLAST, "fire"),
     ];
     for (kind, name) in names {
         assert_eq!(kind, RangeName(name));
@@ -106,7 +107,7 @@ fn ranges_are_named_by_their_colours() {
     assert_eq!(range::ALL.len(), names.len());
     // Their letters in the scene's text.
     let marks: String = range::ALL.iter().map(|k| k.mark()).collect();
-    assert_eq!(marks, "dmahes");
+    assert_eq!(marks, "dmahesf");
 }
 
 #[test]

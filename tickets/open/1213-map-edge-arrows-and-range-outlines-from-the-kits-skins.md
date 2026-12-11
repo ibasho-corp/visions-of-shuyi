@@ -37,6 +37,12 @@ edge arrows. That call is not engine#3203's and stays: when the arrows
 move to the kit, keep `paint_over` for the drift, which must still be
 painted over the units and under the arrows and the cursor.
 
+**2026-12-05 (1443):** `OneBitUnits::paint_under` now also paints the
+powder kegs' glyphs (`glyph::paint_kegs`) after the danger zone's dashed
+edge, and `GlyphUnits` and `SpriteUnits` (on glyph terrain) paint them in
+their `paint_under`. That is a game concept, not engine#3203's: when the
+dashed edge moves to the kit, keep `paint_under` for the kegs.
+
 ## Nick input
 
 None. The looks don't change: Nick's B2 fade (full to 35% and back once

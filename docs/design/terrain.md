@@ -1,8 +1,10 @@
 # Terrain
 
-Decided: 2026-09-26; building tiles, capturing and healing tiles 2026-10-22
+Decided: 2026-09-26; building tiles, capturing and healing tiles 2026-10-22;
+barricades, doors and ledges 2026-12-05; deep water and swimming 2026-12-05
 Source: ticket 0301 (Nick revisited the player-facing choices of that ticket);
-ticket 0037 (house, gate, throne; capturing; healing tiles)
+ticket 0037 (house, gate, throne; capturing; healing tiles); ticket 0097
+(barricades, doors and ledges); ticket 0099 (deep water, who swims)
 
 ## Nick's words
 
@@ -78,26 +80,34 @@ question pop-up, mockups of each tile next to the fort in both looks):
 ### Movement types
 
 `foot`, `mounted`, `armored`, `flying` (Nick; the class list in
-`progression.md` uses these).
+`progression.md` uses these), and `swimming` for a rider on a swimming
+animal (Nick, ticket 0099; *Deep water and who swims*, below).
 
 ### Movement costs
 
-Move points to enter one tile; `–` = can't enter. Heavy, Fire Emblem GBA
+Move points to enter one tile; `–` = can't enter. Doors are entered only
+in their directions, and a ledge only downward (*Barricades, doors and
+ledges*, below). Heavy, Fire Emblem GBA
 style: terrain shapes routes (Nick, Q1). Numbers Nick set are **bold**; the
 rest are FE GBA values Nick accepted ("rest of numbers seem ok"). All
 *tunable*.
 
-| Terrain | Foot | Mounted | Armored | Flying |
-| ------- | ---- | ------- | ------- | ------ |
-| plain, road, bridge, floor | 1 | 1 | 1 | 1 |
-| forest | 2 | 3 | 2 | 1 |
-| mountain | **3** | **5** | – | 1 |
-| peak | – | – | – | **3** |
-| fort | 2 | 2 | 2 | 1 |
-| house, gate, throne | 1 | 1 | 1 | 1 |
-| water (river, shallow) | 5 | – | – | 1 |
-| sea | – | – | – | 1 |
-| thicket, wall, door | – | – | – | – |
+| Terrain | Foot | Mounted | Armored | Flying | Swimming |
+| ------- | ---- | ------- | ------- | ------ | -------- |
+| plain, road, bridge, floor | 1 | 1 | 1 | 1 | 1 |
+| forest | 2 | 3 | 2 | 1 | 3 |
+| mountain | **3** | **5** | – | 1 | 5 |
+| peak | – | – | – | **3** | – |
+| fort | 2 | 2 | 2 | 1 | 2 |
+| house, gate, throne | 1 | 1 | 1 | 1 | 1 |
+| water (shallow) | 5 | – | – | 1 | **1** |
+| deep water | – | – | – | 1 | **2** |
+| thicket, wall, door | – | – | – | – | – |
+| barricade (until broken) | – | – | – | – | – |
+| through, one-way or opened door | 1 | 1 | 1 | 1 | 1 |
+
+The `swimming` column on land is the `mounted` column (it is a rider;
+*the agent's starting rule*); its two water costs are Nick's.
 
 - **Horses are not better everywhere** (Nick): mounted units are fastest on
   open ground but pay more than foot units in forest (3 vs 2) and mountains
@@ -107,7 +117,8 @@ rest are FE GBA values Nick accepted ("rest of numbers seem ok"). All
 - **Fliers** (Nick, Q3): cost 1 almost everywhere but are slowed by **peaks**
   (3, *Claude's starting value* inside Nick's "slowed by peaks"). No weather
   for now. Walls, doors and thickets still block them (*Claude's starting
-  rule*, unchanged by Nick's answers).
+  rule*, unchanged by Nick's answers). The doors of 0097 they pass
+  exactly as units on foot do (Nick; *Barricades, doors and ledges*).
 
 ### Getting off and back on a horse
 
@@ -180,6 +191,95 @@ mechanic on it."**, and yes to MattWalkden's riders on the map.
   on foot looks the same as one on a horse in the glyph look and in
   combat.
 
+### Deep water and who swims
+
+Decided: 2026-12-05
+Source: ticket 0099 (Nick, after watching a new player play Chapter 1,
+2026-11-22); built by 0336
+
+**Nick's words:**
+
+> "We should probably have both shallow and deep water. Shallow crossable
+> by what can cross it now w same movement penalties. And deep only by
+> flying or swimming units."
+
+Asked on a page with renders of a river with deep stretches, a shallow
+ford and a bridge, in the picture look (five questions):
+
+> 1. "new tile, but ch1 keeps the shallow water. and anyway, we would have
+>    animated sea too so ch2-5 would also have diff tile"
+> 2. "could be another class is mounted / swimming class, this would be a
+>    promotion for the base mounted class, maybe it's avail in jade reach
+>    for instance, like normally in FE some rider class can choose either
+>    flying or more normal riding. the choice would be flying or normal
+>    riding + swimming. flying can still cover all terrain but probably
+>    normal riding / swimming has some armor advantage or something"
+> 3. "I don't like you saying "sea" vs "deep river", sea to me represents
+>    deep water in the real world [...] For deep water, I guess, freeze
+>    can work same as shallow for now, but I may revisit it"
+> 4. "A and some later act 1 and act 2 and act 3 maps" (A: Chapter 2 and
+>    the ford skirmish)
+> 5. Currents: "probably yes, but not on ch1, at least not yet. Probably
+>    better on some real setpiece map like in OoT's Zora River setpiece"
+
+Follow-ups, in the question pop-up: one deep water tile ("the look will be
+determined based on the map but should always be animated"); the swimmer
+is today's High Lancer ("what is currently known as high lancer can swim
+yes. but likely will get a name change to something more thematic like
+frog rider or something weird. dont know specifics yet"); its costs ("it
+will be riding a swimming animal. so probably shallow 1 / deep 2 makes
+most sense").
+
+**The rules:**
+
+- **Two kinds of water, shallow and deep.** Shallow water (`water`) keeps
+  every rule it has: foot units wade it at 5, mounted and armored units
+  can't enter, fliers pay 1. **Deep water** is one tile wherever it lies,
+  a river, a lake, a harbor or open water: only fliers (1) and swimmers
+  (2) enter it, +10 avoid, no Def bonus. The tile today called `sea`
+  becomes deep water (Nick: sea *is* deep water); there is no separate
+  "deep river".
+- **Its look is always animated**, and each map's look draws it in its
+  own set (Nick). It must read as clearly deeper than shallow water next
+  to it. In the glyph look it is drawn as the old sea was, `≈` on the
+  darker ground (*the agent's starting rule*; Nick didn't ask for glyph
+  renders).
+- **Who swims: the High Lancer.** The Lancer's tier-3 choice stays
+  **Flier** (flies over everything, Leather armor) or **High Lancer**,
+  which now rides a swimming animal: movement type `swimming`, shallow
+  water 1, deep water 2, land as a mounted unit. It keeps its Chain armor,
+  the armor edge over the Flier Nick asked for. Its name and mount will
+  likely change to something more thematic ("frog rider or something
+  weird", Nick); open, see below. No Act 1 unit swims or flies, so in
+  Act 1 deep water is a wall for the whole army.
+- **It is still a rider** (*the agent's starting rules*): it keeps the
+  `Mounted` tag (spears and Unhorse are effective), and it can get off
+  its mount by the rules above, as a foot unit. It can't get off on deep
+  water, where a foot unit can't stand.
+- **Ice freezes deep water as it freezes shallow water** (Nick: "for
+  now, but I may revisit it"): at once and for the battle, walkable as
+  plain by every ground unit; fire melts it back, and a unit that can't
+  stand there is bumped off (`magic.md`). A swimmer stays where it is.
+- **Where deep water goes** (Nick, Q4):
+  - **Chapter 1 keeps its shallow river**, unchanged.
+  - **Chapter 2 (Kell's Ford) and the ford skirmish
+    (`act1_skirmish_ford`)**: the river is deep except at the ford and
+    the bridge, so the ford is the way across on foot.
+  - Chapters 3 to 5's open water is deep water already (the renamed
+    tile).
+  - **Some later Act 1, Act 2 and Act 3 maps**: each map's own ticket
+    chooses, with Nick.
+- **Currents** (Nick: "probably yes"): river water with a direction that
+  carries a unit downstream. **Not on Chapter 1**; kept for a set-piece
+  river map, like Ocarina of Time's Zora's River. How far it carries and
+  when are decided with that map; it would use the one-way tile rule of
+  0338.
+
+**Open, for later:** the High Lancer's new name, mount and look (Nick:
+"dont know specifics yet"; ticket 0611); whether ice on deep water
+changes (Nick "may revisit"); the currents' rules, with their map
+(ticket 0339).
+
 ### Terrain combat bonuses
 
 Fire Emblem GBA style (Nick, Q4): good terrain makes a unit harder to hit
@@ -193,7 +293,7 @@ Numbers are FE GBA values, *tunable*:
 | forest | +1 | +20 |
 | mountain | +2 | +30 |
 | peak | +2 | +40 |
-| water, sea | 0 | +10 |
+| water, deep water | 0 | +10 |
 | fort | +2 | +20 |
 | house | 0 | +10 |
 | gate | +3 | +20 |
@@ -248,6 +348,123 @@ Nick may want **dedicated healing tiles** later (Nick: "potentially
 dedicated heal tiles outside of thrones gates and forts"), a tile whose
 only job is to heal. Open until a map needs one.
 
+### Barricades, doors and ledges
+
+Decided: 2026-12-05
+Source: ticket 0097 (from Nick's note of 2026-11-22); built by 0337
+(barricades), 0338 (doors and ledges) and 1474 (Act 1's battles get
+them)
+
+**Nick's words** (2026-11-22):
+
+> "I want to add breakable terrain / one way directional terrain to the
+> roadmap for some of our battles like barricades (breakable), doors (one
+> way, not from side only front)"
+
+Asked on a page with a board to play on (doors under each reading, a
+barricade to hit) and a picture of Chapter 4 as drawn today. Nick's
+answers (2026-12-05):
+
+> "1a C / 1b A / 1c A / 1d A / 2 A for some, B for some, C for some,
+> wherever is flavorful. Fliers cannot pass doors uniquely but can go
+> thru them if others can already go thru / 3 A, maybe C, note for 0099
+> / 4 all are fine to add and we can continue to add more to act 1 and
+> beyond"
+
+The options he picked from: **1a** who breaks a barricade: A anyone, B
+only axes and fire, **C anyone, but axes and fire do double**; **1b**
+experience: **A none**, B a little, C weapon EXP only; **1c** shots:
+**A arrows and spells pass over it**, B it blocks them; **1d** what's
+left: **A plain ground**, B rubble (cost 2), C rubble with cover;
+**2** doors: A straight through only, B one side only, C locked until
+opened, D his own (**he took D: all three kinds, per door**); **3**
+other one-way ground: **A ledges**, B none, C ledges and currents
+("maybe C": currents go to 0099); **4** which battles: **every spot
+offered**, and more may come.
+
+**Barricades** (a breakable tile; 0337 builds it):
+
+- **What it is.** A tile that blocks the way like a wall until it is
+  broken. It has **HP**, shown in the terrain window, and never hits
+  back. Starting numbers: **20 HP, Def 0, Res 0** (*the agent's
+  starting values*, offered on the page, *tunable*); a battle's map may
+  give one barricade other HP.
+- **Who breaks it.** Anyone, with any weapon or spell, from the
+  weapon's normal range, **enemies too** (Nick, 1a C). **Axes and fire
+  spells do double damage** to it (Nick). Example: Ellery's Iron Sword
+  (Atk 13) takes 13 off a 20 HP barricade; an axe that would do 10
+  does 20 and breaks it in one blow.
+- **Damage.** The attacker's normal damage against its Def or Res,
+  doubled for an axe or a fire spell; the axe's minimum (5) applies
+  before the doubling (*the agent's starting rule*). It never dodges
+  (every attack hits) and nothing crits it (*the agent's starting
+  rule*, like Fire Emblem's walls).
+- **No experience** for hitting or breaking it, neither unit nor weapon
+  EXP (Nick, 1b A): nobody farms a barricade.
+- **Shots pass over it** (Nick, 1c A): range ignores it, as it ignores
+  every wall today. An archer behind a barricade can be shot.
+- **When it breaks** it becomes **plain ground** (floor indoors; Nick,
+  1d A): cost 1, no bonus. The leftover tile is named per barricade
+  on the map (plain outside, floor inside).
+- **Fliers** can't cross a standing barricade (a wall to them, as today;
+  *the agent's starting rule*, matching the doors below).
+
+**Doors** (a tile with a direction; 0338 builds it). Three kinds, and
+**each door on a map is whichever kind suits the spot** (Nick: "wherever
+is flavorful"):
+
+| Kind | How it's passed | Example |
+| ---- | --------------- | ------- |
+| **Through door** (A) | Only straight through: a door in an east–west wall is crossed north–south, both ways, never entered or left from its sides | An arch standing alone in a courtyard |
+| **One-way door** (B) | Only from its front: units go out through it, never back in | A door barred from the inside, a portcullis you drop through |
+| **Locked door** (C) | Nobody passes until it's opened; then it stays open for good and works as a through door | The reliquary's door |
+
+- **Opening a locked door** is an action of a unit standing next to it.
+  Who can open one is *open* (Fire Emblem: a thief, or anyone carrying a
+  door key); 1474 asks Nick before Act 1 uses one, as Act 1 has no door
+  keys today. Until then, a locked door is placed only where the party
+  doesn't need it to win (a way into a chest room, a shortcut).
+- **Everyone follows the same rule**, enemies too.
+- **Fliers obey doors like everyone else** (Nick: "Fliers cannot pass
+  doors uniquely but can go thru them if others can already go thru"): a
+  flier can't fly over a door, but passes it in the same directions as
+  a unit on foot. Walls still stop fliers.
+- A door in a wall line has wall on both sides, so a through door there
+  is a gap in the wall; the rule matters for a door standing alone.
+- Today's `door` tile (impassable to all) is kept for doors that are only
+  scenery; the three kinds are new tiles.
+
+**Ledges** (Nick, 3 A; 0338 builds them with the same rule as a one-way
+door): open ground you **hop down but can't climb**, like Pokémon's
+ledges, for every movement type but fliers, who cross them both ways
+(*the agent's starting rule*: a ledge is a drop, not a wall). Example:
+the low roofs above Chapter 5's quay. Moving down a ledge costs the
+tile below's cost.
+
+**Currents** (Nick, "maybe C"): water that carries a unit downstream is
+left to 0099, which decided them (*Deep water and who swims*, above):
+probably, on a set-piece river map, not Chapter 1 (ticket 0339).
+
+**Which battles** (Nick, 4: "all are fine to add and we can continue to
+add more to act 1 and beyond"). 1474 puts them in, each door's kind
+chosen to suit the spot:
+
+| Battle | Spot (the map's own notes) | Gets |
+| ------ | -------------------------- | ---- |
+| Chapter 3, Greywater Abbey | The breach in the west wall at (15, 11) | A barricade |
+| Chapter 3, Greywater Abbey | The reliquary door at (24, 5) | A door |
+| Chapter 4, Veyne Hall | The gate (13, 12) Dace shut behind him | A barricade or a door |
+| Chapter 4, Veyne Hall | The laundry door (21, 10) that "only looks locked" | A door |
+| Chapter 5, The Envoy's House | The barred back door | A barricade |
+| Chapter 5, The Envoy's House | The flat roofs above the quay | Ledges down to the quay |
+
+These put 0337, 0338 and 1474 on the Act 1 critical path, before the
+Act 1 playtest (1064). Later battles may add more.
+
+**The look** is not decided here: each tile's picture is picked when it
+is built (bought sets first, `look-and-feel.md`); in the glyph look our
+own glyphs, like the gate's portcullis (*the agent's starting rule*).
+
 ## Open sub-questions
 
 - **Fliers as late-game classes** (Nick: "tier 3+"): decided in ticket 0017.
@@ -259,3 +476,6 @@ only job is to heal. Open until a map needs one.
   ticket 0471 chose them with Nick (`look-and-feel.md`, *Art bought
   beside Tiny Tales*); ticket 0460 imported them (2026-11-27).
 - Weather (Nick: "no weather for now").
+- **Barricades, doors and ledges** (0097): who opens a locked door
+  (a thief, a door key) is asked by 1474 before Act 1 places one;
+  currents were decided by 0099 (ticket 0339).

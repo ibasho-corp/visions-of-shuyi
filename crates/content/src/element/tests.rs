@@ -45,6 +45,13 @@ fn the_game_file_loads_into_the_terrain_rules() {
     );
     assert_eq!(rules.reactions.len(), 22);
     assert_eq!(
+        rules.keg,
+        trpg_core::KegRules {
+            slick: Some(StateId::new("frozen")),
+            ..trpg_core::KegRules::default()
+        }
+    );
+    assert_eq!(
         rules.reactions[&(Element::Fire, On::Terrain(id("forest")))],
         [ReactionEffect::Ignite]
     );

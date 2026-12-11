@@ -13,7 +13,7 @@ use crate::element::tests::{ICE, sid, test_rules};
 use crate::element::{StateId, TileState};
 use crate::skill::EffectSource;
 
-fn spells() -> SpellTable {
+pub(super) fn spells() -> SpellTable {
     let mut table = super::spells();
     for (id, element, might) in [
         ("fire", Element::Fire, 5),
@@ -42,7 +42,7 @@ fn spells() -> SpellTable {
     table
 }
 
-fn emap(rows: &[&str]) -> BattleMap {
+pub(super) fn emap(rows: &[&str]) -> BattleMap {
     let mut m = map(rows);
     for (y, row) in rows.iter().enumerate() {
         for (x, c) in row.chars().enumerate() {
@@ -56,7 +56,7 @@ fn emap(rows: &[&str]) -> BattleMap {
 }
 
 /// `map` with `state` on `pos` from the start, as a battle file puts it.
-fn with(mut map: BattleMap, states: &[(Pos, &str)]) -> BattleMap {
+pub(super) fn with(mut map: BattleMap, states: &[(Pos, &str)]) -> BattleMap {
     for &(pos, state) in states {
         map.states.states.insert(
             pos,
@@ -70,7 +70,7 @@ fn with(mut map: BattleMap, states: &[(Pos, &str)]) -> BattleMap {
     map
 }
 
-fn field(map: BattleMap, units: Vec<Unit>) -> BattleState {
+pub(super) fn field(map: BattleMap, units: Vec<Unit>) -> BattleState {
     start(BattleSetup {
         map,
         terrain: Arc::new(TerrainTable {
@@ -83,7 +83,7 @@ fn field(map: BattleMap, units: Vec<Unit>) -> BattleState {
 }
 
 /// A unit knowing every test spell.
-fn mage(id: u32, faction: Faction, pos: Pos) -> Unit {
+pub(super) fn mage(id: u32, faction: Faction, pos: Pos) -> Unit {
     Unit {
         learned: ["fire", "frost", "splash", "spark", "gust", "slick"]
             .iter()
@@ -94,7 +94,7 @@ fn mage(id: u32, faction: Faction, pos: Pos) -> Unit {
 }
 
 /// With `hp` HP (and as many max).
-fn tough(mut u: Unit, hp: StatValue) -> Unit {
+pub(super) fn tough(mut u: Unit, hp: StatValue) -> Unit {
     u.stats.hp = hp;
     u.hp = hp;
     u
@@ -173,11 +173,11 @@ fn hurt(unit: u32, pos: Pos, amount: StatValue) -> Event {
     }
 }
 
-fn state(s: &BattleState, pos: Pos) -> Option<StateId> {
+pub(super) fn state(s: &BattleState, pos: Pos) -> Option<StateId> {
     s.tile_state(pos).cloned()
 }
 
-fn tile(s: &BattleState, pos: Pos) -> TerrainId {
+pub(super) fn tile(s: &BattleState, pos: Pos) -> TerrainId {
     *s.map().tiles.get(pos).unwrap()
 }
 
@@ -188,7 +188,7 @@ fn hp(s: &BattleState, id: u32) -> StatValue {
 const PLAIN: TerrainId = TerrainId(0);
 
 /// Five rows of plain.
-const FIELD: [&str; 5] = [
+pub(super) const FIELD: [&str; 5] = [
     "........", //
     "........", //
     "........", //
@@ -207,7 +207,7 @@ fn caster() -> Vec<Unit> {
     ]
 }
 
-const T: Pos = Pos { x: 2, y: 2 };
+pub(super) const T: Pos = Pos { x: 2, y: 2 };
 
 // ---- Fire --------------------------------------------------------------
 

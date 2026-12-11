@@ -168,8 +168,9 @@ tips show a small moving picture (after **0469**, widened to the tip
 box). **1459** the pictures keep each topic's important part in frame and
 scale to fit, and **1460** window frames stay on screen and apart (Nick,
 2026-12-03). Not yet on the critical path: **0099** deep water and who swims →
-**0336**; **0097** breakable barricades and one-way doors → **0337**,
-**0338** (their decisions say which battles use them).
+**0336**. On it since 0097 (2026-12-05: Chapters 3–5 get them):
+**0337** barricades · **0338** doors and ledges → **1474** Act 1's
+battles get them (before 1064).
 
 **Replaceable graphics** (Nick, 2026-10-01: swapping the map's glyphs for
 sprites from image files must be a small job; ADR-0038): **0231** pictures
@@ -558,8 +559,9 @@ recruit joins outside battle.
   asked again · **0469** → **1321**
   pictures in Vix's tips · **1459** guide pictures framed · **1460**
   window frames on screen and apart. After their decisions say which battles:
-  **0099** → **0336** deep water; **0097** → **0337** barricades ·
-  **0338** one-way doors.
+  **0099** → **0336** deep water. On the Act 1 critical path (0097,
+  Chapters 3–5): **0337** barricades · **0338** doors and ledges →
+  **1474** placed in Act 1's battles.
 - **M. Element states in Act 1** (Nick, 2026-12-01, 0085: "can start at
   ch1 but slowly ramp up interactions"): ~~**1442**~~ ✅ decided
   2026-12-11 (named characters carry one, the lead picks; Wind in

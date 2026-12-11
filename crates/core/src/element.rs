@@ -169,6 +169,35 @@ pub struct ElementRules {
     pub ground: Option<MovementTypeId>,
     /// The reaction table: what each element does to each kind of tile.
     pub reactions: BTreeMap<(Element, On), Vec<ReactionEffect>>,
+    /// Powder kegs' numbers ([`KegRules`]).
+    pub keg: KegRules,
+}
+
+/// Powder kegs' numbers (`magic.md`, *Powder kegs*: each *tunable*). The
+/// default is the design's starting values.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KegRules {
+    /// How far the blast reaches each way from the keg.
+    pub reach: u32,
+    /// Damage to each unit in the blast.
+    pub damage: StatValue,
+    /// The enemy actions a lit fuse burns for.
+    pub fuse: u8,
+    /// The state a kicked keg slides over without stopping (frozen); any
+    /// other rough ground (a move cost of 2 or more for a ground unit)
+    /// stops it.
+    pub slick: Option<StateId>,
+}
+
+impl Default for KegRules {
+    fn default() -> Self {
+        Self {
+            reach: 2,
+            damage: 10,
+            fuse: 3,
+            slick: None,
+        }
+    }
 }
 
 impl ElementRules {
@@ -207,6 +236,15 @@ impl ElementRules {
             .and_then(|mt| table.move_cost(terrain, mt))
             .is_some();
         ground.then(|| row(On::Ground)).flatten().map(|e| (None, e))
+    }
+
+    /// Whether a powder keg can stand on `terrain`: a ground unit can
+    /// stand on it and it holds no state of its own, or the slick one
+    /// (ice; [`KegRules::slick`]).
+    pub fn keg_ground(&self, table: &TerrainTable, terrain: TerrainId) -> bool {
+        let own = self.own_state(terrain);
+        let stands = self.ground.and_then(|mt| table.move_cost(terrain, mt));
+        stands.is_some() && (own.is_none() || own == self.keg.slick.as_ref())
     }
 
     /// Whether `terrain` is open ground: a ground unit can stand on it and

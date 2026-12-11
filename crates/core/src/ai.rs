@@ -45,7 +45,9 @@
 //! ## A unit's decision
 //!
 //! From the tiles it can stop on (only its own tile when
-//! [`Stationary`](AiBehavior::Stationary)):
+//! [`Stationary`](AiBehavior::Stationary)), but those a lit powder keg
+//! would blast ([`BattleState::blast_area`], ticket 1443) unless every one
+//! is (it never kicks a keg):
 //!
 //! 1. [`Healer`](AiBehavior::Healer): casts a heal spell with uses left on
 //!    the most injured ally it can reach (most HP missing, then lowest id),
@@ -511,7 +513,7 @@ impl<'a> Planner<'a> {
         let dests: Vec<Pos> = if unit.ai == AiBehavior::Stationary {
             vec![unit.pos]
         } else {
-            reach.stoppable().iter().collect()
+            out_of_blasts(state, reach.stoppable().iter().collect())
         };
         let flow = self.flow(unit.faction, unit.movement_type(class));
         let distance = flow.get(unit.pos).copied().flatten().unwrap_or(u32::MAX);
@@ -966,6 +968,18 @@ impl<'a> Planner<'a> {
             Rc::new(zone.unwrap_or_else(|_| TileSet::new(tiles.width(), tiles.height())))
         }))
     }
+}
+
+/// `dests` but those in a lit keg's blast ([`BattleState::blast_area`]),
+/// unless every one is.
+fn out_of_blasts(state: &BattleState, dests: Vec<Pos>) -> Vec<Pos> {
+    let blast = state.blast_area();
+    let safe: Vec<Pos> = dests
+        .iter()
+        .copied()
+        .filter(|d| !blast.contains(d))
+        .collect();
+    if safe.is_empty() { dests } else { safe }
 }
 
 /// What `unit` can attack with: every weapon it can wield, then every

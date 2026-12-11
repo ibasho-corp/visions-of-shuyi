@@ -80,8 +80,8 @@ pub use delve::{
     PlannedEnemy, RetryPoint, plan_floor,
 };
 pub use element::{
-    BurningRule, ElementRules, On, ReactionEffect, StateDef, StateId, TerrainState, TileState,
-    TileStates,
+    BurningRule, ElementRules, KegRules, On, ReactionEffect, StateDef, StateId, TerrainState,
+    TileState, TileStates,
 };
 pub use geom::{Dir, Grid, GridSizeError, Pos};
 pub use history::{BattleHistory, Replayed, RewindError};
@@ -93,7 +93,7 @@ pub use item::{
 pub use lead::{LEAD_ID, LeadGender, LeadProfile, Pronouns};
 pub use legal::legal_commands;
 pub use magic::{Affinity, Element};
-pub use map::{BattleMap, TileFeature};
+pub use map::{BattleMap, Keg, TileFeature};
 pub use movement::{
     AttackRange, MoveError, PathError, Reach, ThreatAreas, ThreatPlanner, TileSet, area_tiles,
     attack_tiles, danger_zone, path_cost, reachable, threat_area, threat_tiles, threats_at,

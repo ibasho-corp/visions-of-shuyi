@@ -2,8 +2,8 @@
 //! ADR-0024, ADR-0029, `docs/design/look-and-feel.md`): the tactics kit's
 //! glyph skin (`shuyi_ui::grid::glyph`, ticket 1115), whose tile is two
 //! 8 × 16 cells, with this game's units as two-letter labels and HP bars
-//! ([`units`]), and an arrow glyph at each edge the map goes on past
-//! ([`edges`]).
+//! ([`units`]), the powder kegs as `()` ([`paint_kegs`]), and an arrow
+//! glyph at each edge the map goes on past ([`edges`]).
 
 pub mod units;
 
@@ -14,8 +14,8 @@ use shuyi_ui::grid::skin::{MapColors, UnitPainter};
 
 use super::edges::{self, Side};
 use super::grid::Grid;
-use super::scene::{MapScene, UnitView};
-use crate::color::{Palette, UiColor};
+use super::scene::{MapScene, UnitView, keg};
+use crate::color::{Palette, Rgb, UiColor};
 use crate::glyph_buffer::{Cell, GlyphBuffer};
 use crate::screens::battle::walk::GLYPH_WALK;
 
@@ -51,6 +51,10 @@ pub struct GlyphUnits<'a> {
 }
 
 impl UnitPainter<UnitView> for GlyphUnits<'_> {
+    fn paint_under(&self, scene: &MapScene, grid: &Grid, buf: &mut GlyphBuffer) {
+        paint_kegs(scene, grid, buf, keg_inks(self.palette));
+    }
+
     fn paint(&self, scene: &MapScene, grid: &Grid, buf: &mut GlyphBuffer) {
         for unit in &scene.units {
             if let Some((x, y)) = cell_of(grid, unit.pos) {
@@ -74,6 +78,41 @@ impl UnitPainter<UnitView> for GlyphUnits<'_> {
             if let Some(&cell) = buf.get(x, y) {
                 let fg = cell.bg.lerp(color, brightness);
                 buf.set(x, y, Cell { glyph, fg, ..cell });
+            }
+        }
+    }
+}
+
+/// A powder keg's two glyphs on its tile (1443; *the agent's starting
+/// look*): a barrel seen side on.
+pub const KEG_GLYPHS: [char; 2] = ['(', ')'];
+
+/// The inks of a keg in `palette`: its wood, and while its fuse burns
+/// its fire.
+pub fn keg_inks(palette: &Palette) -> (Rgb, Rgb) {
+    let ink = |name: &str, fallback: UiColor| {
+        palette
+            .lookup(name)
+            .unwrap_or_else(|| palette.get(fallback))
+    };
+    (ink("wood", UiColor::Text), ink("fire", UiColor::Enemy))
+}
+
+/// Paints the powder kegs `scene` places ([`keg`]) as [`KEG_GLYPHS`] over
+/// their tiles, in `unlit`'s ink, or `lit`'s while the fuse burns; the
+/// tile's background (its terrain, the blast's tint) stays.
+pub fn paint_kegs(scene: &MapScene, grid: &Grid, buf: &mut GlyphBuffer, (unlit, lit): (Rgb, Rgb)) {
+    for &(x, y) in scene.look.props.keys() {
+        let (Some(burning), Some((cx, cy))) = (
+            keg::at(scene, (x, y)),
+            cell_of(grid, trpg_core::Pos::new(x, y)),
+        ) else {
+            continue;
+        };
+        let fg = if burning { lit } else { unlit };
+        for (cx, glyph) in (cx..).zip(KEG_GLYPHS) {
+            if let Some(&cell) = buf.get(cx, cy) {
+                buf.set(cx, cy, Cell { glyph, fg, ..cell });
             }
         }
     }

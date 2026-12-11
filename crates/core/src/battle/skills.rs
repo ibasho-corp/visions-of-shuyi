@@ -329,10 +329,10 @@ impl BattleState {
         out
     }
 
-    /// Whether a unit of movement type `mt` can enter `pos` (a blocked tile:
-    /// never).
+    /// Whether a unit of movement type `mt` can enter `pos` (a blocked tile
+    /// or a keg's: never).
     pub(super) fn enterable(&self, pos: Pos, mt: MovementTypeId) -> bool {
-        !self.map.blocked.contains(&pos)
+        !self.map.blocks(pos)
             && self
                 .map
                 .tiles

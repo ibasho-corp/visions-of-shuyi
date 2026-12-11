@@ -1,4 +1,5 @@
-use trpg_content::portrait::{REQUIRED_EXPRESSIONS, parse_portrait};
+use shuyi_assets::picture_set::PictureSetDef;
+use trpg_content::portrait::{EXPRESSIONS, PORTRAITS_DIR, RULES};
 use trpg_content::{ImageInfo, ImageTable};
 
 use super::*;
@@ -250,7 +251,7 @@ fn the_stub_is_a_sidecar_the_game_loads() {
         stub,
         "// Made by `cargo xtask portrait-import`. The first five are the expressions\n\
          // dialogue needs: point each at the closest bought one (ticket 0706).\n\
-         (\n    character: \"knight_a\",\n    expressions: {\n        \
+         (\n    id: \"knight_a\",\n    pictures: {\n        \
          \"neutral\": \"knight_a/neutral.png\",\n        \
          \"happy\": \"knight_a/smile.png\",\n        \
          \"angry\": \"knight_a/stern.png\",\n        \
@@ -271,12 +272,15 @@ fn the_stub_is_a_sidecar_the_game_loads() {
             .map(|path| (path, size))
             .collect(),
     );
-    let portrait = parse_portrait("knight_a.ron", "knight_a", &stub, &images).unwrap();
-    assert_eq!(portrait.expressions.len(), 11);
-    for required in REQUIRED_EXPRESSIONS {
-        assert!(portrait.expression(required).is_some(), "{required}");
+    let def = PictureSetDef::from_source("knight_a.ron", "knight_a", &stub, &RULES).unwrap();
+    let portrait = def
+        .resolve("knight_a.ron", PORTRAITS_DIR, &images, None, &RULES)
+        .unwrap();
+    assert_eq!(portrait.pictures.len(), 11);
+    for required in EXPRESSIONS {
+        assert!(portrait.get(required).is_some(), "{required}");
     }
-    let image = |name| portrait.expression(name).map(|e| e.image.path());
+    let image = |name| portrait.get(name).map(|e| e.image.path());
     assert_eq!(image("angry"), Some("portraits/knight_a/stern.png"));
 }
 

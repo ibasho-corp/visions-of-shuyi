@@ -43,9 +43,50 @@ pub mod range {
     /// The tile a Seize objective is won on (0488): always shown, under
     /// whoever stands on it.
     pub const SEIZE: RangeName = RangeName(UiColor::SeizePoint.name());
+    /// Where the lit powder kegs would blow up (1443): always shown while
+    /// a fuse burns, in the fire's colour (the palette has no room for a
+    /// colour of its own: the debug sampler's 65, `debug.rs`).
+    pub const BLAST: RangeName = RangeName("fire");
 
     /// Every range.
-    pub const ALL: [RangeName; 6] = [DANGER, MOVE, ATTACK, HEAL, EXIT, SEIZE];
+    pub const ALL: [RangeName; 7] = [DANGER, MOVE, ATTACK, HEAL, EXIT, SEIZE, BLAST];
+}
+
+/// The powder kegs on the battle map (ticket 1443), as the scene's props
+/// ([`MapScene::look`]): the picture look draws them from its tileset by
+/// these names, the glyph looks paint them themselves.
+pub mod keg {
+    use crate::prelude::*;
+
+    use trpg_core::BattleState;
+
+    use super::MapScene;
+
+    /// A keg whose fuse isn't lit.
+    pub const UNLIT: &str = "keg";
+    /// A keg whose fuse burns.
+    pub const LIT: &str = "keg_lit";
+
+    /// Places `state`'s kegs on `scene`'s props, by their tiles.
+    pub fn lay(scene: &mut MapScene, state: &BattleState) {
+        for keg in state.kegs() {
+            let name = if keg.fuse.is_some() { LIT } else { UNLIT };
+            scene
+                .look
+                .props
+                .insert((keg.pos.x, keg.pos.y), name.to_owned());
+        }
+    }
+
+    /// Whether `scene` has a keg on `pos` (in map coordinates), and
+    /// whether it is lit.
+    pub fn at(scene: &MapScene, pos: (i32, i32)) -> Option<bool> {
+        match scene.look.props.get(&pos)?.as_str() {
+            UNLIT => Some(false),
+            LIT => Some(true),
+            _ => None,
+        }
+    }
 }
 
 /// What a dark floor lays on the battle map (ticket 1278, `delves.md`,

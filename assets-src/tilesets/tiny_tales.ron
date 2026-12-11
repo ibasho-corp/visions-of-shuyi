@@ -47,6 +47,9 @@
 // pictures on each tile at their own size, a plain sheet's `frames`
 // frames of `frame` pixels side by side, each sprite of `at` at its
 // top-left pixel in the tile and starting on its own frame.
+//
+// Ticket 1443: a look's `small_props` are props one tile tall, each a
+// tile (`props` are two tall).
 (
     // Each of our terrains' own tile, painted first, unless a look below
     // has another. What stands on grass has the grass; water under a
@@ -465,6 +468,12 @@
             props: {
                 "lamp": ("elv-games/tilesets/rogue-adventure/RA_Jungle_Animation.png", 256),
             },
+            // The powder kegs (ticket 1443): the Exteriors set's closed barrel,
+            // (12, 7), one tile; a lit one is told by its blast's tint.
+            small_props: {
+                "keg": ("overworld/Set_B_Exteriors", 124),
+                "keg_lit": ("overworld/Set_B_Exteriors", 124),
+            },
             // The forest's trees (ticket 1356; 0096: trees by footprint):
             // ELV's animated green trees, the two wide ones, which fit a
             // crown of 3 x 3 tiles. Each sheet is 12 frames of 64 x 80 px,
@@ -492,6 +501,10 @@
                      "house", "gate", "throne", "throne_left", "throne_right", "door", "roof", "house_wall", "lintel", "house_door",
                      "hedge", "well", "rack", "campfire", "desk", "papers", "candle", "shelf", "rug",
                      "banner", "crest"],
+            small_props: {
+                "keg": ("overworld/Set_B_Exteriors", 124),
+                "keg_lit": ("overworld/Set_B_Exteriors", 124),
+            },
         ),
         // A map indoors: the Dungeons set (Fortress). Water is a pool in
         // the floor; the terrains the set lacks keep their outdoor
@@ -507,6 +520,10 @@
                      "house", "gate", "throne", "throne_left", "throne_right", "door", "roof", "house_wall", "lintel", "house_door",
                      "hedge", "well", "rack", "campfire", "desk", "papers", "candle", "shelf", "rug",
                      "banner", "crest"],
+            small_props: {
+                "keg": ("overworld/Set_B_Exteriors", 124),
+                "keg_lit": ("overworld/Set_B_Exteriors", 124),
+            },
         ),
     },
 )

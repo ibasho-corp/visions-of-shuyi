@@ -956,11 +956,12 @@ mod tests {
     fn the_notes_face_fades_with_the_menu() {
         let mut c = ctx();
         let mut guide = c.game.content.portraits["test_lord"].clone();
-        let first = guide.expressions[0].clone();
-        guide.expressions.push(trpg_content::portrait::Expression {
-            name: "neutral".into(),
-            ..first
-        });
+        let first = guide.pictures[0].clone();
+        guide.pictures.push(trpg_content::portrait::Expression::new(
+            "neutral",
+            first.image,
+            first.size,
+        ));
         c.game.content.portraits.insert("guide".into(), guide);
         let (image, size) = c.game.content.title.logo.unwrap();
         let logo = logo_sprite(image, size);

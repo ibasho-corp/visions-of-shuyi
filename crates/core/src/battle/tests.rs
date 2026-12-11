@@ -3587,6 +3587,7 @@ mod art;
 mod beast;
 mod bots;
 mod elements;
+mod kegs;
 mod mount;
 mod progression;
 mod reactions;

@@ -19,8 +19,9 @@
 //!   with their cheapest cost) and *stoppable* tiles (passable and empty,
 //!   plus the start tile, always).
 //! - **Blocked tiles.** A tile of the map's
-//!   [`blocked`](BattleMap::blocked) set (a downed unit lies there) can't
-//!   be entered by anyone, as if impassable.
+//!   [`blocked`](BattleMap::blocked) set (a downed unit lies there) or
+//!   holding a powder keg ([`BattleMap::blocks`]) can't be entered by
+//!   anyone, as if impassable.
 //! - **Stopping tiles** (Hold the Ford, `combat-arts.md`): a tile next to
 //!   a unit hostile to the mover that holds a stance which
 //!   [stops enemies](crate::skill::TimedMods::stops_enemies) ends the move
@@ -341,7 +342,7 @@ fn search(
             closed.insert(other.pos);
         }
     }
-    for &pos in &map.blocked {
+    for &pos in map.blocked.iter().chain(map.kegs.iter().map(|k| &k.pos)) {
         closed.insert(pos);
     }
     let step_cost = |pos: Pos| {
@@ -437,7 +438,7 @@ pub fn path_cost(
             return Err(PathError::Hostile { index });
         }
         let step = Some(to)
-            .filter(|to| !map.blocked.contains(to))
+            .filter(|&to| !map.blocks(to))
             .and_then(|to| map.move_cost(terrain, to, movement_type))
             .ok_or(PathError::Impassable { index })?;
         total = total.saturating_add(u32::from(step));

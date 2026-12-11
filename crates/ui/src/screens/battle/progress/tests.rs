@@ -12,16 +12,12 @@ fn the_leads_pages_show_the_portrait_of_their_gender() {
     let portraits: BTreeMap<String, Portrait> = ["lead_m", "lead_f", "test_lord"]
         .iter()
         .map(|id| {
-            let p = Portrait {
-                character: (*id).into(),
-                expressions: vec![],
-            };
+            let p = Portrait::new(*id, vec![]);
             ((*id).to_string(), p)
         })
         .collect();
     let shown = |gender, id: Option<&str>| {
-        portrait_of(&portraits, &LeadProfile::new("Ren", gender), id)
-            .map(|(_, p)| p.character.clone())
+        portrait_of(&portraits, &LeadProfile::new("Ren", gender), id).map(|(_, p)| p.id.clone())
     };
     assert_eq!(
         shown(LeadGender::Male, Some(LEAD_ID)).as_deref(),
@@ -379,11 +375,11 @@ fn a_level_up_shows_the_face_of_its_portrait_or_none() {
     let f = face(&pb).expect("the test lord has a portrait");
     assert_eq!(f.portrait, "test_lord");
     let art = &c.game.content.portraits["test_lord"];
-    assert!(art.expression(&f.expression).is_some());
+    assert!(art.get(&f.expression).is_some());
     let wanted = LEVEL_UP_EXPRESSIONS
         .iter()
-        .find(|e| art.expression(e).is_some())
-        .map_or(art.expressions[0].name.as_str(), |e| *e);
+        .find(|e| art.get(e).is_some())
+        .map_or(art.pictures[0].name.as_str(), |e| *e);
     assert_eq!(f.expression, wanted);
     // Someone without a portrait: none.
     let none = BTreeMap::new();
@@ -391,14 +387,8 @@ fn a_level_up_shows_the_face_of_its_portrait_or_none() {
     assert_eq!(face_of((&none, &lead), Some("test_lord")), None);
     assert_eq!(face_of((&c.game.content.portraits, &lead), None), None);
     // A portrait without any expression: none.
-    let blank: BTreeMap<String, Portrait> = [(
-        "test_lord".to_owned(),
-        Portrait {
-            character: "test_lord".into(),
-            expressions: vec![],
-        },
-    )]
-    .into();
+    let blank: BTreeMap<String, Portrait> =
+        [("test_lord".to_owned(), Portrait::new("test_lord", vec![]))].into();
     assert_eq!(face_of((&blank, &lead), Some("test_lord")), None);
 }
 

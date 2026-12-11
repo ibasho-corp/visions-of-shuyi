@@ -63,7 +63,7 @@ fn depth(mode: &Mode) -> u8 {
         | Mode::RestartPrompt(_)
         | Mode::SuspendPrompt(_) => 2,
 
-        Mode::List { .. } | Mode::TalkTarget(_) => 3,
+        Mode::List { .. } | Mode::TalkTarget(_) | Mode::KickTarget(_) => 3,
         Mode::Targeting(_) | Mode::CastTarget(_) | Mode::SkillTarget(_) | Mode::ItemTarget(_) => 4,
     }
 }

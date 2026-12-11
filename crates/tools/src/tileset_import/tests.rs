@@ -1434,6 +1434,33 @@ fn a_prop_is_packed_two_cells_tall_with_its_frames() {
     );
 }
 
+/// A small prop (ticket 1443: the powder keg) is one tile, packed as a
+/// terrain tile is; its name is its own.
+#[test]
+fn a_small_prop_is_packed_one_cell_tall() {
+    let temp = Temp::new("small_prop").with_sheet("lib");
+    with_plain(&temp);
+    let looks = format!(r#""outdoor": (layers: [], small_props: {{ "keg": ("{PLAIN}", 3) }}),"#);
+    let map = plain_mapping("", &looks, "");
+    let imported = import(&temp.0.join("lib"), &map, &terrains(), &fire).unwrap();
+    let [(name, at, size)] = &imported.own.props[..] else {
+        panic!("{:?}", imported.own.props);
+    };
+    assert_eq!((name.as_str(), *size), ("keg", (16, 16)));
+    assert_eq!(cell_color(&imported.image, *at), plain_color(3));
+    assert!(list(&map).contains(
+        "prop  keg        pack/plain.png tile 3
+"
+    ));
+    let both = format!(
+        r#""outdoor": (layers: [], props: {{ "keg": ("{PLAIN}", 1) }}, small_props: {{ "keg": ("{PLAIN}", 3) }}),"#
+    );
+    assert_eq!(
+        check(&plain_mapping("", &both, ""), &terrains()),
+        Err("look \"outdoor\": prop \"keg\" is listed twice".to_owned())
+    );
+}
+
 #[test]
 fn a_strip_and_a_patch_are_checked_with_the_mapping() {
     let terrains = terrains();

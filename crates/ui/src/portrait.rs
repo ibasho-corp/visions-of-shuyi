@@ -42,7 +42,7 @@ pub fn draw_portrait_in(
     dim: f32,
     mirror: bool,
 ) -> bool {
-    let Some(expression) = portrait.expression(expr) else {
+    let Some(expression) = portrait.get(expr) else {
         return false;
     };
     let picture = (expression.image, expression.size);

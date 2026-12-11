@@ -925,6 +925,11 @@
         text: "{Cursor} NEXT TARGET · {Select} TALK · {Cancel} BACK",
     ),
     (
+        key: "battle.help.kick_target",
+        source: "{Cursor} next keg · {Select} kick · {Cancel} back",
+        text: "{Cursor} NEXT KEG · {Select} KICK · {Cancel} BACK",
+    ),
+    (
         key: "battle.help.combat",
         source: "{Cancel} skip · hold {Confirm} fast",
         text: "{Cancel} SKIP · HOLD {Confirm} FAST",
@@ -1017,6 +1022,7 @@
     (key: "battle.menu.talk", source: "Talk", text: "TALK"),
     (key: "battle.menu.dismount", source: "Dismount", text: "DISMOUNT"),
     (key: "battle.menu.mount", source: "Mount", text: "MOUNT"),
+    (key: "battle.menu.kick", source: "Kick", text: "KICK"),
     (key: "battle.menu.skill", source: "Skill", text: "SKILL"),
     (key: "battle.menu.item", source: "Item", text: "ITEM"),
     (key: "battle.menu.equip", source: "Equip", text: "EQUIP"),
@@ -1428,6 +1434,7 @@
     (key: "battle.rewind.shopped", source: "{who} visited a shop", text: "{who} VISITED A SHOP"),
     (key: "battle.rewind.opened", source: "{who} opened a chest", text: "{who} OPENED A CHEST"),
     (key: "battle.rewind.evacuated", source: "{who} evacuated a house", text: "{who} EVACUATED A HOUSE"),
+    (key: "battle.rewind.kicked", source: "{who} kicked a keg", text: "{who} KICKED A KEG"),
     (key: "battle.rewind.cast", source: "{who} cast {what}", text: "{who} CAST {what}"),
     (
         key: "battle.rewind.cast_on",

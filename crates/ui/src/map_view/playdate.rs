@@ -92,6 +92,9 @@ impl UnitPainter<UnitView> for OneBitUnits<'_> {
         for rect in marks::danger_edges(scene, grid) {
             buf.add_overlay(Overlay::new(rect, dashes, Layer::Under));
         }
+        // A lit keg stands in its blast's black fill: in white.
+        let white = self.palette.get(UiColor::White);
+        super::glyph::paint_kegs(scene, grid, buf, (self.inks.other, white));
     }
 
     fn paint(&self, scene: &MapScene, grid: &Grid, buf: &mut GlyphBuffer) {

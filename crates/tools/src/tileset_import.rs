@@ -572,6 +572,10 @@ pub struct LookMap {
     /// two tiles tall, the cell below it its bottom.
     #[serde(default)]
     pub props: BTreeMap<String, TileRef>,
+    /// The pictures a map may place that are one tile tall (ticket 1443:
+    /// the powder kegs), each a tile.
+    #[serde(default)]
+    pub small_props: BTreeMap<String, TileRef>,
     /// The trees standing on its forest (ticket 1356), if it has any.
     #[serde(default, deserialize_with = "some")]
     pub trees: Option<TreesMap>,
@@ -1868,8 +1872,15 @@ pub fn check(mapping: &Mapping, terrains: &[String]) -> Result<(), String> {
         if let Some(layer) = lacking {
             return Err(format!("{what}: no layer \"{layer}\""));
         }
-        if look.props.contains_key("") {
+        if look.props.contains_key("") || look.small_props.contains_key("") {
             return Err(format!("{what}: a prop needs a name"));
+        }
+        if let Some(name) = look
+            .small_props
+            .keys()
+            .find(|n| look.props.contains_key(*n))
+        {
+            return Err(format!("{what}: prop \"{name}\" is listed twice"));
         }
         if let Some(trees) = &look.trees {
             known(&format!("{what}: trees"), &trees.of, terrains)?;
@@ -1939,6 +1950,11 @@ pub fn import(
             let at = prop_cell(&mut packer, sheet, *top);
             let at = at.map_err(|e| format!("{what}: prop \"{prop}\": {e}"))?;
             text.props.push((prop.clone(), at, PROP_PX));
+        }
+        for (prop, (sheet, tile)) in &look.small_props {
+            let at = packer.cell(sheet, *tile, "");
+            let at = at.map_err(|e| format!("{what}: prop \"{prop}\": {e}"))?;
+            text.props.push((prop.clone(), at, (TILE, TILE)));
         }
         looks.push((name.clone(), text));
     }
@@ -2171,6 +2187,9 @@ pub fn list(mapping: &Mapping) -> String {
                 out,
                 "  prop  {prop:<10} {sheet} tile {top} and the one below"
             );
+        }
+        for (prop, (sheet, tile)) in &look.small_props {
+            let _ = writeln!(out, "  prop  {prop:<10} {sheet} tile {tile}");
         }
     }
     out

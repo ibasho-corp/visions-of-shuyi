@@ -36,6 +36,7 @@ fn the_registry_lists_its_kinds_and_their_formats() {
         r#"("animation set", ["animation-set"])"#,
         r#"("dialogue", ["dlg"])"#,
         r#"("keymap", ["keymap"])"#,
+        r#"("picture set", ["picture-set"])"#,
         r#"("map", ["map"])"#,
         r#"("cinematic", ["cinematic"])"#,
         r#"("AI weights", ["ron"])"#,

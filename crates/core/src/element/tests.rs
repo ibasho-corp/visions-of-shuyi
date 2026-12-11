@@ -113,6 +113,10 @@ pub(crate) fn test_rules() -> ElementRules {
         }),
         ground: Some(MovementTypeId(0)),
         reactions: rows.into_iter().collect(),
+        keg: KegRules {
+            slick: Some(sid("frozen")),
+            ..KegRules::default()
+        },
     }
 }
 

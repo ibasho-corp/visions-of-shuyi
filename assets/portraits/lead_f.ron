@@ -2,8 +2,8 @@
 // test_lord so dialogue tests and the New Game screen (0801) have
 // something to show. The real lead portraits come with ticket 0706.
 (
-    character: "lead_f",
-    expressions: {
+    id: "lead_f",
+    pictures: {
         "neutral": "lead_f/neutral.png",
         "happy": "lead_f/happy.png",
         "angry": "lead_f/angry.png",

@@ -237,6 +237,7 @@ impl RewindScreen {
         let mut scene = super::terrain_scene(shown, camera.origin, size);
         scene.clock_ms = super::clock_ms(ctx);
         scene.look.clone_from(&frame.look);
+        crate::map_view::scene::keg::lay(&mut scene, shown);
         for unit in shown.units() {
             scene.push_unit(UnitView::of(unit));
         }
@@ -402,6 +403,7 @@ pub fn describe(r: &Replayed, words: Words<'_>) -> String {
                 UnitAction::Shop { .. } => did("battle.rewind.shopped", who),
                 UnitAction::Open => did("battle.rewind.opened", who),
                 UnitAction::Evacuate => did("battle.rewind.evacuated", who),
+                UnitAction::Kick { .. } => did("battle.rewind.kicked", who),
                 UnitAction::Cast { spell, target, .. } => {
                     let spell = s
                         .spells()

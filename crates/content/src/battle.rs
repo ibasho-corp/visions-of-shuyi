@@ -8,8 +8,8 @@ use alloc::collections::{BTreeMap, BTreeSet};
 use serde::Deserialize;
 use trpg_core::{
     AiBehavior, BattleDef, BattleKind, BattleMap, BattleMusic, BattleNote, CharacterId, ClassTable,
-    Defeat, Difficulty, Faction, ItemDef, ItemId, ItemTable, Leftovers, Level, LoadoutDef, Loot,
-    Objective, Phase, PlayerSlot, Pos, Reinforcement, Role, StateId, TerrainId, TerrainTable,
+    Defeat, Difficulty, Faction, ItemDef, ItemId, ItemTable, Keg, Leftovers, Level, LoadoutDef,
+    Loot, Objective, Phase, PlayerSlot, Pos, Reinforcement, Role, StateId, TerrainId, TerrainTable,
     TileRect, TileState, Trigger, Turn, Unit, UnitId, VillageGoal, default_map_label,
 };
 
@@ -114,6 +114,10 @@ struct RawBattle {
     /// `states: [((3, 4), "wet")]`, for good until a reaction changes them.
     #[serde(default)]
     states: Vec<((i32, i32), String)>,
+    /// Powder kegs (ticket 1443): `kegs: [(3, 4)]`, at most
+    /// [`MAX_KEGS`].
+    #[serde(default)]
+    kegs: Vec<(i32, i32)>,
     /// Whether the map is dark (ticket 1278, `delves.md`, *The dark*):
     /// each unit sees only the tiles near it. A delve's floors are; `false`
     /// if left out.
@@ -458,6 +462,7 @@ fn build_on(
             unit
         })
         .collect();
+    v.kegs(&raw.kegs, &mut map);
     // The slots numbered after the enemies come before the reinforcements.
     let late = raw.player_slots.iter().filter(|s| s.after_enemies).count();
     next_id = next_id.saturating_add(u32::try_from(late).unwrap_or(u32::MAX));
@@ -531,6 +536,10 @@ fn build_on(
         seed: raw.seed,
     })
 }
+
+/// The most powder kegs a map may hold (`magic.md`, *Powder kegs*: "2–4
+/// kegs on a map at most").
+pub const MAX_KEGS: usize = 4;
 
 fn pos((x, y): (i32, i32)) -> Pos {
     Pos::new(x, y)
@@ -751,6 +760,41 @@ impl<'a, 'r> Checker<'a, 'r> {
                     rounds_left: None,
                 },
             );
+        }
+    }
+
+    /// Puts the `kegs` on `map`, checking each: at most [`MAX_KEGS`], on a
+    /// tile of the map a keg can stand on
+    /// ([`ElementRules::keg_ground`](trpg_core::ElementRules::keg_ground)),
+    /// not on a unit's starting tile, once.
+    fn kegs(&mut self, kegs: &[(i32, i32)], map: &mut BattleMap) {
+        if kegs.len() > MAX_KEGS {
+            self.err(format!(
+                "kegs: {} kegs; a map has at most {MAX_KEGS}",
+                kegs.len()
+            ));
+        }
+        let table = self.refs.terrain;
+        for (i, &at) in kegs.iter().enumerate() {
+            let at = pos(at);
+            let what = format!("keg at ({}, {})", at.x, at.y);
+            let problem = match map.tiles.get(at) {
+                None => Some("outside the map".to_owned()),
+                Some(&t) if !table.elements.keg_ground(table, t) => {
+                    Some("a keg can't stand there".to_owned())
+                }
+                Some(_) if map.keg_at(at).is_some() => Some("listed twice".to_owned()),
+                Some(_) => self.taken.get(&at).map(|u| format!("{u} starts there")),
+            };
+            if let Some(problem) = problem {
+                self.err(format!("{what}: {problem}"));
+                continue;
+            }
+            map.kegs.push(Keg {
+                id: u8::try_from(i).unwrap_or(u8::MAX),
+                pos: at,
+                fuse: None,
+            });
         }
     }
 
@@ -1278,6 +1322,7 @@ pub(crate) fn floor(
         triggers: Vec::new(),
         battle_notes: Vec::new(),
         states: Vec::new(),
+        kegs: Vec::new(),
         dark: true,
         place_name: None,
         village: None,

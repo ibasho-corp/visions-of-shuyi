@@ -67,7 +67,8 @@ impl MapSkin {
 /// This game's units as the sprite skin shows them: under them, the trees
 /// of the map's look and a light square for a unit a battle note picks
 /// out (with terrain tiles), or the terrain's glyphs taken off a standing
-/// unit's tile (on glyph terrain); then their pictures, and their HP bars
+/// unit's tile and the powder kegs' glyphs (on glyph terrain); then their
+/// pictures, and their HP bars
 /// and marks ([`units`]).
 #[derive(Debug, Clone, Copy)]
 pub struct SpriteUnits<'a> {
@@ -108,6 +109,10 @@ impl UnitPainter<UnitView> for SpriteUnits<'_> {
                     super::glyph::units::clear_glyphs(buf, x, y, unit.fade, unit.highlight);
                 }
             }
+            // On glyph terrain the kegs are glyphs too (the picture look's
+            // are its tileset's props).
+            let inks = super::glyph::keg_inks(&self.ctx.palette);
+            super::glyph::paint_kegs(scene, grid, buf, inks);
         }
     }
 

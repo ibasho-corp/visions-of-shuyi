@@ -286,6 +286,10 @@ impl Options {
         let kinds = state.actions_at(unit.id, dest);
         let tile = kinds.iter().filter(|&&k| k != ActionKind::Wait);
         out.extend(tile.filter_map(|k| k.action()));
+        if kinds.contains(&ActionKind::Kick) {
+            let kegs = state.kegs_next_to(dest).into_iter();
+            out.extend(kegs.map(|keg| UnitAction::Kick { keg }));
+        }
         if kinds.contains(&ActionKind::Shop)
             && let Some(shop) = state.map().shop(dest)
         {

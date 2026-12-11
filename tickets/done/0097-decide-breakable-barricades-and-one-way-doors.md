@@ -5,10 +5,10 @@ type: design-decision
 milestone: Design decisions
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: decision
-completed:
+completed: 2026-12-05
 ---
 
 # 0097 — Decide: breakable barricades and doors you pass one way
@@ -68,11 +68,11 @@ roadmap's line updated with where they fall.
 
 ## Acceptance criteria
 
-- [ ] `docs/design/terrain.md` has the barricade and door rules and the
+- [x] `docs/design/terrain.md` has the barricade and door rules and the
       battles that use them.
-- [ ] 0337 and 0338 match; the roadmap says if they're on the Act 1
+- [x] 0337 and 0338 match; the roadmap says if they're on the Act 1
       critical path.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -80,3 +80,35 @@ roadmap's line updated with where they fall.
 
 ## Completion notes
 
+Asked Nick on a page (2026-12-05): a board to play doors under each
+reading and break a barricade, plus a `frame-png` picture of Chapter 4
+in the picture look (local and on the page only, never committed:
+ADR-0118). No staged map file was committed. His answers and the rules
+are in `docs/design/terrain.md`, *Barricades, doors and ledges*; the
+index row is in `docs/design/README.md`.
+
+- **Deviation:** Nick picked "all three kinds of door, per door"
+  (option D), and every Act 1 spot offered. Placing them is a new
+  ticket, **1474** (after 0337 and 0338, before 1064), which also asks
+  Nick each door's kind and who opens a locked door.
+- 0337 and 0338 rewritten to the decision, `status: todo`, no longer
+  waiting on Nick; `docs/ROADMAP.md` now puts them and 1474 on the Act
+  1 critical path.
+- Currents ("maybe C") passed to 0099's running session, as Nick asked.
+
+### For the Act 1 playtest (1064)
+
+The agent's starting rules, for Nick to agree or veto:
+
+- **Barricade strength:** 20 HP, Def 0, Res 0. Ellery's Iron Sword
+  (Atk 13) leaves it at 7; an axe hit of 10 breaks it (doubled to 20).
+- **Axes' minimum:** an axe hit of 3 is raised to 5 first, then doubled
+  to 10.
+- **Every hit lands, none crits:** attacking a barricade never misses
+  and never crits.
+- **Fliers and barricades:** a flier can't fly over a standing
+  barricade (it is a wall until broken).
+- **Fliers and ledges:** a flier crosses a ledge both ways (it's a drop,
+  not a wall); everyone else only hops down.
+- **Look:** glyph-look barricades, doors and ledges use our own glyphs,
+  like the gate's portcullis; the pictures are picked when built.

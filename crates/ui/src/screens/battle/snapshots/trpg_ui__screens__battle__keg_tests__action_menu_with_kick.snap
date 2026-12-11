@@ -1,0 +1,127 @@
+---
+source: crates/ui/src/screens/battle/keg_tests.rs
+assertion_line: 86
+expression: "snap(&render(&screen, &c), &c, MAP_VIEW)"
+---
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                    ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                      
+                    ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                      
+                    ≈≈≈≈≈≈====······Br..♣♣♣♣....                      
+                    ..≈≈≈≈..··..............╦╦..                      
+                    ....Ar()·┌────────┐▓▓▓▓▓▓▓..                      
+                    ..♣♣··Lo(│ Attack │▓░░╦╦▓▓..                      
+                    ♣♣♣♣··MaK│ Arts   │▓░░░░▓▓..                      
+                    ♣♣♠♠··...│ Kick   │▓▓▓▐▌▓▓..                      
+                             │ Skill  │                               
+                             │ Item   │                               
+                             │ Equip  │                               
+                             │ Wait   │                               
+                             └────────┘                               
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+                                                                      
+--- colours ---
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaabbbbbbccccddddeeeeffffgggghhaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaabbbbccccddddiijjiieeeeggggggaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaabbcccckklliiiiiimmddeeeeddddaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaddccccnniiddddddddddddddooddaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaddnnppqqrsssssssssstttttttddaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaddeeiiuuvswwwwwwwwstxxoottddaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaeeeeiiuuyswwwwwwwwstxxxxttddaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaeeffiidddszzzzzzzzstttAAttddaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaszzzzzzzzsaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaswwwwwwwwsaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaszzzzzzzzsaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaasBBBBBBBBsaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaassssssssssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+--- legend ---
+a = fg:text bg:black
+b = fg:water bg:sea
+c = fg:water bg:water_bg
+d = fg:grass bg:grass_bg
+e = fg:forest bg:forest_bg
+f = fg:thicket bg:thicket_bg
+g = fg:mountain bg:mountain_bg
+h = fg:peak bg:peak_bg
+i = fg:road bg:road_bg
+j = fg:enemy bg:road_bg
+k = fg:wood bg:#895236
+l = fg:wood bg:water_bg
+m = fg:enemy bg:grass_bg
+n = fg:grass bg:#8c4f27
+o = fg:fort bg:fort_bg
+p = fg:player bg:#935129
+q = fg:fire bg:#935129
+r = fg:road bg:#935129
+s = fg:panel_border bg:panel_bg
+t = fg:stone bg:stone_bg
+u = fg:player bg:#8c4f27
+v = fg:wood bg:grass_bg
+w = fg:text_dim bg:panel_bg
+x = fg:floor bg:floor_bg
+y = fg:player bg:grass_bg
+z = fg:text bg:panel_bg
+A = fg:wood bg:stone_bg
+B = fg:panel_bg bg:panel_border_focus
+--- overlays ---
+under 224,210 2x16  #3a1e0f
+under 208,208 16x1  #ee9a6b
+under 223,208 1x16  #ee9a6b
+under 208,208 1x16  #ee9a6b
+under 224,226 2x16  #3a1e0f
+under 223,224 1x16  #ee9a6b
+under 208,224 1x16  #ee9a6b
+under 178,256 16x2  #3a1e0f
+under 176,240 16x1  #ee9a6b
+under 176,255 16x1  #ee9a6b
+under 176,240 1x16  #ee9a6b
+under 194,256 16x2  #3a1e0f
+under 192,240 16x1  #ee9a6b
+under 192,255 16x1  #ee9a6b
+under 226,256 6x2  #3a1e0f
+under 224,240 8x1  #ee9a6b
+under 224,255 8x1  #ee9a6b
+under 224,258 2x16  #3a1e0f
+under 223,256 1x16  #ee9a6b
+under 208,256 1x16  #ee9a6b
+under 210,288 16x2  #3a1e0f
+under 224,274 2x16  #3a1e0f
+under 223,272 1x16  #ee9a6b
+under 208,287 16x1  #ee9a6b
+under 208,272 1x16  #ee9a6b
+over  209,270 14x2  hp_high
+over  225,286 7x2  hp_high
+over  193,254 14x2  hp_high
+over  289,222 14x2  hp_high
+over  273,206 14x2  hp_high
+over  209,286 14x2  hp_high

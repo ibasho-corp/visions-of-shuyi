@@ -135,6 +135,45 @@
 //!   - **Charged**: a unit that ends a move on it takes its shock
 //!     ([`Event::ElementDamage`] right after [`Event::UnitMoved`]); one it
 //!     fells doesn't act.
+//! - **Powder kegs** (`magic.md`, *Powder kegs*, ticket 1443; the numbers
+//!   are `elements.ron`'s, [`KegRules`](crate::element::KegRules)): a keg
+//!   ([`BattleMap::kegs`], placed by the battle file) blocks its tile as a
+//!   downed unit does ([`BattleMap::blocks`]). It isn't a unit: nobody
+//!   attacks it. *The agent's starting rules* where `magic.md` is silent
+//!   are marked (agent).
+//!   - **The fuse** is lit ([`Event::KegLit`], `fuse` actions) by a tile
+//!     cast at the keg's tile of any element but Fire, or a kick, and
+//!     stays lit. Each `Act` of an **Enemy**-phase unit burns one of every
+//!     fuse lit before it began ([`Event::KegFuse`]), after its action;
+//!     the player's, beasts' and green units' don't (agent), nor one whose
+//!     unit fell before acting (an Overwatch shot, a charged tile).
+//!   - **Fire sets it off at once**: a Fire tile cast at its tile, its
+//!     tile set burning (a forest, a blaze through oil), another keg's
+//!     blast reaching it.
+//!   - **The blast** comes at the end of the action that set it off or
+//!     burnt its fuse to 0, before the unit's [`Event::UnitActed`] and the
+//!     outcome check: [`Event::KegBlew`] with its tiles
+//!     ([`BattleState::blast_tiles`]): its own, then up to `reach` each
+//!     way in [`Dir::ALL`] order, an arm ending before a wall (a tile no
+//!     movement type can enter, but a fire; agent) or the map's edge, and
+//!     on another keg, which goes off next. Every living unit there takes
+//!     `damage` ([`Event::ElementDamage`]), then Fire reacts with each
+//!     tile, then Oil does, by the table (forests burn, ice cracks, water
+//!     steams, oil spills on open ground, a fire burns longer), made by
+//!     the acting side. Units it felled leave the map; an acting unit that
+//!     fell has no `UnitActed`.
+//!   - **Kicking** ([`UnitAction::Kick`], [`ActionKind::Kick`]): any unit
+//!     next to a keg after its move; refused with no keg there
+//!     ([`CommandError::NoKeg`]) or none next to `dest`
+//!     ([`CommandError::KegTooFar`]). The keg slides straight away from
+//!     the kicker ([`BattleState::kick_end`]) until the next tile is off
+//!     the map, holds a unit or a keg, is blocked, or is no keg ground (a
+//!     ground unit can stand there and its terrain holds no state but the
+//!     slick one: not water); rough ground (a ground unit's move cost of
+//!     2 or more) stops it on it unless it is frozen (agent), so on ice it
+//!     slides the whole lane ([`Event::KegKicked`]). Then its fuse is lit.
+//!     The AI never kicks, and keeps out of a lit keg's blast
+//!     ([`crate::ai`]).
 //! - **Weapon EXP.** After a combat, each side still on the map that struck
 //!   gains weapon EXP in its weapon's kind ([`Event::WeaponExpGained`], then
 //!   [`Event::WeaponRankUp`] if its rank rose; attacker first), before
@@ -566,7 +605,8 @@
 //! # Saving
 //!
 //! `BattleState` is serde-serialisable (RON via `content`/`app`, ADR-0019):
-//! the map (with its current terrain, blocked tiles and element states), burning tiles, units (with their
+//! the map (with its current terrain, blocked tiles, element states and
+//! powder kegs), burning tiles, units (with their
 //! learned skills, timed effects, role, EXP and class records, and whether
 //! a rider is on foot and may still change), fallen, down
 //! and escaped units,
@@ -902,6 +942,12 @@ pub enum UnitAction {
         /// The weapon's loadout slot.
         slot: usize,
     },
+    /// Kick the powder keg on `keg`, next to `dest`: it slides away (see
+    /// the module docs, *Powder kegs*).
+    Kick {
+        /// The keg's tile.
+        keg: Pos,
+    },
 }
 
 /// What a [`UnitAction::Cast`] is cast on.
@@ -1129,7 +1175,8 @@ pub enum Event {
         /// Its state now.
         to: Option<StateId>,
     },
-    /// A reaction or a charged tile hurt a unit (it may fall).
+    /// A reaction, a charged tile or a keg's blast hurt a unit (it may
+    /// fall).
     ElementDamage {
         /// The unit.
         unit: UnitId,
@@ -1137,6 +1184,36 @@ pub enum Event {
         pos: Pos,
         /// HP lost.
         amount: StatValue,
+    },
+    /// A powder keg's fuse was lit.
+    KegLit {
+        /// The keg's tile.
+        pos: Pos,
+        /// The enemy actions it burns for.
+        fuse: u8,
+    },
+    /// An enemy action burnt a lit keg's fuse down.
+    KegFuse {
+        /// The keg's tile.
+        pos: Pos,
+        /// The enemy actions left (0: it goes off now).
+        left: u8,
+    },
+    /// A unit kicked a keg, which slid.
+    KegKicked {
+        /// The unit.
+        unit: UnitId,
+        /// The keg's tile before.
+        from: Pos,
+        /// Its tile now (`from` if it couldn't move).
+        to: Pos,
+    },
+    /// A keg went off: what its blast does follows.
+    KegBlew {
+        /// Its tile.
+        pos: Pos,
+        /// The tiles its blast reached, its own first.
+        tiles: Vec<Pos>,
     },
     /// A unit spent a spell use.
     SpellUsesChanged {
@@ -1642,6 +1719,10 @@ pub enum CommandError {
     AlreadyOpened(Pos),
     /// There is no house of the village on this tile.
     NoHouse(Pos),
+    /// There is no powder keg on this tile.
+    NoKeg(Pos),
+    /// The keg on this tile isn't next to the kicker's tile.
+    KegTooFar(Pos),
     /// The house on this tile is already saved.
     HouseAlreadySaved(Pos),
     /// The house on this tile burned.
@@ -1820,6 +1901,8 @@ impl fmt::Display for CommandError {
                 write!(f, "the chest at ({}, {}) is already open", p.x, p.y)
             }
             CommandError::NoHouse(p) => write!(f, "no house at ({}, {})", p.x, p.y),
+            CommandError::NoKeg(p) => write!(f, "no keg at ({}, {})", p.x, p.y),
+            CommandError::KegTooFar(p) => write!(f, "the keg at ({}, {}) isn't next", p.x, p.y),
             CommandError::HouseAlreadySaved(p) => {
                 write!(f, "the house at ({}, {}) is already saved", p.x, p.y)
             }
@@ -2075,6 +2158,8 @@ enum Step {
     },
     /// Evacuating the house on this tile.
     Evacuate(Pos),
+    /// Kicking the keg on this tile.
+    Kick(Pos),
 }
 
 /// A validated combat.
@@ -2876,6 +2961,7 @@ impl BattleState {
                 self.plan_skill(unit, dest, skill, target)?
             }
             UnitAction::UseArt { ref art, slot } => self.plan_action_art(unit, art, slot)?,
+            UnitAction::Kick { keg } => self.plan_kick(dest, keg)?,
         })
     }
 
@@ -3202,7 +3288,9 @@ impl BattleState {
             || self.map.blocked.contains(&pos)
             || self.units.iter().any(|u| u.pos == pos && u.id != unit.id);
         let stored = self.map.states.states.contains_key(&pos);
-        let changes = effect.filter(|e| e.from.contains(&from) && !occupied && !stored);
+        // A tile cast at a keg hits the keg (see *Powder kegs*).
+        let keg = pos != dest && self.map.keg_at(pos).is_some();
+        let changes = effect.filter(|e| e.from.contains(&from) && !occupied && !stored && !keg);
         if let Some(effect) = changes {
             return Ok(Step::Terrain {
                 spell: spell.clone(),
@@ -3211,7 +3299,7 @@ impl BattleState {
                 effect: effect.clone(),
             });
         }
-        if pos != dest && self.reacts_on(def.element, pos) {
+        if keg || (pos != dest && self.reacts_on(def.element, pos)) {
             return Ok(Step::React {
                 spell: spell.clone(),
                 pos,
@@ -3418,6 +3506,7 @@ impl BattleState {
         events: &mut Vec<Event>,
     ) {
         let dest = path.last().copied();
+        let lit = self.lit_kegs();
         if !self.walk_to_act(id, path, mount, events) {
             return;
         }
@@ -3472,23 +3561,14 @@ impl BattleState {
                     events.push(Event::UnitEscaped { unit: id });
                 }
             }
-            Step::Shop(till) => {
-                let till = *till;
-                if let Some(u) = self.unit_mut(id) {
-                    // An Overwatch shot may have hurt it since the visit
-                    // was worked out.
-                    let hp = u.hp;
-                    *u = till.unit;
-                    u.hp = hp;
-                }
-                self.gold = till.gold;
-                self.pack = till.pack;
-                self.stock = till.stock;
-                events.extend(till.events);
-            }
+            Step::Shop(till) => self.visit_shop(id, *till, events),
             Step::Open { pos, loot } => self.open(id, pos, loot, events),
             Step::Evacuate(pos) => self.evacuate(id, pos, events),
+            Step::Kick(pos) => self.kick(id, pos, events),
         }
+        // The kegs: an enemy action burns their fuses, then any at 0 go
+        // off (see *Powder kegs*). The unit may fall to a blast.
+        self.after_action(&lit, events);
         // Unbroken Stride: the target fell to the user's strikes, so the
         // user acts again instead of moving after its attack.
         // A raider offered a move after its attack burns where that move
@@ -3523,6 +3603,22 @@ impl BattleState {
             }
             self.finish(outcome, events);
         }
+    }
+
+    /// Carries out unit `id`'s validated shop visit, worked out on copies
+    /// (`till`).
+    fn visit_shop(&mut self, id: UnitId, till: Till, events: &mut Vec<Event>) {
+        if let Some(u) = self.unit_mut(id) {
+            // An Overwatch shot may have hurt it since the visit was
+            // worked out.
+            let hp = u.hp;
+            *u = till.unit;
+            u.hp = hp;
+        }
+        self.gold = till.gold;
+        self.pack = till.pack;
+        self.stock = till.stock;
+        events.extend(till.events);
     }
 
     /// Carries out unit `id`'s validated combat (see the module docs for the
@@ -3697,6 +3793,9 @@ impl BattleState {
             };
             let hurt = self.react(pos, hit, events);
             self.remove_fallen(&hurt, events);
+            if self.map.keg_at(pos).is_some() {
+                self.hit_keg(pos, element, events);
+            }
         }
         self.spend_spell(id, spell, events);
         self.award_tile_cast(id, events);
@@ -4057,8 +4156,8 @@ impl BattleState {
         let mut waiting = Vec::new();
         for r in core::mem::take(&mut self.pending) {
             let due = r.turn <= self.turn && Phase::of(r.unit.faction) == self.phase;
-            let free = !self.map.blocked.contains(&r.unit.pos)
-                && !self.units.iter().any(|u| u.pos == r.unit.pos);
+            let free =
+                !self.map.blocks(r.unit.pos) && !self.units.iter().any(|u| u.pos == r.unit.pos);
             if due && free {
                 let mut unit = r.unit;
                 unit.acted = true;
@@ -4408,6 +4507,7 @@ impl Tally {
 mod actions;
 mod arts;
 mod elements;
+mod kegs;
 mod mount;
 mod sight;
 mod skills;

@@ -36,6 +36,11 @@ state adds: oily ground costs 1 more). It is still the game's step-cost
 closure, which engine#2151 leaves to the game: covered, nothing to add
 to the engine ticket.
 
+2026-12-05 (1443): the closed tiles now include a powder keg's
+(`search` closes `map.blocked` and the kegs' tiles; `path_cost` checks
+`BattleMap::blocks`). Which tiles are closed is the game's, as engine#2151
+leaves it: covered, nothing to add to the engine ticket.
+
 ## Nick input
 
 None.

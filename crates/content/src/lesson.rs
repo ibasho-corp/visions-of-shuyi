@@ -491,7 +491,7 @@ fn problems(raw: &RawLesson, refs: Refs<'_>) -> Vec<String> {
     }
     let guide = refs.faces.and_then(|f| f.get(GUIDE_PORTRAIT));
     let face = raw.face.as_deref().unwrap_or(DEFAULT_FACE);
-    if guide.is_some_and(|g| g.expression(face).is_none()) {
+    if guide.is_some_and(|g| g.get(face).is_none()) {
         out.push(format!("the guide's portrait has no expression \"{face}\""));
     }
     out

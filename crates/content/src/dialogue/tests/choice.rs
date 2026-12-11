@@ -143,7 +143,7 @@ fn the_leads_expressions_come_from_both_portraits() {
     assert_eq!(errors_with(&src, &portraits), Vec::<String>::new());
     // One portrait lacks "sad": the lead can't use it.
     if let Some(p) = portraits.get_mut("lead_f") {
-        p.expressions.retain(|e| e.name != "sad");
+        p.pictures.retain(|e| e.name != "sad");
     }
     assert_eq!(
         errors_with(&src, &portraits),

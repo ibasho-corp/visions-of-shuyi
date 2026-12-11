@@ -1219,6 +1219,58 @@ fn a_battles_starting_states_are_on_its_map() {
     assert!(!c.battles["test_elements"].map.states.states.is_empty());
 }
 
+/// Powder kegs (ticket 1443): on the map, unlit, numbered in order.
+#[test]
+fn a_battles_kegs_are_on_its_map() {
+    let c = content();
+    let src = OK.replace(
+        "    difficulty: Hard,",
+        "    kegs: [(5, 4), (7, 4)],
+    difficulty: Hard,",
+    );
+    let def = load(&c, &src).unwrap_or_else(|e| panic!("{e:?}"));
+    let kegs: Vec<_> = def.map.kegs.iter().map(|k| (k.id, k.pos, k.fuse)).collect();
+    assert_eq!(kegs, [(0, Pos::new(5, 4), None), (1, Pos::new(7, 4), None)]);
+    assert_eq!(load(&c, OK).unwrap().map.kegs, []);
+    assert_eq!(c.battles["test_kegs"].map.kegs.len(), 2);
+}
+
+#[test]
+fn bad_kegs_are_reported_and_a_fifth_is_refused() {
+    let c = content();
+    let with = |kegs: &str| {
+        let src = OK.replace(
+            "    difficulty: Hard,",
+            &format!(
+                "    kegs: [{kegs}],
+    difficulty: Hard,"
+            ),
+        );
+        load(&c, &src)
+            .err()
+            .unwrap_or_default()
+            .into_iter()
+            .map(|e| e.message)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        with("(5, 4), (6, 4), (7, 4), (8, 4), (5, 5)"),
+        ["kegs: 5 kegs; a map has at most 4"]
+    );
+    assert_eq!(with("(5, 4), (6, 4), (7, 4), (8, 4)"), [] as [String; 0]);
+    assert_eq!(with("(50, 4)"), ["keg at (50, 4): outside the map"]);
+    // (1, 3) is water, (9, 4) a wall.
+    assert_eq!(
+        with("(1, 3), (9, 4)"),
+        [
+            "keg at (1, 3): a keg can't stand there",
+            "keg at (9, 4): a keg can't stand there"
+        ]
+    );
+    assert_eq!(with("(5, 4), (5, 4)"), ["keg at (5, 4): listed twice"]);
+    assert_eq!(with("(8, 3)"), ["keg at (8, 3): enemy 1 starts there"]);
+}
+
 #[test]
 fn bad_starting_states_are_reported() {
     let c = content();

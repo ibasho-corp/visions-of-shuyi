@@ -7,7 +7,7 @@ use alloc::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 use trpg_core::{
-    BurningRule, Element, ElementRules, On, ReactionEffect, StatValue, StateDef, StateId,
+    BurningRule, Element, ElementRules, KegRules, On, ReactionEffect, StatValue, StateDef, StateId,
     TerrainId, TerrainState,
 };
 
@@ -28,6 +28,20 @@ struct RawFile {
     #[serde(default)]
     burning: Option<RawBurning>,
     reactions: Vec<(Element, RawOn, Vec<RawEffect>)>,
+    /// Powder kegs' numbers (ticket 1443); the design's starting values
+    /// if left out.
+    #[serde(default)]
+    keg: Option<RawKeg>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawKeg {
+    reach: u32,
+    damage: StatValue,
+    fuse: u8,
+    #[serde(default)]
+    slick: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -172,6 +186,7 @@ pub fn from_source(
         }
         rule
     });
+    let keg = v.keg(raw.keg);
     let mut reactions = BTreeMap::new();
     for (element, on, effects) in raw.reactions {
         let (on, label) = match on {
@@ -204,6 +219,7 @@ pub fn from_source(
             burning,
             ground,
             reactions,
+            keg,
         })
     } else {
         Err(v.errors)
@@ -240,6 +256,16 @@ impl Check<'_> {
         self.terrain.display.id_of(id).unwrap_or_else(|| {
             self.error(needle, format!("unknown terrain \"{id}\""));
             TerrainId(0)
+        })
+    }
+
+    /// The kegs' numbers of `raw`, the design's if left out.
+    fn keg(&mut self, raw: Option<RawKeg>) -> KegRules {
+        raw.map_or_else(KegRules::default, |k| KegRules {
+            reach: k.reach,
+            damage: self.not_negative("keg:", k.damage),
+            fuse: k.fuse,
+            slick: k.slick.map(|s| self.state("keg:", &s)),
         })
     }
 

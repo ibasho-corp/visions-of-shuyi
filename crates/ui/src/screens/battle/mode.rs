@@ -28,7 +28,8 @@
 //! the unit info screen ([`Mode::Info`]). Talking (0705): `Talk` in the
 
 //! action menu picks who to talk to ([`Mode::TalkTarget`]); it's free, so
-//! the menu opens again after the scene. A rider's `Dismount` (`Mount`)
+//! the menu opens again after the scene. Kicking a powder keg (1443):
+//! `Kick` picks which keg next to the unit ([`Mode::KickTarget`]). A rider's `Dismount` (`Mount`)
 //! line and the Toggle mount key (1455) are [`super::mount`]'s: before
 //! moving the change is sent at once and the unit selected again; after
 //! moving it is remembered on the [`Selection`] and sent with the `Act`.
@@ -191,6 +192,8 @@ pub enum MenuEntry {
     Dismount,
     /// Get back on the horse, as [`MenuEntry::Dismount`].
     Mount,
+    /// Kick a powder keg next to the unit (1443).
+    Kick,
     /// Use a non-combat active skill (0412): shown when the unit knows one.
     Skill,
     /// Use a consumable from the battle pack (0407).
@@ -203,7 +206,7 @@ pub enum MenuEntry {
 
 /// The action menu's entry of each kind of tile action core offers
 /// ([`BattleState::actions_at`]), the one table both ways.
-const TILE_ENTRIES: [(ActionKind, MenuEntry); 9] = [
+const TILE_ENTRIES: [(ActionKind, MenuEntry); 10] = [
     (ActionKind::Seize, MenuEntry::Seize),
     (ActionKind::Escape, MenuEntry::Escape),
     (ActionKind::Shop, MenuEntry::Shop),
@@ -212,6 +215,7 @@ const TILE_ENTRIES: [(ActionKind, MenuEntry); 9] = [
     (ActionKind::Talk, MenuEntry::Talk),
     (ActionKind::Dismount, MenuEntry::Dismount),
     (ActionKind::Mount, MenuEntry::Mount),
+    (ActionKind::Kick, MenuEntry::Kick),
     (ActionKind::Wait, MenuEntry::Wait),
 ];
 
@@ -247,6 +251,7 @@ impl MenuEntry {
             MenuEntry::Talk => "battle.menu.talk",
             MenuEntry::Dismount => "battle.menu.dismount",
             MenuEntry::Mount => "battle.menu.mount",
+            MenuEntry::Kick => "battle.menu.kick",
             MenuEntry::Skill => "battle.menu.skill",
             MenuEntry::Item => "battle.menu.item",
             MenuEntry::Equip => "battle.menu.equip",
@@ -276,6 +281,7 @@ impl MenuEntry {
             | MenuEntry::Talk
             | MenuEntry::Dismount
             | MenuEntry::Mount
+            | MenuEntry::Kick
             | MenuEntry::Wait => true,
             list => ListKind::of(list, sel, state).is_some_and(|kind| kind.can_choose()),
         }
@@ -386,7 +392,7 @@ pub fn list_entry(menu: &Menu<Line>) -> MenuEntry {
 /// (enabled if one has a target there), then the tile actions core offers
 /// there ([`BattleState::actions_at`]: `Seize`, `Escape`, `Shop`, `Open`,
 /// `Evacuate`, `Talk`, `Dismount` or `Mount` unless a change is remembered
-/// already: 1455), `Skill` if the unit knows a non-combat active,
+/// already: 1455, `Kick`: 1443), `Skill` if the unit knows a non-combat active,
 /// `Item` and `Equip` (enabled when they can do something), `Wait`.
 /// `attacks` are the unit's from there and `arts` its arts menu's lines,
 /// worked out once for the menu (1247).
@@ -489,6 +495,8 @@ pub enum Mode {
     ItemTarget(Box<ItemTargeting>),
     /// The player picks who to talk to (0705).
     TalkTarget(TalkTargeting),
+    /// The player picks which keg to kick (1443).
+    KickTarget(KickTargeting),
     /// An attack's combat plays out.
     Combat(Box<Playback>),
     /// An AI unit's action is shown (0502): the camera pans to it, it
@@ -665,6 +673,7 @@ impl Mode {
                 | Mode::SkillTarget(_)
                 | Mode::ItemTarget(_)
                 | Mode::TalkTarget(_)
+                | Mode::KickTarget(_)
                 | Mode::AiAction(_)
         )
     }
@@ -680,7 +689,10 @@ impl Mode {
             || self.cursor_free()
             || matches!(
                 self,
-                Mode::SkillTarget(_) | Mode::ItemTarget(_) | Mode::TalkTarget(_)
+                Mode::SkillTarget(_)
+                    | Mode::ItemTarget(_)
+                    | Mode::TalkTarget(_)
+                    | Mode::KickTarget(_)
             )
     }
 
@@ -739,6 +751,7 @@ impl Mode {
             | Mode::ActionMenu { sel, .. }
             | Mode::List { sel, .. } => Some(sel),
             Mode::TalkTarget(t) => Some(&t.sel),
+            Mode::KickTarget(t) => Some(&t.sel),
             Mode::Targeting(t) => Some(&t.sel),
             Mode::CastTarget(t) => Some(&t.sel),
             Mode::SkillTarget(t) => Some(&t.sel),
@@ -1120,6 +1133,7 @@ pub fn step_with(
         Mode::SkillTarget(t) => step_target(*t, action, state),
         Mode::ItemTarget(t) => step_target(*t, action, state),
         Mode::TalkTarget(t) => step_target(t, action, state),
+        Mode::KickTarget(t) => step_target(t, action, state),
         Mode::Combat(mut playback) => {
             if action == Action::Cancel {
                 playback.skip();
@@ -1265,6 +1279,7 @@ fn step_action_menu(
                     return (mode, Effect::Shop { unit, dest, mount });
                 }
                 MenuEntry::Talk => return choose_talk(sel, state),
+                MenuEntry::Kick => return choose_kick(sel, state),
                 MenuEntry::Attack => return choose_attack(sel, &weapons, state),
                 list => return open_list(list, sel, (state, words)),
             };
@@ -1469,6 +1484,22 @@ fn choose_talk(sel: Selection, state: &BattleState) -> (Mode, Effect) {
     let mode = Mode::TalkTarget(TalkTargeting {
         sel,
         targets,
+        index: 0,
+    });
+    (mode, Effect::Cursor(at))
+}
+
+/// `Kick` chosen: pick which keg next to the unit's path end to kick, the
+/// cursor on the first (the action menu again if none is there, which the
+/// menu rules out).
+fn choose_kick(sel: Selection, state: &BattleState) -> (Mode, Effect) {
+    let kegs = state.kegs_next_to(sel.dest());
+    let Some(&at) = kegs.first() else {
+        return (back_to_entry(sel, state, MenuEntry::Kick), Effect::None);
+    };
+    let mode = Mode::KickTarget(KickTargeting {
+        sel,
+        kegs,
         index: 0,
     });
     (mode, Effect::Cursor(at))
@@ -1681,6 +1712,55 @@ impl Picker for TalkTargeting {
 
     fn into_mode(self) -> Mode {
         Mode::TalkTarget(self)
+    }
+}
+
+/// Picking which keg to kick (1443): the cursor keys and
+/// `NextUnit`/`PrevUnit` cycle `kegs`, Confirm kicks it, which ends the
+/// unit's action.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KickTargeting {
+    /// The unit kicking and its path (it stands at the path's end).
+    pub sel: Selection,
+    /// The kegs next to it ([`BattleState::kegs_next_to`]).
+    pub kegs: Vec<Pos>,
+    /// The one under the cursor.
+    pub index: usize,
+}
+
+impl Picker for KickTargeting {
+    fn cycle_target(&mut self, forward: bool, _: &BattleState) {
+        self.index = wrap_step(self.index, self.kegs.len(), forward);
+    }
+
+    fn tile(&self, _: &BattleState) -> Option<Pos> {
+        self.kegs.get(self.index).copied()
+    }
+
+    fn confirm(self, state: &BattleState) -> (Mode, Effect) {
+        let Some(&keg) = self.kegs.get(self.index) else {
+            return (self.back(state), Effect::None);
+        };
+        apply(Command::Act {
+            unit: self.sel.unit,
+            dest: self.sel.dest(),
+            action: trpg_core::UnitAction::Kick { keg },
+            mount: self.sel.mount_flag(),
+        })
+    }
+
+    /// The action menu, on `Kick`.
+    fn back(self, state: &BattleState) -> Mode {
+        back_to_entry(self.sel, state, MenuEntry::Kick)
+    }
+
+    /// Puts the cursor back on the keg.
+    fn other_key(self, state: &BattleState) -> (Mode, Effect) {
+        aim(self, state)
+    }
+
+    fn into_mode(self) -> Mode {
+        Mode::KickTarget(self)
     }
 }
 
