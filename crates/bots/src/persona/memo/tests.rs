@@ -5,7 +5,10 @@ use trpg_core::{
 };
 
 use super::*;
-use crate::persona::{Goals, PersonaOrder, Personas, Scoring, Tally, order, personas_from_ron};
+use crate::persona::{
+    Goals, PersonaOrder, Personas, Scoring, Tally, Weights, order, personas_from_ron, scoring_with,
+    weights_of,
+};
 use crate::testkit::{Scripted, attack, content, enemy, lord, player, rigged, setup, start, weak};
 use crate::{BaselineBot, Wins, play_others, start_of};
 
@@ -29,22 +32,47 @@ fn kept(threats: Vec<(UnitId, Rc<TileSet>)>) -> Vec<(UnitId, TileSet)> {
         .collect()
 }
 
+/// How far each tile of `state`'s map walks to `walk`'s goals with `mt`.
+fn distances(
+    walk: &RefCell<GoalDistance<MovementTypeId>>,
+    state: &BattleState,
+    mt: MovementTypeId,
+) -> Vec<Option<u32>> {
+    let tiles = &state.map().tiles;
+    let cost = |t: Pos| state.terrain().move_cost(*tiles.get(t)?, mt).map(u32::from);
+    let mut walk = walk.borrow_mut();
+    tiles
+        .positions()
+        .map(|p| walk.distance(mt, p, cost))
+        .collect()
+}
+
+/// [`distances`] to `goals`, worked out afresh.
+fn fresh_distances(state: &BattleState, mt: MovementTypeId, goals: &[Pos]) -> Vec<Option<u32>> {
+    let tiles = &state.map().tiles;
+    let walk = GoalDistance::new(tiles.width(), tiles.height(), goals.to_vec());
+    distances(&RefCell::new(walk), state, mt)
+}
+
 fn movement(state: &BattleState, id: u32) -> MovementTypeId {
     let unit = state.unit(UnitId(id)).unwrap();
     state.classes().get(&unit.class).unwrap().movement_type
 }
 
-/// A field or threat area asked for again is the one worked out the
-/// first time, and the same as working it out again.
+/// A walk or threat area asked for again is the one worked out the first
+/// time, and the same as working it out again.
 #[test]
 fn a_hit_is_what_working_it_out_again_gives() {
     let state = start(vec![player(1, 1), player(2, 2), enemy(3, 6), enemy(4, 8)]);
     let memo = Memo::default();
     let goals = [Pos::new(6, 4), Pos::new(8, 4)];
-    let first = memo.field(&state, movement(&state, 1), &goals);
-    let again = memo.field(&state, movement(&state, 1), &goals);
+    let mt = movement(&state, 1);
+    let first = memo.goals(&state, goals.to_vec());
+    let again = memo.goals(&state, goals.to_vec());
     assert!(Rc::ptr_eq(&first, &again), "a hit");
-    assert_eq!(*again, work_out_field(&state, movement(&state, 1), &goals));
+    let walked = distances(&first, &state, mt);
+    assert_eq!(distances(&again, &state, mt), walked);
+    assert_eq!(walked, fresh_distances(&state, mt, &goals));
     let areas = memo.threats(&state);
     let areas_again = memo.threats(&state);
     assert!(Rc::ptr_eq(&areas[0].1, &areas_again[0].1), "a hit");
@@ -52,7 +80,7 @@ fn a_hit_is_what_working_it_out_again_gives() {
     assert_eq!(fresh_threats(&state).len(), 2);
 }
 
-/// The goals' field is worked out again when the goals change (an enemy
+/// The goals' walk is worked out again when the goals change (an enemy
 /// fell; a house saved or burned is a goal gone the same way) or a tile's
 /// terrain did.
 #[test]
@@ -65,21 +93,17 @@ fn the_goals_field_misses_when_the_goals_or_the_tiles_change() {
     let memo = Memo::default();
     let before = battle.state.clone();
     let distance = |state: &BattleState, memo: &Memo| {
-        let mut goals = Goals::of(state, memo).unwrap();
+        let goals = Goals::of(state, memo).unwrap();
         let unit = state.unit(UnitId(1)).unwrap();
-        goals.distance(unit, Pos::new(0, 4))
+        goals.distance(state, unit, Pos::new(0, 4))
     };
     assert_eq!(distance(&before, &memo), Some(4));
     battle.act(1, 4, attack(2));
     assert!(battle.state.unit(UnitId(2)).is_none(), "the enemy fell");
     assert_eq!(distance(&battle.state, &memo), Some(7));
-    assert_eq!(
-        memo.fields.borrow().len(),
-        2,
-        "a field for each set of goals"
-    );
+    assert_eq!(memo.walks.borrow().len(), 2, "a walk for each set of goals");
     assert_eq!(distance(&before, &memo), Some(4));
-    assert_eq!(memo.fields.borrow().len(), 2, "the first one kept");
+    assert_eq!(memo.walks.borrow().len(), 2, "the first one kept");
     // The same goals over other terrain.
     let mut changed = setup(before.units().to_vec());
     let wall = changed
@@ -92,12 +116,13 @@ fn the_goals_field_misses_when_the_goals_or_the_tiles_change() {
     *changed.map.tiles.get_mut(Pos::new(3, 4)).unwrap() = wall;
     let changed = BattleState::new(changed).0;
     let goals = [Pos::new(5, 4), Pos::new(8, 4)];
-    let field = memo.field(&changed, movement(&changed, 1), &goals);
+    let mt = movement(&changed, 1);
+    let over_wall = memo.goals(&changed, goals.to_vec());
     assert_eq!(
-        *field,
-        work_out_field(&changed, movement(&changed, 1), &goals)
+        distances(&over_wall, &changed, mt),
+        fresh_distances(&changed, mt, &goals)
     );
-    assert_eq!(memo.fields.borrow().len(), 3);
+    assert_eq!(memo.walks.borrow().len(), 3);
 }
 
 /// The threat areas are worked out again when a unit moves or an enemy
@@ -129,9 +154,10 @@ fn a_memo_holds_at_most_kept_of_each() {
     let mt = movement(&state, 1);
     let tiles: Vec<Pos> = state.map().tiles.positions().collect();
     for (i, &goal) in tiles.iter().cycle().take(3 * KEPT).enumerate() {
-        let field = memo.field(&state, mt, &[goal]);
-        assert_eq!(*field, work_out_field(&state, mt, &[goal]), "{i}");
-        assert!(memo.fields.borrow().len() <= KEPT);
+        let walk = memo.goals(&state, vec![goal]);
+        let walked = distances(&walk, &state, mt);
+        assert_eq!(walked, fresh_distances(&state, mt, &[goal]), "{i}");
+        assert!(memo.walks.borrow().len() <= KEPT);
     }
     for x in 0..8 {
         for y in [3, 4, 5] {
@@ -148,7 +174,10 @@ fn a_memo_holds_at_most_kept_of_each() {
 /// give fresh, at every decision and on every copy it scores.
 struct Checked {
     scoring: Scoring,
+    weights: Weights,
+    memo: Rc<Memo>,
     order: PersonaOrder,
+    cap: usize,
     calls: Rc<std::cell::Cell<u32>>,
 }
 
@@ -156,12 +185,12 @@ impl Evaluate<BattleState> for Checked {
     fn score(&self, start: &BattleState, end: &BattleState, side: trpg_core::Phase) -> i32 {
         let kept = self.scoring.score(start, end, side);
         assert_eq!(
-            Tally::with_memo(start, end, &self.scoring.memo),
+            Tally::with_memo(start, end, &self.memo),
             Tally::between(start, end)
         );
         assert_eq!(
             kept,
-            Tally::between(start, end).score(&self.scoring.weights)
+            self.weights.score(&Tally::between(start, end).counts())
         );
         self.calls.set(self.calls.get() + 1);
         kept
@@ -170,7 +199,7 @@ impl Evaluate<BattleState> for Checked {
 
 impl Order<BattleState> for Checked {
     fn order(&mut self, state: &BattleState, commands: Vec<Command>) -> Vec<Command> {
-        let fresh = order(state, commands.clone(), &self.order.ai, self.order.cap);
+        let fresh = order(state, commands.clone(), &content().ai, self.cap);
         let kept = self.order.order(state, commands);
         assert_eq!(kept, fresh);
         kept
@@ -198,19 +227,15 @@ impl shuyi_core::prelude::Bot<BattleState> for CheckedBot {
 /// A checked persona `name` for the try of `seed`: its order and scoring
 /// share one memo, as [`PersonaBot`]'s do.
 fn checked(name: &str, seed: u64, calls: &Rc<std::cell::Cell<u32>>) -> CheckedBot {
-    let persona = personas()[name];
+    let persona = personas()[name].clone();
     let memo = Rc::new(Memo::default());
     let cap = usize::try_from(persona.settings.candidates).unwrap_or(usize::MAX);
     let make = || Checked {
-        scoring: Scoring {
-            weights: persona.weights,
-            memo: Rc::clone(&memo),
-        },
-        order: PersonaOrder {
-            ai: content().ai,
-            cap,
-            memo: Rc::clone(&memo),
-        },
+        scoring: scoring_with(weights_of(&persona), Rc::clone(&memo)),
+        weights: weights_of(&persona),
+        memo: Rc::clone(&memo),
+        order: PersonaOrder::with_memo(content().ai, cap, Rc::clone(&memo)),
+        cap,
         calls: Rc::clone(calls),
     };
     let order = CheckedOrder(Rc::new(std::cell::RefCell::new(make())));

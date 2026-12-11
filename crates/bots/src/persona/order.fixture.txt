@@ -1,0 +1,236 @@
+rout:
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: Some(SkillId("keen_edge")), art: None }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: Some(SkillId("keen_edge")), art: None }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: None, art: Some(ArtId("guard_break")) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 4 }, action: Wait, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 2, y: 4 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 7, y: 3 }, action: Attack { target: UnitId(4), slot: 0, active: Some(SkillId("keen_edge")), art: None }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 7, y: 3 }, action: Attack { target: UnitId(4), slot: 0, active: Some(SkillId("keen_edge")), art: None }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 7, y: 3 }, action: Attack { target: UnitId(4), slot: 0, active: None, art: Some(ArtId("guard_break")) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: None, art: Some(ArtId("guard_break")) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 7, y: 3 }, action: Attack { target: UnitId(4), slot: 0, active: None, art: Some(ArtId("guard_break")) }, mount: None }
+  EndPhase
+  --
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: Some(SkillId("keen_edge")), art: None }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: Some(SkillId("keen_edge")), art: None }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: None, art: Some(ArtId("guard_break")) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 4 }, action: Wait, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 2, y: 4 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 7, y: 3 }, action: Attack { target: UnitId(4), slot: 0, active: Some(SkillId("keen_edge")), art: None }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 7, y: 3 }, action: Attack { target: UnitId(4), slot: 0, active: Some(SkillId("keen_edge")), art: None }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 7, y: 3 }, action: Attack { target: UnitId(4), slot: 0, active: None, art: Some(ArtId("guard_break")) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: None, art: Some(ArtId("guard_break")) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 7, y: 3 }, action: Attack { target: UnitId(4), slot: 0, active: None, art: Some(ArtId("guard_break")) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: None, art: None }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: None, art: Some(ArtId("flowing_cut")) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 7, y: 3 }, action: Attack { target: UnitId(4), slot: 0, active: None, art: None }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 7, y: 3 }, action: Attack { target: UnitId(4), slot: 0, active: None, art: Some(ArtId("flowing_cut")) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: None, art: None }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: None, art: Some(ArtId("flowing_cut")) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 7, y: 3 }, action: Attack { target: UnitId(4), slot: 0, active: None, art: None }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 7, y: 3 }, action: Attack { target: UnitId(4), slot: 0, active: None, art: Some(ArtId("flowing_cut")) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 1 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 1 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 1 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 1 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 1 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 1 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 1 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 1 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 2 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 2 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  EndPhase
+  --
+seize:
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 4 }, action: Seize, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 3, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 2 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 2 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 2 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 2 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 2 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 2 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 2 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  EndPhase
+  --
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 4 }, action: Seize, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 3, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 2 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 2 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 2 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 2 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 2 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 2 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 2 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 2 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 0, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 0, y: 3 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 0, y: 3 }, action: UseItem { pack_index: 0, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 0, y: 3 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 0, y: 3 }, action: UseItem { pack_index: 1, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 0, y: 3 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 0, y: 3 }, action: UseItem { pack_index: 2, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 1, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 1, y: 3 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 1, y: 3 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 1, y: 3 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 3 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 3 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 3 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 3 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 3 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  EndPhase
+  --
+escape:
+  Act { unit: UnitId(1), dest: Pos { x: 8, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: Some(SkillId("keen_edge")), art: None }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 7, y: 4 }, action: Escape, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 7, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 5, y: 4 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 0 }, action: Wait, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 3, y: 2 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 8, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: None, art: Some(ArtId("guard_break")) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 8, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: None, art: None }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 8, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: None, art: Some(ArtId("flowing_cut")) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 0 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 0 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  EndPhase
+  --
+  Act { unit: UnitId(1), dest: Pos { x: 8, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: Some(SkillId("keen_edge")), art: None }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 7, y: 4 }, action: Escape, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 7, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 5, y: 4 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 0 }, action: Wait, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 3, y: 2 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 8, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: None, art: Some(ArtId("guard_break")) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 8, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: None, art: None }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 8, y: 3 }, action: Attack { target: UnitId(3), slot: 0, active: None, art: Some(ArtId("flowing_cut")) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 0 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 0 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 0 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 1 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 1 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 1 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 1 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 1 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 1 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 1 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 1 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 1 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 1 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 1 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 1 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 2 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 2 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 2 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 2 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 2 }, action: Wait, mount: None }
+  EndPhase
+  --
+cleared:
+  Act { unit: UnitId(1), dest: Pos { x: 7, y: 4 }, action: Escape, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 7, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 5, y: 4 }, action: Wait, mount: None }
+  EndPhase
+  --
+  Act { unit: UnitId(1), dest: Pos { x: 7, y: 4 }, action: Escape, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 7, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 5, y: 4 }, action: Wait, mount: None }
+  EndPhase
+  --
+door:
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(9), slot: 0, active: Some(SkillId("keen_edge")), art: None }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(9), slot: 0, active: None, art: None }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 2 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 2 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 3, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(9), slot: 0, active: None, art: Some(ArtId("guard_break")) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(9), slot: 0, active: None, art: Some(ArtId("flowing_cut")) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 2 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 2 }, action: UseItem { pack_index: 0, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 2 }, action: UseItem { pack_index: 1, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 2 }, action: UseItem { pack_index: 2, target: UnitId(2) }, mount: None }
+  EndPhase
+  --
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(9), slot: 0, active: Some(SkillId("keen_edge")), art: None }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(9), slot: 0, active: None, art: None }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 2 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 2 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 3, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(9), slot: 0, active: None, art: Some(ArtId("guard_break")) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Attack { target: UnitId(9), slot: 0, active: None, art: Some(ArtId("flowing_cut")) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 2 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 2 }, action: UseItem { pack_index: 0, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 2 }, action: UseItem { pack_index: 1, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 2 }, action: UseItem { pack_index: 2, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 2 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 2 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 3 }, action: UseItem { pack_index: 0, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 3 }, action: UseItem { pack_index: 1, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 3 }, action: UseItem { pack_index: 2, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 6, y: 3 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 4 }, action: Wait, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 5, y: 1 }, action: Wait, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 5, y: 1 }, action: UseItem { pack_index: 0, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 5, y: 1 }, action: UseItem { pack_index: 1, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 5, y: 1 }, action: UseItem { pack_index: 2, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 3, y: 2 }, action: Wait, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 3, y: 2 }, action: UseItem { pack_index: 0, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 3, y: 2 }, action: UseItem { pack_index: 1, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 3, y: 2 }, action: UseItem { pack_index: 2, target: UnitId(2) }, mount: None }
+  EndPhase
+  --
+wounded:
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 0 }, action: Attack { target: UnitId(9), slot: 0, active: Some(SkillId("keen_edge")), art: None }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 0 }, action: Attack { target: UnitId(9), slot: 0, active: None, art: None }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 0 }, action: UseItem { pack_index: 0, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 0 }, action: UseItem { pack_index: 1, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 5, y: 0 }, action: Wait, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 0 }, action: Attack { target: UnitId(9), slot: 0, active: None, art: Some(ArtId("guard_break")) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 0 }, action: Attack { target: UnitId(9), slot: 0, active: None, art: Some(ArtId("flowing_cut")) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 0, y: 0 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 0, y: 0 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 0, y: 0 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 0, y: 0 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  EndPhase
+  --
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 0 }, action: Attack { target: UnitId(9), slot: 0, active: Some(SkillId("keen_edge")), art: None }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 0 }, action: Attack { target: UnitId(9), slot: 0, active: None, art: None }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 0 }, action: UseItem { pack_index: 0, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 0 }, action: UseItem { pack_index: 1, target: UnitId(2) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 5, y: 0 }, action: Wait, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 0 }, action: Attack { target: UnitId(9), slot: 0, active: None, art: Some(ArtId("guard_break")) }, mount: None }
+  Act { unit: UnitId(2), dest: Pos { x: 6, y: 0 }, action: Attack { target: UnitId(9), slot: 0, active: None, art: Some(ArtId("flowing_cut")) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 0, y: 0 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 0, y: 0 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 0, y: 0 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 0, y: 0 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 1, y: 0 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 1, y: 0 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 1, y: 0 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 1, y: 0 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 0 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 0 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 0 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 2, y: 0 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 0 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 0 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 0 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 3, y: 0 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 0 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 0 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 0 }, action: UseItem { pack_index: 1, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 4, y: 0 }, action: UseItem { pack_index: 2, target: UnitId(1) }, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 0 }, action: Wait, mount: None }
+  Act { unit: UnitId(1), dest: Pos { x: 5, y: 0 }, action: UseItem { pack_index: 0, target: UnitId(1) }, mount: None }
+  EndPhase
+  --

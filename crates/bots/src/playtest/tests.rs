@@ -1,5 +1,5 @@
 use proptest::prelude::*;
-use shuyi_core::bots::playtest::{Found, RateVerdict, Tried, judge, play_tries};
+use shuyi_core::bots::playtest::{Found, RateVerdict, Tried, Want, judge, play_tries};
 
 use super::*;
 use crate::persona::Personas;
@@ -132,7 +132,7 @@ fn checks_are_a_band_each_then_hardcore_faster_than_normal() {
     assert_eq!(
         checks[3],
         Check::median("hardcore", "turns", Want::Lower, "normal")
-            .with_among(targets.success["hardcore"][..2].to_vec())
+            .with_among(targets.0.success["hardcore"][..2].to_vec())
     );
     // Without both of them, no faster check.
     assert_eq!(targets.checks(Difficulty::Normal, &["hardcore"]).len(), 1);
@@ -141,7 +141,22 @@ fn checks_are_a_band_each_then_hardcore_faster_than_normal() {
         targets.checks(Difficulty::Normal, &["baseline"]),
         [] as [shuyi_core::bots::playtest::Check; 0]
     );
-    assert!(Targets::from_ron("(success: {})").is_err());
+    assert!(
+        Targets::from_ron("(floors: {})").is_err(),
+        "no success rules"
+    );
+    // Every name the targets use is an entrant's.
+    let known = ["baseline", "casual", "normal", "hardcore"];
+    assert_eq!(targets.0.unknown_entrants(&known), Vec::<String>::new());
+    // A skirmish's bands stand for the tier's whole: one that leaves out a
+    // persona the tier names is refused.
+    let short = r#"(
+        success: {},
+        bands: {Normal: {"casual": (min: 1, max: 2), "normal": (min: 1, max: 2)}},
+        kinds: {"skirmish": (bands: {Normal: {"casual": (min: 3, max: 4)}})},
+    )"#;
+    let error = Targets::from_ron(short).unwrap_err();
+    assert!(error.contains("normal"), "{error}");
     let band = |kind, tier, name: &str| match &targets.checks_of(tier, kind, false, &[name])[0] {
         Check::Rate { band, .. } => (band.min, band.max),
         _ => unreachable!(),
@@ -305,8 +320,10 @@ fn a_try_stopped_by_the_cap_counts_the_cap_as_its_turns() {
 #[test]
 fn an_entrant_plays_its_mode_with_the_seed_of_its_try() {
     let stage = stage("quick");
-    let normal = BattleEntrant::persona("normal", personas()["normal"], content().ai, &stage);
-    let casual = BattleEntrant::persona("casual", personas()["casual"], content().ai, &stage);
+    let normal =
+        BattleEntrant::persona("normal", personas()["normal"].clone(), content().ai, &stage);
+    let casual =
+        BattleEntrant::persona("casual", personas()["casual"].clone(), content().ai, &stage);
     assert_eq!(normal.name(), "normal");
     assert_eq!(casual.mode(), GameMode::Casual);
     let started = casual.start(&stage, 9);
@@ -380,7 +397,7 @@ fn a_try_measures_what_each_player_unit_did() {
 fn every_persona_plays_the_same_seed_the_same_way() {
     let stage = stage("quick");
     for name in PERSONAS {
-        let entrant = BattleEntrant::persona(name, personas()[name], content().ai, &stage);
+        let entrant = BattleEntrant::persona(name, personas()[name].clone(), content().ai, &stage);
         let once = play_tries(&stage, &entrant, 3..4, 2).unwrap();
         assert_eq!(
             measures(&play_tries(&stage, &entrant, 3..4, 2).unwrap()),
@@ -425,7 +442,7 @@ proptest! {
     #[test]
     fn personas_play_random_battles_without_a_refused_command(battle in arb_battle(), seed in 1..1000u64) {
         for name in PERSONAS {
-            let entrant = BattleEntrant::persona(name, personas()[name], content().ai, &battle);
+            let entrant = BattleEntrant::persona(name, personas()[name].clone(), content().ai, &battle);
             let tries = play_tries(&battle, &entrant, seed..seed + 1, 2);
             prop_assert!(tries.is_ok(), "{name}: {:?}", tries.err().map(|e| e.to_string()));
         }

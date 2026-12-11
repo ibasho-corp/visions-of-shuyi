@@ -73,7 +73,7 @@ pub fn tuned_plan(
     let all = personas_from_ron(&read(PERSONAS_FILE)?)?;
     let personas = ENTRANTS
         .iter()
-        .map(|&name| all.get(name).copied().ok_or(name))
+        .map(|&name| all.get(name).cloned().ok_or(name))
         .collect::<Result<Vec<Persona>, _>>()
         .map_err(|name| format!("no persona \"{name}\" in {PERSONAS_FILE}"))?;
     let targets = Targets::from_ron(&read(TARGETS_FILE)?)?;
@@ -84,7 +84,7 @@ pub fn tuned_plan(
     let play = Box::new(move |battle: &TunedBattle, entrant: usize, seed, turns| {
         let stage = stage(&content, &battle.load()?)?;
         let name = ENTRANTS[entrant];
-        let persona = BattleEntrant::persona(name, personas[entrant], content.ai, &stage);
+        let persona = BattleEntrant::persona(name, personas[entrant].clone(), content.ai, &stage);
         play_try(&stage, &persona, seed, turns).map_err(|e| e.to_string())
     });
     Ok(AutobalancePlan::new(

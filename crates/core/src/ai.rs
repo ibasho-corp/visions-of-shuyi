@@ -194,8 +194,8 @@
 //!
 //! For each tile, the cheapest cost for the mover's movement type to walk
 //! from it to a tile next to one of its targets, ignoring units (the
-//! engine's [`flow_field`](shuyi_core::path::flow_field), from every target
-//! at once). A tile it can't walk from has none. For a player unit on an
+//! engine's [`GoalDistance`], from every target at once, one per side and
+//! movement type). A tile it can't walk from has none. For a player unit on an
 //! escape map, the cost to walk into the exit area instead (0 inside it);
 //! for a raider, the cost to walk to a tile that burns a standing house
 //! (0 there).
@@ -209,6 +209,7 @@ use core::cmp::{Ordering, Reverse};
 
 use serde::{Deserialize, Serialize};
 use shuyi_core::path;
+use shuyi_core::threat::GoalDistance;
 
 use crate::art::ArtId;
 use crate::battle::{
@@ -475,12 +476,21 @@ impl Arm {
 /// Flow distances by tile (see the module docs).
 type Flow = Grid<Option<u32>>;
 
+/// How a side walks to its goals, for one movement type (see the module
+/// docs): into the exit area, or to the hostile units it targets.
+enum GoalWalk {
+    /// A player unit on an escape map or a delve floor: into the exit.
+    Exit(Flow),
+    /// To the targets, stepping onto a target's tile for free.
+    Targets(GoalDistance<MovementTypeId>),
+}
+
 /// One `next_command` call's planning: the state and what is worth
 /// working out once for every unit (flow fields, danger zones).
 struct Planner<'a> {
     state: &'a BattleState,
     weights: &'a AiWeights,
-    flows: RefCell<BTreeMap<(Faction, MovementTypeId), Rc<Flow>>>,
+    walks: RefCell<BTreeMap<(Faction, MovementTypeId), GoalWalk>>,
     /// The raiders' flow fields, by movement type.
     raids: RefCell<BTreeMap<MovementTypeId, Rc<Flow>>>,
     dangers: RefCell<BTreeMap<Faction, Rc<TileSet>>>,
@@ -491,7 +501,7 @@ impl<'a> Planner<'a> {
         Planner {
             state,
             weights,
-            flows: RefCell::default(),
+            walks: RefCell::default(),
             raids: RefCell::default(),
             dangers: RefCell::default(),
         }
@@ -515,8 +525,9 @@ impl<'a> Planner<'a> {
         } else {
             out_of_blasts(state, reach.stoppable().iter().collect())
         };
-        let flow = self.flow(unit.faction, unit.movement_type(class));
-        let distance = flow.get(unit.pos).copied().flatten().unwrap_or(u32::MAX);
+        let movement_type = unit.movement_type(class);
+        let walk = |pos| self.walk(unit.faction, movement_type, pos);
+        let distance = walk(unit.pos).unwrap_or(u32::MAX);
         let other = |command| Decision {
             unit: unit.id,
             rank: Rank::Other(distance),
@@ -541,7 +552,7 @@ impl<'a> Planner<'a> {
                     action: UnitAction::Escape,
                     mount: None,
                 },
-                None => wait_at(approach(&reach, &dests, &flow).unwrap_or(unit.pos)),
+                None => wait_at(approach(&reach, &dests, &walk).unwrap_or(unit.pos)),
             };
             return Some(other(command));
         }
@@ -577,7 +588,7 @@ impl<'a> Planner<'a> {
                 }
             },
             AiBehavior::Aggressive => attack.unwrap_or_else(|| {
-                other(wait_at(approach(&reach, &dests, &flow).unwrap_or(unit.pos)))
+                other(wait_at(approach(&reach, &dests, &walk).unwrap_or(unit.pos)))
             }),
             AiBehavior::Guard | AiBehavior::Hold | AiBehavior::Stationary => attack
                 .unwrap_or_else(|| other(self.stand(unit).unwrap_or_else(|| wait_at(unit.pos)))),
@@ -881,7 +892,8 @@ impl<'a> Planner<'a> {
         let burning: Vec<Pos> = dests.iter().copied().filter(|&d| burned(d) > 0).collect();
         let class = state.classes().get(&unit.class)?;
         let flow = self.raid_flow(unit.movement_type(class), &standing);
-        let distance = flow.get(unit.pos).copied().flatten().unwrap_or(u32::MAX);
+        let walk = |pos| flow.get(pos).copied().flatten();
+        let distance = walk(unit.pos).unwrap_or(u32::MAX);
         let wait_at = |dest| Decision {
             unit: unit.id,
             rank: Rank::Other(distance),
@@ -909,7 +921,7 @@ impl<'a> Planner<'a> {
         }
         Some(
             attack(dests)
-                .unwrap_or_else(|| wait_at(approach(reach, dests, &flow).unwrap_or(unit.pos))),
+                .unwrap_or_else(|| wait_at(approach(reach, dests, &walk).unwrap_or(unit.pos))),
         )
     }
 
@@ -938,18 +950,27 @@ impl<'a> Planner<'a> {
         }))
     }
 
-    // engine-friction: engine#2131, moves (game 1180 deletes it)
-    /// The flow distances to `faction`'s targets for `movement_type`.
-    fn flow(&self, faction: Faction, movement_type: MovementTypeId) -> Rc<Flow> {
-        let mut flows = self.flows.borrow_mut();
-        Rc::clone(
-            flows
-                .entry((faction, movement_type))
-                .or_insert_with(|| Rc::new(flow_field(self.state, faction, movement_type))),
-        )
+    /// How far a unit of `faction` with `movement_type` walks from `pos`
+    /// to its goals (see the module docs); `None` with no walk.
+    fn walk(&self, faction: Faction, movement_type: MovementTypeId, pos: Pos) -> Option<u32> {
+        let state = self.state;
+        let tiles = &state.map().tiles;
+        let cost = |pos| {
+            let step = tiles
+                .get(pos)
+                .and_then(|&t| state.terrain().move_cost(t, movement_type))?;
+            Some(u32::from(step))
+        };
+        let mut walks = self.walks.borrow_mut();
+        let walk = walks
+            .entry((faction, movement_type))
+            .or_insert_with(|| walk_of(state, faction, &cost));
+        match walk {
+            GoalWalk::Exit(flow) => flow.get(pos).copied().flatten(),
+            GoalWalk::Targets(goals) => goals.distance(movement_type, pos, cost),
+        }
     }
 
-    // engine-friction: engine#2131, moves (game 1180 deletes it)
     /// Every tile a unit hostile to `faction` could attack this turn.
     fn danger(&self, faction: Faction) -> Rc<TileSet> {
         let state = self.state;
@@ -1089,12 +1110,12 @@ fn wakes(state: &BattleState, unit: &Unit, distance: u32) -> bool {
 }
 
 /// The tile of `dests` an attack-less `Aggressive` unit moves to, if any
-/// has a flow distance.
-fn approach(reach: &Reach, dests: &[Pos], flow: &Flow) -> Option<Pos> {
+/// has a flow distance (`walk`).
+fn approach(reach: &Reach, dests: &[Pos], walk: &dyn Fn(Pos) -> Option<u32>) -> Option<Pos> {
     dests
         .iter()
         .filter_map(|&d| {
-            let distance = flow.get(d).copied().flatten()?;
+            let distance = walk(d)?;
             Some((distance, reach.cost(d).unwrap_or(u32::MAX), d.y, d.x))
         })
         .min()
@@ -1130,23 +1151,18 @@ fn escape_area(state: &BattleState, unit: &Unit) -> Option<TileRect> {
         .filter(|_| unit.faction == Faction::Player)
 }
 
-// engine-friction: engine#2131, moves (game 1180 deletes it)
-/// The flow distance of every tile to `faction`'s targets for
-/// `movement_type` (see the module docs).
-fn flow_field(state: &BattleState, faction: Faction, movement_type: MovementTypeId) -> Flow {
+/// How `faction` walks to its goals with the step costs `cost` (see the
+/// module docs): into the exit area for the player's side on an escape map
+/// or a delve floor, else to its targets, the hostile units it sees (on a
+/// dark floor, the player's side with none seen explores).
+fn walk_of(state: &BattleState, faction: Faction, cost: &dyn Fn(Pos) -> Option<u32>) -> GoalWalk {
     let tiles = &state.map().tiles;
     let (width, height) = (tiles.width(), tiles.height());
-    let cost = |pos| {
-        let step = tiles
-            .get(pos)
-            .and_then(|&t| state.terrain().move_cost(t, movement_type))?;
-        Some(u32::from(step))
-    };
     if let Some(area) = state.objective().exit_area()
         && faction == Faction::Player
     {
         let exit = tiles.positions().filter(|&p| area.contains(p));
-        return path::flow_field(width, height, exit, cost);
+        return GoalWalk::Exit(path::flow_field(width, height, exit, cost));
     }
     let mut targets = TileSet::new(width, height);
     for t in state
@@ -1159,14 +1175,7 @@ fn flow_field(state: &BattleState, faction: Faction, movement_type: MovementType
     if targets.is_empty() && faction == Faction::Player && state.is_dark() {
         targets = explore_targets(state, faction, &|p| cost(p).is_some());
     }
-    // Walking onto a tile costs entering it, but the last step, onto a
-    // target's tile, is free: only the tiles next to it count.
-    path::flow_field(width, height, targets.iter(), |pos| {
-        if targets.contains(pos) {
-            return Some(0);
-        }
-        cost(pos)
-    })
+    GoalWalk::Targets(GoalDistance::new(width, height, targets.iter().collect()))
 }
 
 /// Where the player's side looks for the enemies it can't see on a dark

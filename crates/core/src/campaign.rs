@@ -125,7 +125,9 @@ pub const UNUSED_CHARGE_PERCENT: u32 = 7;
 
 /// A battle's difficulty tier, which sets its rewind charges
 /// (`death-and-difficulty.md`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize,
+)]
 pub enum Difficulty {
     /// 2 charges.
     Easy,

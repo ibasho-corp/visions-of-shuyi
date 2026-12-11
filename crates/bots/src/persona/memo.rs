@@ -1,5 +1,7 @@
-//! A persona's memo (ticket 0537): the flow fields to the objective's goals
-//! and the enemies' threat areas its order and scoring work out, kept and
+//! A persona's memo (ticket 0537): the walks to the objective's goals (the
+//! engine's [`GoalDistance`], each with its flow field for every movement
+//! type asked) and the enemies' threat areas its order and scoring work
+//! out, kept and
 //! handed back when they are asked for again. A persona scores tens of
 //! thousands of copies a try, and most ask what one asked before: every
 //! copy of a decision has the same goals, and the copies of one partial
@@ -15,29 +17,29 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use shuyi_core::prelude::{Grid, flow_field};
+use shuyi_core::GoalDistance;
+use shuyi_core::prelude::Grid;
 use trpg_core::{
     BattleMap, BattleState, Faction, MovementTypeId, Pos, TileSet, Unit, UnitId, threat_tiles,
 };
 
-/// How many flow fields, and how many arrangements of the units, a memo
-/// keeps before it drops them all.
+/// How many walks, and how many arrangements of the units, a memo keeps
+/// before it drops them all.
 const KEPT: usize = 64;
 
-/// The flow fields and threat areas of one battle, as one bot asks them.
+/// The walks and threat areas of one battle, as one bot asks them.
 #[derive(Debug, Default)]
 pub struct Memo {
-    fields: RefCell<Vec<Field>>,
+    walks: RefCell<Vec<Walk>>,
     boards: RefCell<Vec<Board>>,
 }
 
-/// A flow field to `goals` for `movement` over `tiles`.
+/// The walk to `goals` over `tiles`.
 #[derive(Debug)]
-struct Field {
-    movement: MovementTypeId,
+struct Walk {
     goals: Vec<Pos>,
     tiles: Grid<trpg_core::TerrainId>,
-    distances: Rc<Grid<Option<u32>>>,
+    distance: Rc<RefCell<GoalDistance<MovementTypeId>>>,
 }
 
 /// One arrangement of the units on one map, with the threat areas worked
@@ -73,32 +75,32 @@ impl Piece {
 }
 
 impl Memo {
-    /// How far, walking with `movement`, each tile of `state`'s map is from
-    /// the nearest of `goals` (stepping onto a goal's tile is free): the
-    /// engine's flow field, as the enemy AI walks.
-    pub fn field(
+    /// The walk to `goals` over `state`'s map: how far, walking, each
+    /// tile is from the nearest of them (stepping onto a goal's tile is
+    /// free), as the enemy AI walks, its field for a movement type worked
+    /// out the first time it is asked.
+    pub fn goals(
         &self,
         state: &BattleState,
-        movement: MovementTypeId,
-        goals: &[Pos],
-    ) -> Rc<Grid<Option<u32>>> {
+        goals: Vec<Pos>,
+    ) -> Rc<RefCell<GoalDistance<MovementTypeId>>> {
         let tiles = &state.map().tiles;
-        let same = |f: &&Field| f.movement == movement && f.goals == goals && f.tiles == *tiles;
-        if let Some(found) = self.fields.borrow().iter().find(same) {
-            return Rc::clone(&found.distances);
+        let same = |w: &&Walk| w.goals == goals && w.tiles == *tiles;
+        if let Some(found) = self.walks.borrow().iter().find(same) {
+            return Rc::clone(&found.distance);
         }
-        let field = Rc::new(work_out_field(state, movement, goals));
-        let mut fields = self.fields.borrow_mut();
-        if fields.len() >= KEPT {
-            fields.clear();
+        let distance = GoalDistance::new(tiles.width(), tiles.height(), goals.clone());
+        let distance = Rc::new(RefCell::new(distance));
+        let mut walks = self.walks.borrow_mut();
+        if walks.len() >= KEPT {
+            walks.clear();
         }
-        fields.push(Field {
-            movement,
-            goals: goals.to_vec(),
+        walks.push(Walk {
+            goals,
             tiles: tiles.clone(),
-            distances: Rc::clone(&field),
+            distance: Rc::clone(&distance),
         });
-        field
+        distance
     }
 
     /// Each unit hostile to the player in `state`, in unit order, with
@@ -150,23 +152,6 @@ impl Memo {
         });
         boards.len() - 1
     }
-}
-
-/// [`Memo::field`], worked out.
-pub fn work_out_field(
-    state: &BattleState,
-    movement: MovementTypeId,
-    goals: &[Pos],
-) -> Grid<Option<u32>> {
-    let tiles = &state.map().tiles;
-    let cost = |tile: Pos| {
-        if goals.contains(&tile) {
-            return Some(0);
-        }
-        let terrain = tiles.get(tile)?;
-        state.terrain().move_cost(*terrain, movement).map(u32::from)
-    };
-    flow_field(tiles.width(), tiles.height(), goals.iter().copied(), cost)
 }
 
 /// An enemy's threat area in `state`, worked out ([`Memo::threats`]).
