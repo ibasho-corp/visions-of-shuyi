@@ -34,7 +34,7 @@ fn ctx2() -> Ctx {
 fn ctx3() -> Ctx {
     let mut ctx = ctx2();
     let mut zed = ctx.game.content.portraits["test_lord"].clone();
-    zed.character = "test_zed".to_owned();
+    zed.id = "test_zed".to_owned();
     ctx.game
         .content
         .portraits

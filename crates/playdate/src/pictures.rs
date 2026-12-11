@@ -133,7 +133,7 @@ mod tests {
             let faces: Vec<(String, Option<&'static [u8]>)> = content
                 .portraits
                 .values()
-                .flat_map(|p| &p.expressions)
+                .flat_map(|p| &p.pictures)
                 .map(|e| e.image.path().to_owned())
                 .map(|path| {
                     let bytes = bundle::lent_bytes(&path);
@@ -146,7 +146,7 @@ mod tests {
         let sizes = content
             .portraits
             .values()
-            .flat_map(|p| &p.expressions)
+            .flat_map(|p| &p.pictures)
             .map(|e| (e.size.width, e.size.height));
         for ((path, bytes), (w, h)) in faces.iter().zip(sizes) {
             let bytes = bytes.unwrap_or_else(|| panic!("{path} isn't in the bundle"));

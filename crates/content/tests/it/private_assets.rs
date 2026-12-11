@@ -55,7 +55,7 @@ fn bought_portraits_are_cut_busts_or_faces() {
         Err(errors) => panic!("{errors}"),
     };
     for portrait in content.portraits.values() {
-        for expression in &portrait.expressions {
+        for expression in &portrait.pictures {
             let shown = display_path(expression.image.path());
             let size = (expression.size.width, expression.size.height);
             assert!(
@@ -123,7 +123,7 @@ fn the_bought_map_sprites_are_standing_frames_of_whole_sheets() {
 #[test]
 fn named_characters_resolve_their_own_face_map_sprite_and_battler() {
     use trpg_content::bundle::{display_path, is_private};
-    use trpg_content::portrait::REQUIRED_EXPRESSIONS;
+    use trpg_content::portrait::EXPRESSIONS;
     use trpg_core::{CharacterId, ClassId};
 
     let content = match trpg_content::load_embedded() {
@@ -135,8 +135,8 @@ fn named_characters_resolve_their_own_face_map_sprite_and_battler() {
     for (id, class, sheet) in [("defector", "swordsman", "units/thief.png")] {
         let portrait = content.portraits.get(id);
         let portrait = portrait.unwrap_or_else(|| panic!("{id} has no portrait"));
-        for name in REQUIRED_EXPRESSIONS {
-            let found = portrait.expressions.iter().find(|e| e.name == name);
+        for name in EXPRESSIONS {
+            let found = portrait.get(name);
             let found = found.unwrap_or_else(|| panic!("{id} has no {name} face"));
             let shown = display_path(found.image.path());
             assert!(is_private(&shown), "{id} {name}: {shown}");
@@ -499,7 +499,7 @@ fn chapter_three_speakers_have_their_own_faces_and_the_prior_his_picture() {
             panic!("no portrait {id}")
         };
         for name in ["neutral", "angry", "sad", "surprised"] {
-            let found = portrait.expressions.iter().find(|e| e.name == name);
+            let found = portrait.get(name);
             let Some(expression) = found else {
                 panic!("{id} has no {name}")
             };

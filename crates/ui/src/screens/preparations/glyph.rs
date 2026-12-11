@@ -322,7 +322,7 @@ fn face_size((w, h): (i32, i32)) -> (i32, i32) {
 /// `art`'s face at [`face_size`], one sprite under the glyphs whose
 /// top-left cell is `at`. Nothing without the expression.
 fn paint_face(buf: &mut GlyphBuffer, at: (i32, i32), art: &Portrait) {
-    let Some(expression) = art.expression(FACE_EXPRESSION) else {
+    let Some(expression) = art.get(FACE_EXPRESSION) else {
         return;
     };
     let size = expression.size;

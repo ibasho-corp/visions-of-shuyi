@@ -1,8 +1,8 @@
 // PLACEHOLDER art for tests and the portrait viewer (ticket 0703), not a
 // real character. Real portraits come with ticket 0706.
 (
-    character: "test_lord",
-    expressions: {
+    id: "test_lord",
+    pictures: {
         "neutral": "test_lord/neutral.png",
         "happy": "test_lord/happy.png",
         "angry": "test_lord/angry.png",
