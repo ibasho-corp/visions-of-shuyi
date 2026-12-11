@@ -259,7 +259,7 @@ pub fn from_source(
     let placeholder = |name: &str| name == CURSOR_PLACEHOLDER || Action::from_name(name).is_some();
     let face_problem = |face: &str| {
         guide
-            .filter(|g| g.expression(face).is_none())
+            .filter(|g| g.get(face).is_none())
             .map(|_| format!("the guide's portrait has no expression \"{face}\""))
     };
     let rules = TipRules {
@@ -302,6 +302,7 @@ pub fn spoken_problem(text: &str, keys_go: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use shuyi_assets::picture_set::PictureSetDef;
 
     fn errors(source: &str) -> Vec<String> {
         from_source("t.ron", source, None)
@@ -424,9 +425,12 @@ mod tests {
         let sidecar = names
             .map(|n| format!("{n:?}: \"guide/{n}.png\""))
             .join(", ");
-        let sidecar = format!("(character: \"guide\", expressions: {{{sidecar}}})");
-        let mut guide =
-            crate::portrait::parse_portrait("guide.ron", "guide", &sidecar, &images).unwrap();
+        let sidecar = format!("(id: \"guide\", pictures: {{{sidecar}}})");
+        let rules = &crate::portrait::RULES;
+        let def = PictureSetDef::from_source("guide.ron", "guide", &sidecar, rules).unwrap();
+        let mut guide = def
+            .resolve("guide.ron", "portraits", &images, None, rules)
+            .unwrap();
         let with = |guide: &Portrait| {
             let faces = BTreeMap::from([(GUIDE_PORTRAIT.to_owned(), guide.clone())]);
             from_source("t.ron", source, Some(&faces))
@@ -441,7 +445,7 @@ mod tests {
             ["tip \"c\": the guide's portrait has no expression \"smug\""]
         );
         // Without `smile`, a tip that names no face fails too.
-        guide.expressions.retain(|e| e.name != DEFAULT_FACE);
+        guide.pictures.retain(|e| e.name != DEFAULT_FACE);
         assert_eq!(with(&guide).len(), 2);
         assert!(with(&guide)[0].contains("no expression \"smile\""));
         // Another character's portrait is not the guide's.

@@ -318,16 +318,12 @@ fn expressions_come_from_the_portrait() {
     let images = crate::image::load().unwrap_or_default();
     let mut portraits = crate::portrait::load_all(&images).unwrap_or_default();
     // The lord's portrait gains a "smug" expression and loses "sad".
-    let lord = portraits.get_mut("test_lord").map(|p| &mut p.expressions);
+    let lord = portraits.get_mut("test_lord").map(|p| &mut p.pictures);
     if let Some(expressions) = lord {
         expressions.retain(|e| e.name != "sad");
         let smug = expressions
             .first()
-            .cloned()
-            .map(|e| crate::portrait::Expression {
-                name: "smug".into(),
-                ..e
-            });
+            .map(|e| crate::portrait::Expression::new("smug", e.image, e.size));
         expressions.extend(smug);
     }
     let src = scene(
@@ -351,7 +347,6 @@ test_knight[smug]: Hi.",
             "t.dlg:6: unknown expression \"smug\"; use one of neutral, happy, angry, sad, surprised",
         ]
     );
-    assert_eq!(STANDARD_EXPRESSIONS, crate::portrait::REQUIRED_EXPRESSIONS);
 }
 
 #[test]
@@ -363,7 +358,7 @@ fn unknown_expressions() {
             "t.dlg:5: unknown expression \"furious\"; use one of neutral, happy, angry, sad, surprised",
         ]
     );
-    for e in STANDARD_EXPRESSIONS {
+    for e in crate::portrait::EXPRESSIONS {
         assert_eq!(
             errors(&scene(&format!("test_lord[{e}]: Hi."))),
             Vec::<String>::new()

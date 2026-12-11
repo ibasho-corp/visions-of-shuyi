@@ -60,7 +60,7 @@ pub fn face(
     Some(FaceView {
         portrait: id.to_owned(),
         // check-text: not a data name (an expression's)
-        expression: art.expressions.first()?.name.clone(),
+        expression: art.pictures.first()?.name.clone(),
     })
 }
 

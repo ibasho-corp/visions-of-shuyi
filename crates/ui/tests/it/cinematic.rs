@@ -248,7 +248,7 @@ fn the_lead_is_the_most_recent_saves_and_the_default_without_one() {
     let mut h = Harness::with_layout(RIGHT_HANDED);
     let face = |h: &Harness, id: &str| {
         let portrait = &h.game().ctx().game.content.portraits[id];
-        portrait.expression("neutral").unwrap().image
+        portrait.get("neutral").unwrap().image
     };
     // What the second text box (9.5 s) and the faces with the lead in the
     // middle (11.73 s) show: the text, and the portraits drawn.

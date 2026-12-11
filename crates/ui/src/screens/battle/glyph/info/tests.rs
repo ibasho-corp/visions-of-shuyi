@@ -61,7 +61,7 @@ fn a_unit_with_a_face_shows_its_portrait_in_the_box() {
     let buf = painted(|v| {
         v.face = Some(FaceView {
             portrait: "test_lord".into(),
-            expression: art.expressions[0].name.clone(),
+            expression: art.pictures[0].name.clone(),
         });
     });
     assert!(shows_face_of(&buf, &c, "test_lord"));
@@ -96,7 +96,7 @@ fn the_portrait_fills_its_frame() {
     let buf = painted(|v| {
         v.face = Some(FaceView {
             portrait: "test_lord".into(),
-            expression: art.expressions[0].name.clone(),
+            expression: art.pictures[0].name.clone(),
         });
     });
     let (cw, ch) = buf.spec().cell_px();

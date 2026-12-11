@@ -511,7 +511,7 @@ impl TitleScreen {
             .portraits
             .get(trpg_content::tip::GUIDE_PORTRAIT);
         let face = guide
-            .is_some_and(|p| p.expression(face).is_some())
+            .is_some_and(|p| p.get(face).is_some())
             .then(|| FaceView {
                 portrait: trpg_content::tip::GUIDE_PORTRAIT.to_owned(),
                 expression: face.to_owned(),

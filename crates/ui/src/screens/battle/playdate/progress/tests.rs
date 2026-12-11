@@ -119,7 +119,7 @@ fn a_face_is_drawn_at_one_times_in_the_top_left_corner() {
     let art = &c.game.content.portraits["test_lord"];
     let face = FaceView {
         portrait: "test_lord".into(),
-        expression: art.expressions[0].name.clone(),
+        expression: art.pictures[0].name.clone(),
     };
     let buf = painted(&gains(Some(face), seven()));
     assert!(shows_face_of(&buf, &c, "test_lord"));
