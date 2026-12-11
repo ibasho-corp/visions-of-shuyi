@@ -11,8 +11,8 @@ use alloc::collections::{BTreeMap, BTreeSet};
 
 use trpg_core::{BattleDef, BattleMap, CampEvent, Pos, SupportTable};
 
+use super::ParsedScene;
 use super::{AmbienceLine, PlaceLine, Stage, Step};
-use super::{Lines, ParsedScene};
 use crate::chapter::ChapterDef;
 use crate::cinematic::OpeningDef;
 use crate::error::ContentError;
@@ -135,7 +135,11 @@ impl<'a> PlaceRefs<'a> {
 /// names an ambience `refs` hasn't got.
 pub fn check_places(parsed: &ParsedScene, refs: &PlaceRefs) -> Vec<ContentError> {
     let mut stages = Vec::new();
-    directives(&parsed.scene.steps, &parsed.lines, &mut stages);
+    parsed.walk(|at| {
+        if let Step::Directive(stage) = at.step {
+            stages.push((at.line, stage));
+        }
+    });
     let mut errors = Vec::new();
     for (line, stage) in stages {
         let message = match stage {
@@ -153,7 +157,7 @@ pub fn check_places(parsed: &ParsedScene, refs: &PlaceRefs) -> Vec<ContentError>
     let Some(openings) = &refs.openings else {
         return errors;
     };
-    for (line, id, place) in opening_lines(&parsed.scene.steps, &parsed.lines) {
+    for (line, id, place) in opening_lines(parsed) {
         let message = match (openings.get(id), place) {
             (None, _) => Some(format!(
                 "no opening \"{id}\"; an opening is a file of assets/openings/ (its file name \
@@ -175,16 +179,15 @@ pub fn check_places(parsed: &ParsedScene, refs: &PlaceRefs) -> Vec<ContentError>
 /// place in force there.
 type OpeningLine<'s> = (u32, &'s str, Option<&'s PlaceLine>);
 
-/// The `@opening` lines at the top level of `steps` (written at `lines`).
-fn opening_lines<'s>(steps: &'s [Step], lines: &Lines) -> Vec<OpeningLine<'s>> {
+/// The `@opening` lines at the top level of `parsed`.
+fn opening_lines(parsed: &ParsedScene) -> Vec<OpeningLine<'_>> {
     let mut place = None;
     let mut out = Vec::new();
-    for (step, &line) in steps.iter().zip(&lines.steps) {
-        match step {
-            Step::Directive(Stage::Opening(id)) => out.push((line, id.as_str(), place)),
-            _ => place = last_setting(step).or(place),
-        }
-    }
+    parsed.walk(|at| match at.step {
+        _ if at.depth > 0 => {}
+        Step::Directive(Stage::Opening(id)) => out.push((at.line, id.as_str(), place)),
+        step => place = last_setting(step).or(place),
+    });
     out
 }
 
@@ -203,34 +206,6 @@ pub(super) fn last_setting(step: &Step) -> Option<&PlaceLine> {
 /// The place the last step of `steps` that changes it leaves in force.
 fn last_in(steps: &[Step]) -> Option<&PlaceLine> {
     steps.iter().rev().find_map(last_setting)
-}
-
-// engine-friction: engine#2289, moves (game 1408 deletes it)
-/// Adds every directive line of `steps` (written at `lines`) and of the
-/// blocks among them to `out`, with its line.
-fn directives<'s>(steps: &'s [Step], lines: &Lines, out: &mut Vec<(u32, &'s Stage)>) {
-    let mut blocks = lines.blocks.iter();
-    for (step, &line) in steps.iter().zip(&lines.steps) {
-        let parts: Vec<&[Step]> = match step {
-            Step::Directive(stage) => {
-                out.push((line, stage));
-                continue;
-            }
-            Step::Choice { options } => options.iter().map(|o| &o.steps[..]).collect(),
-            Step::If {
-                then, otherwise, ..
-            }
-            | Step::IfTest {
-                then, otherwise, ..
-            } => vec![then, otherwise],
-            _ => continue,
-        };
-        if let Some(block) = blocks.next() {
-            for (part, at) in parts.into_iter().zip(block) {
-                directives(part, &at.lines, out);
-            }
-        }
-    }
 }
 
 /// What is wrong with `@ambience <id>`, if anything.

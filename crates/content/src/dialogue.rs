@@ -74,7 +74,8 @@ pub const LIMITS: DialogueLimits = DialogueLimits::new(BOX_WIDTH, BOX_LINES)
     .with_max_option(MAX_OPTION_LEN)
     .with_min_options(2)
     .with_max_options(3)
-    .with_max_reaction_texts(MAX_REACTION_TEXTS);
+    .with_max_reaction_texts(MAX_REACTION_TEXTS)
+    .with_text_chars(engine::TextChars::Ascii);
 
 /// One step of a scene, in script order: the engine's, with the game's
 /// [`Stage`] directives.
@@ -397,101 +398,47 @@ impl Directive for Stage {
     }
 }
 
-// engine-friction: engine#2289, moves (game 1408 deletes it)
 /// Parses dialogue `source` (errors attributed to `file`) into its scenes,
 /// in file order, and every syntax error found. A scene with errors in it
 /// is still returned (without the broken lines), so later checks can run.
 ///
 /// The text is plain ASCII (ADR-0045: the English source keeps to the
-/// font's safe set). The engine's parser takes any character but a control
-/// character, so this checks every line but a comment.
-///
-/// The game keeps no story variables and its `@if` takes one character id
-/// (ADR-0055), so the engine's `@var`, `@set` and `@if <test>` lines are
-/// refused, as they were before the engine read them (engine 2140).
+/// font's safe set): the engine holds it to [`LIMITS`]'
+/// [`TextChars::Ascii`](engine::TextChars::Ascii). The engine's `@var`,
+/// `@set` and `@if <test>` lines are refused: the game keeps no story
+/// variables and its `@if` takes one character id (ADR-0055).
 pub fn parse_dlg(file: &str, source: &str) -> (Vec<ParsedScene>, Vec<ContentError>) {
-    let (parsed, mut errors) = engine::parse_dlg_file(file, source);
-    errors.retain(|e| !e.message.starts_with("control character U+"));
-    errors.extend(not_ascii(file, source));
+    let (parsed, mut errors) = engine::parse_dlg_file_with(file, source, LIMITS.text_chars);
+    errors.extend(refused(&parsed));
+    errors.sort_by_key(|e| e.line);
+    (parsed.scenes, errors)
+}
+
+/// One error for each `@var`, `@set` and `@if <test>` line of `parsed`:
+/// the game keeps no story variables and its `@if` takes one character id
+/// (ADR-0055), so it refuses them, as it did before the engine read them
+/// (engine 2140; ticket 0780 decides whether it takes them).
+fn refused(parsed: &engine::DialogueFile<Stage>) -> Vec<ContentError> {
     let refused = |line: u32, what: &str| {
         ContentError::new(
-            file,
+            &parsed.file,
             format!(
                 "{what} isn't read by this game: it keeps no story variables, and                  @if takes one character id (ADR-0055)"
             ),
         )
         .at(line, None)
     };
-    errors.extend(parsed.var_lines.values().map(|&n| refused(n, "@var")));
+    let mut errors: Vec<ContentError> = parsed
+        .var_lines
+        .values()
+        .map(|&n| refused(n, "@var"))
+        .collect();
     for scene in &parsed.scenes {
-        story_steps(&scene.scene.steps, &scene.lines, &mut |n, what| {
-            errors.push(refused(n, what));
+        scene.walk(|at| match at.step {
+            Step::Set { .. } => errors.push(refused(at.line, "@set")),
+            Step::IfTest { .. } => errors.push(refused(at.line, "@if <test>")),
+            _ => {}
         });
-    }
-    errors.sort_by_key(|e| e.line);
-    (parsed.scenes, errors)
-}
-
-// engine-friction: engine#2289, moves (game 1408 deletes it)
-/// Calls `found` with the line of each `@set` and `@if <test>` of `steps`,
-/// written at `lines`, and of the blocks among them.
-fn story_steps(steps: &[Step], lines: &Lines, found: &mut impl FnMut(u32, &str)) {
-    let mut blocks = lines.blocks.iter();
-    for (step, &line) in steps.iter().zip(&lines.steps) {
-        let parts: Vec<&[Step]> = match step {
-            Step::Set { .. } => {
-                found(line, "@set");
-                continue;
-            }
-            Step::IfTest {
-                then, otherwise, ..
-            } => {
-                found(line, "@if <test>");
-                vec![then, otherwise]
-            }
-            Step::If {
-                then, otherwise, ..
-            } => vec![then, otherwise],
-            Step::Choice { options } => options.iter().map(|o| &o.steps[..]).collect(),
-            _ => continue,
-        };
-        if let Some(block) = blocks.next() {
-            for (part, at) in parts.into_iter().zip(block) {
-                story_steps(part, &at.lines, found);
-            }
-        }
-    }
-}
-
-// engine-friction: engine#2289, moves (game 1408 deletes it)
-/// One error per character outside printable ASCII on each line of
-/// `source` but a comment, with its column; common typographic
-/// punctuation gets its ASCII spelling suggested.
-fn not_ascii(file: &str, source: &str) -> Vec<ContentError> {
-    let mut errors = Vec::new();
-    for (n, line) in (1u32..).zip(source.lines()) {
-        let line = line.trim_end();
-        if line.trim_start_matches(' ').starts_with('#') {
-            continue;
-        }
-        for (column, c) in (1u32..).zip(line.chars()) {
-            if (' '..='~').contains(&c) {
-                continue;
-            }
-            let ascii = match c {
-                '\u{2018}' | '\u{2019}' => Some("'"),
-                '\u{201C}' | '\u{201D}' => Some("\""),
-                '\u{2026}' => Some("..."),
-                '\u{2014}' => Some("--"),
-                '\u{2013}' => Some("-"),
-                _ => None,
-            };
-            let message = match ascii {
-                Some(ascii) => format!("non-ASCII punctuation {c:?}; use {ascii} instead"),
-                None => format!("unsupported character {c:?}; dialogue text is plain ASCII"),
-            };
-            errors.push(ContentError::new(file, message).at(n, Some(column)));
-        }
     }
     errors
 }
@@ -567,8 +514,10 @@ impl ScriptsLoad {
     }
 
     /// The check of `files`, each line's stand-ins taken out first, with
-    /// `errors` (those found reading them).
-    fn of(mut files: Vec<engine::DialogueFile<Stage>>, errors: Vec<ContentError>) -> Self {
+    /// `errors` (those found reading them) and the story lines the game
+    /// refuses ([`refused`]).
+    fn of(mut files: Vec<engine::DialogueFile<Stage>>, mut errors: Vec<ContentError>) -> Self {
+        errors.extend(files.iter().flat_map(refused));
         let mut stand_ins = StandIns::new();
         for scene in files.iter_mut().flat_map(|file| &mut file.scenes) {
             stand_ins.extend(stand_in::take(scene));
@@ -648,7 +597,6 @@ pub fn from_sources<F: AsRef<str>, S: AsRef<str>>(
     scripts_from_sources(files, characters, portraits, names, audio).map(|s| s.table)
 }
 
-// engine-friction: engine#2289, moves (game 1408 deletes it)
 /// [`from_sources`], keeping where each scene was written.
 pub fn scripts_from_sources<F: AsRef<str>, S: AsRef<str>>(
     files: &[(F, S)],
@@ -661,9 +609,10 @@ pub fn scripts_from_sources<F: AsRef<str>, S: AsRef<str>>(
     let files = files
         .iter()
         .map(|(file, source)| {
-            let (scenes, e) = parse_dlg(file.as_ref(), source.as_ref());
+            let (parsed, e) =
+                engine::parse_dlg_file_with(file.as_ref(), source.as_ref(), LIMITS.text_chars);
             errors.extend(e);
-            engine::DialogueFile::new(scenes)
+            parsed
         })
         .collect();
     ScriptsLoad::of(files, errors).finish(characters, portraits, names, audio)

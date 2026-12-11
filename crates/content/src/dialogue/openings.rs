@@ -4,7 +4,9 @@
 //! map: [`super::check_places`].)
 use crate::prelude::*;
 
-use super::{Lines, ParsedScene, PlaceLine, Stage, Step, setting};
+use shuyi_assets::dialogue::StepAt;
+
+use super::{ParsedScene, PlaceLine, Stage, Step, setting};
 use crate::error::ContentError;
 
 /// One error for each `@opening` of `parsed` that is in a block, plays on
@@ -16,7 +18,7 @@ pub(super) fn problems(parsed: &ParsedScene) -> Vec<ContentError> {
         waiting: None,
         errors: Vec::new(),
     };
-    walk.steps(&parsed.scene.steps, &parsed.lines, 0);
+    parsed.walk(|at| walk.step(at));
     if let Some(line) = walk.waiting {
         walk.err(
             line,
@@ -28,8 +30,8 @@ pub(super) fn problems(parsed: &ParsedScene) -> Vec<ContentError> {
     walk.errors
 }
 
-/// A walk through a scene's steps, in script order: a reply's reaction,
-/// then the next reply; an `@if` block's steps, then its `@else`'s.
+/// What a walk through a scene's steps ([`ParsedScene::walk`]) knows at
+/// the step reached.
 struct Walk<'a> {
     file: &'a str,
     /// The place in force at the top-level step reached.
@@ -46,42 +48,19 @@ impl<'a> Walk<'a> {
             .push(ContentError::new(self.file, message).at(line, None));
     }
 
-    // engine-friction: engine#2289, moves (game 1408 deletes it)
-    /// Walks `steps`, written at `lines`, `depth` blocks deep (0 at the
-    /// scene's top level).
-    fn steps(&mut self, steps: &'a [Step], lines: &Lines, depth: usize) {
-        let mut blocks = lines.blocks.iter();
-        for (step, &line) in steps.iter().zip(&lines.steps) {
-            let parts: Vec<&'a [Step]> = match step {
-                Step::Choice { options } => options.iter().map(|o| &o.steps[..]).collect(),
-                Step::If {
-                    then, otherwise, ..
-                }
-                | Step::IfTest {
-                    then, otherwise, ..
-                } => vec![then, otherwise],
-                Step::Directive(Stage::Opening(_)) => {
-                    self.opening(line, depth);
-                    continue;
-                }
-                _ => {
-                    if step.text().is_some() {
-                        self.waiting = None;
-                    }
-                    if depth == 0 {
-                        self.place = setting::last_setting(step).or(self.place);
-                    }
-                    continue;
-                }
-            };
-            if let Some(block) = blocks.next() {
-                for (part, at) in parts.into_iter().zip(block) {
-                    self.steps(part, &at.lines, depth + 1);
-                }
-            }
-            if depth == 0 {
-                self.place = setting::last_setting(step).or(self.place);
-            }
+    /// Takes in one step of the walk. A block's steps come after it, so
+    /// the place it leaves in force is taken at once: none of them reads
+    /// it (an `@opening` in a block is refused first).
+    fn step(&mut self, at: StepAt<'a, Stage>) {
+        if let Step::Directive(Stage::Opening(_)) = at.step {
+            self.opening(at.line, at.depth);
+            return;
+        }
+        if at.step.text().is_some() {
+            self.waiting = None;
+        }
+        if at.depth == 0 {
+            self.place = setting::last_setting(at.step).or(self.place);
         }
     }
 

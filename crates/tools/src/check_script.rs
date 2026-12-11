@@ -114,7 +114,8 @@ mod tests {
         assert_eq!(
             report(&problems, only.as_deref(), scripts.len(), COMMAND),
             format!(
-                "{name}:3:5: non-ASCII punctuation '\u{2019}'; use ' instead\n\
+                "{name}:3:5: '\u{2019}' (U+2019) in dialogue text isn't plain ASCII; write ' \
+                 instead\n\
                  {name}:4: \"Ellery\" is the lead's default name; write {{lead}} for the \
                  name the player chose\n\
                  2 problems in {name}\n"
@@ -164,7 +165,7 @@ mod tests {
         let arg = draft.0.to_string_lossy().into_owned();
         let theirs = trpg_writer::story_check(&[arg], &mirror);
         fs::remove_dir_all(&mirror).unwrap();
-        assert!(ours.contains("non-ASCII punctuation"), "{ours}");
+        assert!(ours.contains("isn't plain ASCII"), "{ours}");
         assert_eq!(theirs, (code, ours, String::new()));
     }
 

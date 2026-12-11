@@ -124,3 +124,21 @@ fn replies_and_lines_with_stand_ins_need_nothing() {
         []
     );
 }
+
+/// A caption has no line id and no voice: the lines around it keep their
+/// own stand-ins, and `written` and `as_shown` leave it as it is.
+#[test]
+fn a_caption_takes_no_stand_in_from_the_lines_around_it() {
+    let s = scripts("@caption Dawn\n> {lead|The exile} wakes.\n@caption Noon\n> Rain, {lead|you}.");
+    let shown: Vec<String> = texts(&s).into_iter().map(|(_, text)| text).collect();
+    assert_eq!(shown, ["{lead} wakes.", "Rain, {lead}."]);
+    let lines = s.table.scenes["s"].lines();
+    assert_eq!(s.stand_ins[lines[0].id], "{lead|The exile} wakes.");
+    assert_eq!(s.stand_ins[lines[1].id], "Rain, {lead|you}.");
+    let as_written = written(&s.table, &s.stand_ins);
+    let scene = &as_written.scenes["s"];
+    let back: Vec<&str> = scene.lines().iter().map(|l| l.text).collect();
+    assert_eq!(back, ["{lead|The exile} wakes.", "Rain, {lead|you}."]);
+    assert!(matches!(&scene.steps[1], Step::Caption { text } if text == "Dawn"));
+    assert_eq!(as_shown(scene).lines()[0].text, "{lead} wakes.");
+}

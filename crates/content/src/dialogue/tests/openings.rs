@@ -193,6 +193,23 @@ fn an_opening_is_a_file_that_plays_on_the_place_in_force() {
     assert_eq!(opening_errors(src, false), [] as [&str; 0]);
 }
 
+/// Only a top-level `@opening` is held to its file and place: one in a
+/// block is refused where it is (`check_scene`), not looked up.
+#[test]
+fn an_opening_in_a_block_is_not_looked_up() {
+    let src = "\
+@scene s
+@place yard 1,1
+@if test_knight
+@opening dance
+> x
+@endif
+> x
+@end
+";
+    assert_eq!(opening_errors(src, true), [] as [&str; 0]);
+}
+
 /// Chapter 1's two openings are where the script asks for them, on their
 /// places.
 #[test]

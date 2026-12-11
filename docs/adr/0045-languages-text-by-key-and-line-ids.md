@@ -151,6 +151,12 @@ entry with the new line nearest to it so a translator sees the old text.
   between any two characters, except before closing punctuation
   (`。、」` and the like) and after opening brackets.
 - The "plain ASCII" rule stays for English only.
+  *As built (ticket 1408, 2026-12-11):* the engine enforces it now. The
+  game's `dialogue::LIMITS` choose `TextChars::Ascii` (engine 2289), and
+  the engine's parser reports each other character of a script's text at
+  its line and column, suggesting its ASCII spelling (`’` → `'`); the
+  game's own `.dlg` format and check are gone. Language packs are not
+  held to it.
 
 As built (tickets 0236, 0237 and 0239, 2026-11-25; the engine builds all
 of it, engine#2302 and engine#2303):
