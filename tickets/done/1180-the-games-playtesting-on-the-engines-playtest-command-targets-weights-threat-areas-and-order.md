@@ -306,7 +306,7 @@ not an optional split based only on added production lines.
 - `order`, `split_attacks`, `once_per_action`, `advance`, `hold` and the
   ranking are gone: `PersonaOrder` is the engine's `TacticsOrder` with
   `PersonaHooks` (strikes valued `(expected dealt, −expected taken)`,
-  their way the action less its target; heals `Extra` group 0 by missing
+  their way the action; heals `Extra` group 0 by missing
   HP, a healer's own tile first; escapes and seizes `Extra` group 1;
   covers `Extra` group 2 valued `(kept off, −distance to the lord)`;
   waits `Step`, `Spare` with no foe left; `Equip`/`Talk` `Drop`;
