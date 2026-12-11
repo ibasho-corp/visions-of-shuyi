@@ -151,7 +151,10 @@ words verbatim; the story part is in the private
   says that.
 
 **Follow-up tickets:** **1477** a thrown flask for every element (split
-from 1441 to keep each one PR; blocks 1064 through 1444). 1441 rewritten
+from 1441 to keep each one PR; blocks 1064 through 1444). **1478** Vix
+teaches the elements (Nick, in review: "we'll also need vix tutorials
+for a new mechanic"; lessons and tips picked with him before building,
+blocks 1064). 1441 rewritten
 (characters only, the defense, the lead's pick and its setting, the four
 vows in no class list, the info lines; title changed to match), 1444
 (the ramp, enemy sources, blocked by 1477), 1440 (a unit's element on

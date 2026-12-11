@@ -568,6 +568,7 @@ recruit joins outside battle.
   Chapter 2, Ice in 3, Lightning in 4) · **1091** the tile
   states → **1439** marks on units · **1441** innate elements and the
   new spells · **1477** a thrown flask per element (after 1439) ·
+  **1478** Vix teaches the elements (after 1440, 1441, 1477) ·
   **1443** powder kegs → **1440** on
   screen (after 1439) → **1444** Act 1's battles bring them in, a
   chapter at a time (before 1064). Chapters 6–8's battles (0852–0854)

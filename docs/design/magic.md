@@ -608,8 +608,10 @@ ramp*. Act 1's
 built battles are rebalanced around it (Nick: "lets not get too attached
 to current act 1 'fully balanced'"): ticket 1444. A battle may start
 with tiles already in a state (a flooded field, oil in a storehouse),
-from its battle file. Any lesson, tip or battle note about a reaction
-waits for the writer (0766).
+from its battle file. Battle notes about a reaction wait for the writer
+(0766). Vix's lessons and tips about the elements, in plain
+instructional words, are ticket 1478 (Nick, 2026-12-11: "we'll also
+need vix tutorials for a new mechanic").
 
 ### Who carries which element
 

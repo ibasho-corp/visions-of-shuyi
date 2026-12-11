@@ -71,8 +71,8 @@ play goes in the Completion notes, under `### For the Act 1 playtest
   repository's pull request and this PR's pin file).
 
 **Out (do not do):**
-- New lessons, tips or battle notes about reactions: they wait for the
-  writer (0766). If a chapter needs one to be fair, say so in the
+- Vix's lessons and tips about the elements (1478). Battle notes about
+  reactions wait for the writer (0766). If a chapter needs one to be fair, say so in the
   Completion notes and file the writing ticket.
 - New maps (a battle that needs new terrain for its element gets a
   ticket of its own).
