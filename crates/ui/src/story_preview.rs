@@ -337,7 +337,7 @@ fn reference_rows(ctx: &Ctx) -> Vec<ReferenceRow> {
         let face = if id == LEAD_ID { PORTRAIT_MALE } else { id };
         let expressions = content.portraits.get(face).map(|p| {
             // check-text: not a data name (expression ids, as a script writes them)
-            let names: Vec<&str> = p.expressions.iter().map(|e| e.name.as_str()).collect();
+            let names: Vec<&str> = p.pictures.iter().map(|e| e.name.as_str()).collect();
             names.join(", ")
         });
         rows.push(ReferenceRow::Entry(

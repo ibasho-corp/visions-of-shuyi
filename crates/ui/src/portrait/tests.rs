@@ -16,14 +16,10 @@ fn size(width: u32, height: u32) -> ImageInfo {
 fn portrait(width: u32, height: u32) -> Portrait {
     let table = ImageTable::new([("portraits/t/neutral.png", size(width, height))].into());
     let image = table.id("portraits/t/neutral.png").unwrap();
-    Portrait {
-        character: "t".to_owned(),
-        expressions: vec![Expression {
-            name: "neutral".to_owned(),
-            image,
-            size: size(width, height),
-        }],
-    }
+    Portrait::new(
+        "t",
+        vec![Expression::new("neutral", image, size(width, height))],
+    )
 }
 
 /// The one sprite of a `width × height` portrait drawn at cell `at` of a

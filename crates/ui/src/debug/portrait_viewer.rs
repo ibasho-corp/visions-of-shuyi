@@ -47,7 +47,7 @@ impl PortraitViewerScreen {
     /// The character id and expression name shown, if there are portraits.
     pub fn showing<'a>(&self, ctx: &'a Ctx) -> Option<(&'a str, &'a str)> {
         let (id, portrait) = ctx.game.content.portraits.iter().nth(self.character)?;
-        let expression = portrait.expressions.get(self.expression)?;
+        let expression = portrait.pictures.get(self.expression)?;
         Some((id.as_str(), expression.name.as_str()))
     }
 
@@ -93,7 +93,7 @@ impl Screen<Shuyi> for PortraitViewerScreen {
                     let n = portraits
                         .values()
                         .nth(self.character)
-                        .map_or(0, |p| p.expressions.len());
+                        .map_or(0, |p| p.pictures.len());
                     let right = action == Action::CursorRight;
                     let expression = wrap_step(self.expression, n, right);
                     if expression != self.expression {
@@ -164,11 +164,11 @@ impl Screen<Shuyi> for PortraitViewerScreen {
         }
 
         let caption_y = TOP + FRAME.1 + 2;
-        let count = portrait.expressions.len();
+        let count = portrait.pictures.len();
         let caption = format!("{id} — {expr} ({}/{count})", self.expression + 1);
         buf.print(SPEAKER_X, caption_y, &caption, hi, black);
         let mut x = SPEAKER_X;
-        for e in &portrait.expressions {
+        for e in &portrait.pictures {
             let fg = if e.name == expr { hi } else { dim };
             x += i32::from(buf.print(x, caption_y + 2, &e.name, fg, black)) + 2;
         }

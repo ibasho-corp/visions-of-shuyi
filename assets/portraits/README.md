@@ -28,8 +28,8 @@ character's sheet (`assets-private/story/characters/`).
 ```ron
 // RON `//` comments are allowed.
 (
-    character: "ana",
-    expressions: {
+    id: "ana",
+    pictures: {
         "neutral": "ana/neutral.png",
         "happy": "ana/smile.png",
         "angry": "ana/stern.png",
@@ -40,12 +40,15 @@ character's sheet (`assets-private/story/characters/`).
 )
 ```
 
-- `character`: the character id (the file stem).
-- `expressions`: expression name → image file, relative to this directory.
+It is the engine's picture set (`shuyi_assets::picture_set`), its
+pictures the character's expressions.
+
+- `id`: the character id (the file stem).
+- `pictures`: expression name → image file, relative to this directory.
   Keep a character's images in a folder named after it. Two expressions may
   use the same image.
 
-Required expressions: `neutral`, `happy`, `angry`, `sad`, `surprised`. More
+The required expressions are `neutral`, `happy`, `angry`, `sad`, `surprised`. More
 are allowed (dialogue can name them).
 
 Images are PNG with transparency, at their native pixel size, at most

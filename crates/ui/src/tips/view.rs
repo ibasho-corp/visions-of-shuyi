@@ -73,7 +73,7 @@ impl TipView {
         let words = ctx.words();
         let guide = ctx.game.content.portraits.get(GUIDE_PORTRAIT);
         let face = guide
-            .is_some_and(|p| p.expression(tip::face(tip)).is_some())
+            .is_some_and(|p| p.get(tip::face(tip)).is_some())
             .then(|| FaceView {
                 portrait: GUIDE_PORTRAIT.to_owned(),
                 expression: tip::face(tip).to_owned(),
@@ -190,7 +190,7 @@ impl LessonsEndView {
         let words = ctx.words();
         let guide = ctx.game.content.portraits.get(GUIDE_PORTRAIT);
         let face = guide
-            .is_some_and(|p| p.expression(LESSONS_END_FACE).is_some())
+            .is_some_and(|p| p.get(LESSONS_END_FACE).is_some())
             .then(|| FaceView {
                 portrait: GUIDE_PORTRAIT.to_owned(),
                 expression: LESSONS_END_FACE.to_owned(),
@@ -217,7 +217,7 @@ impl LessonView {
         let keys = ctx.help_keys();
         let guide = ctx.game.content.portraits.get(GUIDE_PORTRAIT);
         let face = guide
-            .is_some_and(|p| p.expression(lesson.face()).is_some())
+            .is_some_and(|p| p.get(lesson.face()).is_some())
             .then(|| FaceView {
                 portrait: GUIDE_PORTRAIT.to_owned(),
                 expression: lesson.face().to_owned(),
