@@ -147,7 +147,7 @@ jobs:
       # many fail (`.config/nextest.toml`'s `ci` profile, ticket 0174), and
       # the Ubuntu leg collects the coverage SonarCloud reads, so the suite
       # runs once instead of again under llvm-cov.
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
         with:
           tool: ${{ matrix.os == 'ubuntu-latest' && 'cargo-nextest,cargo-llvm-cov' || 'cargo-nextest' }}
       - name: Name the proptest seed
@@ -222,7 +222,7 @@ jobs:
       - name: Install macroquad system libraries
         if: steps.cache.outputs.cache-hit != 'true' && matrix.os == 'ubuntu-latest'
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
         if: steps.cache.outputs.cache-hit != 'true' && matrix.deps == 'test'
         with:
           tool: ${{ matrix.os == 'ubuntu-latest' && 'cargo-nextest,cargo-llvm-cov' || 'cargo-nextest' }}
@@ -534,7 +534,7 @@ jobs:
           name: coverage-report
       - name: SonarCloud scan
         if: ${{ env.SONAR_TOKEN != '' }}
-        uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8.5.0
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -726,7 +726,7 @@ jobs:
           # main's, past the 10 GB cap (ticket 0174).
           save-if: ${{ github.ref == 'refs/heads/main' }}
           key: export
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
         with:
           tool: cargo-about
       - run: |
