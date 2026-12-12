@@ -210,12 +210,10 @@ mod tests {
 
     /// Game Over at `progress`, with its menu and help once it is over.
     fn view(progress: u8) -> GameOverView {
-        let item = |label: &str, focused| MenuItemView {
-            label: label.into(),
-            suffix: None,
-            note: None,
-            enabled: true,
-            focused,
+        let item = |label: &str, focused| {
+            let mut item = MenuItemView::new(label.into());
+            item.focused = focused;
+            item
         };
         let over = progress == FULL;
         GameOverView {

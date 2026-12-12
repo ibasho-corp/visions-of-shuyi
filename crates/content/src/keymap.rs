@@ -435,12 +435,12 @@ mod tests {
             (Action::RewindForward, one(CrankForward)),
         ]);
         assert_eq!(k.playdate, design);
-        assert_eq!(k.crank, CrankDef { notch_degrees: 30 });
+        assert_eq!(k.crank, CrankDef::new(30));
         // The PC's table is its own.
         assert_ne!(k.pad, k.playdate);
         assert_eq!(k.clone().for_playdate().pad, design);
         // The chord window: tunable, starting at 80 ms.
-        assert_eq!(k.chord, ChordDef { window_ms: 80 });
+        assert_eq!(k.chord, ChordDef::new(80));
     }
 
     #[test]
@@ -622,10 +622,7 @@ mod tests {
         assert_eq!(k.layout_picker, picker);
         assert_eq!(
             k.repeat,
-            RepeatDef {
-                delay_ms: 300,
-                interval_ms: 55
-            }
+            RepeatDef::DEFAULT.with_delay_ms(300).with_interval_ms(55)
         );
     }
 

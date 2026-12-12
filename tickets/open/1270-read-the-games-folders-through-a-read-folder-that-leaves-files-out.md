@@ -52,13 +52,11 @@ engine step does: the `engine-change` skill.)
 
 ## Implementation steps
 
-1. Ask Nick for the go-ahead on the engine change (`engine-change` skill),
-   then write the engine ticket and PR: `shuyi_app::read_folder_keeping(path,
-   name, max_file_bytes, keep: fn(&str) -> bool)` or an equivalent, whose
-   poller (`crates/app/src/watch.rs`) skips the paths `keep` refuses.
-   About 30 engine lines with its tests.
-2. Move the game's pin to it (`engine-change` §7, the `engine-pin`
-   skill's review).
+1. ~~Ask Nick for the go-ahead on the engine change (`engine-change` skill),
+   then write the engine ticket and PR~~. Done: engine ticket 3816, engine
+   PR #875: `shuyi_app::read_folder_keeping(path, name, max_file_bytes,
+   keep: fn(&str) -> bool)`, whose poller skips a refused path.
+2. ~~Move the game's pin to it~~ (done by the pin move of 2026-12-11).
 3. In `crates/app/src/main.rs`'s `folders_on_disk`, read with the filter
    (`bundle::embeds` made public, or a `bundle::keeps(folder) -> fn`).
 4. Delete `bundle::Folder`, `Folder::take`, `bundle::take_changes`, the

@@ -39,9 +39,7 @@ test_lord: Elsewhere.
 ";
 
 fn names(town: &str) -> Names {
-    Names {
-        names: BTreeMap::from([("town".to_owned(), town.to_owned())]),
-    }
+    Names::new(BTreeMap::from([("town".to_owned(), town.to_owned())]))
 }
 
 fn dialogue(script: &str) -> DialogueTable {
@@ -125,18 +123,18 @@ impl World {
             };
             self.clips
                 .retain(|c| (&c.line, c.variant) != (&w.line, w.variant));
-            self.clips.push(VoiceClip {
-                line: w.line.clone(),
-                variant: w.variant,
-                spoken: w.spoken.clone(),
-                direction: w.direction.clone(),
-                voice: voice.voice.clone(),
-                made_by: MadeBy::Generated {
+            self.clips.push(VoiceClip::new(
+                w.line.clone(),
+                w.variant,
+                w.spoken.clone(),
+                w.direction.clone(),
+                voice.voice.clone(),
+                MadeBy::Generated {
                     tool,
                     model: "m".to_owned(),
                     date: "2026-11-03".to_owned(),
                 },
-            });
+            ));
             let sent = Sent {
                 text: self.sent_of(w),
                 reference: self.references[&voice.voice].clone(),

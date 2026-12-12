@@ -3,7 +3,7 @@ name: shuyi-dialogue
 description: Write a game's talk on Shuyi Engine in `.dlg` files (scenes, speakers placed left and right, narration, reply choices, `@if` blocks, story variables set and tested, music changes), read them through the format registry, check them against the game's rules, and play them one text box at a time in the engine's text box. Use when adding or changing a scene of dialogue, a choice the player answers, the screen that plays a talk, or the checks a game's scenes keep to. Not for a timed sequence of shots with no reading (shuyi-cinematic), or for a screen with no talk in it (shuyi-screen).
 license: MIT OR Apache-2.0
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Dialogue
@@ -157,9 +157,13 @@ map) with a type that implements `Directive`: the parser hands it every
    A check of the game's own (in `scene_problems`) walks the scene with
    `parsed.walk(|at| …)`: every step once, in file order, inside replies
    and both parts of each `@if` block, with its line (`at.line`), its
-   `depth`, and whether it is `in_reply` or `in_if`; a block's `parts`
-   give each reply's line. `scene.texts_mut(|text| …)` changes every text
-   a player reads (captions, lines, replies) in place.
+   `depth`, whether it is `in_reply` or `in_if`, and which `part` of the
+   block around it it is in (a reply's place, or 0 for an `@if`'s first
+   part and 1 for its `@else`); a block's `parts` give each reply's line.
+   `scene.texts_mut(|text| …)` changes every text a player reads
+   (captions, lines, replies) in place; `scene.texts_with_ids_mut(|id,
+   text| …)` does too, with each line's id (`None` for a caption), for a
+   pass that keeps something per line.
 
 4. **Play it** in a screen ([`example/talk.rs`](example/talk.rs) is a
    whole one):
@@ -187,7 +191,7 @@ map) with a type that implements `Directive`: the parser hands it every
      test, a switch each; `parsed.text_boxes(&present, &replies)` lists
      each text box's source line and step, and `parsed.text_box_at(line,
      &present, &replies)` which one a typed line falls in. A preview
-     program reads its folder with `shuyi_app::read_watched_folder`, so
+     program reads its folder with `shuyi::app::read_watched_folder`, so
      an optimized build plays each file the writer saves.
    - `TextBox::new(&text, width, lines, ctx.widths())` pages and types
      a line out, wrapped in cells (a wide character is two; Japanese
@@ -260,8 +264,15 @@ The game keeps the story in its own save, as plain data:
   `StoryDecls::new().bool("$met", false).int("$keys", 0)`. A new game's
   story is `decls.start()`.
 - `StoryState` goes in the save type (`story: StoryState`). After loading,
-  `story.complete(&decls)` adds the variables declared since the save
-  was written, so a new one needs no new save version.
+  call `story.reconcile(&decls)` and log what it returns (`Reconciled`,
+  which prints as `added $met; reset $keys; dropped $door`): it adds the
+  variables declared since the save was written at their defaults,
+  resets a value whose type the `@var` line changed (`$keys` was
+  `false`, now `0`) to its default, and drops a variable no longer
+  declared. A new, retyped or cut variable needs no new save version.
+  Carrying a value across a type change, or a rename, is the game's own
+  code under a new `SaveFormat::VERSION`. (`complete` only adds, and
+  leaves a retyped value that every test then reads as false.)
 - Play a scene over it with `DialoguePlayer::with_story(&scene, hooks,
   &present, &story)` (`new` plays over no variables). When the scene
   ends, `player.story_changes()` is what it set: a turn game sends them
@@ -364,4 +375,7 @@ shopkeeper ([`example/shop.dlg`](example/shop.dlg)) in the same screen:
 asked about the festival, the reply's `@set` makes the `@if` after the
 choice play its first part, and just looking plays the `@else`. It reads
 a variable never declared, and `check` names line 18; it sets the
-true-or-false to `1`, and `check` names line 14.
+true-or-false to `1`, and `check` names line 14. Its test
+[`example/old_save.rs`](example/old_save.rs) loads the RON text of an
+older save, with `$visits` saved as a true-or-false, a cut `$lantern`
+and no `$festival_done`, and reconciles it with the shop's declarations.

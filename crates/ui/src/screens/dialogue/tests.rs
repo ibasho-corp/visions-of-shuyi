@@ -60,10 +60,7 @@ fn over(scene: &Scene) -> DialogueScreen {
 }
 
 fn scene(steps: Vec<Step>) -> Scene {
-    Scene {
-        id: "t".into(),
-        steps,
-    }
+    Scene::new("t", steps)
 }
 
 /// Lord on the left speaking to the knight on the right.
@@ -525,12 +522,7 @@ fn a_character_without_an_entry_is_named_by_id() {
 // --- Reply choices (0708) ---------------------------------------------------
 
 fn reply(text: &str, reaction: &str) -> trpg_content::ChoiceOption {
-    trpg_content::ChoiceOption {
-        tone: "t".into(),
-        text: text.into(),
-        line: trpg_content::LineId::default(),
-        steps: vec![say("test_knight", reaction)],
-    }
+    trpg_content::ChoiceOption::new("t", text, vec![say("test_knight", reaction)])
 }
 
 /// The knight asks; the lord's two replies; the knight answers after.
@@ -658,12 +650,7 @@ fn a_last_reply_with_nothing_after_ends_the_scene() {
     let mut c = ctx();
     let mut s = full(&scene(vec![Step::Choice {
         options: vec![
-            trpg_content::ChoiceOption {
-                tone: "t".into(),
-                text: "Bye.".into(),
-                line: trpg_content::LineId::default(),
-                steps: vec![],
-            },
+            trpg_content::ChoiceOption::new("t", "Bye.", vec![]),
             reply("Stay.", "Ok."),
         ],
     }]));
@@ -796,12 +783,7 @@ fn skipping_asks_for_the_last_music_only() {
 #[test]
 fn music_around_a_choice() {
     let mut c = ctx();
-    let reply = |text: &str, steps| trpg_content::ChoiceOption {
-        tone: "wry".into(),
-        text: text.into(),
-        line: trpg_content::LineId::default(),
-        steps,
-    };
+    let reply = |text: &str, steps| trpg_content::ChoiceOption::new("wry", text, steps);
     let mut s = full(&scene(vec![
         narrate("One."),
         music("village"),

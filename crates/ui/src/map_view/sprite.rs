@@ -199,8 +199,7 @@ pub(crate) mod tests {
     use crate::map_view::glyph::tests::any_scene;
     use crate::map_view::grid::px_rect;
     use crate::map_view::scene::{
-        CursorStyle, CursorView, Facing, STANDING_FRAME, ThreatView, TileView, UnitEffects,
-        UnitView, range,
+        CursorStyle, CursorView, Facing, STANDING_FRAME, ThreatView, UnitEffects, UnitView, range,
     };
     use crate::screen::tests::ctx;
     use crate::screens::battle::layout::MAP_VIEW;
@@ -293,10 +292,7 @@ pub(crate) mod tests {
     }
 
     fn threat(tile: Pos, enemies: &[Pos]) -> ThreatView {
-        ThreatView {
-            tile,
-            enemies: enemies.to_vec(),
-        }
+        ThreatView::new(tile, enemies.to_vec())
     }
 
     /// A 3 × 2 view from (0, 0): plains, but a forest at (1, 0).
@@ -436,8 +432,8 @@ pub(crate) mod tests {
     /// Names every field of a scene, its tiles, its units and its cursor,
     /// so a new one fails (to compile, or this check) until it is listed
     /// here and given a feature in [`features`], or the reason it has none.
-    /// The engine's scene and cursor can't be destructured outside it
-    /// (`#[non_exhaustive]`): their fields are checked by name.
+    /// The engine's scene, tile and cursor can't be destructured outside
+    /// it (`#[non_exhaustive]`): their fields are checked by name.
     fn every_field_is_listed(scene: &MapScene) {
         let scene_fields = [
             "origin", // where the tiles are: every feature moves with it
@@ -457,11 +453,12 @@ pub(crate) mod tests {
             "ranges_shown",
         ];
         assert_eq!(fields(&format!("{scene:#?}")), scene_fields);
-        let TileView {
-            terrain: _,
-            flashes: _,
-            becomes: _,
-        } = &scene.tiles[0];
+        // A tile is `#[non_exhaustive]` too: the check of its `Debug` fields
+        // is what catches a new one.
+        assert_eq!(
+            fields(&format!("{:#?}", scene.tiles[0])),
+            ["terrain", "flashes", "becomes"]
+        );
         let UnitView {
             id: _,    // which unit it is: not shown
             label: _, // the glyph skin's; this skin shows the picture instead
@@ -565,6 +562,9 @@ pub(crate) mod tests {
         for style in styles {
             match style {
                 CursorStyle::Corners | CursorStyle::LargeCorners | CursorStyle::TileGlow => {}
+                // The engine's styles are `#[non_exhaustive]`: a new one no
+                // longer fails to compile here, so add it to `styles` by hand.
+                _ => unreachable!("a cursor style missing from this list: {style:?}"),
             }
             let at = move |brightness| CursorView::new(p(0, 1), brightness, style);
             out.push(feature("cursor", &move |s| s.cursor = Some(at(1.0))));

@@ -31,12 +31,12 @@ fn table() -> Names {
         ("term.vow", "a vow"),
         ("term.breath", "breath"),
     ];
-    Names {
-        names: names
+    Names::new(
+        names
             .iter()
             .map(|&(id, name)| (id.to_owned(), name.to_owned()))
             .collect(),
-    }
+    )
 }
 
 /// Every error for one file `t.dlg`, checked against the embedded

@@ -159,7 +159,7 @@ fn paint_row(ctx: &Ctx, buf: &mut GlyphBuffer, view: &KeyBindingsView, row: &Row
             let shown = match slot {
                 SlotView::Capturing(prompt) => prompt.as_str(),
                 SlotView::Bound(name) => name.as_str(),
-                SlotView::Empty => "",
+                SlotView::Empty | _ => "",
             };
             bar(ctx, buf, x, y, w, shown);
         } else if let SlotView::Bound(name) = slot {

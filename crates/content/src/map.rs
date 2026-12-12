@@ -294,17 +294,17 @@ fn def(parsed: GameMap) -> MapDef {
 /// the look of a map that names none. `None` if a tile's terrain has no
 /// character in the legend.
 pub fn print_map(map: &BattleMap, legend: &MapLegend, look: &MapLook) -> Option<String> {
-    grid_map::print(&GridMap {
-        name: map.name.clone(),
-        tiles: map.tiles.clone(),
-        features: map
-            .features
+    let mut out = GridMap::new(
+        map.name.clone(),
+        map.tiles.clone(),
+        map.features
             .iter()
             .map(|(&p, f)| (p, FeatureDef::from_core(f)))
             .collect(),
-        legend: legend.clone(),
-        look: look.clone(),
-    })
+    );
+    out.legend = legend.clone();
+    out.look = look.clone();
+    grid_map::print(&out)
 }
 
 /// Checks every map's features against the items and terrain: shop and

@@ -17,19 +17,14 @@ fn say(speaker: &str, text: &str) -> Step {
 }
 
 fn reply(text: &str, then: &str) -> ChoiceOption {
-    ChoiceOption {
-        tone: "plain".into(),
-        text: text.into(),
-        line: LineId::default(),
-        steps: vec![say("hollis", then)],
-    }
+    ChoiceOption::new("plain", text, vec![say("hollis", then)])
 }
 
 /// `a`, `b`, a choice of `x` (answered `rx`) or `y` (answered `ry`), `c`.
 fn scene() -> Scene {
-    Scene {
-        id: "t".into(),
-        steps: vec![
+    Scene::new(
+        "t",
+        vec![
             say("hollis", "a"),
             say("hollis", "b"),
             Step::Choice {
@@ -37,7 +32,7 @@ fn scene() -> Scene {
             },
             say("hollis", "c"),
         ],
-    }
+    )
 }
 
 fn start() -> DialoguePlayer {

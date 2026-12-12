@@ -218,13 +218,15 @@ pub fn manifest(source: &str) -> Result<Vec<VoiceClip>, String> {
     Ok(raw
         .clips
         .into_iter()
-        .map(|c| VoiceClip {
-            line: LineId::new(c.line),
-            variant: c.variant,
-            spoken: c.spoken,
-            direction: c.direction,
-            voice: c.voice,
-            made_by: c.made_by,
+        .map(|c| {
+            VoiceClip::new(
+                LineId::new(c.line),
+                c.variant,
+                c.spoken,
+                c.direction,
+                c.voice,
+                c.made_by,
+            )
         })
         .collect())
 }

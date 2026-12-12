@@ -70,12 +70,10 @@ mod tests {
     }
 
     fn view() -> ModeSelectView {
-        let item = |label: &str, focused| MenuItemView {
-            label: label.into(),
-            suffix: None,
-            note: None,
-            enabled: true,
-            focused,
+        let item = |label: &str, focused| {
+            let mut item = MenuItemView::new(label.into());
+            item.focused = focused;
+            item
         };
         let line = |text: &str, focused| ModeLineView {
             text: text.to_owned(),

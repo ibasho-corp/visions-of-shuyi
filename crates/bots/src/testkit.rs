@@ -38,10 +38,7 @@ pub(crate) fn test_story() -> Content {
     let id = TEST_JOINS.to_owned();
     let joins = trpg_content::Stage::Joins(trpg_core::CharacterId(TEST_RECRUIT.into()));
     let steps = vec![trpg_content::Step::Directive(joins)];
-    let scene = trpg_content::Scene {
-        id: id.clone(),
-        steps,
-    };
+    let scene = trpg_content::Scene::new(id.clone(), steps);
     content.dialogue.scenes.insert(id.clone(), scene);
     let first = content.chapters.get_mut("test_wm1");
     first

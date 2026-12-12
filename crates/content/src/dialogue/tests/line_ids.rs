@@ -110,12 +110,8 @@ fn arb_line() -> impl Strategy<Value = Step> {
 /// Lines, choices whose reactions hold lines, and `@if` blocks of lines.
 fn arb_step() -> impl Strategy<Value = Step> {
     let lines = || proptest::collection::vec(arb_line(), 0..3);
-    let option = (arb_id(), arb_text(), lines()).prop_map(|(tone, text, steps)| ChoiceOption {
-        tone,
-        text,
-        line: LineId::default(),
-        steps,
-    });
+    let option = (arb_id(), arb_text(), lines())
+        .prop_map(|(tone, text, steps)| ChoiceOption::new(tone, text, steps));
     prop_oneof![
         3 => arb_line(),
         1 => proptest::collection::vec(option, 0..4).prop_map(|options| Step::Choice { options }),
@@ -129,7 +125,7 @@ fn arb_step() -> impl Strategy<Value = Step> {
 
 fn arb_scene() -> impl Strategy<Value = Scene> {
     (arb_id(), proptest::collection::vec(arb_step(), 0..12)).prop_map(|(id, steps)| {
-        let mut scene = Scene { id, steps };
+        let mut scene = Scene::new(id, steps);
         scene.assign_line_ids();
         scene
     })

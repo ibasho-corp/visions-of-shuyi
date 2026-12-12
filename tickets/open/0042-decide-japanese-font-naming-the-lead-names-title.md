@@ -76,7 +76,7 @@ translating anything (0719). No mockup made with bought art is committed
    2. ~~Picking a language~~ and ~~saying it is machine-translated~~:
       answered in 0045 for every language (above).
    3. **Naming the lead in Japanese.** (0045's answer for Chinese was
-      typing with the system's input method, 0262.) Options: a kana grid picked with
+      typing with the system's input method, 0262.) Options: a kana grid (since engine PR #853 a page of the name grid, `name_grid` in the `ja` pack's `lang.ron`: data, not a new screen) picked with
       the cursor (Dragon Quest, Pokémon); Latin letters only (the screen
       as it is); a fixed default name with no entry in Japanese.
    4. **Names.** Katakana for every name (what Fire Emblem's Japanese

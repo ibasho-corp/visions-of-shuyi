@@ -389,12 +389,11 @@ pub(crate) mod testing {
             })
             .collect();
         let data = format!("[{}]", entries.join(","));
-        let sources = PackSources {
-            info: ("lang.ron", r#"(name: "SHOUT", made_by: Machine)"#),
-            ui: ("ui.ron", "[]"),
-            data: Some(("data.ron", &data)),
-            dialogue: Vec::new(),
-        };
+        let sources = PackSources::new(
+            ("lang.ron", r#"(name: "SHOUT", made_by: Machine)"#),
+            ("ui.ron", "[]"),
+        )
+        .with_data(("data.ron", &data));
         let pack = pack_from_files(&sources, &BTreeMap::new(), Some(&source));
         let pack = pack.unwrap_or_else(|errors| panic!("{errors:?}"));
         let english = trpg_content::lang::english_ui().clone();

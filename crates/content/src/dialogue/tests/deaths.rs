@@ -10,10 +10,7 @@ fn dies(id: &str) -> Step {
 #[test]
 fn a_death_line_parses_and_prints_back() {
     let src = "@scene s\n> x\n@dies test_knight\n@end\n";
-    let scene = Scene {
-        id: "s".into(),
-        steps: vec![narrate("x"), dies("test_knight")],
-    };
+    let scene = Scene::new("s", vec![narrate("x"), dies("test_knight")]);
     assert_eq!(scenes(src), std::slice::from_ref(&scene));
     assert_eq!(print_scene(&scene), src);
     assert!(!dies("test_knight").has_text());
@@ -82,10 +79,7 @@ fn joins_step(id: &str) -> Step {
 #[test]
 fn a_join_line_parses_and_prints_back() {
     let src = "@scene s\n> x\n@joins test_knight\n@end\n";
-    let scene = Scene {
-        id: "s".into(),
-        steps: vec![narrate("x"), joins_step("test_knight")],
-    };
+    let scene = Scene::new("s", vec![narrate("x"), joins_step("test_knight")]);
     assert_eq!(scenes(src), std::slice::from_ref(&scene));
     assert_eq!(print_scene(&scene), src);
     assert_eq!(errors(src), [] as [&str; 0]);

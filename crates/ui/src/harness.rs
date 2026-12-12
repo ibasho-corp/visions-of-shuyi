@@ -703,13 +703,11 @@ mod tests {
             t.trigger = trigger;
             t
         };
-        let mut game = TipTable {
-            tips: vec![
-                tip("own_start", TipTrigger::FirstBattleStart),
-                tip("weapon_kinds", TipTrigger::FirstEffective),
-                tip("low_hp", TipTrigger::FirstLowHp),
-            ],
-        };
+        let mut game = TipTable::new(vec![
+            tip("own_start", TipTrigger::FirstBattleStart),
+            tip("weapon_kinds", TipTrigger::FirstEffective),
+            tip("low_hp", TipTrigger::FirstLowHp),
+        ]);
         with_test_tips(&mut game);
         let want = [
             "zoom",
@@ -722,9 +720,7 @@ mod tests {
         ];
         assert_eq!(ids(&game), want);
         // No weapon kinds: swapping goes last, after the game's own.
-        let mut game = TipTable {
-            tips: vec![tip("low_hp", TipTrigger::FirstLowHp)],
-        };
+        let mut game = TipTable::new(vec![tip("low_hp", TipTrigger::FirstLowHp)]);
         with_test_tips(&mut game);
         let want = [
             "battle_start",

@@ -165,10 +165,7 @@ mod tests {
         DialogueTable::new(
             ids.iter()
                 .map(|id| {
-                    let scene = Scene {
-                        id: (*id).into(),
-                        steps: vec![],
-                    };
+                    let scene = Scene::new(*id, vec![]);
                     ((*id).into(), scene)
                 })
                 .collect(),

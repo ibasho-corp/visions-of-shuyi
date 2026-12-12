@@ -30,13 +30,10 @@ fn logo(c: &Ctx) -> (ImageId, (u32, u32)) {
 }
 
 fn item(label: &str, focused: bool, enabled: bool) -> MenuItemView {
-    MenuItemView {
-        label: label.into(),
-        suffix: None,
-        note: None,
-        enabled,
-        focused,
-    }
+    let mut item = MenuItemView::new(label.into());
+    item.enabled = enabled;
+    item.focused = focused;
+    item
 }
 
 /// The title with its menu as on the Playdate (no Quit), New Game focused

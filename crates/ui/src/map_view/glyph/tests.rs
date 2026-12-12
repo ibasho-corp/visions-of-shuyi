@@ -176,10 +176,7 @@ fn each_threat_arrows_option_draws_its_shape() {
     let area = Rect::new(10, 5, 8, 3);
     let mut scene = MapScene::new(p(2, 2), (4, 3));
     scene.push_unit(brigand(p(5, 3)));
-    let threat = ThreatView {
-        tile: p(3, 2),
-        enemies: vec![p(5, 3)],
-    };
+    let threat = ThreatView::new(p(3, 2), vec![p(5, 3)]);
     let paint = |skin: &MapSkin, scene: &MapScene| {
         let mut buf = blank();
         skin.paint(&c, scene, area, &mut buf);
@@ -290,11 +287,10 @@ prop_compose! {
         flashes in prop::collection::vec(0.0f32..1.0, 0..2),
         becomes in prop::option::of(0u16..36),
     ) -> TileView {
-        TileView {
-            terrain: terrain.map(TerrainId),
-            flashes,
-            becomes: becomes.map(TerrainId),
-        }
+        let mut tile = TileView::new(terrain.map(TerrainId));
+        tile.flashes = flashes;
+        tile.becomes = becomes.map(TerrainId);
+        tile
     }
 }
 
@@ -303,7 +299,7 @@ prop_compose! {
         kind in prop::sample::select(range::ALL.to_vec()),
         tiles in prop::collection::vec(any_pos(), 0..30),
     ) -> RangeLayer {
-        RangeLayer { kind, tiles }
+        RangeLayer::new(kind, tiles)
     }
 }
 
@@ -374,7 +370,7 @@ prop_compose! {
     ) -> MapScene {
         let rim = rim.into_iter().map(|id| id.map(TerrainId)).collect();
         let look = trpg_content::MapLook::new(look, light);
-        let threat = threat.map(|(tile, enemies)| ThreatView { tile, enemies });
+        let threat = threat.map(|(tile, enemies)| ThreatView::new(tile, enemies));
         let [left, right, up, down] = more;
         let more = MapEdges {
             x: Ends { before: left, after: right },

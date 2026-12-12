@@ -335,6 +335,7 @@ fn rows_show_their_values() {
         }
         ValueView::Volume { level, max } => format!("<{level}/{max}>"),
         ValueView::NumberBox { .. } => "box".to_owned(),
+        other => panic!("a value this test doesn't know: {other:?}"),
     };
     let shown: Vec<String> = Row::ALL.iter().map(|&r| value(&c, r)).collect();
     assert_eq!(

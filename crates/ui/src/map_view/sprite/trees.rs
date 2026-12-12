@@ -366,10 +366,7 @@ mod tests {
         let m = map(&c, &WOOD);
         let mut scene = view(&m, Pos::new(0, 0), (5, 5), 0);
         let ranged = Pos::new(2, 1);
-        scene.ranges.push(RangeLayer {
-            kind: MOVE,
-            tiles: vec![ranged],
-        });
+        scene.ranges.push(RangeLayer::new(MOVE, vec![ranged]));
         scene.push_unit(brigand(ranged));
         let buf = paint(&c, &scene, Some(&m));
         let (at, tree) = tree_sprites(&c, &buf)[0];

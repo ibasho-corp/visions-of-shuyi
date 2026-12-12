@@ -118,10 +118,7 @@ fn errors(src: &str) -> Vec<String> {
 fn scenes(src: &str) -> Vec<Scene> {
     let (parsed, errors) = parse_dlg("t.dlg", src);
     assert_eq!(errors, []);
-    let bare = |s: Scene| Scene {
-        steps: bare(&s.steps),
-        ..s
-    };
+    let bare = |s: Scene| Scene::new(s.id, bare(&s.steps));
     parsed.into_iter().map(|p| bare(p.scene)).collect()
 }
 
@@ -638,7 +635,7 @@ proptest! {
     ) {
         let mut steps: Vec<Step> = stages.into_iter().map(Step::Directive).collect();
         steps.push(narrate("x"));
-        let scene = Scene { id: "s".into(), steps };
+        let scene = Scene::new("s", steps);
         let (parsed, errors) = parse_dlg("t.dlg", &print_scene(&scene));
         prop_assert_eq!(errors, []);
         prop_assert_eq!(parsed.len(), 1);

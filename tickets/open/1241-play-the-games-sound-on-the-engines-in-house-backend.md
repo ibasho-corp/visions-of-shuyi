@@ -6,7 +6,7 @@ milestone: "Engine: carve"
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
 status: todo
-blocked_by: ["engine#3084"]
+blocked_by: []
 nick_input: none
 completed:
 ---
@@ -37,9 +37,19 @@ the in-house backend. Once both are in, add a test to
 `crates/ui/tests/it/focus.rs` that the music's place stands still while
 paused.
 
-Engine ticket 3084 makes the backend the engine's
-default with quad-snd still selectable. Once it lands, the game gets the
-backend at a pin move rather than carrying the patch itself.
+Engine PR #852 (3084) came in with the pin move of 2026-12-11 (issue
+#987): the backend is the engine's default (`shuyi`'s and `shuyi-app`'s
+`in-house-sound`), quad-snd selected by turning the default features off.
+That pin move kept the game on quad-snd: the root `Cargo.toml` takes
+`shuyi` and `shuyi-app` with `default-features = false` and names their
+old defaults. With the feature on, every build needs the engine's
+`quad-alsa-sys` in the root `[patch.crates-io]` (as `shuyi new` writes
+it), so the game carries the patch after all. On the default a web build
+plays sound only from an HTTPS page or localhost (an `AudioWorklet`), a
+stripped release is about 450 KB bigger, and a macOS build may not start
+before macOS 14.2 (CPAL's floor; see 0936). Engine PR #848 (3365): on
+Windows the backend's music goes on after headphones are unplugged or
+plugged back in; Nick heard it in this game ("All heard").
 
 Engine PR #380 (3089), in the pin since the pin move of 2026-11-13,
 fixes a gap in the backend's Windows output (its audio thread now runs
@@ -91,9 +101,18 @@ None. His sign-off on the backend's sound is the engine's, given on
 ## Scope
 
 **In:**
-- Move the pin past engine 3084 (or turn `in-house-sound` on with the
-  engine's patch, if 3084 changes plan). The game's Windows and web
-  builds then play through the backend.
+- ~~Move the pin past engine 3084~~ (done by the pin move of
+  2026-12-11). Turn `in-house-sound` on in the root `Cargo.toml` (drop
+  `default-features = false` and the feature lists of `shuyi` and
+  `shuyi-app`, or add `"in-house-sound"` to both) with the engine's
+  `[patch.crates-io] quad-alsa-sys = { git = "…shuyi-engine", rev = "<the
+  pin>" }`, and teach `crates/xtask/src/engine.rs`'s `CRATES` the patch
+  (`tools/sound-parity/quad-alsa-sys-held`) so `engine-pin` moves and
+  checks its rev and `cargo xtask engine` points it at the checkout. The
+  game's Windows and web builds then play through the backend.
+- `cargo deny check` passes for the crates it brings (cpal and its
+  platform crates); the web package is measured again for
+  `docs/targets.md`; the itch and playtest pages are HTTPS.
 - Check the game's music loops play gaplessly: the title's and a
   battle's tracks, recorded with the engine's sound-parity tools or
   listened to in a build, with the output's dry callbacks counted
@@ -116,8 +135,7 @@ None. His sign-off on the backend's sound is the engine's, given on
 ## Implementation steps
 
 1. Read engine ADR-0075 and engine 3084's completion notes.
-2. Move the pin (the `engine-pin` skill), or add the feature and the
-   patch.
+2. Add the feature and the patch (Scope), and the `CRATES` entry.
 3. Run the game on Windows and the web build, and check the loops.
 
 ## Acceptance criteria

@@ -44,7 +44,8 @@ None (1379 decided the cursor everywhere a menu draws a focused row).
   `engine-change` skill, with Nick's OK before the engine PR)~~: done by
   engine 3288 (PR #821) and in the pin since the pin move of 2026-12-04:
   every engine skin that paints a focused row as a bar hands it to the
-  game afterwards (`GameData::focus_row(ctx, buf, row) -> bool`, a
+  game afterwards (`GameData::focus_row(ctx, buf, row)`, which returns nothing since
+  engine 3901 (PR #858, the pin move of 2026-12-11), a
   `FocusRow` with its `PanelKind`, cells, background and whether it is
   enabled), and the game answers with 1382's bar, hand and text colour
   (`frames::cursor`). The engine's `menu::glyph::paint_with` and its

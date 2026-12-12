@@ -662,18 +662,18 @@ fn request(folder: &Folder, loaded: &Loaded, w: &Job<'_>) -> Request {
 /// Writes `w`'s new clip into the manifest and `sent.ron`.
 fn record(loaded: &mut Loaded, w: &Job<'_>, (tool, model): (&str, &str), date: &str) {
     let clip_name = loaded.cast.voices[&w.key].voice.clone();
-    let clip = VoiceClip {
-        line: w.line.clone(),
-        variant: w.variant,
-        spoken: w.spoken.clone(),
-        direction: w.direction.clone(),
-        voice: clip_name.clone(),
-        made_by: MadeBy::Generated {
+    let clip = VoiceClip::new(
+        w.line.clone(),
+        w.variant,
+        w.spoken.clone(),
+        w.direction.clone(),
+        clip_name.clone(),
+        MadeBy::Generated {
             tool: tool.to_owned(),
             model: model.to_owned(),
             date: date.to_owned(),
         },
-    };
+    );
     loaded
         .clips
         .retain(|c| (&c.line, c.variant) != (&w.line, w.variant));

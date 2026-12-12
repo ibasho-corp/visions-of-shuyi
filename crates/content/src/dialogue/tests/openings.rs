@@ -18,10 +18,7 @@ fn an_opening_line_parses_and_prints_back() {
         at: Pos::new(1, 1),
         bright: None,
     }));
-    let scene = Scene {
-        id: "s".into(),
-        steps: vec![place, opening("spar"), narrate("x")],
-    };
+    let scene = Scene::new("s", vec![place, opening("spar"), narrate("x")]);
     assert_eq!(scenes(src), std::slice::from_ref(&scene));
     assert_eq!(print_scene(&scene), src);
     assert_eq!(opening("spar").text(), None);

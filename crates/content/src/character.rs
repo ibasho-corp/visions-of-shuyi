@@ -575,12 +575,12 @@ mod tests {
     }
 
     fn names(entries: &[(&str, &str)]) -> Names {
-        Names {
-            names: entries
+        Names::new(
+            entries
                 .iter()
                 .map(|&(id, name)| (id.to_owned(), name.to_owned()))
                 .collect(),
-        }
+        )
     }
 
     #[test]

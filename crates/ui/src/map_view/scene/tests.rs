@@ -313,10 +313,7 @@ fn to_text_lists_tiles_units_cursor_and_path() {
          path (1,3) (1,2)\n"
     );
     // Enemies threatening a tile add a line: the tile, then theirs.
-    s.threat = Some(ThreatView {
-        tile: p(1, 2),
-        enemies: vec![p(0, 2), p(9, -4)],
-    });
+    s.threat = Some(ThreatView::new(p(1, 2), vec![p(0, 2), p(9, -4)]));
     let text = s.to_text(&TerrainLooks(display));
     let end = "path (1,3) (1,2)\nthreat (1,2) from (0,2) (9,-4)\n";
     assert!(text.ends_with(end), "{text}");

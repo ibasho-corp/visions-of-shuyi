@@ -428,12 +428,10 @@ fn a_menu_in_the_picture_look_has_its_icons_and_its_cursor() {
     use crate::widgets::menu::MenuItemView;
     use icons::IconKind;
     use trpg_core::weapon::WeaponKind;
-    let item = |label: &str, focused| MenuItemView {
-        label: label.into(),
-        suffix: None,
-        note: None,
-        enabled: true,
-        focused,
+    let item = |label: &str, focused| {
+        let mut item = MenuItemView::new(label.into());
+        item.focused = focused;
+        item
     };
     let view = MenuView::new(vec![item("Iron Sword", false), item("Vulnerary", true)]);
     let kinds = [

@@ -44,12 +44,10 @@ mod tests {
     use crate::widgets::{MenuItemView, MenuView};
 
     fn view(focus: usize) -> ModeSelectView {
-        let item = |label: &str, i| MenuItemView {
-            label: label.into(),
-            suffix: None,
-            note: None,
-            enabled: true,
-            focused: i == focus,
+        let item = |label: &str, i| {
+            let mut item = MenuItemView::new(label.into());
+            item.focused = i == focus;
+            item
         };
         let line = |text: &str, i| ModeLineView {
             text: text.to_owned(),

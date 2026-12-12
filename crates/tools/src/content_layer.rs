@@ -93,10 +93,8 @@ pub(crate) mod tests {
             keys.not_text
                 .contains(&format!("{CONTENT}/data/keymap.ron"))
         );
-        let rules = shuyi_cli::project::CheckKeys {
-            rust: Vec::new(),
-            ..keys.clone()
-        };
+        let mut rules = keys.clone();
+        rules.rust = Vec::new();
         let errors = shuyi_cli::check_keys::run(&rules, &root);
         assert_eq!(errors.len(), 1, "{errors:?}");
         assert!(

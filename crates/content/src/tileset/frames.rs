@@ -127,6 +127,7 @@ impl TileFrames {
                     t.tile = at(t.tile);
                     t.sides.iter_mut().flatten().for_each(|r| *r = at(*r));
                 }
+                _ => {}
             }
         }
         for rect in out.props.values_mut() {
@@ -157,6 +158,7 @@ fn drawn(terrain: &TerrainTiles) -> BTreeSet<Key> {
                     out.insert(key(t.tile));
                     out.extend(t.sides.iter().flatten().map(|&r| key(r)));
                 }
+                _ => {}
             }
         }
     }

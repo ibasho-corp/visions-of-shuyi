@@ -68,12 +68,10 @@ fn two_speakers() -> DialogueView {
 
 /// Replies labelled `labels`, the `focus`th focused.
 fn replies(labels: &[&str], focus: usize) -> MenuView {
-    let item = |(i, &label): (usize, &&str)| MenuItemView {
-        label: label.into(),
-        suffix: None,
-        note: None,
-        enabled: true,
-        focused: i == focus,
+    let item = |(i, &label): (usize, &&str)| {
+        let mut item = MenuItemView::new(label.into());
+        item.focused = i == focus;
+        item
     };
     MenuView::new(labels.iter().enumerate().map(item).collect())
 }

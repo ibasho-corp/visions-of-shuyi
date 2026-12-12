@@ -86,8 +86,11 @@ docs and this file.
 1. **The campaign keeps a `StoryState`.** `Campaign.flags` becomes
    `story: StoryState`. A save from before reads each old flag `name` as
    the boolean `$name` (ADR-0039: a new `SAVE_VERSION` and its migration
-   test). After loading, `story.complete(&decls)` adds variables declared
-   since.
+   test). After loading, `story.reconcile(&decls)` (engine 2174, PR #843,
+   in the pin since 2026-12-11) adds each variable declared since at its
+   default, resets one whose declared type changed, and drops one no
+   longer declared; a non-empty `Reconciled` is logged with its
+   `Display`.
 2. **Scenes keep their declarations.** `parse_dlg` keeps what
    `engine::parse_dlg_file` already reads; the pin move's refusal goes
    (`story_steps` and its `refused` errors, about 40 lines removed). The

@@ -114,11 +114,7 @@ pub fn bake(font: &[u8], px: f32) -> Result<Sheet, String> {
     let (width, height) = (cell_w * COLUMNS, cell_h * rows);
     let mut rgba = vec![0; to_usize(width * height * 4)];
     let mut glyphs = BTreeMap::new();
-    let mut ink = BitmapFont {
-        cell_w,
-        cell_h,
-        glyphs: BTreeMap::new(),
-    };
+    let mut ink = BitmapFont::new(cell_w, cell_h);
     for (index, (c, m, coverage)) in rastered.iter().enumerate() {
         let index = to_u32(index);
         glyphs.insert(*c, index);

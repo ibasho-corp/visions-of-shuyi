@@ -197,9 +197,7 @@ fn terrains() -> TerrainDisplayTable {
 /// The lights `noon` and `dusk`.
 fn lights() -> Lighting {
     let dusk = Light::new(0.35, [0.62, 0.56, 0.46]);
-    Lighting {
-        lights: [("noon".to_owned(), Light::PLAIN), ("dusk".to_owned(), dusk)].into(),
-    }
+    Lighting::new([("noon".to_owned(), Light::PLAIN), ("dusk".to_owned(), dusk)].into())
 }
 
 fn backdrops(src: &str) -> Result<Backdrops, Vec<ContentError>> {

@@ -31,6 +31,16 @@ Windows, the web build, Linux, macOS and the Steam Deck (whose on-screen
 keyboard has its own path through Steam). The name box is the engine's
 text input, so most of this is likely engine work.
 
+Engine PR #853 (engine 2346, in the pin since 2026-12-11) did much of
+the engine half: on Windows the IME is on only while a typing box is open
+(`NameBox::handle` marks it with `Ctx::takes_text`), its window under the
+caret; `NameRules` takes any letter the font draws (`Ctx::font_chars`,
+from the atlas's narrow and wide sets) and counts the length in cells.
+Still missing: the IME on macOS, Linux and the web, and a composing
+string in the box. Until this ticket the pin move keeps the lead's box to
+Latin letters with `latin_only` in `crates/ui/src/screens/lead_select.rs`;
+this ticket removes it.
+
 0065 (open) may change the naming screen to suggested names plus free
 text, for the lead and Vix. Whatever it decides, the free-text box this
 ticket teaches Chinese is the same one.

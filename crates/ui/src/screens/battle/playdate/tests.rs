@@ -53,13 +53,11 @@ fn cursor_cells(s: &BattleScreen, c: &Ctx) -> Rect {
 }
 
 fn item(label: &str, note: Option<&str>, enabled: bool, focused: bool) -> MenuItemView {
-    MenuItemView {
-        label: label.into(),
-        suffix: None,
-        note: note.map(str::to_owned),
-        enabled,
-        focused,
-    }
+    let mut item = MenuItemView::new(label.into());
+    item.note = note.map(str::to_owned);
+    item.enabled = enabled;
+    item.focused = focused;
+    item
 }
 
 #[test]

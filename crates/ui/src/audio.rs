@@ -47,13 +47,12 @@ pub const CURSOR_MOVE: &str = "cursor_move";
 /// mean the same thing on every screen. Confirm on something that can't
 /// be chosen should get its own warning tone (Nick, ticket 0427); until
 /// then it is `menu_cancel`.
-pub const AUDIO: AudioConfig = AudioConfig {
-    move_cue: "menu_move",
-    select_cue: "menu_select",
-    cancel_cue: "menu_cancel",
-    denied_cue: "menu_cancel",
-    cursor_cue: CURSOR_MOVE,
-};
+pub const AUDIO: AudioConfig = AudioConfig::DEFAULT
+    .with_move_cue("menu_move")
+    .with_select_cue("menu_select")
+    .with_cancel_cue("menu_cancel")
+    .with_denied_cue("menu_cancel")
+    .with_cursor_cue(CURSOR_MOVE);
 
 /// A queue nobody hears: for a test that steps a screen's logic, its
 /// sounds dropped.

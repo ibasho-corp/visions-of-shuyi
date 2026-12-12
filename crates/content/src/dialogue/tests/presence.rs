@@ -19,13 +19,7 @@ fn when(character: &str, then: Vec<Step>, otherwise: Vec<Step>) -> Step {
 }
 
 fn part(line: u32, steps: &[u32]) -> PartLines {
-    PartLines {
-        line,
-        lines: Lines {
-            steps: steps.to_vec(),
-            blocks: vec![],
-        },
-    }
+    PartLines::new(line, Lines::new(steps.to_vec(), vec![]))
 }
 
 fn ids(characters: &[&str]) -> BTreeSet<CharacterId> {
@@ -61,12 +55,7 @@ fn blocks_nest_and_stand_in_reactions() {
     let src = scene(NESTED);
     let (parsed, errs) = parse_dlg("t.dlg", &src);
     assert_eq!(errs, []);
-    let option = |tone: &str, text: &str, steps| ChoiceOption {
-        tone: tone.into(),
-        text: text.into(),
-        line: LineId::default(),
-        steps,
-    };
+    let option = |tone: &str, text: &str, steps| ChoiceOption::new(tone, text, steps);
     let nods = when(
         "test_archer",
         vec![narrate("She nods. Twice.")],
@@ -726,12 +715,7 @@ fn arb_presence_scene() -> impl Strategy<Value = Scene> {
     let reaction =
         || proptest::collection::vec(prop_oneof![arb_block(1), Just(narrate("..."))], 0..3);
     let choice = (reaction(), reaction()).prop_map(|(a, b)| {
-        let option = |steps| ChoiceOption {
-            tone: "t".into(),
-            text: "Reply.".into(),
-            line: LineId::default(),
-            steps,
-        };
+        let option = |steps| ChoiceOption::new("t", "Reply.", steps);
         Step::Choice {
             options: vec![option(a), option(b)],
         }
@@ -742,10 +726,7 @@ fn arb_presence_scene() -> impl Strategy<Value = Scene> {
         2 => choice,
         1 => arb_line(arb_member()),
     ];
-    proptest::collection::vec(step, 0..6).prop_map(|steps| Scene {
-        id: "s".into(),
-        steps,
-    })
+    proptest::collection::vec(step, 0..6).prop_map(|steps| Scene::new("s", steps))
 }
 
 /// The characters `steps` place or give a line to, reactions included.

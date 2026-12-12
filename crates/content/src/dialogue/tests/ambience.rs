@@ -39,10 +39,10 @@ fn ambience_needs_one_id() {
 
 #[test]
 fn ambience_lines_print_as_written() {
-    let scene = Scene {
-        id: "s".into(),
-        steps: vec![ambience(Some("meadow")), narrate("x"), ambience(None)],
-    };
+    let scene = Scene::new(
+        "s",
+        vec![ambience(Some("meadow")), narrate("x"), ambience(None)],
+    );
     let printed = print_scene(&scene);
     assert_eq!(
         printed,

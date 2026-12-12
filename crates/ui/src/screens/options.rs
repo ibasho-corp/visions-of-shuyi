@@ -503,16 +503,13 @@ fn reset_tips_row() -> OptionRow {
         RowValue::action(
             |_| None,
             |_| {
-                RowAction::Ask(options::Question {
-                    key: Question::ResetTips.key(),
-                    yes: |ctx| {
-                        if reset_tips(&mut ctx.storage).is_ok() {
-                            TIPS_RESET_MESSAGE
-                        } else {
-                            NOT_SAVED_MESSAGE
-                        }
-                    },
-                })
+                RowAction::Ask(options::Question::new(Question::ResetTips.key(), |ctx| {
+                    if reset_tips(&mut ctx.storage).is_ok() {
+                        TIPS_RESET_MESSAGE
+                    } else {
+                        NOT_SAVED_MESSAGE
+                    }
+                }))
             },
             |_| "options.help.reset",
         ),
@@ -762,9 +759,11 @@ fn choice<T: Named>(row: Row) -> OptionRow {
 /// The text key of a cursor style's name (`docs/design/look-and-feel.md`).
 pub const fn cursor_key(style: CursorStyle) -> &'static str {
     match style {
-        CursorStyle::Corners => "options.cursor.corners",
         CursorStyle::LargeCorners => "options.cursor.large_corners",
         CursorStyle::TileGlow => "options.cursor.tile_glow",
+        // Corners, and a style the engine adds later, which it draws as
+        // Corners.
+        _ => "options.cursor.corners",
     }
 }
 
@@ -815,13 +814,13 @@ fn can_switch_mode(ctx: &Ctx) -> bool {
 /// Preparations: the row says so.
 fn switch_mode(ctx: &mut Ctx) -> RowAction<Shuyi> {
     if can_switch_mode(ctx) {
-        return RowAction::Ask(options::Question {
-            key: Question::SwitchToCasual.key(),
-            yes: |ctx| {
+        return RowAction::Ask(options::Question::new(
+            Question::SwitchToCasual.key(),
+            |ctx| {
                 ctx.game.switch_to_casual();
                 CASUAL_MESSAGE
             },
-        });
+        ));
     }
     let classic = ctx.game.campaign_mode == Some(GameMode::Classic);
     RowAction::Refuse(classic.then_some(MODE_AT_PREP_MESSAGE))
