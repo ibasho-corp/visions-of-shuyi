@@ -725,7 +725,7 @@ Nothing for the game: 26 PRs (#686, #704, #705, #709, #714, #715, #718, #721, #7
 
 Nothing for the game: 32 PRs (#776, #779, #782, #784, #786, #789, #790, #791, #792, #793, #794, #795, #798, #799, #801, #803, #805, #806, #807, #809, #810, #811, #812, #813, #814, #815, #816, #818, #819, #820, #826, #827). They are the engine's tickets and research (#776, #782, #786, #790, #795, #798, #807, #811, #814, #816, #818: #782 and #818 add to tickets this move passes, and #786, #790 and #811 are the tickets of engine 3283, 3807 and 3286, whose `engine-friction` markers in `crates/ui/src/frames.rs`, `crates/tools/src/tileset_import.rs`, `map_view/darkness.rs` and `map_view/skin.rs` stay until they land), its sessions' and tickets' tools and CI (#784, #789, #791, #792, #793, #794, #799, #801, #806, #809, #810, #812, #813, #815, #819, #820, #826, #827), its release gate on the game's green status, which the game's `engine-status` job already sets (#779, ticket 1426), a Linux decision written for a game's maker (#803), and the example's server (#805).
 
-## 2026-12-11: 0839c3e5 → 670e4f93 (50 engine PRs), #PRNUM
+## 2026-12-11: 0839c3e5 → 670e4f93 (50 engine PRs), #1008
 
 | Engine PR | Ticket | What | Decision |
 | --- | --- | --- | --- |
