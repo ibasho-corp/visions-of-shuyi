@@ -67,17 +67,12 @@ fn says_bare_name(text: &str) -> bool {
     lead::split_tokens(text).any(|part| matches!(part, Part::Token(lead::NAME_TOKEN)))
 }
 
-// engine-friction: 1476
 /// Calls `f` on the text of every line of `scene` (speech, narration,
-/// replies and their reactions), in the order of [`Scene::lines`]: the
-/// engine's [`Scene::texts_mut`] without the captions, which have no line
-/// id and no voice. A caption is told from a line by where its text is
-/// kept, as two texts may be the same.
+/// replies and their reactions), in the order of [`Scene::lines`]: not on
+/// the captions, which have no line id and no voice.
 fn texts_mut(scene: &mut Scene, mut f: impl FnMut(&mut String)) {
-    let lines: Vec<*const u8> = scene.lines().iter().map(|l| l.text.as_ptr()).collect();
-    let mut lines = lines.into_iter().peekable();
-    scene.texts_mut(|text| {
-        if lines.next_if_eq(&text.as_ptr()).is_some() {
+    scene.texts_with_ids_mut(|id, text| {
+        if id.is_some() {
             f(text);
         }
     });
@@ -112,10 +107,8 @@ pub fn written(dialogue: &DialogueTable, stand_ins: &StandIns) -> DialogueTable 
         return out;
     }
     for scene in out.scenes.values_mut() {
-        let ids: Vec<LineId> = scene.lines().iter().map(|l| l.id.clone()).collect();
-        let mut ids = ids.iter();
-        texts_mut(scene, |text| {
-            if let Some(as_written) = ids.next().and_then(|id| stand_ins.get(id)) {
+        scene.texts_with_ids_mut(|id, text| {
+            if let Some(as_written) = id.and_then(|id| stand_ins.get(id)) {
                 text.clone_from(as_written);
             }
         });

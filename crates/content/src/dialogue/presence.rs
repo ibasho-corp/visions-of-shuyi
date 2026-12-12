@@ -289,16 +289,13 @@ struct Walk<'a> {
     errors: Vec<ContentError>,
 }
 
-// engine-friction: 1476
 /// An `@if <character>` block a walk is in.
 struct IfBlock<'a> {
     /// How many blocks deep its `@if` is.
     depth: usize,
     character: &'a CharacterId,
-    /// The line of the first step of its `@else`: from there on, its steps
-    /// play without them.
-    otherwise_from: u32,
-    /// Whether the walk has reached its `@else`'s steps.
+    /// Whether the walk has reached its `@else`'s steps, which play
+    /// without them.
     in_else: bool,
 }
 
@@ -313,7 +310,7 @@ impl<'a> Walk<'a> {
         self.blocks.retain(|block| block.depth < at.depth);
         if let Some(block) = self.blocks.last_mut()
             && block.depth + 1 == at.depth
-            && at.line >= block.otherwise_from
+            && at.part == Some(1)
         {
             block.in_else = true;
         }
@@ -322,11 +319,9 @@ impl<'a> Walk<'a> {
             Step::Say { speaker, .. } => self.appears(speaker, at.line),
             Step::If { character, .. } => {
                 self.settled(character, at.line);
-                let otherwise = at.parts.get(1).and_then(|part| part.lines.steps.first());
                 self.blocks.push(IfBlock {
                     depth: at.depth,
                     character,
-                    otherwise_from: otherwise.copied().unwrap_or(u32::MAX),
                     in_else: false,
                 });
             }
