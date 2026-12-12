@@ -576,10 +576,9 @@ impl BattleState {
                 power: first.damage,
             };
             let pos = target.pos;
-            // The unit reaction first, then the tile's (`magic.md`).
-            if !first.healed {
-                hurt.extend(self.mark_hit(at, hit, events));
-            }
+            // The unit reaction first (none for an absorbed hit), then the
+            // tile's (`magic.md`).
+            hurt.extend(self.mark_hit(at, hit, events));
             hurt.extend(self.react(pos, hit, events));
         }
         hurt.retain(|id| !fighters.contains(id));
