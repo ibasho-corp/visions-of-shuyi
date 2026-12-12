@@ -5,10 +5,10 @@ type: feature
 milestone: "Engine: carve"
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: in-progress
+status: done
 blocked_by: ["engine#3817"]
 nick_input: none
-completed:
+completed: 2026-12-11
 ---
 
 # 1476 — The `.dlg` walk tells a step's block part, and `texts_mut` tells a line from a caption
@@ -73,10 +73,10 @@ None (the engine ticket itself is asked about in the session that files it).
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "engine-friction: 1476" crates/` finds nothing.
-- [ ] `presence.rs` and `stand_in.rs` compare no lines or text addresses to
+- [x] `grep -rn "engine-friction: 1476" crates/` finds nothing.
+- [x] `presence.rs` and `stand_in.rs` compare no lines or text addresses to
       find a block part or a caption.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -85,4 +85,25 @@ None (the engine ticket itself is asked about in the session that files it).
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket.)*
+Nick agreed to the engine change (2026-12-11). Engine ticket 3817,
+[ibasho-corp/shuyi-engine#885](https://github.com/ibasho-corp/shuyi-engine/pull/885),
+added `StepAt::part` (which part of its innermost block a step is in) and
+`Scene::texts_with_ids_mut` (each text with its line id, `None` for a
+caption). The pin reached it with the engine-pin move on `main` (#1008),
+so this PR moves no pin.
+
+- `presence.rs`: an `IfBlock` is in its `@else` once a step one block
+  deeper has `part == Some(1)`; the `otherwise_from` line comparison is
+  gone.
+- `stand_in.rs`: `texts_mut` keeps the texts with a line id, and `written`
+  looks each line's stand-in up by the id it is given; the text-address
+  comparison is gone.
+- Both `engine-friction: 1476` markers are gone. The presence and
+  stand-in tests pass unchanged.
+
+Engine friction: estimate 10, measured 9 added (21 removed), under 2×.
+
+Follow-ups: none.
+
+Nothing for the playtest: a refactor of two script checks, with no change to
+what they decide.
