@@ -193,6 +193,23 @@ Set `status: in-progress` in the ticket frontmatter.
   the `content-change` skill: a pull request in the private repository,
   and this PR adds its pin file (`cargo xtask assets-pin --add`); the
   game's merge lands the private one (ADR-0135).
+- **A ticket that adds, removes or reshapes a game system updates the
+  GDD** (AGENTS.md rule 11, ADR-0142): a new mechanic, mode or rule set,
+  one removed or replaced, a rule changing shape, a new screen family or
+  a big change to one, a decision in `docs/design/` or `story/design/`
+  that changes a system, a change to the story's outline, beats or cast,
+  a change of direction (platforms, the look, voices, languages). The test: would the GDD's text now be wrong about how the game works, not just out of date by a number?
+  Edit every part that describes it in `assets-private/gdd/parts/` (its
+  `README.md` maps systems to parts and gives the style; `grep -l
+  <design file> assets-private/gdd/parts/*.md` finds every part written
+  from a file), check it still builds (`python assets-private/gdd/build.py`;
+  python-docx and Pillow, `PYTHONUTF8=1` on Windows) and reread the
+  Markdown you changed, then land it like any private change
+  (`content-change`: the private pull request and this PR's pin file).
+  Tuning a number, a fix, a refactor, engine or tooling work, wording, one
+  screen's layout or a color, and content inside a system (a map, a
+  battle, a script) leave it alone. Without access to the private repository, say so in the
+  PR and file a ticket for the GDD update.
 - A new architectural choice (new dependency with wide impact, new pattern,
   new file format) needs an ADR in the same PR (`write-adr` skill). Adding a
   small, well-known crate for a local need does not.
@@ -295,6 +312,9 @@ ticket as before and say so there.
    `cargo xtask ticket-lint` warns on one with neither (ticket 1256).
    Repeat that list in the PR body and in your final message to Nick, so he
    can agree or veto (Nick asked for this).
+   Add one line on the GDD among the notes, above that heading (whatever
+   follows it goes into 1064's checklist): `GDD: Part N, <section>
+   updated` (and the private pull request), or `GDD: no system change`.
 2. Set `status: done` and `completed: YYYY-MM-DD` in frontmatter.
 3. `git mv tickets/open/<file>.md tickets/done/<file>.md`
 

@@ -58,6 +58,12 @@ Rules:
      ("tunable") vs things Nick fixed.
    - **Open sub-questions** deferred to later, if any.
 2. Update the table in `docs/design/README.md`.
-3. If the answer changes what downstream tickets must do, edit those tickets'
+3. When the answer adds, removes or reshapes a system (not when it only
+   sets a value, a layout or a color), update the game design document's
+   part for that system (`assets-private/gdd/`, AGENTS.md rule 11): write the answer as the
+   game's rule there, not as Nick's quote, in the style its `README.md`
+   gives, and land it with the `content-change` skill. A new design file
+   also gets a row in that README's *Which part covers what*.
+4. If the answer changes what downstream tickets must do, edit those tickets'
    steps/acceptance criteria in the same PR (they're still in `open/`).
-4. Archive the decision ticket as in the `work-ticket` skill.
+5. Archive the decision ticket as in the `work-ticket` skill.

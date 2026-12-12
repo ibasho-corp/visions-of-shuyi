@@ -30,7 +30,9 @@ private-assets` checks them out into `assets-private/story/`; without
 access there is no story to write from, so stop and say so. A change to
 them is a pull request there and the game's with its pin file (`cargo
 xtask assets-pin --add`): the `content-change` skill. `docs/story/README.md`
-is only a stub saying this.
+is only a stub saying this. A change to the outline, the beats or the cast
+(not a script line or a beat sheet's staging) also updates Part 2 of the
+game design document, `assets-private/gdd/` (AGENTS.md rule 11).
 
 ## Canon order (higher wins on conflict)
 

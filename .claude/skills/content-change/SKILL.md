@@ -1,6 +1,6 @@
 ---
 name: content-change
-description: This game's rules on top of the engine pack's shuyi-private-files for its content and story documents in the private assets repository — its names (`assets-private/content/`, `story/`, the base pin `assets-private.rev`), the ticket in each name, the change's own pin file `assets-private.d/<branch>.rev` (`cargo xtask assets-pin --add`) that the game's merge lands (ADR-0135), `check-leaks` and the dialogue pause. Read shuyi-private-files first for the steps (checkout, `--no-track` branch, the private pull request, never in public), then this for the game's names and for where its pin differs from the template's §4 and §5. Use when a ticket edits, adds, renames or removes a file in `assets-private/content/`, `assets-private/story/` or the bought art, when a pin file or `assets-private.rev` conflicts or fails CI, or when a `private-land` issue is open. Not for the engine (engine-change).
+description: This game's rules on top of the engine pack's shuyi-private-files for its content and story documents in the private assets repository — its names (`assets-private/content/`, `story/`, the base pin `assets-private.rev`), the ticket in each name, the change's own pin file `assets-private.d/<branch>.rev` (`cargo xtask assets-pin --add`) that the game's merge lands (ADR-0135), `check-leaks` and the dialogue pause. Read shuyi-private-files first for the steps (checkout, `--no-track` branch, the private pull request, never in public), then this for the game's names and for where its pin differs from the template's §4 and §5. Use when a ticket edits, adds, renames or removes a file in `assets-private/content/`, `assets-private/story/`, `assets-private/gdd/` (the game design document, AGENTS.md rule 11) or the bought art, when a pin file or `assets-private.rev` conflicts or fails CI, or when a `private-land` issue is open. Not for the engine (engine-change).
 metadata:
   version: "3.1"
 ---
@@ -27,7 +27,7 @@ as written; the skill's text uses the template's names. Read them as:
 | `private/` | `assets-private/` |
 | `private.rev` | `assets-private.rev` |
 | `private/files/`, laid over `crates/game/files/` | `assets-private/content/`, laid over `assets/` (but `content/tests/`, never embedded: ADR-0118 §3) |
-| `private/docs/` | `assets-private/story/`: beats, bible, characters, outline, ledger, and `story/design/` |
+| `private/docs/` | `assets-private/story/`: beats, bible, characters, outline, ledger, and `story/design/`; and `assets-private/gdd/`, the game design document (its `README.md` says when and how to update it; not mirrored to the writer) |
 | the private repository | [`ibasho-corp/visions-of-shuyi-assets`](https://github.com/ibasho-corp/visions-of-shuyi-assets) |
 | `the_private_files_are_the_checkouts`, `cargo clean -p <crate>` | `bundle.rs`'s test that every layer is its folder, `cargo clean -p trpg-content` |
 | the game's gates (`shuyi-gates`) | the `run-gates` skill |
@@ -74,7 +74,7 @@ way. If the pack fails, the `private-land` issue says so.
 
 - The private branch: `t<NNNN>-<slug>`, after the game ticket.
 - Its commits: `[NNNN] <what changed>` (`git -C assets-private add
-  content story`).
+  content story gdd`).
 - The private pull request's title starts with `[NNNN]`: it becomes the
   title of the merge commit `private-land.yml` makes on the private `main`.
 - Its body names the game ticket, says the game's merge lands it (don't

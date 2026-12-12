@@ -1814,12 +1814,13 @@
     // file of `game/` and `test/` needs a credit (ADR-0051). `content/` is
     // the game's own content, embedded over `assets/` whenever it is there
     // (ADR-0117), and `story/` its story documents, which no build reads;
-    // neither needs a credit.
+    // neither needs a credit. `gdd/` is the game design document, its parts
+    // and screenshots (ADR-0142): no build or CI job reads it either.
     private_assets: (
         url: "https://github.com/ibasho-corp/visions-of-shuyi-assets.git",
         checkout: "assets-private",
         pin_file: "assets-private.rev",
-        folders: ["game", "test", "voice", "content", "story"],
+        folders: ["game", "test", "voice", "content", "story", "gdd"],
         library: "library",
         copies: [(from: "voice", to: "voice")],
         credits: (

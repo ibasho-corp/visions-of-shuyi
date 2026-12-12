@@ -69,6 +69,12 @@ here.
 | The objective at a battle's start, and Chapter 2's win and loss | [`turn-structure.md`](turn-structure.md) (*The objective at a battle's start*), [`look-and-feel.md`](look-and-feel.md) (*The objective at a battle's start*) | 0481 | ✅ decided 2026-11-17 (an `OBJECTIVE` panel waiting for Confirm: `Win:` / `Lose:` / `or` / `Bonus:` lines, the same on the Objective page; Chapter 2 stays AND, the houses past the minimum a bonus) |
 | Replayability: stars and Replay, Visions, rewards, Ironman, a run mode, a randomizer, replays and sharing, multiplayer, modding | [`replayability.md`](replayability.md) | 0046–0054 | ⏳ direction set 2026-10-05; details after playtest 0804 (multiplayer after launch) |
 
+The whole design, summed up in one readable document, is the game design
+document in the private repository, `assets-private/gdd/` (ADR-0142): these
+files stay the source of truth, and a decision that adds, removes or
+reshapes a system also updates the GDD's part for it (AGENTS.md rule 11,
+the `ask-nick` skill).
+
 Each file starts with `Decided: YYYY-MM-DD`, `Source: ticket NNNN`, and Nick's
 words verbatim, followed by the derived rules (numbers marked *tunable* where
 Claude chose a starting value).

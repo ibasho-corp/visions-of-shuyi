@@ -70,6 +70,11 @@ untouched.
 
 ## 3. The game's side
 
+If the writer's change reshapes the story's outline, beats or cast (not
+only script lines), the import also updates Part 2 of the game design
+document, `assets-private/gdd/` (AGENTS.md rule 11), on the same assets
+branch.
+
 Give the game's change the assets branch's pin file (`content-change`,
 "Its own pin file, and the merge lands it"), so CI checks the game with
 the writer's change before anything merges:
