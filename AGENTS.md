@@ -116,6 +116,19 @@ engine at the pin (`cargo xtask engine`) or the copied skill. The
     not snapshots or generated or binary files. It warns and never fails
     (a hook while you work, CI on the PR): when it does, ask whether the
     work can split cleanly. `engine-pin` and `sonar` PRs are exempt.
+11. **Keep the game design document current** (ADR-0142, Nick
+    2026-12-12). The GDD, `assets-private/gdd/`, sums up the whole design
+    in one readable document. A change that adds, removes or reshapes a
+    game system (a mechanic, mode, rule set or screen family; a design
+    decision that changes one; a change to the story's outline, beats or
+    cast; a change of direction) edits the part that describes it in the
+    same ticket, as a private pull request with its pin file (the
+    `content-change` skill). Tuning a number, a fix, a refactor, engine or
+    tooling work, wording, one screen's layout or a color, and content
+    inside a system (a map, a battle, a script) don't. The test: would the GDD's text now be wrong about how the game works, not just out of date by a number?
+    `assets-private/gdd/README.md` says which part covers what and how to
+    write it. It summarizes and never decides: `docs/design/` stays the
+    source of truth (rule 3).
 
 ## Map of the repo
 
@@ -137,7 +150,7 @@ engine at the pin (`cargo xtask engine`) or the copied skill. The
 | `tools/story-mirror/` | The writer's private mirror, [`ibasho-corp/visions-of-shuyi-story`](https://github.com/ibasho-corp/visions-of-shuyi-story) (ADR-0122): `files.txt` lists what it holds (the scripts and story documents at the pin, the format, a few design notes), `check.yml` its own check, `README.md` its start page. Synced by `story-mirror.yml`, its `story-check` built by `story-kit.yml` from `crates/writer` (`trpg-writer`); never edit the mirror. A pull request there that Nick approved comes in with `cargo xtask story-import` |
 | `tools/sonar-triage/` | Files SonarCloud's backlog as batched `sonar` GitHub issues, weekly (ADR-0071); `policy.jsonc` is where a finding is accepted |
 | `assets-src/` | Inputs to asset tools (e.g. the font BDF for `cargo shuyi font-atlas`); not embedded |
-| `assets-private/` | **Git-ignored**: the checkout of the private repository (ADR-0040). `content/` is the game's own content kept private, embedded over `assets/` whenever it is checked out, with nothing to turn on (but `content/tests/`, the tests' own data, ADR-0118), and `story/` the story's documents (ADR-0117): beats, bible, characters, outline, ledger (ADR-0011), and in `story/design/` the story parts of `docs/design/` (ticket 0159). Change both with the `content-change` skill; `game/` is the bought art, embedded over both by the `private-assets` feature; `library/tiny-tales/` is the bought bundle, sorted. `assets-private.rev` (tracked) names the base commit to build with, and `assets-private.d/<branch>.rev` each open change's own (ADR-0135) |
+| `assets-private/` | **Git-ignored**: the checkout of the private repository (ADR-0040). `content/` is the game's own content kept private, embedded over `assets/` whenever it is checked out, with nothing to turn on (but `content/tests/`, the tests' own data, ADR-0118), and `story/` the story's documents (ADR-0117): beats, bible, characters, outline, ledger (ADR-0011), and in `story/design/` the story parts of `docs/design/` (ticket 0159). `gdd/` is the game design document (rule 11, ADR-0142). Change all three with the `content-change` skill; `game/` is the bought art, embedded over `assets/` and `content/` by the `private-assets` feature; `library/tiny-tales/` is the bought bundle, sorted. `assets-private.rev` (tracked) names the base commit to build with, and `assets-private.d/<branch>.rev` each open change's own (ADR-0135) |
 | `shuyi-engine.rev` | The commit of Shuyi Engine the game builds with ([`ibasho-corp/shuyi-engine`](https://github.com/ibasho-corp/shuyi-engine), public, MIT OR Apache-2.0: the engine's code, carved out of the game by tickets 1102–1118 and 1154 and moved there by 1131, with its ADRs, tickets and plans). The game's crates depend on it by git URL and this revision; `cargo xtask engine-pin` moves it (ADR-0063 §8) |
 | `shuyi-engine/` | **Git-ignored**: a checkout of the engine, made by `cargo xtask engine`, which also points the build at it (`.cargo/engine-patch.toml`) so one working copy edits both; `cargo xtask engine --off` before committing the game (`docs/engine/README.md`) |
 | `voice/` | **Git-ignored**: voice clips by dialogue line id, shipped beside the game, never embedded (ADR-0046, `docs/voice.md`). Copied from the private repository's `voice/` by `cargo shuyi private-assets`. Test clips: `crates/app/tests/voice/` |

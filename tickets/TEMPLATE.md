@@ -41,6 +41,7 @@ pictures). Never a check after merge on a gameplay ticket
 ## Acceptance criteria
 
 - [ ] …
+- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required

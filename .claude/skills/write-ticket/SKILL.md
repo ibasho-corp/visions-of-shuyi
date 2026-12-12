@@ -56,6 +56,10 @@ without asking questions.
    - A ticket that draws a picture or puts something on the battle map
      says how it follows ADR-0038 (sprite items; the map scene and every
      map skin), and its tests of behaviour read the scene or the state.
+   - A ticket that adds, removes or reshapes a game system names, under
+     **In**, the GDD part it updates (`assets-private/gdd/`, AGENTS.md
+     rule 11; the part's `README.md` maps systems to parts). A tuning,
+     bug, content or tooling ticket doesn't.
    - Model/effort per `tickets/README.md` (ADR-0103): copy a complete Claude/OpenAI pair, never a category or mismatched pair.
    - `blocked_by`: every ticket whose output this one needs.
    - **No ticket only to move the engine pin.** The engine watcher files
