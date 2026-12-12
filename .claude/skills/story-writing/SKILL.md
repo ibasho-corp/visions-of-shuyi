@@ -22,17 +22,15 @@ the process; do not skip steps.
 
 ## Where the story lives
 
-The story's documents are private (ADR-0117, ticket 0159): the beats,
-bible, characters, outline, beat sheets, ledger, names registry, craft
-notes and writer's guide are in the private assets repository's `story/`,
-and the story parts of `docs/design/` in its `story/design/`. `cargo shuyi
-private-assets` checks them out into `assets-private/story/`; without
-access there is no story to write from, so stop and say so. A change to
-them is a pull request there and the game's with its pin file (`cargo
-xtask assets-pin --add`): the `content-change` skill. `docs/story/README.md`
-is only a stub saying this. A change to the outline, the beats or the cast
-(not a script line or a beat sheet's staging) also updates Part 2 of the
-game design document, `assets-private/gdd/` (AGENTS.md rule 11).
+The story's documents are private (ADR-0117, ticket 0159): the beats, bible,
+characters, outline, beat sheets, ledger, names registry, craft notes and
+writer's guide are in the private assets repository's `story/`, and the story
+parts of `docs/design/` in its `story/design/`. `cargo shuyi private-assets`
+checks them out into `assets-private/story/`; without access there is no
+story to write from, so stop and say so. A change to them is a pull request
+there and the game's with its pin file (`cargo xtask assets-pin --add`): the
+`content-change` skill. Outline, beat or cast changes update the GDD's Part 2
+(`assets-private/gdd/`). `docs/story/README.md` is a stub.
 
 ## Canon order (higher wins on conflict)
 
