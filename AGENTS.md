@@ -1,8 +1,13 @@
 # AGENTS.md
 
-ASCII-art tactical RPG (Fire Emblem-like, drawn with coloured glyphs like Dwarf
-Fortress / Rogue), keyboard-driven with a virtual cursor and vim-style keys.
-Rust. Windows exe first, plus web (WASM); itch.io then Steam.
+2D pixel-art tactical RPG (Fire Emblem-like, in the approachable sprite style
+of the Game Boy Advance's tactics games: bought tiles, walking map sprites,
+close-up combat pictures, portraits), keyboard-driven with a virtual cursor
+and vim-style keys. The colored-glyph look it began with (like Dwarf
+Fortress / Rogue) stays as an option in Options; new design work and
+mockups use the picture look (`docs/design/look-and-feel.md`, *Which look
+the game is*). Rust. Windows exe first, plus web (WASM); itch.io then
+Steam; the Playdate is a hoped-for target.
 
 ## Shared instructions and skills
 
