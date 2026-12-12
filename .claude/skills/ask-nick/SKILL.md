@@ -26,7 +26,8 @@ How it would feel here: <1 sentence>.
 **B. …** (2–4 options total, genuinely different from each other)
 
 **My recommendation:** <letter> — <one-sentence reason tied to what Nick
-already said he wants (Fire Emblem feel, story, class changes, ASCII clarity)>.
+already said he wants (Fire Emblem feel, story, class changes, an
+approachable GBA-style sprite look)>.
 
 **Or describe your own.** Mixing options is fine ("A but with B's …").
 ```
@@ -37,7 +38,10 @@ Rules:
   Final Fantasy Tactics, Tactics Ogre, Advance Wars, Triangle Strategy, XCOM,
   Into the Breach, Disgaea, Battle Brothers, Wargroove, Unicorn Overlord.
 - Show numbers when it helps (e.g. a sample level-up: `HP +1 Str +1 Spd +0 …`)
-  and ASCII mockups for anything visual.
+  and rendered mockups in the picture look for anything visual (the
+  `ascii-art` skill, *Mockups for Nick*; the glyph look only when the
+  question is about that option: `docs/design/look-and-feel.md`, *Which
+  look the game is*).
 - Keep each option honest about downsides.
 - If the question has sub-questions that only matter for some answers, ask
   them *after* the main answer, not all at once.

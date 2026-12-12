@@ -7,7 +7,8 @@ effect marks, the glyph look as an option, busts in dialogue: 0039; which
 bought tiles each terrain is: 0437; threat arrows: 0055; the title
 screen: 0811; descriptions in lists: 0429; places behind conversations:
 0029; arrows at the map's edges: 0449; Act 1's new cast: 0070; the
-picture look's windows: 1379)
+picture look's windows: 1379; the picture look as the game's look, the
+glyph look an option: 1480)
 
 Nick judged real renders, not descriptions. Every mockup was drawn with the
 game's own font atlas at in-game size. The final ones are in
@@ -196,6 +197,40 @@ D the side panel):
 > should stop on greyed-out lines so they can be read:] "Stop on them"
 
 ## Rules
+
+### Which look the game is
+
+Decided 2026-12-12, ticket 1480. Nick, reviewing a design document of the
+whole game:
+
+> "ascii feel is mostly deprioritzed in favor of a more approachable
+> traditional GBA inspired 2D sprite feel"
+>
+> "playdate is a hopeful target but should not make up a huge portion of
+> the GDD"
+
+- **The picture look is the game's look.** Pixel-art terrain from the
+  bought tilesets, map sprites that walk, the close-up combat pictures,
+  the portraits and the picture look's windows, in the style of the Game
+  Boy Advance's tactics games. It is the default (Options' *Map look* and
+  *Window look* both start on Pictures) and it is how the game is
+  described wherever it is pitched: the README, store pages, a design
+  document of the whole game.
+- **The glyph look is an option.** It stays as Options' *Map look:
+  Glyphs* and *Window look: Glyphs* (*Battle map: bought tiles and unit
+  sprites*; *Windows (the picture look)*, 7), and it is what a build
+  without the bought files shows (ADR-0038). Every rule in this file
+  about glyphs (*Units on the map (the glyph look)*, the glyph cursor and
+  arrows, the color themes as they recolor glyphs, the box-drawn
+  windows) is that option's rule: it stays, and the option keeps working.
+- **New design work starts from the picture look.** A question about how
+  something looks is asked and drawn in the picture look; a glyph-look
+  render only when the question is about the glyph option itself.
+- **The Playdate is a hoped-for target.** Its decisions stay in
+  [`playdate.md`](playdate.md) and its tickets stay open, but a design
+  document of the whole game gives it a short section, not a large part,
+  and the game's pitch calls it hoped-for, not a target equal to Windows
+  and the browser.
 
 ### Colour
 
@@ -830,6 +865,9 @@ None of it: the Playdate (`Reduced`, 1314) keeps today's flash and shake,
 and its map stays still (0096). Nick: "None".
 
 ### Units on the map (the glyph look)
+
+*The glyph look is an option (*Which look the game is*, 2026-12-12):
+these are that option's rules.*
 
 - A unit is drawn as **two letters: an initial pair from its name** (`Al`,
   `Be`), in its **faction colour** (player blue, enemy red, ally green, neutral

@@ -3,7 +3,7 @@
 # Visions of Shuyi
 
 **A tactical RPG you can play entirely from the keyboard.**
-*Fire Emblem's battles, a roguelike's glyphs or pixel art, a text editor's hands.*
+*Fire Emblem's battles, Game Boy Advance-style pixel art, a text editor's hands.*
 
 [Roadmap](docs/ROADMAP.md)
 &nbsp;·&nbsp; [Backlog](tickets/README.md)
@@ -40,9 +40,10 @@ and one hand acting. Every key and button can be rebound.
   towns and their shops, a camp, side quests and skirmishes; level ups and
   promotions; supports earned by fighting side by side; and dialogue scenes
   with two portraits over the place where the talk happens.
-- **Two looks:** hand-made pixel art (portraits, map tiles, unit sprites
-  that walk, a close-up combat scene), or colored glyphs like Dwarf
-  Fortress or Rogue, where the game began. Options switches between them.
+- **The look:** hand-made 2D pixel art in the spirit of the Game Boy
+  Advance's tactics games: portraits, map tiles, unit sprites that walk,
+  a close-up combat scene. The colored glyphs of Dwarf Fortress or Rogue,
+  where the game began, stay as an option in Options.
 
 <table>
 <tr>
@@ -224,10 +225,10 @@ The full plan, in dependency order, is in
 
 itch.io first (Windows, Linux, macOS and the browser), then Steam.
 
-### Alongside: the Playdate version
+### Hoped for: the Playdate version
 
-A version for [Playdate](https://play.date), the small handheld with a
-one-bit screen and a crank. Chapter 1 already runs on the device, and Nick
+A hoped-for version for [Playdate](https://play.date), the small handheld
+with a one-bit screen and a crank. Chapter 1 already runs on the device, and Nick
 has played it there: the glyph look in black and white with information in
 the corners (as in Fire Emblem on the Game Boy Advance), the D-pad, A and B,
 and **the crank, wound backwards, rewinds the battle**. Music, sounds,
