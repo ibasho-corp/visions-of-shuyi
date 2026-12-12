@@ -511,13 +511,11 @@
         Act(unit:(3),dest:(x:19,y:8),action:Wait),
         EndPhase,
         // Turn 4
-        Act(unit:(3),dest:(x:21,y:9),action:UseItem(pack_index:2,target:(3))),
-        Equip(unit:(2),equipped:Weapon(1)),
-        Act(unit:(2),dest:(x:9,y:13),action:UseSkill(skill:("brace"),target:None)),
+        Act(unit:(2),dest:(x:8,y:10),action:UseItem(pack_index:0,target:(6))),
+        Act(unit:(3),dest:(x:19,y:8),action:Attack(target:(17),slot:0,active:None,art:Some(("unhorse")))),
         Act(unit:(6),dest:(x:8,y:8),action:Cast(spell:("frost"),target:Unit((18)),active:None)),
-        Act(unit:(5),dest:(x:7,y:9),action:Cast(spell:("vigil_light"),target:Unit((6)),active:None)),
-        Act(unit:(1),dest:(x:20,y:10),action:UseSkill(skill:("inspire"),target:None)),
-        Act(unit:(4),dest:(x:1,y:12),action:Wait),
+        Act(unit:(5),dest:(x:7,y:9),action:Wait),
+        Act(unit:(1),dest:(x:19,y:9),action:UseSkill(skill:("inspire"),target:None)),
         EndPhase,
         // Turn 5
         Act(unit:(6),dest:(x:8,y:6),action:Cast(spell:("frost"),target:Unit((11)),active:None)),

@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ai::AiBehavior;
 use crate::class::{ClassDef, ClassId, ClassLevel, ClassPoints, ClassTable};
+use crate::element::Mark;
 use crate::geom::Pos;
 use crate::item::{ItemId, Loadout, LoadoutDef, LoadoutError};
 use crate::mount::Mount;
@@ -227,6 +228,11 @@ pub struct Unit {
     pub learned_skills: BTreeSet<SkillId>,
     /// Timed effects on the unit; see [`crate::skill`].
     pub effects: Vec<TimedEffect>,
+    /// The element left on it by a hit, if any (`magic.md`, *An element
+    /// left on a unit*; [`crate::battle`], *Marks*). Left out of a save
+    /// while it has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mark: Option<Mark>,
     /// Uses left of its non-attack actives in the current battle; see
     /// [`crate::skill`].
     #[serde(default)]
@@ -413,6 +419,7 @@ impl Unit {
             spells: SpellState::default(),
             learned_skills: BTreeSet::new(),
             effects: Vec::new(),
+            mark: None,
             skill_uses: SkillUses::default(),
             talent: None,
             carried: Vec::new(),
@@ -584,6 +591,7 @@ mod tests {
             spells: SpellState::default(),
             learned_skills: BTreeSet::new(),
             effects: Vec::new(),
+            mark: None,
             skill_uses: SkillUses::default(),
             defeat: crate::Defeat::Falls,
             talent: Some(StatKind::Spd),
@@ -713,6 +721,7 @@ mod tests {
             spells: SpellState::default(),
             learned_skills: BTreeSet::new(),
             effects: Vec::new(),
+            mark: None,
             skill_uses: SkillUses::default(),
             defeat: crate::Defeat::Falls,
             talent: None,

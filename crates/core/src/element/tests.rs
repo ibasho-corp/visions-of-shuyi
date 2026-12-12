@@ -117,6 +117,52 @@ pub(crate) fn test_rules() -> ElementRules {
             slick: Some(sid("frozen")),
             ..KegRules::default()
         },
+        marks: test_marks(),
+    }
+}
+
+/// `elements.ron`'s marks: lasting to the end of the unit's next phase,
+/// wet counting as Water, Oil's Mov −1 and every pair.
+pub(crate) fn test_marks() -> MarkRules {
+    use Element::{Fire, Ice, Lightning, Oil, Water, Wind};
+    use MarkEffect::*;
+    let pair = |a, b, id: &str, effects| {
+        (
+            MarkRules::key(a, b),
+            PairReaction {
+                id: ReactionId::new(id),
+                effects,
+            },
+        )
+    };
+    let pairs = [
+        pair(Fire, Ice, "melt", vec![Multiply(150)]),
+        pair(Fire, Water, "vaporize", vec![Multiply(150)]),
+        pair(Fire, Lightning, "overload", vec![HurtAround(5), PushAround]),
+        pair(Fire, Oil, "ignite", vec![Plus(5), Burn]),
+        pair(Water, Ice, "frozen", vec![Root]),
+        pair(
+            Water,
+            Lightning,
+            "charged",
+            vec![Jump {
+                mark: Water,
+                reach: 2,
+            }],
+        ),
+        pair(Ice, Lightning, "brittle", vec![Stat(StatKind::Def, -3)]),
+        pair(Water, Oil, "washed_off", vec![]),
+        pair(Wind, Fire, "swirl", vec![Spread(Fire)]),
+        pair(Wind, Ice, "swirl", vec![Spread(Ice)]),
+        pair(Wind, Water, "swirl", vec![Spread(Water)]),
+        pair(Wind, Lightning, "swirl", vec![Spread(Lightning)]),
+        pair(Wind, Oil, "swirl", vec![Spread(Oil)]),
+    ];
+    MarkRules {
+        phases: 1,
+        tiles: [(sid("wet"), Water)].into_iter().collect(),
+        slows: [(Oil, 1)].into_iter().collect(),
+        pairs: pairs.into_iter().collect(),
     }
 }
 
@@ -240,4 +286,48 @@ fn an_empty_store_is_left_out_of_a_save() {
     stored(&mut wet, 0, "wet");
     let back: BattleMap = ron::from_str(&ron::to_string(&wet).unwrap()).unwrap();
     assert_eq!(back, wet);
+}
+
+#[test]
+fn a_pair_is_found_in_either_order() {
+    let marks = test_marks();
+    let melt = marks.pair(Element::Ice, Element::Fire).unwrap();
+    assert_eq!(melt.id, ReactionId::new("melt"));
+    assert_eq!(marks.pair(Element::Fire, Element::Ice), Some(melt));
+    assert_eq!(marks.pair(Element::Ice, Element::Oil), None, "no reaction");
+    assert_eq!(marks.pair(Element::Fire, Element::Fire), None);
+    // The key puts them in `Element` order.
+    let key = (Element::Fire, Element::Ice);
+    assert_eq!(MarkRules::key(Element::Ice, Element::Fire), key);
+    assert_eq!(MarkRules::key(Element::Fire, Element::Ice), key);
+}
+
+#[test]
+fn a_multiplier_is_rounded_down_and_a_plus_comes_after_it() {
+    let melt = HitBoost {
+        percent: 150,
+        plus: 0,
+    };
+    assert_eq!([0, 1, 5, 6, 7].map(|d| melt.apply(d)), [0, 1, 7, 9, 10]);
+    let ignite = HitBoost {
+        percent: 100,
+        plus: 5,
+    };
+    assert_eq!(ignite.apply(3), 8);
+    let marks = test_marks();
+    let boost = |a, b| marks.pair(a, b).and_then(PairReaction::boost);
+    assert_eq!(boost(Element::Fire, Element::Water), Some(melt));
+    assert_eq!(boost(Element::Oil, Element::Fire), Some(ignite));
+    assert_eq!(boost(Element::Water, Element::Ice), None, "frozen roots");
+}
+
+#[test]
+fn a_mark_saves_and_reads_back() {
+    let mark = Mark {
+        element: Element::Oil,
+        phases_left: 1,
+        slow: 1,
+    };
+    let text = ron::to_string(&mark).unwrap();
+    assert_eq!(ron::from_str::<Mark>(&text).unwrap(), mark);
 }

@@ -135,6 +135,47 @@
 //!   - **Charged**: a unit that ends a move on it takes its shock
 //!     ([`Event::ElementDamage`] right after [`Event::UnitMoved`]); one it
 //!     fells doesn't act.
+//! - **Marks** (`magic.md`, *An element left on a unit*, ticket 1439; the
+//!   pair table is `elements.ron`'s, [`MarkRules`](crate::element::MarkRules);
+//!   *the agent's starting rules* where `magic.md` is silent are marked
+//!   (agent)). A unit holds at most one mark ([`Unit::mark`]); a unit
+//!   without one standing on a wet tile counts as marked with Water
+//!   ([`BattleState::mark_on`]).
+//!   - **Once per combat** (agent, as a tile reaction is): each side
+//!     whose attack has an element reacts with the mark of the unit it
+//!     hit through its first hit that lands. Before the combat, a pair's
+//!     damage change goes in the forecast
+//!     ([`Reactions::boosts`](crate::combat::Reactions::boosts)): it
+//!     applies to that first hit only (agent), after mitigation (Weak's
+//!     ×3 might under it) and before a crit, rounded down. Previews and
+//!     the AI read the same forecast.
+//!   - **After the combat**, for the defender's hits then the attacker's:
+//!     the unit reaction, then the tile's (above). With a pair: its
+//!     [`Event::MarkReacted`], the mark used up, and the hit leaves no
+//!     mark of its own (agent, like Genshin's), then what the pair does:
+//!     overload's [`Event::ElementDamage`] to each unit on the 4 tiles
+//!     around and [`Event::Pushed`] of each a tile away from the target
+//!     (Shove's rule, no damage if it hits something; agent), in
+//!     [`Dir::ALL`] order; ignite's fire under a forest or oily target (a
+//!     Fire tile reaction there); frozen's root (as Ice on wet);
+//!     charged's half of the hit to every other unit marked with Water
+//!     within 2 (any side, its mark kept; agent); brittle's Def −3
+//!     ([`Event::EffectApplied`], until the end of its next phase; not on
+//!     a unit of the phase being played, as a root; agent); swirl's
+//!     [`Event::Marked`] of the units on the 4 tiles around with the
+//!     pair's other element, unless they hold another mark (agent: a
+//!     swirl never sets off a second reaction). Without a pair the hit
+//!     marks the unit ([`Event::Marked`]): a new element replaces the old
+//!     one (Ice or Lightning on Oil; agent), the same one renews it. An
+//!     absorbed hit (an Absorb affinity) neither marks nor reacts with the
+//!     mark (agent; the tile still reacts). Damage a reaction does never
+//!     marks; it may fell a unit, which leaves the map as above.
+//!   - **How long:** until the end of the marked unit's next phase
+//!     (`phases`): at the end of each phase, before anything else, the
+//!     marks of that phase's side count down and those at 0 end, in unit
+//!     order ([`Event::MarkExpired`]). A mark put on in the unit's own
+//!     phase (a counter's) lasts through its next one too (agent).
+//!   - **Oil**: an Oil mark takes 1 Mov away ([`Unit::move_points`]).
 //! - **Powder kegs** (`magic.md`, *Powder kegs*, ticket 1443; the numbers
 //!   are `elements.ron`'s, [`KegRules`](crate::element::KegRules)): a keg
 //!   ([`BattleMap::kegs`], placed by the battle file) blocks its tile as a
@@ -1165,6 +1206,30 @@ pub enum Event {
         element: Element,
         /// The state it met there (`None`: a terrain or open ground).
         state: Option<StateId>,
+    },
+    /// A hit left its element on a unit, or renewed the same one there
+    /// (*Marks*); a swirl spreading one too.
+    Marked {
+        /// The unit.
+        unit: UnitId,
+        /// The element.
+        element: Element,
+    },
+    /// A second element hit a marked unit (or one on a tile that counts as
+    /// marked) and they reacted: the mark is used up; what the reaction
+    /// does follows (*Marks*). A damage change was already in the combat.
+    MarkReacted {
+        /// The unit.
+        unit: UnitId,
+        /// The mark's element and the hit's.
+        pair: (Element, Element),
+    },
+    /// A unit's mark ended with its phase.
+    MarkExpired {
+        /// The unit.
+        unit: UnitId,
+        /// The element it held.
+        element: Element,
     },
     /// A tile's element state changed (a reaction, or a state ending).
     TileStateChanged {
@@ -2213,6 +2278,13 @@ struct Arms {
     kinds: [Option<WeaponKind>; 2],
     /// Attack spells, whose uses a strike spends.
     spells: [Option<SpellId>; 2],
+    /// The elements each side strikes with (*Marks*).
+    elements: [Element; 2],
+}
+
+/// The element a combatant strikes with (`None` without an attack).
+fn element_of(c: &CombatantInput) -> Element {
+    c.weapon.as_ref().map_or(Element::None, |w| w.element)
 }
 
 /// A shop visit worked out on copies of what it changes, so that a refused
@@ -3073,6 +3145,12 @@ impl BattleState {
         self.plan_first_hit(unit, defender, &fight, &mut forecast)?;
         forecast.reactions =
             arts::reactions(unit, defender, arts::new_stance(unit, &fight), &forecast);
+        let elements = [&a, &d].map(element_of);
+        self.set_boosts(
+            [(unit, dest), (defender, defender.pos)],
+            elements,
+            &mut forecast,
+        );
         arts::sure_disarm(&fight, &mut forecast);
         let strikes = self.plan_strikes(unit, defender, &fight, distance)?;
         let kind = |c: &CombatantInput| c.weapon.as_ref().and_then(|w| w.kind);
@@ -3089,6 +3167,7 @@ impl BattleState {
                 },
                 counter_spell,
             ],
+            elements,
         };
         Ok(Step::Attack(Box::new(AttackStep {
             target,
@@ -3146,6 +3225,11 @@ impl BattleState {
             .ok()?;
         forecast.reactions =
             arts::reactions(unit, target, arts::new_stance(unit, fight), &forecast);
+        self.set_boosts(
+            [(unit, fight.dest), (target, target.pos)],
+            [&a, &d].map(element_of),
+            &mut forecast,
+        );
         Some(forecast)
     }
 
@@ -3991,8 +4075,10 @@ impl BattleState {
         mut forecast: Forecast,
         events: &mut Vec<Event>,
     ) -> Tally {
+        let elements = [attacker, defender].map(|id| self.attack_element(id));
         if let (Some(a), Some(d)) = (self.unit(attacker), self.unit(defender)) {
             forecast.reactions = arts::reactions(a, d, None, &forecast);
+            self.set_boosts([(a, a.pos), (d, d.pos)], elements, &mut forecast);
         }
         let hp = |s: &Self, id| {
             s.unit(id)
@@ -4002,7 +4088,6 @@ impl BattleState {
                 })
         };
         let (a, d) = (hp(self, attacker), hp(self, defender));
-        let elements = [attacker, defender].map(|id| self.attack_element(id));
         let outcome = resolve(
             &self.tables.items.combat_rules(),
             &forecast,
@@ -4101,6 +4186,7 @@ impl BattleState {
     /// the Player phase always has units (no player units is a defeat), so
     /// at most [`Phase::ALL`]`.len()` slots are visited.
     fn end_phase(&mut self, events: &mut Vec<Event>) {
+        self.expire_marks(events);
         if self.phase == Phase::Player {
             self.support_adjacent(events);
         }
@@ -4508,6 +4594,7 @@ mod actions;
 mod arts;
 mod elements;
 mod kegs;
+mod marks;
 mod mount;
 mod sight;
 mod skills;
@@ -4518,6 +4605,7 @@ mod village;
 pub use actions::ActionKind;
 use arts::{ArtStrike, ArtUse, check_arts_allowed};
 pub use arts::{AttackPreview, PlannedMove, StrikePreview};
+pub use marks::ReactionPreview;
 pub use sight::{Amount, Compass, HINT_REACH, Hint, Nearness, SIGHT_RADIUS, centre, in_sight};
 pub use skills::StatCard;
 use skills::{ActiveUse, AttackPlan, Fight, SkillStep};

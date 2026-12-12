@@ -114,3 +114,93 @@ fn unknown_terrains_doubles_and_empty_rows_are_refused() {
     let bad_ground = file("").replace(r#"ground: "foot""#, r#"ground: "boat""#);
     assert_eq!(errors(&bad_ground), [r#"unknown movement type "boat""#]);
 }
+
+/// [`file`] with a `marks` table of `pairs`.
+fn with_marks(pairs: &str) -> String {
+    file("").replace(
+        "\n)",
+        &format!("\n    marks: Some((phases: 1, tiles: [(\"wet\", Water)], pairs: [{pairs}])),\n)"),
+    )
+}
+
+#[test]
+fn the_game_files_pairs_load() {
+    let t = terrain();
+    let marks = &t.rules.elements.marks;
+    assert_eq!(marks.phases, 1);
+    assert_eq!(marks.tiles[&StateId::new("wet")], Element::Water);
+    assert_eq!(marks.slows[&Element::Oil], 1);
+    // The 8 pairs of `magic.md` and Wind with each of the other 5.
+    assert_eq!(marks.pairs.len(), 13);
+    let melt = marks.pair(Element::Ice, Element::Fire).unwrap();
+    assert_eq!(melt.id, ReactionId::new("melt"));
+    assert_eq!(melt.effects, [MarkEffect::Multiply(150)]);
+    assert_eq!(
+        marks
+            .pair(Element::Ice, Element::Lightning)
+            .unwrap()
+            .effects,
+        [MarkEffect::Stat(StatKind::Def, -3)]
+    );
+    assert_eq!(
+        marks.pair(Element::Water, Element::Oil).unwrap().effects,
+        []
+    );
+    assert_eq!(marks.pair(Element::Lightning, Element::Oil), None);
+}
+
+#[test]
+fn a_small_marks_table_loads() {
+    let source = with_marks(r#"(pair: (Ice, Fire), id: "melt", effects: [Multiply(150)])"#);
+    let rules = from_source("e.ron", &source, &terrain()).unwrap();
+    assert_eq!(rules.marks.pairs.len(), 1);
+    assert!(rules.marks.pair(Element::Fire, Element::Ice).is_some());
+    // Left out: no pairs, so marks never react.
+    let rules = from_source("e.ron", &file(""), &terrain()).unwrap();
+    assert_eq!(rules.marks, MarkRules::default());
+}
+
+#[test]
+fn the_content_check_refuses_an_unknown_element_or_effect_in_a_pair() {
+    let unknown = |pair: &str| !errors(&with_marks(pair)).is_empty();
+    assert!(unknown(r#"(pair: (Fire, Mud), id: "x", effects: [])"#));
+    assert!(unknown(
+        r#"(pair: (Fire, Ice), id: "x", effects: [Explode])"#
+    ));
+    assert_eq!(
+        errors(&with_marks(r#"(pair: (None, Ice), id: "x", effects: [])"#)),
+        ["an element of None never marks"]
+    );
+    assert_eq!(
+        errors(&with_marks(r#"(pair: (Ice, Ice), id: "x", effects: [])"#)),
+        ["Ice with itself only renews its mark"]
+    );
+    assert_eq!(
+        errors(&with_marks(
+            r#"(pair: (Ice, Fire), id: "a", effects: []), (pair: (Fire, Ice), id: "b", effects: [])"#
+        )),
+        ["Fire with Ice is listed twice"]
+    );
+    assert_eq!(
+        errors(&with_marks(
+            r#"(pair: (Ice, Fire), id: "x", effects: [Plus(-1)])"#
+        )),
+        ["-1 can't be negative"]
+    );
+    let twice = with_marks("").replace(
+        r#"tiles: [("wet", Water)]"#,
+        r#"tiles: [("wet", Water), ("wet", Ice)], slows: [(Oil, 1), (Oil, 2), (Fire, -1)]"#,
+    );
+    assert_eq!(
+        errors(&twice),
+        [
+            r#"state "wet" is listed twice"#,
+            "Oil slows twice",
+            "-1 can't be negative"
+        ]
+    );
+    let none = with_marks("").replace(r#"("wet", Water)"#, r#"("wet", None)"#);
+    assert_eq!(errors(&none), ["an element of None never marks"]);
+    let no_phase = with_marks("").replace("phases: 1", "phases: 0");
+    assert_eq!(errors(&no_phase), ["a mark must last at least 1 phase"]);
+}

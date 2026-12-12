@@ -160,6 +160,7 @@ fn riposte_strikes_first_when_attacked_not_when_attacking() {
         Reactions {
             defender_first: true,
             deflects: [false, false],
+            ..Reactions::default()
         }
     );
     assert_eq!(

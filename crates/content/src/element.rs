@@ -7,8 +7,8 @@ use alloc::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 use trpg_core::{
-    BurningRule, Element, ElementRules, KegRules, On, ReactionEffect, StatValue, StateDef, StateId,
-    TerrainId, TerrainState,
+    BurningRule, Element, ElementRules, KegRules, MarkEffect, MarkRules, On, PairReaction,
+    ReactionEffect, ReactionId, StatKind, StatValue, StateDef, StateId, TerrainId, TerrainState,
 };
 
 use crate::bundle;
@@ -32,6 +32,43 @@ struct RawFile {
     /// if left out.
     #[serde(default)]
     keg: Option<RawKeg>,
+    /// Marks on units and their pair reactions (ticket 1439); none if left
+    /// out.
+    #[serde(default)]
+    marks: Option<RawMarks>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawMarks {
+    phases: u8,
+    #[serde(default)]
+    tiles: Vec<(String, Element)>,
+    #[serde(default)]
+    slows: Vec<(Element, StatValue)>,
+    pairs: Vec<RawPair>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawPair {
+    pair: (Element, Element),
+    id: String,
+    effects: Vec<RawMarkEffect>,
+}
+
+#[derive(Deserialize, Clone, Copy)]
+#[serde(deny_unknown_fields)]
+enum RawMarkEffect {
+    Multiply(StatValue),
+    Plus(StatValue),
+    Burn,
+    Root,
+    Jump { mark: Element, reach: u32 },
+    Stat(StatKind, StatValue),
+    HurtAround(StatValue),
+    PushAround,
+    Spread(Element),
 }
 
 #[derive(Deserialize)]
@@ -186,7 +223,7 @@ pub fn from_source(
         }
         rule
     });
-    let keg = v.keg(raw.keg);
+    let (keg, marks) = (v.keg(raw.keg), v.marks(raw.marks));
     let mut reactions = BTreeMap::new();
     for (element, on, effects) in raw.reactions {
         let (on, label) = match on {
@@ -220,6 +257,7 @@ pub fn from_source(
             ground,
             reactions,
             keg,
+            marks,
         })
     } else {
         Err(v.errors)
@@ -267,6 +305,90 @@ impl Check<'_> {
             fuse: k.fuse,
             slick: k.slick.map(|s| self.state("keg:", &s)),
         })
+    }
+
+    /// The marks' rules of `raw`: every element a real one, each pair of
+    /// two different ones and listed once, a mark lasting at least a phase.
+    /// None left out: no pairs.
+    fn marks(&mut self, raw: Option<RawMarks>) -> MarkRules {
+        let Some(raw) = raw else {
+            return MarkRules::default();
+        };
+        let needle = "marks:";
+        if raw.phases == 0 {
+            self.error(needle, "a mark must last at least 1 phase".into());
+        }
+        let mut tiles = BTreeMap::new();
+        for (state, element) in raw.tiles {
+            let id = self.state(needle, &state);
+            self.element(needle, element);
+            if tiles.insert(id, element).is_some() {
+                self.error(needle, format!("state \"{state}\" is listed twice"));
+            }
+        }
+        let mut slows = BTreeMap::new();
+        for (element, mov) in raw.slows {
+            self.element(needle, element);
+            let mov = self.not_negative(needle, mov);
+            if slows.insert(element, mov).is_some() {
+                self.error(needle, format!("{element:?} slows twice"));
+            }
+        }
+        let mut pairs = BTreeMap::new();
+        for p in raw.pairs {
+            let (a, b) = p.pair;
+            let needle = format!("id: \"{}\"", p.id);
+            self.element(&needle, a);
+            self.element(&needle, b);
+            if a == b {
+                self.error(&needle, format!("{a:?} with itself only renews its mark"));
+            }
+            let effects = p
+                .effects
+                .into_iter()
+                .map(|e| self.mark_effect(&needle, e))
+                .collect();
+            let reaction = PairReaction {
+                id: ReactionId(p.id.clone()),
+                effects,
+            };
+            if pairs.insert(MarkRules::key(a, b), reaction).is_some() {
+                self.error(&needle, format!("{a:?} with {b:?} is listed twice"));
+            }
+        }
+        MarkRules {
+            phases: raw.phases,
+            tiles,
+            slows,
+            pairs,
+        }
+    }
+
+    /// Refuses `None`, which never marks.
+    fn element(&mut self, needle: &str, element: Element) {
+        if element == Element::None {
+            self.error(needle, "an element of None never marks".into());
+        }
+    }
+
+    fn mark_effect(&mut self, needle: &str, raw: RawMarkEffect) -> MarkEffect {
+        match raw {
+            RawMarkEffect::Multiply(n) => MarkEffect::Multiply(self.not_negative(needle, n)),
+            RawMarkEffect::Plus(n) => MarkEffect::Plus(self.not_negative(needle, n)),
+            RawMarkEffect::Burn => MarkEffect::Burn,
+            RawMarkEffect::Root => MarkEffect::Root,
+            RawMarkEffect::Jump { mark, reach } => {
+                self.element(needle, mark);
+                MarkEffect::Jump { mark, reach }
+            }
+            RawMarkEffect::Stat(stat, n) => MarkEffect::Stat(stat, n),
+            RawMarkEffect::HurtAround(n) => MarkEffect::HurtAround(self.not_negative(needle, n)),
+            RawMarkEffect::PushAround => MarkEffect::PushAround,
+            RawMarkEffect::Spread(element) => {
+                self.element(needle, element);
+                MarkEffect::Spread(element)
+            }
+        }
     }
 
     fn not_negative(&mut self, needle: &str, n: StatValue) -> StatValue {

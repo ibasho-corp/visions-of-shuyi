@@ -174,7 +174,7 @@ impl BattleState {
     }
 
     /// Whether Fire on `pos` would set it burning (a forest, oily ground).
-    fn sets_burning(&self, pos: Pos) -> bool {
+    pub(super) fn sets_burning(&self, pos: Pos) -> bool {
         self.elements()
             .reaction(Element::Fire, &self.map, &self.tables.terrain, pos)
             .is_some_and(|(_, effects)| {
@@ -185,7 +185,7 @@ impl BattleState {
     }
 
     /// The living unit on `pos` (not one at 0 HP), if any.
-    fn standing_on(&self, pos: Pos) -> Option<UnitId> {
+    pub(super) fn standing_on(&self, pos: Pos) -> Option<UnitId> {
         self.units
             .iter()
             .find(|u| u.pos == pos && u.hp > 0)
@@ -442,8 +442,9 @@ impl BattleState {
 
     /// Roots the unit on `pos`: it can't move during its next phase
     /// ([`TimedMods::rooted`]). Not a unit of the phase being played (one
-    /// a counter froze): its effect would end before its next phase.
-    fn root(&mut self, pos: Pos, events: &mut Vec<Event>) {
+    /// a counter froze): its effect would end before its next phase. A
+    /// unit rooted already until then has no second one.
+    pub(super) fn root(&mut self, pos: Pos, events: &mut Vec<Event>) {
         let Some(id) = self.standing_on(pos) else {
             return;
         };
@@ -453,14 +454,19 @@ impl BattleState {
             return;
         };
         let until = TimedEffect::debuff_until(Phase::of(u.faction), beasts);
-        u.add_effect(TimedEffect {
+        let effect = TimedEffect {
             source: source.clone(),
             mods: TimedMods {
                 rooted: true,
                 ..TimedMods::default()
             },
             until,
-        });
+        };
+        // Rooted already, by the same hit's pair reaction (frozen).
+        if u.effects.contains(&effect) {
+            return;
+        }
+        u.add_effect(effect);
         events.push(Event::EffectApplied {
             unit: id,
             source,
@@ -537,11 +543,12 @@ impl BattleState {
         true
     }
 
-    /// Reacts the hits of a combat that just ended with the tiles of the
-    /// units they hit, once each (`magic.md`: once per combat, counters
-    /// included): the defender's tile, then the attacker's. Each side's
-    /// element is that of the attack it fought with; its first hit's
-    /// damage is the hit's. Units the reactions felled, other than the two
+    /// Reacts the hits of a combat that just ended with the marks and then
+    /// the tiles of the units they hit, once each (`magic.md`: once per
+    /// combat, counters included): the defender's, then the attacker's.
+    /// Each side's element is that of the attack it fought with; its first
+    /// hit's damage is the hit's. An absorbed hit only reacts with the
+    /// tile. Units the reactions felled, other than the two
     /// fighting, leave the map; the two are their combat's to remove.
     pub(super) fn react_to_hits(
         &mut self,
@@ -569,6 +576,10 @@ impl BattleState {
                 power: first.damage,
             };
             let pos = target.pos;
+            // The unit reaction first, then the tile's (`magic.md`).
+            if !first.healed {
+                hurt.extend(self.mark_hit(at, hit, events));
+            }
             hurt.extend(self.react(pos, hit, events));
         }
         hurt.retain(|id| !fighters.contains(id));

@@ -957,6 +957,7 @@ pub(crate) fn unit(id: u32, faction: Faction, pos: Pos) -> Unit {
         spells: SpellState::default(),
         learned_skills: BTreeSet::new(),
         effects: Vec::new(),
+        mark: None,
         skill_uses: crate::skill::SkillUses::default(),
         defeat: crate::Defeat::Falls,
         talent: None,
@@ -3588,6 +3589,7 @@ mod beast;
 mod bots;
 mod elements;
 mod kegs;
+mod marks;
 mod mount;
 mod progression;
 mod reactions;

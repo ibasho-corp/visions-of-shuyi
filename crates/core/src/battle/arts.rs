@@ -6,7 +6,9 @@
 
 use crate::prelude::*;
 
-use super::{BattleState, CommandError, Event, Fight, Phase, Pos, Step, UnitAction};
+use super::{
+    BattleState, CommandError, Event, Fight, Phase, Pos, ReactionPreview, Step, UnitAction,
+};
 use crate::art::{ArtArea, ArtEffect, ArtId, ArtNote, ArtStatus, OnKill};
 use crate::combat::{
     CombatHp, CombatOutcome, Forecast, Reactions, Side, SideForecast, StrikePlan, StrikeReaction,
@@ -142,6 +144,11 @@ pub struct AttackPreview {
     /// The combat if every strike hit and none crit, from both units'
     /// current HP (the forecast's strike list and kill mark).
     pub plan: StrikePlan,
+    /// The pair reactions with a mark the combat's first hits would set
+    /// off: the attacker's on the target, then the counter's (`magic.md`,
+    /// *An element left on a unit*). An art's strikes at other units show
+    /// none.
+    pub reactions: Vec<ReactionPreview>,
 }
 
 /// Refuses a unit that may not use arts and active skills
@@ -183,6 +190,7 @@ pub(super) fn reactions(
                 || stance.is_some_and(|m| m.reacts(StanceReaction::Deflect)),
             has(defender, StanceReaction::Deflect),
         ],
+        ..Reactions::default()
     }
 }
 
@@ -721,7 +729,17 @@ impl BattleState {
                 }
             })
             .collect();
+        let mut reactions = Vec::new();
+        if let (true, Some(a), Some(d)) = (step.fights(), self.unit(unit), self.unit(step.target)) {
+            let moved = (unit, planned.dest);
+            let [by_a, by_d] = step.arms.elements;
+            reactions.extend(self.preview_reaction(a, d, moved, by_a, step.forecast.attacker));
+            if let Some(counter) = step.forecast.defender {
+                reactions.extend(self.preview_reaction(d, a, moved, by_d, counter));
+            }
+        }
         Ok(AttackPreview {
+            reactions,
             plan,
             forecast: step.forecast,
             art: step.art.as_ref().map(|a| a.art.clone()),
