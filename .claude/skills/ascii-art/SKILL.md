@@ -71,7 +71,11 @@ doesn't change these files.
 
 ## Mockups for Nick
 
-Nick judges **rendered images**, not ASCII in chat. Render mockups with
+Nick judges **rendered images**, not ASCII in chat, and they show **the
+picture look** (the bought art, so built with `--features
+private-assets`): the glyph look is an option, rendered only when the
+question is about it (`docs/design/look-and-feel.md`, *Which look the
+game is*). Render mockups with
 `cargo shuyi frame-png <out.png> [--keys "…"] [--scale 2]` (ticket 0232;
 `--help` lists the steps): it starts the game in the Harness, presses the
 scripted keys and writes the frame exactly as `app` draws it, sprites
