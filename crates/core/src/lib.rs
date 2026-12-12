@@ -56,8 +56,8 @@ pub use art::{ArtArea, ArtDef, ArtEffect, ArtId, ArtNote, ArtStatus, ArtTable, D
 pub use battle::{
     ActionKind, Amount, AttackPreview, BattleNote, BattleSetup, BattleState, Burning, CastTarget,
     Command, CommandError, Destination, Event, GameMode, HouseState, Leftovers, Objective, Outcome,
-    PendingMove, Phase, PlannedMove, Reinforcement, SellFrom, ShopTxn, StatCard, StrikePreview,
-    TileRect, Trigger, TriggerWhen, Turn, UnitAction, Village, VillageGoal, Who,
+    PendingMove, Phase, PlannedMove, ReactionPreview, Reinforcement, SellFrom, ShopTxn, StatCard,
+    StrikePreview, TileRect, Trigger, TriggerWhen, Turn, UnitAction, Village, VillageGoal, Who,
 };
 pub use battle::{Compass, HINT_REACH, Hint, Nearness, SIGHT_RADIUS, in_sight};
 pub use camp::CampEvent;
@@ -80,8 +80,8 @@ pub use delve::{
     PlannedEnemy, RetryPoint, plan_floor,
 };
 pub use element::{
-    BurningRule, ElementRules, KegRules, On, ReactionEffect, StateDef, StateId, TerrainState,
-    TileState, TileStates,
+    BurningRule, ElementRules, HitBoost, KegRules, Mark, MarkEffect, MarkRules, On, PairReaction,
+    ReactionEffect, ReactionId, StateDef, StateId, TerrainState, TileState, TileStates,
 };
 pub use geom::{Dir, Grid, GridSizeError, Pos};
 pub use history::{BattleHistory, Replayed, RewindError};

@@ -380,6 +380,7 @@ impl Campaign {
             let mut unit = u.clone();
             unit.acted = false;
             unit.effects.clear();
+            unit.mark = None;
             self.replace(unit);
         }
         self.supports = state.supports().clone();

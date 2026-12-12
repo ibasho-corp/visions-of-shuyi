@@ -2,6 +2,7 @@
 //! per rule, property tests and the 2RN statistics.
 
 use super::*;
+use crate::element::HitBoost;
 use crate::rng::{ScriptedRng, SimRng};
 
 use proptest::prelude::*;
@@ -2280,6 +2281,7 @@ fn a_strike_back_rolls_its_own_crit() {
         reactions: Reactions {
             defender_first: false,
             deflects: [false, true],
+            ..Reactions::default()
         },
     };
     let fight = |crit_roll| {
@@ -2318,6 +2320,7 @@ fn deflecting_debuffer(defender_first: bool) -> Forecast {
         reactions: Reactions {
             defender_first,
             deflects: [true, false],
+            ..Reactions::default()
         },
     }
 }
@@ -2379,4 +2382,165 @@ fn a_strike_back_uses_the_numbers_after_the_first_hit_once_there_is_one() {
             (Side::Attacker, 4, None),
         ]
     );
+}
+
+// ---- Pair reactions' boosts (ticket 1439) -------------------------------------
+
+const MELT: HitBoost = HitBoost {
+    percent: 150,
+    plus: 0,
+};
+
+/// The attacker strikes `strikes` times for `damage` at hit 90 and `crit`,
+/// melting; the defender counters once for 3.
+fn melting(strikes: u8, damage: StatValue, crit: u8) -> Forecast {
+    Forecast {
+        attacker: SideForecast {
+            strikes,
+            ..strike_numbers(damage, 90, crit)
+        },
+        defender: Some(strike_numbers(3, 100, 0)),
+        after_first_hit: None,
+        reactions: Reactions {
+            boosts: [Some(MELT), None],
+            ..Reactions::default()
+        },
+    }
+}
+
+#[test]
+fn a_pair_reaction_boosts_the_first_hit_that_lands_only() {
+    let f = melting(2, 4, 0);
+    let fight = |rolls: &[u8]| {
+        let mut rng = ScriptedRng::new(rolls.to_vec());
+        dealt(&resolve(&rules(), &f, hp(20, 20), hp(20, 20), &mut rng))
+    };
+    // Both hit: 4 × 1.5, then 4.
+    assert_eq!(
+        fight(&[0, 0, 0, 0, 0, 0, 0, 0, 0]),
+        [
+            (Side::Attacker, 6, None),
+            (Side::Defender, 3, None),
+            (Side::Attacker, 4, None),
+        ]
+    );
+    // The first misses: the second, the first to land, reacts.
+    assert_eq!(
+        fight(&[99, 99, 0, 0, 0, 0, 0, 0]),
+        [
+            (Side::Attacker, 0, None),
+            (Side::Defender, 3, None),
+            (Side::Attacker, 6, None),
+        ]
+    );
+    // The plan and the AI's total agree with the first.
+    let plan = if_all_hit(&f, hp(20, 20), hp(20, 20));
+    let damage: Vec<_> = plan.strikes.iter().map(|s| s.damage).collect();
+    assert_eq!(damage, [6, 3, 4]);
+    assert_eq!(f.attacker_all_hit(), 10);
+}
+
+#[test]
+fn a_pair_reaction_comes_before_the_crit() {
+    // 5 × 1.5 = 7, rounded down, then ×3: 21 (not 15 × 1.5 = 22).
+    let f = melting(1, 5, 100);
+    let mut rng = ScriptedRng::new([0, 0, 0, 0, 0, 0]);
+    let out = resolve(&rules(), &f, hp(30, 30), hp(30, 30), &mut rng);
+    assert_eq!(out.strikes[0].damage, 21);
+}
+
+#[test]
+fn a_counter_has_its_own_pair_reaction() {
+    let f = Forecast {
+        reactions: Reactions {
+            boosts: [None, Some(MELT)],
+            ..Reactions::default()
+        },
+        ..melting(1, 4, 0)
+    };
+    let mut rng = ScriptedRng::new([0, 0, 0, 0, 0, 0]);
+    let out = resolve(&rules(), &f, hp(20, 20), hp(20, 20), &mut rng);
+    assert_eq!(
+        dealt(&out),
+        [(Side::Attacker, 4, None), (Side::Defender, 4, None)],
+        "3 × 1.5, rounded down"
+    );
+}
+
+#[test]
+fn a_strike_back_can_be_the_hit_that_reacts() {
+    use StrikeReaction::{Deflected, StrikeBack};
+    let boosted = |defender_first| Forecast {
+        reactions: Reactions {
+            boosts: [Some(MELT), None],
+            ..deflecting_debuffer(defender_first).reactions
+        },
+        ..deflecting_debuffer(defender_first)
+    };
+    // The attacker misses, then strikes back: its first hit, 4 × 1.5.
+    let mut rng = ScriptedRng::new([99, 99, 0, 0, 0, 0, 0]);
+    let out = resolve(&rules(), &boosted(false), hp(20, 20), hp(20, 20), &mut rng);
+    assert_eq!(
+        dealt(&out),
+        [
+            (Side::Attacker, 0, None),
+            (Side::Defender, 0, Some(Deflected)),
+            (Side::Attacker, 6, Some(StrikeBack)),
+        ]
+    );
+    // After a Riposte, fought: the strike back reacts and the strike after
+    // it doesn't; if the strike back misses, the strike after it reacts.
+    let fight = |rolls: [u8; 8]| {
+        let mut rng = ScriptedRng::new(rolls);
+        dealt(&resolve(
+            &rules(),
+            &boosted(true),
+            hp(20, 20),
+            hp(20, 20),
+            &mut rng,
+        ))
+    };
+    assert_eq!(
+        fight([0, 0, 0, 0, 0, 0, 0, 0]),
+        [
+            (Side::Defender, 0, Some(Deflected)),
+            (Side::Attacker, 6, Some(StrikeBack)),
+            (Side::Attacker, 4, None),
+        ]
+    );
+    assert_eq!(
+        fight([0, 0, 99, 99, 0, 0, 0, 0]),
+        [
+            (Side::Defender, 0, Some(Deflected)),
+            (Side::Attacker, 0, Some(StrikeBack)),
+            (Side::Attacker, 6, None),
+        ]
+    );
+    // In the plan, after a Riposte: the strike back reacts, the strike
+    // after it doesn't.
+    let plan = if_all_hit(&boosted(true), hp(20, 20), hp(20, 20));
+    let backs: Vec<_> = plan.strikes.iter().map(|s| (s.by, s.damage)).collect();
+    assert_eq!(
+        backs,
+        [
+            (Side::Defender, 0),
+            (Side::Attacker, 6),
+            (Side::Attacker, 4),
+        ]
+    );
+    // The AI's total from the numbers after the first hit: 6 + 0 more.
+    assert_eq!(boosted(false).attacker_all_hit(), 6);
+}
+
+#[test]
+fn boosts_are_left_out_of_a_saved_forecast_until_there_is_one() {
+    let plain = melting(1, 4, 0);
+    let none = Forecast {
+        reactions: Reactions::default(),
+        ..plain
+    };
+    assert!(!ron::to_string(&none).unwrap().contains("boosts"));
+    let text = ron::to_string(&plain).unwrap();
+    assert!(text.contains("boosts"), "{text}");
+    assert_eq!(ron::from_str::<Forecast>(&text).unwrap(), plain);
 }

@@ -89,6 +89,7 @@ use crate::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::class::{UnitTag, UnitTags};
+use crate::element::HitBoost;
 use crate::magic::{Affinity, Element};
 use crate::rng::RandomSource;
 use crate::stats::{StatValue, Stats};
@@ -563,6 +564,15 @@ pub struct Reactions {
     /// `[attacker, defender]`: the first strike at that side that would hit
     /// misses, and it strikes back at once (Deflect).
     pub deflects: [bool; 2],
+    /// `[attacker, defender]`: what a pair reaction with the other side's
+    /// mark does to the damage of that side's first hit that lands
+    /// (`magic.md`, *An element left on a unit*: melt ×1.5, ignite +5).
+    #[serde(skip_serializing_if = "no_boosts")]
+    pub boosts: [Option<HitBoost>; 2],
+}
+
+fn no_boosts(boosts: &[Option<HitBoost>; 2]) -> bool {
+    boosts.iter().all(Option::is_none)
 }
 
 /// How a strike came about, if a stance made it differ from the usual.
@@ -611,12 +621,24 @@ impl Forecast {
         }
     }
 
-    /// The damage of the attacker's strikes if every one hits (no crit).
+    /// The damage of the attacker's strikes if every one hits (no crit),
+    /// its first hit's pair reaction included.
     pub fn attacker_all_hit(&self) -> StatValue {
+        let first = self.boosted(Side::Attacker, self.attacker.damage);
         self.after_first_hit.map_or_else(
-            || self.attacker.all_hit(),
-            |a| a.attacker.all_hit() - a.attacker.damage + self.attacker.damage,
+            || self.attacker.all_hit() - self.attacker.damage + first,
+            |a| a.attacker.all_hit() - a.attacker.damage + first,
         )
+    }
+
+    /// `damage`, a hit of `by` that is its first to land, with its pair
+    /// reaction's boost ([`Reactions::boosts`]).
+    pub fn boosted(&self, by: Side, damage: StatValue) -> StatValue {
+        let i = match by {
+            Side::Attacker => 0,
+            Side::Defender => 1,
+        };
+        self.reactions.boosts[i].map_or(damage, |b| b.apply(damage))
     }
 }
 
@@ -873,6 +895,8 @@ pub fn resolve(
     let mut hp = [attacker, defender];
     let mut struck = [0u8; 2];
     let mut landed = [0u8; 2];
+    // Whether each side's pair reaction boost is spent (its first hit).
+    let mut reacted = [false; 2];
     let mut deflects = forecast.reactions.deflects;
     let mut strikes = Vec::with_capacity(order.len());
     for by in order {
@@ -904,10 +928,12 @@ pub fn resolve(
                 me,
                 landed[0] > 0,
                 &mut hp,
+                &mut reacted,
                 rng,
             ));
             continue;
         }
+        let base = boost_once(forecast, by, base, hit && !healed, &mut reacted[me]);
         landed[me] += u8::from(hit);
         let crit = hit && rng.roll_percent() < numbers.crit;
         let damage = match (hit, crit) {
@@ -934,14 +960,33 @@ pub fn resolve(
     }
 }
 
+/// `damage` of a hit by `by`, boosted by its pair reaction
+/// ([`Reactions::boosts`]) if it `lands` and the boost isn't `spent` yet,
+/// which it then is.
+fn boost_once(
+    forecast: &Forecast,
+    by: Side,
+    damage: StatValue,
+    lands: bool,
+    spent: &mut bool,
+) -> StatValue {
+    if !lands || *spent {
+        return damage;
+    }
+    *spent = true;
+    forecast.boosted(by, damage)
+}
+
 /// The strike back of the side that deflected a strike by side `me`
-/// (`hp` is `[attacker, defender]`), if it has numbers in `forecast`.
+/// (`hp` and whether each side's reaction boost is spent, `reacted`, are
+/// `[attacker, defender]`), if it has numbers in `forecast`.
 fn strike_back(
     rules: &CombatRules,
     forecast: &Forecast,
     me: usize,
     attacker_has_hit: bool,
     hp: &mut [CombatHp; 2],
+    reacted: &mut [bool; 2],
     rng: &mut impl RandomSource,
 ) -> Option<Strike> {
     let by = if me == 0 {
@@ -950,14 +995,21 @@ fn strike_back(
         Side::Attacker
     };
     let numbers = forecast.numbers(by, attacker_has_hit)?;
+    let healed = numbers.affinity == Some(Affinity::Absorb);
     let hit = roll_hit(rng, numbers.hit);
+    let base = boost_once(
+        forecast,
+        by,
+        numbers.damage,
+        hit && !healed,
+        &mut reacted[1 - me],
+    );
     let crit = hit && rng.roll_percent() < numbers.crit;
     let damage = match (hit, crit) {
         (false, _) => 0,
-        (true, false) => numbers.damage,
-        (true, true) => numbers.damage * rules.crit_multiplier,
+        (true, false) => base,
+        (true, true) => base * rules.crit_multiplier,
     };
-    let healed = numbers.affinity == Some(Affinity::Absorb);
     let t = &mut hp[me];
     take(t, damage, healed);
     Some(Strike {
@@ -1017,6 +1069,7 @@ pub fn if_all_hit(forecast: &Forecast, attacker: CombatHp, defender: CombatHp) -
     let mut hp = [attacker, defender];
     let mut struck = [0u8; 2];
     let mut landed = [0u8; 2];
+    let mut reacted = [false; 2];
     let mut deflects = forecast.reactions.deflects;
     let mut strikes = Vec::new();
     for by in strike_order(forecast) {
@@ -1044,10 +1097,17 @@ pub fn if_all_hit(forecast: &Forecast, attacker: CombatHp, defender: CombatHp) -
             };
             if let Some(numbers) = forecast.numbers(back, landed[0] > 0) {
                 let healed = numbers.affinity == Some(Affinity::Absorb);
-                take(&mut hp[me], numbers.damage, healed);
+                let damage = boost_once(
+                    forecast,
+                    back,
+                    numbers.damage,
+                    !healed,
+                    &mut reacted[1 - me],
+                );
+                take(&mut hp[me], damage, healed);
                 strikes.push(PlannedStrike {
                     by: back,
-                    damage: numbers.damage,
+                    damage,
                     healed,
                     reaction: Some(StrikeReaction::StrikeBack),
                     target_hp_after: hp[me].current,
@@ -1056,6 +1116,7 @@ pub fn if_all_hit(forecast: &Forecast, attacker: CombatHp, defender: CombatHp) -
             }
             continue;
         }
+        let damage = boost_once(forecast, by, damage, !healed, &mut reacted[me]);
         landed[me] = landed[me].saturating_add(1);
         if !after_a_fall {
             take(&mut hp[target], damage, healed);

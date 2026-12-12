@@ -32,6 +32,21 @@
 //   cross blast reaches each way, its damage to each unit in it, the enemy
 //   actions a lit fuse burns for, and the state a kicked keg slides over
 //   without stopping (any other rough ground stops it).
+// marks: elements left on units by their hits, and the pair reactions
+//   (ticket 1439, magic.md "An element left on a unit"). phases: the
+//   marked unit's own phase ends a mark lasts (1: to the end of its next
+//   phase). tiles: the tile states whose units count as marked (wet:
+//   Water). slows: the Mov a mark takes away. pairs: (pair: the two
+//   elements, in either order; id: the reaction, named by the language
+//   files; effects: done in order). Effects: Multiply(percent) and
+//   Plus(n) change the damage of the hit that reacts (after mitigation,
+//   before a crit, rounded down); Burn (the target's tile reacts with Fire
+//   if Fire would set it burning), Root, Jump(mark, reach) (half the hit's
+//   damage to every other unit so marked within reach), Stat(stat, n)
+//   (until the end of the target's next phase), HurtAround(n),
+//   PushAround (the units around pushed 1 tile away), Spread(element)
+//   (the units around marked with it). No effects: the mark is only used
+//   up. A pair not listed doesn't react: the new mark replaces the old.
 (
     ground: "foot",
     states: [
@@ -84,4 +99,24 @@
         (Oil, Ground, [Set("oily")]),
     ],
     keg: Some((reach: 2, damage: 10, fuse: 3, slick: Some("frozen"))),
+    marks: Some((
+        phases: 1,
+        tiles: [("wet", Water)],
+        slows: [(Oil, 1)],
+        pairs: [
+            (pair: (Fire, Ice), id: "melt", effects: [Multiply(150)]),
+            (pair: (Fire, Water), id: "vaporize", effects: [Multiply(150)]),
+            (pair: (Fire, Lightning), id: "overload", effects: [HurtAround(5), PushAround]),
+            (pair: (Fire, Oil), id: "ignite", effects: [Plus(5), Burn]),
+            (pair: (Water, Ice), id: "frozen", effects: [Root]),
+            (pair: (Water, Lightning), id: "charged", effects: [Jump(mark: Water, reach: 2)]),
+            (pair: (Ice, Lightning), id: "brittle", effects: [Stat(Def, -3)]),
+            (pair: (Water, Oil), id: "washed_off", effects: []),
+            (pair: (Wind, Fire), id: "swirl", effects: [Spread(Fire)]),
+            (pair: (Wind, Ice), id: "swirl", effects: [Spread(Ice)]),
+            (pair: (Wind, Water), id: "swirl", effects: [Spread(Water)]),
+            (pair: (Wind, Lightning), id: "swirl", effects: [Spread(Lightning)]),
+            (pair: (Wind, Oil), id: "swirl", effects: [Spread(Oil)]),
+        ],
+    )),
 )

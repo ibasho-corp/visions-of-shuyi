@@ -497,6 +497,9 @@ pub enum EffectSource {
     Art(ArtId),
     /// An element's reaction with the unit's tile (Ice rooting it).
     Element(Element),
+    /// A pair reaction with the unit's mark (brittle's Def −3;
+    /// [`crate::element::MarkEffect::Stat`]).
+    Reaction(crate::element::ReactionId),
 }
 
 impl From<SkillId> for EffectSource {
@@ -888,14 +891,17 @@ impl Unit {
     }
 
     /// The unit's Mov ([`Unit::mount_stats`]: on foot, a rider's) with its
-    /// timed effects (a Pinning Shot's Mov −3), never below 0: its move points; 0 while it is
+    /// timed effects (a Pinning Shot's Mov −3) and its mark (an Oil mark's
+    /// Mov −1), never below 0: its move points; 0 while it is
     /// [rooted](TimedMods::rooted). Movement ranges and the danger zone
     /// read this.
     pub fn move_points(&self) -> StatValue {
         if self.effects.iter().any(|e| e.mods.rooted) {
             return 0;
         }
-        effect_bonuses(&self.effects).apply(self.mount_stats()).mov
+        let slow = self.mark.map_or(0, |m| m.slow);
+        let mov = effect_bonuses(&self.effects).apply(self.mount_stats()).mov;
+        (mov - slow).max(0)
     }
 
     /// Removes the effects that end at the start of `phase`, returning

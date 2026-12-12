@@ -30,6 +30,10 @@
 //!   one for the state its terrain holds, then the open-ground row (a tile
 //!   a ground unit can stand on, [`ElementRules::ground`], holding no
 //!   state). A row is a list of [`ReactionEffect`]s, done in order.
+//! - **Marks** ([`MarkRules`], ticket 1439): an element a hit leaves on a
+//!   unit ([`Mark`]) and the table of what a second element does with it
+//!   ([`PairReaction`], keyed by the two elements in either order). The
+//!   battle carries them out ([`crate::battle`], *Marks*).
 
 use crate::prelude::*;
 
@@ -41,7 +45,7 @@ use crate::battle::Phase;
 use crate::geom::Pos;
 use crate::magic::Element;
 use crate::map::BattleMap;
-use crate::stats::StatValue;
+use crate::stats::{StatKind, StatValue};
 use crate::terrain::{MovementTypeId, TerrainId, TerrainTable};
 
 /// String id of a tile state, e.g. `"wet"`.
@@ -171,6 +175,162 @@ pub struct ElementRules {
     pub reactions: BTreeMap<(Element, On), Vec<ReactionEffect>>,
     /// Powder kegs' numbers ([`KegRules`]).
     pub keg: KegRules,
+    /// Elements left on units and their pair reactions ([`MarkRules`]).
+    pub marks: MarkRules,
+}
+
+/// String id of a pair reaction, e.g. `"melt"` (the language files name
+/// it; 1440).
+#[derive(Debug, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub struct ReactionId(pub String);
+
+impl ReactionId {
+    /// An id from a string.
+    pub fn new(id: &str) -> Self {
+        Self(id.to_owned())
+    }
+}
+
+/// One thing a pair reaction does (`magic.md`, *An element left on a
+/// unit*). "The target" is the marked unit the second element hit; "the
+/// hit" is the strike that reacted.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum MarkEffect {
+    /// The hit's damage times this percent (melt: 150), after mitigation,
+    /// before a crit, rounded down.
+    Multiply(StatValue),
+    /// This much more damage on the hit (ignite: 5), before a crit.
+    Plus(StatValue),
+    /// The target's tile catches fire, if Fire would set it burning (a
+    /// forest, oily ground): it reacts with Fire.
+    Burn,
+    /// The target can't move during its next phase.
+    Root,
+    /// Half the hit's damage to every other unit marked with `mark` within
+    /// `reach` tiles of the target (charged: Water, 2).
+    Jump {
+        /// The mark that draws it.
+        mark: Element,
+        /// How far it goes.
+        reach: u32,
+    },
+    /// The target's stat changes until the end of its next phase
+    /// (brittle: Def −3).
+    Stat(StatKind, StatValue),
+    /// The units on the 4 tiles around the target take this much.
+    HurtAround(StatValue),
+    /// The units on the 4 tiles around the target are pushed 1 tile away
+    /// from it (Shove's rule, nothing more if they hit something).
+    PushAround,
+    /// The units on the 4 tiles around the target are marked with this
+    /// element (swirl), unless they hold another mark already.
+    Spread(Element),
+}
+
+/// A pair reaction: its id and what it does, in order. No effects: the
+/// mark is only used up (washed off).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PairReaction {
+    /// Its id.
+    pub id: ReactionId,
+    /// What it does, in order.
+    pub effects: Vec<MarkEffect>,
+}
+
+impl PairReaction {
+    /// What it does to the hit's damage, if anything.
+    pub fn boost(&self) -> Option<HitBoost> {
+        let mut boost = HitBoost::default();
+        for effect in &self.effects {
+            match *effect {
+                MarkEffect::Multiply(percent) => boost.percent = percent,
+                MarkEffect::Plus(plus) => boost.plus += plus,
+                _ => {}
+            }
+        }
+        (boost != HitBoost::default()).then_some(boost)
+    }
+}
+
+/// The marks' rules (`magic.md`, *An element left on a unit*;
+/// `elements.ron`'s `marks`). The default has no pairs: then a mark never
+/// reacts.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MarkRules {
+    /// The marked unit's own phases a mark lasts, counted at their ends
+    /// (1: until the end of its next phase).
+    pub phases: u8,
+    /// The tile states whose units count as marked with an element, when
+    /// they hold no mark of their own (wet: Water).
+    pub tiles: BTreeMap<StateId, Element>,
+    /// The Mov a mark of an element takes away (Oil: 1).
+    pub slows: BTreeMap<Element, StatValue>,
+    /// The pair reactions, by their two elements in order
+    /// ([`MarkRules::pair`]).
+    pub pairs: BTreeMap<(Element, Element), PairReaction>,
+}
+
+impl Default for MarkRules {
+    fn default() -> Self {
+        Self {
+            phases: 1,
+            tiles: BTreeMap::new(),
+            slows: BTreeMap::new(),
+            pairs: BTreeMap::new(),
+        }
+    }
+}
+
+impl MarkRules {
+    /// The key of the pair `a` and `b`, in either order.
+    pub fn key(a: Element, b: Element) -> (Element, Element) {
+        if a <= b { (a, b) } else { (b, a) }
+    }
+
+    /// The reaction of a mark of `a` hit by `b`, or the other way round.
+    pub fn pair(&self, a: Element, b: Element) -> Option<&PairReaction> {
+        self.pairs.get(&Self::key(a, b))
+    }
+}
+
+/// A pair reaction's change to the damage of the hit that sets it off:
+/// times `percent` / 100, rounded down, then plus `plus`; both after
+/// mitigation and before a crit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct HitBoost {
+    /// The percent (100: no change).
+    pub percent: StatValue,
+    /// Added after.
+    pub plus: StatValue,
+}
+
+impl Default for HitBoost {
+    fn default() -> Self {
+        Self {
+            percent: 100,
+            plus: 0,
+        }
+    }
+}
+
+impl HitBoost {
+    /// `damage` with the boost.
+    pub fn apply(self, damage: StatValue) -> StatValue {
+        damage * self.percent / 100 + self.plus
+    }
+}
+
+/// An element left on a unit (`magic.md`, *An element left on a unit*):
+/// battle state, on the unit ([`crate::Unit::mark`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct Mark {
+    /// The element.
+    pub element: Element,
+    /// The unit's own phase ends it still lasts through.
+    pub phases_left: u8,
+    /// The Mov it takes away ([`MarkRules::slows`]).
+    #[serde(default)]
+    pub slow: StatValue,
 }
 
 /// Powder kegs' numbers (`magic.md`, *Powder kegs*: each *tunable*). The

@@ -153,6 +153,13 @@ fn reacted(pos: Pos, element: Element, state: Option<&str>) -> Event {
     }
 }
 
+pub(super) fn marked(unit: u32, element: Element) -> Event {
+    Event::Marked {
+        unit: UnitId(unit),
+        element,
+    }
+}
+
 fn now(pos: Pos, from: Option<&str>, to: Option<&str>) -> Event {
     Event::TileStateChanged {
         pos,
@@ -261,6 +268,7 @@ fn fire_on_a_frozen_sea_melts_it_and_bumps_a_rider_off() {
     assert_eq!(
         at_unit(&mut s, 1, "fire", 3),
         [
+            marked(3, Element::Fire),
             reacted(T, Element::Fire, Some("frozen")),
             changed(T, ICE, SEA),
             now(T, Some("frozen"), Some("wet")),
@@ -314,6 +322,7 @@ fn fire_at_a_unit_in_a_forest_sets_it_burning() {
     assert_eq!(
         at_unit(&mut s, 1, "fire", 3),
         [
+            marked(3, Element::Fire),
             reacted(T, Element::Fire, None),
             changed(T, FOREST, BURNING),
             now(T, None, Some("burning")),
@@ -345,17 +354,23 @@ fn ice_on_a_wet_tile_freezes_it_and_roots_its_unit() {
     units.push(unit(3, Faction::Enemy, T));
     let mut s = field(emap(&rows), units);
     let rooted = EffectSource::Element(Element::Ice);
+    // Standing in water, the unit counts as marked with Water: frozen roots
+    // it first; the tile's root is the same one, so it isn't put on again.
     assert_eq!(
         at_unit(&mut s, 1, "frost", 3),
         [
-            reacted(T, Element::Ice, Some("wet")),
-            changed(T, WATER, ICE),
-            now(T, Some("wet"), Some("frozen")),
+            Event::MarkReacted {
+                unit: UnitId(3),
+                pair: (Element::Water, Element::Ice),
+            },
             Event::EffectApplied {
                 unit: UnitId(3),
                 source: rooted.clone(),
                 until: Phase::Other,
             },
+            reacted(T, Element::Ice, Some("wet")),
+            changed(T, WATER, ICE),
+            now(T, Some("wet"), Some("frozen")),
         ]
     );
     // It can't leave the tile in its next phase, but can act there.
@@ -649,6 +664,7 @@ fn wind_pushes_the_unit_on_open_ground_onward() {
     assert_eq!(
         at_unit(&mut s, 1, "gust", 3),
         [
+            marked(3, Element::Wind),
             reacted(T, Element::Wind, None),
             Event::Pushed {
                 unit: UnitId(3),
@@ -668,6 +684,7 @@ fn wind_pushes_the_unit_on_open_ground_onward() {
     assert_eq!(
         events,
         [
+            marked(3, Element::Wind),
             reacted(T, Element::Wind, None),
             Event::Pushed {
                 unit: UnitId(3),
@@ -686,14 +703,14 @@ fn wind_pushes_the_unit_on_open_ground_onward() {
     let mut s = field(emap(&FIELD), units);
     let events = at_unit(&mut s, 1, "gust", 3);
     assert_eq!(
-        events[2],
+        events[3],
         Event::CollisionDamage {
             unit: UnitId(4),
             by: UnitId(3),
             damage: 5,
         }
     );
-    assert_eq!(events.len(), 3, "{events:?}");
+    assert_eq!(events.len(), 4, "{events:?}");
 }
 
 // ---- Oil ---------------------------------------------------------------
@@ -791,7 +808,11 @@ fn a_hit_reacts_with_the_tile_under_its_target_once_per_combat() {
     let events = at_unit(&mut s, 1, "slick", 3);
     assert_eq!(
         events,
-        [reacted(T, Element::Oil, None), now(T, None, Some("oily"))]
+        [
+            marked(3, Element::Oil),
+            reacted(T, Element::Oil, None),
+            now(T, None, Some("oily"))
+        ]
     );
     assert!(hp(&s, 3) <= 18, "struck more than once");
 }
@@ -814,7 +835,8 @@ fn a_counter_reacts_with_the_attackers_tile() {
         .iter()
         .position(|e| matches!(e, Event::CombatResolved { .. }))
         .unwrap();
-    assert_eq!(events[resolved + 1], reacted(T, Element::Fire, None));
+    assert_eq!(events[resolved + 1], marked(2, Element::Fire));
+    assert_eq!(events[resolved + 2], reacted(T, Element::Fire, None));
     assert_eq!(tile(&s, T), BURNING);
     // The enemy's fire: it burns out at the Enemy phase's start.
     assert_eq!(s.burning()[0].phase, Phase::Enemy);

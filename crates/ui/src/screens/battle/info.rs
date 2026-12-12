@@ -303,6 +303,8 @@ fn effect_name(state: &BattleState, words: Words<'_>, effect: &TimedEffect) -> S
         EffectSource::Skill(id) => skill_name(state, words, id),
         EffectSource::Art(id) => art_name(state, words, id),
         EffectSource::Element(element) => element_name(words, *element).to_owned(),
+        // Its id until the reactions have names in the language files (1440).
+        EffectSource::Reaction(id) => id.0.clone(),
     }
 }
 
