@@ -169,7 +169,7 @@ pub(crate) fn frames_in(buf: &GlyphBuffer, ui: &UiFrames) -> Vec<Found> {
             .filter(|s| s.image == pic.image)
             .collect();
         let out = i32::from(frame.outset);
-        let mut mine: Vec<Found> = outers(&of, super::src(pic))
+        let mut mine: Vec<Found> = outers(&of, pic.rect.into())
             .into_iter()
             .map(|outer| {
                 // The window: the frame less its outset, but at an edge the

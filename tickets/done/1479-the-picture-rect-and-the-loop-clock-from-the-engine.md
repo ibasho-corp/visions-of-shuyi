@@ -5,10 +5,10 @@ type: infra
 milestone: M3 Battle UI
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-11
 ---
 
 # 1479 — The picture rect and the loop clock from the engine's one type each
@@ -60,9 +60,9 @@ None.
 
 ## Acceptance criteria
 
-- [ ] No `fn src(picture` is left in `crates/ui`.
-- [ ] `loop_clock_ms` reads `ctx.clock_ms()`.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] No `fn src(picture` is left in `crates/ui`.
+- [x] `loop_clock_ms` reads `ctx.clock_ms()`.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -70,5 +70,20 @@ None.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `frames::src` is gone; `frames/cursor.rs` writes
+  `PxRect::from(cursor.hand.rect)`, and `gauge.rs`, `icons.rs` and
+  `guard_tests.rs` write `picture.rect.into()`.
+- `screen::loop_clock_ms` returns `ctx.clock_ms()` with idle motion on and
+  `0` with it off; `loop_clock_s` is unchanged.
+- No test value moved: the scene clock tests (`scene_tests.rs`,
+  `rewind_tests.rs`, `dialogue/tests.rs`) and every other `trpg-ui` unit
+  test pass as they were, so nothing was re-blessed.
+- Engine friction: estimate 4, measured 15 added, net 0 (`cargo xtask
+  code-lines`): a refactor, no ratio. The added lines are rewritten ones,
+  three of them a doc comment and five rustfmt's split of the `icons.rs` call.
+- `map_view/sprite`'s `src_rect`, the tileset's copy, stays for 1357,
+  which this ticket's scope leaves out.
+- No follow-up tickets.
+
+Nothing for the playtest: an infra change with no rule or look; the loop
+clock moves by at most 1 ms on some frames.
