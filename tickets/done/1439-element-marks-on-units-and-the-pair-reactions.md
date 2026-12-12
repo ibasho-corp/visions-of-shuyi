@@ -172,8 +172,8 @@ Chapter 1's line still replays.
 `core` and 80 in `content`, judged against 1091's reaction layer),
 measured 604 (1.1×), under 2×. No workaround, third copy or budget.
 
-**PR size:** about 2,100 changed lines, past the 2,000 planned: a third
-is the per-pair tests. It doesn't split cleanly: the pairs are the
+**PR size:** about 2,400 changed lines, past the 2,000 planned: a third
+is the per-pair tests, and about 400 the bots' re-recorded wins. It doesn't split cleanly: the pairs are the
 feature.
 
 ### For the Act 1 playtest (1064)
