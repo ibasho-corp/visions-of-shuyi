@@ -72,6 +72,7 @@ fn slots(h: &Harness, action: Action) -> Vec<String> {
     let text = |slot: &SlotView| match slot {
         SlotView::Empty => "-".to_owned(),
         SlotView::Bound(name) | SlotView::Capturing(name) => name.clone(),
+        other => panic!("a slot this test doesn't know: {other:?}"),
     };
     row.slots.iter().map(text).collect()
 }

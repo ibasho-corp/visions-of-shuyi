@@ -39,18 +39,14 @@ pub const SPRITE_FAST_WALK_TILES_PER_S: f32 = 8.0;
 pub const SPRITE_HELD_WALK_TILES_PER_S: f32 = 12.0;
 
 /// The glyph skin's walks: the same with Fast animations.
-pub const GLYPH_WALK: WalkSpeeds = WalkSpeeds {
-    normal: WALK_TILES_PER_S,
-    fast: WALK_TILES_PER_S,
-    held: HELD_WALK_TILES_PER_S,
-};
+pub const GLYPH_WALK: WalkSpeeds = WalkSpeeds::of(WALK_TILES_PER_S)
+    .with_fast(WALK_TILES_PER_S)
+    .with_held(HELD_WALK_TILES_PER_S);
 
 /// A sprite skin's walks.
-pub const SPRITE_WALK: WalkSpeeds = WalkSpeeds {
-    normal: SPRITE_WALK_TILES_PER_S,
-    fast: SPRITE_FAST_WALK_TILES_PER_S,
-    held: SPRITE_HELD_WALK_TILES_PER_S,
-};
+pub const SPRITE_WALK: WalkSpeeds = WalkSpeeds::of(SPRITE_WALK_TILES_PER_S)
+    .with_fast(SPRITE_FAST_WALK_TILES_PER_S)
+    .with_held(SPRITE_HELD_WALK_TILES_PER_S);
 
 #[cfg(test)]
 mod tests {
@@ -62,19 +58,11 @@ mod tests {
         // most; a glyph unit 12, and four times that with Confirm held.
         assert_eq!(
             SPRITE_WALK,
-            WalkSpeeds {
-                normal: 6.0,
-                fast: 8.0,
-                held: 12.0
-            }
+            WalkSpeeds::of(6.0).with_fast(8.0).with_held(12.0)
         );
         assert_eq!(
             GLYPH_WALK,
-            WalkSpeeds {
-                normal: 12.0,
-                fast: 12.0,
-                held: 48.0
-            }
+            WalkSpeeds::of(12.0).with_fast(12.0).with_held(48.0)
         );
         assert_eq!(GLYPH_WALK, WalkSpeeds::of(WALK_TILES_PER_S));
         assert!((HELD_WALK_TILES_PER_S - 48.0).abs() < 1e-6);

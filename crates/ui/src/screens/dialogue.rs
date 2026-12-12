@@ -551,7 +551,7 @@ impl Screen<Shuyi> for DialogueScreen {
         match &music {
             Some(MusicLine::Cue(cue)) => ctx.audio.play_music(cue),
             Some(MusicLine::Stop) => ctx.audio.stop_music(),
-            None => {}
+            Some(_) | None => {}
         }
         if music.is_some() {
             self.music = music;

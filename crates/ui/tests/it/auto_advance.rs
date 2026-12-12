@@ -25,10 +25,7 @@ fn narrate(text: &str) -> Step {
 /// A game playing `steps`, its lines given ids, the whole page shown at
 /// once, and auto-advance `on` or off.
 fn playing(steps: Vec<Step>, on: bool) -> Harness {
-    let mut scene = Scene {
-        id: "auto".into(),
-        steps,
-    };
+    let mut scene = Scene::new("auto", steps);
     scene.assign_line_ids();
     let names = trpg_content::load_embedded().map(|c| c.names);
     let mut h = Harness::with_screen(Box::new(DialogueScreen::new(
@@ -52,10 +49,7 @@ fn playing(steps: Vec<Step>, on: bool) -> Harness {
 /// [`playing`], with a voice clip for every line of `steps`, each lasting
 /// `length_s` seconds.
 fn voiced(steps: Vec<Step>, length_s: f32) -> Harness {
-    let mut scene = Scene {
-        id: "auto".into(),
-        steps: steps.clone(),
-    };
+    let mut scene = Scene::new("auto", steps.clone());
     scene.assign_line_ids();
     let clip = |l: &trpg_content::dialogue::Line| {
         format!(
@@ -199,12 +193,8 @@ fn a_reply_choice_always_waits() {
         text: text.into(),
         line: trpg_content::LineId::default(),
     };
-    let reply = |text: &str, reaction: &str| ChoiceOption {
-        tone: "earnest".into(),
-        text: text.into(),
-        line: trpg_content::LineId::default(),
-        steps: vec![say(reaction)],
-    };
+    let reply =
+        |text: &str, reaction: &str| ChoiceOption::new("earnest", text, vec![say(reaction)]);
     let choice = Step::Choice {
         options: vec![reply("I will.", "Good."), reply("No.", "Pity.")],
     };

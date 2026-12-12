@@ -118,40 +118,24 @@ pub const STYLE_A: Method = Method::BAYER;
 
 /// The art's own dark lines: an art pixel clearly darker than the
 /// brightest one around it, or very dark (*tunable*).
-const LINES: Lines = Lines {
-    contrast: 0.3,
-    dark: 0.15,
-};
+const LINES: Lines = Lines::darker_by(0.3).with_dark(0.15);
 
 /// The lighter picture under the line styles: brightness curve 0.8.
 const LIGHTER: f32 = 0.8;
 
 /// Style A+ lines: A on the lighter picture, its dark lines on top.
-pub const STYLE_A_LINES: Method = Method {
-    curve: LIGHTER,
-    lines: Some(LINES),
-    ..STYLE_A
-};
+pub const STYLE_A_LINES: Method = STYLE_A.with_curve(LIGHTER).with_lines(LINES);
 
 /// Style F+ lines: A+ lines with each grey first rounded to one of 5
 /// levels.
-pub const STYLE_F_LINES: Method = Method {
-    levels: 5,
-    ..STYLE_A_LINES
-};
+pub const STYLE_F_LINES: Method = STYLE_A_LINES.with_levels(5);
 
 /// Style G: as F+ lines with 4 levels, bolder and flatter.
-pub const STYLE_G: Method = Method {
-    levels: 4,
-    ..STYLE_A_LINES
-};
+pub const STYLE_G: Method = STYLE_A_LINES.with_levels(4);
 
 /// A title backdrop, lightened (*tunable*: how much) and dithered (1044's
 /// to judge; a battle backdrop is [`BATTLE_BACKDROP`]).
-pub const BACKDROP: Method = Method {
-    curve: LIGHTER,
-    ..STYLE_A
-};
+pub const BACKDROP: Method = STYLE_A.with_curve(LIGHTER);
 
 /// A battle backdrop, lightened as the mockup Nick chose in 0062 had it
 /// (ticket 1041): each brightness `b` becomes `0.6 b + 0.47`, so the
@@ -164,10 +148,7 @@ pub const BATTLE_LIFT: Lift = Lift {
 
 /// A battle backdrop after [`BATTLE_LIFT`]: dithered as it is, with no
 /// stretch, which would make its darkest black again.
-pub const BATTLE_BACKDROP: Method = Method {
-    stretch: 0.0,
-    ..STYLE_A
-};
+pub const BATTLE_BACKDROP: Method = STYLE_A.with_stretch(0.0);
 
 /// A title or battle backdrop (336 × 248) enlarged to the screen's width,
 /// 400 pixels (*tunable*: how the screen that shows it lays it out).
@@ -616,21 +597,12 @@ mod tests {
         assert_eq!((STYLE_F_LINES.levels, STYLE_G.levels), (5, 4));
         assert_eq!(STYLE_G.lines, STYLE_A_LINES.lines);
         // Title backdrops: style A on a lighter picture.
-        assert_eq!(
-            BACKDROP,
-            Method {
-                curve: 0.8,
-                ..STYLE_A
-            }
-        );
+        assert_eq!(BACKDROP, STYLE_A.with_curve(0.8));
         assert_ne!(BACKDROP, STYLE_A);
         // Battle backdrops: lifted first, then dithered with no stretch.
         let battle = kind_of("battlebacks/fields.png").unwrap();
         assert_eq!(battle.methods(), [BATTLE_BACKDROP]);
-        let unstretched = Method {
-            stretch: 0.0,
-            ..STYLE_A
-        };
+        let unstretched = STYLE_A.with_stretch(0.0);
         assert_eq!(BATTLE_BACKDROP, unstretched);
         assert_eq!(battle.lift, Some(BATTLE_LIFT));
         assert_eq!(KINDS.iter().filter(|k| k.lift.is_some()).count(), 1);

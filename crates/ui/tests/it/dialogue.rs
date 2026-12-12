@@ -297,15 +297,12 @@ fn two_reply_choice_snapshot() {
         character: CharacterId(who.into()),
         expression: "neutral".into(),
     };
-    let reply = |tone: &str, text: &str, reaction| ChoiceOption {
-        tone: tone.into(),
-        text: text.into(),
-        line: trpg_content::LineId::default(),
-        steps: vec![say("test_knight", reaction)],
+    let reply = |tone: &str, text: &str, reaction| {
+        ChoiceOption::new(tone, text, vec![say("test_knight", reaction)])
     };
-    let scene = Scene {
-        id: "two".into(),
-        steps: vec![
+    let scene = Scene::new(
+        "two",
+        vec![
             place(Side::Left, "lead"),
             place(Side::Right, "test_knight"),
             say("lead", "Where is {their} sword?"),
@@ -317,7 +314,7 @@ fn two_reply_choice_snapshot() {
                 ],
             },
         ],
-    };
+    );
     let lead = LeadProfile::new("Isolde", LeadGender::Female);
     let mut h = Harness::with_screen(Box::new(DialogueScreen::new(
         &scene,
@@ -342,9 +339,9 @@ fn music_scene() -> Harness {
         line: trpg_content::LineId::default(),
     };
     let music = |cue: &str| Step::Music(MusicLine::Cue(cue.into()));
-    let scene = Scene {
-        id: "music".into(),
-        steps: vec![
+    let scene = Scene::new(
+        "music",
+        vec![
             narrate("One."),
             music("village"),
             narrate("Two."),
@@ -352,7 +349,7 @@ fn music_scene() -> Harness {
             narrate("Three."),
             narrate("Four."),
         ],
-    };
+    );
     let content = trpg_content::load_embedded();
     assert!(content.is_ok());
     let names = content.map_or_default(|c| c.names);

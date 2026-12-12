@@ -5,8 +5,8 @@ type: infra
 milestone: M1 Engine
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: blocked
-blocked_by: ["engine#3292"]
+status: todo
+blocked_by: []
 nick_input: none
 completed:
 ---
@@ -36,9 +36,11 @@ None (his choice is recorded above).
 ## Scope
 
 **In:**
-- Move the pin past engine 3292 (`engine-change` §7, with the
+- ~~Move the pin past engine 3292 (`engine-change` §7, with the
   `engine-pin` skill's review and ledger section), unless an
-  `engine-pin` PR already did.
+  `engine-pin` PR already did.~~ Done by the pin move of 2026-12-11
+  (`0839c3e5` → `670e4f93`): its PR's `bench` job has the first Playdate
+  sweep number after engine 3292.
 - If the bench's Playdate cursor sweep is under 2,000,000 with no
   warning, take `playdate/frame-instructions/battle-cursor-sweep` and
   its comment out of `KNOWN_OVER`, and turn `docs/targets.md`'s *Over
@@ -52,7 +54,7 @@ None (his choice is recorded above).
 
 ## Implementation steps
 
-1. The pin move (or check the pin is past engine 3292).
+1. ~~The pin move (or check the pin is past engine 3292).~~ (done by the pin move of 2026-12-11)
 2. Read the PR's `bench` job: the Playdate sweep's costliest frame.
 3. The `ci.yml` and `docs/targets.md` changes; run the gates.
 

@@ -28,14 +28,17 @@ insta = "1"
 # here; a crate that needs `std` turns it on. The kits behind the engine's
 # default features (its ADR-0173) are named, so every build has them as
 # before: the bots and threat areas, the grid kit, dialogue and cinematics.
-shuyi-core = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "0839c3e5f4dee2edd8944297c88576e58cd887dc", default-features = false, features = ["bots"] }
-shuyi-assets = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "0839c3e5f4dee2edd8944297c88576e58cd887dc", default-features = false }
-shuyi-ui = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "0839c3e5f4dee2edd8944297c88576e58cd887dc", default-features = false, features = ["grid", "dialogue", "cinematic"] }
-shuyi-platform = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "0839c3e5f4dee2edd8944297c88576e58cd887dc", default-features = false, features = ["grid", "dialogue", "bots"] }
-shuyi = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "0839c3e5f4dee2edd8944297c88576e58cd887dc" }
-shuyi-app = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "0839c3e5f4dee2edd8944297c88576e58cd887dc" }
-shuyi-cli = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "0839c3e5f4dee2edd8944297c88576e58cd887dc" }
-shuyi-embed = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "0839c3e5f4dee2edd8944297c88576e58cd887dc" }
+# `shuyi` and `shuyi-app` name their defaults but `in-house-sound` (engine
+# 3084 made it a default): the game plays on quad-snd until 1241 moves it to
+# the engine's backend, with the root's `quad-alsa-sys` patch it then needs.
+shuyi-core = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5", default-features = false, features = ["bots"] }
+shuyi-assets = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5", default-features = false }
+shuyi-ui = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5", default-features = false, features = ["grid", "dialogue", "cinematic"] }
+shuyi-platform = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5", default-features = false, features = ["grid", "dialogue", "bots"] }
+shuyi = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5", default-features = false, features = ["std", "app", "system-languages", "grid", "dialogue", "cinematic", "bots"] }
+shuyi-app = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5", default-features = false, features = ["system-languages", "dialogue"] }
+shuyi-cli = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5" }
+shuyi-embed = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

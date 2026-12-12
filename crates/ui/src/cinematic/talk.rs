@@ -75,10 +75,7 @@ impl TalkBox {
     pub fn draw(&self, ctx: &Ctx, lead: &LeadProfile, shown: usize, buf: &mut GlyphBuffer) {
         fn portrait(placed: Option<&Placed>) -> Option<Portrait<'_>> {
             let (character, expression) = placed?;
-            Some(Portrait {
-                character,
-                expression,
-            })
+            Some(Portrait::new(character, expression))
         }
         let view = View {
             left: portrait(self.left.as_ref()),

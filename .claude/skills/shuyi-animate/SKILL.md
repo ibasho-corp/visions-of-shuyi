@@ -42,7 +42,8 @@ their steps. Until then, use what is below.
 - **A walk on a grid map.** The grid kit's skins show a unit's step
   over time at `WalkSpeeds` (tiles a second: `normal`, with the
   player's fast animations, and while a key hurries another side's
-  turn). The move itself happened at once, in the rules.
+  turn; in a `const`, `WalkSpeeds::of(6.0).with_fast(8.0).with_held(12.0)`).
+  The move itself happened at once, in the rules.
 - **Text typing out.** The dialogue text box types a page at the
   player's text speed and shows it whole on a press (`shuyi-dialogue`).
 - **The hurry clock.** `HurryClock`: the time of something the player
@@ -59,11 +60,12 @@ their steps. Until then, use what is below.
   skin draws its still below that: `tier.plays(lowest)`. The Playdate is
   `Reduced`. A debug build shows another tier with
   `SHUYI_GRAPHICS=reduced`.
-- **Animation clips.** `shuyi_assets::anim`: a sheet's frames, each
+- **Animation clips.** `AnimationClip`, `AnimationSet` and
+  `frame_at`, in `shuyi::prelude`: a sheet's frames, each
   with its time, played forward, backward or back and forth, looped,
   once or a number of times, read from a set file beside the picture
   (below).
-- **Ease curves and tweens.** `shuyi_core::ease`: a value from one
+- **Ease curves and tweens.** `shuyi::core::ease`: a value from one
   end to another over a time, along a named curve (below).
 - **Pans.** The cinematic player's `Pan` (a picture moved across the
   frame's backdrop) works outside a cinematic too (`shuyi-cinematic`).
@@ -101,10 +103,23 @@ beside `files/anim/water.png`:
 - **`image`** is the picture's path from the set's folder, as written.
   `set.image_path("anim")` is its path in the files,
   `anim/water.png`: what the image table's `id` takes for a `Sprite`.
-- **Draw it:** keep the millisecond the clip started (in the screen,
-  as step 1 below says), then draw the rectangle `frame_at` gives:
-  `if let Some(src) = set.clip("waves").and_then(|c| frame_at(c, elapsed))`
-  (`None` only for a missing clip or one with no frame).
+- **Draw it:** keep `ctx.clock_ms()` when the clip started (in the
+  screen, as step 1 below says), pass the milliseconds since to
+  `frame_at`, and draw the rectangle it gives as a sprite's `src`,
+  `Rect::from(*shown)` (`None` only for a missing clip or one with no
+  frame):
+
+  ```rust
+  let elapsed = ctx.clock_ms() - self.waves_started_ms;
+  if let Some(shown) = set.clip("waves").and_then(|c| frame_at(c, elapsed)) {
+      let src = Rect::from(*shown);
+      buf.add_sprite(Sprite::new(water, src, dest, Layer::Under));
+  }
+  ```
+
+  A picture's rectangle is an `ImageRect` everywhere (a clip's frame, a
+  tile, a nine-slice, a font's glyph), and `Rect::from` is the one way to
+  a sprite's `src`.
 - **When it ends:** `Once` and `Times(n)` hold an end frame from
   `clip.length_ms()` on (`Forward` its last frame, `Reverse` and
   `PingPong` the first), and `clip.ended(elapsed)` turns true there: stop
@@ -144,12 +159,15 @@ let y = POP.value_at(ms_since_the_score_changed);
   `Elastic` overshoot. The module docs name each beside Godot's,
   Bevy's and Defold's.
 - **The time is a `u32` in your unit:** whole milliseconds in a screen
-  (keep the millisecond it started), steps or turns in the rules. A
-  screen's time comes in seconds, so it counts its own milliseconds.
+  (keep the `ctx.clock_ms()` it started at), steps or turns in the
+  rules. The clock is a `u64`, so a screen narrows the time since:
+  `u32::try_from(ctx.clock_ms() - started_ms).unwrap_or(u32::MAX)`. Past
+  `u32::MAX` (49 days) the tween holds its end, as it does from its
+  `duration` on.
   The curves are integers, so the rules can tween too: store the tween
   and the step it started on.
 - **More of it:** `with_delay`, `with_repeat(Repeat::Times(3))` or
-  `Repeat::Loop` (`shuyi_core::ease::Repeat`), and `with_yoyo(true)` to
+  `Repeat::Loop` (`shuyi::core::ease::Repeat`), and `with_yoyo(true)` to
   come back each second play.
 - **"It landed"**: `tween.finished_between(prev, now)`, given the last
   frame's time and this one's, is true once. Keep no flag.
@@ -157,21 +175,26 @@ let y = POP.value_at(ms_since_the_score_changed);
   `u32`, `(i32, i32)` and a colour, `Rgb`. A type of your own
   implements `Lerp::mix`.
 - **A skin in floats** eases a fraction through
-  `shuyi_ui::ease::ease_f32(&Ease::Smooth, p)`, the same curve.
+  `shuyi::ui::ease::ease_f32(&Ease::Smooth, p)`, the same curve.
 - **Tweens are data:** `(from: 0, to: 10, duration: 300, ease:
   Out(Back))` in a game's RON file reads into a `Tween<i32>`; left-out
   fields take their defaults.
 
 ## Steps
 
-1. **Keep the time in the screen, not the rules.** A screen adds up
-   `input.dt()` (seconds since the last frame) into a field of its
-   own, or reads `ctx.clock_s` (seconds the game has run). That time is
+1. **Keep the time in the screen, not the rules.** A screen reads
+   `ctx.clock_ms()`, the milliseconds the game has run (standing still
+   while the debug pause holds), and keeps the value a motion started
+   at; the time since is the difference, with no unit to convert. A
+   grid screen puts it in its scene's `clock_ms`. `ctx.clock_s` is the
+   same clock in seconds, for a tween in floats, and `input.dt()` a
+   frame's step, for what moves by adding it up (a glide). That time is
    view state: never sent to the rules, never saved, never part of a
    state hash.
 2. **Work the frame out from the time.** A sheet's frames are a clip:
-   `frame_at(&clip, elapsed_ms)` gives the `src` rectangle shown, `Some`
-   for any clip with a frame (above).
+   `frame_at(&clip, ctx.clock_ms() - started_ms)` gives the rectangle
+   shown, `Some` for any clip with a frame, and `Rect::from` it is the
+   sprite's `src` (above).
    Never add one frame per update: a frame rate that changes would
    change the motion.
 3. **Respect the player.** Decoration moves only while

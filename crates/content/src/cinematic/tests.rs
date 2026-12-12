@@ -324,7 +324,7 @@ fn the_boxes_of_a_talk_shot_each_fit_one_page() {
         narrate(fits),
     ];
     let id = "long".to_owned();
-    scenes.scenes.insert(id.clone(), Scene { id, steps });
+    scenes.scenes.insert(id.clone(), Scene::new(id, steps));
     let refs = Refs {
         scenes: &scenes,
         ..Refs::of(&c)

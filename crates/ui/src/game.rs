@@ -36,17 +36,15 @@ pub type FrameOutput<'a> = shuyi_ui::FrameOutput<'a, trpg_content::Variant>;
 /// `docs/design/controls.md`), and in builds with debug tools the Debug key
 /// opens the debug menu, except over a debug screen ([`debug::SCREENS`]).
 pub fn hooks() -> GameHooks<Shuyi> {
-    GameHooks {
-        first_key: Some(ScreenHook {
-            name: LayoutPickerScreen::NAME,
-            open: |ctx| Box::new(layout_picker::first(ctx)),
-        }),
-        debug: Some(ScreenHook {
-            name: DebugMenuScreen::NAME,
-            open: |ctx| Box::new(debug::menu(ctx)),
-        }),
-        debug_screens: &debug::SCREENS,
-    }
+    let mut hooks = GameHooks::default();
+    hooks.first_key = Some(ScreenHook::new(LayoutPickerScreen::NAME, |ctx| {
+        Box::new(layout_picker::first(ctx))
+    }));
+    hooks.debug = Some(ScreenHook::new(DebugMenuScreen::NAME, |ctx| {
+        Box::new(debug::menu(ctx))
+    }));
+    hooks.debug_screens = &debug::SCREENS;
+    hooks
 }
 
 /// A game showing `root`, with this game's [`hooks`]. Debug screens (F2)

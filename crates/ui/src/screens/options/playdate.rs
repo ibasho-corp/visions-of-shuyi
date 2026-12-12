@@ -79,7 +79,6 @@ fn paint_row(ctx: &Ctx, buf: &mut GlyphBuffer, row: &RowView, y: i32) {
     item(ctx, buf, (LABEL_X, y), LABEL_W, &row.label, state);
     let room = to_usize(i32::from(buf.width()) - VALUE_X - 3);
     let (value, adjustable) = match &row.value {
-        ValueView::None => return,
         ValueView::NumberBox { digits, typing } => {
             let caret = if *typing { "_" } else { "" };
             let shown = format!("{digits}{caret}");
@@ -88,6 +87,9 @@ fn paint_row(ctx: &Ctx, buf: &mut GlyphBuffer, row: &RowView, y: i32) {
         }
         ValueView::Text { text, adjustable } => (cut(text, room, buf.widths()), *adjustable),
         ValueView::Volume { level, max } => (volume_text(*level, *max), true),
+        // `None`, and a value the engine adds later until the Playdate's
+        // skin learns it: nothing to draw.
+        _ => return,
     };
     buf.print(VALUE_X, y, &value, ink.text, ink.inside);
     if row.focused && adjustable {

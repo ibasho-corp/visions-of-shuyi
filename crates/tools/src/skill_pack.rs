@@ -159,16 +159,13 @@ mod tests {
                 .map(|(p, t)| ((*p).to_owned(), t.as_bytes().to_vec()))
                 .collect::<BTreeMap<_, _>>(),
         };
-        Pack {
-            skills: vec![
-                skill("shuyi-gates", &[("SKILL.md", "gates\n")]),
-                skill(
-                    "shuyi-test",
-                    &[("SKILL.md", "test\n"), ("example/walk.rs", "walk\n")],
-                ),
-            ],
-            not_skills: Vec::new(),
-        }
+        Pack::new(vec![
+            skill("shuyi-gates", &[("SKILL.md", "gates\n")]),
+            skill(
+                "shuyi-test",
+                &[("SKILL.md", "test\n"), ("example/walk.rs", "walk\n")],
+            ),
+        ])
     }
 
     fn scratch(name: &str) -> std::path::PathBuf {

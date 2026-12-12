@@ -41,12 +41,12 @@ fn scene() -> Scene {
 }
 
 fn names(entries: &[(&str, &str)]) -> Names {
-    Names {
-        names: entries
+    Names::new(
+        entries
             .iter()
             .map(|&(id, name)| (id.to_owned(), name.to_owned()))
             .collect(),
-    }
+    )
 }
 
 /// English: a little of each kind of data text, and the scene `gate`.
@@ -90,12 +90,9 @@ const INFO: &str = r#"(name: "Xx", made_by: Machine)"#;
 /// The pack with `data_ron` and the dialogue files `dialogue`, checked
 /// against [`data`], or its errors as text.
 fn pack(data_ron: &str, dialogue: &[(&str, &str)]) -> Result<LangPack, Vec<String>> {
-    let sources = PackSources {
-        info: ("xx/lang.ron", INFO),
-        ui: ("xx/ui.ron", "[]"),
-        data: Some(("xx/data.ron", data_ron)),
-        dialogue: dialogue.to_vec(),
-    };
+    let sources = PackSources::new(("xx/lang.ron", INFO), ("xx/ui.ron", "[]"))
+        .with_data(("xx/data.ron", data_ron))
+        .with_dialogue(dialogue.to_vec());
     pack_from_files(&sources, &BTreeMap::new(), Some(&data()))
         .map_err(|errors| errors.iter().map(ToString::to_string).collect())
 }
@@ -378,12 +375,9 @@ fn lesson_lookups_use_the_pack_by_key() {
 
 #[test]
 fn without_english_data_a_packs_data_and_dialogue_are_left_out() {
-    let sources = PackSources {
-        info: ("xx/lang.ron", INFO),
-        ui: ("xx/ui.ron", "[]"),
-        data: Some(("xx/data.ron", "not even RON")),
-        dialogue: vec![("xx/dialogue/gate.ron", "nor this")],
-    };
+    let sources = PackSources::new(("xx/lang.ron", INFO), ("xx/ui.ron", "[]"))
+        .with_data(("xx/data.ron", "not even RON"))
+        .with_dialogue(vec![("xx/dialogue/gate.ron", "nor this")]);
     let pack = pack_from_files(&sources, &BTreeMap::new(), None).unwrap();
     assert_eq!(pack.entry("items.potion.name"), None);
     assert_eq!(pack.line(&id("Gone.")), None);

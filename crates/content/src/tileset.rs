@@ -864,6 +864,7 @@ mod tests {
             let kind = |layer: &Layer| match layer {
                 Layer::Corners(_) => "corners",
                 Layer::Tiles(_) => "tiles",
+                _ => "other",
             };
             look.layers.iter().map(kind).collect()
         };

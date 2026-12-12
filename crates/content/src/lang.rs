@@ -164,9 +164,11 @@ pub fn load(data: Option<DataText>) -> Result<Lang, Vec<ContentError>> {
     let files: Vec<LangFile<'_>> = paths
         .iter()
         .zip(&sources)
-        .map(|(path, source)| LangFile {
-            path: path.strip_prefix(&prefix).unwrap_or(path),
-            source: source.as_deref(),
+        .map(|(path, source)| {
+            LangFile::new(
+                path.strip_prefix(&prefix).unwrap_or(path),
+                source.as_deref(),
+            )
         })
         .collect();
     from_files(&files, data, |path| {

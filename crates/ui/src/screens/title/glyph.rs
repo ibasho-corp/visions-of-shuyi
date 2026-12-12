@@ -514,13 +514,9 @@ mod tests {
     }
 
     fn item(label: &str, focused: bool) -> MenuItemView {
-        MenuItemView {
-            label: label.into(),
-            suffix: None,
-            note: None,
-            enabled: true,
-            focused,
-        }
+        let mut item = MenuItemView::new(label.into());
+        item.focused = focused;
+        item
     }
 
     fn view() -> TitleView {

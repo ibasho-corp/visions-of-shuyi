@@ -137,7 +137,7 @@ impl ThreatDisplay {
                 enemies
             }
         };
-        (!enemies.is_empty()).then_some(ThreatView { tile, enemies })
+        (!enemies.is_empty()).then(|| ThreatView::new(tile, enemies))
     }
 
     /// [`threat_enemies`] for `unit` on `tile`: on its own tile by the

@@ -5,19 +5,19 @@ use crate::audio::AudioRequest;
 use crate::screen::tests::ctx;
 
 pub(super) fn entry(group: CreditGroup, title: &str) -> CreditEntry {
-    CreditEntry {
+    CreditEntry::new(
         group,
-        title: title.into(),
-        author: "Ann".into(),
-        license: "CC0-1.0".into(),
-        source: format!("https://example.org/{title}"),
-    }
+        title,
+        "Ann",
+        "CC0-1.0",
+        format!("https://example.org/{title}"),
+    )
 }
 
 /// A context whose credits are `entries`.
 pub(super) fn ctx_with(entries: Vec<CreditEntry>) -> Ctx {
     let mut c = ctx();
-    c.game.content.credits = Credits { entries };
+    c.game.content.credits = Credits::new(entries);
     c
 }
 

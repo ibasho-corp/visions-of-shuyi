@@ -6,7 +6,7 @@ milestone: M3 Battle UI
 model: opus-5.5 / gpt-6.1-sol
 effort: high
 status: todo
-blocked_by: ["engine#3287"]
+blocked_by: []
 nick_input: none
 completed:
 ---
@@ -45,8 +45,9 @@ to judge by playing goes on 1064's checklist.
 ## Scope
 
 **In:**
-- Move the pin past engine#3287 (`engine-change` skill, step 6, with the
-  `engine-pin` review of the engine PRs it passes).
+- ~~Move the pin past engine#3287 (`engine-change` skill, step 6, with the
+  `engine-pin` review of the engine PRs it passes).~~ Done by the pin move
+  of 2026-12-11.
 - `Picture::frame` returns how it is shown: at 1:1 (today's frame), or
   at half size: a frame of twice the box's cells, centred on the region
   by `frame_at`, which the box shows at `BackdropScale::Half`.
@@ -72,7 +73,8 @@ to judge by playing goes on 1064's checklist.
 
 ## Implementation steps
 
-1. Move the pin (engine-change §6, engine-pin's review and ledger).
+1. ~~Move the pin (engine-change §6, engine-pin's review and ledger).~~
+   Done by the pin move of 2026-12-11.
 2. `Picture::frame` → a `Framed { buffer, half: bool }` (or the scale);
    unit tests: a region that fits is 1:1 and today's frame; one that
    doesn't is half, its frame twice the box and centred on it; never

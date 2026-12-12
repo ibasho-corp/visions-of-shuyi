@@ -148,8 +148,11 @@ colours or the frame's text.
    Step with `answer: "new"` and `expect`, the last answer's `run` and
    `frames`: `{ "script": …, "answer": "new", "expect": { "run": 1,
    "frame": 14 } }`. The answer then holds only what is new since the
-   last (the events, sounds and log lines after it; the scene only when
-   it changed, else `scene_unchanged`), and a step on a game that moved
+   last (the events, sounds and log lines after it; the scene whole only
+   when it went to another screen or kind, else `scene_unchanged`, or
+   `scene_patch`: apply each patch, in order, to the scene's data you
+   hold, and take `scene_text`, when it is there, as its new text), and
+   a step on a game that moved
    since (a `reset`,
    another call) plays nothing and answers `SH0009`: read the scene
    again, then plan. `new_problems` above 0 means the log gained a warning
@@ -194,7 +197,7 @@ colours or the frame's text.
 
 A puzzle's levels are proved in the game's tools' `check`, so
 `cargo shuyi check` fails on a level no line wins. The engine's level
-solver, `shuyi::core::solve(&start, goal, Limits::DEFAULT)`, searches
+solver, `shuyi::core::prelude::solve(&start, goal, Limits::DEFAULT)`, searches
 every line from the level's start, shortest first, for an outcome `goal`
 accepts (the state must be `Clone + Eq + Serialize`). It answers:
 
@@ -209,7 +212,7 @@ accepts (the state must be `Clone + Eq + Serialize`). It answers:
   than in `Exhausted`.
 
 A state with a turn number and no luck gets a key: implement
-`shuyi::core::SearchKey` (`type Key: Serialize + Eq`, ordered maps and
+`shuyi::core::prelude::SearchKey` (`type Key: Serialize + Eq`, ordered maps and
 sets only; `fn search_key(&self) -> Self::Key`) with everything
 `legal_commands`, `apply` and `outcome` read and nothing they don't, and
 call `solve_keyed` with the same arguments. Each place is searched once,

@@ -1293,7 +1293,7 @@ checksum = "dc6fe69c597f9c37bfeeeeeb33da3530379845f10be461a66d16d03eca2ded77"
 [[package]]
 name = "shuyi"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=0839c3e5f4dee2edd8944297c88576e58cd887dc#0839c3e5f4dee2edd8944297c88576e58cd887dc"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=670e4f93ee87a85ad379f5b9a7269bb49eba16b5#670e4f93ee87a85ad379f5b9a7269bb49eba16b5"
 dependencies = [
  "shuyi-app",
  "shuyi-assets",
@@ -1306,12 +1306,12 @@ dependencies = [
 [[package]]
 name = "shuyi-alloc-count"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=0839c3e5f4dee2edd8944297c88576e58cd887dc#0839c3e5f4dee2edd8944297c88576e58cd887dc"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=670e4f93ee87a85ad379f5b9a7269bb49eba16b5#670e4f93ee87a85ad379f5b9a7269bb49eba16b5"
 
 [[package]]
 name = "shuyi-app"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=0839c3e5f4dee2edd8944297c88576e58cd887dc#0839c3e5f4dee2edd8944297c88576e58cd887dc"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=670e4f93ee87a85ad379f5b9a7269bb49eba16b5#670e4f93ee87a85ad379f5b9a7269bb49eba16b5"
 dependencies = [
  "getrandom",
  "gilrs",
@@ -1334,7 +1334,7 @@ dependencies = [
 [[package]]
 name = "shuyi-assets"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=0839c3e5f4dee2edd8944297c88576e58cd887dc#0839c3e5f4dee2edd8944297c88576e58cd887dc"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=670e4f93ee87a85ad379f5b9a7269bb49eba16b5#670e4f93ee87a85ad379f5b9a7269bb49eba16b5"
 dependencies = [
  "libm",
  "lz4_flex",
@@ -1351,7 +1351,7 @@ dependencies = [
 [[package]]
 name = "shuyi-cli"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=0839c3e5f4dee2edd8944297c88576e58cd887dc#0839c3e5f4dee2edd8944297c88576e58cd887dc"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=670e4f93ee87a85ad379f5b9a7269bb49eba16b5#670e4f93ee87a85ad379f5b9a7269bb49eba16b5"
 dependencies = [
  "ab_glyph_rasterizer",
  "addr2line",
@@ -1384,7 +1384,7 @@ dependencies = [
 [[package]]
 name = "shuyi-core"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=0839c3e5f4dee2edd8944297c88576e58cd887dc#0839c3e5f4dee2edd8944297c88576e58cd887dc"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=670e4f93ee87a85ad379f5b9a7269bb49eba16b5#670e4f93ee87a85ad379f5b9a7269bb49eba16b5"
 dependencies = [
  "schemars",
  "serde",
@@ -1393,12 +1393,12 @@ dependencies = [
 [[package]]
 name = "shuyi-embed"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=0839c3e5f4dee2edd8944297c88576e58cd887dc#0839c3e5f4dee2edd8944297c88576e58cd887dc"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=670e4f93ee87a85ad379f5b9a7269bb49eba16b5#670e4f93ee87a85ad379f5b9a7269bb49eba16b5"
 
 [[package]]
 name = "shuyi-embed-macros"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=0839c3e5f4dee2edd8944297c88576e58cd887dc#0839c3e5f4dee2edd8944297c88576e58cd887dc"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=670e4f93ee87a85ad379f5b9a7269bb49eba16b5#670e4f93ee87a85ad379f5b9a7269bb49eba16b5"
 dependencies = [
  "shuyi-embed",
 ]
@@ -1406,7 +1406,7 @@ dependencies = [
 [[package]]
 name = "shuyi-platform"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=0839c3e5f4dee2edd8944297c88576e58cd887dc#0839c3e5f4dee2edd8944297c88576e58cd887dc"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=670e4f93ee87a85ad379f5b9a7269bb49eba16b5#670e4f93ee87a85ad379f5b9a7269bb49eba16b5"
 dependencies = [
  "ron",
  "schemars",
@@ -1421,7 +1421,7 @@ dependencies = [
 [[package]]
 name = "shuyi-procgen"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=0839c3e5f4dee2edd8944297c88576e58cd887dc#0839c3e5f4dee2edd8944297c88576e58cd887dc"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=670e4f93ee87a85ad379f5b9a7269bb49eba16b5#670e4f93ee87a85ad379f5b9a7269bb49eba16b5"
 dependencies = [
  "serde",
  "shuyi-core",
@@ -1430,7 +1430,7 @@ dependencies = [
 [[package]]
 name = "shuyi-ui"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=0839c3e5f4dee2edd8944297c88576e58cd887dc#0839c3e5f4dee2edd8944297c88576e58cd887dc"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=670e4f93ee87a85ad379f5b9a7269bb49eba16b5#670e4f93ee87a85ad379f5b9a7269bb49eba16b5"
 dependencies = [
  "libm",
  "ron",

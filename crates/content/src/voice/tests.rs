@@ -24,9 +24,7 @@ fn dialogue() -> DialogueTable {
 
 fn names_with(king: &str) -> Names {
     let names = [("king", king), ("keep", "Harrow Keep")];
-    Names {
-        names: names.map(|(k, v)| (k.to_owned(), v.to_owned())).into(),
-    }
+    Names::new(names.map(|(k, v)| (k.to_owned(), v.to_owned())).into())
 }
 
 fn names() -> Names {

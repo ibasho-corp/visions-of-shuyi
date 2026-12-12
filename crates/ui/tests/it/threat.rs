@@ -19,7 +19,7 @@ fn threat(h: &Harness) -> Option<(Pos, Vec<Pos>)> {
     let scene = h.map_scene().unwrap_or_else(|| panic!("no battle"));
     scene
         .threat
-        .map(|ThreatView { tile, enemies }| (tile, enemies))
+        .map(|ThreatView { tile, enemies, .. }| (tile, enemies))
 }
 
 /// Arrows at `tile` from the enemies on `enemies`, for comparing with

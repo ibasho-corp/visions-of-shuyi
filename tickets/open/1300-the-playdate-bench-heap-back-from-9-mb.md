@@ -61,7 +61,10 @@ None.
 2. Compare with the tree at `a377d97f` (#742's merge) to name the
    allocation #746 added.
 3. Fix where it is loaded (steps above), with a test that the Playdate
-   session doesn't load the lettering sheets.
+   session doesn't load the lettering sheets. A test that counts the
+   heap reads its own thread's count
+   (`shuyi_alloc_count::global::thread_reading()`, engine 3929, PR #877),
+   never the process's: libtest's main thread allocates during a test.
 4. Read the PR's `bench` summary; update `docs/targets.md`.
 
 ## Acceptance criteria

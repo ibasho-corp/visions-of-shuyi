@@ -46,13 +46,10 @@ pub(crate) fn is_bar(buf: &GlyphBuffer, y: i32, text: &str) -> bool {
 }
 
 fn item(label: &str, focused: bool, enabled: bool) -> MenuItemView {
-    MenuItemView {
-        label: label.into(),
-        suffix: None,
-        note: None,
-        enabled,
-        focused,
-    }
+    let mut item = MenuItemView::new(label.into());
+    item.enabled = enabled;
+    item.focused = focused;
+    item
 }
 
 #[test]

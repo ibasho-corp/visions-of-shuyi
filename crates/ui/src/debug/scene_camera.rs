@@ -26,10 +26,7 @@ const MAP: &str = "test_small";
 /// The window the scene shows through: 384 × 224 console pixels, so the
 /// test map in glyphs (224 × 128) is smaller than it at 1× and bigger from
 /// 2× up; and the text box drawn over its bottom-right corner.
-const LAYOUT: CameraLayout = CameraLayout {
-    window: Rect::new(26, 4, 48, 14),
-    text_box: Rect::new(62, 15, 24, 5),
-};
+const LAYOUT: CameraLayout = CameraLayout::new(Rect::new(26, 4, 48, 14), Rect::new(62, 15, 24, 5));
 
 /// The camera at 1× over the middle of the test map, as `ctx`'s map skin
 /// paints it.

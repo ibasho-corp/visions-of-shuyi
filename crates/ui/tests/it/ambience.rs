@@ -150,9 +150,9 @@ fn a_scene_over_the_battle_plays_the_ambience_it_names() {
             id.map_or(AmbienceLine::None, |id| AmbienceLine::Bed(id.into())),
         ))
     };
-    let scene = Scene {
-        id: "red_company".into(),
-        steps: vec![
+    let scene = Scene::new(
+        "red_company",
+        vec![
             fort(),
             Step::Music(MusicLine::Cue("village".into())),
             ambience(Some("quiet")),
@@ -162,7 +162,7 @@ fn a_scene_over_the_battle_plays_the_ambience_it_names() {
             fort(),
             narrate("The field again."),
         ],
-    };
+    );
     let field = Place::of_battle(&ctx.game.content, &ctx.game.content.battles["test"]);
     let lead = LeadProfile::new("Ellery", LeadGender::Male);
     let names = ctx.game.content.names.clone();

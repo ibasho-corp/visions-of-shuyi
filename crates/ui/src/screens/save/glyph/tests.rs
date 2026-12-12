@@ -28,13 +28,9 @@ fn assert_all_painted(buf: &GlyphBuffer) {
 }
 
 fn item(label: &str, focused: bool) -> MenuItemView {
-    MenuItemView {
-        label: label.into(),
-        suffix: None,
-        note: None,
-        enabled: true,
-        focused,
-    }
+    let mut item = MenuItemView::new(label.into());
+    item.focused = focused;
+    item
 }
 
 fn saved(n: usize, focused: bool) -> SlotView {

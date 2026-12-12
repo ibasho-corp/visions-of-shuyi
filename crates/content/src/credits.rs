@@ -52,12 +52,14 @@ pub fn voice_tools() -> Vec<CreditEntry> {
     VOICE_TOOLS
         .iter()
         .filter_map(|id| file.credits.iter().find(|c| c.id == *id))
-        .map(|c| CreditEntry {
-            group: c.group,
-            title: c.title.clone(),
-            author: c.author.clone(),
-            license: c.license.clone(),
-            source: c.source.clone(),
+        .map(|c| {
+            CreditEntry::new(
+                c.group,
+                c.title.clone(),
+                c.author.clone(),
+                c.license.clone(),
+                c.source.clone(),
+            )
         })
         .collect()
 }
@@ -66,10 +68,7 @@ pub fn voice_tools() -> Vec<CreditEntry> {
 /// Reports every problem found.
 pub fn from_source(file: &str, source: &str) -> Result<CreditsFile, Vec<ContentError>> {
     let audio_manifest = bundle::display_path(audio::AUDIO_PATH);
-    let places = Places {
-        audio_manifest: &audio_manifest,
-        private_root: bundle::PRIVATE_DISPLAY_ROOT,
-    };
+    let places = Places::new(&audio_manifest, bundle::PRIVATE_DISPLAY_ROOT);
     shuyi_assets::credits::from_source(file, source, &places)
 }
 

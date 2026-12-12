@@ -37,12 +37,9 @@ pub const MAX_TITLE_CHARS: usize = 30;
 pub const MAX_HOW_LINES: usize = 3;
 
 /// The tip box.
-pub const LIMITS: TipLimits = TipLimits {
-    text_lines: MAX_TEXT_LINES,
-    line_chars: MAX_LINE_CHARS,
-    title_chars: MAX_TITLE_CHARS,
-    how_lines: MAX_HOW_LINES,
-};
+pub const LIMITS: TipLimits = TipLimits::new(MAX_LINE_CHARS, MAX_TEXT_LINES)
+    .with_title_chars(MAX_TITLE_CHARS)
+    .with_how_lines(MAX_HOW_LINES);
 
 /// The portrait of the guide, who speaks every tip
 /// (`docs/design/tutorial.md`, *The guide*; ticket 0455). Only the bought
@@ -262,13 +259,8 @@ pub fn from_source(
             .filter(|g| g.get(face).is_none())
             .map(|_| format!("the guide's portrait has no expression \"{face}\""))
     };
-    let rules = TipRules {
-        limits: LIMITS,
-        placeholder: &placeholder,
-        face_problem: &face_problem,
-        default_face: DEFAULT_FACE,
-        widths: &crate::font::widths(),
-    };
+    let widths = crate::font::widths();
+    let rules = TipRules::new(LIMITS, &widths, &placeholder, &face_problem, DEFAULT_FACE);
     let table = engine::from_source(file, source, &rules)?;
     let errors: Vec<ContentError> = table
         .tips

@@ -115,38 +115,23 @@ mod tests {
     use shuyi_ui::widgets::{AnswerView, AskView, Menu, MenuItem};
 
     fn profile(label: &str, current: bool, focused: bool) -> RowView {
-        RowView {
-            kind: RowKind::Profile(ProfileId::FIRST),
-            label: label.to_owned(),
-            current,
-            focused,
-            enabled: true,
-        }
+        let mut row = RowView::new(RowKind::Profile(ProfileId::FIRST), label.to_owned());
+        row.current = current;
+        row.focused = focused;
+        row
     }
 
     fn add(enabled: bool) -> RowView {
-        RowView {
-            kind: RowKind::Add,
-            label: "Add a profile".to_owned(),
-            current: false,
-            focused: false,
-            enabled,
-        }
+        let mut row = RowView::new(RowKind::Add, "Add a profile".to_owned());
+        row.enabled = enabled;
+        row
     }
 
     fn view(rows: Vec<RowView>) -> ProfilesView {
-        ProfilesView {
-            title: "Profile".to_owned(),
-            rows,
-            current_mark: "in use".to_owned(),
-            actions: None,
-            typing: None,
-            grid: None,
-            leaving: None,
-            deleting: None,
-            message: None,
-            help: "help".into(),
-        }
+        let mut view = ProfilesView::new("Profile".to_owned(), rows);
+        view.current_mark = "in use".to_owned();
+        view.help = "help".into();
+        view
     }
 
     fn painted(v: &ProfilesView) -> GlyphBuffer {
@@ -250,10 +235,7 @@ mod tests {
     fn the_actions_and_the_question_are_windows_over_the_list() {
         let mut v = view(vec![profile("Player 1", true, true), add(true)]);
         let menu = Menu::new(vec![MenuItem::new("Rename"), MenuItem::new("Delete")]);
-        v.actions = Some(ActionsView {
-            title: "Player 1".to_owned(),
-            menu: menu.view(),
-        });
+        v.actions = Some(ActionsView::new("Player 1".to_owned(), menu.view()));
         let buf = painted(&v);
         let shown = rows(&buf);
         let top = shown
@@ -264,10 +246,10 @@ mod tests {
         assert!(is_bar(&buf, to_i32(top) + 1, "Rename"));
         assert!(shown[top + 2].contains("Delete"));
         v.actions = None;
-        let answer = |answer, label: &str, focused| AnswerView {
-            answer,
-            label: label.to_owned(),
-            focused,
+        let answer = |answer, label: &str, focused| {
+            let mut view = AnswerView::new(answer, label.to_owned());
+            view.focused = focused;
+            view
         };
         v.deleting = Some(AskView::new(
             "Delete Player 1? Its saves and options go with it.",

@@ -86,7 +86,6 @@ ui_colors! {
 /// The game's colour each of the engine's is painted in.
 pub const fn engine_color(color: EngineColor) -> UiColor {
     match color {
-        EngineColor::Text => UiColor::Text,
         EngineColor::TextDim => UiColor::TextDim,
         EngineColor::Panel => UiColor::PanelBg,
         EngineColor::Border => UiColor::PanelBorder,
@@ -98,6 +97,9 @@ pub const fn engine_color(color: EngineColor) -> UiColor {
         // The player's own color: what moves their cursor.
         EngineColor::Accent => UiColor::Player,
         EngineColor::Bright => UiColor::White,
+        // `Text`, and a colour the engine adds later until the game picks
+        // one.
+        _ => UiColor::Text,
     }
 }
 
@@ -114,9 +116,7 @@ pub(crate) mod tests {
     }
 
     fn def(pairs: &[(&str, [u8; 3])]) -> PaletteDef {
-        PaletteDef {
-            colors: pairs.iter().map(|&(n, c)| (n.to_owned(), c)).collect(),
-        }
+        PaletteDef::new(pairs.iter().map(|&(n, c)| (n.to_owned(), c)).collect())
     }
 
     #[test]

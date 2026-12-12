@@ -51,7 +51,9 @@ pub fn heading(group: CreditGroup) -> &'static str {
         CreditGroup::SoundEffects => "credits.group.sound_effects",
         CreditGroup::Art => "credits.group.art",
         CreditGroup::Fonts => "credits.group.fonts",
-        CreditGroup::Software => "credits.group.software",
+        // Software, and a group the engine adds later until the game names
+        // its heading.
+        _ => "credits.group.software",
     }
 }
 

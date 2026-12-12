@@ -281,11 +281,12 @@ pub fn with_folders(layers: Vec<Layer>, folders: &[Layer]) -> Vec<Layer> {
         .into_iter()
         .map(
             |layer| match folders.iter().find(|f| f.name == layer.name) {
-                Some(folder) => Layer {
-                    private: layer.private,
-                    test: layer.test,
-                    ..*folder
-                },
+                Some(folder) => {
+                    let mut out = *folder;
+                    out.private = layer.private;
+                    out.test = layer.test;
+                    out
+                }
                 None => layer,
             },
         )

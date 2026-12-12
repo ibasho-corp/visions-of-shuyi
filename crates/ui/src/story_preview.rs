@@ -453,7 +453,7 @@ impl Screen<Shuyi> for StoryPreview {
             match self.playing().and_then(DialogueScreen::music) {
                 Some(MusicLine::Cue(cue)) => ctx.audio.play_music(cue),
                 Some(MusicLine::Stop) => ctx.audio.stop_music(),
-                None => {}
+                Some(_) | None => {}
             }
         }
         next

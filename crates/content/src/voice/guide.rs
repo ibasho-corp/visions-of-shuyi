@@ -49,10 +49,7 @@ pub fn guide_scene(lessons: &LessonTable, tips: &TipTable) -> Scene {
             });
         }
     }
-    Scene {
-        id: GUIDE_SCENE.to_owned(),
-        steps,
-    }
+    Scene::new(GUIDE_SCENE, steps)
 }
 
 /// `dialogue` with the guide's scene of `lessons` and `tips` in it: every

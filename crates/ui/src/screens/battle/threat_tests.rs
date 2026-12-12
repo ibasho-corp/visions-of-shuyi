@@ -26,7 +26,7 @@ const LORD: UnitId = UnitId(1);
 /// The arrows the scene shows: the tile and the enemies' tiles.
 fn shown(s: &BattleScreen, c: &Ctx) -> Option<(Pos, Vec<Pos>)> {
     let threat = s.scene(c).threat;
-    threat.map(|ThreatView { tile, enemies }| (tile, enemies))
+    threat.map(|ThreatView { tile, enemies, .. }| (tile, enemies))
 }
 
 /// Makes `s` remember `enemies` as the answer for `unit` on `tile`.

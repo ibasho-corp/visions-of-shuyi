@@ -639,20 +639,20 @@ fn the_test_pack_keeps_the_test_text_and_lists_a_files_lines() {
         )
         .unwrap()
     };
-    let dialogue = report(&lang_status::Options {
-        only: Some(Part::Dialogue),
-        file: None,
-    });
+    let mut dialogue_only = lang_status::Options::default();
+    dialogue_only.only = Some(Part::Dialogue);
+    dialogue_only.file = None;
+    let dialogue = report(&dialogue_only);
     assert!(!dialogue.contains("left out"), "{dialogue}");
     assert!(
         dialogue.contains("  test_36a692b7\n    source:"),
         "{dialogue}"
     );
     // The test pack lists the test scene, and only the file asked for.
-    let test = report(&lang_status::Options {
-        only: None,
-        file: Some("test".into()),
-    });
+    let mut test_only = lang_status::Options::default();
+    test_only.only = None;
+    test_only.file = Some("test".into());
+    let test = report(&test_only);
     assert!(test.contains("  test_36a692b7\n    source:"), "{test}");
     assert!(!test.contains("screen text"), "{test}");
     let lines = &lang.lang.source().lines;
@@ -1196,10 +1196,10 @@ fn committed_atlas_is_up_to_date() {
     options.out_dir = dir.clone();
     options.chars = chars;
     options.bold = Some(root.join(BOLD));
-    options.wides = vec![shuyi_cli::font_atlas::WideFont {
-        set: Some(WIDE.0.to_owned()),
-        path: root.join(WIDE.1),
-    }];
+    options.wides = vec![shuyi_cli::font_atlas::WideFont::new(
+        Some(WIDE.0.to_owned()),
+        root.join(WIDE.1),
+    )];
     let msg = shuyi_cli::font_atlas::run(&options).unwrap();
     assert!(msg.starts_with("font-atlas: "));
     let read = |p: &Path| fs::read_to_string(p).unwrap().replace("\r\n", "\n");

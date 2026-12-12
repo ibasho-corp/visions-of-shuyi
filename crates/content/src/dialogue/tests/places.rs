@@ -97,15 +97,15 @@ fn place_needs_a_map_and_a_tile_or_none() {
 
 #[test]
 fn place_line_arguments_print_as_written() {
-    let scene = Scene {
-        id: "s".into(),
-        steps: vec![
+    let scene = Scene::new(
+        "s",
+        vec![
             map_at("ch01", 3, 12),
             narrate("x"),
             battle_at(20, 3),
             Step::Directive(Stage::Setting(PlaceLine::None)),
         ],
-    };
+    );
     let printed = print_scene(&scene);
     assert_eq!(
         printed,
@@ -282,10 +282,7 @@ fn place_lines_may_say_how_bright_the_place_is() {
         panic!("not a place: {:?}", steps[0]);
     };
     assert_eq!(study.args(), "yard 3,12 bright 60%");
-    let scene = Scene {
-        id: "s".into(),
-        steps: steps.clone(),
-    };
+    let scene = Scene::new("s", steps.clone());
     assert_eq!(scenes(&print_scene(&scene)), [scene]);
     let share = Bright::new(60).map(Bright::share);
     assert!(share.is_some_and(|s| (s - 0.6).abs() < f32::EPSILON));

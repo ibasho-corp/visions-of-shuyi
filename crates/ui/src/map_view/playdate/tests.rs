@@ -436,10 +436,7 @@ fn threat_arrows_are_black_edged_in_white_over_everything() {
     scene.push_unit(unit(Faction::Enemy, p(5, 3)));
     scene.cursor = Some(CursorView::new(p(2, 2), 1.0, CursorStyle::Corners));
     let before = painted(&ctx, &scene).overlays();
-    let threat = ThreatView {
-        tile: p(2, 2),
-        enemies: vec![p(5, 3)],
-    };
+    let threat = ThreatView::new(p(2, 2), vec![p(5, 3)]);
     scene.threat = Some(threat.clone());
     let after = painted(&ctx, &scene).overlays();
     assert_eq!(&after[..before.len()], before);

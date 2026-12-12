@@ -61,9 +61,15 @@ None (the engine ticket itself is asked about in the session that files it).
 
 ## Implementation steps
 
-1. Ask Nick for the engine change; file it with `engine-change`.
-2. Engine PR; then move the pin (`engine-pin` review for the PRs it passes).
+1. ~~Ask Nick for the engine change; file it with `engine-change`.~~
+   Done: engine ticket 3817, engine PR #885.
+2. ~~Engine PR; then move the pin~~ (done by the pin move of 2026-12-11).
 3. Rewrite the two marked items; the dialogue tests pass unchanged.
+   `presence.rs`: a step one level under the block whose
+   `at.part == Some(1)` is in its `@else`, so `IfBlock` keeps no
+   `otherwise_from` line. `stand_in.rs`: its `texts_mut` wrapper goes onto
+   `Scene::texts_with_ids_mut(|id, text| …)`, where a `None` id is a
+   caption.
 
 ## Acceptance criteria
 

@@ -202,10 +202,15 @@ fn choices_near_the_bottom_open_over_the_slot_and_stay_in_the_window() {
     let (c, mut view) = opened();
     row_mut(&mut view, Action::CursorUp).focus = None;
     row_mut(&mut view, Action::DialogueLog).focus = Some(2);
-    view.choices = Some(ChoicesView {
-        lines: vec!["Change".to_owned(), "Clear".to_owned(), "Swap".to_owned()],
-        focused: 1,
-        slot: 2,
+    view.choices = Some({
+        let mut choices = ChoicesView::new(vec![
+            "Change".to_owned(),
+            "Clear".to_owned(),
+            "Swap".to_owned(),
+        ]);
+        choices.focused = 1;
+        choices.slot = 2;
+        choices
     });
     let buf = painted(&c, &view);
     let log = line_of(&buf, "Open the log");

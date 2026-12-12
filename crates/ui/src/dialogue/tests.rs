@@ -21,11 +21,11 @@ fn lead() -> LeadProfile {
 
 /// A names table: the king is Aldric.
 fn names() -> Names {
-    Names {
-        names: [("king", "Aldric"), ("place.thornmarch", "the Fenwold")]
+    Names::new(
+        [("king", "Aldric"), ("place.thornmarch", "the Fenwold")]
             .map(|(id, name)| (id.to_owned(), name.to_owned()))
             .into(),
-    }
+    )
 }
 
 /// Plays `scene` with [`lead`] and everyone there.
@@ -252,14 +252,14 @@ fn every_reply_rejoins_the_same_way() {
 // engine-friction: engine#3207, moves (game 1218 deletes it)
 #[test]
 fn advancing_a_finished_scene_does_nothing() {
-    let mut player = play(&Scene {
-        id: "s".into(),
-        steps: vec![Step::Narrate {
+    let mut player = play(&Scene::new(
+        "s",
+        vec![Step::Narrate {
             direction: None,
             text: "x".into(),
             line: trpg_content::LineId::default(),
         }],
-    });
+    ));
     assert!(!player.is_finished());
     player.advance();
     assert!(player.is_finished());
@@ -271,9 +271,9 @@ fn advancing_a_finished_scene_does_nothing() {
 // engine-friction: engine#3207, moves (game 1218 deletes it)
 #[test]
 fn a_scene_without_text_starts_finished() {
-    let player = play(&Scene {
-        id: "s".into(),
-        steps: vec![
+    let player = play(&Scene::new(
+        "s",
+        vec![
             Step::Caption { text: "c".into() },
             Step::Place {
                 side: Side::Left,
@@ -281,7 +281,7 @@ fn a_scene_without_text_starts_finished() {
                 expression: "sad".into(),
             },
         ],
-    });
+    ));
     assert!(player.is_finished());
     assert_eq!(
         shown(player.current()),
@@ -315,16 +315,16 @@ fn expression_changes_and_offscreen_speakers() {
         character: id(who),
         expression: "neutral".into(),
     };
-    let mut player = play(&Scene {
-        id: "s".into(),
-        steps: vec![
+    let mut player = play(&Scene::new(
+        "s",
+        vec![
             place(Side::Left, "a"),
             place(Side::Right, "b"),
             say("b", Some("angry")),
             say("c", Some("sad")),
             say("a", None),
         ],
-    });
+    ));
     let v = shown(player.current());
     assert_eq!(
         (v.left, v.right),
@@ -343,12 +343,7 @@ fn expression_changes_and_offscreen_speakers() {
 }
 
 fn option(text: &str, steps: Vec<Step>) -> ChoiceOption {
-    ChoiceOption {
-        tone: "t".into(),
-        text: text.into(),
-        line: trpg_content::LineId::default(),
-        steps,
-    }
+    ChoiceOption::new("t", text, steps)
 }
 
 fn narration(text: &str) -> Step {
@@ -362,9 +357,9 @@ fn narration(text: &str) -> Step {
 // engine-friction: engine#3207, moves (game 1218 deletes it)
 #[test]
 fn a_choice_waits_for_a_reply() {
-    let mut player = play(&Scene {
-        id: "s".into(),
-        steps: vec![
+    let mut player = play(&Scene::new(
+        "s",
+        vec![
             Step::Choice {
                 options: vec![
                     option("{They} goes.", vec![narration("a")]),
@@ -373,7 +368,7 @@ fn a_choice_waits_for_a_reply() {
             },
             narration("after"),
         ],
-    });
+    ));
     // A choice with no text box before it shows no text.
     let v = player.current();
     assert_eq!(v.text, None);
@@ -402,10 +397,10 @@ fn a_choice_waits_for_a_reply() {
 // engine-friction: engine#3207, moves (game 1218 deletes it)
 #[test]
 fn a_choice_without_replies_is_passed_over() {
-    let player = play(&Scene {
-        id: "s".into(),
-        steps: vec![Step::Choice { options: vec![] }, narration("after")],
-    });
+    let player = play(&Scene::new(
+        "s",
+        vec![Step::Choice { options: vec![] }, narration("after")],
+    ));
     assert_eq!(player.current().text.as_deref(), Some("after"));
 }
 
@@ -419,9 +414,9 @@ fn the_reaction_leaves_the_portraits_as_they_are() {
         character: id(who),
         expression: expression.into(),
     };
-    let mut player = play(&Scene {
-        id: "s".into(),
-        steps: vec![
+    let mut player = play(&Scene::new(
+        "s",
+        vec![
             place(Side::Left, "a", "sad"),
             place(Side::Right, "b", "angry"),
             narration("before"),
@@ -437,7 +432,7 @@ fn the_reaction_leaves_the_portraits_as_they_are() {
             },
             narration("after"),
         ],
-    });
+    ));
     player.advance();
     player.choose(0);
     let during = shown(player.current());
@@ -467,9 +462,9 @@ fn cue(cue: &str) -> MusicLine {
 /// box after it, not before, and once.
 #[test]
 fn music_is_asked_for_when_its_line_is_reached() {
-    let mut player = play(&Scene {
-        id: "m".into(),
-        steps: vec![
+    let mut player = play(&Scene::new(
+        "m",
+        vec![
             music("village"),
             narration("One."),
             narration("Two."),
@@ -477,7 +472,7 @@ fn music_is_asked_for_when_its_line_is_reached() {
             narration("Three."),
             Step::Music(MusicLine::Stop),
         ],
-    });
+    ));
     // The line before the first text box is reached at once.
     assert_eq!(player.take_music(), Some(cue("village")));
     assert_eq!(player.take_music(), None);
@@ -509,19 +504,13 @@ fn only_the_last_music_line_passed_counts() {
         music("scene_sad"),
         narration("Three."),
     ];
-    let mut player = play(&Scene {
-        id: "m".into(),
-        steps: steps.clone(),
-    });
+    let mut player = play(&Scene::new("m", steps.clone()));
     assert_eq!(player.take_music(), Some(cue("talk_calm")));
     player.skip_to_choice();
     assert!(player.is_finished());
     assert_eq!(player.take_music(), Some(cue("scene_sad")));
     // Not taking the first one doesn't change what a skip leaves.
-    let mut player = play(&Scene {
-        id: "m".into(),
-        steps,
-    });
+    let mut player = play(&Scene::new("m", steps));
     player.skip_to_choice();
     assert_eq!(player.take_music(), Some(cue("scene_sad")));
     // A scene without @music asks for nothing.
@@ -534,9 +523,9 @@ fn only_the_last_music_line_passed_counts() {
 /// A reply's reaction may change the music; the other replies don't.
 #[test]
 fn music_in_a_reaction_plays_only_for_that_reply() {
-    let scene = Scene {
-        id: "m".into(),
-        steps: vec![
+    let scene = Scene::new(
+        "m",
+        vec![
             narration("Well?"),
             Step::Choice {
                 options: vec![
@@ -546,7 +535,7 @@ fn music_in_a_reaction_plays_only_for_that_reply() {
             },
             narration("After."),
         ],
-    };
+    );
     let mut player = play(&scene);
     player.advance();
     assert!(player.is_choosing());
@@ -582,15 +571,15 @@ fn skipping_stops_at_choices() {
 
 #[test]
 fn tokens_follow_the_lead() {
-    let scene = Scene {
-        id: "s".into(),
-        steps: vec![
+    let scene = Scene::new(
+        "s",
+        vec![
             Step::Caption {
                 text: "{lead}'s camp".into(),
             },
             narration("{They} fed {themself}."),
         ],
-    };
+    );
     let player = DialoguePlayer::new(
         &scene,
         LeadProfile::new("Isolde", trpg_core::LeadGender::Female),
@@ -607,23 +596,18 @@ fn tokens_follow_the_lead() {
 #[test]
 fn name_tokens_are_filled_in() {
     let options = ["For {n:king}!", "{N:place.thornmarch} first."]
-        .map(|text| ChoiceOption {
-            tone: "a".into(),
-            text: text.into(),
-            line: trpg_content::LineId::default(),
-            steps: vec![narration("Fine.")],
-        })
+        .map(|text| ChoiceOption::new("a", text, vec![narration("Fine.")]))
         .to_vec();
-    let scene = Scene {
-        id: "s".into(),
-        steps: vec![
+    let scene = Scene::new(
+        "s",
+        vec![
             Step::Caption {
                 text: "{n:place.thornmarch}".into(),
             },
             narration("{n:king} rode out, and {n:king} rode home. {They} waited."),
             Step::Choice { options },
         ],
-    };
+    );
     let mut player = DialoguePlayer::new(&scene, lead(), names(), &Present::Everyone);
     let v = player.current();
     assert_eq!(v.caption.as_deref(), Some("the Fenwold"));
@@ -738,7 +722,7 @@ proptest! {
     ) {
         let expected = expected_texts(&steps, &picks);
         let choices = steps.iter().filter(|s| matches!(s, Step::Choice { .. })).count();
-        let mut player = play(&Scene { id: "s".into(), steps });
+        let mut player = play(&Scene::new("s", steps));
         let mut picked = picks.iter().cycle();
         let mut seen = Vec::new();
         let mut asked = 0;
@@ -768,7 +752,7 @@ proptest! {
     /// Read or skipped, a scene leaves the same music: its last `@music`.
     #[test]
     fn reading_and_skipping_leave_the_same_music(steps in proptest::collection::vec(arb_step(), 0..20)) {
-        let scene = Scene { id: "p".into(), steps: steps.clone() };
+        let scene = Scene::new("p", steps.clone());
         let mut read = play(&scene);
         let mut heard = read.take_music();
         for _ in 0..=steps.len() {
@@ -789,7 +773,7 @@ proptest! {
             .iter()
             .filter_map(|s| s.text().map(|t| (t.to_owned(), matches!(s, Step::Narrate { .. }))))
             .collect();
-        let mut player = play(&Scene { id: "s".into(), steps });
+        let mut player = play(&Scene::new("s", steps));
         let mut seen = Vec::new();
         for _ in 0..MAX_BOXES {
             if player.is_finished() {
@@ -1070,15 +1054,12 @@ fn the_line_on_screen_and_each_reply_have_their_ids() {
         text: text.into(),
         line: LineId::new(line),
     };
-    let reply = |text: &str, line: &str| ChoiceOption {
-        tone: "plain".into(),
-        text: text.into(),
-        line: LineId::new(line),
-        steps: vec![],
+    let reply = |text: &str, line: &str| {
+        ChoiceOption::new("plain", text, vec![]).with_line(LineId::new(line))
     };
-    let scene = Scene {
-        id: "t".into(),
-        steps: vec![
+    let scene = Scene::new(
+        "t",
+        vec![
             Step::Place {
                 side: Side::Left,
                 character: id("lead"),
@@ -1095,7 +1076,7 @@ fn the_line_on_screen_and_each_reply_have_their_ids() {
                 line: LineId::new("t.done"),
             },
         ],
-    };
+    );
     let mut p = play(&scene);
     assert_eq!(p.line(), Some(&LineId::new("t.well")));
     assert_eq!(p.reply_line(0), None, "no choice open");
@@ -1129,9 +1110,9 @@ fn the_place_lasts_until_the_next_place_line() {
         at: trpg_core::Pos::new(11, 5),
         bright: None,
     }));
-    let mut p = play(&Scene {
-        id: "s".into(),
-        steps: vec![
+    let mut p = play(&Scene::new(
+        "s",
+        vec![
             narration("Black."),
             at("test_small", 3, 6),
             narration("The green."),
@@ -1146,7 +1127,7 @@ fn the_place_lasts_until_the_next_place_line() {
             Step::Directive(Stage::Setting(PlaceLine::None)),
             narration("Black again."),
         ],
-    });
+    ));
     let place = |p: &DialoguePlayer| p.current().place.cloned();
     assert_eq!(place(&p), None);
     p.advance();
@@ -1186,9 +1167,9 @@ fn an_opening_is_due_once_and_lasts_until_the_place_changes() {
         at: trpg_core::Pos::new(1, 1),
         bright: None,
     }));
-    let scene = Scene {
-        id: "s".into(),
-        steps: vec![
+    let scene = Scene::new(
+        "s",
+        vec![
             narration("Black."),
             yard.clone(),
             Step::Directive(Stage::Opening("spar".into())),
@@ -1197,7 +1178,7 @@ fn an_opening_is_due_once_and_lasts_until_the_place_changes() {
             yard,
             narration("The yard again."),
         ],
-    };
+    );
     let mut p = play(&scene);
     assert_eq!((p.take_opening(), p.current().opening), (None, None));
     p.advance();

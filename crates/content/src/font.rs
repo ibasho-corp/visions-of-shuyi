@@ -7,7 +7,7 @@
 //! game's files and the glyphs the game draws.
 use crate::prelude::*;
 
-pub use shuyi_assets::font::{AtlasRect, CellWidths, FALLBACK_GLYPH, FontAtlasDef, describe};
+pub use shuyi_assets::font::{CellWidths, FALLBACK_GLYPH, FontAtlasDef, describe};
 pub use shuyi_assets::image::png_size;
 
 use alloc::collections::BTreeSet;

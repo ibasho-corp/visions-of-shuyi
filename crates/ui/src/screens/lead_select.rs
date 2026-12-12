@@ -50,10 +50,22 @@ const NAME_LABEL: &str = "lead_select.name";
 const FIRST_NAME: &str = "lead_select.first_name";
 
 /// What the lead's first name may hold.
-pub const NAME_RULES: NameRules = NameRules {
-    max_chars: MAX_NAME_LEN,
-    digits: false,
-};
+pub const NAME_RULES: NameRules = NameRules::new(MAX_NAME_LEN).with_digits(false);
+
+/// `input` with only the ASCII characters typed this frame, each other
+/// one refused with the Denied sound. The lead's name stays in Latin
+/// letters (Nick, 0045: "Latin letters for now"), where the engine's typing
+/// box takes any letter the font draws (engine 2346, the pin move of
+/// 2026-12-11). Ticket 0262 removes this.
+fn latin_only(input: &FrameInput, ctx: &mut Ctx) -> FrameInput {
+    let (kept, refused): (Vec<char>, Vec<char>) = input.text().iter().partition(|c| c.is_ascii());
+    for _ in refused {
+        ctx.audio.menu(MenuSound::Denied);
+    }
+    input
+        .clone()
+        .with_typing(input.pressed_chords().to_vec(), kept)
+}
 
 /// Which row of the lead screen has the focus.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -262,7 +274,8 @@ impl Screen<Shuyi> for LeadSelectScreen {
     fn update(&mut self, ctx: &mut Ctx, input: &FrameInput) -> Transition {
         // While typing, the game's keys do nothing: they are letters.
         if let Some(typing) = &mut self.typing {
-            let event = typing.handle(input, ctx);
+            let input = latin_only(input, ctx);
+            let event = typing.handle(&input, ctx);
             if event != NameEvent::Open {
                 let name = typing.name().to_owned();
                 self.typing = None;

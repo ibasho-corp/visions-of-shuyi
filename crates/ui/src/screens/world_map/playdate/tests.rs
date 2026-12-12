@@ -251,12 +251,10 @@ fn the_places_window_and_a_list_sit_away_from_the_cursor() {
     assert_eq!(find(&buf, 0, "╔═ Stone Mill"), Some(0));
     // A list over it, then the window.
     let mut open = view(Vec::new(), (14, 20));
-    let item = |label: &str, focused| MenuItemView {
-        label: label.into(),
-        suffix: None,
-        note: None,
-        enabled: true,
-        focused,
+    let item = |label: &str, focused| {
+        let mut item = MenuItemView::new(label.into());
+        item.focused = focused;
+        item
     };
     open.list = Some(ListView {
         title: "Millbrook".into(),
@@ -481,12 +479,10 @@ fn the_middle_column_is_the_right_half() {
 
 /// A list with `n` items, the first focused.
 fn list(n: usize) -> ListView {
-    let item = |i: usize| MenuItemView {
-        label: format!("Item {i}").as_str().into(),
-        suffix: None,
-        note: None,
-        enabled: true,
-        focused: i == 0,
+    let item = |i: usize| {
+        let mut item = MenuItemView::new(format!("Item {i}").as_str().into());
+        item.focused = i == 0;
+        item
     };
     ListView {
         title: "Find".into(),

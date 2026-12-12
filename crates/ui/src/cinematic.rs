@@ -65,9 +65,9 @@ impl MapPicture {
         let c = |u| ctx.palette.get(u);
         let blank = Cell::new(' ', c(UiColor::Text), c(UiColor::Black));
         let paint = |buf: &mut GlyphBuffer| skin.paint(ctx, scene, buf.bounds(), buf);
-        let tile = (tile.w, tile.h);
-        let picture =
-            shuyi_ui::grid::MapPicture::painted(tile, scene.size, ctx.console, blank, paint);
+        let grid =
+            shuyi_ui::grid::Grid::top_down(scene.origin, (tile.w, tile.h)).with_tiles(scene.size);
+        let picture = shuyi_ui::grid::MapPicture::painted(&grid, ctx.console, blank, paint);
         Some(Self(picture))
     }
 }
