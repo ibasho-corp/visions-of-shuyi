@@ -10,7 +10,7 @@
 use shuyi_ui::GraphicsTier;
 use trpg_content::frames::Cursor;
 
-use super::{pictures, px, src};
+use super::{pictures, px};
 use crate::color::Rgb;
 use crate::glyph_buffer::{GlyphBuffer, Layer, PxRect, Rect, Sprite};
 use crate::screen::{Ctx, loop_clock_s};
@@ -93,7 +93,7 @@ pub fn focus_row(ctx: &Ctx, buf: &mut GlyphBuffer, row: Rect, (fg, bg): (Rgb, Rg
     };
     let hand = Sprite::new(
         cursor.hand.image,
-        src(cursor.hand),
+        PxRect::from(cursor.hand.rect),
         hand_dest(at, step),
         Layer::Over,
     );

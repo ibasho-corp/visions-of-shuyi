@@ -20,8 +20,6 @@ use crate::prelude::*;
 use shuyi_ui::frame::draw::{PanelFrame, TitlePlate};
 use trpg_content::frames::{Frame, Plate};
 
-use shuyi_assets::image::Picture;
-
 use crate::color::{Rgb, UiColor};
 use crate::glyph_buffer::{Cell, GlyphBuffer, PanelLook, PxRect, Rect, Sprite};
 use crate::screen::{Ctx, Shuyi, SkinSet};
@@ -155,13 +153,6 @@ pub fn px(buf: &GlyphBuffer, cells: Rect) -> Option<PxRect> {
         cells.w.checked_mul(cw)?,
         cells.h.checked_mul(ch)?,
     ))
-}
-
-/// `picture`'s rectangle of its image, as a sprite's `src`.
-pub fn src(picture: Picture) -> PxRect {
-    let side = |v: u32| i32::try_from(v).unwrap_or(i32::MAX);
-    let r = picture.rect;
-    Rect::new(side(r.x), side(r.y), side(r.w), side(r.h))
 }
 
 /// `view` as [`paint_menu_in`] paints it: with room for an icon before

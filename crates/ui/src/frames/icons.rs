@@ -10,7 +10,7 @@ use shuyi_assets::image::Picture;
 pub use trpg_content::frames::icons::IconKind;
 use trpg_core::item::{ItemId, ItemTable};
 
-use super::{pictures, px, src};
+use super::{pictures, px};
 use crate::glyph_buffer::{GlyphBuffer, Layer, Rect, Sprite};
 use crate::screen::Ctx;
 
@@ -48,7 +48,12 @@ pub fn draw(buf: &mut GlyphBuffer, picture: Picture, (x, y): (i32, i32)) {
         side,
         side,
     );
-    buf.add_sprite(Sprite::new(picture.image, src(picture), dest, Layer::Under));
+    buf.add_sprite(Sprite::new(
+        picture.image,
+        picture.rect.into(),
+        dest,
+        Layer::Under,
+    ));
 }
 
 /// Draws the icon of `kind` on the [`CELLS`] cells from `(x, y)`, when

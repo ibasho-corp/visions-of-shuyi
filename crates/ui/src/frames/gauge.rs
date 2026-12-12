@@ -13,7 +13,7 @@ use shuyi_ui::GraphicsTier;
 use trpg_content::frames::Gauge;
 use trpg_core::StatValue;
 
-use super::{pictures, px, src};
+use super::{pictures, px};
 use crate::color::Rgb;
 use crate::glyph_buffer::{Cell, GlyphBuffer, Layer, PxRect, Rect, Sprite};
 use crate::screen::Ctx;
@@ -90,7 +90,7 @@ fn slot(gauge: &Gauge, dest: PxRect) -> PxRect {
 fn fill(gauge: &Gauge, slot: PxRect, (from, w): (i32, i32), band: Band) -> Option<Sprite> {
     let picture = gauge.fills[band as usize];
     let at = Rect::new(slot.x + from, slot.y, w, slot.h);
-    (w > 0).then(|| Sprite::new(picture.image, src(picture), at, Layer::Under))
+    (w > 0).then(|| Sprite::new(picture.image, picture.rect.into(), at, Layer::Under))
 }
 
 /// Draws the gauge over the cells `rect` (cleared to `bg`), showing `hp`
