@@ -1,6 +1,8 @@
 # Story writing: the critique pass
 
 From the `story-writing` skill: mandatory before committing a script.
+Like [`writing-craft.md`](writing-craft.md), it is drafting-time: the
+dialogue pause allows it only once it is lifted (ticket 0766).
 
 
 A separate step from writing, done as an editor who did not write the
