@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-13
 ---
 
 # 1492 — AGENTS.md's map table: one short line per path, with its history in the folders' READMEs
@@ -87,16 +87,16 @@ None (layout of the agents' instructions; no rule changes).
 
 ## Acceptance criteria
 
-- [ ] No row of the table is longer than about 200 characters
+- [x] No row of the table is longer than about 200 characters
       (`awk -F'|' '/^\| `/{print length($0)}' AGENTS.md`, noted in the
       Completion notes).
-- [ ] The PR body lists every boundary of the old table and where it is
+- [x] The PR body lists every boundary of the old table and where it is
       in the new one; none is missing.
-- [ ] `grep -n "1102–1118\|carved out" AGENTS.md` finds nothing.
-- [ ] Every fact removed from a row is in a README, an ADR the row
+- [x] `grep -n "1102–1118\|carved out" AGENTS.md` finds nothing.
+- [x] Every fact removed from a row is in a README, an ADR the row
       names, or listed in the PR body as dropped because the ADR says it.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -104,5 +104,22 @@ None (layout of the agents' instructions; no rule changes).
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+Rewrote the twelve long rows of AGENTS.md's *Map of the repo*. Row
+lengths now (`awk -F'|' '/^\| `/{print length($0)}' AGENTS.md`): 89 62
+54 117 76 112 214 182 189 179 172 181 180 199 153 104 218 189 190 174
+(were up to 866). The two rows a little over 200 (`.claude/skills/` at
+214, `assets-private/` at 218) carry only boundary words and pointers.
+
+- New `crates/README.md`: each crate and its package name, the boundary
+  words of each, and which tool runs which command (`cargo xtask`,
+  `cargo shuyi`, the old names forwarded to `trpg-tools`).
+- Everything else that left a row was already in the folder's README,
+  `docs/targets.md`, `docs/engine/README.md`, `docs/voice.md`,
+  `tools/story-mirror/files.txt` or an ADR; the PR body lists each.
+- Deviation: nothing moved into `tools/story-mirror/README.md`. It is the
+  mirror's start page for the writer (`files.txt` copies it there), so
+  the game-side facts stay in `files.txt`'s header and ADR-0122.
+- No row keeps ticket numbers; `grep -n "1102–1118\|carved out" AGENTS.md`
+  finds nothing.
+
+GDD: no system change.
