@@ -48,7 +48,11 @@ and OpenAI second. Choose the model for your current harness; do not run both.
 | `haiku-4.5 / gpt-6-luna` | Mechanical renames, file moves, small data edits |
 | `sonnet-5 / gpt-6.1-terra` | Specified changes, existing patterns, clear bug fixes |
 | `opus-5.5 / gpt-6.1-sol` | Architecture, tricky invariants, work across crates, design facilitation |
-| `fable-5.1 / gpt-6-astra` | Story, dialogue, character voice, art direction |
+| `fable-5.2 / gpt-6-astra` | Story, dialogue, character voice, art direction |
+
+A pair a newer model replaced (`fable-5.1 / gpt-6-astra`) stays valid in
+`done/`, as the record of what a ticket was routed to; `ticket-lint`
+refuses it in `open/`.
 
 These are Nick's paired routing preferences, not benchmark equivalence or
 guaranteed availability. They are recommendations, not a requirement to switch
