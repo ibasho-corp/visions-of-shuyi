@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-13
 ---
 
 # 1485 — Nick merges every PR, and an engine ticket or PR waits for his OK, in every skill
@@ -93,16 +93,16 @@ them where they are missing.
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "then merge the PR\|after your merge" .claude/skills`
+- [x] `grep -rn "then merge the PR\|after your merge" .claude/skills`
       finds nothing.
-- [ ] `AGENTS.md` *Who decides what* says Nick merges every PR and that
+- [x] `AGENTS.md` *Who decides what* says Nick merges every PR and that
       engine steps wait for his OK.
-- [ ] `engine-change` §2 asks for Nick's OK before *Do it now* and
+- [x] `engine-change` §2 asks for Nick's OK before *Do it now* and
       before the engine ticket's PR in *Ticket and follow-up*;
       `engine-friction` §6 points at it.
-- [ ] `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -110,5 +110,22 @@ them where they are missing.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `AGENTS.md` *Who decides what* gains the bullet: Nick merges every PR
+  (game and engine); an agent never runs `gh pr merge` or turns on
+  auto-merge; every engine step waits for his OK.
+- `work-ticket` §6: after the acceptance grep the agent tells Nick the
+  PR is ready instead of merging it, and the *Wait for CI* bullet now
+  ends the same way (green checks, tell Nick, never merge).
+- `sonar-fix`: "after your merge" became "after the PR merges".
+- `engine-change` §2 opens with the OK rule (ask with the step-1
+  sentence, carry on with the marked workaround meanwhile); *Do it now*
+  and *Ticket and follow-up* step 1 start "With Nick's OK".
+- `engine-friction` §6 *Fix first*: an engine change needs Nick's OK
+  (`engine-change` §2); a game-side structure doesn't.
+- Step 1's grep found no other sentence where the agent merges a PR:
+  `engine-change`'s "Never merge a game PR built only against the
+  checkout" forbids a merge, and the rest are merges of `main`, the
+  squash merge, `private-land.yml`'s merge or "after the merge".
+- No deviations, no follow-up tickets.
+
+GDD: no system change (process docs only).

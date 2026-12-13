@@ -55,6 +55,11 @@ engine at the pin (`cargo xtask engine`) or the copied skill. The
   `ask-nick` skill (options drawn from real games + "describe your own").
 - **The coding agent** decides everything technical and records significant choices as
   ADRs in `docs/adr/`.
+- **Nick merges every pull request**, in this repository and the engine's.
+  An agent opens the PR, gets its checks green and tells him it is ready;
+  it never runs `gh pr merge` or turns on auto-merge. Every engine step
+  (an engine ticket, an engine PR, a change to an open engine ticket)
+  waits for his OK first.
 
 ## Hard rules
 

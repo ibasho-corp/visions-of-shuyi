@@ -374,13 +374,15 @@ tickets anymore."
 - Wait for CI. If a check fails, fix it on the same branch. Never disable a
   gate, lower a threshold, or add `#[mutants::skip]`/`#[allow]` just to pass —
   if a gate is genuinely wrong, write a ticket about it and explain in the PR.
+  When the checks are green, tell Nick the PR is ready: he merges every
+  PR, and you never run `gh pr merge` or turn on auto-merge.
 - A PR can merge when its checks are green and GitHub reports no conflict; it
   need not contain the latest `main` (ADR-0042). Merge `main` into the branch
   (`git fetch origin && git merge origin/main`, or the ccd_host
   `sync_with_base_branch` tool in an app worktree) only for a conflict or when
   the PR needs something that landed on `main`. An acceptance grep that
-  proves something is gone (§4) needs it: merge, run the grep again, then
-  merge the PR (and re-read the PR body's numbers, above). **Merge `main` only for a real conflict** (or those two
+  proves something is gone (§4) needs it: merge `main`, run the grep again, then
+  tell Nick the PR is ready (he merges it) (and re-read the PR body's numbers, above). **Merge `main` only for a real conflict** (or those two
   needs), never to bring the branch up to date: every merge re-runs every
   check, and the PR waits on them again (the feedback-latency retro,
   2026-11-24, ticket 1352).
