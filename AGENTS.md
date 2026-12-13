@@ -135,6 +135,15 @@ engine at the pin (`cargo xtask engine`) or the copied skill. The
     `assets-private/gdd/README.md` says which part covers what and how to
     write it. It summarizes and never decides: `docs/design/` stays the
     source of truth (rule 3).
+12. **Report a harness problem; don't loop on it.** When the
+    environment or tooling is broken (missing access, a tool, hook or MCP
+    server that fails or hangs, an instruction that contradicts the
+    code), work around it if that is safe, add it to a `Harness
+    problems:` line in the PR body (what failed, the command, what you
+    did instead; never a secret or a file's contents), and carry on with
+    the work that doesn't depend on it. If it will recur, or a `Harness
+    problems:` line of an earlier PR already names it, file a ticket
+    (`write-ticket`).
 
 ## Map of the repo
 
