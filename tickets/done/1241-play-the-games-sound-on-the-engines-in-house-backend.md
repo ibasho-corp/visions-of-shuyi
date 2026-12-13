@@ -190,9 +190,6 @@ join (its peak after the join is above zero).
   warning in its log.
 
 **Not done here:**
-- The web package's size for `docs/targets.md` comes from this PR's CI
-  `bench` job. A release web export isn't run on Nick's machine
-  (`wasm-opt` stalls), so the number is added from that job.
 - No Linux run was possible here, so whether a Linux run logs
   `the game runs silent: …` is unknown. The game shows the player
   nothing of it (a design question for Nick if it should).
@@ -202,6 +199,11 @@ join (its peak after the join is above zero).
 - No game sound was found that the voice limit skips: the probe played
   music only, and the backend logs a skipped sound, none of which
   showed in the 20 s run. So `audio.ron` gets no `max_voices`.
+
+**The web package**, from this PR's CI `bench` job (a release web export
+isn't run on Nick's machine): 15.0 MB gated, 86.2 MB whole, against
+`main`'s 14.6 and 86.1, so the sound output adds 0.4 MB.
+`docs/targets.md` has it, replacing a stale 9.2 MB from 2026-11-18.
 
 The itch pages are HTTPS (`html-classic.itch.zone`), which
 `docs/releasing.md` now says. macOS's 14.2 floor is 0936's.

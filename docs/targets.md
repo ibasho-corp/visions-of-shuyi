@@ -144,7 +144,7 @@ CI has no Playdate SDK to build it.
 
 | Package | Size (gated) | Whole package |
 | --- | ---: | ---: |
-| `visions-of-shuyi-0.3.0-web.zip` | 9.2 MB | 82.0 MB |
+| `visions-of-shuyi-0.3.0-web.zip` | 15.0 MB | 86.2 MB |
 
 The web's package budget counts what a player waits for before the game
 starts, not the whole upload (engine ticket 3313, its
@@ -155,10 +155,12 @@ never waited for (ticket 1249 checked it in a browser: the page loads the
 scripts and the `.wasm`, the title song is fetched when it starts
 and the opening scene's track when New Game reaches it). The whole zip,
 with the 75 MB `music/` folder, is the upload's size; the "Whole package"
-column keeps it in sight. Measured 2026-11-18 by PR #761's `bench` job,
-with the table above (PR #681, ticket 0916, the first package `wasm-opt
--Oz` shrank, had its `.wasm` at 8.2 MB from 10.5 and the package at
-8.7 MB).
+column keeps it in sight. Measured 2026-12-13 by PR #1016's `bench` job
+(ticket 1241, the engine's own sound output): `main`'s job measured
+14.6 MB and 86.1 MB just before, so the sound output adds 0.4 MB, as the
+engine's ADR-0203 expects (about 450 KB). It was 9.2 MB on 2026-11-18
+(PR #761), and PR #681 (ticket 0916, the first package `wasm-opt -Oz`
+shrank) had its `.wasm` at 8.2 MB from 10.5 and the package at 8.7 MB.
 
 ### The web's start
 
