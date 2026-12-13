@@ -10,6 +10,10 @@
 //! (ADR-0096). `--report` runs the engine watcher (`trpg-engine-watch`)
 //! here: what the `engine-pin` issue says.
 //!
+//! The root `Cargo.toml` also takes `quad-alsa-sys` from the engine, in its
+//! `[patch.crates-io]` (engine ADR-0203, ticket 1241): the pin moves and
+//! checks its `rev` with the crates'.
+//!
 //! `cargo xtask engine` clones the engine into `shuyi-engine/` and writes
 //! `.cargo/engine-patch.toml`, a `[patch]` that `.cargo/config.toml`
 //! includes when it is there: the game then builds on the checkout, so one
@@ -32,8 +36,9 @@ pub const REV_FILE: &str = "shuyi-engine.rev";
 pub const CHECKOUT: &str = "shuyi-engine";
 /// The `[patch]` that points the build at the checkout.
 pub const PATCH_FILE: &str = ".cargo/engine-patch.toml";
-/// The engine's crates the game uses, with their folders in its repository.
-pub const CRATES: [(&str, &str); 8] = [
+/// The engine's crates the game uses, with their folders in its repository:
+/// the last, [`CRATES_IO_PATCHED`], patches a crate of crates.io.
+pub const CRATES: [(&str, &str); 9] = [
     ("shuyi", "crates/shuyi"),
     ("shuyi-core", "crates/core"),
     ("shuyi-assets", "crates/assets"),
@@ -42,7 +47,13 @@ pub const CRATES: [(&str, &str); 8] = [
     ("shuyi-app", "crates/app"),
     ("shuyi-cli", "crates/cli"),
     ("shuyi-embed", "crates/embed"),
+    (CRATES_IO_PATCHED, "tools/sound-parity/quad-alsa-sys-held"),
 ];
+/// The crate of [`CRATES`] that the root's `[patch.crates-io]` takes from the
+/// engine: quad-snd's ALSA bindings, `alsa-sys`'s under its name (engine
+/// ADR-0142). A local patch of it is a `[patch.crates-io]` too, since Cargo
+/// doesn't patch a source that is itself a patch.
+pub const CRATES_IO_PATCHED: &str = "quad-alsa-sys";
 
 pub const USAGE: &str = "usage: cargo xtask engine [--off]\n       \
 cargo xtask engine-pin [<commit> | --check]\n\n\
@@ -177,8 +188,18 @@ pub fn patch_file() -> String {
          # checkout in {CHECKOUT}/. `cargo xtask engine --off` removes it.\n\
          [patch.\"{URL}\"]\n"
     );
-    for (name, dir) in CRATES {
+    let line = |out: &mut String, (name, dir): &(&str, &str)| {
         let _ = writeln!(out, "{name} = {{ path = \"{CHECKOUT}/{dir}\" }}");
+    };
+    let (crates_io, engine): (Vec<_>, Vec<_>) = CRATES
+        .iter()
+        .partition(|(name, _)| *name == CRATES_IO_PATCHED);
+    for entry in engine {
+        line(&mut out, entry);
+    }
+    out.push_str("\n[patch.crates-io]\n");
+    for entry in crates_io {
+        line(&mut out, entry);
     }
     out
 }
@@ -590,13 +611,29 @@ mod tests {
     #[test]
     fn the_patch_points_each_crate_at_the_checkout() {
         let patch = patch_file();
-        assert!(patch.contains(&format!("[patch.\"{URL}\"]\n")));
+        let (engine, crates_io) = patch.split_once("\n[patch.crates-io]\n").unwrap();
+        assert!(engine.contains(&format!("[patch.\"{URL}\"]\n")));
         for (name, dir) in CRATES {
-            assert!(
-                patch.contains(&format!("{name} = {{ path = \"shuyi-engine/{dir}\" }}\n")),
-                "{patch}"
-            );
+            let line = format!("{name} = {{ path = \"shuyi-engine/{dir}\" }}\n");
+            let (here, not_there) = if name == CRATES_IO_PATCHED {
+                (crates_io, engine)
+            } else {
+                (engine, crates_io)
+            };
+            assert!(here.contains(&line), "{patch}");
+            assert!(!not_there.contains(&line), "{patch}");
         }
+    }
+
+    #[test]
+    fn the_real_manifest_patches_quad_alsa_sys_at_the_pin() {
+        let manifest = fs::read_to_string(crate::repo_root().join("Cargo.toml")).unwrap();
+        let (_, patches) = manifest.split_once("\n[patch.crates-io]\n").unwrap();
+        let rev = fs::read_to_string(crate::repo_root().join(REV_FILE)).unwrap();
+        assert!(patches.contains(&format!(
+            "{CRATES_IO_PATCHED} = {{ git = \"{URL}\", rev = \"{}\" }}",
+            rev.trim()
+        )));
     }
 
     #[test]

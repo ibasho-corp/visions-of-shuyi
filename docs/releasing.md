@@ -36,6 +36,12 @@ made (ticket 0920, ADR-0127).
 
 Nothing goes to GitHub Pages or a GitHub Release.
 
+A web build plays its sound through the engine's own output, a Web Audio
+`AudioWorklet` (ticket 1241, engine ADR-0075), which a browser runs only on
+an HTTPS page or `localhost`. Every page above is itch.io's, which serves
+its HTML5 games over HTTPS (`html-classic.itch.zone`); a page served over
+plain HTTP would run the game silent.
+
 ### The playtest page
 
 `ITCH_PLAYTEST_PROJECT` is a repository variable naming `<user>/<project>`
