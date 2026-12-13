@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-13
 ---
 
 # 1487 — tickets/README.md follows the dialogue pause and keeps only rules, not history
@@ -75,12 +75,12 @@ None. R4 carries out Nick's own pause; the rest removes history.
 
 ## Acceptance criteria
 
-- [ ] `grep -n "writes every script\|ticket 1008\|The mapping applies"
+- [x] `grep -n "writes every script\|ticket 1008\|The mapping applies"
       tickets/README.md` finds nothing.
-- [ ] The `11xx` row names no ticket ranges except one still-open
+- [x] The `11xx` row names no ticket ranges except one still-open
       ticket the reader needs (1177, if open).
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -88,5 +88,15 @@ None. R4 carries out Nick's own pause; the rest removes history.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- Made the four edits to `tickets/README.md`: the story line now follows
+  the dialogue pause (AGENTS.md rule 3, 0766); the `11xx` row says what
+  the block is for instead of listing tickets; the ticket-1008 sentence
+  and ADR-0103's migration paragraph are gone.
+- 1484 had already merged, so its table row and paragraph stay.
+- Deviation: 1177 is done (and so are 0449 and 0740, which it blocked),
+  so the `11xx` row keeps no exception and names no ticket at all.
+- GDD: no system change.
+
+### For the Act 1 playtest (1064)
+
+Nothing for the playtest: docs only.
