@@ -78,6 +78,10 @@ None here. Engine#3448 asks Nick.
 - Changing a lint rule: every open and done ticket lints as before,
   apart from the checks the ported tickets planned to add.
 - The CI noise fixes (0150).
+- **Either order with 1488** (the pr-size hook sees `git -C`, says when
+  it couldn't measure): if 1488 is done, keep its `runs_a_pr_step` and
+  `hook_answer` cases among the game-only tests; if not, 1488 makes
+  those fixes in the engine's `shuyi-process` instead.
 
 **Estimated size:** about 2,600 lines changed, nearly all removed (about
 2,250 removed, 350 added).
