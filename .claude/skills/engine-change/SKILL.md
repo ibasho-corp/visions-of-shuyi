@@ -57,7 +57,12 @@ You need that sentence for the engine ticket.
 
 ## 2. Now, or a ticket and a follow-up?
 
-**Do it now, in this session** when the engine change is one PR's worth
+Every engine step (an engine ticket, an engine PR, a change to an open
+engine ticket) waits for Nick's OK: ask him with the one-sentence change
+from step 1. Until he answers, carry on with the marked workaround
+(*Ticket and follow-up*, step 2).
+
+**With Nick's OK, do it now, in this session** when the engine change is one PR's worth
 or less (the engine's `write-ticket` states the number) and is
 no larger than the game ticket itself. Go to step 3.
 
@@ -73,7 +78,7 @@ gh pr view <N> --repo ibasho-corp/shuyi-engine --json files --jq '.files[].path'
 **Ticket and follow-up** when it is more than one PR's worth. Then, in
 this order:
 
-1. **Write the engine ticket** in the engine's repository: the checkout
+1. **With Nick's OK, write the engine ticket** in the engine's repository: the checkout
    (step 3's first two bullets) or any clone of it. Follow its
    `write-ticket` skill (`shuyi-engine/.claude/skills/write-ticket/SKILL.md`;
    a harness may not discover skills in another checkout automatically, so

@@ -162,8 +162,9 @@ generic).
 Never wait. For each outcome 1–3 finding, exactly one of:
 
 - **Fix first**: the fix is one PR's worth or less and cuts the game
-  change sharply. Do it now, in this session, then finish the game
-  ticket on it.
+  change sharply. For an engine change, with Nick's OK
+  (`engine-change` §2), do it now, in this session, then finish the
+  game ticket on it. A game-side structure (outcome 3) needs no OK.
   - The engine has its own repository (since ticket 1131): the engine
     change is an engine PR first, then this ticket's PR moves the pin.
     Follow the [`engine-change`](../engine-change/SKILL.md) skill.
