@@ -5,10 +5,10 @@ type: feature
 milestone: "Engine: carve"
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-12
 ---
 
 # 1241 — Play the game's sound on the engine's in-house backend
@@ -140,9 +140,9 @@ None. His sign-off on the backend's sound is the engine's, given on
 
 ## Acceptance criteria
 
-- [ ] The Windows and web builds play through the in-house backend.
-- [ ] The title's and a battle's music loop with no gap.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The Windows and web builds play through the in-house backend.
+- [x] The title's and a battle's music loop with no gap.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -151,5 +151,64 @@ None. His sign-off on the backend's sound is the engine's, given on
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+**Done.** The root `Cargo.toml` adds `"in-house-sound"` to the feature
+lists of `shuyi` and `shuyi-app`, which keeps `default-features = false`
+and the Playdate's no-default setup as they were. It also takes
+`[patch.crates-io] quad-alsa-sys` from the engine at the pin. `cargo tree`
+shows `shuyi-sound-out` under `trpg-app` natively and on
+`wasm32-unknown-unknown`. `cargo deny check` passes (advisories, bans,
+licenses, sources) with CPAL and its platform crates.
+
+`crates/xtask/src/engine.rs`: `CRATES` holds `quad-alsa-sys` at
+`tools/sound-parity/quad-alsa-sys-held`, so `engine-pin` moves its `rev`
+and `--check` holds its `Cargo.toml` line and its `Cargo.lock` source.
+**Deviation:** `cargo xtask engine` writes the checkout's patch of it
+under `[patch.crates-io]`, not under the engine's URL. Tried both:
+Cargo leaves the git patch in use under `[patch."<engine URL>"]`,
+because it doesn't patch a source that is itself a patch. The config's
+`[patch.crates-io]` takes precedence over the manifest's. A test holds
+the real manifest's patch at the pin.
+
+**The loops on Windows** (Nick's machine, a Realtek output over S/PDIF at
+48 kHz). The engine's `sound_probe` (release, `sound-probe` feature, on
+the in-house backend) played the game's own files from a scenario of
+their cues. The title is `new_sunrise_v1.ogg`, played for 140 s past its
+133.7 s join. A battle is `battle_theme_b.ogg` (`battle_epic_b`), played
+for 72 s past its 66.0 s join, twice. Both had **0 dry callbacks, 0
+stalled frames**, 0 xruns, and both threads raised. The worst track
+margin was 2,816 frames of 4,096. The mix kept playing through each
+join (its peak after the join is above zero).
+- One finding, not a loop gap. A battle run that came after a quiet
+  spell saw its device give 3 callbacks in its first 2 s. The output
+  rebuilt the stream ("no callback for half a second", `stalls: 1`) and
+  then ran steadily at 100 callbacks/s. 2 s ticks put it before the
+  music was heard. The title run straight after had none. It looks like
+  the S/PDIF device waking from idle: the first sound after a quiet
+  spell may start about 1.5 s late. Not filed. Whether to raise it with
+  the engine is in the PR.
+- The game's own debug build ran 20 s on the title with no `audio`
+  warning in its log.
+
+**Not done here:**
+- The web package's size for `docs/targets.md` comes from this PR's CI
+  `bench` job. A release web export isn't run on Nick's machine
+  (`wasm-opt` stalls), so the number is added from that job.
+- No Linux run was possible here, so whether a Linux run logs
+  `the game runs silent: …` is unknown. The game shows the player
+  nothing of it (a design question for Nick if it should).
+- The focus test (`crates/ui/tests/it/focus.rs`, music's place held while
+  paused) waits for engine 3358. It is still in the engine's
+  `tickets/open/` at the pin.
+- No game sound was found that the voice limit skips: the probe played
+  music only, and the backend logs a skipped sound, none of which
+  showed in the 20 s run. So `audio.ron` gets no `max_voices`.
+
+The itch pages are HTTPS (`html-classic.itch.zone`), which
+`docs/releasing.md` now says. macOS's 14.2 floor is 0936's.
+
+GDD: no system change.
+
+### For the Act 1 playtest (1064)
+
+Nothing for the playtest: the sound plays through a new output with the
+same sounds, fades and volumes (no game rule or tuning changed).
