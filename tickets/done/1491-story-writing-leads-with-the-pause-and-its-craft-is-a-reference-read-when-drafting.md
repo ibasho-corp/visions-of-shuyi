@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-13
 ---
 
 # 1491 — story-writing leads with the pause, and its craft is a reference read when drafting
@@ -82,16 +82,16 @@ None (layout of a skill; no story decision, no line written).
 
 ## Acceptance criteria
 
-- [ ] `SKILL.md`'s first section is the pause; *Craft* is not in it, and
+- [x] `SKILL.md`'s first section is the pause; *Craft* is not in it, and
       it names `references/writing-craft.md` with the case that loads it.
-- [ ] `git diff --stat` shows the craft text moved, not rewritten
+- [x] `git diff --stat` shows the craft text moved, not rewritten
       (`git diff -M --color-moved` shows the moved block unchanged, the
       M16 line apart).
-- [ ] `grep -n "do not skip steps" .claude/skills/story-writing/SKILL.md`
+- [x] `grep -n "do not skip steps" .claude/skills/story-writing/SKILL.md`
       finds nothing.
-- [ ] `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -99,5 +99,28 @@ None (layout of a skill; no story decision, no line written).
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `story-writing/SKILL.md` now opens with the pause banner, then a short
+  list of what the pause allows (the banner's own words, moved out of its
+  "Allowed:" sentence), then *Where the story lives*, *Canon order*,
+  *Names are variables*, *Format constraints*, a *Writing craft (when
+  drafting)* pointer, the *Critique pass* and *Translating* pointers and
+  *Gates*.
+- *Craft* through *Tone and language*, and *Writing the lead* (drafting
+  guidance), moved word for word to
+  `references/writing-craft.md`, under a heading saying it is read before
+  drafting or rewording any script line, beat sheet or character sheet,
+  once the pause is lifted (0766). The only change inside the moved text:
+  the link to `references/examples.md` became `examples.md`, since the file
+  now sits beside it. The model line in *Getting human lines out of a
+  model* is moved as it stands on `main` (1484 changes it separately).
+- `references/critique-pass.md` says it is drafting-time too;
+  `references/examples.md` now points at `writing-craft.md`, *Examples*.
+- M16: "The quality comes from the process; do not skip steps." deleted.
+- Links: nothing in `.claude`, `docs`, `tickets/open` or `tools` linked a
+  moved section (`tools/story-mirror/files.txt` holds no skill file).
+- `wc -l`: `SKILL.md` 500 before, 93 after; `writing-craft.md` 422.
+- GDD: no system change.
+
+### For the Act 1 playtest (1064)
+
+Nothing for the playtest: a skill's layout, no game change.

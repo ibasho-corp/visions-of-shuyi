@@ -1,6 +1,6 @@
 # Story writing: examples
 
-From the `story-writing` skill, *Craft*.
+From [`writing-craft.md`](writing-craft.md), *Examples*.
 
 
 Made-up characters, not Chapter 1's. Deserters under a captain named Hask
