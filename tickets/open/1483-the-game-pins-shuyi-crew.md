@@ -39,10 +39,30 @@ Three pieces make the pins. Two are written:
   Shuyi Crew.
 - **crew#0006** (`tickets/open/0006-releases-reach-the-engine-and-the-game.md`
   in Shuyi Crew, its PR #3): a Shuyi Crew release wakes the dependents'
-  watchers with its own dispatch token, waits until the engine is green
-  at it, and reads a `visions-of-shuyi` status too "once the game pins
-  it". Until then it says the game was not checked, and passes.
+  watchers with its own dispatch token, and `shuyi-crew pinned-by`
+  reports, per project, the newest Shuyi Crew release it is green on
+  (the engine's `shuyi-engine` status, and the game's `visions-of-shuyi`
+  once the game pins it) and how far behind the head that is. It reports
+  only; it fails nothing.
 - **This ticket**, the third: the game pins Shuyi Crew.
+
+**The pins lag on purpose** (Nick, 2026-12-12: "game on crew v1 engine
+on crew v50 crew on v100 at head"). The game may sit many Shuyi Crew
+releases behind its head, and behind the engine's pin too, and moves its
+pin when it chooses. So:
+
+- the game's `visions-of-shuyi` status on its pinned Shuyi Crew commit is
+  **a record, not a gate**: no Shuyi Crew release waits for the game to
+  pin it or to be green at it;
+- the `crew-pin` issue may list many Shuyi Crew releases, and is a
+  reminder, not a deadline;
+- **each commit speaks only the schema it knows**, paired with the Shuyi
+  Crew it pins, and CI runs the two together: the `crew` job is what
+  catches a game change that breaks what the pinned Shuyi Crew reads.
+  Such a game PR moves the game's Shuyi Crew pin, in that same PR, to a
+  Shuyi Crew commit that reads the new output (Shuyi Crew lands that
+  first). No game command keeps an old schema version answerable for an
+  older Shuyi Crew.
 
 The model is the game's own pin of the engine, turned around:
 
@@ -87,8 +107,8 @@ install and the cache are proved and the job grows with the next pin
 move.
 
 **Either order with crew#0006.** Until it is done, nothing but the
-hourly schedule starts the watcher, and no Shuyi Crew release reads the
-game's status. Neither stops this ticket.
+hourly schedule starts the watcher, and nothing reads the game's status
+(`pinned-by` is crew#0006's). Neither stops this ticket.
 
 ## Nick input
 
@@ -161,7 +181,11 @@ did.
   file and its commands, when it is there; above). Not the profile's
   `checks`, which CI already runs as its own jobs. It joins
   `ci-result`'s `needs`. Red here is the game's to fix, by moving the pin
-  or the profile.
+  or the profile. Since the pin lags on purpose, this job is what catches
+  a game PR that changes a command's output the pinned Shuyi Crew reads:
+  that PR moves `shuyi-crew.rev`, in the same PR, to a Shuyi Crew commit
+  that reads the new output, and adds the ledger's section for the move
+  (*Context*, *The pins lag on purpose*).
 - **`crew-pin --check`**: `cargo xtask crew-pin --check`, a step of CI's
   `tickets` job after *Check the engine's pin*, fails when
   `docs/crew-pins.md`'s last section's `to` isn't the pin in
@@ -188,8 +212,10 @@ did.
   repos/ibasho-corp/shuyi-crew/compare/<pin>...<target>`, and keeps
   exactly one open issue labelled `crew-pin` (creating the label if it
   is missing), titled `Crew pin: <pin 8 hex> → <target 8 hex>` and
-  listing the Shuyi Crew PRs between them; it edits that issue when the
-  target moves, and closes it when the pin reaches the target. Everything
+  listing the Shuyi Crew releases and PRs between them (it may list many:
+  the pin lags on purpose, and the game moves it when it chooses); it
+  edits that issue when the target moves, and closes it when the pin
+  reaches the target. Everything
   goes in through `env`, never interpolated into a script; actions pinned
   by hash; `concurrency: crew-watch`.
 - **The pin PR's form**: worked from the `crew-pin` issue on a branch
@@ -199,13 +225,19 @@ did.
   `fixed:` row names. It has no ticket file, as an `engine-pin` PR
   hasn't: the issue is its ticket. `ticket-lint --pr-branch` already
   passes a branch with no ticket id; check that it passes
-  `crew-pin/1234abcd`, and add a test that says so.
+  `crew-pin/1234abcd`, and add a test that says so. The other way a pin
+  moves is inside a ticket's PR whose change to a command's output needs
+  a newer Shuyi Crew (the `crew` job above): that PR's ledger section
+  names it, and closes the issue if the pin reaches its target.
 - **A short `crew-pin` skill**, `.claude/skills/crew-pin/SKILL.md`, after
   the `engine-pin` skill's form but far shorter: read the issue, move
   `shuyi-crew.rev` to the target, `cargo xtask crew`, run the `crew`
   job's commands locally, update the profile if the schema changed,
   write the ledger's section, `cargo xtask crew-pin --check`, the
-  `run-gates` skill, the PR (closing the issue). Its Codex loader is
+  `run-gates` skill, the PR (closing the issue). It says the pin lags on
+  purpose, so a session moves it only when the issue's work is picked, and
+  that a ticket whose command output changes moves it in its own PR. Its
+  Codex loader is
   written by `pwsh -File scripts/sync-agent-skills.ps1`.
 - **The green status back**, a job `crew-status` of
   `.github/workflows/ci.yml`, next to `engine-status` and copied from it:
@@ -214,8 +246,10 @@ did.
   `permissions: {}`, no checkout. It reads `shuyi-crew.rev` at
   `github.sha` with `gh api`, and sets a commit status on
   `ibasho-corp/shuyi-crew` at that commit with `CREW_STATUS_TOKEN`:
-  `context: visions-of-shuyi` (the context crew#0006's `release-check`
-  reads; a comment says so and links crew#0006), `state` `success` when
+  `context: visions-of-shuyi` (the context crew#0006's `pinned-by`
+  reads; a comment says so and links crew#0006, and that the status is a
+  record of which Shuyi Crew commit the game is green on, never a gate on
+  a Shuyi Crew release), `state` `success` when
   `ci-result` passed and `failure` otherwise, `target_url` the run's
   URL, `description` `visions-of-shuyi <12 hex> on main is green at this
   pin` (or `red (ci-result: <result>)`). With no token, a `::notice::`
@@ -235,9 +269,13 @@ did.
 
 **Out (do not do):**
 - Anything in Shuyi Crew or the engine: crew#0006 (its
-  `notify-dependents.yml`, `release-check` and its reading of the
+  `notify-dependents.yml`, and `pinned-by`'s report of the
   `visions-of-shuyi` status), crew#0005 (its release), engine#3772 (the
   engine's pin).
+- Keeping an old schema version of a game command answerable for an
+  older Shuyi Crew: each commit speaks only the schema it knows, and the
+  pin moves with the change (*Context*).
+- Moving the pin to Shuyi Crew's head as a rule: it lags on purpose.
 - The game's `items`, `footprint` and `conflicts` commands for the
   profile: the follow-up ticket above.
 - Running the game's sessions through Shuyi Crew, or any skill step
