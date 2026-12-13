@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-13
 ---
 
 # 1486 — The picture look is the game's look in rule 8 and the ascii-art skill
@@ -87,15 +87,15 @@ swapping them stays a small job) is unchanged.
 
 ## Acceptance criteria
 
-- [ ] `grep -n "glyphs today" AGENTS.md` and `grep -n "default map look"
+- [x] `grep -n "glyphs today" AGENTS.md` and `grep -n "default map look"
       .claude/skills/ascii-art/SKILL.md` find nothing.
-- [ ] `ascii-art` names no scratch test in `crates/xtask`; the recipe it
+- [x] `ascii-art` names no scratch test in `crates/xtask`; the recipe it
       gives was run once and the Completion notes say what it showed.
-- [ ] `ascii-art`'s first section after the reading list is about the
+- [x] `ascii-art`'s first section after the reading list is about the
       picture look (mockups for Nick).
-- [ ] `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -104,5 +104,27 @@ swapping them stays a small job) is unchanged.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `AGENTS.md` rule 8's first sentence is the audit's R1a text: the picture
+  look and the glyph look are both skins. The rest of the rule is unchanged.
+- `ascii-art` now opens on the picture look: the reading list says the
+  game's look is the picture look, *Mockups for Nick* comes first, then
+  *Portraits and battle art*, then a new *The glyph look* section holding
+  the cell facts (moved out of the opening), *Cell aspect ratio* and *Map
+  terrain* (its first sentence is the audit's R1b text). The
+  `description:` names picture-look mockups first and keeps its "Use for"
+  and "Not for" clauses. Loaders synced; `-Check` passes.
+- The scratch-mockup recipe is the audit's R2 text, plus one sentence on
+  what it showed. The recipe was run once: a scratch unit test in
+  `crates/tools/src/game_tools/tests.rs` (not committed) built a blank
+  `GlyphBuffer` on the Harness's console, drew the picture look's cursor
+  with `trpg_ui::frames::cursor::focus_row` (10 sprite items) and painted
+  it with `painted`, built with `--features private-assets`. The picture
+  showed the hand and the framed focus bar, painted from their image
+  files (18,831 bytes differed from the same buffer without the sprites).
+  So the recipe shows the picture look, sprite items included, and the
+  skill says so and points at the game's own picture-look helpers.
+- No follow-up tickets.
+
+GDD: no system change (agent docs only).
+
+Nothing for the playtest: docs only, no game change.
