@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-13
 ---
 
 # 1489 — Agents report harness problems in one place: a rule, a PR-body line, and a ticket when it recurs
@@ -91,17 +91,17 @@ ticket, so it keeps these pointers.
 
 ## Acceptance criteria
 
-- [ ] `AGENTS.md` has rule 12 as above (or shorter, with the same
+- [x] `AGENTS.md` has rule 12 as above (or shorter, with the same
       parts: work around, the PR-body line, no secrets, a ticket when it
       recurs).
-- [ ] `grep -n "Harness problems" .github/pull_request_template.md
+- [x] `grep -n "Harness problems" .github/pull_request_template.md
       .claude/skills/work-ticket/SKILL.md .claude/skills/engine-pin/SKILL.md`
       finds each file.
-- [ ] `work-ticket` has no "say so in the PR" left for an environment
+- [x] `work-ticket` has no "say so in the PR" left for an environment
       failure.
-- [ ] `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -109,5 +109,20 @@ ticket, so it keeps these pointers.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `AGENTS.md` rule 12 as proposed: work around a broken environment
+  when safe, a `Harness problems:` line in the PR body (what failed, the
+  command, what was done instead; no secrets or file contents), carry
+  on, and a ticket when it recurs.
+- `.github/pull_request_template.md`: a `## Harness problems` section,
+  "None" by default.
+- `work-ticket`: the private-assets, `clean-merged-targets`, GDD and
+  wrong-gate lines point at rule 12; the GDD case keeps its own
+  follow-up ticket; §6's PR body list names the line.
+- `engine-pin` step 8 names the line, with step 3's `mcp --ready` as
+  an example. Its step-5 "say so in the PR" (an engine fix not yet on
+  `main`) is not an environment failure and stays.
+- Loaders synced; `-Check` passes.
+
+GDD: no system change.
+
+Nothing for the playtest: process docs only.

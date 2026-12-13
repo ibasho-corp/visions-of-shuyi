@@ -204,7 +204,9 @@ engine commit (ticket 1426), and an engine release waits for a green one
    is titled `Engine pin: <old 8> → <new 8> (N engine PRs)`, and its body
    has `Closes #<issue>`, the ledger section, the tickets written or
    changed, and an `Engine friction:` line ("none: no game code" when the
-   fixes are only call sites). No bare `@word` (`AGENTS.md`): engine PR
+   fixes are only call sites), and a `Harness problems:` line when there
+   is one (`AGENTS.md` rule 12; step 3's `mcp --ready` failing is one).
+   No bare `@word` (`AGENTS.md`): engine PR
    titles can have them, so put them in backticks. Then stop.
 
 ## Rules that trip agents up here

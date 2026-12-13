@@ -101,8 +101,9 @@ the build and the gates read the game's content as CI does (ADR-0117):
 cargo shuyi private-assets
 ```
 
-Without access it fails and the game builds on the public files: say so
-in the PR. Then free disk space:
+Without access it fails and the game builds on the public files: a
+`Harness problems:` line in the PR body (AGENTS.md rule 12). Then free
+disk space:
 
 ```bash
 cargo xtask clean-merged-targets
@@ -110,7 +111,7 @@ cargo xtask clean-merged-targets
 
 It deletes the `target/` build folder of every other worktree whose PR has
 merged (never a worktree or a branch). If this command fails, carry on: it
-never blocks the ticket.
+never blocks the ticket (a `Harness problems:` line, rule 12).
 
 Set `status: in-progress` in the ticket frontmatter.
 
@@ -208,8 +209,9 @@ Set `status: in-progress` in the ticket frontmatter.
   (`content-change`: the private pull request and this PR's pin file).
   Tuning a number, a fix, a refactor, engine or tooling work, wording, one
   screen's layout or a color, and content inside a system (a map, a
-  battle, a script) leave it alone. Without access to the private repository, say so in the
-  PR and file a ticket for the GDD update.
+  battle, a script) leave it alone. Without access to the private repository, add a
+  `Harness problems:` line (rule 12) and file a ticket for the GDD
+  update: that ticket is the GDD work itself, not a harness fix.
 - A new architectural choice (new dependency with wide impact, new pattern,
   new file format) needs an ADR in the same PR (`write-adr` skill). Adding a
   small, well-known crate for a local need does not.
@@ -365,7 +367,8 @@ tickets anymore."
     estimate N, measured M (R×), <outcome or 'under 2×'>; signals:
     workaround no · third copy no · budget no", each "yes" naming the
     review's outcome; "none: no code" when there is none), a `PR size:` line ("PR size: estimate N,
-    measured M", with the reason if M passes about 3,000), and `Nick input:` line (e.g. "None: verified by tests and the
+    measured M", with the reason if M passes about 3,000), a `Harness
+    problems:` line when there is one (AGENTS.md rule 12), and `Nick input:` line (e.g. "None: verified by tests and the
     pictures above; starting rules listed for the Act 1 playtest
     (1064)"). Never ask Nick to check a gameplay ticket after merge
     (§5b).
@@ -373,7 +376,8 @@ tickets anymore."
   (see `run-gates`). Push, open the PR, and watch CI once.
 - Wait for CI. If a check fails, fix it on the same branch. Never disable a
   gate, lower a threshold, or add `#[mutants::skip]`/`#[allow]` just to pass —
-  if a gate is genuinely wrong, write a ticket about it and explain in the PR.
+  if a gate is genuinely wrong, it is a harness problem (rule 12): a
+  `Harness problems:` line and a ticket.
   When the checks are green, tell Nick the PR is ready: he merges every
   PR, and you never run `gh pr merge` or turn on auto-merge.
 - A PR can merge when its checks are green and GitHub reports no conflict; it
