@@ -50,6 +50,10 @@ Either order:
   estimate, lean notes). If it lands first, trim its text with the rest.
   If this lands first, 0181 keeps within the budget (0181 says so).
 - 0151's closing-line check now folds into 0181, which may shorten §6.
+- 1490 (harness audit, 2026-12-13) moves `work-ticket` §4b and the GDD
+  procedure into reference files and rewords a few rules. Whichever
+  lands second works on the other's text; its moves count toward the
+  150-line budget.
 
 This bucket of the sweep (process and tooling): 0188 (split xtask), this
 ticket, 0190 (retire the Sonar issue lane), 0191 (delete the frozen
