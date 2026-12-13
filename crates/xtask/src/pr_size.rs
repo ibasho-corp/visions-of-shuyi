@@ -45,7 +45,7 @@ pub enum Verdict {
 
 impl Verdict {
     pub fn of(lines: usize, branch: &str) -> Self {
-        if branch.starts_with("engine-pin/") || branch.starts_with("sonar/") {
+        if exempt(branch) {
             Verdict::Exempt
         } else if lines > LIMIT {
             Verdict::OverTheLimit
@@ -389,19 +389,40 @@ pub fn hook_input(json: &str) -> HookInput {
 }
 
 /// Whether a shell command runs `git commit`, `git push` or `gh pr
-/// create`. The hooks' `if` rules also fire on commands Claude Code can't
-/// analyze (a `$VAR`, a `$(...)`), so the hook checks for itself.
+/// create`: true means the hook measures the branch, false that it stays
+/// silent. git's global options before the subcommand are skipped
+/// (`git -C <worktree> commit`, `git -c k=v --no-pager push`: ticket
+/// 1488). The hook's `if` rules are wider than these three steps and also
+/// fire on commands Claude Code can't analyze (a `$VAR`, a `$(...)`), so
+/// the hook checks for itself.
 pub fn runs_a_pr_step(command: &str) -> bool {
     let words: Vec<&str> = command
         .split(|c: char| c.is_whitespace() || ";&|(){}".contains(c))
         .filter(|word| !word.is_empty())
         .collect();
-    words
-        .windows(2)
-        .any(|pair| matches!(pair, ["git", "commit" | "push"]))
-        || words
-            .windows(3)
-            .any(|three| three == ["gh", "pr", "create"])
+    words.iter().enumerate().any(|(i, word)| {
+        *word == "git" && matches!(git_subcommand(&words[i + 1..]), Some("commit" | "push"))
+    }) || words
+        .windows(3)
+        .any(|three| three == ["gh", "pr", "create"])
+}
+
+/// The subcommand of the words after `git`, past its global options: `-C`,
+/// `-c`, `--git-dir`, `--work-tree` and `--namespace` take the next word
+/// as their value, any other option (`--no-pager`, `--git-dir=<dir>`)
+/// stands alone.
+fn git_subcommand<'a>(rest: &[&'a str]) -> Option<&'a str> {
+    let mut words = rest.iter();
+    while let Some(word) = words.next() {
+        match *word {
+            "-C" | "-c" | "--git-dir" | "--work-tree" | "--namespace" => {
+                words.next();
+            }
+            option if option.starts_with('-') => {}
+            subcommand => return Some(subcommand),
+        }
+    }
+    None
 }
 
 /// The top of the git working tree that holds `dir`.
@@ -411,30 +432,55 @@ pub fn repo_of(dir: &Path) -> Result<PathBuf, String> {
     ))
 }
 
-/// The hook's answer for its input `stdin`: nothing unless the command is a
-/// PR step, else the warning for the repository and branch of the session's
-/// `cwd` (ticket 0161: the hook process itself runs in the main checkout).
-/// `fallback` is measured when the input names no directory. Any git error
-/// is silence: the hook never gets in the way.
+/// The hook's answer for its input `stdin`, for the repository and branch
+/// of the session's `cwd` (ticket 0161: the hook process itself runs in the
+/// main checkout); `fallback` is measured when the input names no
+/// directory. Each answer means one thing (ticket 1488):
+///
+/// - nothing: the command is not a PR step, the `cwd` is outside any
+///   repository, or the branch was measured and is within the plan (an
+///   exempt branch, `engine-pin/` or `sonar/`, is never warned about its
+///   size, measured or not);
+/// - a warning: the branch was measured past [`PLAN`] or [`LIMIT`], or
+///   edits code an engine ticket is moving;
+/// - "could not measure": git failed inside a repository (an unknown base,
+///   a fetch that never ran), so the size was not checked.
+///
+/// Every answer lets the command run: the hook never blocks.
 pub fn hook_answer(stdin: &str, fallback: &Path, base: &str, branch: Option<&str>) -> String {
     let input = hook_input(stdin);
     if !input.command.is_empty() && !runs_a_pr_step(&input.command) {
         return String::new();
     }
-    let measured = input
+    let Ok(root) = input
         .cwd
         .as_deref()
         .map_or_else(|| Ok(fallback.to_path_buf()), repo_of)
-        .and_then(|root| {
-            let (files, from) = changed_files(&root, base)?;
-            let branch = branch.map_or_else(|| current_branch(&root), |b| Ok(b.to_owned()))?;
-            let moved = moved_markers(&root, base)?;
-            Ok((files, from, branch, moved))
-        });
-    measured.map_or_else(
-        |_| String::new(),
-        |(files, from, branch, moved)| output(&files, &branch, &from, true, None, &moved),
-    )
+    else {
+        return String::new();
+    };
+    let branch = branch.map_or_else(|| current_branch(&root), |b| Ok(b.to_owned()));
+    let measured = branch.clone().and_then(|branch| {
+        let (files, from) = changed_files(&root, base)?;
+        let moved = moved_markers(&root, base)?;
+        Ok(output(&files, &branch, &from, true, None, &moved))
+    });
+    match measured {
+        Ok(answer) => answer,
+        Err(_) if branch.as_deref().is_ok_and(exempt) => String::new(),
+        Err(error) => {
+            let error = error.lines().next().unwrap_or_default().trim();
+            hook_json(&format!(
+                "could not measure this branch against {base} ({error}), so its size was not \
+                 checked; CI's `tickets` job measures it on the PR"
+            )) + "\n"
+        }
+    }
+}
+
+/// Whether `branch`'s PRs have no size limit (ADR-0101).
+fn exempt(branch: &str) -> bool {
+    branch.starts_with("engine-pin/") || branch.starts_with("sonar/")
 }
 
 /// The current branch's name (`HEAD` when detached).
@@ -827,6 +873,13 @@ mod tests {
             "git add . ; git push",
             "echo \"$X\" | (git push)",
             "gh pr create --title t",
+            // git's global options before the subcommand (ticket 1488).
+            "git -C D:/w/t1 commit -m x",
+            "git -c core.hooksPath=x --no-pager push -u origin HEAD",
+            "git --git-dir=D:/w/.git commit -m x",
+            "git --git-dir D:/w/.git --work-tree D:/w push",
+            "git --namespace n -C D:/w commit",
+            "cd D:/w && git status && git -C t1 push",
         ] {
             assert!(runs_a_pr_step(command), "{command}");
         }
@@ -837,6 +890,12 @@ mod tests {
             "git commit-tree abc",
             "gh pr view 641",
             "cat .claude/settings.json",
+            "git -C D:/w/t1 status",
+            // The value of `-C` or `-c` is never the subcommand.
+            "git -C push status",
+            "git -c commit log",
+            "git --no-pager",
+            "git -C",
         ] {
             assert!(!runs_a_pr_step(command), "{command}");
         }
@@ -903,7 +962,23 @@ mod tests {
         let warned = ask("wt-ticket", "git push", "trunk");
         assert!(warned.contains("3,003 changed lines"), "{warned}");
         assert_eq!(ask("wt-ticket", "git status", "trunk"), "");
-        assert_eq!(ask("wt-ticket", "git push", "no-such-ref-0161"), "");
+        // A failed measurement says so, in one line that lets the command
+        // run, except on an exempt branch (ticket 1488).
+        let failed = ask("wt-ticket", "git -C . push", "no-such-ref-0161");
+        assert_eq!(failed.lines().count(), 1, "{failed}");
+        let json: serde_json::Value = serde_json::from_str(&failed).unwrap();
+        let context = json["hookSpecificOutput"]["additionalContext"]
+            .as_str()
+            .unwrap();
+        assert!(
+            context
+                .starts_with("pr-size: could not measure this branch against no-such-ref-0161 ("),
+            "{context}"
+        );
+        assert!(context.contains("CI's `tickets` job"), "{context}");
+        assert_eq!(json["hookSpecificOutput"].get("permissionDecision"), None);
+        assert_eq!(ask("wt-pin", "git push", "no-such-ref-0161"), "");
+        assert_eq!(ask("wt-ticket", "git status", "no-such-ref-0161"), "");
         // A directory outside any repository: silence.
         let outside = input(&std::env::temp_dir(), "git push");
         assert_eq!(hook_answer(&outside, &main, "trunk", None), "");

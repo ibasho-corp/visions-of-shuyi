@@ -9,14 +9,14 @@
         "hooks": [
           {
             "type": "command",
-            "if": "Bash(git commit*)",
+            "if": "Bash(git *commit*)",
             "command": "cargo xtask pr-size --hook",
             "timeout": 180,
             "statusMessage": "Measuring the PR's size"
           },
           {
             "type": "command",
-            "if": "Bash(git push*)",
+            "if": "Bash(git *push*)",
             "command": "cargo xtask pr-size --hook",
             "timeout": 180,
             "statusMessage": "Measuring the PR's size"
@@ -30,14 +30,14 @@
           },
           {
             "type": "command",
-            "if": "PowerShell(git commit*)",
+            "if": "PowerShell(git *commit*)",
             "command": "cargo xtask pr-size --hook",
             "timeout": 180,
             "statusMessage": "Measuring the PR's size"
           },
           {
             "type": "command",
-            "if": "PowerShell(git push*)",
+            "if": "PowerShell(git *push*)",
             "command": "cargo xtask pr-size --hook",
             "timeout": 180,
             "statusMessage": "Measuring the PR's size"

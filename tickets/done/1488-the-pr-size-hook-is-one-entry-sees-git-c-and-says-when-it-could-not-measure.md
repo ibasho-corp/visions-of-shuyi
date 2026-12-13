@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-13
 ---
 
 # 1488 — The PR-size hook is one entry, sees git -C and git -c, and says when it could not measure
@@ -126,21 +126,21 @@ None (tooling; his thresholds and the warn-only design are unchanged).
 
 ## Acceptance criteria
 
-- [ ] `.claude/settings.json` has one pr-size hook entry, or the fewest
+- [x] `.claude/settings.json` has one pr-size hook entry, or the fewest
       that meet (a) and (b), with the reason written down.
-- [ ] `runs_a_pr_step` is true for `git -C D:/w/t1 commit -m x`,
+- [x] `runs_a_pr_step` is true for `git -C D:/w/t1 commit -m x`,
       `git -c core.hooksPath=x --no-pager push -u origin HEAD` and
       `git --git-dir=D:/w/.git commit -m x`, and still false for
       `git -C D:/w/t1 status`, `git commit-tree abc` and `gh pr view 641`
       (unit tests).
-- [ ] `hook_answer` with an unknown base inside a repository returns one
+- [x] `hook_answer` with an unknown base inside a repository returns one
       `hookSpecificOutput` JSON line containing "could not measure";
       outside a repository and on an exempt branch it returns nothing
       (unit tests).
-- [ ] A fresh session's `git -C <worktree> commit` on a branch past
+- [x] A fresh session's `git -C <worktree> commit` on a branch past
       2,000 lines gets the warning (recorded in the Completion notes).
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -150,5 +150,47 @@ None (tooling; his thresholds and the warn-only design are unchanged).
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- **Entries: still six, now with wider patterns** (`Bash(git *commit*)`,
+  `Bash(git *push*)`, `Bash(gh pr create*)` and their `PowerShell(…)`
+  twins); `timeout` and `statusMessage` kept. One entry can't meet (a)
+  and (b): the hooks docs (code.claude.com/docs/en/hooks, Common fields)
+  say an `if` "holds exactly one permission rule" with no list or `||`
+  syntax, and a rule names one tool, so Bash and PowerShell each need
+  their own. The only single rule that covers both commit and push is
+  `git *`, which starts `cargo` on every `git status`, `log` and `diff`
+  (and waits on the build lock behind any running build); an entry with
+  no `if` starts it on every shell command. So six is the fewest that
+  meet both.
+- **Probe of the patterns** (Claude Code 2.1.291, a headless `claude -p`
+  in a scratch repository, a hook per pattern logging the command):
+  `git *commit*` fired on `git commit`, `git -C . commit` and
+  `git -c user.x=y --no-pager commit`, not on `git status`;
+  `git * commit*` missed a bare `git commit`; the old `git commit*`
+  missed both option forms; `git *push*` fired on `git -C . push`. The
+  wider patterns also fire on, say, `git stash push` or
+  `git log --grep commit`; `runs_a_pr_step` then answers false and the
+  hook stays silent.
+- **M2**: `runs_a_pr_step` skips git's global options through
+  `git_subcommand`, as the audit's hunk proposed; tests cover the
+  ticket's cases plus `--git-dir <dir> --work-tree <dir>`,
+  `--namespace`, an option value that reads like a subcommand
+  (`git -C push status`) and a `git -C` with nothing after it.
+- **M3**: `hook_answer` is silent outside a repository and for a PR step
+  it measured within the plan; a failed measurement inside a repository
+  answers one `hookSpecificOutput` line, "could not measure this branch
+  against {base} ({git's first error line}), so its size was not
+  checked; CI's `tickets` job measures it on the PR", with no
+  `permissionDecision`, so the command runs. An `engine-pin/` or
+  `sonar/` branch stays silent when the measurement fails (a measured
+  exempt branch still gets the "moves to the engine" lines, as before).
+  `exempt` is shared with `Verdict::of`.
+- **Manual check**: a fresh `claude -p` (haiku) in this worktree with a
+  2,100-line untracked file ran
+  `git -C D:/tactical-rpg/.claude/worktrees/<this worktree> commit --dry-run -m probe`
+  and got "pr-size: this PR is at 2,236 changed lines, past the 2,000 a
+  ticket is planned at…" in its context.
+- ADR-0101 not edited (it still describes the hook correctly).
+- If 1423 ports `pr_size.rs` to the engine, it keeps the new cases in
+  `only_a_commit_a_push_or_a_new_pr_is_a_pr_step` and
+  `the_hook_measures_the_sessions_worktree`.
+- GDD: no system change (tooling).
