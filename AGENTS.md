@@ -97,8 +97,9 @@ engine at the pin (`cargo xtask engine`) or the copied skill. The
 7. **Never hard-code a key.** Game code reacts to `Action`s and text names
    keys through the player's keymap; players rebind everything. Follow the
    `keyboard-input` skill whenever input or key names are involved.
-8. **Graphics are a skin** (ADR-0038): glyphs today, sprites from image
-   files later, and swapping them must stay a small job. `core`, the bots
+8. **Graphics are a skin** (ADR-0038): the picture look (sprites from
+   image files) and the glyph look are both skins, and swapping them must
+   stay a small job. `core`, the bots
    and play records know nothing about the look. A picture is a sprite
    item from an asset file, never per-pixel rectangles or cells. Anything
    shown on the battle map goes in the map scene and is painted by the map
