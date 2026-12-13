@@ -184,8 +184,8 @@ join (its peak after the join is above zero).
   then ran steadily at 100 callbacks/s. 2 s ticks put it before the
   music was heard. The title run straight after had none. It looks like
   the S/PDIF device waking from idle: the first sound after a quiet
-  spell may start about 1.5 s late. Not filed. Whether to raise it with
-  the engine is in the PR.
+  spell may start about 1.5 s late. Filed as engine#3369
+  (ibasho-corp/shuyi-engine#895); nothing in the game waits on it.
 - The game's own debug build ran 20 s on the title with no `audio`
   warning in its log.
 
