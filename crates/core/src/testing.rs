@@ -14,7 +14,7 @@ use crate::art::{ArtDef, ArtEffect, ArtId};
 use crate::campaign::{BattleDef, BattleKind, BattleMusic, Difficulty};
 use crate::class::{ClassDef, ClassId, UnitTags};
 use crate::combat::DamageType;
-use crate::geom::Grid;
+use crate::geom::{Grid, Pos};
 use crate::item::{ItemDef, WeaponDef};
 use crate::magic::Element;
 use crate::map::BattleMap;
@@ -158,4 +158,24 @@ pub fn sword(name: &str) -> ItemDef {
 /// those in range: the oracle that the cut list is the same list.
 pub fn legal_commands_every_tile(state: &crate::BattleState) -> Vec<crate::Command> {
     crate::legal::listed(state, true)
+}
+
+/// The act `unit` moves to `dest` and does `action`, from a bare unit id:
+/// [`crate::Command::act`] for a test.
+pub fn act_command(unit: u32, dest: Pos, action: crate::UnitAction) -> crate::Command {
+    crate::Command::act(crate::UnitId(unit), dest, action)
+}
+
+/// Applies the act unit `id` moves to `dest` and does `action` to `s`, which
+/// [`crate::BattleState::check`] must accept too, and returns its events.
+/// Panics on a refused act (ticket 1503: the tests' one shared `act`).
+pub fn act(
+    s: &mut crate::BattleState,
+    id: u32,
+    dest: Pos,
+    action: crate::UnitAction,
+) -> Vec<crate::Event> {
+    let cmd = act_command(id, dest, action);
+    assert_eq!(s.check(&cmd), Ok(()), "{cmd:?}");
+    s.apply(&cmd).unwrap_or_else(|e| panic!("{e}: {cmd:?}"))
 }

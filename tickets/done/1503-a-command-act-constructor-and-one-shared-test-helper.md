@@ -5,10 +5,10 @@ type: infra
 milestone: M2 Core rules
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-14
 ---
 
 # 1503 — A `Command::Act` constructor and one shared test helper
@@ -124,5 +124,35 @@ None.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+`Command::act(unit, dest, action)` builds an act with `mount: None`;
+`.mount(Some(true))` / `.mount(Some(false))` sets the rider's move (one
+setter taking the field's own `Option<bool>`, since several sites pass a
+value they computed). Any other command goes through `.mount` unchanged.
+The variant's doc and the constructor's say new fields get their default
+in `act` and a setter of their own. Serialized form untouched.
+
+`trpg_core::testing` gained `act(s, id, dest, action) -> Vec<Event>`
+(checks `BattleState::check` accepts it, as `battle/tests.rs`'s did, then
+applies it, panicking on a refusal) and `act_command(id, dest, action)`.
+The seven local helpers in core and content are gone: those that applied
+import `testing::act`; `ai/tests.rs` and `supports.rs`, which only built,
+import `act_command as act`. `bots/src/testkit.rs`'s keeps its signature
+and calls the constructor.
+
+`git grep -n "Command::Act {" -- crates`: 236 lines before, 85 after: 83
+`match`/`let`/`matches!` patterns (with `..` or binding every field) and
+two in the constructor's unit test, which destructures every field with
+no `..` so a new field breaks it until its default is checked. 154
+building literals became constructor calls (by a script that skipped any
+literal followed by `=>`, `=`, `|` or `if`; the build confirmed none was
+a pattern). No snapshot or play record changed.
+
+Deviation: the ticket counted about 45 `..` patterns; there are 83
+patterns, many binding all four fields without `..`. They stay.
+
+Sizes: 82 production lines added, 120 removed (ticket: about 80);
+`pr-size` 1,420 (ticket: about 1,650), so no split.
+
+GDD: no system change.
+
+Nothing for the playtest: a refactor; no rule changed.

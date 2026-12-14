@@ -335,17 +335,16 @@ fn triggers() -> Vec<Trigger> {
 }
 
 fn attack(unit: u32, x: i32, y: i32, target: u32) -> Command {
-    Command::Act {
-        unit: UnitId(unit),
-        dest: Pos::new(x, y),
-        action: UnitAction::Attack {
+    Command::act(
+        UnitId(unit),
+        Pos::new(x, y),
+        UnitAction::Attack {
             target: UnitId(target),
             slot: 0,
             active: None,
             art: None,
         },
-        mount: None,
-    }
+    )
 }
 
 /// Three turns of both sides trading blows, then equips (a weapon, then a
@@ -374,33 +373,22 @@ pub(super) fn script() -> Vec<Command> {
             unit: UnitId(2),
             equipped: Equipped::Spell(SpellId::new("bolt")),
         },
-        Command::Act {
-            unit: UnitId(2),
-            dest: Pos::new(1, 2),
-            action: UnitAction::UseItem {
+        Command::act(
+            UnitId(2),
+            Pos::new(1, 2),
+            UnitAction::UseItem {
                 pack_index: 0,
                 target: UnitId(2),
             },
-            mount: None,
-        },
+        ),
         Command::Talk {
             unit: UnitId(1),
             dest: Pos::new(1, 1),
             target: UnitId(2),
         },
-        Command::Act {
-            unit: UnitId(1),
-            dest: Pos::new(1, 1),
-            action: UnitAction::Wait,
-            mount: None,
-        },
+        Command::act(UnitId(1), Pos::new(1, 1), UnitAction::Wait),
         Command::EndPhase,
-        Command::Act {
-            unit: UnitId(3),
-            dest: Pos::new(3, 0),
-            action: UnitAction::Wait,
-            mount: None,
-        },
+        Command::act(UnitId(3), Pos::new(3, 0), UnitAction::Wait),
         cast(4, 3, 2, 2),
         Command::EndPhase,
         cast(1, 2, 1, 3),
@@ -410,17 +398,16 @@ pub(super) fn script() -> Vec<Command> {
         tile_cast(1, 2, 3, "frost", 2, 4),
         Command::EndPhase,
         Command::EndPhase,
-        Command::Act {
-            unit: UnitId(1),
-            dest: Pos::new(2, 2),
-            action: UnitAction::Attack {
+        Command::act(
+            UnitId(1),
+            Pos::new(2, 2),
+            UnitAction::Attack {
                 target: UnitId(4),
                 slot: 0,
                 active: Some(SkillId::new("guard_strike")),
                 art: None,
             },
-            mount: None,
-        },
+        ),
         Command::EndPhase,
         Command::EndPhase,
     ]);
@@ -428,29 +415,27 @@ pub(super) fn script() -> Vec<Command> {
 }
 
 fn tile_cast(unit: u32, x: i32, y: i32, spell: &str, tx: i32, ty: i32) -> Command {
-    Command::Act {
-        unit: UnitId(unit),
-        dest: Pos::new(x, y),
-        action: UnitAction::Cast {
+    Command::act(
+        UnitId(unit),
+        Pos::new(x, y),
+        UnitAction::Cast {
             spell: SpellId::new(spell),
             target: CastTarget::Tile(Pos::new(tx, ty)),
             active: None,
         },
-        mount: None,
-    }
+    )
 }
 
 fn cast(unit: u32, x: i32, y: i32, target: u32) -> Command {
-    Command::Act {
-        unit: UnitId(unit),
-        dest: Pos::new(x, y),
-        action: UnitAction::Cast {
+    Command::act(
+        UnitId(unit),
+        Pos::new(x, y),
+        UnitAction::Cast {
             spell: SpellId::new("bolt"),
             target: CastTarget::Unit(UnitId(target)),
             active: None,
         },
-        mount: None,
-    }
+    )
 }
 
 /// Applies `cmds` to `state`, returning every event.

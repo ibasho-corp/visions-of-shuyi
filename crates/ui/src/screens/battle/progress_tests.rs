@@ -42,17 +42,16 @@ fn skirmish(c: &Ctx, exp: u32, record: Option<ClassRecord>) -> BattleState {
 
 /// The lord's sword attack on the brigand from (7, 2).
 fn attack() -> Command {
-    Command::Act {
-        unit: UnitId(1),
-        dest: Pos::new(7, 2),
-        action: UnitAction::Attack {
+    Command::act(
+        UnitId(1),
+        Pos::new(7, 2),
+        UnitAction::Attack {
             target: UnitId(4),
             slot: 0,
             active: None,
             art: None,
         },
-        mount: None,
-    }
+    )
 }
 
 /// `state` after the attack, and its events.
@@ -309,12 +308,7 @@ fn switching_auto_end_on_later_doesnt_end_the_phase() {
     // The last unit waits with auto-end off; turning it on afterwards
     // leaves the phase to the player.
     let lord = &s.state().units()[0];
-    let cmd = Command::Act {
-        unit: lord.id,
-        dest: lord.pos,
-        action: UnitAction::Wait,
-        mount: None,
-    };
+    let cmd = Command::act(lord.id, lord.pos, UnitAction::Wait);
     s.apply(&cmd);
     press(&mut s, &mut c, &[], 0.1);
     press(&mut s, &mut c, &[Action::ToggleAutoEnd], 0.1);
@@ -356,16 +350,15 @@ fn a_heal_goes_straight_to_the_exp_bar() {
     units[1].pos = Pos::new(6, 3);
     units[1].learned.insert(SpellId::new("heal"));
     let mut s = BattleScreen::new(battle(&c, map, units));
-    let heal = Command::Act {
-        unit: UnitId(2),
-        dest: Pos::new(6, 3),
-        action: UnitAction::Cast {
+    let heal = Command::act(
+        UnitId(2),
+        Pos::new(6, 3),
+        UnitAction::Cast {
             spell: SpellId::new("heal"),
             target: CastTarget::Unit(UnitId(1)),
             active: None,
         },
-        mount: None,
-    };
+    );
     s.apply(&heal);
     assert!(!matches!(s.mode(), Mode::Combat(_)));
     let p = s.progress().expect("the knight's EXP bar");

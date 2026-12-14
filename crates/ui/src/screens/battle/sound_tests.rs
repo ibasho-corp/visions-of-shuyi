@@ -225,17 +225,16 @@ fn a_real_combat_sounds_each_strike_by_its_outcome() {
     let c = ctx();
     let state = skirmish(&c, 20);
     let mut after = state.clone();
-    let cmd = Command::Act {
-        unit: UnitId(1),
-        dest: Pos::new(7, 2),
-        action: UnitAction::Attack {
+    let cmd = Command::act(
+        UnitId(1),
+        Pos::new(7, 2),
+        UnitAction::Attack {
             target: UnitId(4),
             slot: 0,
             active: None,
             art: None,
         },
-        mount: None,
-    };
+    );
     let events = after.apply(&cmd).unwrap_or_else(|e| panic!("{e}"));
     let brigand = state.unit(UnitId(4)).unwrap();
     let axe = brigand
@@ -296,15 +295,14 @@ fn one_frame(screen: BattleScreen) -> Harness {
 
 #[test]
 fn a_unit_healed_plays_heal_and_healing_nothing_plays_nothing() {
-    let use_potion = Command::Act {
-        unit: UnitId(1),
-        dest: Pos::new(3, 5),
-        action: UnitAction::UseItem {
+    let use_potion = Command::act(
+        UnitId(1),
+        Pos::new(3, 5),
+        UnitAction::UseItem {
             pack_index: 0,
             target: UnitId(2),
         },
-        mount: None,
-    };
+    );
     let mut screen = BattleScreen::new(pair(Pos::new(3, 5), Pos::new(4, 5), 5));
     screen.apply(&use_potion);
     let h = one_frame(screen);
@@ -374,12 +372,7 @@ fn moves_without_a_walk_step_by_movement_type() {
         let mut screen = BattleScreen::new(state);
         // A move sent without the walk being shown (as a later enemy
         // phase's): the path's two tiles right.
-        screen.apply(&Command::Act {
-            unit: UnitId(1),
-            dest: Pos::new(5, 6),
-            action: UnitAction::Wait,
-            mount: None,
-        });
+        screen.apply(&Command::act(UnitId(1), Pos::new(5, 6), UnitAction::Wait));
         let mut h = Harness::with_screen(Box::new(screen));
         let heard = listen(&mut h, 1.0);
         let names: Vec<&str> = heard.iter().map(|(_, c)| c.as_str()).collect();
@@ -493,17 +486,16 @@ fn a_unit_that_moved_then_fell_still_steps() {
     // The brigand (a foot unit) falls to the lord's attack; a move of its
     // earlier in the same events still sounds.
     let mut state = skirmish(&ctx(), 1);
-    let cmd = Command::Act {
-        unit: UnitId(1),
-        dest: Pos::new(7, 2),
-        action: UnitAction::Attack {
+    let cmd = Command::act(
+        UnitId(1),
+        Pos::new(7, 2),
+        UnitAction::Attack {
             target: UnitId(4),
             slot: 0,
             active: None,
             art: None,
         },
-        mount: None,
-    };
+    );
     state.apply(&cmd).unwrap_or_else(|e| panic!("{e}"));
     assert!(state.unit(UnitId(4)).is_none(), "fallen");
     let moved = Event::UnitMoved {

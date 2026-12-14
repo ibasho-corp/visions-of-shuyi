@@ -400,13 +400,8 @@ fn progress_follows_the_objective() {
     };
     let fell_3 = |s: &BattleState| {
         let mut s = s.clone();
-        s.apply(&Command::Act {
-            unit: UnitId(2),
-            dest: tile(5),
-            action: attack(3),
-            mount: None,
-        })
-        .unwrap();
+        s.apply(&Command::act(UnitId(2), tile(5), attack(3)))
+            .unwrap();
         s
     };
     let boss = with(Objective::DefeatUnit {
@@ -459,13 +454,7 @@ fn progress_follows_the_objective() {
     let out = |s: &mut BattleState, unit, x| {
         let dest = tile(x);
         let action = UnitAction::Escape;
-        s.apply(&Command::Act {
-            unit: UnitId(unit),
-            dest,
-            action,
-            mount: None,
-        })
-        .unwrap();
+        s.apply(&Command::act(UnitId(unit), dest, action)).unwrap();
     };
     out(&mut one_out, 1, 0);
     let mut two_out = one_out.clone();
@@ -502,12 +491,7 @@ fn escaping_scores_more_than_waiting_on_the_exit() {
     let after = |action| {
         let mut state = begin.clone();
         state
-            .apply(&Command::Act {
-                unit: UnitId(1),
-                dest: tile(7),
-                action,
-                mount: None,
-            })
+            .apply(&Command::act(UnitId(1), tile(7), action))
             .unwrap();
         state
     };
@@ -670,17 +654,16 @@ fn an_enemy_that_goes_down_counts_as_fallen() {
     let striker = striker.id;
     let (begin, _) = BattleState::new(setup);
     let mut end = begin.clone();
-    end.apply(&Command::Act {
-        unit: striker,
-        dest: Pos::new(at.x - 1, at.y),
-        action: UnitAction::Attack {
+    end.apply(&Command::act(
+        striker,
+        Pos::new(at.x - 1, at.y),
+        UnitAction::Attack {
             target: rogue,
             slot: 0,
             active: None,
             art: None,
         },
-        mount: None,
-    })
+    ))
     .unwrap();
     assert_eq!(end.down().len(), 1);
     assert_eq!(end.fallen(), []);
@@ -1183,12 +1166,7 @@ fn each_command_is_what_the_order_makes_of_it() {
     far.pos = Pos::new(13, 4);
     let s = start(vec![player(1, 0), player(2, 1), far]);
     let mut hooks = hooks(&s);
-    let act = |unit, x, action| Command::Act {
-        unit: UnitId(unit),
-        dest: tile(x),
-        action,
-        mount: None,
-    };
+    let act = |unit, x, action| Command::act(UnitId(unit), tile(x), action);
     let wait = act(1, 4, UnitAction::Wait);
     let step = Kind::Step {
         piece: UnitId(1),
@@ -1401,12 +1379,7 @@ fn coin_flip(hits: bool) -> BattleState {
     let mut attacker = player(1, 5);
     attacker.stats.dex = 0;
     let mut s = start(vec![attacker, stationary(enemy(2, 6))]);
-    let swing = Command::Act {
-        unit: UnitId(1),
-        dest: tile(5),
-        action: attack(2),
-        mount: None,
-    };
+    let swing = Command::act(UnitId(1), tile(5), attack(2));
     let hit = s
         .preview_attack(UnitId(1), tile(5), &attack(2))
         .unwrap()
@@ -1699,12 +1672,7 @@ fn hardcore_walks_its_sturdy_unit_up_a_guarded_ford() {
     }
     let s = guarded_ford();
     let ordered = order(&s, legal_commands(&s), &content().ai, 12);
-    let advance = Command::Act {
-        unit: UnitId(4),
-        dest: Pos::new(4, 2),
-        action: UnitAction::Wait,
-        mount: None,
-    };
+    let advance = Command::act(UnitId(4), Pos::new(4, 2), UnitAction::Wait);
     assert!(ordered.contains(&advance), "{ordered:?}");
 }
 
@@ -1764,12 +1732,7 @@ fn at(mut unit: Unit, x: i32, y: i32) -> Unit {
 /// Unit `id` waiting at (`x`, `y`), as [`covers`] takes it.
 fn wait_at(id: u32, x: i32, y: i32) -> (UnitId, Pos, Command) {
     let dest = Pos::new(x, y);
-    let command = Command::Act {
-        unit: UnitId(id),
-        dest,
-        action: UnitAction::Wait,
-        mount: None,
-    };
+    let command = Command::act(UnitId(id), dest, UnitAction::Wait);
     (UnitId(id), dest, command)
 }
 
@@ -1827,12 +1790,7 @@ fn a_persona_stands_in_the_door_between_the_lord_and_the_enemy() {
     let ordered = order(&s, legal_commands(&s), &content().ai, usize::MAX);
     // Inside the door, not out in the yard (it keeps him off as well, and
     // more could strike the guard there), comes first of the waits.
-    let door = Command::Act {
-        unit: UnitId(2),
-        dest: Pos::new(3, 3),
-        action: UnitAction::Wait,
-        mount: None,
-    };
+    let door = Command::act(UnitId(2), Pos::new(3, 3), UnitAction::Wait);
     let first_wait = ordered.iter().position(|c| {
         matches!(
             c,

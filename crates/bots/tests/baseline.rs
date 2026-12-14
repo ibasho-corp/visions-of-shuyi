@@ -255,14 +255,7 @@ fn chapter_1_is_won_by_defeating_its_captain_and_the_rest_flee() {
             art: None,
         };
         let unit = trpg_core::UnitId(1);
-        let events = state
-            .apply(&Command::Act {
-                unit,
-                dest: pos,
-                action,
-                mount: None,
-            })
-            .ok()?;
+        let events = state.apply(&Command::act(unit, pos, action)).ok()?;
         Some((state, events))
     });
     let (state, events) = won.expect("no tile next to the captain to strike from");

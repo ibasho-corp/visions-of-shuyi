@@ -16,12 +16,7 @@ fn fought() -> (BattleHistory, BattleState, BattleState) {
     let (mut s, _) = BattleState::new(setup(units));
     let mut h = BattleHistory::new(s.clone());
     let before_attack = s.clone();
-    let hit = Command::Act {
-        unit: UnitId(2),
-        dest: p(2, 2),
-        action: attack(4),
-        mount: None,
-    };
+    let hit = Command::act(UnitId(2), p(2, 2), attack(4));
     s.apply(&hit).unwrap();
     h.push(hit);
     s.apply(&Command::EndPhase).unwrap();

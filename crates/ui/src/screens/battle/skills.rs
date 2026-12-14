@@ -310,15 +310,15 @@ pub struct SkillChoice {
 
 /// The command that uses `skill` from `sel`'s path end on `target`.
 pub(super) fn use_command(sel: &Selection, skill: &SkillId, target: Option<UnitId>) -> Command {
-    Command::Act {
-        unit: sel.unit,
-        dest: sel.dest(),
-        action: UnitAction::UseSkill {
+    Command::act(
+        sel.unit,
+        sel.dest(),
+        UnitAction::UseSkill {
             skill: skill.clone(),
             target,
         },
-        mount: sel.mount_flag(),
-    }
+    )
+    .mount(sel.mount_flag())
 }
 
 /// Whether the core accepts `cmd` (applied to a copy).

@@ -219,12 +219,7 @@ fn auto_end_waits_for_the_open_lesson() {
         .collect();
     for u in &ready {
         let action = UnitAction::Wait;
-        s.send(&Command::Act {
-            unit: u.id,
-            dest: u.pos,
-            action,
-            mount: None,
-        });
+        s.send(&Command::act(u.id, u.pos, action));
     }
     for _ in 0..5 {
         step(&mut s, &mut c, &[]);
@@ -511,12 +506,8 @@ fn rewinding_keeps_the_ticks_and_the_lessons_done() {
     wait(&mut waited, 1);
     let knight = &s.state().units()[1];
     let (unit, dest) = (knight.id, knight.pos);
-    s.battle_mut().send(&Command::Act {
-        unit,
-        dest,
-        action: UnitAction::Wait,
-        mount: None,
-    });
+    s.battle_mut()
+        .send(&Command::act(unit, dest, UnitAction::Wait));
     assert_eq!(s.state(), &waited);
     // Rewind, the one point, yes.
     s.press(&mut c, &[Action::Rewind, Action::Confirm, Action::Confirm]);
@@ -527,12 +518,8 @@ fn rewinding_keeps_the_ticks_and_the_lessons_done() {
     s.frame(&mut c, &[Action::CursorDown, Action::CursorRight], 0.0);
     assert!(c.game.campaign_lessons.contains(TEST_LESSON));
     // Done, then a rewind back to the first turn: it stays done.
-    s.battle_mut().send(&Command::Act {
-        unit,
-        dest,
-        action: UnitAction::Wait,
-        mount: None,
-    });
+    s.battle_mut()
+        .send(&Command::act(unit, dest, UnitAction::Wait));
     s.press(&mut c, &[Action::Rewind]);
     s.frame(&mut c, &[Action::Confirm, Action::Confirm], 0.0);
     assert_eq!(s.history().len(), 0);
@@ -1028,12 +1015,7 @@ fn a_unit_acted_fires_on_turn_one_only() {
     let mut state = quick_battle(&c.game.content).unwrap();
     assert!(!fires(&state), "nobody has acted");
     let lord = state.units()[0].clone();
-    let wait = Command::Act {
-        unit: lord.id,
-        dest: lord.pos,
-        action: UnitAction::Wait,
-        mount: None,
-    };
+    let wait = Command::act(lord.id, lord.pos, UnitAction::Wait);
     state.apply(&wait).unwrap();
     assert!(fires(&state));
     // Units are left to act: not everyone has.
@@ -1043,12 +1025,7 @@ fn a_unit_acted_fires_on_turn_one_only() {
         state.apply(&Command::EndPhase).unwrap();
     }
     let lord = state.units()[0].clone();
-    let wait = Command::Act {
-        unit: lord.id,
-        dest: lord.pos,
-        action: UnitAction::Wait,
-        mount: None,
-    };
+    let wait = Command::act(lord.id, lord.pos, UnitAction::Wait);
     state.apply(&wait).unwrap();
     assert!(!fires(&state), "turn 2");
 }
@@ -1097,12 +1074,7 @@ fn the_frames_end_starts_the_lesson_every_unit_having_acted_fires() {
         .cloned()
         .collect();
     for u in &ready {
-        let wait = Command::Act {
-            unit: u.id,
-            dest: u.pos,
-            action: UnitAction::Wait,
-            mount: None,
-        };
+        let wait = Command::act(u.id, u.pos, UnitAction::Wait);
         state.apply(&wait).unwrap();
     }
     let mut s = BattleScreen::new(state).in_battle(QUICK_BATTLE);

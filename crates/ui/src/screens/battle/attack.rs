@@ -478,12 +478,12 @@ impl Targeting {
 
     /// The command that makes the attack.
     pub fn command(&self) -> trpg_core::Command {
-        trpg_core::Command::Act {
-            unit: self.sel.unit,
-            dest: self.sel.dest(),
-            action: self.technique.action(self.target(), &self.with),
-            mount: self.sel.mount_flag(),
-        }
+        trpg_core::Command::act(
+            self.sel.unit,
+            self.sel.dest(),
+            self.technique.action(self.target(), &self.with),
+        )
+        .mount(self.sel.mount_flag())
     }
 }
 
@@ -598,12 +598,7 @@ mod tests {
         assert_eq!(t.preview, forecast_on(UnitId(6)));
         assert_eq!(
             t.command(),
-            Command::Act {
-                unit: UnitId(1),
-                dest: p(7, 2),
-                action: attack(UnitId(6), 1),
-                mount: None,
-            }
+            Command::act(UnitId(1), p(7, 2), attack(UnitId(6), 1))
         );
         // Three targets around (7, 3): the raider left, brigand 4 right,
         // brigand 5 below. Back from the first is the last.

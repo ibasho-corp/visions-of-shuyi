@@ -1283,12 +1283,7 @@ fn step_action_menu(
                 MenuEntry::Attack => return choose_attack(sel, &weapons, state),
                 list => return open_list(list, sel, (state, words)),
             };
-            let cmd = Command::Act {
-                unit: sel.unit,
-                dest: sel.dest(),
-                action,
-                mount: sel.mount_flag(),
-            };
+            let cmd = Command::act(sel.unit, sel.dest(), action).mount(sel.mount_flag());
             apply(cmd)
         }
         Some(MenuEvent::Cancelled) => {
@@ -1741,12 +1736,14 @@ impl Picker for KickTargeting {
         let Some(&keg) = self.kegs.get(self.index) else {
             return (self.back(state), Effect::None);
         };
-        apply(Command::Act {
-            unit: self.sel.unit,
-            dest: self.sel.dest(),
-            action: trpg_core::UnitAction::Kick { keg },
-            mount: self.sel.mount_flag(),
-        })
+        apply(
+            Command::act(
+                self.sel.unit,
+                self.sel.dest(),
+                trpg_core::UnitAction::Kick { keg },
+            )
+            .mount(self.sel.mount_flag()),
+        )
     }
 
     /// The action menu, on `Kick`.
@@ -2273,12 +2270,7 @@ mod tests {
         assert_eq!(mode, Mode::default());
         assert_eq!(
             effect,
-            Effect::Apply(Command::Act {
-                unit: UnitId(1),
-                dest: p(5, 5),
-                action: UnitAction::Wait,
-                mount: None,
-            })
+            Effect::Apply(Command::act(UnitId(1), p(5, 5), UnitAction::Wait))
         );
     }
 
@@ -2320,12 +2312,7 @@ mod tests {
         let (_, effect) = run(lord_menu(&s), &[Action::Confirm], p(5, 5), &s);
         assert_eq!(
             effect,
-            Effect::Apply(Command::Act {
-                unit: UnitId(1),
-                dest: p(5, 5),
-                action: UnitAction::Seize,
-                mount: None,
-            })
+            Effect::Apply(Command::act(UnitId(1), p(5, 5), UnitAction::Seize))
         );
         // Elsewhere, or by a non-lord where the lord must seize: no Seize.
         let sel = selected(&s, &[p(4, 5)]);
@@ -2564,17 +2551,16 @@ mod tests {
         assert_eq!(after, Mode::default());
         assert_eq!(
             effect,
-            Effect::Apply(Command::Act {
-                unit: UnitId(1),
-                dest: p(7, 2),
-                action: UnitAction::Attack {
+            Effect::Apply(Command::act(
+                UnitId(1),
+                p(7, 2),
+                UnitAction::Attack {
                     target: UnitId(6),
                     slot: 0,
                     active: None,
                     art: None,
-                },
-                mount: None,
-            })
+                }
+            ))
         );
     }
 
@@ -2633,17 +2619,16 @@ mod tests {
         assert_eq!(after, Mode::default());
         assert_eq!(
             effect,
-            Effect::Apply(Command::Act {
-                unit: UnitId(1),
-                dest: p(7, 2),
-                action: UnitAction::Attack {
+            Effect::Apply(Command::act(
+                UnitId(1),
+                p(7, 2),
+                UnitAction::Attack {
                     target: UnitId(4),
                     slot: 1,
                     active: None,
                     art: Some(trpg_core::ArtId::new("guard_break")),
-                },
-                mount: None,
-            })
+                }
+            ))
         );
         // Cancel: the arts menu as it was, the cursor on the lord; Cancel
         // again: the action menu, on Arts.
@@ -2765,17 +2750,16 @@ mod tests {
         let c = ctx();
         let before = skirmish(&c, 20);
         let mut after = before.clone();
-        let cmd = Command::Act {
-            unit: UnitId(1),
-            dest: p(7, 2),
-            action: UnitAction::Attack {
+        let cmd = Command::act(
+            UnitId(1),
+            p(7, 2),
+            UnitAction::Attack {
                 target: UnitId(4),
                 slot: 0,
                 active: None,
                 art: None,
             },
-            mount: None,
-        };
+        );
         let events = after.apply(&cmd).unwrap();
         let playback = Playback::new(
             Words::ENGLISH,

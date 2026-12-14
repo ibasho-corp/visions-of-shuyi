@@ -365,12 +365,7 @@ fn a_try_measures_what_each_player_unit_did() {
     );
     let mut state = BattleState::new(battle.setup(GameMode::Classic).clone()).0;
     let events = state
-        .apply(&trpg_core::Command::Act {
-            unit: UnitId(1),
-            dest: tile(5),
-            action: attack(3),
-            mount: None,
-        })
+        .apply(&trpg_core::Command::act(UnitId(1), tile(5), attack(3)))
         .unwrap();
     let exp = events.iter().find_map(|e| match e {
         Event::ExpGained { unit, amount } if *unit == UnitId(1) => Some(i64::from(*amount)),

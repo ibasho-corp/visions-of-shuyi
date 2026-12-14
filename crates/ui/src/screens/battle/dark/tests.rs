@@ -252,12 +252,8 @@ fn an_enemy_acting_in_the_dark_isnt_shown_one_in_sight_is() {
         .find(|u| u.pos == p(7, 4))
         .unwrap()
         .id;
-    let wait = |unit: UnitId, at: Pos| trpg_core::Command::Act {
-        unit,
-        dest: at,
-        action: trpg_core::UnitAction::Wait,
-        mount: None,
-    };
+    let wait =
+        |unit: UnitId, at: Pos| trpg_core::Command::act(unit, at, trpg_core::UnitAction::Wait);
     s.apply_ai(&wait(hidden, p(7, 4)));
     assert!(!matches!(s.mode, Mode::AiAction(_)), "{:?}", s.mode);
     let seen = s

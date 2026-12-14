@@ -113,12 +113,7 @@ pub fn fight(content: &Content, shot: &CombatShot, lead: LeadProfile) -> Result<
     let unit = state
         .unit(shot.attacker)
         .ok_or_else(|| missing(shot.attacker))?;
-    let act = |action| Command::Act {
-        unit: shot.attacker,
-        dest: unit.pos,
-        action,
-        mount: None,
-    };
+    let act = |action| Command::act(shot.attacker, unit.pos, action);
     let tried: Vec<Command> = attacks(unit, shot.target).into_iter().map(act).collect();
     let first_refusal = tried.first().map(|cmd| state.check(cmd));
     let allowed = tried.iter().find(|cmd| state.check(cmd).is_ok()).cloned();

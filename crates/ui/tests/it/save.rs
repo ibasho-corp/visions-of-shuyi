@@ -95,15 +95,7 @@ fn skip_scene(h: &mut Harness) {
 
 /// Wins the test battle and plays on to "Save your progress?".
 fn win(h: &mut Harness) {
-    send(
-        h,
-        &Command::Act {
-            unit: LEAD,
-            dest: FORT,
-            action: UnitAction::Seize,
-            mount: None,
-        },
-    );
+    send(h, &Command::act(LEAD, FORT, UnitAction::Seize));
     // The VICTORY banner, the results (0810: a press fills the bars, a
     // press goes on), then the victory scene.
     h.keys("f");
@@ -120,15 +112,7 @@ fn send(h: &mut Harness, cmd: &Command) {
 
 fn wait_at(h: &mut Harness, unit: UnitId, dest: Pos) {
     let action = UnitAction::Wait;
-    send(
-        h,
-        &Command::Act {
-            unit,
-            dest,
-            action,
-            mount: None,
-        },
-    );
+    send(h, &Command::act(unit, dest, action));
 }
 
 /// The battle on screen and its history, serialised.
