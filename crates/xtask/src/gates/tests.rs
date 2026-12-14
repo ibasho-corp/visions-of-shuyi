@@ -712,7 +712,7 @@ mod pin_fold {
     use super::{classifier, read, repo};
 
     /// A scratch folder that is deleted when the test ends.
-    struct Scratch(PathBuf);
+    pub(super) struct Scratch(pub(super) PathBuf);
 
     impl Drop for Scratch {
         fn drop(&mut self) {
@@ -720,12 +720,12 @@ mod pin_fold {
         }
     }
 
-    fn slashes(path: &Path) -> String {
+    pub(super) fn slashes(path: &Path) -> String {
         path.to_string_lossy().replace('\\', "/")
     }
 
     /// `git <args>` in `dir`, as a test user; its output.
-    fn git(dir: &Path, args: &[&str]) -> String {
+    pub(super) fn git(dir: &Path, args: &[&str]) -> String {
         let out = Command::new("git")
             .args(["-c", "user.name=t", "-c", "user.email=t@t"])
             .args([
@@ -744,7 +744,7 @@ mod pin_fold {
 
     /// Writes each `(path, text)` in `dir` (an empty text deletes it) and
     /// commits them; the new commit.
-    fn commit(dir: &Path, files: &[(&str, &str)]) -> String {
+    pub(super) fn commit(dir: &Path, files: &[(&str, &str)]) -> String {
         for (path, text) in files {
             let path = dir.join(path);
             if text.is_empty() {
@@ -873,5 +873,260 @@ mod pin_fold {
         let (moved, compared) = code(&scratch.0, &game, &private, "other");
         assert_eq!(moved, "true", "{compared}");
         assert!(compared.contains(&other), "{compared}");
+    }
+}
+
+/// Ticket 1505: on a push to a pull request (`synchronize`) whose previous
+/// head had a green run, `changes.yml`'s classifier judges the push alone
+/// when it is docs-only, and the whole pull request otherwise. Run whole on
+/// a scratch repository, with GitHub's API answered by a `gh` function.
+mod since_green {
+    use std::path::Path;
+    use std::process::Stdio;
+
+    use super::pin_fold::{Scratch, commit, git, slashes};
+    use super::{classifier, read};
+
+    /// Answers the classifier's `gh api` calls: the comparison from git,
+    /// the rest from `STUB_SUITE` (the green ci-result's suite), `STUB_RUNS`
+    /// (its runs: `<id> <conclusion> <name>` lines) and `STUB_BASE` (the
+    /// base its detect job recorded).
+    const GH: &str = r#"gh() {
+  local url="" arg range
+  for arg in "$@"; do
+    case "$arg" in repos/*) url=$arg ;; esac
+  done
+  case "$url" in
+    */compare/*)
+      range=${url##*/compare/}
+      if git merge-base --is-ancestor "${range%...*}" "${range#*...}"; then echo ahead; else echo diverged; fi ;;
+    */commits/*/check-runs*) echo "$STUB_SUITE" ;;
+    */check-suites/*) printf '%s\n' "$STUB_RUNS" ;;
+    */annotations) echo "$STUB_BASE" ;;
+    *) return 1 ;;
+  esac
+}
+"#;
+
+    const RUNS: &str = "11 success ci-result\n12 success changes / detect\n13 skipped doc-tests";
+
+    /// A pull request's run: its merge commit, the event's fields and the
+    /// API's answers.
+    struct Run<'a> {
+        merge: &'a str,
+        action: &'a str,
+        before: &'a str,
+        draft: bool,
+        suite: &'a str,
+        runs: &'a str,
+        base: &'a str,
+    }
+
+    /// Runs the classifier on `run`'s merge commit in `game`; its outputs
+    /// and its log.
+    fn classify(scratch: &Path, game: &Path, name: &str, run: &Run) -> (String, String) {
+        git(game, &["checkout", "-q", "--detach", run.merge]);
+        let temp = scratch.join(format!("runner-{name}"));
+        std::fs::create_dir_all(&temp).unwrap();
+        let output = temp.join("output");
+        let script = classifier(&read(".github/workflows/changes.yml")).unwrap();
+        // A file, not `-c`: Windows' command line mangles the stub's quotes.
+        let file = temp.join("classify.sh");
+        std::fs::write(&file, format!("{GH}{script}")).unwrap();
+        let out = crate::assets_pin::bash()
+            .arg(slashes(&file))
+            .current_dir(game)
+            .env("EVENT_NAME", "pull_request")
+            .env("ACTION", run.action)
+            .env("BEFORE", run.before)
+            .env("REPO", "owner/game")
+            .env("DRAFT", if run.draft { "true" } else { "false" })
+            .env("SHA", run.merge)
+            .env("KEY", "")
+            .env("GH_TOKEN", "")
+            .env("STUB_SUITE", run.suite)
+            .env("STUB_RUNS", run.runs)
+            .env("STUB_BASE", run.base)
+            .env("RUNNER_TEMP", slashes(&temp))
+            .env("GITHUB_OUTPUT", slashes(&output))
+            .stdin(Stdio::null())
+            .output()
+            .unwrap();
+        let log = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(out.status.success(), "{name}: {log}");
+        (std::fs::read_to_string(output).unwrap(), log)
+    }
+
+    /// `git merge` of `theirs` into `ours`, as GitHub's merge commit of a
+    /// pull request: `HEAD^1` the base, `HEAD^2` the head.
+    fn merge(game: &Path, ours: &str, theirs: &str) -> String {
+        git(game, &["checkout", "-q", "--detach", ours]);
+        git(game, &["merge", "-q", "--no-ff", "--no-edit", theirs]);
+        git(game, &["rev-parse", "HEAD"])
+    }
+
+    #[test]
+    fn a_docs_push_on_a_green_head_is_judged_alone_and_every_fallback_by_the_whole_pr() {
+        let dir = std::env::temp_dir().join(format!("xtask-since-green-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let scratch = Scratch(dir);
+        let game = scratch.0.join("game");
+        std::fs::create_dir_all(&game).unwrap();
+        git(&game, &["init", "-q"]);
+
+        // main, and a pull request with code (green), then a docs push.
+        let main = commit(&game, &[("src/a.rs", "a\n"), ("README.md", "r\n")]);
+        git(&game, &["switch", "-q", "-c", "pr"]);
+        let green = commit(&game, &[("src/a.rs", "a2\n")]);
+        let docs = commit(
+            &game,
+            &[("tickets/1.md", "t\n"), ("tickets/README.md", "n\n")],
+        );
+        git(&game, &["switch", "-q", "-c", "pr-code", &green]);
+        let code = commit(&game, &[("src/c.rs", "c\n")]);
+        // A head rewritten from main: not a descendant of `green`.
+        git(&game, &["switch", "-q", "-c", "pr-forced", &main]);
+        let forced = commit(&game, &[("src/a.rs", "a2\n"), ("tickets/1.md", "t\n")]);
+        // main moving under the pull request, by code and by docs.
+        git(&game, &["switch", "-q", "-c", "main-code", &main]);
+        let main_code = commit(&game, &[("src/b.rs", "b\n")]);
+        git(&game, &["switch", "-q", "-c", "main-docs", &main]);
+        let main_docs = commit(&game, &[("docs/x.md", "x\n")]);
+
+        let on_docs = merge(&game, &main, &docs);
+        let push = Run {
+            merge: &on_docs,
+            action: "synchronize",
+            before: &green,
+            draft: false,
+            suite: "7",
+            runs: RUNS,
+            base: &main,
+        };
+        let check = |name: &str, run: &Run, code: &str, why: &str| {
+            let (outputs, log) = classify(&scratch.0, &game, name, run);
+            assert!(
+                outputs.contains(&format!("code={code}\n")),
+                "{name}: {outputs}\n{log}"
+            );
+            assert!(log.contains(why), "{name}: no {why:?} in\n{log}");
+            (outputs, log)
+        };
+
+        // The push alone: docs, and doc_crates from that diff.
+        let (outputs, log) = check("alone", &push, "false", "Classifying ");
+        assert!(
+            log.contains(&format!("Classifying {green}..{docs}: the push alone")),
+            "{log}"
+        );
+        assert!(outputs.contains("doc_crates=xtask\n"), "{outputs}");
+        assert!(outputs.contains("workflows=false\n"), "{outputs}");
+        // Each run records the base it tested, unless it is a draft's.
+        assert!(
+            log.contains(&format!("::notice title=Tested base::{main}")),
+            "{log}"
+        );
+        let (_, log) = check(
+            "draft",
+            &Run {
+                draft: true,
+                ..push
+            },
+            "false",
+            "the push alone",
+        );
+        assert!(!log.contains("Tested base"), "{log}");
+
+        // A push with code on the green head.
+        let on_code = merge(&game, &main, &code);
+        check(
+            "code",
+            &Run {
+                merge: &on_code,
+                ..push
+            },
+            "true",
+            "Not judging the push alone: it changes code: src/c.rs",
+        );
+
+        // Each fallback classifies the whole pull request, which has code.
+        let whole = "the whole pull request";
+        for (name, run, why) in [
+            (
+                "opened",
+                Run {
+                    action: "opened",
+                    ..push
+                },
+                whole,
+            ),
+            (
+                "no-before",
+                Run {
+                    before: "0000000000",
+                    ..push
+                },
+                "No previous head.",
+            ),
+            (
+                "no-ci-result",
+                Run { suite: "", ..push },
+                "No green ci-result",
+            ),
+            (
+                "red",
+                Run {
+                    runs: "11 success ci-result\n12 success changes / detect\n14 cancelled test (ubuntu-latest)",
+                    ..push
+                },
+                "a job that didn't pass: test (ubuntu-latest) (cancelled)",
+            ),
+            (
+                "no-base",
+                Run { base: "", ..push },
+                "recorded no tested base",
+            ),
+            (
+                "force-push",
+                Run {
+                    before: &forced,
+                    ..push
+                },
+                "(a force-push)",
+            ),
+        ] {
+            let (_, log) = check(name, &run, "true", why);
+            assert!(
+                log.contains(&format!("Classifying HEAD^1..HEAD: {whole}")),
+                "{name}: {log}"
+            );
+        }
+
+        // main moved since the tested base: code on it falls back, docs don't.
+        let moved_code = merge(&game, &main_code, &docs);
+        check(
+            "main-code",
+            &Run {
+                merge: &moved_code,
+                ..push
+            },
+            "true",
+            "code changed on main since the tested base",
+        );
+        let moved_docs = merge(&game, &main_docs, &docs);
+        check(
+            "main-docs",
+            &Run {
+                merge: &moved_docs,
+                ..push
+            },
+            "false",
+            &format!("base tested {main}, now {main_docs}"),
+        );
     }
 }

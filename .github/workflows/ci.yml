@@ -32,6 +32,10 @@ jobs:
   changes:
     name: changes
     uses: ./.github/workflows/changes.yml
+    permissions:
+      contents: read
+      # The previous head's check runs (ticket 1505).
+      checks: read
     # By name, not `secrets: inherit` (zizmor's secrets-inherit): only for
     # comparing a pin move's trees (ticket 0174).
     secrets:
