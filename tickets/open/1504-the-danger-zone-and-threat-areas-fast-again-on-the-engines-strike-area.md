@@ -5,8 +5,8 @@ type: infra
 milestone: "Engine: carve"
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: blocked
-blocked_by: []
+status: todo
+blocked_by: ["engine#2183"]
 nick_input: none
 completed:
 ---
@@ -50,13 +50,11 @@ Sibling tickets of the retro's *Code structure* bucket: 1503 (the
 
 ## Nick input
 
-None for the game. **Blocked on Nick's OK for the engine step**, as every
-engine step is (AGENTS.md, *Who decides what*): writing the engine
-ticket that clips `strike_area`'s rows to the farthest range. The
-session that gets his OK writes the engine ticket (`engine-change` §2,
-step 1), then sets this ticket's `blocked_by: ["engine#NNNN"]` and
-`status: todo` in the same engine-ticket session's game PR, or in a
-one-line game PR of its own.
+None. Nick OKed the engine step on 2026-12-14: engine#2183
+(`strike_area` walks only the rows within the farthest range) holds the
+change, and its engine PR makes it too. This ticket starts when
+engine#2183 is in the engine's `tickets/done/` and the pin is at or past
+it.
 
 ## Scope
 
@@ -83,10 +81,10 @@ one-line game PR of its own.
 
 ## Implementation steps
 
-1. (Before this ticket is ready.) With Nick's OK, the engine ticket is
-   written and this ticket gets `blocked_by: ["engine#NNNN"]` and
+1. (Done 2026-12-14.) With Nick's OK, the engine ticket engine#2183 is
+   written and this ticket gets `blocked_by: ["engine#2183"]` and
    `status: todo` (Nick input above).
-2. When `engine#NNNN` is in the engine's `tickets/done/` and the pin is at
+2. When `engine#2183` is in the engine's `tickets/done/` and the pin is at
    or past it, or an `engine-pin` PR moves it, start from the moved pin
    (`engine-change` §7; the `engine-pin` skill's review for the engine PRs
    it passes).
