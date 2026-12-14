@@ -40,6 +40,8 @@ Found by 1333 (2026-12-03), on `main` at `89b26e88`:
 - 1333 adds the stage's bursts: `combat-scene`, made at the right
   moment, shows the sword's sparks too.
 
+2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): the drift recurs and goes unreported. #1002 found all 9 shots stale (the test calls the title and key-bindings shots stale too) and filed nothing. Added an art-free check, run by the gates, that each shot's steps reach their moment: it reads the screen and the scene at the end of the steps, never pixels, so the bought art stays out of the gates (ADR-0040).
+
 ## Nick input
 
 None. Verified by the test above and by looking at each remade shot.
@@ -54,12 +56,14 @@ None. Verified by the test above and by looking at each remade shot.
   -- shuyi frame-png --shots`) and commit them.
 - The README's text about a shot only if the shot now shows something
   else.
+- An art-free test, in the gates, that plays each shot's steps on the
+  public files and checks it ends at its moment (step 5).
 
 **Out (do not do):**
 - Any change to Chapter 1's battle, the AI or the game's look to make a
   shot work: change the steps, not the game.
-- Putting the private test in the gates (ADR-0040 keeps the bought art
-  out of them).
+- Putting the private pixel test in the gates (ADR-0040 keeps the
+  bought art out of them). The new check reads screens and scenes only.
 
 ## Implementation steps
 
@@ -71,17 +75,30 @@ None. Verified by the test above and by looking at each remade shot.
    wrong; adjust the steps in `shuyi.ron`'s `shots` and their comment.
 3. Remake every shot and read each picture.
 4. Run the test: it passes.
+5. **Art-free check.** Give each shot in `shuyi.ron`'s `shots` an
+   expected moment the tools can read without the art, for example
+   `expect: "combat"` (the top screen's name) or a scene fact (the
+   forecast panel is open, a fight is on the stage). A test in
+   `crates/tools/src/game_tools/tests.rs`, without
+   `--features private-assets`, plays each shot's steps headless on the
+   public files and fails naming the shot whose steps end elsewhere.
+   If the public stand-ins place Chapter 1's units differently from the
+   private content, run it where CI checks the content out (ADR-0117)
+   and say which in the test's doc comment.
 
 ## Acceptance criteria
 
 - [ ] `cargo test -p trpg-tools --features private-assets the_readme_s_shots` passes.
 - [ ] `shots/combat-scene.png` shows the combat stage mid-strike, and
       `shots/battle-forecast.png` the forecast, as `shuyi.ron` says.
+- [ ] The art-free shot test passes, and fails when `combat-scene`'s
+      last `f f` is dropped (tried, said in the notes).
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- The existing private test; no new one.
+- The existing private test.
+- Integration: the art-free shot test of step 5.
 
 ## Completion notes
 

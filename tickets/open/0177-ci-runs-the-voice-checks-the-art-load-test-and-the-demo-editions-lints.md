@@ -38,6 +38,8 @@ The retro's fourth point (the 192 `skip_without_the_game()` guards) is
 dropped: they go through `there_or_skip` in `crates/content/src/bundle.rs`,
 which already panics in CI.
 
+2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): priority raised to high (work it before the other CI tickets), and an art-free type-check added (step 9). The engine pin #1008 broke `private_assets.rs` (a `match` left with no `_` arm) and nothing saw it: the module compiles only with the `private-assets` feature, `crates/content/build.rs:165–172` asserts the art exists under that feature, so the clippy step (`ci.yml:91–95`) never compiles it, and the Playtest page stayed red about 46 h. The type-check needs no key, so it also runs on fork PRs. Sibling: 1502 fixes that one break; this ticket keeps it from recurring.
+
 ## Nick input
 
 None.
@@ -52,6 +54,10 @@ None.
 - A `ci.yml` job runs clippy and the tests of `trpg-content` under the
   `demo_edition` cfg on those pull requests.
 - ADR-0040 §6 and ADR-0117 §3 say which jobs now fetch what.
+- An art-free type-check of the `private-assets` tests (step 9): an
+  env var lets `build.rs` skip its art assert, the clippy job compiles
+  `-p trpg-content --features private-assets --tests` with it, and the
+  `engine-pin` skill runs the same check before a pin PR.
 
 **Out (do not do):**
 - The `skip_without_the_game()` guards and a local "N skipped" report (CI
@@ -113,6 +119,17 @@ None.
    Add the demo commands to the `run-gates` skill (with `SHUYI_CONTENT`),
    then run `pwsh -File scripts/sync-agent-skills.ps1`. Fix the module
    comment of `private_assets.rs`, which says only the playtest page runs it.
+9. **Art-free type-check.** In `crates/content/build.rs` (the assert at
+   lines 165–172), skip the `assets-private/game` assert when an env var
+   (for example `SHUYI_TYPECHECK_ONLY`) is set, and add it to the
+   `rerun-if-env-changed` lines. Check the file tables it writes still
+   compile without the art (empty tables are fine: nothing runs). In
+   `ci.yml`'s clippy job, add a step with that env var:
+   `cargo clippy -p trpg-content --features private-assets --tests --locked -- -D warnings`.
+   It needs no private key, so it runs on fork PRs too. Add the same
+   command to the `engine-pin` skill's steps, before the pin PR is
+   opened, and to `run-gates`; then run
+   `pwsh -File scripts/sync-agent-skills.ps1`.
 
 ## Acceptance criteria
 
@@ -122,6 +139,10 @@ None.
 - [ ] The Linux `test` log shows both voice tests ran, not skipped.
 - [ ] `private-assets` and `demo-edition` pass on the PR, and a docs-only
       PR skips both.
+- [ ] A throwaway commit that breaks `private_assets.rs` (a `match`
+      with a missing arm) turns the clippy job red on the PR with no art
+      fetched (link the run, then revert it).
+- [ ] `engine-pin` names the type-check before the pin PR.
 - [ ] `zizmor` (the `security` workflow) reports nothing new.
 - [ ] All gates in the `run-gates` skill pass.
 

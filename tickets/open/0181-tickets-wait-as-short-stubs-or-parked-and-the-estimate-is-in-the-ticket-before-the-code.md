@@ -78,6 +78,8 @@ round in one PR with one before/after picture.
 marker warning, so the PR-checks job keeps it beside the size warning;
 if not, nothing to do (0193 adds it to `pr-size`, which this job runs).
 
+2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): new numbers for #958–#1026. The 64 merged PR bodies hold about 33,600 words, and of the 60 tickets moved to `done/` in the window, 2,841 of 9,058 non-blank lines (about 31%) are completion notes. The retro measured rules features 1.4–1.9× over their estimates, 4 of the 6 overruns from tests, with a median test-to-production ratio of 0.8×. Added: a test estimate beside the production one, and a short form for small docs tickets. Bucket siblings: 1507 (the one-line fixes), 1509 (pr-size counts moved blocks once).
+
 ## Nick input
 
 None.
@@ -105,9 +107,13 @@ None.
   planning size (about 2,000 lines, ADR-0101; the engine's `SPLIT_OVER`
   is 1,000, so make it a constant set to the game's number).
   `work-ticket` §3 writes it in the branch's first commit, before any
-  code. The engine's rule (open `feature` or `infra` tickets of effort
+  code. The line also gives tests: for a rules feature, about 1× the
+  production lines unless the ticket says why not. The engine's rule (open `feature` or `infra` tickets of effort
   `high` and above) applies to open tickets, and the PR's own ticket
   needs it whenever the diff has production Rust.
+- **Short-form spec.** `write-ticket`: a docs-only ticket expected
+  under about 100 changed lines is front matter, Context, Scope **In**
+  and acceptance criteria; no Implementation steps or Tests sections.
 - **One PR-checks command and job.** `cargo xtask check-pr` runs, in one
   CI job, the checks folded in from:
   - 0151: the closing lines (`PR size:` present with a measured number
@@ -182,7 +188,8 @@ ships its crate (engine#3448 and #3449, if Nick says yes).
    before more code (ADR-0092)". Make `ticket_id_from_branch` `pub(crate)`.
 6. Docs: `tickets/README.md` (a *Parked tickets* section, as the
    engine's, and *Picking the next ticket*), `TEMPLATE.md` (the
-   estimate line), `write-ticket` (stub rule, step 5's ticket-size line),
+   estimate line, with its test estimate), `write-ticket` (stub rule,
+   the short form for docs tickets under 100 lines, step 5's ticket-size line),
    `work-ticket` §1 (a parked ticket is `blocked`), §3 (the estimate
    line) and §5 (lean notes),
    and an amendment line in ADR-0010's status list. Then run
@@ -212,6 +219,8 @@ coding (`write-ticket` step 5), and name it in 0151, 1174, 1257 and
 - [ ] `ticket-lint` accepts a `Parked:` ticket with `status: blocked`
       and its note, and rejects one without the note; it rejects
       `**Estimated size:** soon`.
+- [ ] `TEMPLATE.md`'s estimate line asks for tests too (about 1× for a
+      rules feature), and `write-ticket` has the docs short form.
 - [ ] With `--base`, a new 80-line ticket blocked by an open `00xx` warns;
       the same ticket on `main` does not.
 - [ ] The PR's own done ticket with 60 lines of notes, or without an
