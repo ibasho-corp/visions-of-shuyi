@@ -1283,7 +1283,7 @@ fn the_session_reads_the_battles_scene_and_paints_its_frame() {
     let error = session.scene().unwrap_err();
     assert!(error.contains("`title`"), "{error}");
     let script = Script::new(vec![frame_png::Step::Keys("Down f Left f".into())]);
-    session.play(&script);
+    session.play(&script).unwrap();
     let scene = session.scene().unwrap();
     assert_eq!(
         (scene.screen.as_str(), scene.kind.as_str()),
@@ -1303,7 +1303,9 @@ fn the_session_reads_the_battles_scene_and_paints_its_frame() {
 
 /// Keys pressed in `session`, one frame each.
 fn press(session: &mut dyn Session, keys: &str) {
-    session.play(&Script::new(vec![frame_png::Step::Keys(keys.into())]));
+    session
+        .play(&Script::new(vec![frame_png::Step::Keys(keys.into())]))
+        .unwrap();
 }
 
 /// The debug menu's "Test world map" (1007): its chapter's title card,
@@ -1863,7 +1865,7 @@ fn bench_played(scenario: &str, playdate: bool) -> Box<dyn Session> {
     } else {
         Trpg.session(&bench.start).unwrap()
     };
-    session.play(&bench.script);
+    session.play(&bench.script).unwrap();
     session.idle(bench.frames);
     session
 }
@@ -1886,7 +1888,7 @@ fn bench_parses(scenario: &str, playdate: bool) -> (usize, usize) {
     };
     session.idle(1);
     let load = parse_count::take();
-    session.play(&bench.script);
+    session.play(&bench.script).unwrap();
     session.idle(bench.frames);
     (load, parse_count::take())
 }
