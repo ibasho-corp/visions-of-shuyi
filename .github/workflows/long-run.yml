@@ -44,7 +44,7 @@ jobs:
       - uses: ./.github/actions/rust-toolchain
       - name: Install macroquad system libraries
         run: |
-          sudo apt-get update
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
           sudo apt-get install -y --no-install-recommends libasound2-dev libx11-dev libxi-dev \
             libgl1-mesa-dev libudev-dev
       # No target/ in the cache (ticket 0171): a build here embeds the

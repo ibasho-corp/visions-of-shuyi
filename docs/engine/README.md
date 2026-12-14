@@ -80,13 +80,31 @@ code now: the game depends on the engine's crates by a git revision.
   `.mcp.json`: its tools are `cargo shuyi`'s operations and a session that
   keeps the game running between calls (`start`, `step`, `scene`,
   `frame_png`, `events`, `reset`, `stop`; the engine's `docs/contract.md`).
-  In a worktree session the first `start` builds that worktree's tool
-  program and holds the call until the build ends (1m 44s on Nick's
-  machine, 2026-11-27); Claude Code sends no other `shuyi` call until it
-  answers, so a `step` waits behind it. The server can answer a task at
-  once instead (engine ADR-0159, ADR-0162), but only on the 2026-07-28
-  protocol to a client that declares the tasks extension, and Claude Code
-  connects on 2025-11-25 without it (ticket 1394).
+  Claude Code runs the main checkout's server, which passes a worktree's
+  calls to that worktree's own server. The first `start` in a worktree
+  builds its tool program and holds the call until the build ends.
+  `start` answers `build_seconds` and `cold_build`: `true` when the build
+  compiled crates that aren't the game's own, as a fresh worktree's first
+  build does (minutes), `false` when it compiled only what changed
+  (seconds). What was seen on 2026-12-14 (Claude Code 2.1.345 in the
+  desktop app, ticket 1494):
+  - **A cold `start`** in a fresh worktree held the call 4m 6s. The agent
+    saw nothing until it answered: Claude Code's MCP log has only its own
+    `still running (30s elapsed)` line every 30 seconds, and no progress
+    from the server. A `docs` call sent in the same message went out
+    only when `start` had answered, so a `step` sent beside a cold
+    `start` waits behind it.
+  - **That cold `start` failed** with `SH3005`: `failed to remove file
+    ...\target\debug\trpg-tools.exe ... Access is denied`. The worktree's
+    own server was running from that file. Calling `start` again
+    answered in 7 seconds (`build_seconds` 7, `cold_build` false). Ticket
+    1511 tracks the failure.
+  - **A warm `start`** answered with `build_seconds` 26 after `cargo shuyi
+    private-assets` had already built the tool program, and with 3 once
+    nothing had changed. Running `private-assets` first in a new worktree,
+    as `work-ticket` §2 says, is what makes the first `start` warm.
+  - **Codex** was not checked: this machine had no Codex to run (ticket
+    1512).
 - **The boundary** is the repository wall now: the engine can't name a
   game crate it can't see. `check-engine-boundary` (1102) retired with the
   move.
@@ -118,6 +136,34 @@ The world map's `open` is `null`, or the list open over it: `list` is
 `focus`. A town of several shops lists them over the map before any shop
 screen opens: `town` is the town's id and `shops` its shops' kinds, in the
 list's order; choosing one opens the `town shop` scene.
+
+**Wait on the scene, not on a guessed `wait`.** `step` takes `until`
+(`path`, a JSON Pointer into the scene's `data`, and `equals`) and
+`max_frames`. After its script it runs frames until that value equals
+`equals`, and it stops at `max_frames` either way. Its answer's `until`
+says whether it was `met` and on which `frame`. An unmet `until` is
+still `ok`, so read `met`. Always give `max_frames`. The values to wait on:
+
+- grid map: `/phase` (`"Player"`, `"Enemy"`, `"Beast"`, `"Other"`), `/outcome`
+  (`null`, then `"Victory"` or `"Defeat"`), `/turn`;
+- world map: `/walking` (`false` once the army has arrived).
+
+The enemy's whole turn in the biggest battle, waited on (run 2026-12-14):
+
+```text
+start: { "start": [{ "flag": "--battle", "value": "side_company_ledger" }] }
+step:  { "script": { "steps": [{ "act": "EndTurn" }, { "act": "Confirm" }] },
+         "until": { "path": "/phase", "equals": "Player" },
+         "max_frames": 3600, "answer": "new" }
+```
+
+It answered `"until": { "met": true, "frame": 964 }`, with `/turn` 2. A
+second `step` with `until` on `/outcome` equal to `"Victory"` and
+`max_frames` 60 answered `{ "met": false, "frame": 1024 }`. Even with
+`answer: "new"`, a met `until` answers the whole frame and scene, because
+both changed. To read one value afterward, call `scene` with `path`
+(`/turn`). Steps press actions by name (`act`), never keys, as
+`bench/`'s scenarios do.
 
 ## Changing the engine from the game
 

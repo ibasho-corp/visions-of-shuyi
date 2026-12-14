@@ -49,8 +49,12 @@ merged or with the local engine checkout on (`cargo xtask engine
   trips it, the `engine-friction` skill's *Sweep*); `pr-size` warns past
   ~3,000 (ADR-0101).
 - **shuyi-checks**: no hard-coded key (keyboard-input skill) or literal
-  screen text (ADR-0045); the skill pack is the pin's (ADR-0097); every
-  target fits (0138, 0140); `app-info` (1199); the rules crate's fence.
+  screen text (ADR-0045); the skill pack is the pin's (ADR-0097);
+  `play.ron`'s scenarios pass (`cargo shuyi verify`, 1493: a failure
+  names the scenario, the value found and the frame; CI's log shows only
+  the scenario and the expectation, ADR-0117, so run it here for the
+  rest); every target fits (0138, 0140); `app-info` (1199); the rules
+  crate's fence.
 - **no-std, playdate, wasm**: the Playdate builds (ADR-0070, 1031, 1055)
   and the web build; CI also packs the device game and the web package.
 - **CI only** (`--list` says why): export, bench, SonarCloud, zizmor, and

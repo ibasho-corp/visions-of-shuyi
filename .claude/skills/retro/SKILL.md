@@ -2,7 +2,7 @@
 name: retro
 description: Run a retrospective with many agents — over the merged PRs since the last retro (what went well, what went wrong, what to change), or as a sweep of the codebase for friction (too many touchpoints, engine candidates, features built but never filled in, slow processes) — verify every finding with skeptics, write the report to docs/research/ and file the surviving action items as tickets. Use when asked for a retro, a retrospective, a look back over recent PRs, or a friction or dev-time analysis. Not for one PR's review (code-review) or for a single engine-friction judgment on one ticket (engine-friction).
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Retro
@@ -41,10 +41,17 @@ the ticket it extends.
 
 ## 2. Fan-out
 
-Use the harness's way to run agents in parallel (Claude Code: the
-Workflow tool when the user asked for many agents or ultracode is on,
-else the Agent tool; elsewhere its subagents; with none, run the lenses
-one after another yourself). About 20 agents is the usual size.
+**Always 20 finding agents**, in both modes, every run: no fewer
+because the range is small, no more because it is big (split a big range
+into two runs instead). The skeptics (§3) and the synthesizer (§4) come
+on top. Name the count in every spawn: "agent 7 of 20".
+
+Invoking this skill is the request for that scale. In Claude Code, run
+the fan-out with the Workflow tool, 20 finding agents plus their
+skeptics, whatever its default size guideline says (this skill's
+instructions are the opt-in); without the Workflow tool, launch 20
+Agent-tool calls in parallel. Elsewhere use the harness's subagents,
+still 20; with none, run the 20 briefs one after another yourself.
 
 Every agent works **read-only**: git, `gh`, grep, file reads and `wc`;
 no edits, no commits and no cargo (another session may be building:
@@ -55,7 +62,8 @@ output (ADR-0040, ADR-0117).
 
 ### PRs mode: readers, then lenses
 
-1. **Readers**, one per ~10 PRs (about 10 agents). For each PR: the body,
+1. **Readers**, 14 agents: the range split into 14 equal slices of
+   consecutive PRs (about 7 each for a 100-PR range). For each PR: the body,
    the diff stat and the diff where it matters, the reviews, the CI runs
    (`gh pr view N --json ...`, `gh pr checks N`, `gh run list --branch`),
    and the ticket it closed. Each returns per PR: what it delivered, on or
@@ -63,7 +71,7 @@ output (ADR-0040, ADR-0117).
    its CI or the diff stat), follow-up fixes it needed (a later PR fixing
    it), CI reruns and red runs, and anything that went notably **well**
    (shipped clean, removed code, unblocked the path).
-2. **Lenses**, each across all PRs in the range (about 6 agents): churn and
+2. **Lenses**, 6 agents, each across all PRs in the range: churn and
    redundancy (work redone or undone), prioritization (critical path vs
    self-generated work), CI cost (minutes, repeats, cancels), process
    overhead (ticket and doc lines vs code, pin-only PRs), technical design,
@@ -71,7 +79,10 @@ output (ADR-0040, ADR-0117).
 
 ### Sweep mode: lenses only
 
-About 10 agents, one lens each:
+20 agents: the ten lenses below, two agents each. Agent A of a lens
+measures the code and files as they are now; agent B measures the git
+history (co-change, churn, fix-after-fix, effort by week). The skeptic
+of a lens gets both agents' findings.
 
 | Lens | Looks for |
 | ---- | --------- |
@@ -115,7 +126,8 @@ skeptics as each lens finishes, not after all of them.
 One synthesizer merges the verified findings (many share a root cause),
 drops the refuted ones and writes the report:
 
-1. **How it was run** — the mode, the range, the agent counts, the outcome
+1. **How it was run** — the mode, the range, the agent counts (20
+   finders plus the skeptics), the outcome
    (how many confirmed, weakened, covered, refuted).
 2. **Headline** — 4–6 plain bullets.
 3. **Action items** — a table: proposed ticket, priority, size, Nick?,

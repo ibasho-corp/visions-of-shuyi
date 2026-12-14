@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-14
 ---
 
 # 1493 — The game's play.ron: scenarios `cargo shuyi verify` plays, as a gate and in CI
@@ -73,13 +73,13 @@ None.
 
 ## Acceptance criteria
 
-- [ ] `cargo shuyi verify` passes locally and in CI, with at least the
+- [x] `cargo shuyi verify` passes locally and in CI, with at least the
   three scenarios above.
-- [ ] `cargo xtask gates` runs `verify` in `shuyi-checks`.
-- [ ] A scenario changed to expect a wrong value fails with its name and
+- [x] `cargo xtask gates` runs `verify` in `shuyi-checks`.
+- [x] A scenario changed to expect a wrong value fails with its name and
   the frame (checked once by hand, said in the PR).
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -88,5 +88,35 @@ None.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `play.ron` at the root: `about`; `win`/`lose` as the grid map scene's
+  `/scene/data/outcome` (`Victory`/`Defeat`); three scenarios: the title
+  opens; New game (Classic, the first familiarity answer, the lead's
+  Start, the chapter card, 56 Confirms through the opening scenes)
+  reaches the first battle's grid map scene on turn 1, the player's
+  phase, no outcome; a cursor move and Confirm on the map pick the unit
+  below the lead (`/scene/text` holds its path). Steps name Actions only.
+- `cargo shuyi verify` is in `cargo xtask gates`' shuyi-checks gate and a
+  step of CI's shuyi-checks job; a test in `gates/tests.rs` checks both.
+- Private text and CI's log (step 3): the CI step doesn't wait for engine
+  3784 (still open). It writes verify's output to a file in
+  `$RUNNER_TEMP`, prints only the lines `play.ron`'s own text makes (each
+  scenario's pass/FAIL, the failed expectation, the count), then deletes
+  the file. The value found (`/scene/text` is the whole private map) and
+  the frame (the opening's lines) never reach the log; locally `cargo
+  shuyi verify` shows them.
+- Checked by hand: `path (4,13)` changed to `path (4,14)` failed with
+  `FAIL  a cursor move and Confirm pick the unit below the lead`, the
+  expectation, the value found and the frame, exit 1; restored.
+- `run-gates` names the scenarios under shuyi-checks; AGENTS.md has a
+  paragraph pointing at `cargo shuyi verify --guide`.
+- Deviations: the third scenario starts on the first battle with
+  `--battle ch01` instead of after New game, so a change in the opening
+  scenes' length fails only the second scenario. The second's Confirm
+  count is the scenes' length: a story import that changes it fails
+  `verify` on its own PR, and `play.ron`'s comment says how to find the
+  new count. A build without the private content has no battles, so
+  `verify` needs the content, as CI's shuyi-checks job has.
+
+GDD: no system change.
+
+Nothing for the playtest: tooling only, no rule or look changed.

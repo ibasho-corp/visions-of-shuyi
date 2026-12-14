@@ -47,6 +47,11 @@ resource tools); Codex doesn't, so there read the hit's `path` in the
 engine at the pin (`cargo xtask engine`) or the copied skill. The
 `shuyi-*` skills stay copied into `.claude/skills/` (ADR-0097's status).
 
+`cargo shuyi verify --guide` prints the game's controls by screen, read
+from the keymap, and `play.ron`'s scenarios: read it before playing the
+game headlessly (`cargo shuyi run`, the MCP session). `cargo shuyi
+verify` plays the scenarios (the `run-gates` skill).
+
 ## Who decides what
 
 - **Nick (owner)** decides *game design*: stats, combat, magic, progression,

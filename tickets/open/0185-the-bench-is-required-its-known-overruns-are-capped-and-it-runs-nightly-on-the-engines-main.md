@@ -32,6 +32,8 @@ required. Of its blockers only 1248 is still open. This ticket makes
 the job required now, with each known overrun capped. Bringing the
 cursor sweep back under is 1285.
 
+2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): a known overrun outlives its reason. #986 (2026-12-04) put `battle-cursor-sweep` back in `KNOWN_OVER` until 1472; the pin #1008 (2026-12-11) moved past the engine fix, engine 3292, but 1472 still sits at `todo` and `ci.yml:801–805` still lists the four keys. 1285 is done, so the cursor sweep's line now names 1472. Added step 7: a line expires when a pin passes the engine ticket it names. 1472 is ready now and can be worked before this ticket.
+
 ## Nick input
 
 None. Verified by unit tests and by CI going red on a capped overrun
@@ -46,6 +48,8 @@ None. Verified by unit tests and by CI going red on a capped overrun
   never uploaded or cached (step 4).
 - A nightly bench of the game on the engine's `main` (step 5).
 - The rule in two skills and `docs/targets.md` (step 6).
+- A known-over line that names an engine ticket expires when the pin
+  passes it (step 7).
 
 **Out (do not do):**
 - Bringing any number under its budget: the cursor sweep is 1285, the
@@ -84,8 +88,8 @@ tests, the rest docs).
 2. **The list.** Write `bench/known-over.txt` from the four keys in the
    `Bench` step's `KNOWN_OVER` (`ci.yml`, the `bench` job). Use the values
    of the latest `bench-report` artifact on `main`, with tickets 1248
-   (three keys) and 1285 (`battle-cursor-sweep`). If 1285 is done first,
-   leave its key out. Point the `Bench` step at `cargo xtask bench-gate`
+   (three keys) and 1472 (`battle-cursor-sweep`; 1285 is done). If 1472
+   is done first, leave its key out. Point the `Bench` step at `cargo xtask bench-gate`
    and drop the env var.
 3. **Required.** Add `bench` to `ci-result`'s `needs` and rewrite the
    comments above the `bench` and `ci-result` jobs.
@@ -135,6 +139,13 @@ tests, the rest docs).
    Run `pwsh -File scripts/sync-agent-skills.ps1`. Update `docs/targets.md`
    (*Running it*, *Over budget*) for the file, the cap, the content
    package and the nightly run.
+7. **Expiry by pin** (2026-12-14 retro). A line may add an optional
+   fourth field, the engine ticket whose fix it waits for
+   (`engine#3292`). `cargo xtask engine-pin --check` (or the pin PR's
+   `engine-pin` skill step) reports each such line whose engine ticket
+   the new pin passes, and the `engine-pin` skill says: in the pin PR,
+   rerun the bench and take the line out, or open (or schedule) the
+   game ticket that does, linked in the PR body.
 
 ## Acceptance criteria
 
@@ -147,6 +158,8 @@ tests, the rest docs).
       content-and-art export, and no job uploads that package.
 - [ ] A `workflow_dispatch` run of `engine-bench.yml` finishes and its
       log shows the compare output; its link is in the PR body.
+- [ ] A fixture list line naming an engine ticket inside the pin is
+      reported by the pin check (unit test).
 - [ ] Both skills and `docs/targets.md` state the cap rule;
       `sync-agent-skills.ps1 -Check` passes.
 - [ ] All gates in the `run-gates` skill pass.
