@@ -239,6 +239,36 @@ pub fn changes_light_line(changes: &str) -> Vec<String> {
         })
 }
 
+/// The `apt-get update` lines of `text` (a workflow or a script, `file`)
+/// with no `||` after them on the same line, one line each naming the file
+/// and the line (ticket 1500). A runner image can carry a third-party apt
+/// source that answers 403, so the update exits 100 after it refreshed
+/// every Ubuntu list; written `apt-get update || echo "::warning::..."`
+/// with the install on its own line, the step's status is the install's.
+/// An `&&` or `;` between the update and the `||` doesn't count: the `||`
+/// then guards a different command.
+pub fn apt_updates_without_fallback(file: &str, text: &str) -> Vec<String> {
+    let mut problems = Vec::new();
+    for (at, line) in text.lines().enumerate() {
+        let code = uncomment(line);
+        let Some(start) = code.find("apt-get update") else {
+            continue;
+        };
+        let after = &code[start + "apt-get update".len()..];
+        let guarded = after
+            .find("||")
+            .is_some_and(|or| !after[..or].contains("&&") && !after[..or].contains(';'));
+        if !guarded {
+            problems.push(format!(
+                "{file}:{}: `apt-get update` with no `|| echo \"::warning::...\"` after it: \
+                 a failing third-party apt source would stop the step (ticket 1500)",
+                at + 1
+            ));
+        }
+    }
+    problems
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -393,5 +423,26 @@ jobs:
             changes_light_line("  a|b/*) echo \"workflow, tested by xtask: $path\"; x ;;\n"),
             ["a", "b/*"]
         );
+    }
+
+    #[test]
+    fn an_apt_update_is_followed_by_or_alone() {
+        let passing = "      - run: |\n          sudo apt-get update || echo \"::warning::x\"\n          \
+                       sudo apt-get install -y libx11-dev\n          # apt-get update in a comment\n";
+        assert_eq!(
+            apt_updates_without_fallback("ok.yml", passing),
+            Vec::<String>::new()
+        );
+        let failing = "steps:\n  - run: sudo apt-get update && sudo apt-get install -y x\n  \
+                       - run: |\n      apt-get update\n      apt-get update -q && x || echo y\n      \
+                       apt-get update; true || echo y\n";
+        let problems = apt_updates_without_fallback("bad.yml", failing);
+        assert_eq!(problems.len(), 4, "{problems:?}");
+        for (problem, line) in problems.iter().zip([2, 4, 5, 6]) {
+            assert!(
+                problem.starts_with(&format!("bad.yml:{line}: ")),
+                "{problem}"
+            );
+        }
     }
 }

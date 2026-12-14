@@ -914,6 +914,43 @@ mod tests {
         assert!(problems.is_empty(), "{}", problems.join("\n"));
     }
 
+    /// A third-party apt source that fails stops no CI step: every
+    /// `apt-get update` in `.github/` and `scripts/` has a `||` after it
+    /// (ticket 1500).
+    #[test]
+    fn every_apt_update_in_ci_lets_the_install_run() {
+        fn walk(dir: &std::path::Path, out: &mut Vec<PathBuf>) {
+            for entry in std::fs::read_dir(dir).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    walk(&path, out);
+                } else {
+                    out.push(path);
+                }
+            }
+        }
+        let root = repo_root();
+        let mut files = Vec::new();
+        walk(&root.join(".github"), &mut files);
+        walk(&root.join("scripts"), &mut files);
+        let mut problems = Vec::new();
+        let mut updates = 0;
+        for file in files {
+            let Ok(text) = std::fs::read_to_string(&file) else {
+                continue;
+            };
+            let name = file
+                .strip_prefix(&root)
+                .unwrap()
+                .to_string_lossy()
+                .replace('\\', "/");
+            updates += text.matches("apt-get update").count();
+            problems.extend(ci_rules::apt_updates_without_fallback(&name, &text));
+        }
+        assert!(updates >= 18, "{updates}");
+        assert!(problems.is_empty(), "{}", problems.join("\n"));
+    }
+
     /// The runner images preinstall different toolchains, which rust-cache
     /// hashes into its key: every rust-cache step comes after the step that
     /// keeps only the pinned one (ticket 1465).

@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-14
 ---
 
 # 1500 — A failing third-party apt source no longer stops the game's CI: every apt-get update lets the install run, with a warning
@@ -55,10 +55,10 @@ None.
 
 ## Acceptance criteria
 
-- [ ] No `apt-get update` in `.github/` or `scripts/` without `||`.
-- [ ] The guard fails on a fixture with one, naming its line.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] No `apt-get update` in `.github/` or `scripts/` without `||`.
+- [x] The guard fails on a fixture with one, naming its line.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -66,5 +66,23 @@ None.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- All 18 `apt-get update` sites (ci.yml 8, mutants.yml 5, playtest.yml,
+  private-land.yml, proptest-explore.yml, long-run.yml, release.yml's
+  sniper container) now read `apt-get update || echo "::warning::..."`
+  with the install on its own line; a one-line `run:` became a `run: |`
+  block. `scripts/` had none.
+- Guard: `ci_rules::apt_updates_without_fallback` names the file and line
+  of an update with no `||` after it (an `&&` or `;` before the `||`
+  doesn't count); `every_apt_update_in_ci_lets_the_install_run` scans every
+  file under `.github/` and `scripts/`, and
+  `an_apt_update_is_followed_by_or_alone` checks it on a passing and a
+  failing fixture.
+- zizmor on the seven changed workflows: the same findings before and
+  after (47 pre-existing `self-repository` helps).
+- Deviation: the ticket counted about 19 sites; there were 18.
+- GDD: no system change (CI tooling).
+- Follow-ups: none.
+
+### For the Act 1 playtest (1064)
+
+Nothing for the playtest: CI tooling only.
