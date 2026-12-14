@@ -712,7 +712,7 @@ mod pin_fold {
     use super::{classifier, read, repo};
 
     /// A scratch folder that is deleted when the test ends.
-    struct Scratch(PathBuf);
+    pub(super) struct Scratch(pub(super) PathBuf);
 
     impl Drop for Scratch {
         fn drop(&mut self) {
@@ -720,12 +720,12 @@ mod pin_fold {
         }
     }
 
-    fn slashes(path: &Path) -> String {
+    pub(super) fn slashes(path: &Path) -> String {
         path.to_string_lossy().replace('\\', "/")
     }
 
     /// `git <args>` in `dir`, as a test user; its output.
-    fn git(dir: &Path, args: &[&str]) -> String {
+    pub(super) fn git(dir: &Path, args: &[&str]) -> String {
         let out = Command::new("git")
             .args(["-c", "user.name=t", "-c", "user.email=t@t"])
             .args([
@@ -744,7 +744,7 @@ mod pin_fold {
 
     /// Writes each `(path, text)` in `dir` (an empty text deletes it) and
     /// commits them; the new commit.
-    fn commit(dir: &Path, files: &[(&str, &str)]) -> String {
+    pub(super) fn commit(dir: &Path, files: &[(&str, &str)]) -> String {
         for (path, text) in files {
             let path = dir.join(path);
             if text.is_empty() {
@@ -873,5 +873,299 @@ mod pin_fold {
         let (moved, compared) = code(&scratch.0, &game, &private, "other");
         assert_eq!(moved, "true", "{compared}");
         assert!(compared.contains(&other), "{compared}");
+    }
+}
+
+/// Ticket 1505: on a push to a pull request (`synchronize`) whose previous
+/// head had a green run, `changes.yml`'s classifier judges the push alone
+/// when it is docs-only, and the whole pull request otherwise. Run whole on
+/// a scratch repository, with GitHub's API answered by a `gh` function.
+mod since_green {
+    use std::path::Path;
+    use std::process::Stdio;
+
+    use super::pin_fold::{Scratch, commit, git, slashes};
+    use super::{classifier, read};
+
+    /// Answers the classifier's `gh api` calls: the comparison from git,
+    /// the rest from `STUB_SUITE` (the green ci-result's suite), `STUB_RUNS`
+    /// (its runs: `<id> <conclusion> <name>` lines) and `STUB_BASE` (the
+    /// base its detect job recorded).
+    const GH: &str = r#"gh() {
+  local url="" arg range
+  for arg in "$@"; do
+    case "$arg" in repos/*) url=$arg ;; esac
+  done
+  case "$url" in
+    */compare/*)
+      range=${url##*/compare/}
+      if git merge-base --is-ancestor "${range%...*}" "${range#*...}"; then echo ahead; else echo diverged; fi ;;
+    */commits/*/check-runs*) echo "$STUB_SUITE" ;;
+    */check-suites/*) printf '%s\n' "$STUB_RUNS" ;;
+    */annotations) echo "$STUB_BASE" ;;
+    *) return 1 ;;
+  esac
+}
+"#;
+
+    const RUNS: &str = "11 success ci-result\n12 success changes / detect\n13 skipped doc-tests";
+
+    /// A pull request's run: its merge commit, the event's fields and the
+    /// API's answers.
+    struct Run<'a> {
+        merge: &'a str,
+        action: &'a str,
+        before: &'a str,
+        draft: bool,
+        suite: &'a str,
+        runs: &'a str,
+        base: &'a str,
+    }
+
+    /// Runs the classifier on `run`'s merge commit in `game`; its outputs
+    /// and its log.
+    fn classify(scratch: &Path, game: &Path, name: &str, run: &Run) -> (String, String) {
+        git(game, &["checkout", "-q", "--detach", run.merge]);
+        let temp = scratch.join(format!("runner-{name}"));
+        std::fs::create_dir_all(&temp).unwrap();
+        let output = temp.join("output");
+        let script = classifier(&read(".github/workflows/changes.yml")).unwrap();
+        // A file, not `-c`: Windows' command line mangles the stub's quotes.
+        let file = temp.join("classify.sh");
+        std::fs::write(&file, format!("{GH}{script}")).unwrap();
+        let out = crate::assets_pin::bash()
+            .arg(slashes(&file))
+            .current_dir(game)
+            .env("EVENT_NAME", "pull_request")
+            .env("ACTION", run.action)
+            .env("BEFORE", run.before)
+            .env("REPO", "owner/game")
+            .env("DRAFT", if run.draft { "true" } else { "false" })
+            .env("SHA", run.merge)
+            .env("KEY", "")
+            .env("GH_TOKEN", "")
+            .env("STUB_SUITE", run.suite)
+            .env("STUB_RUNS", run.runs)
+            .env("STUB_BASE", run.base)
+            .env("RUNNER_TEMP", slashes(&temp))
+            .env("GITHUB_OUTPUT", slashes(&output))
+            .stdin(Stdio::null())
+            .output()
+            .unwrap();
+        let log = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(out.status.success(), "{name}: {log}");
+        (std::fs::read_to_string(output).unwrap(), log)
+    }
+
+    /// `git merge` of `theirs` into `ours`, as GitHub's merge commit of a
+    /// pull request: `HEAD^1` the base, `HEAD^2` the head.
+    fn merge(game: &Path, ours: &str, theirs: &str) -> String {
+        git(game, &["checkout", "-q", "--detach", ours]);
+        git(game, &["merge", "-q", "--no-ff", "--no-edit", theirs]);
+        git(game, &["rev-parse", "HEAD"])
+    }
+
+    /// A scratch repository: `main`, a pull request with code whose head
+    /// `green` passed, and the heads and bases the cases merge.
+    struct Fixture {
+        scratch: Scratch,
+        game: std::path::PathBuf,
+        main: String,
+        green: String,
+        docs: String,
+        code: String,
+        forced: String,
+        main_code: String,
+        main_docs: String,
+    }
+
+    impl Fixture {
+        fn new(test: &str) -> Self {
+            let dir = std::env::temp_dir()
+                .join(format!("xtask-since-green-{test}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).unwrap();
+            let scratch = Scratch(dir);
+            let game = scratch.0.join("game");
+            std::fs::create_dir_all(&game).unwrap();
+            git(&game, &["init", "-q"]);
+            let main = commit(&game, &[("src/a.rs", "a\n"), ("README.md", "r\n")]);
+            git(&game, &["switch", "-q", "-c", "pr"]);
+            let green = commit(&game, &[("src/a.rs", "a2\n")]);
+            let docs = commit(
+                &game,
+                &[("tickets/1.md", "t\n"), ("tickets/README.md", "n\n")],
+            );
+            git(&game, &["switch", "-q", "-c", "pr-code", &green]);
+            let code = commit(&game, &[("src/c.rs", "c\n")]);
+            // A head rewritten from main: not a descendant of `green`.
+            git(&game, &["switch", "-q", "-c", "pr-forced", &main]);
+            let forced = commit(&game, &[("src/a.rs", "a2\n"), ("tickets/1.md", "t\n")]);
+            // main moving under the pull request, by code and by docs.
+            git(&game, &["switch", "-q", "-c", "main-code", &main]);
+            let main_code = commit(&game, &[("src/b.rs", "b\n")]);
+            git(&game, &["switch", "-q", "-c", "main-docs", &main]);
+            let main_docs = commit(&game, &[("docs/x.md", "x\n")]);
+            Self {
+                scratch,
+                game,
+                main,
+                green,
+                docs,
+                code,
+                forced,
+                main_code,
+                main_docs,
+            }
+        }
+
+        /// The merge commit of `head` onto `base`.
+        fn merge(&self, base: &str, head: &str) -> String {
+            merge(&self.game, base, head)
+        }
+
+        /// A docs push on the green head, `main` unmoved, on `merge`.
+        fn push<'a>(&'a self, merge: &'a str) -> Run<'a> {
+            Run {
+                merge,
+                action: "synchronize",
+                before: &self.green,
+                draft: false,
+                suite: "7",
+                runs: RUNS,
+                base: &self.main,
+            }
+        }
+
+        /// Runs `run`, asserts its `code` output and that its log says
+        /// `why`; its outputs and log.
+        fn check(&self, name: &str, run: &Run, code: &str, why: &str) -> (String, String) {
+            let (outputs, log) = classify(&self.scratch.0, &self.game, name, run);
+            assert!(
+                outputs.contains(&format!("code={code}\n")),
+                "{name}: {outputs}\n{log}"
+            );
+            assert!(log.contains(why), "{name}: no {why:?} in\n{log}");
+            (outputs, log)
+        }
+    }
+
+    #[test]
+    fn a_docs_push_on_a_green_head_is_judged_alone() {
+        let f = Fixture::new("alone");
+        let merge = f.merge(&f.main, &f.docs);
+        let push = f.push(&merge);
+        let (outputs, log) = f.check("alone", &push, "false", "the push alone");
+        let (green, docs) = (&f.green, &f.docs);
+        assert!(
+            log.contains(&format!("Classifying {green}..{docs}: the push alone")),
+            "{log}"
+        );
+        // doc_crates and workflows from the push's own diff.
+        assert!(outputs.contains("doc_crates=xtask\n"), "{outputs}");
+        assert!(outputs.contains("workflows=false\n"), "{outputs}");
+        // Each run records the base it tested, unless it is a draft's.
+        assert!(
+            log.contains(&format!("::notice title=Tested base::{}", f.main)),
+            "{log}"
+        );
+        let draft = Run {
+            draft: true,
+            ..push
+        };
+        let (_, log) = f.check("draft", &draft, "false", "the push alone");
+        assert!(!log.contains("Tested base"), "{log}");
+    }
+
+    #[test]
+    fn a_code_push_on_a_green_head_is_code() {
+        let f = Fixture::new("code");
+        let merge = f.merge(&f.main, &f.code);
+        f.check(
+            "code",
+            &f.push(&merge),
+            "true",
+            "Not judging the push alone: it changes code: src/c.rs",
+        );
+    }
+
+    #[test]
+    fn each_fallback_classifies_the_whole_pull_request() {
+        let f = Fixture::new("fallback");
+        let merge = f.merge(&f.main, &f.docs);
+        let push = f.push(&merge);
+        let red =
+            "11 success ci-result\n12 success changes / detect\n14 cancelled test (ubuntu-latest)";
+        let whole = "the whole pull request";
+        for (name, run, why) in [
+            (
+                "opened",
+                Run {
+                    action: "opened",
+                    ..push
+                },
+                whole,
+            ),
+            (
+                "no-before",
+                Run {
+                    before: "0000000000",
+                    ..push
+                },
+                "No previous head.",
+            ),
+            (
+                "no-ci-result",
+                Run { suite: "", ..push },
+                "No green ci-result",
+            ),
+            (
+                "red",
+                Run { runs: red, ..push },
+                "a job that didn't pass: test (ubuntu-latest) (cancelled)",
+            ),
+            (
+                "no-base",
+                Run { base: "", ..push },
+                "recorded no tested base",
+            ),
+            (
+                "force-push",
+                Run {
+                    before: &f.forced,
+                    ..push
+                },
+                "(a force-push)",
+            ),
+        ] {
+            let (_, log) = f.check(name, &run, "true", why);
+            assert!(
+                log.contains(&format!("Classifying HEAD^1..HEAD: {whole}")),
+                "{name}: {log}"
+            );
+        }
+    }
+
+    #[test]
+    fn main_moving_by_code_falls_back_and_by_docs_does_not() {
+        let f = Fixture::new("main");
+        let moved_code = f.merge(&f.main_code, &f.docs);
+        f.check(
+            "main-code",
+            &f.push(&moved_code),
+            "true",
+            "code changed on main since the tested base",
+        );
+        let moved_docs = f.merge(&f.main_docs, &f.docs);
+        f.check(
+            "main-docs",
+            &f.push(&moved_docs),
+            "false",
+            &format!("base tested {}, now {}", f.main, f.main_docs),
+        );
     }
 }
