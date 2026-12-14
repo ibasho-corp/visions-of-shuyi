@@ -272,6 +272,26 @@ fn the_army_goes_round_an_unwon_battle_when_it_can() {
 }
 
 #[test]
+fn of_two_routes_as_short_the_army_takes_the_one_whose_places_sort_first() {
+    let mut m = map();
+    m.nodes.push(node("west", NodeKind::Empty, vec![]));
+    m.nodes.push(node("north", NodeKind::Empty, vec![]));
+    m.nodes.push(node("fork", NodeKind::Empty, vec![]));
+    // The road through `west` is listed first; `north` sorts first.
+    m.roads.extend([
+        road("camp", "west"),
+        road("west", "fork"),
+        road("camp", "north"),
+        road("north", "fork"),
+    ]);
+    let c = campaign();
+    assert_eq!(
+        m.route("camp", "fork", &c),
+        Some(vec!["camp".into(), "north".into(), "fork".into()])
+    );
+}
+
+#[test]
 fn a_won_battle_is_passed_through() {
     let mut c = campaign();
     c.clear_node(&map(), "ch1", Some("ch02"), None);

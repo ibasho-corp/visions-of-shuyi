@@ -141,3 +141,32 @@ fn plan_error(root: &std::path::Path, stage: Option<&str>, input: &AutobalanceIn
         Err(e) => e,
     }
 }
+
+#[test]
+fn apply_refuses_an_edit_the_file_refuses_and_writes_nothing() {
+    let root = root("autobalance-refused");
+    let shown = "assets-test/battles/test_too_hard.ron";
+    let source = bundle::file("battles/test_too_hard.ron").unwrap_or_default();
+    let mut text = BattleText::parse(shown, "test_too_hard", &source).unwrap();
+    // Not one RON value: the file refuses it.
+    text.foes[0].template = Some("brig\"and".to_owned());
+    let content = Arc::new(trpg_content::load_embedded().unwrap());
+    let file = root.join(shown);
+    let error = write(&file, shown, &TunedBattle::new(text, content)).unwrap_err();
+    assert!(error.contains("can't be written"), "{error}");
+    assert!(!file.exists());
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn the_undo_names_each_edit() {
+    let at = |p: &str| shuyi_assets::ron_text::Pointer::parse(p).unwrap();
+    let undo = [
+        Edit::replace(at("/enemies/0/level"), "Some(2)"),
+        Edit::remove(at("/enemies/3")),
+    ];
+    assert_eq!(
+        undo_text("b.ron", &undo),
+        "undo of b.ron (2 edits, in order):\n  replace /enemies/0/level Some(2)\n  remove /enemies/3\n"
+    );
+}

@@ -884,10 +884,13 @@ every option.
 (`assets/battles/<id>.ron`, or the test files' `assets-test/battles/`).
 Only the enemy list is rewritten: everything else, comments too, stays as
 written; a changed enemy keeps its own line with only the changed fields
-rewritten (`level: Some(4)` added or replaced), a copy goes on its own
-line after its original, and a removed enemy's line goes with it. The
-comment lines above a removed enemy go too, unless it was the list's
-first. Review the diff and the `after` report before committing it.
+rewritten (`level: Some(4)` added or replaced), a copy goes after its
+original (on a line of its own when the list puts one a line), and a
+removed enemy's line goes with it; the comment lines above it stay, for
+you to keep or delete. The edits land all together or not at all: one
+the file refuses is an error, and nothing is written. The edits that
+undo it are printed (`undo of <file>`). Review the diff and the `after`
+report before committing it.
 
 Autobalance is a dev tool Claude runs; CI never runs it, only the
 playtest.

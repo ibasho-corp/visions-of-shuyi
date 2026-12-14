@@ -2,15 +2,18 @@
 //! written back over the file's own text. Only the enemy list changes:
 //! the rest of the file, comments too, stays as written. An enemy that
 //! changes keeps its own text, only the changed fields rewritten; one
-//! added is a copy of its original's text on its own line after it; one
-//! removed takes the comment lines just above it with it.
+//! added is a copy of its original's text, put in at its place in the
+//! list; one removed goes with its line, and the comment lines above it
+//! stay (as `ron_text`'s `remove` leaves them: no author's words are
+//! dropped by a tool). The whole change is one `ron_text::apply` (ticket
+//! 1496): every edit lands or none does, and its undo is kept.
 use crate::prelude::*;
 
 use alloc::sync::Arc;
 use core::fmt::Write as _;
 use core::ops::Range;
 
-use shuyi_assets::ron_text;
+use shuyi_assets::ron_text::{self, Applied, Edit, EditError, Pointer};
 use trpg_core::{BattleDef, ItemId, Level, LoadoutDef};
 
 use super::{BattleRefs, RawEnemy, from_source};
@@ -120,69 +123,116 @@ impl BattleText {
 
     /// The battle as the content check loads it.
     pub fn load(&self, refs: &BattleRefs<'_>) -> Result<BattleDef, Vec<ContentError>> {
-        from_source(&self.file.path, &self.file.stem, &self.text(), refs)
+        let text = self.text().map_err(|e| vec![e])?;
+        from_source(&self.file.path, &self.file.stem, &text, refs)
     }
 
     /// The file's text with the changed enemy list.
-    pub fn text(&self) -> String {
-        let File { source, spans, .. } = &*self.file;
-        let (Some(first), Some(last)) = (spans.first(), spans.last()) else {
-            return source.clone();
-        };
-        let mut out = source[..first.start].to_owned();
-        for (k, foe) in self.foes.iter().enumerate() {
-            if k > 0 {
-                match foe.entry {
-                    e if !foe.copy && e > 0 => out += &source[spans[e - 1].end..spans[e].start],
-                    e => {
-                        out += ",\n";
-                        out += &ron_text::indent_at(source, spans[e].start);
-                    }
-                }
-            }
-            out += &self.foe_text(foe);
-        }
-        let tail = &source[last.end..];
-        out += if self.foes.is_empty() {
-            tail.trim_start_matches(',')
-        } else {
-            tail
-        };
-        out
+    ///
+    /// # Errors
+    ///
+    /// The edit the file refused, naming it ([`written`](Self::written)).
+    pub fn text(&self) -> Result<String, ContentError> {
+        self.written().map(|applied| applied.text)
     }
 
-    /// `foe`'s entry text: its entry's, the fields it changed rewritten.
-    fn foe_text(&self, foe: &Foe) -> String {
-        let File { source, spans, .. } = &*self.file;
+    /// The file's text with the changed enemy list, and the edits that undo
+    /// it: one [`ron_text::apply`] of the edits from the file to the foes, every edit
+    /// kept or none.
+    ///
+    /// # Errors
+    ///
+    /// The edit the file refused, naming it.
+    pub fn written(&self) -> Result<Applied, ContentError> {
+        let File { path, source, .. } = &*self.file;
+        let refused =
+            |e: EditError| ContentError::new(path, format!("the enemy list can't be written: {e}"));
+        ron_text::apply(source, &self.edits().map_err(refused)?).map_err(refused)
+    }
+
+    /// The edits from the file as authored to [`foes`](Self::foes): each
+    /// entry no foe keeps removed, then the list put in order (an entry
+    /// moved, a copy added with its original's text), then each foe's
+    /// changed fields set.
+    fn edits(&self) -> Result<Vec<Edit>, EditError> {
+        let File {
+            source,
+            spans,
+            entries,
+            ..
+        } = &*self.file;
+        let kept: Vec<bool> = (0..entries.len())
+            .map(|i| self.foes.iter().any(|f| f.entry == i && !f.copy))
+            .collect();
+        let mut edits = Vec::new();
+        for i in (0..entries.len()).rev().filter(|&i| !kept[i]) {
+            edits.push(Edit::remove(Pointer::parse(&format!("/enemies/{i}"))?));
+        }
+        // The entry each item of the list is, as the edits so far leave it.
+        let mut list: Vec<usize> = (0..entries.len()).filter(|&i| kept[i]).collect();
+        for (k, foe) in self.foes.iter().enumerate() {
+            let here = list
+                .iter()
+                .skip(k)
+                .position(|&e| e == foe.entry && !foe.copy);
+            match here.map(|j| j + k) {
+                Some(j) if j == k => {}
+                Some(j) => {
+                    edits.push(Edit::move_to(
+                        Pointer::parse(&format!("/enemies/{j}"))?,
+                        Pointer::parse(&format!("/enemies/{k}"))?,
+                    ));
+                    let e = list.remove(j);
+                    list.insert(k, e);
+                }
+                None => {
+                    let original = &source[spans[foe.entry].clone()];
+                    edits.push(Edit::add(
+                        Pointer::parse(&format!("/enemies/{k}"))?,
+                        original,
+                    ));
+                    list.insert(k, foe.entry);
+                }
+            }
+            self.field_edits(k, foe, &mut edits)?;
+        }
+        Ok(edits)
+    }
+
+    /// The edits that set the fields `foe`, item `k` of the list, changed
+    /// from its entry's.
+    fn field_edits(&self, k: usize, foe: &Foe, edits: &mut Vec<Edit>) -> Result<(), EditError> {
         let authored = &self.file.entries[foe.entry];
-        let mut text = source[spans[foe.entry].clone()].to_owned();
+        let mut set = |field: &str, given: bool, value: String| -> Result<(), EditError> {
+            let path = Pointer::parse(&format!("/enemies/{k}/{field}"))?;
+            edits.push(if given {
+                Edit::replace(path, value)
+            } else {
+                Edit::add(path, value)
+            });
+            Ok(())
+        };
         if foe.template != authored.template
             && let Some(t) = &foe.template
         {
-            text = set_field(text, "template", &format!("\"{t}\""));
+            set("template", authored.template.is_some(), format!("\"{t}\""))?;
         }
         if foe.level != authored.level
             && let Some(level) = foe.level
         {
-            text = set_field(text, "level", &format!("Some({level})"));
+            set("level", authored.level.is_some(), format!("Some({level})"))?;
         }
         if foe.pos != authored.pos {
-            text = set_field(text, "pos", &format!("({}, {})", foe.pos.0, foe.pos.1));
+            set("pos", true, format!("({}, {})", foe.pos.0, foe.pos.1))?;
         }
         if foe.loadout != authored.loadout
             && let Some(loadout) = &foe.loadout
         {
-            text = set_field(text, "loadout", &format!("Some({})", loadout_text(loadout)));
+            let value = format!("Some({})", loadout_text(loadout));
+            set("loadout", authored.loadout.is_some(), value)?;
         }
-        text
+        Ok(())
     }
-}
-
-/// Entry `text` with field `key` set to `value`. The entry read as a
-/// struct and every value given is one RON value, so the edit can't fail;
-/// if it did, the text would stay as it is.
-fn set_field(text: String, key: &str, value: &str) -> String {
-    ron_text::set_field(&text, &[], key, value).unwrap_or(text)
 }
 
 fn entry(e: &RawEnemy) -> Entry {

@@ -25,8 +25,8 @@ use shuyi_assets::target::GraphicsTier;
 use shuyi_cli::frame_png::one_bit_picture;
 use shuyi_cli::prelude::{
     AutobalanceInput, AutobalancePlan, GameArg, GameBake, GameLang, GameOption, GameTools,
-    Headless, Image, OneBitSkin, Painter, PlaytestInput, PlaytestPlan, Record, ReplayRun, Script,
-    Session, Shot,
+    Headless, Image, Importers, OneBitSkin, Painter, PlaytestInput, PlaytestPlan, Record,
+    ReplayRun, Script, Session, Shot,
 };
 use shuyi_platform::prelude::ContentError;
 use shuyi_platform::prelude::test::{SessionRecord, Stamps, Tries};
@@ -353,6 +353,13 @@ impl GameTools for Trpg {
         balance::plan(&crate::repo_root(), stage, input)
     }
 
+    /// The engine's kinds and the game's content files' ([`importers`],
+    /// ticket 1497): what `import` reads a file as and `patch` checks it
+    /// with.
+    fn importers(&self) -> Importers {
+        importers::importers()
+    }
+
     /// The keymap file's buttons and every screen's actions.
     fn controls(&self) -> Option<Result<Box<dyn Controls>, String>> {
         let content = trpg_content::load_embedded().map_err(|e| e.to_string());
@@ -646,6 +653,7 @@ fn shown(errors: &[trpg_content::ContentError]) -> String {
 }
 
 pub mod balance;
+mod importers;
 mod one_bit;
 mod plays;
 mod scene;
