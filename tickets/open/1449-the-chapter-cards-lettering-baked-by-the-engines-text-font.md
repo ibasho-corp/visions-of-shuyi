@@ -37,8 +37,8 @@ game's format registry (`crates/content/src/formats/tests.rs`). Engine
 [--glyphs <chars>]`, which writes `<stem>.ron` and its page
 `<stem>_0.png` (white, the coverage as alpha with `--smooth`), the stem
 being the font file's own (`crates/cli/src/text_font.rs` at the pin).
-Engine 2334 (text runs placed in pixels) is still open, so the card
-keeps drawing each glyph as a sprite; only the bake and the format move.
+Engine 2334 (text runs placed in pixels) is in since the pin move of
+2026-12-13 (engine #905): the card draws each line as a text run.
 
 ## Nick input
 
@@ -51,13 +51,12 @@ it before and after, side by side in the PR.
 - Both sizes baked by `text-font` and checked in under `assets/title/`.
 - `crates/content/src/lettering.rs` reads a `ProportionalFont` through
   `formats::load` in place of `FontAtlasDef` and its `ink`.
-- The card's layout keeps its ink spacing (ADR-0128: the gap tuned by
-  eye) from each glyph's `rect` and `offset`, not `advance` or kerning.
+- The card draws each line as a text run (`buf.add_text`), keeping its
+  ink spacing (ADR-0128: the gap tuned by eye; step 5).
 - The game's `lettering` command and its code deleted.
 - ADR-0128's *Consequences* and the friction log's row updated.
 
 **Out (do not do):**
-- Drawing the card with the engine's text runs (engine 2334, open).
 - Changing the sizes, the font or the spacing.
 - 1300's Playdate heap work: either order works. If 1300 lands first and
   leaves the sheets out of the Playdate's loads, keep that, naming the
@@ -86,21 +85,28 @@ it before and after, side by side in the PR.
 4. `crates/content/src/lettering.rs`: `Sheet` holds the
    `ProportionalFont` and its page's `ImageId`; `sheet` loads it with
    `formats::load` and checks every glyph of `LETTERING_GLYPHS`.
-5. `crates/ui/src/screens/chapter_card/glyph.rs`: `layout` takes a
-   glyph's inked width from its `rect.w` and its place from `offset`;
-   the capitals' top and bottom (`ink.capitals`, for centring) come from
-   the capitals' `offset` and `rect.h`; a space keeps today's width (a
-   quarter of the old sheet's `cell_w`: note the number before deleting
-   it). The card's snapshot shows whether anything moved.
+5. The game answers `GameData::fonts` with a `FontTable` holding both
+   baked fonts (`FontTable::insert`; a font's pages are found beside its
+   file, so `title/chapter_name_0.png` must be in the image table).
+   `crates/ui/src/screens/chapter_card/glyph.rs` draws each line with
+   `buf.add_text` in a `TextStyle` (`TextAlign` centre, the line's
+   colour), and `layout` and `letter` go (about 60 lines). Keep the
+   tuned ink spacing (ADR-0128's gap, `cell_h/14+1`, not the TTF's
+   advance) by writing each glyph's `advance` in the baked RON as its
+   inked width plus that gap, or take `text-font`'s advances if the
+   before/after `frame-png` shows no visible change (the acceptance
+   picture decides). The cell-font fallback stays: check that every char
+   is in the font before the run (a run draws `?` for a missing glyph).
+   The card's snapshot shows whether anything moved.
 6. Delete `crates/tools/src/lettering.rs`, the `lettering` command and
    its test in `crates/tools/src/main.rs`, its name in
    `crates/xtask/src/lib.rs` and `crates/xtask/src/main.rs`'s help, and
    `fontdue` from `crates/tools/Cargo.toml` if nothing else in
    `trpg-tools` uses it. (`fontdue` stays in `Cargo.lock`: `macroquad`
    depends on it.)
-7. ADR-0128's *Consequences*: the bake is the engine's; the drawing
-   waits on 2334. The friction log's 2026-11-17 row (0812) says what
-   moved.
+7. ADR-0128's *Consequences* and the friction log's 2026-11-17 row
+   (0812): both engine tickets (2224, 2334) are in and the stand-in is
+   gone.
 8. Ticket 1448 also edits `lettering.rs`'s RON writer: whichever of the
    two lands second drops its edit there.
 
@@ -120,7 +126,7 @@ it before and after, side by side in the PR.
 ## Tests required
 
 - Unit: the lettering loads both fonts and has every glyph of
-  `LETTERING_GLYPHS`; `layout`'s widths from the new font.
+  `LETTERING_GLYPHS`; a line's width as a text run in the new font.
 - Property: none.
 - Snapshot / integration: the `chapter_card` snapshot; the frame-png
   pictures in the PR.

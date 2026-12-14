@@ -182,9 +182,18 @@ fn share(dt: f32, whole: f32) -> f32 {
 }
 
 /// Whether anything was pressed this frame: a key (bound or not, or held
-/// long enough to repeat) or a controller button.
+/// long enough to repeat) or a controller button. A mouse button and a
+/// bare Shift, Ctrl or Alt are keys a keymap binds (engine 2415), but none
+/// counts here: a click doesn't end the prompt (`docs/design/title-screen.md`),
+/// and a modifier alone must not start the menu before the layout picker.
 pub(crate) fn pressed(input: &FrameInput) -> bool {
-    !input.actions.is_empty() || !input.pressed_chords().is_empty() || input.pad_pressed()
+    !input.actions.is_empty() || key_pressed(input) || input.pad_pressed()
+}
+
+/// Whether a key went down this frame, leaving out the mouse's buttons and
+/// a modifier alone (they are the keys that take no Shift).
+fn key_pressed(input: &FrameInput) -> bool {
+    input.pressed_chords().iter().any(|c| c.key.takes_shift())
 }
 
 /// Where the title keeps the backdrop it last showed ([`Storage`] key), so
@@ -802,13 +811,15 @@ impl Screen<Shuyi> for TitleScreen {
     }
 }
 
-/// Whether this frame's only press was the mouse's (or a touch's): no key
-/// went down, bound or not, and no controller button. The title's "press
-/// any key or button" isn't ended by one (`docs/design/title-screen.md`).
+/// Whether this frame's only press was the mouse's (a click, a touch or
+/// another of its buttons) or a modifier alone: no other key went down,
+/// bound or not, and no controller button. The title's "press any key or
+/// button" isn't ended by one (`docs/design/title-screen.md`), though the
+/// engine ends its wait on each (engine PRs 521 and 902).
 fn clicked_alone(input: &FrameInput) -> bool {
-    input.pointer().is_some_and(|p| p.pressed)
-        && input.pressed_chords().is_empty()
-        && !input.pad_pressed()
+    let clicked = input.pointer().is_some_and(|p| p.pressed);
+    let mouse_or_modifier = input.pressed_chords().iter().any(|c| !c.key.takes_shift());
+    (clicked || mouse_or_modifier) && !key_pressed(input) && !input.pad_pressed()
 }
 
 #[cfg(test)]

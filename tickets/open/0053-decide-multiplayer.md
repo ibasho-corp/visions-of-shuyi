@@ -104,6 +104,20 @@ so a turn match's drop and reconnect can be tested without machines.
 None of it is lockstep for turns or a relay (1140's rest, 1141): count
 those in options 2 and 5 as before.
 
+**Since the pin move of 2026-12-13 (`670e4f93` → `c9b95f1a`):** lockstep
+for turns is built (#909, 1140, engine ADR-0215) over `TurnRules`, which
+the game's `BattleState` already implements (`docs/engine/boundary.md`,
+item 7). It commits each roll and reveals it after the move, catches up
+a peer that comes back, finds a desync by hash and refuses another
+build. It costs about 78 KB in a web build (#932). It plays only over
+the in-memory network today: the relay (1141) and LAN play (1143) are
+still parked, so options 2 and 5 still count a relay or Steam's relay as
+unbuilt. A command must hold no float, no skipped field and no untagged
+enum. The game's `Command::Act` skips its `mount` field when `None` (so
+older play records read the same), so an online option's tickets need a
+small change there (send `mount` always, or a lockstep-only command
+form): count it in the size of options 2 and 5.
+
 What Steam gives (Nick: "doesn't steam provide servers somehow"), as told
 to him on 2026-10-05; **re-check against Valve's Steamworks documentation
 on the day**:
@@ -118,7 +132,9 @@ on the day**:
   game, so they can be cheated).
 - **Other costs:** a modded game could compute the dice before a move is
   committed, so each roll needs a secret part from both sides that is only
-  revealed after the move is locked in (technical; the agent's job). The web
+  revealed after the move is locked in. The engine's lockstep does this
+  commit-reveal (since the pin move of 2026-12-13), so it is no longer a
+  cost on the game. The web
   build can't use Steam, so web ↔ Steam play needs a relay of our own.
 
 ## Nick input

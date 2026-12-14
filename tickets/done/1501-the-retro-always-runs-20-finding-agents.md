@@ -70,9 +70,8 @@ The skill's version is 1.1. The retro ran as 14 readers and 6 lenses
 (20 finding agents), 6 skeptics and 1 synthesizer: 25 lens findings,
 9 confirmed, 15 weakened, 1 already covered, 0 refuted. CI's doc-tests found a break on main from #1025 (1492): xtask's
 `every_markdown_file_the_code_reads_is_tested` read `crates/README.md`
-as a crate. `markdown_the_code_reads` now skips an entry of `crates/`
-with no `Cargo.toml`. The fix was first filed in 1502 and moved here,
-since this PR couldn't go green without it. The retro's tickets were
+as a crate. This PR fixed it, then PR #1027 landed the same
+fix on main first, so the merge of main kept #1027's version. The retro's tickets were
 renumbered past PR #1027's 1493–1500, and its apt-retry ticket was
 dropped as a duplicate of #1027's 1500 (an amendment held until that
 merges). Rule out for

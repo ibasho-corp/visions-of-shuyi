@@ -51,9 +51,8 @@ A second break on main came to light while the retro's PR ran its gates
 entry of `crates/` as a crate folder, so it panics on
 `crates/README.md/Cargo.toml` (NotFound). #1025 changed only docs, so
 its CI skipped the tests; the next PR that touches code goes red.
-That one-line fix landed in the retro's own PR (#1028, ticket 1501),
-whose doc-tests it turned red, so this ticket keeps only the Playtest
-page.
+PR #1027 fixed that one on main, so this ticket keeps only the
+Playtest page.
 
 Sibling tickets of the retro's *Fix now* bucket: 0177 (amended).
 

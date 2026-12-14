@@ -6,7 +6,7 @@ milestone: Post–Chapter 1
 model: opus-5.5 / gpt-6.1-sol
 effort: high
 status: todo
-blocked_by: ["1017"]
+blocked_by: ["1017", "0781"]
 nick_input: none
 completed:
 ---
@@ -40,7 +40,15 @@ None.
 - Battle files may list `scripts: [(moment: PhaseStart | AfterAction,
   script: "...")]`.
 - Each script sees the same read-only view as 1017 plus the battle's
-  objective state, and returns a list of outcomes from a closed set.
+  objective state, and decides at its moment whether to start a sequence.
+  What a moment does is an `EventSequence<Outcome>` run by a
+  `SequenceRunner` kept in `BattleState` (since the pin move of
+  2026-12-13, engine #900). `Do(outcome)` cues are the closed outcome
+  set, `Dialogue(scene)` plays through the existing
+  `Event::SceneTriggered` path, `finish` comes back as a command, and
+  `Wait(n)` counts phases. The script decides, not the sequence, because
+  a sequence's `If` reads story variables only, while this ticket's
+  conditions (a boss below half HP, both bridges held) read battle state.
 - Outcomes become ordinary `Event`s through existing code paths, so
   playback, rewind and saves need nothing new.
 - A custom objective: `objective: Script("...")` whose script returns
@@ -53,12 +61,28 @@ for scripts (1085 only names them).
 ## Implementation steps
 
 1. Read ADR-0030, ADR-0035, `turn-structure.md`, 1017's code and the
-   battle's objective checks in `crates/core/src/battle*`.
-2. Add the battle-file fields to `trpg-content`'s battle loader, with
-   validation (script exists, compiles, moment is known).
-3. Run the scripts at their moments in `core`, turning outcomes into
-   events. Order: objectives as today, then scripts in file order (write it
-   in the ADR's table if it isn't there).
+   battle's objective checks in `crates/core/src/battle*`. Also
+   `cargo shuyi docs SequenceRunner` and the engine book's *Scenes that
+   wait*.
+2. Add the battle-file fields to `trpg-content`'s battle loader. The
+   sequences a battle's moments start are files read by
+   `shuyi_assets::sequence::SequenceRon<Outcome>`, registered in
+   `trpg-content`'s `formats::register` (the listing test in
+   `crates/content/src/formats/tests.rs` gains its row), and checked by
+   `sequence::check(&sources, scenes, decls)` (engine #922). That check
+   already refuses an unknown `Run`, a cycle, a chain past `MAX_DEPTH`,
+   `Wait(0)`, an unknown scene and an undeclared or wrongly typed
+   variable, each with file and line. It takes the content's
+   `StoryDecls`, which 0781's step 2 builds. The game keeps only the
+   checks that a battle names a known sequence id, that the script
+   compiles and that the moment is known.
+3. Run the scripts at their moments in `core`; a script that fires starts
+   its sequence in the `SequenceRunner`, and each `Do(outcome)` becomes
+   ordinary events. Order: objectives as today, then scripts in file
+   order (write it in the ADR's table if it isn't there). The runner is
+   plain state that saves, hashes and replays with the rules (engine
+   ADR-0212), so rewind and replay of a scripted outcome come from it,
+   not from game code.
 4. Test mod battles: a bridge that turns to water on turn 3, and a "hold both
    bridges" objective (no plain villages since 0069).
 

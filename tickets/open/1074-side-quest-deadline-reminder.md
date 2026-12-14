@@ -6,7 +6,7 @@ milestone: Post–Chapter 1
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
 status: todo
-blocked_by: ["1007"]
+blocked_by: ["1007", "0781"]
 blocks: ["1064"]
 nick_input: none
 completed:
@@ -65,10 +65,34 @@ checklist (1064).
 1. Read `world-structure.md` (*Side quest rewards*), 1007's node data and
    world-map state, and its screen's view/skin split.
 2. Add the deadline to the side-quest node data, its validation and
-   `assets/` README docs; default `ActEnd`.
+   `assets/` README docs; default `ActEnd`. With step 3's `QuestLog`, its
+   `QuestDef`s come from one `quest` file per act, read by
+   `shuyi_assets::quest::QuestRon` and checked by
+   `quest::check(files, english, sequences, decls)` (engine #940). That
+   check already refuses a duplicate id, an unknown text key (the title
+   and objective lines against `assets/lang/en`), an unknown variable and
+   a character id in a test, each with file and line. The world-map node
+   names its quest id, and the game checks only that the id exists. If
+   step 3 keeps its own rule, record that this format goes unused too.
 3. In `core`: close quests when their deadline passes or their character
    dies, through `Command` → `Event`; a query listing discovered open
-   quests with deadlines.
+   quests with deadlines. The campaign keeps the side quests' states in a
+   `shuyi_core::quest::QuestLog` (engine #923), with one `QuestDef` per
+   side-quest node:
+   - `starts_when`: its discovery.
+   - One objective: its battle won.
+   - `fails_when`: its deadline passed or its character dead.
+
+   Each is a story variable the campaign sets once 0781 gives it a
+   `StoryState`. A quest test refuses a character's id, so death needs
+   its own variable. `update`'s `Failed` is the "closes" event and
+   `Started` the discovery. The log keeps a failed or done quest so,
+   which is this ticket's property test, and it saves and hashes with the
+   campaign. The deadline query reads the log's `Active` entries.
+   Caveat: "discovered" today is `WorldMap::is_shown` (one road from an
+   open place), so the campaign must mirror that, and `Cleared`/`Alive`,
+   as variables. If that mirror costs more than step 5's 150 lines, note
+   it here and keep the game's own rule.
 4. In `ui`: the info line and the map-menu list (view + skin), text keys in
    the language packs (`cargo shuyi check-text`).
 5. Expected size: about 150 production lines (one data field and its check,
