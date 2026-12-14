@@ -47,7 +47,12 @@ layouts:
 2. For each candidate, whether it's free in both layouts (right-handed:
    arrows + A S D F row; left-handed: WASD + J K L ; row) or would share
    with another action (allowed, since `DialogueLog` is its own group,
-   but say what it shares with).
+   but say what it shares with). Since the pin move of 2026-12-13 a bare
+   Shift, Ctrl or Alt can be a default key: a keymap binds them (engine
+   2415), and the Key bindings screen puts one back in a slot when it is
+   let go alone (engine 2420). So a bare modifier may be a candidate; say
+   which actions' chords it would also go down with (`Shift+Space` for
+   `ToggleAutoEnd`).
 3. Ask Nick to pick per layout. Also ask: should the mouse wheel open it
    on builds with a mouse? (The game is keyboard-first; a yes is a new
    input, so it would be its own ticket.)
