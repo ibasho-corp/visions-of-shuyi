@@ -45,7 +45,10 @@ fn a_missing_folder_is_made_empty_and_dated_before_any_build() {
     );
     let dated = changed(&folder);
     assert_eq!(dated, SystemTime::UNIX_EPOCH + MADE);
-    assert!(dated < started, "{dated:?} isn't before the run, {started:?}");
+    assert!(
+        dated < started,
+        "{dated:?} isn't before the run, {started:?}"
+    );
     let _ = fs::remove_dir_all(&root);
 }
 

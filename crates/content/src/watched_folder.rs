@@ -17,7 +17,7 @@ use std::time::{Duration, SystemTime};
 
 /// The time a folder [`make_dated`] makes carries, since the Unix epoch:
 /// 2000-01-01, before any build.
-pub const MADE: Duration = Duration::from_secs(946_684_800);
+pub const MADE: Duration = Duration::from_hours(262_968);
 
 /// Makes `folder`, empty, if it isn't there, dated [`MADE`]. A folder
 /// already there is left as it is. Something filling it later (a clone)
