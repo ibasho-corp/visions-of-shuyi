@@ -257,7 +257,7 @@ impl<K: ContentKind> Format for ContentRon<K> {
 /// a piece its message quotes (`"brigand"`, `(99, 99)`). The loaders check
 /// a value after it is read, where its line is gone; `patch` and `import`
 /// answer each problem at its line.
-fn placed(error: ContentError, source: &str) -> ContentError {
+pub(super) fn placed(error: ContentError, source: &str) -> ContentError {
     if error.line.is_some() {
         return error;
     }

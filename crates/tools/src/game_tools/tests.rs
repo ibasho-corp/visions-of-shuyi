@@ -2330,3 +2330,68 @@ fn a_problem_with_no_line_is_placed_at_what_it_quotes() {
     );
     assert_eq!(quoted("no quotes (unclosed"), Vec::<&str>::new());
 }
+
+/// Ticket 1497: each content file reads as its kind, in its own folder
+/// only: a battle elsewhere isn't one.
+#[test]
+fn each_content_file_reads_as_its_kind_in_its_folder() {
+    let dir = temp_dir("importers-kinds");
+    let root = repo_root();
+    let files = [
+        (
+            "assets-test/worldmaps/test_world.ron",
+            "worldmaps/test_world.ron",
+            "world map",
+        ),
+        (
+            "assets-test/skirmishes/test_world.ron",
+            "skirmishes/test_world.ron",
+            "skirmish pool",
+        ),
+        ("assets/data/classes.ron", "data/classes.ron", "class table"),
+        ("assets/data/items.ron", "data/items.ron", "item table"),
+    ];
+    let importers = Trpg.importers();
+    for (from, to, kind) in files {
+        let path = dir.join(to);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::copy(root.join(from), &path).unwrap();
+        let read = import(&importers, &dir, &ImportInput::new(to))
+            .result
+            .unwrap();
+        let kinds: Vec<&str> = read.read_as.iter().map(|r| r.kind.as_str()).collect();
+        assert_eq!(kinds, [kind], "{to}: {:?}", read.errors);
+        assert!(read.read_as[0].summary.starts_with(&format!("{kind}: ")));
+    }
+    fs::create_dir_all(dir.join("elsewhere")).unwrap();
+    fs::copy(
+        root.join("assets-test/battles/test.ron"),
+        dir.join("elsewhere/test.ron"),
+    )
+    .unwrap();
+    let mut input = ImportInput::new("elsewhere/test.ron");
+    input.kind = Some("battle".into());
+    let read = import(&importers, &dir, &input).result.unwrap();
+    assert_eq!(read.read_as, []);
+    assert!(
+        read.errors
+            .iter()
+            .any(|e| e.message.contains("not a battle")),
+        "{:?}",
+        read.errors
+    );
+}
+
+/// Ticket 1497: a problem keeps the line it has, and one quoting nothing
+/// in the file stays without one.
+#[test]
+fn a_problem_keeps_its_line_or_stays_without_one() {
+    use super::importers::placed;
+    let source = "(\n    pos: (99, 99),\n)";
+    let at = placed(ContentError::new("f", "x (99, 99)").at(7, None), source);
+    assert_eq!(at.line, Some(7));
+    let found = placed(ContentError::new("f", "x (99, 99)"), source);
+    assert_eq!(found.line, Some(2));
+    let none = placed(ContentError::new("f", "x \"nowhere\""), source);
+    assert_eq!(none.line, None);
+}
