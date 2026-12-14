@@ -6,11 +6,12 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use shuyi_cli::contract::{check, clip, lint, playtest, replay, target};
+use shuyi_cli::contract::patch::{self, PatchInput, PatchOutput};
+use shuyi_cli::contract::{Answer, check, clip, lint, playtest, replay, target};
 use shuyi_cli::font_atlas::{ATLAS_RANGES, AtlasChars, ONE_BIT_FILE, read_font};
 use shuyi_cli::frame_png::{self, Options};
 use shuyi_cli::lang_status::{self, Part};
-use shuyi_cli::prelude::{Project, decode_png};
+use shuyi_cli::prelude::{ImportInput, Project, decode_png, import};
 use shuyi_platform::prelude::text::{CellWidths, FontAtlasDef};
 use trpg_core::{Loot, RandomSkirmish};
 use trpg_ui::screens::{CampScreen, TownScreen, WorldMapScreen};
@@ -2225,5 +2226,202 @@ fn every_export_without_a_bin_can_pick_its_program() {
             r#"export: `trpg-app` has programs ["visions-of-shuyi", "story-preview"]"#,
             r#"demo: `trpg-app` has programs ["visions-of-shuyi", "story-preview"]"#,
         ]
+    );
+}
+
+/// A fresh folder holding the test battle (`assets-test/battles/test.ron`)
+/// at `battles/test.ron`, as `import` and `patch` read it (ticket 1497).
+fn battle_folder(name: &str) -> (PathBuf, String) {
+    let dir = temp_dir(&format!("importers-{name}"));
+    fs::create_dir_all(dir.join("battles")).unwrap();
+    let source = fs::read_to_string(repo_root().join("assets-test/battles/test.ron")).unwrap();
+    fs::write(dir.join("battles/test.ron"), &source).unwrap();
+    (dir, source)
+}
+
+/// `patch`'s answer on `battles/test.ron` under `dir`: its ops `ops`
+/// (JSON), from the hash it answers with none.
+fn patch_battle(dir: &Path, ops: serde_json::Value) -> Answer<PatchOutput> {
+    let importers = Trpg.importers();
+    let file = "battles/test.ron";
+    let read = patch::patch(&importers, dir, &PatchInput::new(file, Vec::new()));
+    let mut input = PatchInput::new(file, serde_json::from_value(ops).unwrap());
+    input.base = Some(read.result.unwrap().hash);
+    patch::patch(&importers, dir, &input)
+}
+
+/// Ticket 1497: `import` reads a battle file as the game's battle kind, and
+/// only as that.
+#[test]
+fn import_reads_a_battle_as_the_games_battle_kind() {
+    let (dir, _) = battle_folder("import");
+    let answer = import(
+        &Trpg.importers(),
+        &dir,
+        &ImportInput::new("battles/test.ron"),
+    );
+    let read = answer.result.unwrap();
+    let kinds: Vec<&str> = read.read_as.iter().map(|r| r.kind.as_str()).collect();
+    assert_eq!(kinds, ["battle"], "{:?}", read.errors);
+    assert!(
+        read.read_as[0].summary.starts_with("battle: test on "),
+        "{}",
+        read.read_as[0].summary
+    );
+}
+
+/// Ticket 1497: a patch that leaves the battle unreadable (an enemy off
+/// its map) is refused with the line, and the file keeps its bytes.
+#[test]
+fn a_patch_that_breaks_a_battle_is_refused_with_its_line() {
+    let (dir, source) = battle_folder("refused");
+    let answer = patch_battle(
+        &dir,
+        serde_json::json!([{ "op": "replace", "path": "/enemies/0/pos", "value": "(99, 99)" }]),
+    );
+    assert!(!answer.ok);
+    let out = answer.result.unwrap();
+    assert!(!out.written);
+    assert_eq!(out.kinds, ["battle"]);
+    assert_ne!(out.errors, []);
+    assert!(
+        out.errors.iter().all(|e| e.line.is_some()),
+        "{:?}",
+        out.errors
+    );
+    assert_eq!(
+        fs::read_to_string(dir.join("battles/test.ron")).unwrap(),
+        source
+    );
+}
+
+/// Ticket 1497: a good patch is written, and its inverse brings the
+/// file's bytes back.
+#[test]
+fn the_inverse_of_a_good_patch_restores_the_battle() {
+    let (dir, source) = battle_folder("inverse");
+    let answer = patch_battle(
+        &dir,
+        serde_json::json!([{ "op": "replace", "path": "/clear_gold", "value": "600" }]),
+    );
+    let out = answer.result.unwrap();
+    assert!(out.written, "{:?} {:?}", out.errors, answer.limits);
+    assert_ne!(
+        fs::read_to_string(dir.join("battles/test.ron")).unwrap(),
+        source
+    );
+    let undo = serde_json::to_value(&out.inverse).unwrap();
+    let back = patch_battle(&dir, undo).result.unwrap();
+    assert!(back.written);
+    assert_eq!(
+        fs::read_to_string(dir.join("battles/test.ron")).unwrap(),
+        source
+    );
+}
+
+/// Ticket 1497: a loader's problem with no line is answered at the line
+/// of the piece its message quotes.
+#[test]
+fn a_problem_with_no_line_is_placed_at_what_it_quotes() {
+    use super::importers::quoted;
+    assert_eq!(
+        quoted(r#"enemy 1: (99, 99) is outside, near "brigand""#),
+        ["(99, 99)", "\"brigand\""]
+    );
+    assert_eq!(quoted("no quotes (unclosed"), Vec::<&str>::new());
+}
+
+/// Ticket 1497: each content file reads as its kind, in its own folder
+/// only: a battle elsewhere isn't one.
+#[test]
+fn each_content_file_reads_as_its_kind_in_its_folder() {
+    let dir = temp_dir("importers-kinds");
+    let root = repo_root();
+    let files = [
+        (
+            "assets-test/worldmaps/test_world.ron",
+            "worldmaps/test_world.ron",
+            "world map",
+        ),
+        (
+            "assets-test/skirmishes/test_world.ron",
+            "skirmishes/test_world.ron",
+            "skirmish pool",
+        ),
+        ("assets/data/classes.ron", "data/classes.ron", "class table"),
+        ("assets/data/items.ron", "data/items.ron", "item table"),
+    ];
+    let importers = Trpg.importers();
+    for (from, to, kind) in files {
+        let path = dir.join(to);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::copy(root.join(from), &path).unwrap();
+        let read = import(&importers, &dir, &ImportInput::new(to))
+            .result
+            .unwrap();
+        let kinds: Vec<&str> = read.read_as.iter().map(|r| r.kind.as_str()).collect();
+        assert_eq!(kinds, [kind], "{to}: {:?}", read.errors);
+        assert!(read.read_as[0].summary.starts_with(&format!("{kind}: ")));
+    }
+    fs::create_dir_all(dir.join("elsewhere")).unwrap();
+    fs::copy(
+        root.join("assets-test/battles/test.ron"),
+        dir.join("elsewhere/test.ron"),
+    )
+    .unwrap();
+    let mut input = ImportInput::new("elsewhere/test.ron");
+    input.kind = Some("battle".into());
+    let read = import(&importers, &dir, &input).result.unwrap();
+    assert_eq!(read.read_as, []);
+    assert!(
+        read.errors
+            .iter()
+            .any(|e| e.message.contains("not a battle")),
+        "{:?}",
+        read.errors
+    );
+}
+
+/// Ticket 1497: a problem keeps the line it has, and one quoting nothing
+/// in the file stays without one.
+#[test]
+fn a_problem_keeps_its_line_or_stays_without_one() {
+    use super::importers::placed;
+    let source = "(\n    pos: (99, 99),\n)";
+    let at = placed(ContentError::new("f", "x (99, 99)").at(7, None), source);
+    assert_eq!(at.line, Some(7));
+    let found = placed(ContentError::new("f", "x (99, 99)"), source);
+    assert_eq!(found.line, Some(2));
+    let none = placed(ContentError::new("f", "x \"nowhere\""), source);
+    assert_eq!(none.line, None);
+}
+
+/// Ticket 1497: the content kinds' formats are the game's RON, and the
+/// class table is `data/classes.ron` itself: the file elsewhere isn't it.
+#[test]
+fn the_class_table_is_data_classes_ron_in_the_ron_format() {
+    use super::importers::{Battle, Classes, Pool, WorldMap};
+    let importers = Trpg.importers();
+    assert_eq!(importers.formats.ids::<Battle>(), ["ron"]);
+    assert_eq!(importers.formats.ids::<WorldMap>(), ["ron"]);
+    assert_eq!(importers.formats.ids::<Pool>(), ["ron"]);
+    assert_eq!(importers.formats.ids::<Classes>(), ["ron"]);
+    let dir = temp_dir("importers-classes");
+    fs::create_dir_all(dir.join("elsewhere")).unwrap();
+    fs::copy(
+        repo_root().join("assets/data/classes.ron"),
+        dir.join("elsewhere/classes.ron"),
+    )
+    .unwrap();
+    let mut input = ImportInput::new("elsewhere/classes.ron");
+    input.kind = Some("class table".into());
+    let read = import(&importers, &dir, &input).result.unwrap();
+    assert_eq!(read.read_as, []);
+    assert!(
+        read.errors
+            .iter()
+            .any(|e| e.message.contains("not a class table")),
+        "{:?}",
+        read.errors
     );
 }
