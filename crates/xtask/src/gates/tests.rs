@@ -969,92 +969,137 @@ mod since_green {
         git(game, &["rev-parse", "HEAD"])
     }
 
-    #[test]
-    fn a_docs_push_on_a_green_head_is_judged_alone_and_every_fallback_by_the_whole_pr() {
-        let dir = std::env::temp_dir().join(format!("xtask-since-green-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let scratch = Scratch(dir);
-        let game = scratch.0.join("game");
-        std::fs::create_dir_all(&game).unwrap();
-        git(&game, &["init", "-q"]);
+    /// A scratch repository: `main`, a pull request with code whose head
+    /// `green` passed, and the heads and bases the cases merge.
+    struct Fixture {
+        scratch: Scratch,
+        game: std::path::PathBuf,
+        main: String,
+        green: String,
+        docs: String,
+        code: String,
+        forced: String,
+        main_code: String,
+        main_docs: String,
+    }
 
-        // main, and a pull request with code (green), then a docs push.
-        let main = commit(&game, &[("src/a.rs", "a\n"), ("README.md", "r\n")]);
-        git(&game, &["switch", "-q", "-c", "pr"]);
-        let green = commit(&game, &[("src/a.rs", "a2\n")]);
-        let docs = commit(
-            &game,
-            &[("tickets/1.md", "t\n"), ("tickets/README.md", "n\n")],
-        );
-        git(&game, &["switch", "-q", "-c", "pr-code", &green]);
-        let code = commit(&game, &[("src/c.rs", "c\n")]);
-        // A head rewritten from main: not a descendant of `green`.
-        git(&game, &["switch", "-q", "-c", "pr-forced", &main]);
-        let forced = commit(&game, &[("src/a.rs", "a2\n"), ("tickets/1.md", "t\n")]);
-        // main moving under the pull request, by code and by docs.
-        git(&game, &["switch", "-q", "-c", "main-code", &main]);
-        let main_code = commit(&game, &[("src/b.rs", "b\n")]);
-        git(&game, &["switch", "-q", "-c", "main-docs", &main]);
-        let main_docs = commit(&game, &[("docs/x.md", "x\n")]);
+    impl Fixture {
+        fn new(test: &str) -> Self {
+            let dir = std::env::temp_dir()
+                .join(format!("xtask-since-green-{test}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).unwrap();
+            let scratch = Scratch(dir);
+            let game = scratch.0.join("game");
+            std::fs::create_dir_all(&game).unwrap();
+            git(&game, &["init", "-q"]);
+            let main = commit(&game, &[("src/a.rs", "a\n"), ("README.md", "r\n")]);
+            git(&game, &["switch", "-q", "-c", "pr"]);
+            let green = commit(&game, &[("src/a.rs", "a2\n")]);
+            let docs = commit(
+                &game,
+                &[("tickets/1.md", "t\n"), ("tickets/README.md", "n\n")],
+            );
+            git(&game, &["switch", "-q", "-c", "pr-code", &green]);
+            let code = commit(&game, &[("src/c.rs", "c\n")]);
+            // A head rewritten from main: not a descendant of `green`.
+            git(&game, &["switch", "-q", "-c", "pr-forced", &main]);
+            let forced = commit(&game, &[("src/a.rs", "a2\n"), ("tickets/1.md", "t\n")]);
+            // main moving under the pull request, by code and by docs.
+            git(&game, &["switch", "-q", "-c", "main-code", &main]);
+            let main_code = commit(&game, &[("src/b.rs", "b\n")]);
+            git(&game, &["switch", "-q", "-c", "main-docs", &main]);
+            let main_docs = commit(&game, &[("docs/x.md", "x\n")]);
+            Self {
+                scratch,
+                game,
+                main,
+                green,
+                docs,
+                code,
+                forced,
+                main_code,
+                main_docs,
+            }
+        }
 
-        let on_docs = merge(&game, &main, &docs);
-        let push = Run {
-            merge: &on_docs,
-            action: "synchronize",
-            before: &green,
-            draft: false,
-            suite: "7",
-            runs: RUNS,
-            base: &main,
-        };
-        let check = |name: &str, run: &Run, code: &str, why: &str| {
-            let (outputs, log) = classify(&scratch.0, &game, name, run);
+        /// The merge commit of `head` onto `base`.
+        fn merge(&self, base: &str, head: &str) -> String {
+            merge(&self.game, base, head)
+        }
+
+        /// A docs push on the green head, `main` unmoved, on `merge`.
+        fn push<'a>(&'a self, merge: &'a str) -> Run<'a> {
+            Run {
+                merge,
+                action: "synchronize",
+                before: &self.green,
+                draft: false,
+                suite: "7",
+                runs: RUNS,
+                base: &self.main,
+            }
+        }
+
+        /// Runs `run`, asserts its `code` output and that its log says
+        /// `why`; its outputs and log.
+        fn check(&self, name: &str, run: &Run, code: &str, why: &str) -> (String, String) {
+            let (outputs, log) = classify(&self.scratch.0, &self.game, name, run);
             assert!(
                 outputs.contains(&format!("code={code}\n")),
                 "{name}: {outputs}\n{log}"
             );
             assert!(log.contains(why), "{name}: no {why:?} in\n{log}");
             (outputs, log)
-        };
+        }
+    }
 
-        // The push alone: docs, and doc_crates from that diff.
-        let (outputs, log) = check("alone", &push, "false", "Classifying ");
+    #[test]
+    fn a_docs_push_on_a_green_head_is_judged_alone() {
+        let f = Fixture::new("alone");
+        let merge = f.merge(&f.main, &f.docs);
+        let push = f.push(&merge);
+        let (outputs, log) = f.check("alone", &push, "false", "the push alone");
+        let (green, docs) = (&f.green, &f.docs);
         assert!(
             log.contains(&format!("Classifying {green}..{docs}: the push alone")),
             "{log}"
         );
+        // doc_crates and workflows from the push's own diff.
         assert!(outputs.contains("doc_crates=xtask\n"), "{outputs}");
         assert!(outputs.contains("workflows=false\n"), "{outputs}");
         // Each run records the base it tested, unless it is a draft's.
         assert!(
-            log.contains(&format!("::notice title=Tested base::{main}")),
+            log.contains(&format!("::notice title=Tested base::{}", f.main)),
             "{log}"
         );
-        let (_, log) = check(
-            "draft",
-            &Run {
-                draft: true,
-                ..push
-            },
-            "false",
-            "the push alone",
-        );
+        let draft = Run {
+            draft: true,
+            ..push
+        };
+        let (_, log) = f.check("draft", &draft, "false", "the push alone");
         assert!(!log.contains("Tested base"), "{log}");
+    }
 
-        // A push with code on the green head.
-        let on_code = merge(&game, &main, &code);
-        check(
+    #[test]
+    fn a_code_push_on_a_green_head_is_code() {
+        let f = Fixture::new("code");
+        let merge = f.merge(&f.main, &f.code);
+        f.check(
             "code",
-            &Run {
-                merge: &on_code,
-                ..push
-            },
+            &f.push(&merge),
             "true",
             "Not judging the push alone: it changes code: src/c.rs",
         );
+    }
 
-        // Each fallback classifies the whole pull request, which has code.
+    #[test]
+    fn each_fallback_classifies_the_whole_pull_request() {
+        let f = Fixture::new("fallback");
+        let merge = f.merge(&f.main, &f.docs);
+        let push = f.push(&merge);
+        let red =
+            "11 success ci-result\n12 success changes / detect\n14 cancelled test (ubuntu-latest)";
         let whole = "the whole pull request";
         for (name, run, why) in [
             (
@@ -1080,10 +1125,7 @@ mod since_green {
             ),
             (
                 "red",
-                Run {
-                    runs: "11 success ci-result\n12 success changes / detect\n14 cancelled test (ubuntu-latest)",
-                    ..push
-                },
+                Run { runs: red, ..push },
                 "a job that didn't pass: test (ubuntu-latest) (cancelled)",
             ),
             (
@@ -1094,39 +1136,36 @@ mod since_green {
             (
                 "force-push",
                 Run {
-                    before: &forced,
+                    before: &f.forced,
                     ..push
                 },
                 "(a force-push)",
             ),
         ] {
-            let (_, log) = check(name, &run, "true", why);
+            let (_, log) = f.check(name, &run, "true", why);
             assert!(
                 log.contains(&format!("Classifying HEAD^1..HEAD: {whole}")),
                 "{name}: {log}"
             );
         }
+    }
 
-        // main moved since the tested base: code on it falls back, docs don't.
-        let moved_code = merge(&game, &main_code, &docs);
-        check(
+    #[test]
+    fn main_moving_by_code_falls_back_and_by_docs_does_not() {
+        let f = Fixture::new("main");
+        let moved_code = f.merge(&f.main_code, &f.docs);
+        f.check(
             "main-code",
-            &Run {
-                merge: &moved_code,
-                ..push
-            },
+            &f.push(&moved_code),
             "true",
             "code changed on main since the tested base",
         );
-        let moved_docs = merge(&game, &main_docs, &docs);
-        check(
+        let moved_docs = f.merge(&f.main_docs, &f.docs);
+        f.check(
             "main-docs",
-            &Run {
-                merge: &moved_docs,
-                ..push
-            },
+            &f.push(&moved_docs),
             "false",
-            &format!("base tested {main}, now {main_docs}"),
+            &format!("base tested {}, now {}", f.main, f.main_docs),
         );
     }
 }
