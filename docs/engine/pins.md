@@ -794,7 +794,7 @@ Nothing for the game: 30 PRs (#825, #832, #834, #837, #838, #840, #841, #844, #8
 
 Nothing for the game: 15 PRs (#886, #887, #889, #890, #891, #892, #893, #894, #895, #896, #906, #920, #921, #928, #936). They are the engine's tickets (#886 and #895, the in-house sound's own gates and ticket file; #893, #894, #920, #921), Shuyi Crew leaving the engine and its place in developing it (#889, #890, #892, #906), its ticket tools (#887, #896), and its own xtask, templates and CI (#891, whose `workspace` question is #888's row; #928; #936).
 
-## 2026-12-14: c9b95f1a → 5307ffc5 (18 engine PRs), #PRNUM
+## 2026-12-14: c9b95f1a → 5307ffc5 (18 engine PRs), #1043
 
 | Engine PR | Ticket | What | Decision |
 | --- | --- | --- | --- |
