@@ -1,0 +1,77 @@
+// The game's play guide (`cargo shuyi verify`, ticket 1493): what the game
+// is, how a battle is won and lost, and the scenarios the engine plays, each
+// in a fresh headless game, and judges. `cargo xtask gates`' shuyi-checks
+// gate and CI's shuyi-checks job run them. Each expectation reads a pointer
+// into what `cargo shuyi run` answers: `/top_screen`, `/screens`, the
+// battle's grid map scene at `/scene/data/...` and its text at `/scene/text`
+// (`docs/engine/README.md`, *The session's scenes*). The steps name Actions,
+// never keys (AGENTS.md rule 7): `cargo shuyi verify --guide` lists the
+// controls by screen from the keymap. They play the game's content, which
+// the private repository's `content/` lays over `assets/` (ADR-0117).
+(
+    about: "A tactical RPG on a grid map: lead a small army with a cursor, \
+            move and fight unit by unit, turn by turn, and meet each \
+            battle's objective to go on with the story.",
+    win: [Is("/scene/data/outcome", "Victory")],
+    lose: [Is("/scene/data/outcome", "Defeat")],
+    scenarios: [
+        (
+            name: "the title opens",
+            expect: [Is("/top_screen", "title"), Is("/screens", "[\"title\"]")],
+        ),
+        (
+            name: "New game reaches the first battle's map",
+            // New Game, Classic, the first familiarity answer, the lead's
+            // Start row, the chapter card, then the opening scenes line by
+            // line (a Confirm finishes a typing line or goes on, and picks a
+            // reply's first answer). The count of those Confirms is the
+            // scenes' length: a script change that moves it fails here, and
+            // halving the count with `cargo shuyi run` finds the new one.
+            steps: [
+                act("Confirm"), wait(1.0), act("Confirm"), wait(1.0),
+                act("Confirm"), wait(1.0),
+                act("CursorDown"), act("CursorDown"), act("Confirm"), wait(1.0),
+                act("Confirm"), wait(1.0),
+                // 56 Confirms through the opening scenes, 8 a row.
+                act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+                act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+                act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+                act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+                act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+                act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+                act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+                act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+                act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+                act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+                act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+                act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+                act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+                act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+                wait(1.0),
+            ],
+            expect: [
+                Is("/top_screen", "battle"),
+                Is("/scene/kind", "grid map"),
+                Exists("/scene/data/turn"),
+                Is("/scene/data/turn", "1"),
+                Is("/scene/data/phase", "Player"),
+                Is("/scene/data/outcome", "null"),
+            ],
+        ),
+        (
+            name: "a cursor move and Confirm pick the unit below the lead",
+            // The first battle opened straight (`--battle ch01`), so the
+            // map's steps don't hang on the opening scenes' length. The
+            // cursor starts on the lead at (4,12); the unit below it is
+            // picked, its path starting on its own tile.
+            start: [(flag: "--battle", value: "ch01")],
+            steps: [act("CursorDown"), wait(0.3), act("Confirm"), wait(0.5)],
+            expect: [
+                Is("/top_screen", "battle"),
+                Is("/scene/data/turn", "1"),
+                Is("/scene/data/phase", "Player"),
+                Holds("/scene/text", "path (4,13)"),
+            ],
+        ),
+    ],
+)

@@ -694,6 +694,25 @@ jobs:
       # No new screen text written as a string literal (ADR-0045).
       - name: Check for screen text written as literals
         run: cargo shuyi check-text
+      # play.ron's scenarios, each in a fresh headless game (ticket 1493).
+      # A failure's found value and frame carry the private content this
+      # job checked out (ADR-0117), and this log is public: the step prints
+      # only the lines play.ron's own text makes (each scenario's verdict
+      # and the expectation that failed). `cargo shuyi verify` locally shows
+      # the rest. Until engine 3784 keeps a private-files run's text out of
+      # the log itself.
+      - name: Play the scenarios
+        run: |
+          set +e
+          cargo shuyi verify > "$RUNNER_TEMP/verify.txt" 2>&1
+          code=$?
+          grep -E '^(pass|FAIL)  |^      expected |scenario\(s\) passed|^verify: error' \
+            "$RUNNER_TEMP/verify.txt"
+          if [ "$code" -ne 0 ]; then
+            echo "::error::cargo shuyi verify failed (exit $code); run it locally for the value found and the frame"
+          fi
+          rm -f "$RUNNER_TEMP/verify.txt"
+          exit "$code"
       # The game fits every target shuyi.ron lists (ticket 0138).
       - name: Check the targets
         run: cargo shuyi check --target all

@@ -146,6 +146,28 @@ fn the_tests_run_hermetic() {
     assert!(unset.contains(&"GH_TOKEN") && unset.contains(&"GITHUB_TOKEN"));
 }
 
+/// `play.ron`'s scenarios run in the shuyi-checks gate and in its CI job,
+/// whose step keeps the found value and the frame out of the public log
+/// (ticket 1493, ADR-0117).
+#[test]
+fn the_shuyi_checks_gate_and_job_play_the_scenarios() {
+    let gate = GATES.iter().find(|g| g.name == "shuyi-checks").unwrap();
+    assert!(
+        gate.steps.contains(&"cargo shuyi verify"),
+        "{:?}",
+        gate.steps
+    );
+    let ci = read(".github/workflows/ci.yml");
+    let yaml: Value = serde_norway::from_str(&ci).unwrap();
+    let steps = yaml["jobs"]["shuyi-checks"]["steps"].as_sequence().unwrap();
+    let verify = steps
+        .iter()
+        .filter_map(|step| step["run"].as_str())
+        .find(|run| run.contains("cargo shuyi verify"))
+        .expect("a shuyi-checks step runs `cargo shuyi verify`");
+    assert!(verify.contains("> \"$RUNNER_TEMP/verify.txt\""), "{verify}");
+}
+
 /// CI's `test` job runs with the same empty login as the local gate.
 #[test]
 fn cis_test_jobs_run_without_a_gh_login() {

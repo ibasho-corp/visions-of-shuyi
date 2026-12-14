@@ -262,6 +262,9 @@ pub const GATES: &[Gate] = &[
         "cargo xtask skill-pack --check",
         "cargo shuyi check-skills .claude/skills",
         "cargo shuyi check-text",
+        // play.ron's scenarios (ticket 1493). CI's step prints only the
+        // lines naming them, never the value found or the frame (ADR-0117).
+        "cargo shuyi verify",
         "cargo shuyi check --target all",
         "cargo shuyi app-info --check",
         "cargo shuyi lint",
