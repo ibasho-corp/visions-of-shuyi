@@ -2395,3 +2395,33 @@ fn a_problem_keeps_its_line_or_stays_without_one() {
     let none = placed(ContentError::new("f", "x \"nowhere\""), source);
     assert_eq!(none.line, None);
 }
+
+/// Ticket 1497: the content kinds' formats are the game's RON, and the
+/// class table is `data/classes.ron` itself: the file elsewhere isn't it.
+#[test]
+fn the_class_table_is_data_classes_ron_in_the_ron_format() {
+    use super::importers::{Battle, Classes, Pool, WorldMap};
+    let importers = Trpg.importers();
+    assert_eq!(importers.formats.ids::<Battle>(), ["ron"]);
+    assert_eq!(importers.formats.ids::<WorldMap>(), ["ron"]);
+    assert_eq!(importers.formats.ids::<Pool>(), ["ron"]);
+    assert_eq!(importers.formats.ids::<Classes>(), ["ron"]);
+    let dir = temp_dir("importers-classes");
+    fs::create_dir_all(dir.join("elsewhere")).unwrap();
+    fs::copy(
+        repo_root().join("assets/data/classes.ron"),
+        dir.join("elsewhere/classes.ron"),
+    )
+    .unwrap();
+    let mut input = ImportInput::new("elsewhere/classes.ron");
+    input.kind = Some("class table".into());
+    let read = import(&importers, &dir, &input).result.unwrap();
+    assert_eq!(read.read_as, []);
+    assert!(
+        read.errors
+            .iter()
+            .any(|e| e.message.contains("not a class table")),
+        "{:?}",
+        read.errors
+    );
+}
