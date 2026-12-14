@@ -1,8 +1,8 @@
 ---
 name: content-change
-description: This game's rules on top of the engine pack's shuyi-private-files for its content and story documents in the private assets repository — its names (`assets-private/content/`, `story/`, the base pin `assets-private.rev`), the ticket in each name, the change's own pin file `assets-private.d/<branch>.rev` (`cargo xtask assets-pin --add`) that the game's merge lands (ADR-0135), `check-leaks` and the dialogue pause. Read shuyi-private-files first for the steps (checkout, `--no-track` branch, the private pull request, never in public), then this for the game's names and for where its pin differs from the template's §4 and §5. Use when a ticket edits, adds, renames or removes a file in `assets-private/content/`, `assets-private/story/`, `assets-private/gdd/` (the game design document, AGENTS.md rule 11) or the bought art, when a pin file or `assets-private.rev` conflicts or fails CI, or when a `private-land` issue is open. Not for the engine (engine-change).
+description: This game's rules on top of the engine pack's shuyi-private-files for its content and story documents in the private assets repository — its names (`assets-private/content/`, `story/`, the base pin `assets-private.rev`), the ticket in each name, the change's own pin file `assets-private.d/<branch>.rev` (`cargo xtask assets-pin --add`) that the game's merge lands (ADR-0135), `check-leaks`, editing a content RON file with `patch` then `check`, and the dialogue pause. Read shuyi-private-files first for the steps (checkout, `--no-track` branch, the private pull request, never in public), then this for the game's names and for where its pin differs from the template's §4 and §5. Use when a ticket edits, adds, renames or removes a file in `assets-private/content/`, `assets-private/story/`, `assets-private/gdd/` (the game design document, AGENTS.md rule 11) or the bought art, when a pin file or `assets-private.rev` conflicts or fails CI, or when a `private-land` issue is open. Not for the engine (engine-change).
 metadata:
-  version: "3.1"
+  version: "3.2"
 ---
 
 # Change the private content
@@ -40,6 +40,29 @@ refuses a bought file without a credit (`--add` doesn't check it). Never put a c
 file in `game/`, or bought art in `content/`. The tools that read
 `assets/` from disk read the content over it too (`cargo xtask
 check-script`, `voice`, `cargo shuyi check-keys`, `lint`).
+
+## Edit a content RON file with `patch`, then `check` (ticket 1497)
+
+Change a battle, world map, skirmish pool, the class table or the item
+table with the MCP tool `patch` (`cargo shuyi patch`), never by
+rewriting the file:
+
+1. `patch` with the file and no ops answers its `hash` and the `kinds`
+   that read it (`battle`, `world map`, `skirmish pool`, `class table`,
+   `item table`). No kind means it is plain RON to the tools: check
+   the path.
+2. `patch` again with RFC 6902 ops (values as RON text) and that hash as
+   `base`. The game's loader of that one file reads the new text: an
+   op that breaks it (an enemy off its map, a class the file doesn't
+   have) is refused with its line and nothing is written. Keep the
+   answer's `inverse`: sent with the new `hash` as `base`, it restores
+   the file's bytes.
+3. Then `cargo shuyi check`: `patch` checks the file it edits against
+   the others, never the others against it (a class renamed that a
+   battle still names).
+
+`.map` and `.dlg` files aren't patched (engine ticket 3783): edit them
+by hand, then `check`.
 
 ## Art for the tileset: commit the sources, the land packs the sheet (ADR-0141)
 

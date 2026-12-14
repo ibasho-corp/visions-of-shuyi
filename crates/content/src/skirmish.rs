@@ -12,16 +12,7 @@ pub(crate) fn load(
     errors: &mut Vec<ContentError>,
 ) {
     let loaded = bundle::load_each("skirmishes", "ron", |file| {
-        let rules: SkirmishRules = parse_ron(file.path, file.text).map_err(|e| vec![e])?;
-        let mut problems = Vec::new();
-        check(&rules, refs, &mut |e| {
-            problems.push(ContentError::new(file.path, e));
-        });
-        if problems.is_empty() {
-            Ok(rules)
-        } else {
-            Err(problems)
-        }
+        from_source(file.path, file.text, refs)
     });
     match loaded {
         Err(e) => errors.extend(e),
@@ -36,6 +27,25 @@ pub(crate) fn load(
                 }
             }
         }
+    }
+}
+
+/// A world map's random pool from its file's text, with every problem of
+/// it, checked against `refs` (`cargo shuyi import`, ticket 1497).
+pub fn from_source(
+    file: &str,
+    source: &str,
+    refs: WorldRefs<'_>,
+) -> Result<SkirmishRules, Vec<ContentError>> {
+    let rules: SkirmishRules = parse_ron(file, source).map_err(|e| vec![e])?;
+    let mut problems = Vec::new();
+    check(&rules, refs, &mut |e| {
+        problems.push(ContentError::new(file, e));
+    });
+    if problems.is_empty() {
+        Ok(rules)
+    } else {
+        Err(problems)
     }
 }
 
