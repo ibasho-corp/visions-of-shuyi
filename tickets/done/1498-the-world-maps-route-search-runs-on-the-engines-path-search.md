@@ -5,10 +5,10 @@ type: infra
 milestone: M2 Core rules
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-14
 ---
 
 # 1498 — The world map's route search runs on the engine's path::search
@@ -61,10 +61,10 @@ None.
 
 ## Acceptance criteria
 
-- [ ] `WorldMap::search` calls `path::search`; no hand-written BFS is left.
-- [ ] The route tests pass; a test pins the tie rule chosen.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] `WorldMap::search` calls `path::search`; no hand-written BFS is left.
+- [x] The route tests pass; a test pins the tie rule chosen.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -72,5 +72,29 @@ None.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+`WorldMap::search` is now one call of `shuyi_core::path::search` over
+place ids (`&str`): each open road costs 1, the heuristic is 0 (a
+Dijkstra that stops at the goal), and the neighbours closure gives a
+place other than `from` that may not be passed through no neighbours.
+The route comes from `Found::path_to`. The `VecDeque` import is gone.
+14 production lines added, 25 removed (the ticket guessed 20 and 35).
+
+**Ties:** the new tie rule is accepted. Of two routes as short, the
+army now takes the one through the places whose ids sort first. The
+old search took the roads' order in the file. The new test
+`of_two_routes_as_short_the_army_takes_the_one_whose_places_sort_first`
+pins it (`west` is listed first, `north` wins). The world map tests,
+the bots' records and the UI playthroughs all pass unchanged, so no
+recorded route changed. `search`'s doc comment states the rule.
+
+Engine friction row added (`docs/engine/friction.md`): net −11, a
+refactor, accepted.
+
+GDD: no system change.
+
+### For the Act 1 playtest (1064)
+
+Nothing for the playtest: the world map's routes are the same except
+between two routes of equal length, where the one through
+alphabetically first place ids now wins; no authored map's recorded
+route changed.
