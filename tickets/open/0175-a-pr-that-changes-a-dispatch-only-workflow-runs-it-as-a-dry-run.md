@@ -32,7 +32,7 @@ in `trpg-app` is already caught by #690's xtask test
 (`every_export_without_a_bin_can_pick_its_program`), so the export
 targets are not part of this ticket.
 
-2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): one more workflow write merged untried. #996 made `private-land.yml` push the packed tileset straight to the private repository's `main`, whose ruleset takes pull requests only; its test pushed nothing. Issue #1000 stayed open 6.6 days until #1005 (124 lines) sent the pack through a pull request, and #1005 added no guard. Added step 7: a dry check of every step that writes to the private `main`. The private branch push (`private-land.yml:203`) and the public fold pushed by the bypass token (`private-land.yml:268`) differ, and the check must tell them apart. Bucket sibling: 1500 part (a), "the real permission of any remote a workflow writes to".
+2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): one more workflow write merged untried. #996 made `private-land.yml` push the packed tileset straight to the private repository's `main`, whose ruleset takes pull requests only; its test pushed nothing. Issue #1000 stayed open 6.6 days until #1005 (124 lines) sent the pack through a pull request, and #1005 added no guard. Added step 7: a dry check of every step that writes to the private `main`. The private branch push (`private-land.yml:203`) and the public fold pushed by the bypass token (`private-land.yml:268`) differ, and the check must tell them apart. Bucket sibling: 1507 part (a), "the real permission of any remote a workflow writes to".
 
 ## Nick input
 

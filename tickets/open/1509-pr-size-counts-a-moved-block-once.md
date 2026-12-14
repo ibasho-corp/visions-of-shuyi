@@ -1,5 +1,5 @@
 ---
-id: "1502"
+id: "1509"
 title: pr-size counts a moved block once
 type: infra
 milestone: M0 Foundation
@@ -11,14 +11,14 @@ nick_input: none
 completed:
 ---
 
-# 1502 — pr-size counts a moved block once
+# 1509 — pr-size counts a moved block once
 
 ## Context
 
 Filed by the retro of PRs #958–#1026
 ([`docs/research/retro-2026-12-14-prs-958-1026.md`](../../docs/research/retro-2026-12-14-prs-958-1026.md),
 §3, *pr-size moved lines*, verdict weakened), bucket *Tooling*, the only
-ticket in that bucket. The other buckets' tickets are 1494–1501.
+ticket in that bucket. The other buckets' tickets are 1502–1508.
 
 `cargo xtask pr-size` (`crates/xtask/src/pr_size.rs`, ADR-0101) sums
 `git diff --numstat -M` per file (`changed_files`, about line 209, and

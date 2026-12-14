@@ -1,5 +1,5 @@
 ---
-id: "1496"
+id: "1504"
 title: "The danger zone and threat areas fast again on the engine's strike_area"
 type: infra
 milestone: "Engine: carve"
@@ -11,7 +11,7 @@ nick_input: none
 completed:
 ---
 
-# 1496 — The danger zone and threat areas fast again on the engine's `strike_area`
+# 1504 — The danger zone and threat areas fast again on the engine's `strike_area`
 
 ## Context
 
@@ -45,7 +45,7 @@ workaround, so the game's side is a pin move, a measurement and maybe a
 bench scenario (the `engine-change` skill, §2 *hand it to the engine*,
 and §7).
 
-Sibling tickets of the retro's *Code structure* bucket: 1495 (the
+Sibling tickets of the retro's *Code structure* bucket: 1503 (the
 `Command::Act` constructor) and 0857 (amended: a soft file-size warning).
 
 ## Nick input

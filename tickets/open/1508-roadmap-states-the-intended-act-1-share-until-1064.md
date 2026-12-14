@@ -1,5 +1,5 @@
 ---
-id: "1501"
+id: "1508"
 title: ROADMAP states the intended Act 1 share until 1064
 type: design-decision
 milestone: Design decisions
@@ -11,7 +11,7 @@ nick_input: decision
 completed:
 ---
 
-# 1501 — ROADMAP states the intended Act 1 share until 1064
+# 1508 — ROADMAP states the intended Act 1 share until 1064
 
 ## Context
 
@@ -20,8 +20,8 @@ Filed by the retro of PRs #958–#1026
 §2 *Headline*, §3 and §6, *ROADMAP Act 1 split*), bucket *Act 1 focus*.
 Its siblings there are the amended 0182 (what's next lists the oldest
 ready `nick_input: none` 1064 tickets first) and 0184 (ask-nick offers
-the queue's head first). The other buckets' tickets are 1494–1500 and
-1502.
+the queue's head first). The other buckets' tickets are 1502–1507 and
+1509.
 
 What the retro measured (from `git` and `gh`):
 

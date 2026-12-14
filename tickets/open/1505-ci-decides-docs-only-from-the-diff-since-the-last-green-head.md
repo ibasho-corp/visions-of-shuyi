@@ -1,5 +1,5 @@
 ---
-id: "1497"
+id: "1505"
 title: CI decides docs-only from the diff since the last green head
 type: infra
 milestone: M0 Foundation
@@ -11,7 +11,7 @@ nick_input: none
 completed:
 ---
 
-# 1497 — CI decides docs-only from the diff since the last green head
+# 1505 — CI decides docs-only from the diff since the last green head
 
 ## Context
 
@@ -35,7 +35,7 @@ out) ran full CI; #1004's fd0972b3 (one line) ran full CI and was then
 cancelled. The skeptic's corrections:
 
 - `work-ticket` already archives the ticket before the push, so many of
-  these pushes departed from the skill; the process side is in 1500 (its
+  these pushes departed from the skill; the process side is in 1507 (its
   part c: CI-only facts go in the PR body, not a commit).
 - 3 of the 15 were pin pushes, which 1255 covers (a pin PR pushes once).
 
@@ -43,8 +43,8 @@ Even with the skill followed, a review fix to a ticket or a doc after a
 green run still reruns everything. This ticket makes CI judge such a
 push by what it changed.
 
-Sibling tickets of the retro's *CI cost* bucket: 1498 (the pre-push
-hook refuses a clashing number), 1499 (one apt step with retries), and
+Sibling tickets of the retro's *CI cost* bucket: 1506 (the pre-push
+hook refuses a clashing number), 1500 (apt sources, in PR #1027), and
 the amended 0176, 0185, 1207, 0175, 0134 and 1473.
 
 ## Nick input

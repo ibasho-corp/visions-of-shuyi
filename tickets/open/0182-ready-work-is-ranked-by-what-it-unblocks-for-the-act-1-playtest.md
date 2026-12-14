@@ -62,7 +62,7 @@ Act 1 chapter still lacks (art, voices, seals, supports and the rest).
 When this ticket's ranking output is built, add one line to it naming
 that command, beside the ranked list.
 
-2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): priority raised to high. Fourth window with the same idle battles: 0852, 0853, 0854, 1065 and 1090 had no commit since #985 (12-04) or earlier. The interim rule 1429 put in `work-ticket` §1 (`.claude/skills/work-ticket/SKILL.md:22–25`) applies only when no ticket is named, so a session started on a named ticket never meets it. 44 tickets in 1064's `blocked_by` are ready; 18 of them are `nick_input: none`. Do the interim first (step 0), then the rest. 0852 hides Nick work, a parts-list face for Oriel (its line 145); building with a placeholder face is fine. Siblings: 1501 asks Nick for the intended Act 1 share, which step 0 then reports against.
+2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): priority raised to high. Fourth window with the same idle battles: 0852, 0853, 0854, 1065 and 1090 had no commit since #985 (12-04) or earlier. The interim rule 1429 put in `work-ticket` §1 (`.claude/skills/work-ticket/SKILL.md:22–25`) applies only when no ticket is named, so a session started on a named ticket never meets it. 44 tickets in 1064's `blocked_by` are ready; 18 of them are `nick_input: none`. Do the interim first (step 0), then the rest. 0852 hides Nick work, a parts-list face for Oriel (its line 145); building with a placeholder face is fine. Siblings: 1508 asks Nick for the intended Act 1 share, which step 0 then reports against.
 
 ## Nick input
 

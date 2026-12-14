@@ -1,5 +1,5 @@
 ---
-id: "1500"
+id: "1507"
 title: The retro's and audit's one-line fixes land together, with no net growth of the skills
 type: infra
 milestone: M0 Foundation
@@ -11,18 +11,18 @@ nick_input: none
 completed:
 ---
 
-# 1500 — The retro's and audit's one-line fixes land together, with no net growth of the skills
+# 1507 — The retro's and audit's one-line fixes land together, with no net growth of the skills
 
 ## Context
 
 Filed by the retro of PRs #958–#1026
 ([`docs/research/retro-2026-12-14-prs-958-1026.md`](../../docs/research/retro-2026-12-14-prs-958-1026.md),
 §3 and §6, *Bundled one-line fixes*), bucket *Process one-liners*, the
-only ticket in that bucket. Its siblings in the same retro are 1494
-(Fix now, with the amended 0177), 1495 and 1496 (Code structure, with
-the amended 0857), 1497, 1498 and 1499 (CI cost, with the amended 0176,
-0185, 1207, 0175, 0134 and 1473), 1501 (Act 1 focus, with the amended
-0182 and 0184) and 1502 (Tooling).
+only ticket in that bucket. Its siblings in the same retro are 1502
+(Fix now, with the amended 0177), 1503 and 1504 (Code structure, with
+the amended 0857), 1505, 1506 and 1500 (in PR #1027) (CI cost, with the amended 0176,
+0185, 1207, 0175, 0134 and 1473), 1508 (Act 1 focus, with the amended
+0182 and 0184) and 1509 (Tooling).
 
 It follows the pattern of 1429 (`tickets/done/1429-…`): the one-line
 process fixes of one retro (and here also of the 2026-12-13 harness
@@ -117,7 +117,7 @@ place by its text.
 **Out (do not do):**
 - No new section, skill, reference file, lint or xtask command.
 - No change to 0182's or 0184's interim steps (their own amendments), to
-  1501's Act 1 split, or to what the retro skill says about agent counts.
+  1508's Act 1 split, or to what the retro skill says about agent counts.
 - Nothing in `AGENTS.md` or `tickets/README.md`.
 - No re-wording of paragraphs beyond the sentences a part replaces.
 

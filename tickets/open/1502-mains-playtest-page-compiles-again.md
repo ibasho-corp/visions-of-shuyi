@@ -1,5 +1,5 @@
 ---
-id: "1494"
+id: "1502"
 title: Main's Playtest page compiles again, and xtask's tests skip crates/README.md
 type: bug
 milestone: M0 Foundation
@@ -11,7 +11,7 @@ nick_input: none
 completed:
 ---
 
-# 1494 — Main's Playtest page compiles again, and xtask's tests skip crates/README.md
+# 1502 — Main's Playtest page compiles again, and xtask's tests skip crates/README.md
 
 ## Context
 

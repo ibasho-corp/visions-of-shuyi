@@ -1,5 +1,5 @@
 ---
-id: "1498"
+id: "1506"
 title: The pre-push hook refuses a clashing ticket or ADR number
 type: infra
 milestone: M0 Foundation
@@ -11,7 +11,7 @@ nick_input: none
 completed:
 ---
 
-# 1498 — The pre-push hook refuses a clashing ticket or ADR number
+# 1506 — The pre-push hook refuses a clashing ticket or ADR number
 
 ## Context
 
@@ -34,8 +34,8 @@ pushed at 07:02). With late engine references, about 920 job-minutes
 (~5% of the window) were avoidable. A pin PR can't know its own number
 before it exists, so that part stays with 1255.
 
-Sibling tickets of the retro's *CI cost* bucket: 1497 (docs-only from the
-diff since the last green head), 1499 (one apt step with retries), and
+Sibling tickets of the retro's *CI cost* bucket: 1505 (docs-only from the
+diff since the last green head), 1500 (apt sources, in PR #1027), and
 the amended 0176, 0185, 1207, 0175, 0134 and 1473.
 
 ## Nick input

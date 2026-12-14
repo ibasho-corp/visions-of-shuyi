@@ -78,7 +78,7 @@ round in one PR with one before/after picture.
 marker warning, so the PR-checks job keeps it beside the size warning;
 if not, nothing to do (0193 adds it to `pr-size`, which this job runs).
 
-2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): new numbers for #958–#1026. The 64 merged PR bodies hold about 33,600 words, and of the 60 tickets moved to `done/` in the window, 2,841 of 9,058 non-blank lines (about 31%) are completion notes. The retro measured rules features 1.4–1.9× over their estimates, 4 of the 6 overruns from tests, with a median test-to-production ratio of 0.8×. Added: a test estimate beside the production one, and a short form for small docs tickets. Bucket siblings: 1500 (the one-line fixes), 1502 (pr-size counts moved blocks once).
+2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): new numbers for #958–#1026. The 64 merged PR bodies hold about 33,600 words, and of the 60 tickets moved to `done/` in the window, 2,841 of 9,058 non-blank lines (about 31%) are completion notes. The retro measured rules features 1.4–1.9× over their estimates, 4 of the 6 overruns from tests, with a median test-to-production ratio of 0.8×. Added: a test estimate beside the production one, and a short form for small docs tickets. Bucket siblings: 1507 (the one-line fixes), 1509 (pr-size counts moved blocks once).
 
 ## Nick input
 

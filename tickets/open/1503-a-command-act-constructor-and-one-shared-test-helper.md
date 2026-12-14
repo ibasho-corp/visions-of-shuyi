@@ -1,5 +1,5 @@
 ---
-id: "1495"
+id: "1503"
 title: A Command::Act constructor and one shared test helper
 type: infra
 milestone: M2 Core rules
@@ -11,7 +11,7 @@ nick_input: none
 completed:
 ---
 
-# 1495 — A `Command::Act` constructor and one shared test helper
+# 1503 — A `Command::Act` constructor and one shared test helper
 
 ## Context
 
@@ -48,7 +48,7 @@ the shared helper. Either order works: 1092 doesn't wait on this ticket,
 since its wrapper plan already avoids the ~200 sites; if this lands
 first, 1092 may weigh a field instead.
 
-Sibling tickets of the retro's *Code structure* bucket: 1496 (the
+Sibling tickets of the retro's *Code structure* bucket: 1504 (the
 `strike_area` slowdown) and 0857 (amended: a soft file-size warning).
 
 ## Nick input

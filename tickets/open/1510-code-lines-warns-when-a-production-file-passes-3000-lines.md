@@ -1,5 +1,5 @@
 ---
-id: "1503"
+id: "1510"
 title: code-lines warns when a production file passes 3,000 lines, and battle.rs's rules prose moves to its mechanics
 type: infra
 milestone: M0 Foundation
@@ -11,7 +11,7 @@ nick_input: none
 completed:
 ---
 
-# 1503 — code-lines warns when a production file passes 3,000 lines, and battle.rs's rules prose moves to its mechanics
+# 1510 — code-lines warns when a production file passes 3,000 lines, and battle.rs's rules prose moves to its mechanics
 
 ## Context
 
@@ -33,8 +33,8 @@ ticket of its own. The skeptic refuted the claim that file size caused
 #962's conflicts; what is left is the cost of reading: a session working
 one mechanic loads 664 lines of prose about all of them.
 
-Sibling tickets of the *Code structure* bucket: 1495 (a `Command::Act`
-constructor) and 1496 (the `strike_area` slowdown).
+Sibling tickets of the *Code structure* bucket: 1503 (a `Command::Act`
+constructor) and 1504 (the `strike_area` slowdown).
 
 ## Nick input
 
@@ -67,7 +67,7 @@ None.
 
 Expected size: about 60 production lines in xtask plus its test; the
 prose move counts about 1,300 changed lines (664 out, 664 in), so
-`pr-size` will report a move (1502 makes it count once).
+`pr-size` will report a move (1509 makes it count once).
 
 ## Acceptance criteria
 

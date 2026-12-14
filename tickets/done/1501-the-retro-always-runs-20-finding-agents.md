@@ -1,5 +1,5 @@
 ---
-id: "1493"
+id: "1501"
 title: The retro always runs 20 finding agents, and runs the 2026-12-14 retro
 type: infra
 milestone: M0 Foundation
@@ -11,7 +11,7 @@ nick_input: none
 completed: 2026-12-14
 ---
 
-# 1493 — The retro always runs 20 finding agents, and runs the 2026-12-14 retro
+# 1501 — The retro always runs 20 finding agents, and runs the 2026-12-14 retro
 
 ## Context
 
@@ -41,7 +41,7 @@ None.
   `scripts/sync-agent-skills.ps1`.
 - The PR retro over #958–#1026
   (`docs/research/retro-2026-12-14-prs-958-1026.md`), its new tickets
-  (1494–1502) and its amendments of open tickets.
+  (1502–1509) and its amendments of open tickets.
 
 **Out (do not do):**
 - Working any of the retro's tickets.
