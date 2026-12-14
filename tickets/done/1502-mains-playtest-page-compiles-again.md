@@ -5,10 +5,10 @@ type: bug
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-14
 ---
 
 # 1502 — Main's Playtest page compiles again
@@ -106,5 +106,14 @@ None.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- Added the `_ => false` arm to the `match` in
+  `crates/content/tests/it/private_assets.rs` (a layer of a kind the test
+  doesn't know doesn't join the road). The same compile reported no other
+  non-exhaustive `match` in the module.
+- The Playtest page run on `main` after the merge is checked and its run id
+  goes in a comment on the PR (the workflow doesn't run on PRs).
+- GDD: no system change.
+
+### For the Act 1 playtest (1064)
+
+Nothing for the playtest: a test-only compile fix.
