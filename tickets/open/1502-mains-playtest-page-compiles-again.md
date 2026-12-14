@@ -1,6 +1,6 @@
 ---
 id: "1502"
-title: Main's Playtest page compiles again, and xtask's tests skip crates/README.md
+title: Main's Playtest page compiles again
 type: bug
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
@@ -11,7 +11,7 @@ nick_input: none
 completed:
 ---
 
-# 1502 — Main's Playtest page compiles again, and xtask's tests skip crates/README.md
+# 1502 — Main's Playtest page compiles again
 
 ## Context
 
@@ -51,6 +51,9 @@ A second break on main came to light while the retro's PR ran its gates
 entry of `crates/` as a crate folder, so it panics on
 `crates/README.md/Cargo.toml` (NotFound). #1025 changed only docs, so
 its CI skipped the tests; the next PR that touches code goes red.
+That one-line fix landed in the retro's own PR (#1028, ticket 1501),
+whose doc-tests it turned red, so this ticket keeps only the Playtest
+page.
 
 Sibling tickets of the retro's *Fix now* bucket: 0177 (amended).
 
@@ -65,8 +68,6 @@ None.
   `crates/content/tests/it/private_assets.rs:214–217`.
 - Any other non-exhaustive `match` on an engine type in that module that
   the same compile reports.
-- `markdown_the_code_reads` skips entries of `crates/` that aren't
-  folders with a `Cargo.toml`.
 - Checking the Playtest page run on `main` after the merge (the workflow
   runs on every push to `main`, never on a PR).
 
@@ -83,10 +84,7 @@ None.
 2. Add the `_ => false` arm (a layer of a kind the test doesn't know
    doesn't join the road). Rerun the command until the module compiles
    and its tests pass.
-3. In `crates/xtask/src/main.rs`, make `markdown_the_code_reads` skip
-   an entry of `crates/` that isn't a directory with a `Cargo.toml`;
-   `cargo test -p xtask --bin xtask` passes.
-4. After the merge, check that the Playtest page run on the merge commit
+3. After the merge, check that the Playtest page run on the merge commit
    passes (`gh run list --workflow playtest-itch.yml --branch main -L 1`).
    If it fails on something else, file that as its own ticket.
 
@@ -98,7 +96,6 @@ None.
 - [ ] The first Playtest page run on `main` after the merge passes; its
       run id goes in a comment on the PR (the workflow runs only on
       `main` and by hand, so the PR can't hold it).
-- [ ] `cargo test -p xtask --bin xtask every_markdown_file_the_code_reads_is_tested` passes with `crates/README.md` present.
 - [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
 - [ ] All gates in the `run-gates` skill pass.
 
