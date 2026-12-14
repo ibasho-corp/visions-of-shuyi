@@ -43,6 +43,14 @@ Nick; this ticket asks him. The engine has no switch for a game to take
 no pointer at all: the game's app hands every event to the engine's run
 loop (`shuyi_app::run_app`).
 
+The pin move of 2026-12-13 (`670e4f93` → `c9b95f1a`) passed engine PRs
+#902 and #912 (engine tickets 2415 and 2419): the right, middle and side
+buttons are keys a keymap binds (`MouseRight`, `MouseMiddle`, `MouseBack`,
+`MouseForward`), and a click carries the actions held
+(`PointerInput::held`, a shift-click). The Key bindings screen, one of the
+four engine screens, already takes a right or middle click into a slot.
+That is part of today's partial state too.
+
 ## Nick input
 
 **Decision**, with the `ask-nick` skill: options drawn from real games,
@@ -53,12 +61,17 @@ menu row lit under the pointer). The options to start from:
   nothing on any screen, as in NetHack or the classic Dwarf Fortress.
   Building it takes an engine option for a game to take no pointer (an
   engine ticket, `engine-change` skill), then a small game change.
+  Keyboard only also means the Key bindings screen refuses mouse-button
+  keys, which needs the same engine switch or a game filter on
+  `Key::is_mouse`.
 - **B. The mouse on menus, never on the battle map**: every menu answers
   it (the game's own menus too, so they all behave the same), while
   battles stay on the keys.
 - **C. The mouse everywhere**, the battle map included (a click on a tile
   does what Confirm does there; the engine's grid maps already can), as
-  in Into the Breach on PC.
+  in Into the Breach on PC. It can also take right-click to cancel and
+  shift-click, as PC tactics games do: a keymap line like
+  `"Cancel": [..., "MouseRight"]`, no new code.
 - **D. Describe your own.**
 
 Say plainly that today (since the pin move) it is only the engine's four

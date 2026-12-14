@@ -284,6 +284,119 @@ The game keeps the story in its own save, as plain data:
   `test.holds(&story, &|who| here(who))` (`shuyi::core::story`) test the
   same way.
 
+## A scene inside a sequence
+
+A scene that is one step of more ("the mayor walks to the square, gives
+his speech, and the stalls open from then on") is an event sequence
+(`shuyi::core::sequence`): steps the rules run one at a time, which may
+wait. A sequence that runs a scene and sets a variable after it:
+
+```rust
+use shuyi::core::sequence::{EventSequence, EventStep};
+use shuyi::core::story::{Expr, VarName};
+
+/// The game's own steps: what a cue asks the game to do.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
+enum Act {
+    WalkTo(String),
+}
+
+fn festival() -> Option<EventSequence<Act>> {
+    Some(EventSequence::new(
+        "festival",
+        vec![
+            EventStep::Await(Act::WalkTo("square".to_owned())),
+            EventStep::Dialogue("festival_speech".to_owned()),
+            EventStep::set(VarName::new("$stalls_open")?, Expr::Bool(true)),
+        ],
+    ))
+}
+```
+
+- The rules keep a `SequenceRunner` (`shuyi::core::prelude`) beside the
+  `StoryState`, and call `runner.run(&sequences, &mut story, &mut cues)`:
+  it runs until a step waits, setting the story's variables, and pushes a
+  `Cue` for each step the game does. On `Cue::Dialogue(scene)`, play that
+  scene (`DialoguePlayer::with_story`). When it ends, check that the
+  runner still waits on that scene (`runner.waiting() ==
+  Some(&Waiting::Dialogue(scene))`, `shuyi::core::sequence::Waiting`):
+  only then apply `player.story_changes()` and call `runner.finish()`,
+  then `run` again. A scene that outlived its wait (the runner was
+  loaded or replaced meanwhile) changes nothing.
+- `Await` waits on `finish()` too (an actor arrived). `Wait(n)` waits on
+  `runner.advance(k)`, `k` the turns or steps that passed: call
+  `advance(1)` once a turn or a step, never `advance(n)` once. In a turn
+  game each of these is a command.
+- After loading a save, `runner.pending(&sequences)` is the cue it still
+  waits on, if any: start that scene or walk again, since the save holds
+  the runner but not the game's work on it.
+- A sequence's tests (`EventStep::If`) read story variables only, never
+  who is there.
+
+A game writes its sequences in files, one a file, its id the file's name
+(`sequences/festival.ron` is `festival`): the format
+`shuyi::assets::sequence::SequenceRon::<Act>`, registered at start-up,
+reads each as written, and `sequence::check` checks them all at load
+and builds the sequences `run` takes. `Act` derives `Deserialize` (it
+owns its text), and `Clone` for the check.
+
+```ron
+(
+    steps: [
+        Await(WalkTo("square")),
+        Dialogue("festival_speech"),
+        Set(var: "$stalls_open", value: "true"),
+        If(when: "$gold >= 3", then: [Run("stalls_open")]),
+    ],
+)
+```
+
+```rust
+use shuyi::assets::format::AssetPath;
+use shuyi::assets::sequence::{self, SequenceFile, SequenceSource};
+
+let files = formats.load_under::<SequenceFile<Act>>(&bundle, "sequences")?;
+let paths: Vec<AssetPath> = files.keys().map(|p| AssetPath::in_bundle(&bundle, p)).collect();
+let sources: Vec<_> = paths
+    .iter()
+    .zip(files.values())
+    .map(|(path, file)| SequenceSource::new(path.shown(), path.stem(), file))
+    .collect();
+let sequences = sequence::check(&sources, &scene_ids, &decls)?;
+```
+
+`check` gets the ids of the game's scenes and its story declarations,
+and names each problem's file and step's line: a `Run` of an id no file
+has, a cycle of `Run`s, a chain of `Run`s or `If`s more than 16 deep,
+`Wait(0)`, a scene the game lacks, a test or a value that doesn't read
+or whose type is wrong, a variable never declared, and a character's id
+in a test or a value. A `Set`'s value and an `If`'s test are text in the
+story language; `otherwise` may be left out.
+
+## Quests a scene starts
+
+A quest ("bring the mayor's letter to the smith") is objectives over the
+story's variables: a scene sets one with `@set`, and a quest that tests
+it starts, or an objective is done. The quest counts nothing itself.
+The rules keep a `QuestLog` (`shuyi::core::prelude`) beside the
+`StoryState`, and call `log.update(&quests, &story)` when a game
+starts or loads (after `story.reconcile(&decls)`), and after anything
+that changes the story (a scene's changes applied, a sequence's `run`):
+it gives back each `QuestEvent` once. A worked quest, and what to do
+with its events, is in [references/quests.md](references/quests.md).
+
+The quests are built in code, or written in files
+(`quests/farm.ron`, a list `(quests: [...])` a file): the format
+`shuyi::assets::quest::QuestRon`, registered at start-up, reads each,
+and `quest::check(&files, &english, &sequence_ids, &decls)` checks them
+all at load and gives the `Vec<QuestDef>` `update` takes. A quest's
+fields are `id`, `title`, `summary` (text keys), `starts_when`,
+`objectives`, and optionally `fails_when` and `sequence`; an
+objective's are `id`, `text`, `done_when`, and optionally `optional:
+true`, `shown_when` and `progress: (var: "$wolves", target: 5)`. Tests
+are text, as an `@if`'s; an optional field is its value, never
+`Some(…)`. Each problem names its file and line.
+
 ## A preview for your writer
 
 A writer with no source checks their scenes in a **dialogue preview**: a

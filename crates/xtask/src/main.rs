@@ -765,6 +765,10 @@ mod tests {
         let mut read: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         for krate in std::fs::read_dir(root.join("crates")).unwrap() {
             let krate = krate.unwrap().path();
+            // `crates/README.md` sits beside the crates.
+            if !krate.is_dir() {
+                continue;
+            }
             let manifest = std::fs::read_to_string(krate.join("Cargo.toml")).unwrap();
             let package = manifest
                 .lines()

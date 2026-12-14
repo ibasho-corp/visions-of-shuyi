@@ -643,6 +643,40 @@ fn a_click_does_not_end_the_prompt() {
     }
 }
 
+/// The mouse's other buttons and a bare Shift, Ctrl or Alt are keys a
+/// keymap binds (engine PR 902), and the engine ends its wait on them, but
+/// none ends the title's: a click doesn't (`docs/design/title-screen.md`),
+/// and neither does a modifier alone. A key pressed with one still does.
+#[test]
+fn a_mouse_button_or_a_modifier_alone_does_not_end_the_prompt() {
+    use shuyi_ui::input::{Chord, Key};
+    let mut c = ctx();
+    for key in [
+        Key::MouseRight,
+        Key::MouseMiddle,
+        Key::MouseBack,
+        Key::MouseForward,
+        Key::Shift,
+        Key::Ctrl,
+        Key::Alt,
+    ] {
+        let press = input(&[]).with_typing(vec![Chord::plain(key)], vec![]);
+        assert!(!pressed(&press), "{key:?}");
+        let mut t = TitleScreen::new(&c);
+        c.key_prompt = KeyPrompt::Pressed;
+        t.update(&mut c, &press);
+        assert_eq!(c.key_prompt, KeyPrompt::Waiting, "{key:?}");
+        assert!(t.view(&c).prompt.is_some(), "{key:?}");
+        // With a key it ends.
+        let both = input(&[]).with_typing(vec![Chord::plain(key), Chord::plain(Key::Z)], vec![]);
+        assert!(pressed(&both), "{key:?}");
+        let mut t = TitleScreen::new(&c);
+        c.key_prompt = KeyPrompt::Pressed;
+        t.update(&mut c, &both);
+        assert_eq!(t.view(&c).prompt, None, "{key:?}");
+    }
+}
+
 // engine-friction: engine#2579, moves (game 1225 deletes it)
 /// The logic modules of the converted screens say what they show, never
 /// how it looks (ADR-0054): none of them names a colour, a rectangle, a

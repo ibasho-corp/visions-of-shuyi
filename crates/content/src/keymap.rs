@@ -324,7 +324,10 @@ mod tests {
 
     #[test]
     fn key_and_action_tables_line_up() {
-        assert_eq!(Key::ALL.len(), 26 + 10 + 1 + 4 + 5 + 12 + 10 + 6 + 10 + 5);
+        assert_eq!(
+            Key::ALL.len(),
+            26 + 10 + 1 + 4 + 5 + 12 + 10 + 6 + 10 + 5 + 3 + 4
+        );
         for (i, k) in Key::ALL.iter().enumerate() {
             assert_eq!(*k as usize, i);
             assert_eq!(Key::from_name(k.name()), Some(*k));

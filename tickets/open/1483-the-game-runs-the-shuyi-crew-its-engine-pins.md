@@ -6,7 +6,7 @@ milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
 status: todo
-blocked_by: ["engine#3772"]
+blocked_by: []
 nick_input: none
 completed:
 ---
@@ -26,7 +26,7 @@ developing Visions of Shuyi; using the engine never requires it.
 
 **The engine pins Shuyi Crew, and the game takes the engine's.** engine#3772
 (`tickets/open/3772-the-engine-pins-shuyi-crew.md` in the engine, engine
-PR #894 when this was written) gives the engine a `shuyi-crew.rev`, a
+PR #917) gives the engine a `shuyi-crew.rev`, a
 watcher Shuyi Crew's releases wake, a ledger and pin PRs titled `Crew
 pin: <from 8 hex> → <to 8 hex>`, and says that projects pinning the
 engine read that file, so its path and form stay stable. Nick, on
@@ -56,13 +56,15 @@ so why is game even needed to have a separate pinning ticket". So:
 The model for the install is the engine's own: engine#3772's `cargo
 xtask crew` installs the pinned `shuyi-crew` into `target/` with no Cargo
 edge, so Shuyi Crew's dependencies never enter the lock. The game's
-reads the revision one step further away.
+reads the revision one step further away. At the game's pin the model is
+the engine's `shuyi-crew.rev` (`92715055`), its `shuyi-crew.ron`, and
+`cargo xtask crew [--check]`, which installs into
+`target/shuyi-crew/<rev>/` and whose `--check` reads cargo's
+`.crates.toml`.
 
-**engine#3772 first** (`blocked_by`): the file this ticket reads is
-3772's, and the game's engine pin must reach the commit that adds it. If
-3772 is done but the game's pin is behind it, this ticket's first step
-moves the pin (`engine-change` §7), or it waits for the open
-`engine-pin` PR.
+**engine#3772 first:** the file this ticket reads is 3772's, and the
+game's engine pin must reach the commit that adds it (done by the pin
+move of 2026-12-13, which passes engine PR #917).
 
 **Either order with crew#0002** (Shuyi Crew reads `shuyi-crew.ron` and
 runs its commands; not done when this was written). The CI job runs what
@@ -168,8 +170,8 @@ ticket's own file about 250 when it moves to `done/`.
 
 1. Read engine#3772 at the game's engine pin (its `cargo xtask crew` is
    the model for the install), crew#0002 if it is done, and Shuyi Crew's
-   `docs/shuyi-crew-ron.md` at the game's Shuyi Crew revision. If the
-   pin is behind 3772, move it first (*Context*).
+   `docs/shuyi-crew-ron.md` at the game's Shuyi Crew revision. (Moving
+   the pin past 3772 was done by the pin move of 2026-12-13.)
 2. `crates/xtask/src/crew.rs`: the revision's two readers (the checkout
    by `git show`, GitHub by `gh api`) behind one function that takes the
    root, `install(root, url, rev)` with the repository URL a parameter
