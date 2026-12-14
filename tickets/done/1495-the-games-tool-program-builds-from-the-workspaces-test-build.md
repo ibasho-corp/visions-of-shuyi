@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-14
 ---
 
 # 1495 — The game's tool program builds from the workspace's test build (shuyi.ron's `workspace`)
@@ -57,10 +57,10 @@ None.
 
 ## Acceptance criteria
 
-- [ ] The PR gives both counts with and without `workspace`.
-- [ ] `shuyi.ron` has the fields only if both counts fell.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The PR gives both counts with and without `workspace`.
+- [x] `shuyi.ron` has the fields only if both counts fell.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -69,5 +69,39 @@ None.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+Measured and dropped: `shuyi.ron` is unchanged. The inner build's count
+fell but the outer one rose, so the ticket's rule (keep the fields only if
+both fall) leaves them out.
+
+Each way had a clean target folder of its own given the test gate's
+build first (`PROPTEST_RNG_SEED=150 cargo test --workspace --locked
+--no-run`), then the MCP `start`'s build (`cargo build` with `-p
+trpg-tools`, or `--manifest-path ./Cargo.toml --bin trpg-tools` as the
+engine makes it with `bin` and `workspace: "."`), then the outer `cargo
+shuyi`'s (`-p trpg-tools`, the alias). Units are cargo's
+`compiler-artifact`s with `fresh: false`:
+
+| | Inner (`start`) | Outer (`cargo shuyi`) | Inner again |
+| --- | --- | --- | --- |
+| Without `workspace` | 16 of 161 (147 s) | 0 of 161 (2 s) | 0 |
+| With `workspace` | 3 of 150 (28 s) | 13 of 160 (122 s) | 1 (`skrifa`) |
+
+With the fields the work moves from the first `start` to the first `cargo
+shuyi` after it, and the two builds then trade `skrifa` back and forth.
+The test build already holds almost all of the workspace build (3 units
+left), so the saving would come from the alias building from the
+workspace too, which this ticket leaves out (`.cargo/config.toml`). A
+worktree also runs `cargo shuyi private-assets` before its first build
+(`work-ticket` §2), so in practice the outer build comes first and the
+`start` after the gates compiles nothing without the fields.
+
+Deviation: a first measurement in the worktree's own `target/` was thrown
+away, since cargo reported another build holding the folder's lock while
+the test build ran.
+
+`docs/engine/README.md` and the comment above `game:` are unchanged (the
+ticket changes them only if the fields are kept).
+
+GDD: no system change.
+
+Nothing for the playtest: tooling only.
