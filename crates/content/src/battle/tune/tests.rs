@@ -143,8 +143,10 @@ fn the_first_entry_moved_later_gets_a_line_of_its_own() {
     t.foes.swap(0, 1);
     let out = out(&t);
     let reparsed = BattleText::parse("t.ron", "t", &out).unwrap_or_else(|e| panic!("{e}\n{out}"));
+    let positions: Vec<_> = reparsed.entries().iter().map(|e| e.pos).collect();
+    // Moved, not copied: still three, the first two swapped.
+    assert_eq!(positions, [(3, 4), (1, 2), (5, 6)], "{out}");
     assert_eq!(reparsed.entries()[1].template.as_deref(), Some("brigand"));
-    assert_eq!(reparsed.entries()[1].pos, (1, 2));
 }
 
 #[test]
