@@ -17,7 +17,7 @@ use crate::geom::Grid;
 use crate::lead::{LeadGender, LeadProfile};
 use crate::map::TileFeature;
 use crate::testing;
-use crate::unit::UnitId;
+use crate::testing::act;
 
 fn c(id: &str) -> CharacterId {
     CharacterId(id.into())
@@ -141,16 +141,6 @@ fn far() -> Vec<Unit> {
 
 fn start(game: &Campaign, def: &BattleDef) -> BattleState {
     BattleState::new(game.battle_setup(def, &tables())).0
-}
-
-fn act(s: &mut BattleState, id: u32, dest: Pos, action: UnitAction) -> Vec<Event> {
-    let cmd = Command::Act {
-        unit: UnitId(id),
-        dest,
-        action,
-        mount: None,
-    };
-    s.apply(&cmd).unwrap_or_else(|e| panic!("{e}"))
 }
 
 fn end(s: &mut BattleState) -> Vec<Event> {

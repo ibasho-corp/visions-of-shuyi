@@ -13,6 +13,7 @@ use crate::item::WeaponInstance;
 use crate::lead::LeadGender;
 use crate::support::{ByRank, PairDef, SupportRank, SupportRules};
 use crate::testing;
+use crate::testing::act;
 
 fn c(id: &str) -> CharacterId {
     CharacterId(id.into())
@@ -134,16 +135,6 @@ fn def() -> BattleDef {
         seed: 3,
         ..testing::battle("test")
     }
-}
-
-fn act(s: &mut BattleState, id: u32, dest: Pos, action: UnitAction) {
-    let cmd = Command::Act {
-        unit: UnitId(id),
-        dest,
-        action,
-        mount: None,
-    };
-    s.apply(&cmd).unwrap_or_else(|e| panic!("{e}"));
 }
 
 fn end(s: &mut BattleState) {

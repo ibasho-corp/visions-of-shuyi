@@ -520,17 +520,16 @@ mod tests {
         units[0].pos = Pos::new(7, 2);
         units[3].hp = 1;
         s = battle_with(&c, q.map().clone(), units, s.objective());
-        s.apply(&trpg_core::Command::Act {
-            unit: UnitId(1),
-            dest: Pos::new(7, 2),
-            action: trpg_core::UnitAction::Attack {
+        s.apply(&trpg_core::Command::act(
+            UnitId(1),
+            Pos::new(7, 2),
+            trpg_core::UnitAction::Attack {
                 target: UnitId(4),
                 slot: 0,
                 active: None,
                 art: None,
             },
-            mount: None,
-        })
+        ))
         .unwrap();
         assert!(s.unit(UnitId(4)).is_none());
         assert_eq!(objective_text(&s, None, Words::ENGLISH), "Defeat Brigand");

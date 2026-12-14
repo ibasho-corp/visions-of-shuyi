@@ -721,15 +721,14 @@ fn random_hits(choices: &[(u8, u8)]) -> (Vec<Event>, BattleState) {
             .find(|u| Phase::of(u.faction) == s.phase() && !u.acted && u.id != UnitId(7))
             .map(|u| (u.id, u.pos));
         let cmd = match ready {
-            Some((id, at)) => Command::Act {
-                unit: id,
-                dest: at,
-                action: cast(
+            Some((id, at)) => Command::act(
+                id,
+                at,
+                cast(
                     names[usize::from(spell) % names.len()],
                     ids[usize::from(target) % ids.len()],
                 ),
-                mount: None,
-            },
+            ),
             None => Command::EndPhase,
         };
         match s.apply(&cmd) {

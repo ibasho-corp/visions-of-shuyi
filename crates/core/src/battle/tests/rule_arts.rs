@@ -90,12 +90,7 @@ fn sides(outcome: &CombatOutcome) -> Vec<Side> {
 }
 
 fn act_cmd(id: u32, dest: Pos, action: UnitAction) -> Command {
-    Command::Act {
-        unit: UnitId(id),
-        dest,
-        action,
-        mount: None,
-    }
+    Command::act(UnitId(id), dest, action)
 }
 
 fn bolt_on(target: u32) -> UnitAction {

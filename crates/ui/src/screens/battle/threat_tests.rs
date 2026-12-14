@@ -100,12 +100,7 @@ fn a_command_drops_the_kept_list() {
     plant(&s, LORD, p(3, 5), &[p(0, 0)]);
     assert_eq!(shown(&s, &c), Some((p(3, 5), vec![p(0, 0)])));
     // The archer waits: the battle changed.
-    s.send(&Command::Act {
-        unit: UnitId(3),
-        dest: p(2, 4),
-        action: UnitAction::Wait,
-        mount: None,
-    });
+    s.send(&Command::act(UnitId(3), p(2, 4), UnitAction::Wait));
     assert_eq!(s.history().len(), 1);
     assert_eq!(shown(&s, &c), Some((p(3, 5), vec![p(7, 4)])));
 }
@@ -123,12 +118,8 @@ fn a_rewind_drops_the_kept_list() {
     assert_eq!(shown(&s, &c), Some((p(6, 2), real.clone())));
     // The archer (at (8, 4) here) waits; then the battle is rewound to
     // before that.
-    s.battle_mut().send(&Command::Act {
-        unit: UnitId(3),
-        dest: p(8, 4),
-        action: UnitAction::Wait,
-        mount: None,
-    });
+    s.battle_mut()
+        .send(&Command::act(UnitId(3), p(8, 4), UnitAction::Wait));
     plant(&s, LORD, p(6, 2), &[p(0, 0)]);
     for action in [Action::Rewind, Action::Confirm, Action::Confirm] {
         s.frame(&mut c, &[action], FRAME_DT);

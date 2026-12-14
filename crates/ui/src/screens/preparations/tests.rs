@@ -1324,12 +1324,7 @@ fn a_potion_bought_on_preparations_is_in_the_battle_and_its_price_off_the_gold()
     assert_eq!(battle.state().pack().items, [potion()]);
     assert_eq!(battle.state().gold(), 2700);
     let lord = &battle.state().units()[0];
-    let wait = trpg_core::Command::Act {
-        unit: lord.id,
-        dest: lord.pos,
-        action: trpg_core::UnitAction::Wait,
-        mount: None,
-    };
+    let wait = trpg_core::Command::act(lord.id, lord.pos, trpg_core::UnitAction::Wait);
     h.battle_mut().expect("the battle").send(&wait);
     let state = h.battle().expect("the battle").state().clone();
     assert_eq!(state.outcome(), Some(trpg_core::Outcome::Victory));

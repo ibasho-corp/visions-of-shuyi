@@ -63,12 +63,7 @@ impl ShopVisit {
 
     /// The command for `txns` at this shop.
     fn with(&self, txns: Vec<ShopTxn>) -> Command {
-        Command::Act {
-            unit: self.unit,
-            dest: self.dest,
-            action: UnitAction::Shop { txns },
-            mount: self.mount,
-        }
+        Command::act(self.unit, self.dest, UnitAction::Shop { txns }).mount(self.mount)
     }
 }
 

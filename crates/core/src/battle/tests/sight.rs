@@ -149,12 +149,7 @@ fn directions_amounts_and_nearness_are_bucketed() {
 #[test]
 fn an_enemy_that_sees_nobody_waits_where_it_is() {
     let units = vec![lord(1, p(0, 0)), unit(3, Faction::Enemy, p(7, 2))];
-    let wait = Command::Act {
-        unit: UnitId(3),
-        dest: p(7, 2),
-        action: UnitAction::Wait,
-        mount: None,
-    };
+    let wait = Command::act(UnitId(3), p(7, 2), UnitAction::Wait);
     let mut s = dark(units.clone());
     end(&mut s);
     assert_eq!(next_command(&s, &AiWeights::STARTING), Some(wait.clone()));

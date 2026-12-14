@@ -177,12 +177,7 @@ impl Scripted {
 
     /// Unit `id` does `action` at `x`.
     pub(crate) fn act(&mut self, id: u32, x: i32, action: UnitAction) {
-        self.step(&Command::Act {
-            unit: UnitId(id),
-            dest: tile(x),
-            action,
-            mount: None,
-        });
+        self.step(&Command::act(UnitId(id), tile(x), action));
     }
 
     pub(crate) fn end_phase(&mut self) {

@@ -296,14 +296,7 @@ fn a_kicked_keg_stops_before_a_unit_a_keg_or_the_edge() {
     // Kicking is offered next to a keg only, and needs one there.
     assert!(s.actions_at(UnitId(1), p(0, 2)).contains(&ActionKind::Kick));
     assert!(!s.actions_at(UnitId(1), p(0, 0)).contains(&ActionKind::Kick));
-    let refused = |s: &BattleState, dest, keg| {
-        s.check(&Command::Act {
-            unit: UnitId(1),
-            dest,
-            action: kick(keg),
-            mount: None,
-        })
-    };
+    let refused = |s: &BattleState, dest, keg| s.check(&Command::act(UnitId(1), dest, kick(keg)));
     assert_eq!(
         refused(&s, p(0, 2), p(0, 3)),
         Err(CommandError::NoKeg(p(0, 3)))

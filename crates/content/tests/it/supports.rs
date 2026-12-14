@@ -8,6 +8,7 @@
 use std::sync::OnceLock;
 
 use trpg_content::{Content, character_unit};
+use trpg_core::testing::act_command as act;
 use trpg_core::{
     BattleMap, BattlePack, BattleSetup, BattleState, CastTarget, CharacterId, ClassId, Command,
     Event, Faction, GameMode, Grid, ItemId, LoadoutDef, Objective, Phase, Pos, SpellId, Stats,
@@ -97,15 +98,6 @@ fn support(s: &mut BattleState, cmd: &Command) -> Vec<Event> {
     let events = s.apply(cmd).unwrap_or_else(|e| panic!("{cmd:?}: {e}"));
     let is_support = |e: &Event| matches!(e, Event::SupportPoints { .. });
     events.into_iter().filter(is_support).collect()
-}
-
-fn act(unit: u32, dest: Pos, action: UnitAction) -> Command {
-    Command::Act {
-        unit: UnitId(unit),
-        dest,
-        action,
-        mount: None,
-    }
 }
 
 fn attack(target: u32) -> UnitAction {

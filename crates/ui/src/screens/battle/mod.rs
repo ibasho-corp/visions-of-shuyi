@@ -3075,17 +3075,16 @@ pub(crate) mod testing {
         assert!(units[2].learn_skill(&SkillId::new("vault"), &c.game.content.skills));
         let rout = Objective::Rout { turn_limit: None };
         let mut s = battle_with(c, quick.map().clone(), units, rout);
-        let attack = Command::Act {
-            unit: UnitId(3),
-            dest: Pos::new(8, 4),
-            action: UnitAction::Attack {
+        let attack = Command::act(
+            UnitId(3),
+            Pos::new(8, 4),
+            UnitAction::Attack {
                 target: UnitId(4),
                 slot: 0,
                 active: Some(SkillId::new("vault")),
                 art: None,
             },
-            mount: None,
-        };
+        );
         if let Err(e) = s.apply(&attack) {
             panic!("{e}");
         }
@@ -3116,12 +3115,7 @@ pub(crate) mod testing {
     /// `unit` of `state` waiting where it stands.
     pub fn wait(state: &mut BattleState, unit: usize) {
         let u = &state.units()[unit];
-        let cmd = Command::Act {
-            unit: u.id,
-            dest: u.pos,
-            action: UnitAction::Wait,
-            mount: None,
-        };
+        let cmd = Command::act(u.id, u.pos, UnitAction::Wait);
         if let Err(e) = state.apply(&cmd) {
             panic!("{e}");
         }

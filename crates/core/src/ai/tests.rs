@@ -38,6 +38,7 @@ use crate::spell::{SpellDef, SpellState, SpellTable};
 use crate::stats::{StatKind, Stats};
 use crate::terrain::{TerrainId, TerrainRules, TerrainTable};
 use crate::testing;
+use crate::testing::act_command as act;
 use crate::unit::Role;
 use crate::weapon::{WeaponKind, WeaponRank};
 
@@ -636,15 +637,6 @@ fn use_skill(unit: u32, dest: Pos, skill: &str) -> Command {
             target: None,
         },
     )
-}
-
-fn act(unit: u32, dest: Pos, action: UnitAction) -> Command {
-    Command::Act {
-        unit: UnitId(unit),
-        dest,
-        action,
-        mount: None,
-    }
 }
 
 fn wait(unit: u32, dest: Pos) -> Command {

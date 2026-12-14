@@ -8,10 +8,11 @@
 use std::sync::{Arc, OnceLock};
 
 use trpg_content::Content;
+use trpg_core::testing::act;
 use trpg_core::{
-    ArtId, BattleMap, BattlePack, BattleSetup, BattleState, ClassId, Command, Event, Faction, Grid,
-    ItemDef, ItemId, LoadoutDef, Objective, Pos, Stats, Stock, Unit, UnitAction, UnitId,
-    WeaponKind, WeaponRank,
+    ArtId, BattleMap, BattlePack, BattleSetup, BattleState, ClassId, Event, Faction, Grid, ItemDef,
+    ItemId, LoadoutDef, Objective, Pos, Stats, Stock, Unit, UnitAction, UnitId, WeaponKind,
+    WeaponRank,
 };
 
 fn content() -> &'static Content {
@@ -96,16 +97,6 @@ fn attack(target: u32, art: Option<&str>) -> UnitAction {
         active: None,
         art: art.map(ArtId::new),
     }
-}
-
-fn act(s: &mut BattleState, id: u32, dest: Pos, action: UnitAction) -> Vec<Event> {
-    s.apply(&Command::Act {
-        unit: UnitId(id),
-        dest,
-        action,
-        mount: None,
-    })
-    .unwrap_or_else(|e| panic!("{e}"))
 }
 
 /// W1 of `weapons-and-items.md` (a Swordsman with an Iron Sword, rank D,

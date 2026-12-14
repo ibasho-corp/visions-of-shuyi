@@ -708,12 +708,11 @@ fn a_pin_shows_on_the_info_screen_with_when_it_ends() {
     // The archer's Pinning Shot hits the brigand (seed 0), which lives.
     let mut pinned = plain.clone();
     let art = Technique::Art(ArtId::new("pinning_shot"));
-    let cmd = Command::Act {
-        unit: UnitId(3),
-        dest: p(8, 4),
-        action: art.action(UnitId(4), &Equipped::Weapon(0)),
-        mount: None,
-    };
+    let cmd = Command::act(
+        UnitId(3),
+        p(8, 4),
+        art.action(UnitId(4), &Equipped::Weapon(0)),
+    );
     pinned.apply(&cmd).unwrap();
     let brigand = pinned.unit(UnitId(4)).unwrap();
     let [effect] = brigand.effects.as_slice() else {
@@ -780,12 +779,11 @@ fn a_boss_or_green_units_art_names_the_playback_and_the_players_doesnt() {
     // Named in the box.
     let mut after = state.clone();
     let events = after
-        .apply(&trpg_core::Command::Act {
-            unit: UnitId(1),
-            dest: p(7, 2),
-            action: Technique::Attack.action(UnitId(4), &Equipped::Weapon(0)),
-            mount: None,
-        })
+        .apply(&trpg_core::Command::act(
+            UnitId(1),
+            p(7, 2),
+            Technique::Attack.action(UnitId(4), &Equipped::Weapon(0)),
+        ))
         .unwrap();
     let pb = Playback::new(
         Words::ENGLISH,
@@ -812,13 +810,11 @@ fn arrow_rain_plays_a_bout_per_unit_struck() {
     });
     let mut after = state.clone();
     let events = after
-        .apply(&Command::Act {
-            unit: UnitId(3),
-            dest: p(8, 4),
-            action: Technique::Art(ArtId::new("arrow_rain"))
-                .action(UnitId(4), &Equipped::Weapon(0)),
-            mount: None,
-        })
+        .apply(&Command::act(
+            UnitId(3),
+            p(8, 4),
+            Technique::Art(ArtId::new("arrow_rain")).action(UnitId(4), &Equipped::Weapon(0)),
+        ))
         .unwrap();
     let pb = Playback::new(
         Words::ENGLISH,

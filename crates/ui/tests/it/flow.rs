@@ -98,15 +98,7 @@ fn charges(h: &Harness) -> u8 {
 }
 
 fn seize(h: &mut Harness) {
-    send(
-        h,
-        &Command::Act {
-            unit: LEAD,
-            dest: FORT,
-            action: UnitAction::Seize,
-            mount: None,
-        },
-    );
+    send(h, &Command::act(LEAD, FORT, UnitAction::Seize));
 }
 
 /// Presses Confirm until the top screen is `name` (banners close one per
@@ -267,15 +259,7 @@ fn a_won_battle_shows_its_gold_and_the_rewind_bonus() {
 #[test]
 fn used_rewind_charges_shrink_the_bonus_to_nothing() {
     let wait_at = |h: &mut Harness, x: i32| {
-        send(
-            h,
-            &Command::Act {
-                unit: LEAD,
-                dest: Pos::new(x, 5),
-                action: UnitAction::Wait,
-                mount: None,
-            },
-        );
+        send(h, &Command::act(LEAD, Pos::new(x, 5), UnitAction::Wait));
     };
     let mut h = to_battle();
     wait_at(&mut h, 4);
@@ -342,12 +326,7 @@ fn retry_after_a_defeat_restarts_the_battle() {
     // then the turn limit runs out.
     send(
         &mut h,
-        &Command::Act {
-            unit: LEAD,
-            dest: Pos::new(4, 5),
-            action: UnitAction::Wait,
-            mount: None,
-        },
+        &Command::act(LEAD, Pos::new(4, 5), UnitAction::Wait),
     );
     h.keys("r f f");
     assert_eq!(charges(&h), 2);
@@ -491,23 +470,13 @@ fn restart_battle_from_the_map_menu() {
     let start = battle(&h);
     send(
         &mut h,
-        &Command::Act {
-            unit: LEAD,
-            dest: Pos::new(4, 5),
-            action: UnitAction::Wait,
-            mount: None,
-        },
+        &Command::act(LEAD, Pos::new(4, 5), UnitAction::Wait),
     );
     h.keys("r f f");
     assert_eq!(charges(&h), 2);
     send(
         &mut h,
-        &Command::Act {
-            unit: UnitId(2),
-            dest: Pos::new(4, 6),
-            action: UnitAction::Wait,
-            mount: None,
-        },
+        &Command::act(UnitId(2), Pos::new(4, 6), UnitAction::Wait),
     );
     // The map menu: Units, Objective, Guides, Options, Suspend, Restart Battle.
     h.keys("d Down Down Down Down Down f");
@@ -698,12 +667,7 @@ fn the_battles_music_plays_from_its_start_to_the_end_of_the_chapter() {
     h.keys("f f f");
     send(
         &mut h,
-        &Command::Act {
-            unit: LEAD,
-            dest: Pos::new(4, 5),
-            action: UnitAction::Wait,
-            mount: None,
-        },
+        &Command::act(LEAD, Pos::new(4, 5), UnitAction::Wait),
     );
     h.keys("r f f");
     assert_eq!(charges(&h), 2);

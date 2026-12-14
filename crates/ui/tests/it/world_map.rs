@@ -95,12 +95,7 @@ fn skip_scene(h: &mut Harness) {
 fn win(h: &mut Harness) {
     assert_eq!(h.top_screen(), "battle");
     h.keys("f f f");
-    let seize = Command::Act {
-        unit: LEAD,
-        dest: FORT,
-        action: UnitAction::Seize,
-        mount: None,
-    };
+    let seize = Command::act(LEAD, FORT, UnitAction::Seize);
     let battle = h.battle_mut().unwrap_or_else(|| panic!("no battle"));
     battle.send(&seize);
     h.keys("f");
@@ -210,12 +205,7 @@ fn win_a_story_battle_then_the_acts_final_one() {
     assert_eq!(h.top_screen(), "battle");
     // Its notes, its objective's banner (0481) and turn 1's.
     h.keys("f f f");
-    let seize = Command::Act {
-        unit: LEAD,
-        dest: FORT,
-        action: UnitAction::Seize,
-        mount: None,
-    };
+    let seize = Command::act(LEAD, FORT, UnitAction::Seize);
     let battle = h.battle_mut().unwrap_or_else(|| panic!("no battle"));
     battle.send(&seize);
     h.keys("f f f");

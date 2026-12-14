@@ -94,17 +94,16 @@ fn lord_on_brigand(brigand_hp: StatValue) -> Harness {
 fn expected(brigand_hp: StatValue) -> (BattleState, BattleState, Vec<Event>) {
     let before = skirmish(&ctx(), brigand_hp);
     let mut after = before.clone();
-    let cmd = Command::Act {
-        unit: UnitId(1),
-        dest: DEST,
-        action: UnitAction::Attack {
+    let cmd = Command::act(
+        UnitId(1),
+        DEST,
+        UnitAction::Attack {
             target: UnitId(4),
             slot: 0,
             active: None,
             art: None,
         },
-        mount: None,
-    };
+    );
     let events = after.apply(&cmd).unwrap_or_else(|e| panic!("{e}"));
     (before, after, events)
 }
