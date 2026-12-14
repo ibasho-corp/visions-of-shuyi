@@ -166,7 +166,7 @@ jobs:
         if: matrix.target == 'linux'
         run: |
           set -euo pipefail
-          apt-get update
+          apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
           apt-get install -y --no-install-recommends git openssh-client ca-certificates curl jq \
             build-essential pkg-config libasound2-dev libudev-dev libx11-dev libxi-dev \
             libxkbcommon-dev libgl1-mesa-dev

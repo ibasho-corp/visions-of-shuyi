@@ -181,7 +181,8 @@ jobs:
           a sparse-checkout set game library content
           a -c "$header" fetch -q --depth=1 origin main
           a switch -q -c main FETCH_HEAD
-          sudo apt-get update -q && sudo apt-get install -y -q libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+          sudo apt-get update -q || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y -q libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
           rustup show > /dev/null
           if cargo xtask tileset-import --check; then
             echo "packed=false" >> "$GITHUB_OUTPUT"

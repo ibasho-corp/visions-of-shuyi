@@ -82,7 +82,9 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-targets: false
       - name: Install macroquad system libraries
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
       # The JSON report is the one SonarCloud imports (the `sonar` job, ticket
       # 0174); the rendered messages are the log's. A warning still fails it.
       - name: Clippy
@@ -139,7 +141,9 @@ jobs:
           save-if: false
       - name: Install macroquad system libraries
         if: matrix.os == 'ubuntu-latest'
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
       - name: Add the coverage tools
         if: matrix.os == 'ubuntu-latest'
         run: rustup component add llvm-tools-preview
@@ -221,7 +225,9 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Install macroquad system libraries
         if: steps.cache.outputs.cache-hit != 'true' && matrix.os == 'ubuntu-latest'
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
       - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         if: steps.cache.outputs.cache-hit != 'true' && matrix.deps == 'test'
         with:
@@ -285,7 +291,9 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-targets: false
       - name: Install macroquad system libraries
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
       - name: Test the crates that read the changed docs
         run: |
           args=()
@@ -432,7 +440,7 @@ jobs:
                 -o Acquire::Retries=3 -o Dir::Cache::archives="$debs" \
                 gcc-arm-none-eabi libnewlib-arm-none-eabi
             }
-            sudo apt-get update
+            sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
             if ! fetch; then
               echo "::warning::The ARM compiler's download failed or stalled; trying once more."
               fetch
@@ -443,7 +451,7 @@ jobs:
           ls -l "$debs"
           # A newer runner image may lack a dependency: let apt finish.
           if ! sudo dpkg -i "$debs"/*.deb; then
-            sudo apt-get update
+            sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
             sudo apt-get install -y --no-install-recommends -f
           fi
           arm-none-eabi-gcc --version
@@ -508,7 +516,9 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-targets: false
       - name: Install macroquad system libraries
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
       - run: cargo doc --workspace --no-deps --locked
 
   # SonarCloud reads the reports `clippy` and `test`'s Ubuntu leg made
@@ -774,7 +784,7 @@ jobs:
       - uses: ./.github/actions/rust-toolchain
       - name: Install macroquad system libraries and Valgrind
         run: |
-          sudo apt-get update
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
           sudo apt-get install -y --no-install-recommends libasound2-dev libx11-dev libxi-dev \
             libgl1-mesa-dev libudev-dev valgrind
           valgrind --version
