@@ -76,6 +76,11 @@ mod playdate_images;
 #[path = "src/layer_files.rs"]
 mod layer_files;
 
+/// The private checkout's folder, made dated before any build (ticket
+/// 1511).
+#[path = "src/watched_folder.rs"]
+mod watched_folder;
+
 /// The demo's edition file (ticket 0914).
 #[path = "src/edition.rs"]
 mod edition;
@@ -215,18 +220,19 @@ fn read_leave_out(path: &str) -> Plan {
 /// path cargo watches must be there (while one is missing, cargo rebuilds
 /// this crate on every build), so with no checkout at all this makes the
 /// folder, empty and git-ignored, for `cargo shuyi private-assets` to clone
-/// into. The test that every layer is its folder (`bundle.rs`) catches a
-/// build that still missed one.
+/// into, dated before any build: one made now would be newer than this
+/// run, and the next build would run this again and relink the game's tool
+/// program under a server running it (ticket 1511). The test that every
+/// layer is its folder (`bundle.rs`) catches a build that still missed one.
 fn watch_content(content: bool) {
     if content {
         println!("cargo:rerun-if-changed={CONTENT}");
         return;
     }
     let checkout = Path::new(CHECKOUT);
-    if !checkout.is_dir() {
-        // A read-only tree can't have it: then nothing is watched.
-        let _ = std::fs::create_dir_all(checkout);
-    }
+    // A read-only tree can't have it: then nothing is watched. A folder
+    // made but not dated costs one more build, as before 1511.
+    let _ = watched_folder::make_dated(checkout);
     let index = checkout.join(".git/index");
     if index.is_file() {
         println!("cargo:rerun-if-changed={CHECKOUT}/.git/index");

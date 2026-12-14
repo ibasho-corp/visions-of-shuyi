@@ -16,3 +16,4 @@ mod riders;
 mod skills;
 mod supports;
 mod test_files;
+mod watched_folder;

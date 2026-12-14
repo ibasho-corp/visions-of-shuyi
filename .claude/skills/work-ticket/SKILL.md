@@ -224,9 +224,10 @@ holds the call for the whole build. A cold build (`cold_build: true`) took
 4 minutes in Claude Code on 2026-12-14, showed no progress, and no other
 `shuyi` call went out until it answered, so don't wait on a `step` sent
 beside it. `cargo shuyi private-assets` (§2) builds the tool program, so
-a `start` after it is warm (`build_seconds` 26). The first `start` in a
-fresh worktree can fail with `SH3005` (`trpg-tools.exe ... Access is
-denied`, ticket 1511); call it again. In `docs/engine/README.md`, the
+a `start` after it is warm (`build_seconds` 26). A call for another
+worktree first builds that worktree's own server, which `build_seconds`
+doesn't count: a fresh worktree's first `start` held the call 5m 45s and
+answered `build_seconds` 2 (ticket 1511). In `docs/engine/README.md`, the
 MCP server's entry says what was seen and *The session's scenes* has a
 worked `until`.
 A moving picture for the PR is `cargo shuyi clip out.gif <steps>` (a
