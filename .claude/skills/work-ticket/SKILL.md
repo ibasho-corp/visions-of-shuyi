@@ -216,11 +216,19 @@ Run the `run-gates` skill. Everything must pass locally before you push.
 
 A change a player sees can be checked through the MCP server's session
 tools (`start`, `step`, `scene`, `frame_png`; `.mcp.json`) besides
-`cargo shuyi frame-png`. The first `start` in a worktree builds its tool
-program and holds the call for the whole build (about two minutes); no
-other `shuyi` call goes out until it answers, so don't wait on a `step`
-sent beside it. Claude Code doesn't take the server's tasks, so nothing
-answers early (`docs/engine/README.md`, ticket 1394).
+`cargo shuyi frame-png`. Wait with `step`'s `until` on the scene's own
+values (`/phase` and `/outcome` on a battle, `/walking` on the world
+map) and a `max_frames`, never a guessed `wait`, and read the answer's
+`until.met`. The first `start` in a worktree builds its tool program and
+holds the call for the whole build. A cold build (`cold_build: true`) took
+4 minutes in Claude Code on 2026-12-14, showed no progress, and no other
+`shuyi` call went out until it answered, so don't wait on a `step` sent
+beside it. `cargo shuyi private-assets` (§2) builds the tool program, so
+a `start` after it is warm (`build_seconds` 26). The first `start` in a
+fresh worktree can fail with `SH3005` (`trpg-tools.exe ... Access is
+denied`, ticket 1511); call it again. In `docs/engine/README.md`, the
+MCP server's entry says what was seen and *The session's scenes* has a
+worked `until`.
 A moving picture for the PR is `cargo shuyi clip out.gif <steps>` (a
 span of a headless run as a looping GIF), beside `frame-png`'s stills.
 
