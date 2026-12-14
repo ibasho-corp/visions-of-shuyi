@@ -277,7 +277,8 @@ fn run(root: &Path, options: &Options) -> Result<Ran, String> {
     let found: Arc<Mutex<Option<String>>> = Arc::default();
     let keep = Arc::clone(&found);
     let write = Box::new(move |changed: &TunedBattle| {
-        *keep.lock().unwrap_or_else(PoisonError::into_inner) = Some(changed.text.text());
+        let text = changed.text.text().map_err(|e| e.to_string())?;
+        *keep.lock().unwrap_or_else(PoisonError::into_inner) = Some(text);
         Ok(Vec::new())
     });
     let plan = tuned_plan(root, &made.id, battle, knobs, write)?;

@@ -64,7 +64,9 @@ merge on gameplay tickets*).
 **Size (0135, ADR-0101):** about 900 changed lines.
 
 1. Layout templates, picked from the seed and the world map's ground.
-2. `TunedBattle` carries its map; `BattleText`'s writer learns reinforcements.
+2. `TunedBattle` carries its map; `BattleText`'s writer learns reinforcements:
+   one more edit in its `ron_text::apply` list, an `add /reinforcements/-`
+   per reinforcement added (ticket 1496).
 3. The knobs, in `crates/bots/src/balance.rs`'s `generated_knobs`.
 4. `docs/playtesting.md`: the knob table and *Generating skirmishes*.
 

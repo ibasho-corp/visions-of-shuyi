@@ -8,6 +8,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
+use shuyi_assets::ron_text::Edit;
 use shuyi_cli::game::StageWrite;
 use shuyi_cli::prelude::{AutobalanceInput, AutobalancePlan, Tunable};
 use shuyi_platform::prelude::test::{Knob, play_try};
@@ -50,11 +51,36 @@ pub fn plan(
 
     let knobs = knobs(&battle)?;
     let file = root.join(&shown);
-    let write = Box::new(move |battle: &TunedBattle| {
-        std::fs::write(&file, battle.text.text()).map_err(|e| format!("{shown}: {e}"))?;
-        Ok(vec![shown.clone()])
-    });
+    let write = Box::new(move |battle: &TunedBattle| write(&file, &shown, battle));
     tuned_plan(root, id, battle, knobs, write)
+}
+
+/// `--apply`: `battle` written to `file` (shown as `shown`), its undo
+/// printed. An edit the file refuses is the error, and nothing is written.
+fn write(file: &Path, shown: &str, battle: &TunedBattle) -> Result<Vec<String>, String> {
+    let written = battle.text.written().map_err(|e| e.to_string())?;
+    std::fs::write(file, &written.text).map_err(|e| format!("{shown}: {e}"))?;
+    eprint!("{}", undo_text(shown, &written.inverse));
+    Ok(vec![shown.to_owned()])
+}
+
+/// The edits that undo an `--apply` of `file`, one a line, as RFC 6902
+/// names them, with RON values.
+fn undo_text(file: &str, inverse: &[Edit]) -> String {
+    let mut out = format!("undo of {file} ({} edits, in order):\n", inverse.len());
+    for edit in inverse {
+        let line = match edit {
+            Edit::Replace { path, value, .. } => format!("replace {path} {value}"),
+            Edit::Add { path, value, .. } => format!("add {path} {value}"),
+            Edit::Remove { path, .. } => format!("remove {path}"),
+            Edit::Move { from, path, .. } => format!("move {from} {path}"),
+            other => format!("{other:?}"),
+        };
+        out += "  ";
+        out += &line;
+        out += "\n";
+    }
+    out
 }
 
 /// The plan of `battle`, of id `id`, changed by `knobs` and written by

@@ -23,11 +23,11 @@ fn text() -> BattleText {
 
 #[test]
 fn as_authored_it_is_the_file_itself() {
-    assert_eq!(text().text(), FILE);
+    assert_eq!(out(&text()), FILE);
     for path in crate::bundle::files_in(super::super::BATTLES_DIR) {
         let source = crate::bundle::file(path).unwrap_or_default();
         let parsed = BattleText::parse(path, "", &source).unwrap_or_else(|e| panic!("{e}"));
-        assert_eq!(parsed.text(), source, "{path}");
+        assert_eq!(out(&parsed), source, "{path}");
         assert!(!parsed.entries().is_empty(), "{path}");
     }
 }
@@ -51,7 +51,7 @@ fn a_changed_field_is_rewritten_in_place_and_a_new_one_added() {
     t.foes[1].level = Some(4);
     t.foes[0].level = Some(3);
     t.foes[2].pos = (7, 8);
-    let out = t.text();
+    let out = out(&t);
     assert!(
         out.contains("(template: \"archer\", level: Some(4), pos: (3, 4)), // \"a (comment)\""),
         "{out}"
@@ -75,7 +75,7 @@ fn a_loadout_and_a_template_are_written_as_the_format_has_them() {
         armour: Some(ItemId::new("chain_mail")),
         accessory: None,
     });
-    assert!(t.text().contains(
+    assert!(out(&t).contains(
         "(template: \"brigand\", level: Some(2), pos: (3, 4), loadout: \
          Some((weapons: [\"steel_axe\"], armour: Some(\"chain_mail\")))),"
     ));
@@ -89,13 +89,13 @@ fn a_copy_follows_its_original_and_a_removed_entry_takes_its_line() {
     copy.pos = (3, 5);
     t.foes.insert(2, copy);
     t.foes.remove(0);
-    let out = t.text();
-    // The first entry's comment is the list's head: it stays.
+    let out = out(&t);
     assert!(!out.contains("\"road\""), "{out}");
+    // The original keeps the comment after it; the copy is its text alone.
     assert!(
         out.contains(
-            "[\n        // The road.\n        (template: \"archer\", level: Some(2), pos: (3, 4)),\n        \
-             (template: \"archer\", level: Some(2), pos: (3, 5)), // \"a (comment)\"\n        \
+            "(template: \"archer\", level: Some(2), pos: (3, 4)), // \"a (comment)\"\n        \
+             (template: \"archer\", level: Some(2), pos: (3, 5)),\n        \
              // The fort."
         ),
         "{out}"
@@ -105,10 +105,19 @@ fn a_copy_follows_its_original_and_a_removed_entry_takes_its_line() {
 }
 
 #[test]
+fn a_removed_entry_leaves_the_comment_above_it() {
+    let mut t = text();
+    t.foes.remove(2);
+    let out = out(&t);
+    assert!(!out.contains("(5, 6)"), "{out}");
+    assert!(out.contains("        // The fort.\n    ],"), "{out}");
+}
+
+#[test]
 fn with_every_entry_removed_the_list_is_empty() {
     let mut t = text();
     t.foes.clear();
-    let out = t.text();
+    let out = out(&t);
     let reparsed = BattleText::parse("t.ron", "t", &out).unwrap_or_else(|e| panic!("{e}\n{out}"));
     assert!(reparsed.foes.is_empty(), "{out}");
     assert!(out.contains("seed: 1"));
@@ -120,7 +129,7 @@ fn a_copy_gets_its_own_line_not_the_comment_above_its_original() {
     let mut copy = t.foes[2].clone();
     copy.copy = true;
     t.foes.push(copy);
-    let out = t.text();
+    let out = out(&t);
     assert_eq!(out.matches("// The fort.").count(), 1, "{out}");
     assert!(
         out.contains("        ),\n        (\n            template"),
@@ -132,14 +141,16 @@ fn a_copy_gets_its_own_line_not_the_comment_above_its_original() {
 fn the_first_entry_moved_later_gets_a_line_of_its_own() {
     let mut t = text();
     t.foes.swap(0, 1);
-    let out = t.text();
+    let out = out(&t);
     let reparsed = BattleText::parse("t.ron", "t", &out).unwrap_or_else(|e| panic!("{e}\n{out}"));
+    let positions: Vec<_> = reparsed.entries().iter().map(|e| e.pos).collect();
+    // Moved, not copied: still three, the first two swapped.
+    assert_eq!(positions, [(3, 4), (1, 2), (5, 6)], "{out}");
     assert_eq!(reparsed.entries()[1].template.as_deref(), Some("brigand"));
-    assert_eq!(reparsed.entries()[1].pos, (1, 2));
 }
 
 #[test]
-fn a_copy_on_a_one_line_list_takes_the_line_s_indent() {
+fn a_copy_on_a_one_line_list_stays_on_the_line() {
     let source =
         "(\n    enemies: [(template: \"a\", pos: (1, 1)), (template: \"b\", pos: (2, 2))],\n)\n";
     let mut t = BattleText::parse("t.ron", "t", source).unwrap_or_else(|e| panic!("{e}"));
@@ -148,8 +159,65 @@ fn a_copy_on_a_one_line_list_takes_the_line_s_indent() {
     copy.pos = (3, 3);
     t.foes.push(copy);
     assert_eq!(
-        t.text(),
-        "(\n    enemies: [(template: \"a\", pos: (1, 1)), (template: \"b\", pos: (2, 2)),\n    \
+        out(&t),
+        "(\n    enemies: [(template: \"a\", pos: (1, 1)), (template: \"b\", pos: (2, 2)), \
          (template: \"b\", pos: (3, 3))],\n)\n"
+    );
+}
+
+/// `t`'s text, the test failing if a write is refused.
+fn out(t: &BattleText) -> String {
+    t.text().unwrap_or_else(|e| panic!("{e}"))
+}
+
+#[test]
+fn a_refused_edit_is_an_error_and_nothing_is_written() {
+    let mut t = text();
+    t.foes[0].level = Some(5);
+    // Not one RON value: the file refuses it, and the level with it.
+    t.foes[1].template = Some("arch\"er".to_owned());
+    let error = t.written().err().unwrap_or_else(|| panic!("written"));
+    assert!(error.to_string().contains("t.ron"), "{error}");
+    assert!(error.to_string().contains("can't be written"), "{error}");
+}
+
+#[test]
+fn a_copy_and_a_removal_in_one_apply_and_the_inverse_restores_the_bytes() {
+    let mut t = text();
+    let mut copy = t.foes[2].clone();
+    copy.copy = true;
+    copy.pos = (5, 7);
+    t.foes.push(copy);
+    t.foes.remove(1);
+    t.foes[0].level = Some(3);
+    let written = t.written().unwrap_or_else(|e| panic!("{e}"));
+    let reparsed = BattleText::parse("t.ron", "t", &written.text).unwrap_or_else(|e| panic!("{e}"));
+    let positions: Vec<_> = reparsed.entries().iter().map(|e| e.pos).collect();
+    assert_eq!(positions, [(1, 2), (5, 6), (5, 7)], "{}", written.text);
+    assert_eq!(reparsed.entries()[0].level, Some(3));
+    let undone = ron_text::apply(&written.text, &written.inverse).unwrap_or_else(|e| panic!("{e}"));
+    let back = BattleText::parse("t.ron", "t", &undone.text).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(back.entries(), text().entries());
+}
+
+#[test]
+fn field_edits_alone_undo_to_the_same_bytes() {
+    let mut t = text();
+    t.foes[1].level = Some(4);
+    t.foes[2].pos = (7, 8);
+    let written = t.written().unwrap_or_else(|e| panic!("{e}"));
+    let undone = ron_text::apply(&written.text, &written.inverse).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(undone.text, FILE);
+}
+
+#[test]
+fn only_what_changed_is_an_edit() {
+    let mut t = text();
+    assert_eq!(t.edits().unwrap_or_else(|e| panic!("{e}")), []);
+    t.foes[1].level = Some(4);
+    let path = Pointer::parse("/enemies/1/level").unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        t.edits().unwrap_or_else(|e| panic!("{e}")),
+        [Edit::replace(path, "Some(4)")]
     );
 }
