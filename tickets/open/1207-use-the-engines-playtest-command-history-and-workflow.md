@@ -67,6 +67,8 @@ a type only: engine#2532 needs no change for it. What 1180 leaves for
 this ticket: the command, its history and summary lines, the workflow
 and the xtask wrapper, all unchanged by 1180.
 
+2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): `.github/playtest-inputs.sh` hashes all of `crates/core`, `crates/content` and `crates/bots`, test files included, so a test-only push misses the report cache and replays every battle. Four test-only commits did in the window (c64767df, 2a71e160, f36de35e, 6704db1e), roughly 250 job-minutes. `playtest-levers.sh` already skips `*/tests/*`, `*/tests.rs` and `*_tests.rs` (its line 71). When this ticket rewrites the hash's file list, leave those out too. A few lines; the plan stays within its 2,000.
+
 ## Nick input
 
 None. Reports and seeded results are verified against the existing
@@ -119,7 +121,9 @@ command, not by a new gameplay sign-off.
   cache, and the merged PR's run on `main`); and the seed-range split
   of `SPLIT_BATTLES` with its `merge` job. Rewrite the hash's file list
   against the plan's paths, not the deleted
-  `crates/tools/src/playtest.rs`, and put `--merge` (today in that file)
+  `crates/tools/src/playtest.rs`, leaving out test files (`*/tests/*`,
+  `*/tests.rs`, `*_tests.rs`, as `playtest-levers.sh` does; `testkit.rs`
+  too only if nothing outside tests compiles it), and put `--merge` (today in that file)
   where the engine's playtest command can join parts, or ask the engine
   for it.
   Preserve 0530's split too: one job per battle (all its personas in
@@ -235,6 +239,8 @@ levers, reuse and split over is mostly moving lines, not writing them.
 - [ ] 0173's levers, report reuse and split still work on the engine's
       workflow: its lever test passes, a docs-only push reuses from
       cache, and ch03 still plays in two parts joined into one report.
+- [ ] `playtest-inputs.sh` gives the same hash before and after a change
+      to a `tests.rs` file only (shown in the PR body).
 - [ ] Against 1180's recorded pre-migration baseline, combined
       `trpg-bots` and `xtask` production lines are down by at least 700,
       measured with `cargo xtask code-lines`, with no relocated copies.

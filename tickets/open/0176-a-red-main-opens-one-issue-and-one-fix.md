@@ -29,6 +29,8 @@ The mutants `baseline` job (`mutants.yml:94`) runs them too.
 ADR-0042 says a red `main` is fixed first. This ticket makes that fix
 happen once.
 
+2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): two more cases. (1) The serde_json advisories RUSTSEC-2026-0649, -0650 and -0659 turned `deny` red on every PR for about 10.5 h; 4 sessions diagnosed it, one wrote a fix that was thrown away (8502dc7c, never on `main`), and the fix finally rode inside an unrelated PR (#1002, 2c23dfe5). `cargo xtask gates` stops at the first failing gate (`crates/xtask/src/gates.rs:208`), so a red `deny` also hid every later gate. (2) #965 and #962 merged 22 s apart (fa72c1f7, 7cf4225c on 12-02) and `main` was red for about 2 h 44 min: one more case for the merge-without-updating risk ADR-0042 accepts, counted by the `main-red` issue, not fixed here. Bucket siblings: 1497 (docs-only CI), 1499 (apt retries).
+
 ## Nick input
 
 None. Verified by a dry run of the workflow and by the xtask tests.
@@ -42,6 +44,10 @@ None. Verified by a dry run of the workflow and by the xtask tests.
   `main` waits for or merges the open fix PR, and doesn't fix it again.
 - xtask tests that only repeat a `tickets` job command on the real
   repository go. The `tickets` job and `run-gates` still run each one.
+- A `deny` advisory on `main` gets its own lockfile-only PR, opened by
+  the first session that sees it (step 8).
+- Optional: `cargo xtask gates` runs on past a failing `deny` and
+  reports it at the end, so the later gates still say something.
 
 **Out (do not do):**
 - **A merge queue or "require up to date".** ADR-0042 rejected both
@@ -108,6 +114,15 @@ None. Verified by a dry run of the workflow and by the xtask tests.
    &[String]) -> u8` and test it on a temp dir (`tickets.rs` has
    `make_temp_tickets_dir`). Do the same for any wrapper whose 0 path
    loses its only test.
+8. **Advisories.** In `work-ticket` §6 and `run-gates`, beside step 4's
+   line: when `deny` fails on an advisory the PR didn't add, check the
+   `main-red` issue; if no PR names the advisory, open one that changes
+   only `Cargo.lock` (`cargo update -p <crate> --precise <fixed>`),
+   comment it on the issue, and never fold the bump into the ticket's
+   own PR. `main-health`'s issue body lists a red `deny` with the
+   advisory ids. Optionally, mark the `deny` gate in
+   `crates/xtask/src/gates.rs` to keep going on failure (the run still
+   exits non-zero), with a unit test.
 
 ## Acceptance criteria
 
@@ -118,6 +133,8 @@ None. Verified by a dry run of the workflow and by the xtask tests.
       ticket-lint` fails with `duplicate ticket id`. The copy is then
       deleted.
 - [ ] `rg -n "real_repo|on_this_repository" crates/xtask` finds no test.
+- [ ] `work-ticket` and `run-gates` say a `deny` advisory from `main`
+      gets its own lockfile-only PR.
 - [ ] `work-ticket` and `run-gates` name the `main-red` issue, and
       `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
 - [ ] All gates in the `run-gates` skill pass.
