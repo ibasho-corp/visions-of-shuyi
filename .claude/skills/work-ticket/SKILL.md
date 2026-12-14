@@ -13,9 +13,8 @@ discipline here is the whole quality system.
 
 ## 0. Orient (every session, ~2 minutes)
 
-1. Read `AGENTS.md`.
-2. Read `tickets/README.md`.
-3. Read the ticket file fully, then every ADR and design doc it links.
+1. Read `tickets/README.md`.
+2. Read the ticket file fully, then every ADR and design doc it links.
 
 ## 1. Choose the ticket
 
@@ -145,8 +144,10 @@ Set `status: in-progress` in the ticket frontmatter.
   Nick's OK (ask before an engine PR). Then add a dated line to MMMM's
   Context: what this ticket changed in the marked code, and whether the
   engine ticket covers it. The warning never blocks either.
-- Follow the ticket's **Implementation steps** in order. If a step turns out to
-  be wrong, deviate minimally and explain it in the Completion notes.
+- The ticket's **Scope**, **Out** and **Acceptance criteria** are the
+  contract. Its **Implementation steps** are the plan from when it was
+  written: follow them where they still fit the code, and note each real
+  deviation in the Completion notes.
 - Respect crate boundaries (ADR-0004): no I/O, clock or macroquad outside `app`;
   rules only in `core`; state changes only via `Command`s.
 - Touching input, controls, help bars, tips or any text that names a key:
@@ -170,9 +171,11 @@ Set `status: in-progress` in the ticket frontmatter.
   an engine PR first, in `ibasho-corp/shuyi-engine`, then this ticket's PR moves
   the pin; or, when the change is bigger than one PR, an engine ticket, a
   marked workaround here and a follow-up game ticket.
-- **Scope creep rule:** if you notice something else worth doing (a bug,
-  refactor, missing feature), do NOT do it. Create a new ticket with the
-  `write-ticket` skill and mention it in the PR description.
+- **Scope creep rule:** something else worth doing that you notice (a
+  bug, a refactor, a missing feature) stays out of this PR, because every
+  change has its own ticket and each PR is one ticket (AGENTS.md rules 1
+  and 2). Create a new ticket with the `write-ticket` skill and mention it
+  in the PR description.
 - **Adding a dependency or third-party asset** (crate, font, JS file, image,
   sound, SDK): check its license against ADR-0013 *before* using it. Only the
   allowed permissive licenses; no GPL/LGPL/MPL/copyleft, no non-commercial, no
@@ -195,23 +198,14 @@ Set `status: in-progress` in the ticket frontmatter.
   and this PR adds its pin file (`cargo xtask assets-pin --add`); the
   game's merge lands the private one (ADR-0135).
 - **A ticket that adds, removes or reshapes a game system updates the
-  GDD** (AGENTS.md rule 11, ADR-0142): a new mechanic, mode or rule set,
-  one removed or replaced, a rule changing shape, a new screen family or
-  a big change to one, a decision in `docs/design/` or `story/design/`
-  that changes a system, a change to the story's outline, beats or cast,
-  a change of direction (platforms, the look, voices, languages). The test: would the GDD's text now be wrong about how the game works, not just out of date by a number?
-  Edit every part that describes it in `assets-private/gdd/parts/` (its
-  `README.md` maps systems to parts and gives the style; `grep -l
-  <design file> assets-private/gdd/parts/*.md` finds every part written
-  from a file), check it still builds (`python assets-private/gdd/build.py`;
-  python-docx and Pillow, `PYTHONUTF8=1` on Windows) and reread the
-  Markdown you changed, then land it like any private change
-  (`content-change`: the private pull request and this PR's pin file).
-  Tuning a number, a fix, a refactor, engine or tooling work, wording, one
-  screen's layout or a color, and content inside a system (a map, a
-  battle, a script) leave it alone. Without access to the private repository, add a
-  `Harness problems:` line (rule 12) and file a ticket for the GDD
-  update: that ticket is the GDD work itself, not a harness fix.
+  GDD** (AGENTS.md rule 11; the test: would the GDD's text now be wrong
+  about how the game works, not just out of date by a number?); read
+  `references/gdd.md` for which parts, the build check and landing it.
+  Without access to the private repository, that file says what to do
+  (a `Harness problems:` line, AGENTS.md rule 12, and a ticket).
+- **A `tuning` ticket on a look or a number Nick judges by eye:** offer
+  him a live session first (`cargo shuyi run --watch`; never required);
+  read `references/live-tuning.md`.
 - A new architectural choice (new dependency with wide impact, new pattern,
   new file format) needs an ADR in the same PR (`write-adr` skill). Adding a
   small, well-known crate for a local need does not.
@@ -232,15 +226,11 @@ span of a headless run as a looping GIF), beside `frame-png`'s stills.
 
 Measure the change against the estimate: `cargo xtask code-lines`, the
 **added** column of `total (game)` (ADR-0092). Ratio = measured ÷
-estimate:
-
-- under 2×: nothing;
-- 2× to 3×: one line in the Completion notes ("friction: 2.4×, accepted
-  because …") and a row in `docs/engine/friction.md`;
-- 3× or more, or any signal (a workaround for an engine assumption, the
-  third copy of the same boilerplate, a performance budget missed because
-  of the engine): run the `engine-friction` skill before opening the PR.
-  At 10× or more the fix comes first unless the review says why not.
+estimate; what each ratio asks, the refactor rule (net ≤ 0) included, is
+the table in `engine-friction` step 2. Any signal (a workaround for an
+engine assumption, the third copy of the same boilerplate, a performance
+budget missed because of the engine) runs that skill at any ratio (its
+step 3).
 
 A finding never blocks the ticket: fix first, or ship and follow up.
 Compare `cargo xtask pr-size` with your estimate (ADR-0101) and tick
@@ -254,53 +244,6 @@ every spelling (`is_finite()` on a frame time, not `dt.is_finite()`, which
 missed the five sites 1167 had renamed that morning; a loader that skips a
 file silently has no error message to search for). It runs again after
 merging `main` into the branch, before the PR merges (§6).
-
-## 4b. Settle a color or number live with Nick (tuning tickets)
-
-The range colors took three tickets and three PRs (0923, 1319, 1343) to
-reach a strength Nick liked, each round a full CI cycle (retro
-2026-11-24, ticket 1353). For a `tuning` ticket on a look or a number
-Nick judges by eye, **offer** him a live session before the PR; never
-require it (he has to be at the screen, and §5b still holds: no check
-after merge).
-
-```bash
-cargo shuyi run --watch
-```
-
-It runs the game's debug build (debug tools on) over the files on disk
-in place of the embedded ones: `assets/`, `assets-test/` and, when it is
-checked out, `assets-private/content/` (`crates/app/src/main.rs`,
-`bundle::disk_folders`). The engine looks at them once a second.
-What the game **reloads while it runs** (`crates/ui/src/hot.rs`,
-`reloads`; checked at engine pin `7d60a21`):
-
-- the theme palettes: `data/palette.ron` (Earthy, the default),
-  `data/palettes/painterly.ron`, `parchment.ron`, `moonlit.ron`, with the
-  range colors and every other UI color; the theme Options shows repaints
-  on the next frame;
-- the dialogue scenes, every `.dlg` under `dialogue/`.
-
-A file that fails to load keeps the old values and shows its errors, with
-file and line, over the frame until it loads. **Everything else** (the
-Playdate palettes `playdate*.ron`, maps, battles, units, classes, EXP and
-the other data tables, UI text) is read once at start: change it, close
-the window and run the command again; no rebuild is needed, since the
-debug build reads the folders on disk. A value in Rust code needs a
-rebuild and is not for this session.
-
-The session: run the command, open the screen that shows the value (the
-debug Quick Battle for map colors), change the file while Nick watches,
-step a notch at a time (his "more X" is one notch, not a swing), and stop
-when he says it's right. Then put only the settled value in the branch,
-and in the PR body the value, the values tried and a `cargo shuyi
-frame-png` picture at the settled value. A value in
-`assets-private/content/` still lands through the `content-change`
-skill. If Nick can't sit for it, show him the values side by side
-instead: `cargo shuyi compare out.gif --file data/classes.ron --field
-<field> --a <x> --b <y> <steps>` plays one replay at each value into one
-GIF, with the scene's numbers that differ; put it in the PR, work the
-ticket as before and say so there.
 
 ## 5. Archive the ticket (same PR)
 
@@ -329,7 +272,7 @@ tickets anymore."
 
 - A `feature`, `bug`, `tuning` or `content` ticket is verified by its
   tests, `cargo shuyi frame-png` pictures in the PR and, where it
-  touches play, the bots (`cargo xtask playtest`, `autobalance`).
+  touches play, the bots (`cargo xtask playtest`, `cargo shuyi autobalance`).
 - Only taste (a starting rule, a feel) goes in the Completion notes'
   `### For the Act 1 playtest (1064)` (`cargo xtask playtest-notes`),
   never to Nick. A measurable layout fact gets a test first: whole on

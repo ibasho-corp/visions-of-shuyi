@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
-status: todo
+status: done
 blocked_by: ["1485", "1489"]
 nick_input: none
-completed:
+completed: 2026-12-13
 ---
 
 # 1490 — work-ticket fits current models: the ticket's contract over its plan, rare procedures in reference files, stale facts fixed
@@ -154,5 +154,21 @@ None (process; the rules he set stay).
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `work-ticket`: §4b moved whole to `references/live-tuning.md`; the GDD
+  procedure (which parts, `build.py`, landing it, the no-access case) to
+  `references/gdd.md`. §3 keeps each trigger and rule in a sentence and
+  names the file. M14a, M15, M12 (§0 is now two steps; nothing referred
+  to its step numbers), M13 (dropped with the move), R3 and F4 as
+  proposed. F4 keeps the signals in one sentence, pointing at
+  `engine-friction` step 3, so a signal still runs the review with only
+  `work-ticket` loaded.
+- `write-ticket`: M14b as proposed; its live-session pointer names the
+  new file.
+- `engine-friction`: M10 deleted, M11 reworded (the worked example).
+- Lines (`wc -l`), before → after: `work-ticket` 400 → 343 (+33
+  `references/gdd.md`, +49 `references/live-tuning.md`), `write-ticket`
+  141 → 144, `engine-friction` 360 → 358.
+- The Codex loaders needed no change: they resolve supporting files from
+  the source folder (`sync-agent-skills.ps1 -Check` passes).
+- Deviation: none of the steps; no follow-up tickets.
+- GDD: no system change.

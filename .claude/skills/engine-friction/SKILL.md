@@ -65,9 +65,7 @@ cargo xtask code-lines
 It compares the working tree with its merge base with `origin/main`
 (`--base <ref>` for another). The measure is the **added** column of
 `total (game)`: a changed line counts as one removed and one added. Its
-`net` column is added − removed. If you changed the engine in the same
-PR (fix first, before 1131), its lines are in `total (engine)` and are
-not part of the game's ratio. Add the non-Rust code you counted by hand
+`net` column is added − removed. Add the non-Rust code you counted by hand
 (step 1).
 
 Ratio = measured ÷ estimate.
@@ -340,7 +338,7 @@ ticket written later for that block adds itself to the sweep's
 - **Decision**: the builder is one PR; the tween helper changes the
   scene's update loop that a dozen screens use, so it is several PRs'
   worth. That is the "why not" for the tween at 23×. The builder is
-  **fixed first** (in this PR, before 1131). The walks **ship and follow
+  **fixed first** (an engine PR, then this PR moves the pin). The walks **ship and follow
   up**: each frame-by-frame walk marked `// engine-friction: MMMM`, an
   engine ticket MMMM for the tween helper, and a game ticket that
   rewrites the walks on it, blocked by MMMM.

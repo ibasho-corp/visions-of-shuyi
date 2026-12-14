@@ -44,8 +44,10 @@ without asking questions.
      playtest's checklist (1064), under `### For the Act 1 playtest
      (1064)` in the Completion notes. `sign-off` is for playtests only.
    - **Scope — in / out:** be explicit about what NOT to do.
-   - **Implementation steps:** numbered, concrete, naming files, types and
-     functions. Assume the reader knows Rust but not this codebase.
+   - **Implementation steps:** the plan as you see it now: the files,
+     types and functions the work likely touches, numbered where the order
+     matters (a pin move first, a migration before its users). Assume the
+     reader knows Rust but not this codebase.
      A ticket that adds a screen or a scene states its **expected size**
      there: production lines, and the comparable code it is judged by
      ("about 80 lines: one list view and its skin"). The session's
@@ -134,7 +136,8 @@ Nick reports bugs and concerns in plain language after playing. For each item:
 - **Feel/balance** ("cursor feels slow", "enemies too strong"): `type: tuning`.
   Name the data values to change and propose new values. For a value
   judged by eye, the work offers Nick a live session with `cargo shuyi
-  run --watch` (`work-ticket` §4b, which lists the files it reloads).
+  run --watch` (`work-ticket`'s `references/live-tuning.md`, which lists
+  the files it reloads).
 - **Design change** ("I want magic to work differently"): write a `00xx`
   decision ticket first, then implementation tickets blocked by it.
 
