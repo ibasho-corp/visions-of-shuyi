@@ -104,3 +104,30 @@ fn the_placeholders_fill_the_frame() {
     assert_eq!(sprites[0].src, Rect::new(0, 0, 32, 32));
     assert_eq!(sprites[0].dest, Rect::new(8, 16, 256, 256));
 }
+
+/// The sprite of a `width × height` portrait's top drawn in `cells` at
+/// cell (2, 1) of a PC buffer (ticket 1517).
+fn top_drawn((width, height): (u32, u32), cells: (i32, i32)) -> Sprite {
+    let mut buf = GlyphBuffer::new(40, 20, BLANK);
+    let art = portrait(width, height);
+    assert!(draw_portrait_top(&mut buf, (2, 1), cells, &art, "neutral"));
+    assert!(!draw_portrait_top(&mut buf, (2, 1), cells, &art, "sad"));
+    assert_eq!(buf.sprites().len(), 1);
+    buf.sprites()[0]
+}
+
+/// Ticket 1517: the top of a portrait at 1×, from its top row down and
+/// centred across: a picture wider than the area shows its middle, one
+/// narrower sits in the area's middle; one taller loses its bottom rows.
+#[test]
+fn the_top_of_a_portrait_is_drawn_at_1x_centred_across() {
+    let (cw, ch) = (8, 16);
+    // 8 × 3 cells: 64 × 48 console pixels.
+    let wide = top_drawn((80, 64), (8, 3));
+    assert_eq!(wide.src, Rect::new(8, 0, 64, 48));
+    assert_eq!(wide.dest, Rect::new(2 * cw, ch, 64, 48));
+    assert_eq!(wide.layer, Layer::Under);
+    let narrow = top_drawn((32, 32), (8, 3));
+    assert_eq!(narrow.src, Rect::new(0, 0, 32, 32));
+    assert_eq!(narrow.dest, Rect::new(2 * cw + 16, ch, 32, 32));
+}
