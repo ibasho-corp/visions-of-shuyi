@@ -9,7 +9,7 @@ use trpg_content::{DoneWhen, Lesson, LessonItem, LessonLevel, TipTrigger};
 use trpg_core::{Command, Phase, TutorialLevel, UnitAction};
 
 use super::cursor::Cursor;
-use super::glyph::{lesson_rect, under};
+use super::glyph::{lesson_box, lesson_rect, under};
 use super::layout::MAP_VIEW;
 use super::mode::Selection;
 use super::testing::step;
@@ -580,6 +580,44 @@ fn a_tile_is_under_a_box_by_any_row() {
     // A tall tile reaching into the strip's last row is under it.
     assert!(under(tile(6, 4), strip));
     assert!(!under(tile(8, 4), strip));
+    // A strip against the bottom: a tall tile whose last row is its first
+    // is under it, one ending just above it isn't.
+    let low = Rect::new(0, 20, 70, 8);
+    assert!(under(tile(18, 3), low));
+    assert!(!under(tile(17, 3), low));
+    assert!(!under(tile(28, 1), low));
+}
+
+/// Ticket 1518: the box at the end of the lessons steps aside as the
+/// lesson's does: at the top, or the bottom while the tile it must not
+/// hide is under the strip at the top.
+#[test]
+fn the_lessons_end_box_never_hides_its_tile() {
+    let mut c = lessoned();
+    let mut s = quick();
+    step(&mut s, &mut c, &[]);
+    let tiles = &s.state().map().tiles;
+    let (w, h) = (i32::from(tiles.width()), i32::from(tiles.height()));
+    let mut places = std::collections::BTreeSet::new();
+    for y in 0..h {
+        for x in 0..w {
+            let pos = Pos::new(x, y);
+            s.cursor = Cursor::new(pos);
+            s.follow(pos);
+            let mut view = s.view(&c);
+            view.lesson = None;
+            let mut end = crate::tips::LessonsEndView::new(&c, &crate::tips::EndAnswer::ask(), pos);
+            // Tall enough to reach over the test map's top rows.
+            end.lines = vec![StyledText::from("line"); 6];
+            view.lessons_end = Some(end);
+            let rect = lesson_box(&c, &view).expect("the end's box");
+            let cell = c.game.map_skin.tile_cells(&view.scene, MAP_VIEW, pos);
+            let cell = cell.expect("the tile in view");
+            assert!(!under(cell, rect), "({x}, {y}): {cell:?} under {rect:?}");
+            places.insert(rect.y > MAP_VIEW.y);
+        }
+    }
+    assert_eq!(places.len(), 2, "both edges: {places:?}");
 }
 
 /// The lesson's box over the Quick Battle, two of its four items done.

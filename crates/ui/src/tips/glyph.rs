@@ -758,6 +758,51 @@ mod tests {
         assert!((0..4).all(|i| at(i) == "Move it right: ".len()));
     }
 
+    /// Ticket 1518: a count or close hint shares the heading's row only
+    /// when the heading, a two-cell gap and it fit the room exactly.
+    #[test]
+    fn the_end_fits_beside_the_heading_by_its_width_and_a_gap() {
+        let end = StyledText::from("abc");
+        assert!(fits_beside("Head", &end, 9, &N));
+        assert!(!fits_beside("Head", &end, 8, &N));
+        assert!(fits_beside("Hd", &StyledText::from("x"), 5, &N));
+        assert!(!fits_beside("Hd", &StyledText::from("x"), 4, &N));
+    }
+
+    /// Ticket 1518: a label that is only a key, or that doesn't end in
+    /// one, has no key to line up.
+    #[test]
+    fn only_a_label_with_text_before_its_last_key_lines_up() {
+        let mut key_only = StyledText::new();
+        key_only.push_key("F");
+        assert!(ends_in_key(&key_only).is_none());
+        assert!(ends_in_key(&StyledText::from("plain")).is_none());
+        let mut ends = StyledText::from("Pick: ");
+        ends.push_key("F");
+        let (head, key) = ends_in_key(&ends).expect("a key at its end");
+        assert_eq!((head.plain().as_str(), key.text.as_str()), ("Pick: ", "F"));
+        assert_eq!(key_padded(&key_only, 9, &N), key_only);
+    }
+
+    /// Ticket 1518: a count too wide to share the heading's row takes the
+    /// box's last row, at the bottom of the map too.
+    #[test]
+    fn a_count_too_wide_for_the_heading_takes_the_last_row() {
+        let mut v = lesson(1, 2);
+        v.heading = "H".repeat(60);
+        let beside = lesson_rect(&lesson(1, 2), true, &N);
+        let r = lesson_rect(&v, true, &N);
+        assert_eq!(r.h, beside.h + 1);
+        assert_eq!(r.y + r.h, MAP_VIEW.y + MAP_VIEW.h);
+        let c = ctx();
+        let blank = Cell::new(' ', Rgb::new(0, 0, 0), Rgb::new(0, 0, 0));
+        let mut buf = GlyphBuffer::with_spec(ConsoleSpec::PC, blank);
+        paint_lesson(&c, &v, true, &mut buf);
+        let glyph = |x, y| buf.get(x, y).map(|c| c.glyph);
+        assert_eq!(glyph(r.x + 2, r.y + r.h - 2), Some('1'));
+        assert_eq!(glyph(r.x + 2, r.y + r.h - 3), Some('['));
+    }
+
     /// Tickets 0465 and 1518: the box at the end of the lessons is a strip:
     /// the heading, the text, a blank row and the answers; against the
     /// map's top edge, or its bottom one; the mark on the answer the
