@@ -721,8 +721,8 @@ early so every later PR is checked by them.
   hunted against a rival column and fought as a raid. It stands on three
   battle systems that make the enemy's turn the exciting part. Design
   first (Nick's queue, row 10: 0085–0088, then 0772 with the writer).
-  Building starts after the Act 1 playtest (1064), with tickets on one
-  row able to run side by side:
+  Since #939 (11-30), 1277, 1278, 1095 and 1281 are built alongside Act 1
+  and the rest after its playtest (1064), tickets on one row side by side:
   1. **1091** element states on tiles (then **1439** marks on units ·
      **1441** innate elements and the new spells · **1477** a thrown
      flask per element, after 1439 · **1443** powder kegs; then **1440** the states and marks on screen, after

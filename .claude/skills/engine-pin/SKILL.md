@@ -111,14 +111,14 @@ engine commit (ticket 1426), and an engine release waits for a green one
    moved onto `new`, a field added). Start from step 2's `changes`
    answer: each migration's call sites, its code before and after. They
    are a start, not the list: a `find` string matches text, so it names
-   unrelated code (2503's `Plan {` found `AttackPlan` and the xtask's
-   `Plan`) and misses a site written another way (2140's
-   `Step::Directive(_) =>` found 2 of the 6 walks that needed an
-   `IfTest` arm), and a migration with no `find` says "Call sites: none
-   in this game" whatever the game holds (3520's kit features, which the
-   root `Cargo.toml` needed). So run the gates (`run-gates`) too: the
-   compiler and the tests find the rest. A row's `Behaviour:`
-   lines (engine ADR-0108) are changes the game sees without a break: a
+   unrelated code (2503's `Plan {` found `AttackPlan`) and misses a site
+   written another way (2140's `Step::Directive(_) =>` found 2 of the 6
+   walks that needed an `IfTest` arm), and a migration with no `find`
+   says "Call sites: none in this game" whatever the game holds (3520).
+   So run the gates (`run-gates`) and, before the pin PR opens, a build
+   with `--all-features` (at least `-p trpg-content --features
+   private-assets --tests`): the compiler and tests find the rest. A row's
+   `Behaviour:` lines (engine ADR-0108) are changes the game sees without a break: a
    loosened or tightened check, a default, an error text, a label, an
    order or a timing. Take them from the `changes` answer, which lists
    them by entry with their ticket and crate. For each, search the game's

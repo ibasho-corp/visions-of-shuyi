@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-15
 ---
 
 # 1507 — The retro's and audit's one-line fixes land together, with no net growth of the skills
@@ -136,16 +136,16 @@ place by its text.
 
 ## Acceptance criteria
 
-- [ ] Parts (a)–(j) are each in the file named above (or (a)'s
+- [x] Parts (a)–(j) are each in the file named above (or (a)'s
       engine-pin line is skipped because 0177's amendment put it there,
       said in the notes).
-- [ ] `wc -l` of each touched `SKILL.md` is the same or lower than
+- [x] `wc -l` of each touched `SKILL.md` is the same or lower than
       before; the PR body lists before and after.
-- [ ] `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
-- [ ] `docs/ROADMAP.md` no longer says the storefront hook's building
+- [x] `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
+- [x] `docs/ROADMAP.md` no longer says the storefront hook's building
       starts after the Act 1 playtest.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system. (It changes none.)
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system. (It changes none.)
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -155,5 +155,44 @@ place by its text.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+Parts (a)–(j) each replace or shorten a sentence in the paragraph the
+ticket named. Line counts, before → after: `work-ticket` 361 → 361,
+`retro` 181 → 181, `write-ticket` 156 → 156, `run-gates` 191 → 191,
+`engine-pin` 247 → 247, the PR template 17 → 17.
+
+- (a) `work-ticket` §4's grep paragraph now opens with "a check covers
+  every instance the change reaches" (topics, files and battles the data
+  drives; feature sets; a remote's real permission; a reversal's concept),
+  its 1167 example cut to one clause. `engine-pin` step 3: the
+  `--all-features` build before the pin PR, in the "So run the gates"
+  sentence (0177's amendment had not landed; its engine-pin check is
+  still open, so the line was added here, and 0177 now says to replace
+  it rather than add a second).
+- (b) `work-ticket` §5 step 3 greps `tickets/open` before the `git mv`.
+- (c) and (g) `work-ticket` §6: CI-only facts in the PR body, engine
+  issues and follow-ups before the first push; a PR that departs from
+  its ticket's premise is retitled. The PR template's *Harness problems*
+  says to write it only when there is one.
+- (d) `retro` §5: "Prefer amending…" gone for "supersede or close a
+  ticket carried once"; new tickets name the 3 oldest carried process
+  tickets. §4's *Headline* reports the Act 1 share (0182's amendment had
+  not landed, so the ticket's measure).
+- (e) `write-ticket` step 5: one audit's text-only fixes, one ticket.
+- (f) `run-gates` *Mutation testing*: the three usual misses replace the
+  per-file battle example; `work-ticket` §6's body list gains
+  `Mutants listed before push: N`.
+- (h) `docs/ROADMAP.md`: the storefront hook's 1277, 1278, 1095 and 1281
+  run alongside Act 1 since #939.
+- (i) `work-ticket` §4: a criterion only a merge can check gets a later
+  session's ticket filed before the PR, or is dropped.
+- (j) `work-ticket` §4: measure after the last code commit.
+
+Deviations: to keep `work-ticket` from growing, its §6 `@word` bullet
+lost the v0.1.0 story (AGENTS.md, *Environment*, tells it) and the
+*Ticket and ADR numbers* bullet was tightened; `engine-pin`'s 2503 and
+3520 examples were shortened. Following part (b), 0151 (the template
+rewrite) and 0177 got a dated line each; neither is redundant.
+
+GDD: no system change.
+
+Nothing for the playtest: text-only process change.

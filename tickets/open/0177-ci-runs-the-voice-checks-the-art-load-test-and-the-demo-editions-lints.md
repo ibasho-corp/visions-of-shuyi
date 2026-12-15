@@ -40,6 +40,8 @@ which already panics in CI.
 
 2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): priority raised to high (work it before the other CI tickets), and an art-free type-check added (step 9). The engine pin #1008 broke `private_assets.rs` (a `match` left with no `_` arm) and nothing saw it: the module compiles only with the `private-assets` feature, `crates/content/build.rs:165–172` asserts the art exists under that feature, so the clippy step (`ci.yml:91–95`) never compiles it, and the Playtest page stayed red about 46 h. The type-check needs no key, so it also runs on fork PRs. Sibling: 1502 fixes that one break; this ticket keeps it from recurring.
 
+2026-12-15: 1507 put a line in `engine-pin` step 3: before the pin PR opens, a build with `--all-features` (at least `-p trpg-content --features private-assets --tests`). Step 9 replaces that line with its env-var command instead of adding a second one.
+
 ## Nick input
 
 None.
