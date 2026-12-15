@@ -1170,12 +1170,7 @@ fn a_planned_move_answers_like_the_command() {
         .plan_move(UnitId(1), p(0, 0))
         .unwrap_or_else(|e| panic!("{e}"));
     for action in [UnitAction::Wait, UnitAction::Open, art_attack(3, "nope")] {
-        let act = Command::Act {
-            unit: UnitId(1),
-            dest: p(0, 0),
-            action: action.clone(),
-            mount: None,
-        };
+        let act = Command::act(UnitId(1), p(0, 0), action.clone());
         assert_eq!(
             s.check_after(&planned, &action),
             s.check(&act),

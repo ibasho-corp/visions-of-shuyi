@@ -293,12 +293,11 @@ fn talking_plays_the_scene_and_keeps_the_units_turn() {
     assert!(!entries.contains(&MenuEntry::Talk));
     assert_eq!(entries[menu.focus()], MenuEntry::Attack);
     // Then it acts as usual.
-    s.apply(&Command::Act {
-        unit: UnitId(1),
-        dest: Pos::new(3, 5),
-        action: trpg_core::UnitAction::Wait,
-        mount: None,
-    });
+    s.apply(&Command::act(
+        UnitId(1),
+        Pos::new(3, 5),
+        trpg_core::UnitAction::Wait,
+    ));
     assert!(s.state().unit(UnitId(1)).unwrap().acted);
     assert_eq!(s.history().len(), 2);
 }
@@ -469,16 +468,15 @@ fn a_scene_waits_for_the_exp_bar() {
     let mut s = BattleScreen::new(state);
     // The knight steps onto the area and heals the lord: the scene, then
     // the knight's EXP bar.
-    s.apply(&Command::Act {
-        unit: UnitId(2),
-        dest: Pos::new(6, 3),
-        action: trpg_core::UnitAction::Cast {
+    s.apply(&Command::act(
+        UnitId(2),
+        Pos::new(6, 3),
+        trpg_core::UnitAction::Cast {
             spell: trpg_core::SpellId::new("heal"),
             target: trpg_core::CastTarget::Unit(UnitId(1)),
             active: None,
         },
-        mount: None,
-    });
+    ));
     assert!(s.progress().is_some());
     assert_eq!(s.queued_scene(), None, "after the EXP bar");
     assert_eq!(frame(&mut s, &mut c, &[], 0.0), "None");
@@ -560,17 +558,16 @@ fn a_scene_plays_for_those_on_the_map_when_it_fired() {
         let scene = scene.unwrap_or_else(|| panic!("no scene"));
         scene.player().current().text.map(String::from)
     };
-    s.apply(&Command::Act {
-        unit: UnitId(1),
-        dest: Pos::new(3, 5),
-        action: trpg_core::UnitAction::Attack {
+    s.apply(&Command::act(
+        UnitId(1),
+        Pos::new(3, 5),
+        trpg_core::UnitAction::Attack {
             target: UnitId(7),
             slot: 0,
             active: None,
             art: None,
         },
-        mount: None,
-    });
+    ));
     assert!(s.state().unit(UnitId(7)).is_none(), "the rogue fell");
     assert_eq!(
         text(s.next_scene(&c)).as_deref(),

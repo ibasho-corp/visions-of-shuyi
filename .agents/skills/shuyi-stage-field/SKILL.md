@@ -1,6 +1,6 @@
 ---
 name: shuyi-stage-field
-description: A real-time stage on Shuyi Engine, where things move every fixed step, hit tiles and boxes, and a camera follows. The engine doesn't build one yet. This skill says what exists, what is coming, and how a game that can't wait keeps its world ready for it. Use when a game needs real time (snake, a platformer, a top-down action game) or asks how the engine will run one. Not for a turn-based grid stage (shuyi-stage-grid), or for showing a turn game's moves (shuyi-animate).
+description: Use when a game moves in real time, as snake does on a grid (ready, with fixed steps, TickSim, TickDriver, fixed point, records, the engine's Snake example), or asks for free movement, tile collision or a camera (parked). Not for a turn-based grid stage (shuyi-stage-grid) or for showing a turn game's moves (shuyi-animate).
 license: MIT OR Apache-2.0
 metadata:
   version: "1.0"

@@ -132,15 +132,14 @@ fn knight_menu(c: &mut Ctx, durability: u32) -> BattleScreen {
 /// `state` after the knight braced `times` times, one turn each: the
 /// start of the player's next phase.
 fn braced(mut state: BattleState, times: usize) -> BattleState {
-    let brace = Command::Act {
-        unit: UnitId(2),
-        dest: state.unit(UnitId(2)).unwrap().pos,
-        action: UnitAction::UseSkill {
+    let brace = Command::act(
+        UnitId(2),
+        state.unit(UnitId(2)).unwrap().pos,
+        UnitAction::UseSkill {
             skill: SkillId::new("brace"),
             target: None,
         },
-        mount: None,
-    };
+    );
     for _ in 0..times {
         state.apply(&brace).unwrap();
         state.apply(&Command::EndPhase).unwrap();
@@ -569,15 +568,14 @@ fn shove_picks_an_adjacent_enemy_and_pushes_it() {
     assert_eq!(lord.skill_uses.uses_left(&SkillId::new("shove")), 7);
     // Exactly what the core does with the same command.
     let mut expected = before;
-    let cmd = Command::Act {
-        unit: UnitId(1),
-        dest: p(7, 2),
-        action: UnitAction::UseSkill {
+    let cmd = Command::act(
+        UnitId(1),
+        p(7, 2),
+        UnitAction::UseSkill {
             skill: SkillId::new("shove"),
             target: Some(UnitId(4)),
         },
-        mount: None,
-    };
+    );
     expected.apply(&cmd).unwrap();
     assert_eq!(s.state(), &expected);
 }

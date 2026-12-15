@@ -59,8 +59,9 @@ it.
 ## Scope
 
 **In:**
-- Once the engine ticket is done and pinned (`engine-change` §7): moving
-  the pin if an `engine-pin` PR hasn't already, and measuring the danger
+- Once the engine ticket is done and pinned (`engine-change` §7): ~~moving
+  the pin if an `engine-pin` PR hasn't already~~ (done by the pin move of
+  2026-12-14, which passes engine#2183's PR #958), and measuring the danger
   zone, the threat areas and a persona's try on Chapter 1 the way 1180
   did, before and after.
 - A bench scenario that toggles the danger zone on the biggest battle

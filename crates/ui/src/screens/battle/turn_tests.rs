@@ -63,12 +63,7 @@ const PLAYERS: [usize; 4] = [0, 1, 2, 7];
 /// Player unit `index` of the screen's battle waits where it stands.
 fn wait_unit(s: &mut BattleScreen, index: usize) {
     let u = &s.state().units()[index];
-    let cmd = Command::Act {
-        unit: u.id,
-        dest: u.pos,
-        action: UnitAction::Wait,
-        mount: None,
-    };
+    let cmd = Command::act(u.id, u.pos, UnitAction::Wait);
     s.apply(&cmd);
 }
 
@@ -146,17 +141,16 @@ fn the_danger_zone_follows_the_battle_and_stays_on_across_turns() {
     press(&mut s, &mut c, &[Action::DangerZone]);
     let before = s.danger().cloned().unwrap();
     // The lord kills the first brigand: the zone shrinks at once.
-    s.apply(&Command::Act {
-        unit: UnitId(1),
-        dest: Pos::new(7, 2),
-        action: UnitAction::Attack {
+    s.apply(&Command::act(
+        UnitId(1),
+        Pos::new(7, 2),
+        UnitAction::Attack {
             target: UnitId(4),
             slot: 0,
             active: None,
             art: None,
         },
-        mount: None,
-    });
+    ));
     assert!(s.state().unit(UnitId(4)).is_none());
     let after = s.danger().cloned().unwrap();
     assert_ne!(after, before);
@@ -175,17 +169,16 @@ fn a_rewind_brings_the_danger_zone_back_with_the_battle() {
     let mut s = BattleScreen::new(super::testing::skirmish_charged(&c, 1, 3));
     press(&mut s, &mut c, &[Action::DangerZone]);
     let before = s.danger().cloned().unwrap();
-    s.apply(&Command::Act {
-        unit: UnitId(1),
-        dest: Pos::new(7, 2),
-        action: UnitAction::Attack {
+    s.apply(&Command::act(
+        UnitId(1),
+        Pos::new(7, 2),
+        UnitAction::Attack {
             target: UnitId(4),
             slot: 0,
             active: None,
             art: None,
         },
-        mount: None,
-    });
+    ));
     frame(&mut s, &mut c, &[], 30.0);
     assert_ne!(s.danger(), Some(&before));
     // Rewind to before the attack: the brigand, and its threat, are back.
@@ -676,17 +669,16 @@ fn auto_end_waits_for_the_combat_to_play() {
     wait(&mut state, 7);
     let mut s = BattleScreen::new(state);
     press(&mut s, &mut c, &[Action::ToggleAutoEnd]);
-    s.apply(&Command::Act {
-        unit: UnitId(1),
-        dest: Pos::new(7, 2),
-        action: UnitAction::Attack {
+    s.apply(&Command::act(
+        UnitId(1),
+        Pos::new(7, 2),
+        UnitAction::Attack {
             target: UnitId(4),
             slot: 0,
             active: None,
             art: None,
         },
-        mount: None,
-    });
+    ));
     press(&mut s, &mut c, &[]);
     assert!(matches!(s.mode(), Mode::Combat(_)));
     assert_eq!(s.state().phase(), Phase::Player);
@@ -844,17 +836,16 @@ fn victory_shows_after_the_combat_and_confirm_leaves() {
     units[1].hp = 1;
     let rout = Objective::Rout { turn_limit: None };
     let mut s = BattleScreen::new(battle_with(&c, quick.map().clone(), units, rout));
-    s.apply(&Command::Act {
-        unit: UnitId(1),
-        dest: Pos::new(7, 2),
-        action: UnitAction::Attack {
+    s.apply(&Command::act(
+        UnitId(1),
+        Pos::new(7, 2),
+        UnitAction::Attack {
             target: UnitId(4),
             slot: 0,
             active: None,
             art: None,
         },
-        mount: None,
-    });
+    ));
     assert_eq!(s.state().outcome(), Some(Outcome::Victory));
     // Not over the combat.
     assert_eq!(s.banner(), None);

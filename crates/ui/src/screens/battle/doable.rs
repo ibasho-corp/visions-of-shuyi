@@ -158,12 +158,7 @@ mod tests {
     /// Makes the unit on `at` wait where it stands.
     fn wait(state: &mut BattleState, at: Pos) {
         let unit = on(state, at);
-        let cmd = Command::Act {
-            unit,
-            dest: at,
-            action: trpg_core::UnitAction::Wait,
-            mount: None,
-        };
+        let cmd = Command::act(unit, at, trpg_core::UnitAction::Wait);
         state.apply(&cmd).unwrap_or_else(|e| panic!("{e:?}"));
     }
 

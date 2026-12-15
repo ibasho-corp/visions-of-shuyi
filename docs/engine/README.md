@@ -96,9 +96,15 @@ code now: the game depends on the engine's crates by a git revision.
     `start` waits behind it.
   - **That cold `start` failed** with `SH3005`: `failed to remove file
     ...\target\debug\trpg-tools.exe ... Access is denied`. The worktree's
-    own server was running from that file. Calling `start` again
-    answered in 7 seconds (`build_seconds` 7, `cold_build` false). Ticket
-    1511 tracks the failure.
+    own server was running from that file. `trpg-content`'s build script
+    made the empty `assets-private/` folder it watches during its run, so
+    the folder was newer than the run: the session's build, right after
+    the server's own, ran the script again and relinked the tool program
+    under the server. Since ticket 1511 the script dates that folder
+    before any build. A fresh worktree's first `start` then answered with
+    the tool program built once: the call held 5m 45s, nearly all of it
+    the worktree's server's own build, which `build_seconds` doesn't
+    count (it answered `build_seconds` 2, `cold_build` false).
   - **A warm `start`** answered with `build_seconds` 26 after `cargo shuyi
     private-assets` had already built the tool program, and with 3 once
     nothing had changed. Running `private-assets` first in a new worktree,

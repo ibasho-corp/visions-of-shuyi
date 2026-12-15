@@ -144,12 +144,7 @@ fn the_beast_and_every_other_side_fight_each_other() {
     // The beast may attack the enemy and the player from its tile, and the
     // neutral unit from below it.
     for (target, at) in [(3, p(2, 0)), (1, p(2, 0)), (6, p(2, 1))] {
-        let cmd = Command::Act {
-            unit: UnitId(5),
-            dest: at,
-            action: attack(target),
-            mount: None,
-        };
+        let cmd = Command::act(UnitId(5), at, attack(target));
         assert_eq!(s.check(&cmd), Ok(()), "{target}");
     }
     let events = act(&mut s, 5, p(2, 0), attack(3));

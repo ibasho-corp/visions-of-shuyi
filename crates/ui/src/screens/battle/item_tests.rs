@@ -465,28 +465,26 @@ fn a_heal_of_nothing_shows_no_popup_and_popups_last_their_time() {
     let mut c = ctx();
     let mut s = BattleScreen::new(placed(&c, p(3, 5), p(4, 5), 0));
     // An item used on an unhurt unit (the core allows it) heals 0.
-    let use_on_full = trpg_core::Command::Act {
-        unit: UnitId(1),
-        dest: p(3, 5),
-        action: trpg_core::UnitAction::UseItem {
+    let use_on_full = trpg_core::Command::act(
+        UnitId(1),
+        p(3, 5),
+        trpg_core::UnitAction::UseItem {
             pack_index: 0,
             target: UnitId(2),
         },
-        mount: None,
-    };
+    );
     s.apply(&use_on_full);
     assert_eq!(s.popups(), []);
     // A real heal: the popup stays for exactly its time.
     let mut s = BattleScreen::new(placed(&c, p(3, 5), p(4, 5), 5));
-    s.apply(&trpg_core::Command::Act {
-        unit: UnitId(1),
-        dest: p(3, 5),
-        action: trpg_core::UnitAction::UseItem {
+    s.apply(&trpg_core::Command::act(
+        UnitId(1),
+        p(3, 5),
+        trpg_core::UnitAction::UseItem {
             pack_index: 0,
             target: UnitId(2),
         },
-        mount: None,
-    });
+    ));
     assert_eq!(s.popups().len(), 1);
     assert_eq!(s.popups()[0].amount, 5, "capped at what was missing");
     wait(&mut s, &mut c, 0.0);
@@ -501,15 +499,14 @@ fn a_heal_of_nothing_shows_no_popup_and_popups_last_their_time() {
 fn the_popup_is_drawn_on_the_row_above_the_healed_unit() {
     let c = ctx();
     let mut s = BattleScreen::new(placed(&c, p(3, 5), p(4, 5), 25));
-    s.apply(&trpg_core::Command::Act {
-        unit: UnitId(1),
-        dest: p(3, 5),
-        action: trpg_core::UnitAction::UseItem {
+    s.apply(&trpg_core::Command::act(
+        UnitId(1),
+        p(3, 5),
+        trpg_core::UnitAction::UseItem {
             pack_index: 0,
             target: UnitId(2),
         },
-        mount: None,
-    });
+    ));
     let (x, y) = super::testing::tile_cell(&s, &c, p(4, 5)).expect("in view");
     let buf = render(&s, &c);
     assert_eq!(text(&buf, x, y - 1, 3), "+20");

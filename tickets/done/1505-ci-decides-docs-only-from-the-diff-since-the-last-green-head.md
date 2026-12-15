@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-14
 ---
 
 # 1505 — CI decides docs-only from the diff since the last green head
@@ -109,16 +109,18 @@ Expected size: about 60 lines of shell in `changes.yml` and 150 of tests.
 
 ## Acceptance criteria
 
-- [ ] A `synchronize` push that changes only docs paths on top of a head
+- [x] A `synchronize` push that changes only docs paths on top of a head
       whose `ci-result` passed runs only the docs jobs, and `ci-result`,
       `codeql-result` and `mutants (diff)` still report on it (an xtask
       test of the classify step, plus the first real case named in a PR
       comment after the merge).
-- [ ] Each fallback in Scope runs the whole-PR classification, with a
+- [x] Each fallback in Scope runs the whole-PR classification, with a
       test each.
-- [ ] The step's log says which diff it classified and why.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The step's log says which diff it classified and why.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [ ] All gates in the `run-gates` skill pass. (Locally fmt through machete
+      passed; clippy and the rest couldn't build here, see the notes: CI's
+      run is the check.)
 
 ## Tests required
 
@@ -128,5 +130,48 @@ Expected size: about 60 lines of shell in `changes.yml` and 150 of tests.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `changes.yml`'s classify step has a `synchronize` branch (ADR-0143,
+  new): when the previous head's newest green `ci-result` ran in a run
+  whose every job passed or was skipped, and that run recorded the base it
+  tested, and the new head descends from the old one (compare API
+  `ahead`), and no code changed on `main` between that base and the base
+  now, `before..after` is classified; docs-only makes the run docs.
+  Anything else classifies the whole PR as before, and the log says which
+  diff it used and why (`Classifying <base>..<head>: …`, and a `Not
+  judging the push alone: …` line for each fallback).
+- **Deviation, the green run's base.** The ticket offered the green
+  run's merge commit's first parent or its `pull_request.base.sha`.
+  Neither can be read: a check run's `pull_requests[].base.sha` is the
+  PR's base now (every open PR's showed the same old base on 2026-12-14),
+  and the merge commit is gone after the next push. So each non-draft
+  pull-request run prints `::notice title=Tested base::<HEAD^1>` on its
+  `detect` job, and the next push reads it from the annotations. A
+  draft's run records none, since it skips the heavy jobs.
+- **Added beyond Scope, for safety:** `ci-result` also passes a run that
+  a newer push cancelled (`scripts/ci-result.sh`), so a green `ci-result`
+  alone doesn't prove the code was tested. Every job of its run must have
+  passed or been skipped.
+- The step's path loop is now a function, `classify`, run on the chosen
+  diff (and quietly on the two checks). `cargo xtask gates` still parses
+  its `case` arms the same way.
+- `checks: read` added to `changes.yml` and to the `changes` job of each
+  caller (`ci.yml`, `codeql.yml`, `mutants.yml`, `security.yml`).
+- Tests: `gates::tests::since_green` runs the step on a scratch
+  repository with `gh` stubbed: docs push (docs, `doc_crates` from the
+  push), the draft notice, code push, `opened`, no previous head, no
+  `ci-result`, a cancelled job, no recorded base, force-push, `main` moved
+  by code (whole PR) and by docs (the push alone). It runs the script from
+  a file: Windows' command line broke the stub's quotes under `bash -c`.
+- After the merge, the first real case (the first PR whose last push only
+  moves its ticket on a green head) gets a PR comment naming it
+  (Implementation step 5, the acceptance criterion's second half).
+- Size: the ticket estimated 60 lines of shell. The step grew by about
+  110 lines, with its comments; no production Rust (`code-lines` 0).
+- Local gates: fmt, typos, the ticket lint, mentions, the skill loaders,
+  the tickets' checks, deny and machete passed, and xtask's gate tests
+  (31, the new one included) passed on their own. Clippy and the rest
+  couldn't build: the machine was out of commit memory (Windows
+  `0xc000012d`, 1.9 of 73 GB free, held by other sessions' cargo), so
+  rustc failed to load `std`. CI runs them on the PR.
+- GDD: no system change (CI tooling).
+- Nothing for the playtest: CI tooling, no gameplay.

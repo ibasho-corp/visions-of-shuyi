@@ -210,15 +210,7 @@ fn after_moving_dismount_is_remembered_and_the_attack_sends_it() {
     // Confirm: one `Act` with the change.
     testing::step(&mut screen, &mut c, &[Action::Confirm]);
     let sent = screen.history().commands().to_vec();
-    assert_eq!(
-        sent,
-        [Command::Act {
-            unit: RIDER,
-            dest: FAR,
-            action,
-            mount: Some(true),
-        }]
-    );
+    assert_eq!(sent, [Command::act(RIDER, FAR, action).mount(Some(true))]);
 }
 
 #[test]

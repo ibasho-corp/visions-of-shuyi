@@ -39,6 +39,7 @@ use crate::spell::{EffectDuration, SpellState, TerrainEffect};
 use crate::stats::{StatKind, StatValue, Stats};
 use crate::terrain::{TerrainId, TerrainRules};
 use crate::testing;
+use crate::testing::act;
 use crate::unit::{CharacterId, Role};
 use crate::weapon::WeaponKind;
 
@@ -1033,18 +1034,6 @@ fn with_objective(units: Vec<Unit>, objective: Objective) -> BattleState {
     })
 }
 
-/// Applies an `Act`, which [`BattleState::check`] must accept too.
-fn act(s: &mut BattleState, id: u32, dest: Pos, action: UnitAction) -> Vec<Event> {
-    let cmd = Command::Act {
-        unit: UnitId(id),
-        dest,
-        action,
-        mount: None,
-    };
-    assert_eq!(s.check(&cmd), Ok(()), "{cmd:?}");
-    s.apply(&cmd).unwrap()
-}
-
 pub(crate) fn attack(target: u32) -> UnitAction {
     UnitAction::Attack {
         target: UnitId(target),
@@ -1089,12 +1078,7 @@ fn refused(s: &mut BattleState, cmd: &Command, err: CommandError) {
 }
 
 fn refused_act(s: &mut BattleState, id: u32, dest: Pos, action: UnitAction, err: CommandError) {
-    let cmd = Command::Act {
-        unit: UnitId(id),
-        dest,
-        action,
-        mount: None,
-    };
+    let cmd = Command::act(UnitId(id), dest, action);
     refused(s, &cmd, err);
 }
 
@@ -2838,23 +2822,13 @@ fn state_round_trips_through_ron_and_needs_its_tables_back() {
         supports: Arc::default(),
     });
     assert_eq!(loaded, s);
-    let cmd = Command::Act {
-        unit: UnitId(2),
-        dest: p(1, 2),
-        action: attack(4),
-        mount: None,
-    };
+    let cmd = Command::act(UnitId(2), p(1, 2), attack(4));
     assert_eq!(loaded.apply(&cmd), s.apply(&cmd));
 }
 
 #[test]
 fn commands_and_events_round_trip_through_ron() {
-    let cmd = Command::Act {
-        unit: UnitId(2),
-        dest: p(1, 2),
-        action: attack(4),
-        mount: None,
-    };
+    let cmd = Command::act(UnitId(2), p(1, 2), attack(4));
     let text = ron::to_string(&cmd).unwrap();
     assert_eq!(ron::from_str::<Command>(&text).unwrap(), cmd);
     let mut s = start(setup(skirmish()));
@@ -2871,12 +2845,7 @@ fn the_turn_rules_are_the_battles_own_methods() {
     let legal = TurnRules::legal_commands(&s);
     assert_ne!(legal, [] as [crate::battle::Command; 0]);
     assert_eq!(legal, legal_commands(&s));
-    let enemy_acts = Command::Act {
-        unit: UnitId(3),
-        dest: p(2, 0),
-        action: UnitAction::Wait,
-        mount: None,
-    };
+    let enemy_acts = Command::act(UnitId(3), p(2, 0), UnitAction::Wait);
     for cmd in [&legal[0], &enemy_acts] {
         assert_eq!(TurnRules::check(&s, cmd), s.check(cmd), "{cmd:?}");
     }
@@ -2937,12 +2906,7 @@ fn attacks_in_place(s: &BattleState) -> Vec<Command> {
                     art: None,
                 };
                 if s.check_action(u, u.pos, &path, &action).is_ok() {
-                    out.push(Command::Act {
-                        unit: u.id,
-                        dest: u.pos,
-                        action,
-                        mount: None,
-                    });
+                    out.push(Command::act(u.id, u.pos, action));
                 }
             }
         }
@@ -3633,4 +3597,42 @@ fn an_action_kind_names_its_action_unless_it_needs_more() {
     assert_eq!(ActionKind::Wait.action(), Some(UnitAction::Wait));
     assert_eq!(ActionKind::Shop.action(), None, "takes its transactions");
     assert_eq!(ActionKind::Talk.action(), None, "a command of its own");
+}
+
+/// `Command::act` is the literal with every other field at its default,
+/// and `mount` sets only `mount` (ticket 1503). Every field is named, with
+/// no `..`: a field added to `Act` breaks this test until its default is
+/// checked here too.
+#[test]
+fn act_constructor_is_the_literal_with_defaults() {
+    let cmd = Command::act(UnitId(3), p(2, 1), attack(4));
+    let Command::Act {
+        unit,
+        dest,
+        action,
+        mount,
+    } = &cmd
+    else {
+        panic!("{cmd:?}");
+    };
+    assert_eq!(
+        (*unit, *dest, action, *mount),
+        (UnitId(3), p(2, 1), &attack(4), None)
+    );
+    for value in [Some(true), Some(false), None] {
+        let Command::Act {
+            unit,
+            dest,
+            action,
+            mount,
+        } = cmd.clone().mount(value)
+        else {
+            panic!("{cmd:?}");
+        };
+        assert_eq!(
+            (unit, dest, action, mount),
+            (UnitId(3), p(2, 1), attack(4), value)
+        );
+    }
+    assert_eq!(Command::EndPhase.mount(Some(true)), Command::EndPhase);
 }

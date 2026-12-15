@@ -59,12 +59,7 @@ fn a_win_nobody_wants_is_no_recording() {
 fn a_command_the_rules_refuse_is_named() {
     let content = test_story();
     let mut state = first_battle(&content);
-    let bogus = Command::Act {
-        unit: trpg_core::UnitId(999),
-        dest: Pos::new(0, 0),
-        action: UnitAction::Wait,
-        mount: None,
-    };
+    let bogus = Command::act(trpg_core::UnitId(999), Pos::new(0, 0), UnitAction::Wait);
     let error = play(&mut state, &content, &[bogus]).unwrap_err();
     assert!(error.starts_with("command 0, "), "{error}");
 }
@@ -199,12 +194,7 @@ fn a_house_saved_is_worth_300_and_one_burned_costs_600() {
 
 #[test]
 fn a_roll_plays_the_ai_an_act_any_move_or_the_end() {
-    let act = |x, action| Command::Act {
-        unit: UnitId(1),
-        dest: tile(x),
-        action,
-        mount: None,
-    };
+    let act = |x, action| Command::act(UnitId(1), tile(x), action);
     let hit = act(4, attack(2));
     let step = act(3, UnitAction::Wait);
     let ai = act(2, UnitAction::Wait);
@@ -420,12 +410,7 @@ fn refused_for_the_place(state: &BattleState, cmd: &Command) -> bool {
 /// tile it can stop on, as far as the place goes: the matching `Act` (a
 /// one-purchase visit for `Shop`), or a `Talk` to someone.
 fn place_allows(state: &BattleState, unit: UnitId, dest: Pos, kind: ActionKind) -> bool {
-    let act = |action| Command::Act {
-        unit,
-        dest,
-        action,
-        mount: None,
-    };
+    let act = |action| Command::act(unit, dest, action);
     match kind {
         ActionKind::Talk => state.units().iter().any(|t| {
             let talk = Command::Talk {
@@ -496,12 +481,7 @@ fn actions_at_agrees_with_apply(
                 UnitAction::Open,
                 UnitAction::Evacuate,
             ] {
-                let cmd = Command::Act {
-                    unit: unit.id,
-                    dest,
-                    action,
-                    mount: None,
-                };
+                let cmd = Command::act(unit.id, dest, action);
                 assert_eq!(
                     legal.contains(&cmd),
                     state.check(&cmd).is_ok(),

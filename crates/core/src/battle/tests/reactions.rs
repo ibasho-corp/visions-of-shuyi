@@ -493,12 +493,7 @@ fn overwatch_is_a_legal_command_for_the_bots() {
         tuned(artist(1, p(0, 0), "longbow"), 30, 30, 0),
         sure(3, p(6, 0)),
     ]);
-    let watch = Command::Act {
-        unit: UnitId(1),
-        dest: p(0, 0),
-        action: use_art("overwatch"),
-        mount: None,
-    };
+    let watch = Command::act(UnitId(1), p(0, 0), use_art("overwatch"));
     let legal = legal_commands(&s);
     assert!(legal.contains(&watch));
     // Only the action art: an attack art isn't an action.
@@ -564,14 +559,7 @@ fn overwatch_is_refused_in_an_attack_and_other_arts_as_an_action() {
         tuned(artist(1, p(0, 0), "longbow"), 30, 30, 0),
         sure(3, p(2, 0)),
     ]);
-    let refused = |action| {
-        s.check(&Command::Act {
-            unit: UnitId(1),
-            dest: p(0, 0),
-            action,
-            mount: None,
-        })
-    };
+    let refused = |action| s.check(&Command::act(UnitId(1), p(0, 0), action));
     let not_usable = |art: &str| {
         Err(CommandError::ArtNotUsable {
             unit: UnitId(1),
@@ -594,12 +582,7 @@ fn overwatch_is_refused_in_an_attack_and_other_arts_as_an_action() {
         w.durability_left = 0;
     }
     assert!(matches!(
-        broken.check(&Command::Act {
-            unit: UnitId(1),
-            dest: p(0, 0),
-            action: use_art("overwatch"),
-            mount: None,
-        }),
+        broken.check(&Command::act(UnitId(1), p(0, 0), use_art("overwatch"))),
         Err(CommandError::CannotPayArt { .. })
     ));
 }

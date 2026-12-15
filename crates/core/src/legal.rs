@@ -157,12 +157,7 @@ fn unit_commands(state: &BattleState, unit: &Unit, every_tile: bool, out: &mut V
             .actions(state, unit, dest)
             .into_iter()
             .filter(|a| state.check_action(unit, dest, &path, a).is_ok())
-            .map(|action| Command::Act {
-                unit: unit.id,
-                dest,
-                action,
-                mount: None,
-            });
+            .map(|action| Command::act(unit.id, dest, action));
         out.extend(acts);
     }
 }

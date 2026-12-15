@@ -202,12 +202,7 @@ fn heal_spells(state: &BattleState, unit: UnitId) -> impl Iterator<Item = &Spell
 pub fn can_heal(state: &BattleState, unit: UnitId, from: Pos, target: UnitId) -> bool {
     heal_spells(state, unit).any(|def| {
         let action = cast(&def.id, CastTarget::Unit(target));
-        let command = Command::Act {
-            unit,
-            dest: from,
-            action,
-            mount: None,
-        };
+        let command = Command::act(unit, from, action);
         state.check(&command).is_ok()
     })
 }
@@ -506,12 +501,12 @@ impl CastTargeting {
     pub fn command(&self) -> Command {
         match self.forecast() {
             Some(attack) => attack.command(),
-            None => Command::Act {
-                unit: self.sel.unit,
-                dest: self.sel.dest(),
-                action: cast(self.spell(), self.target()),
-                mount: self.sel.mount_flag(),
-            },
+            None => Command::act(
+                self.sel.unit,
+                self.sel.dest(),
+                cast(self.spell(), self.target()),
+            )
+            .mount(self.sel.mount_flag()),
         }
     }
 

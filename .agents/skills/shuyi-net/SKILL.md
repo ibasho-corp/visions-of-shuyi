@@ -1,6 +1,6 @@
 ---
 name: shuyi-net
-description: Online play for a turn game on Shuyi Engine, by lockstep between peers, through the engine's online module (`shuyi-net`). It covers how a turn game takes lockstep (deterministic rules, commands as the only input, a state hash, a whose-turn function), a `LockstepSession` and its handshake, a desync and how to find where two games parted, a peer that comes back, and rolls no one peer chooses (commit-reveal). Use when someone asks for online or networked play of a turn game, or when shaping a game that will go online later. Not for local play (shuyi-stage-grid) or a replay that differs from one run to the next (shuyi-debug-replay).
+description: Use when someone asks for online or networked play of a turn game, or shapes one to go online later. Covers lockstep (`shuyi-net`), what a turn game needs, a `LockstepSession`, desyncs, a peer that comes back, commit-reveal rolls; where tick games' rooms are. Not for local play (shuyi-stage-grid) or a replay that differs (shuyi-debug-replay).
 license: MIT OR Apache-2.0
 metadata:
   version: "1.0"

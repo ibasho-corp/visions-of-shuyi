@@ -3,12 +3,7 @@ use trpg_core::{Command, UnitAction, UnitId};
 use super::*;
 
 fn wait(unit: u32) -> Command {
-    Command::Act {
-        unit: UnitId(unit),
-        dest: trpg_core::Pos::new(1, 2),
-        action: UnitAction::Wait,
-        mount: None,
-    }
+    Command::act(UnitId(unit), trpg_core::Pos::new(1, 2), UnitAction::Wait)
 }
 
 fn recorded(phases: Vec<Vec<Command>>) -> Recorded {

@@ -50,7 +50,11 @@ it):
   battle map (ADR-0038), so it looks the same in the glyph look and the
   sprite look.
 - Saving writes a valid `.map` (the same writer is used by tests: parse →
-  write → parse gives the same map) into `mods/<chosen mod>/maps/`.
+  write → parse gives the same map) into `mods/<chosen mod>/maps/`. A map
+  opened from a file is written back over its own text with the engine's
+  `MapText::write_back` (engine#2273, in the pin since 2026-12-14), so its
+  comments, header order and layout survive the edit; a new map is printed
+  whole (`print_map`).
 - New Actions only where no existing one fits, with defaults on both
   layouts and the controller (the `keyboard-input` skill).
 
@@ -63,8 +67,14 @@ it):
    `keyboard-input` skill, `assets/maps/README.md`, `crates/content/src/map.rs`
    and the battle screen's map view and cursor (`crates/ui/src/map_view*`,
    `screens/battle`).
-2. Add a `.map` writer to `trpg-content` (`MapDef::to_text`) with a round
-   trip property test.
+2. The `.map` writer is there: `trpg_content::map::print_map` (a whole
+   map, over the engine's `grid_map::print`) and the engine's
+   `MapText::write_back(source, &GridMap)` (an edit of a map read from
+   `source`, keeping its comments; `WriteError::CommentLost` when an edit
+   would drop one). Add `MapDef::write_back(&self, source)` beside
+   `print_map` in `crates/content/src/map.rs`, over the registered
+   `MapText`, with a round trip property test (parse → edit → write back →
+   parse), and write no `.map` printer of the game's own.
 3. Build the editor screen in `crates/ui/src/screens/map_editor/`; the
    editor's own state (tool, brush, undo stack) is plain data with unit
    tests; the screen only draws and maps Actions to edits.

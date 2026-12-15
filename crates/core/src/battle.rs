@@ -1064,7 +1064,8 @@ pub enum Destination {
 /// A request to change the battle.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Command {
-    /// Move `unit` to `dest` (its own tile to stay) and do `action`.
+    /// Move `unit` to `dest` (its own tile to stay) and do `action`. Built
+    /// with [`Command::act`] (and [`Command::mount`]), never by literal.
     Act {
         /// The unit acting.
         unit: UnitId,
@@ -1117,6 +1118,34 @@ pub enum Command {
     },
     /// End the current phase.
     EndPhase,
+}
+
+impl Command {
+    /// [`Command::Act`]: `unit` moves to `dest` and does `action`, with
+    /// every other field at its default (`mount: None`, no getting off or
+    /// on). Build acts with this, never by literal (ticket 1503): a field
+    /// added to `Act` later gets its default here and a setter of its own
+    /// below, so the sites that don't use it don't change.
+    #[must_use]
+    pub fn act(unit: UnitId, dest: Pos, action: UnitAction) -> Self {
+        Self::Act {
+            unit,
+            dest,
+            action,
+            mount: None,
+        }
+    }
+
+    /// This act with the rider getting off (`Some(true)`) or back on
+    /// (`Some(false)`) at its `dest`, or neither (`None`): its `mount`. Any
+    /// other command is returned unchanged.
+    #[must_use]
+    pub fn mount(mut self, value: Option<bool>) -> Self {
+        if let Self::Act { mount, .. } = &mut self {
+            *mount = value;
+        }
+        self
+    }
 }
 
 /// A unit that may still move after its attack, waiting for

@@ -488,16 +488,15 @@ fn water_washes_oil_off() {
 fn water_wets_open_ground_but_not_a_wall() {
     let rows = ["........", "........", "..f#....", "........", "........"];
     let mut s = field(emap(&rows), caster());
-    let wall = Command::Act {
-        unit: UnitId(1),
-        dest: p(1, 2),
-        action: UnitAction::Cast {
+    let wall = Command::act(
+        UnitId(1),
+        p(1, 2),
+        UnitAction::Cast {
             spell: SpellId::new("splash"),
             target: CastTarget::Tile(p(3, 2)),
             active: None,
         },
-        mount: None,
-    };
+    );
     refused(&mut s, &wall, CommandError::WrongTerrain(p(3, 2)));
     assert_eq!(
         on_tile(&mut s, 1, "splash", T),
@@ -942,16 +941,15 @@ fn a_tile_cast_on_a_unit_reacts_with_its_tile_and_does_no_damage() {
 #[test]
 fn a_tile_cast_needs_a_reaction_or_the_spells_terrain() {
     let mut s = field(emap(&FIELD), caster());
-    let fire = Command::Act {
-        unit: UnitId(1),
-        dest: p(0, 2),
-        action: UnitAction::Cast {
+    let fire = Command::act(
+        UnitId(1),
+        p(0, 2),
+        UnitAction::Cast {
             spell: SpellId::new("fire"),
             target: CastTarget::Tile(T),
             active: None,
         },
-        mount: None,
-    };
+    );
     // Fire on plain: no row for it, and not the spell's forest.
     refused(&mut s, &fire, CommandError::WrongTerrain(T));
 }
@@ -1098,16 +1096,15 @@ fn random_casts(choices: &[(u8, u8, u8)]) -> (Vec<Event>, BattleState) {
         let pos = p(i32::from(x % 8), i32::from(y % 5));
         let me = s.unit(UnitId(id)).map(|u| u.pos);
         let cmd = match me {
-            Some(at) if s.unit(UnitId(id)).is_some_and(|u| !u.acted) => Command::Act {
-                unit: UnitId(id),
-                dest: at,
-                action: UnitAction::Cast {
+            Some(at) if s.unit(UnitId(id)).is_some_and(|u| !u.acted) => Command::act(
+                UnitId(id),
+                at,
+                UnitAction::Cast {
                     spell: SpellId::new(names[usize::from(spell) % names.len()]),
                     target: CastTarget::Tile(pos),
                     active: None,
                 },
-                mount: None,
-            },
+            ),
             _ => Command::EndPhase,
         };
         match s.apply(&cmd) {
