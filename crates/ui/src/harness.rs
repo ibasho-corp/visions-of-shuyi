@@ -325,6 +325,13 @@ impl Harness {
         self.0.snapshot()
     }
 
+    /// The current frame's sprites in the sprite snapshot form
+    /// ([`sprites_of`]): for a test of the picture look, beside the cells
+    /// (ticket 1516).
+    pub fn sprite_snapshot(&self) -> String {
+        sprites_of(self.game().buffer())
+    }
+
     /// What the battle on the stack shows on its map (ADR-0038), as
     /// [`battle`](Self::battle) finds it. Assert on this (or on the
     /// battle's state), not on cells and colours, to check what happened.
@@ -532,6 +539,130 @@ pub fn snapshot_of(buf: &GlyphBuffer, area: Rect, palette: &Palette) -> String {
     out.to_snapshot(palette)
 }
 
+/// The sprites of `buf`, one line each in drawing order (ticket 1516): the
+/// layer, the image's path (a name only: bought art is never in a
+/// snapshot, ADR-0040), `src` in image pixels and `dest` in console pixels,
+/// then, only when not the default, ` clip=`, ` flip`, ` opacity=`,
+/// ` bright=` and the paint. A text run's glyphs are left out. With a
+/// backdrop, a `--- backdrop` line (its window, origin and zoom) and the
+/// scene's sprites that the window shows, in the scene's pixels. A change
+/// to a picture the cells don't show (a tile's frame, a frame's size at
+/// the screen's edge, a key cap) is a line of this.
+pub fn sprites_of(buf: &GlyphBuffer) -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    sprite_lines(buf, None, &mut out);
+    if let Some(b) = buf.backdrop() {
+        let clip = b.clip_px();
+        let (ox, oy) = b.origin_px();
+        let zoom = i32::from(b.zoom().max(1));
+        let _ = writeln!(
+            out,
+            "--- backdrop: clip {}  origin {ox:.1},{oy:.1}  zoom {zoom} ---",
+            px(clip)
+        );
+        // The scene's pixels the window covers, any it shows part of.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
+        let shown = {
+            let (x, y) = (ox.floor() as i32, oy.floor() as i32);
+            let end = |o: f32, len: i32| (o + len as f32 / zoom as f32).ceil() as i32;
+            Rect::new(x, y, end(ox, clip.w) - x, end(oy, clip.h) - y)
+        };
+        sprite_lines(b.scene(), Some(shown), &mut out);
+    }
+    out
+}
+
+/// `buf`'s sprites in [`sprites_of`]'s lines, those within `shown` only
+/// when it is given.
+fn sprite_lines(buf: &GlyphBuffer, shown: Option<Rect>, out: &mut String) {
+    use crate::glyph_buffer::Paint;
+    use core::fmt::Write as _;
+    let seen =
+        |s: &crate::glyph_buffer::Sprite| shown.is_none_or(|r| s.clip.intersect(&r).is_some());
+    for s in buf.sprites().iter().filter(|s| s.text.is_none() && seen(s)) {
+        let (layer, image) = (s.layer.name(), s.image.path());
+        let _ = write!(out, "{layer:<5} {image} {} -> {}", px(s.src), px(s.dest));
+        if s.clip != s.dest {
+            let _ = write!(out, " clip={}", px(s.clip));
+        }
+        if s.flip_x {
+            out.push_str(" flip");
+        }
+        if s.opacity != u8::MAX {
+            let _ = write!(out, " opacity={}", s.opacity);
+        }
+        if s.brightness != u8::MAX {
+            let _ = write!(out, " bright={}", s.brightness);
+        }
+        if s.paint != Paint::Image {
+            let _ = write!(out, " {:?}", s.paint);
+        }
+        out.push('\n');
+    }
+}
+
+/// `x,y wxh`, as the engine's snapshots write a rectangle.
+fn px(r: Rect) -> String {
+    format!("{},{} {}x{}", r.x, r.y, r.w, r.h)
+}
+
+/// Makes `ctx` show the picture look with the files tests have (ticket
+/// 1516): the test tileset whose water flows (`test_auto`) as the map's
+/// skin, the bought frames' stand-ins ([`bought_frames`]), key caps, and
+/// idle motion, so a moving tile shows its frame for the time. For
+/// [`Harness::with_layout_and`], before the game starts: a cinematic
+/// paints its maps with the skin it starts with.
+pub fn with_picture_look(ctx: &mut Ctx) {
+    if let Some(skin) = skin_named(&ctx.game.content, "test_auto") {
+        ctx.set_map_skin(skin);
+    }
+    ctx.game.content.frames = bought_frames();
+    ctx.game.key_caps = true;
+    ctx.idle_motion = crate::screen::IdleMotion::On;
+}
+
+/// The bought frames' stand-ins: the embedded `frames.ron` read over
+/// images of the bought pictures' sizes, so a test sees what a build with
+/// the art sees (never the art itself).
+///
+/// # Panics
+///
+/// If the embedded `frames.ron` doesn't load over them.
+pub fn bought_frames() -> trpg_content::frames::UiFrames {
+    use shuyi_assets::image::{ImageInfo, ImageTable};
+    let panel = ImageInfo::new(96, 96);
+    let icon = ImageInfo::new(16, 16);
+    let images = ImageTable::new(
+        [
+            ("ui/panel.png", panel),
+            ("ui/menu.png", panel),
+            ("ui/map_menu.png", panel),
+            ("ui/options.png", panel),
+            ("ui/dialogue.png", panel),
+            ("ui/portrait.png", ImageInfo::new(144, 144)),
+            ("ui/plate.png", ImageInfo::new(33, 32)),
+            ("ui/focus.png", ImageInfo::new(78, 18)),
+            ("ui/hand.png", ImageInfo::new(28, 20)),
+            ("ui/gauge.png", ImageInfo::new(142, 26)),
+            ("ui/gauge_green.png", ImageInfo::new(1, 4)),
+            ("ui/gauge_gold.png", ImageInfo::new(1, 4)),
+            ("ui/gauge_red.png", ImageInfo::new(1, 4)),
+            ("ui/icons/sword.png", icon),
+            ("ui/icons/spear.png", icon),
+            ("ui/icons/axe.png", icon),
+            ("ui/icons/bow.png", icon),
+            ("ui/icons/gauntlet.png", icon),
+            ("ui/icons/armor.png", icon),
+            ("ui/icons/accessory.png", icon),
+            ("ui/icons/consumable.png", icon),
+            ("ui/icons/seal.png", icon),
+        ]
+        .into(),
+    );
+    trpg_content::frames::load(&images).unwrap_or_else(|e| panic!("the frames: {e:?}"))
+}
+
 /// How many rows at the bottom of `h`'s frame are the top screen's help
 /// bar: the battle's two (its message row and its keys) on the battle and
 /// the rewind over it; none where the bottom holds something else (a
@@ -680,6 +811,74 @@ mod tests {
     use crate::screen::KeyPrompt;
     use crate::screens::battle::mode::Mode;
     use std::time::Duration;
+
+    /// Ticket 1516: the sprite form lists each sprite on a line, in
+    /// drawing order, its defaults left out; a backdrop's scene only
+    /// where its window shows it.
+    #[test]
+    fn the_sprite_form_lists_each_sprite_in_drawing_order() {
+        use crate::glyph_buffer::{Layer, Sprite};
+        use shuyi_assets::image::{ImageInfo, ImageTable};
+        let table = ImageTable::new([("a.png", ImageInfo::new(32, 16))].into());
+        let a = table.id("a.png").unwrap();
+        let dark = Rgb::new(0, 0, 0);
+        let blank = || GlyphBuffer::with_spec(ConsoleSpec::PC, Cell::new(' ', dark, dark));
+        let mut buf = blank();
+        let tile = Rect::new(0, 0, 16, 16);
+        let mut cut = Sprite::new(
+            a,
+            Rect::new(16, 0, 16, 16),
+            Rect::new(-8, 4, 16, 16),
+            Layer::Over,
+        );
+        cut.clip = Rect::new(0, 4, 8, 16);
+        cut.flip_x = true;
+        cut.brightness = 128;
+        buf.add_sprite(Sprite::new(a, tile, Rect::new(8, 8, 32, 32), Layer::Under));
+        buf.add_sprite(cut);
+        assert_eq!(
+            sprites_of(&buf),
+            "under a.png 0,0 16x16 -> 8,8 32x32\n\
+             over  a.png 16,0 16x16 -> -8,4 16x16 clip=0,4 8x16 flip bright=128\n"
+        );
+        // A scene behind, at 2× from its pixel (40, 20), its window 4 × 2
+        // cells: the sprites with a pixel in the window, none past an edge.
+        let (cw, ch) = ConsoleSpec::PC.cell_px();
+        let (right, bottom) = (40 + 2 * cw, 20 + ch);
+        let mut scene = blank();
+        for (x, y) in [
+            (40, 4),
+            (40, 5),
+            (24, 20),
+            (25, 20),
+            (right - 1, 20),
+            (right, 20),
+            (40, bottom - 1),
+            (40, bottom),
+        ] {
+            scene.add_sprite(Sprite::new(a, tile, Rect::new(x, y, 16, 16), Layer::Under));
+        }
+        let mut front = blank();
+        front.set_backdrop(
+            alloc::rc::Rc::new(scene),
+            Rect::new(0, 0, 4, 2),
+            (40.0, 20.0),
+            2,
+        );
+        let line = |x: i32, y: i32| format!("under a.png 0,0 16x16 -> {x},{y} 16x16\n");
+        assert_eq!(
+            sprites_of(&front),
+            format!(
+                "--- backdrop: clip 0,0 {}x{}  origin 40.0,20.0  zoom 2 ---\n{}{}{}{}",
+                4 * cw,
+                2 * ch,
+                line(40, 5),
+                line(25, 20),
+                line(right - 1, 20),
+                line(40, bottom - 1),
+            )
+        );
+    }
 
     /// Ticket 1304: the tests' tips go where the game had them, after
     /// weapon kinds or last; a trigger the game's tips have keeps its tip.

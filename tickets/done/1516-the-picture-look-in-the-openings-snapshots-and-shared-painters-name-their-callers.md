@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-15
 ---
 
 # 1516 — The picture look in the opening's snapshots, and shared painters name their callers
@@ -95,15 +95,15 @@ None.
 
 ## Acceptance criteria
 
-- [ ] `the_storyboard_plays_shot_by_shot` (or a sibling) snapshots each
+- [x] `the_storyboard_plays_shot_by_shot` (or a sibling) snapshots each
       shot's sprite items in the picture look, the map and characters
       shots at two moments each.
-- [ ] With 0884 or 0885 undone, a snapshot shows the difference (say in
+- [x] With 0884 or 0885 undone, a snapshot shows the difference (say in
       the Completion notes which snapshot would have changed).
-- [ ] `write-ticket` and `work-ticket` carry the shared-painter rule;
+- [x] `write-ticket` and `work-ticket` carry the shared-painter rule;
       `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -113,4 +113,48 @@ None.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket.)*
+- **Sprite form** (`crates/ui/src/harness.rs`): `sprites_of(buf)` and
+  `Harness::sprite_snapshot()`, one line per sprite in drawing order
+  (layer, image path, `src -> dest`, then `clip=`, `flip`, `opacity=`,
+  `bright=` and the paint only when not the default). A backdrop adds a
+  `--- backdrop` line and the scene's sprites its window shows (a whole
+  map's would be thousands of lines). Text runs' glyph sprites are left
+  out. Unit test: `the_sprite_form_lists_each_sprite_in_drawing_order`.
+- **Deviation:** the ticket said the snapshots record cells and colours
+  only. The engine's `to_snapshot` already lists sprites (its
+  `--- overlays ---`); what hid the pictures was that the tests run
+  without the bought art, so the cinematic painted in the glyph look.
+  So the harness also gets `with_picture_look(ctx)`: the `test_auto`
+  tileset (its water flows) as the map skin, the bought frames'
+  stand-ins (`bought_frames`, moved here from `frames/tests.rs` so
+  integration tests can use it), key caps and idle motion. The sprite
+  form stays: it is what a picture-look review reads, without the cells.
+- **Storyboard** (`crates/ui/tests/it/title_cinematic.rs`): a sibling,
+  `the_storyboard_in_the_picture_look`, snapshots shots 1 (at 8 s and 14
+  s, the river in view), 2, 3 (31.3 s, the faces coming in at the right;
+  40.3 s, one face cut by each edge, asserted), 4, 5 and 12, as private
+  snapshots `title_cinematic_pictures_*` (ADR-0118), in
+  ibasho-corp/visions-of-shuyi-assets on branch
+  `t1516-picture-openings-snapshots` with its pin file.
+- **Acceptance 2, checked by a throwaway edit:** with the map shots
+  painted at the shot's clock (0884's fix, roughly), `_1_party` (16
+  water tiles) and `_5_turn_one` changed. For 0885,
+  `_3_faces_crossing` already shows the squeeze: the edge faces' frame
+  middles are 199 and 23 px wide against 290 for the whole one; the fix
+  changes those lines. 0266's debug hint shows in `_12_logo` with key
+  caps on.
+- **Skills:** `write-ticket` step 4 (a shared painter's callers, the four
+  always named, In or Out, an Out against `docs/design/` names its
+  ticket) and `work-ticket` §4 (check the cinematic's sprite snapshots
+  and add a `frame-png` of its changed shots). Loaders synced.
+- Engine friction: the sprite lines repeat the engine's private
+  `sprite_line`; a public overlays-only snapshot in the engine would
+  replace them. Kept in the game, as the ticket says.
+- No picture-look snapshots for other screens yet (Out); file one if the
+  form proves useful.
+
+GDD: no system change (test tooling and skills).
+
+### For the Act 1 playtest (1064)
+
+Nothing for the playtest: test tooling and skill text only.
