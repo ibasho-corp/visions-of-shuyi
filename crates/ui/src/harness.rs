@@ -821,8 +821,8 @@ mod tests {
         use shuyi_assets::image::{ImageInfo, ImageTable};
         let table = ImageTable::new([("a.png", ImageInfo::new(32, 16))].into());
         let a = table.id("a.png").unwrap();
-        let black = Rgb::new(0, 0, 0);
-        let blank = || GlyphBuffer::with_spec(ConsoleSpec::PC, Cell::new(' ', black, black));
+        let dark = Rgb::new(0, 0, 0);
+        let blank = || GlyphBuffer::with_spec(ConsoleSpec::PC, Cell::new(' ', dark, dark));
         let mut buf = blank();
         let tile = Rect::new(0, 0, 16, 16);
         let mut cut = Sprite::new(
