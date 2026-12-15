@@ -155,7 +155,10 @@ isolate this. New scenario `bench/battle-danger-zone.bench.ron` shows
 the danger zone of `side_company_ledger` three times (each a
 `danger_zone` over fifteen enemies) and
 `the_bench_scenarios_play_what_they_say` checks the zone is shown, on
-the colour targets and the Playdate. CI's `bench` job gives its numbers.
+the colour targets and the Playdate. Its first CI run: the costliest
+frame 3,246,437 instructions on desktop and web, 3,376,078 on the
+Playdate, over the Playdate's 2,000,000 like the other battle scenarios;
+it joins CI's `KNOWN_OVER` (Nick, 2026-12-14) and 1248's scope.
 
 1180's row in `docs/engine/friction.md` names engine#2183 and the
 result. No game system changed, so no GDD part.
