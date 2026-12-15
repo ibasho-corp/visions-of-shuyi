@@ -911,6 +911,118 @@ mod tests {
     }
 
     #[test]
+    fn id_check_s_arguments_parse_and_a_bad_one_is_refused() {
+        let args = |words: &[&str]| words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();
+        let parsed = CheckArgs::parse(&args(&[
+            "--main",
+            "origin/main",
+            "--local",
+            "--pr-branch",
+            "t1506-x",
+            "--pr-list",
+            "f.json",
+        ]))
+        .unwrap();
+        assert_eq!(parsed.main_rev, "origin/main");
+        assert!(parsed.local && !parsed.post && parsed.own.is_none());
+        assert_eq!(parsed.branch.as_deref(), Some("t1506-x"));
+        assert_eq!(parsed.pr_list.as_deref(), Some("f.json"));
+        let ci =
+            CheckArgs::parse(&args(&["--main", "HEAD^1", "--pr", "7", "--post-status"])).unwrap();
+        assert_eq!((ci.own, ci.post, ci.local), (Some(7), true, false));
+        for bad in [
+            &["--local"][..],
+            &["--main"],
+            &["--main", "m", "--pr", "x"],
+            &["--main", "m", "--pr-branch"],
+            &["--main", "m", "--quick"],
+        ] {
+            assert!(CheckArgs::parse(&args(bad)).is_none(), "{bad:?}");
+        }
+        assert_eq!(check_command(Path::new("."), &args(&["--quick"])), 2);
+    }
+
+    /// A scratch git repository, deleted when the test ends.
+    struct Repo(std::path::PathBuf);
+
+    impl Repo {
+        fn new(name: &str) -> Repo {
+            let dir = std::env::temp_dir().join(format!("xtask-ids-{name}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).unwrap();
+            let repo = Repo(dir);
+            repo.git(&["init", "-q"]);
+            repo
+        }
+
+        fn git(&self, args: &[&str]) {
+            let ok = Command::new("git")
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args([
+                    "-c",
+                    "commit.gpgsign=false",
+                    "-c",
+                    "init.defaultBranch=main",
+                ])
+                .args(args)
+                .current_dir(&self.0)
+                .status()
+                .unwrap()
+                .success();
+            assert!(ok, "git {args:?}");
+        }
+
+        /// Adds `path` and commits it.
+        fn commit(&self, path: &str) {
+            let file = self.0.join(path);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, "x\n").unwrap();
+            self.git(&["add", "."]);
+            self.git(&["commit", "-q", "-m", path]);
+        }
+    }
+
+    impl Drop for Repo {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    /// The local mode end to end on a real repository: HEAD adds ticket
+    /// 1506 over the `main` branch.
+    #[test]
+    fn the_local_mode_reads_head_s_diff_over_main() {
+        let repo = Repo::new("local");
+        repo.commit("tickets/open/1500-on-main.md");
+        repo.git(&["switch", "-q", "-c", "t1506-x"]);
+        repo.commit("tickets/open/1506-mine.md");
+        let clash = r#"[{"number": 9, "createdAt": "2026-12-15T10:00:00Z", "headRefName": "y",
+            "files": [{"path": "tickets/open/1506-theirs.md", "changeType": "ADDED"}]}]"#;
+        let free = r#"[{"number": 9, "createdAt": "2026-12-15T10:00:00Z", "headRefName": "y",
+            "files": [{"path": "tickets/open/1507-theirs.md", "changeType": "ADDED"}]}]"#;
+        let run = |json: Result<&str, &str>| {
+            let json = json.map(str::to_owned).map_err(str::to_owned);
+            local_command(&repo.0, "main", Some("t1506-x"), json)
+        };
+        assert_eq!(run(Ok(clash)), 1);
+        assert_eq!(run(Ok(free)), 0);
+        assert_eq!(run(Err("can't run gh")), 0);
+        // No such main tree: a note and a pass, never a refused push.
+        assert_eq!(
+            local_command(&repo.0, "no-such-rev", None, Ok(clash.to_owned())),
+            0
+        );
+        let list = repo.0.join("prs.json");
+        std::fs::write(&list, clash).unwrap();
+        let args: Vec<String> = ["--main", "main", "--local", "--pr-list"]
+            .iter()
+            .map(|w| (*w).to_owned())
+            .chain([list.display().to_string()])
+            .collect();
+        assert_eq!(check_command(&repo.0, &args), 1);
+    }
+
+    #[test]
     fn next_adr_skips_numbers_on_main_and_in_open_prs() {
         let local = vec![
             "docs/adr/0137-x.md".to_owned(),
