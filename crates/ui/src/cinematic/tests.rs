@@ -330,24 +330,57 @@ fn a_pan_over_a_sprite_map_fades_its_sprites() {
     assert!(near(origin_px, (50.0, 32.0)));
 }
 
+/// `scene` at `clock_ms` on its clock.
+fn clocked(scene: &MapScene, clock_ms: u64) -> MapScene {
+    let mut scene = scene.clone();
+    scene.clock_ms = clock_ms;
+    scene
+}
+
+/// A map shot's clock is the time since the cinematic started, in a shot
+/// with an action or without, and across a cut between two shots of one
+/// map: the clock-driven looks go on without a jump (ticket 0884).
 #[test]
-fn a_battle_is_painted_once_for_all_its_shots() {
+fn a_map_shots_clock_is_the_time_since_the_cinematics_start() {
     let mut ctx = ctx();
     let def = ctx.game.content.cinematics.get_mut("test").unwrap();
-    // Two pans in which nobody moves.
+    // A pan with no action, then the same with the action at six seconds.
+    let action = def.shots[0].shot.clone();
     still(&mut def.shots[0].shot);
-    let pan = def.shots[0].shot.clone();
-    def.shots[1].shot = pan;
+    def.shots[1].shot = action;
     let player = player(&ctx);
-    let scene = |t: f32| {
-        let buf = draw(&ctx, &player, t, 1.0);
-        std::ptr::from_ref(buf.backdrop().unwrap().scene())
-    };
-    assert_eq!(scene(1.0), scene(7.0));
-    // The scene is the battle as it starts, the whole shot long.
     let start = battle_scene(&ctx, &ctx.game.content.battles["test"]);
-    assert_eq!(player.scene(1.0), Some(start.clone()));
-    assert_eq!(player.scene(9.5), Some(start));
+    for (t, clock_ms) in [
+        (0.0, 0),
+        (1.0, 1000),
+        (5.999, 5999),
+        (6.0, 6000),
+        (9.5, 9500),
+    ] {
+        assert_eq!(player.scene(t).unwrap().clock_ms, clock_ms, "{t}");
+    }
+    // The still pan is the battle as it starts, at its clock.
+    assert_eq!(player.scene(1.0), Some(clocked(&start, 1000)));
+    // Wrapped at the length, as the shots are.
+    assert_eq!(player.scene(21.0), player.scene(1.0));
+    // Each frame is painted from that scene.
+    let backdrop = |t: f32| {
+        draw(&ctx, &player, t, 1.0)
+            .backdrop()
+            .unwrap()
+            .scene()
+            .clone()
+    };
+    let painted = |t: f32| {
+        let scene = player.scene(t).unwrap();
+        MapPicture::paint(&ctx, &shot_skin(&ctx), &scene)
+            .unwrap()
+            .0
+            .scene
+    };
+    for t in [1.0, 5.5, 7.25] {
+        assert_eq!(backdrop(t), *painted(t), "{t}");
+    }
 }
 
 /// Takes the action out of the map pan `shot`.
@@ -376,9 +409,9 @@ fn the_test_cinematics_units_walk_and_fight() {
     let full = start.unit(BRIGAND).unwrap().hp.1;
     let scene = |t: f32| player.scene(t).unwrap();
     let unit = |t: f32, id| scene(t).unit(id).cloned().unwrap();
-    // Nobody has moved yet.
+    // Nobody has moved yet: only the clock has.
     assert_eq!(scene(0.0), start);
-    assert_eq!(scene(0.499), start);
+    assert_eq!(scene(0.499), clocked(&start, 499));
     // Mid-walk: three and a half of its six tiles, heading right.
     let lead = unit(2.25, LEAD);
     assert_eq!((lead.pos, lead.facing), (p(4, 3), Facing::Right));
@@ -387,7 +420,7 @@ fn the_test_cinematics_units_walk_and_fight() {
     // Only the lead differs.
     let mut others = scene(2.25);
     others.units.retain(|u| u.id != LEAD);
-    let mut before = start.clone();
+    let mut before = clocked(&start, 2250);
     before.units.retain(|u| u.id != LEAD);
     assert_eq!(others, before);
     // The corner, on the way up.
@@ -484,7 +517,7 @@ fn shots_of_one_action_show_the_same_moment_from_their_own_action_from() {
     }
     let player = self::player(&ctx);
     let ended = player.scene(6.0).unwrap();
-    assert_eq!(ended, player.scene(9.9).unwrap());
+    assert_eq!(ended.units, player.scene(9.9).unwrap().units);
     assert_eq!(ended.unit(LEAD).unwrap().pos, Pos::new(7, 3));
     assert_eq!(ended.unit(BRIGAND), None);
 }
