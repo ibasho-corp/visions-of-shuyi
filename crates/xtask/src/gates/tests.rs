@@ -30,9 +30,10 @@ fn running(paths: &[&str], fast: bool) -> Vec<&'static str> {
 }
 
 /// The gates every pull request runs, whatever it changes.
-const ALWAYS: [&str; 6] = [
+const ALWAYS: [&str; 7] = [
     "typos",
     "ticket-lint",
+    "id-check",
     "check-mentions",
     "skill loaders",
     "tickets' checks",
@@ -49,7 +50,13 @@ fn a_tickets_only_diff_runs_only_what_ci_runs_for_it() {
     assert_eq!(running(&paths, false), ALWAYS);
     assert_eq!(
         running(&paths, true),
-        ["typos", "ticket-lint", "check-mentions", "push-guard"]
+        [
+            "typos",
+            "ticket-lint",
+            "id-check",
+            "check-mentions",
+            "push-guard"
+        ]
     );
 }
 
@@ -107,17 +114,36 @@ fn a_markdown_file_a_crate_reads_runs_its_tests_alone() {
 }
 
 #[test]
-fn fast_runs_the_five_gates_of_the_pre_push_hook() {
-    let five = [
+fn fast_runs_the_six_gates_of_the_pre_push_hook() {
+    let six = [
         "fmt",
         "typos",
         "ticket-lint",
+        "id-check",
         "check-mentions",
         "push-guard",
     ];
     let fast: Vec<&str> = GATES.iter().filter(|g| g.fast).map(|g| g.name).collect();
-    assert_eq!(fast, five);
-    assert_eq!(running(&["crates/core/src/lib.rs"], true), five);
+    assert_eq!(fast, six);
+    assert_eq!(running(&["crates/core/src/lib.rs"], true), six);
+    // The hook's id-check is HEAD's local mode, on the branch's own PR
+    // (ticket 1506).
+    let id_check = GATES.iter().find(|g| g.name == "id-check").unwrap();
+    let words = Words::new("t1506-x", "", &[]);
+    assert_eq!(
+        parse_step(id_check.steps[0], &words).words,
+        [
+            "cargo",
+            "xtask",
+            "id-check",
+            "--main",
+            "origin/main",
+            "--local",
+            "--pr-branch",
+            "t1506-x"
+        ]
+    );
+    assert!(id_check.hint.unwrap().contains("cargo xtask next-id"));
     // The push guard is the hook's alone: a full run may build on the
     // local engine checkout.
     assert!(!running(&["crates/core/src/lib.rs"], false).contains(&"push-guard"));
@@ -520,9 +546,9 @@ fn the_summary_ends_naming_head_and_lists_each_result() {
             )),
         ),
         (&GATES[2], Plan::Run, Some(Outcome::NotRun)),
-        (&GATES[3], Plan::NotNeeded("why".into()), None),
-        (&GATES[5], Plan::CiOnly("needs Valgrind"), None),
-        (&GATES[6], Plan::Run, None),
+        (&GATES[4], Plan::NotNeeded("why".into()), None),
+        (&GATES[6], Plan::CiOnly("needs Valgrind"), None),
+        (&GATES[7], Plan::Run, None),
     ];
     let text = summary(&header, &rows);
     assert!(text.starts_with("**Local gates** (`cargo xtask gates`): 2 changed file(s) against `origin/main` (`def456`)."), "{text}");

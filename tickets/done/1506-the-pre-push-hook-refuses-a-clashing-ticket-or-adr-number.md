@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-15
 ---
 
 # 1506 — The pre-push hook refuses a clashing ticket or ADR number
@@ -93,15 +93,15 @@ Expected size: about 80 production lines and 120 of tests.
 
 ## Acceptance criteria
 
-- [ ] `cargo xtask gates --fast` on a branch that adds a ticket number an
+- [x] `cargo xtask gates --fast` on a branch that adds a ticket number an
       open PR already adds fails, naming that PR and `cargo xtask next-id`
       (a test with `--pr-list`).
-- [ ] With `gh` unavailable it passes and prints the note (a test).
-- [ ] CI's `id-check` step behaves as before (its existing tests pass
+- [x] With `gh` unavailable it passes and prints the note (a test).
+- [x] CI's `id-check` step behaves as before (its existing tests pass
       unchanged).
-- [ ] The pre-push hook's comment and the `run-gates` skill name the gate.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The pre-push hook's comment and the `run-gates` skill name the gate.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -112,5 +112,26 @@ Expected size: about 80 production lines and 120 of tests.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `cargo xtask id-check --main <rev> --local [--pr-branch <name>]`
+  (`ids.rs`: `local_pr`, `local_verdict`, `head_changes`) judges what HEAD
+  adds over `<rev>` (`git diff --name-status --no-renames <rev>...HEAD`
+  over `tickets/` and `docs/adr/`, so an archive is a delete plus an add
+  and keeps its number) with the existing `collisions`. When an open PR's
+  head is the branch, HEAD's files stand in for that PR's pushed ones and
+  it keeps that PR's place in the order; with none, the branch is a PR
+  opened now (number 0, "this branch" in the message), later than every
+  open PR. `gh` missing or offline, a bad `--pr-list` or an unreadable
+  `<rev>` prints the warning and passes.
+- Gate `id-check` in `GATES` after `ticket-lint` (`tickets`,
+  `Filter::Always`, `.fast()`), step `cargo xtask id-check --main
+  origin/main --local {pr-branch}`, hint naming `cargo xtask next-id`. It
+  also runs in a full `cargo xtask gates`.
+- Deviation: the flag is `--local` plus ticket-lint's `--pr-branch`, not
+  `--branch <name>`, so the `{pr-branch}` placeholder fits as is and a
+  detached HEAD (no branch, no placeholder words) still checks HEAD as a
+  new PR instead of falling back to CI's report of every open PR.
+- The hook's comment, the `run-gates` skill and AGENTS.md's Environment
+  line name the gate; `sync-agent-skills.ps1` run (no loader changed).
+- Engine friction: estimate 80, measured 100 (1.25×).
+- GDD: no system change (tooling).
+- Nothing for the playtest: tooling only.

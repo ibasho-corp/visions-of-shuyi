@@ -218,6 +218,13 @@ pub const GATES: &[Gate] = &[
     gate("ticket-lint", "tickets", Filter::Always)
         .fast()
         .steps(&["cargo xtask ticket-lint {pr-branch}"]),
+    // CI's `id-check` judges the PR; this, HEAD before the push, against
+    // the local `origin/main` (not fetched: the hook stays fast) and the
+    // open PRs from `gh`. Offline it passes with a note (ticket 1506).
+    gate("id-check", "tickets", Filter::Always)
+        .fast()
+        .hint("take a free number with `cargo xtask next-id ticket <block>` (or `next-id adr`) and renumber")
+        .steps(&["cargo xtask id-check --main origin/main --local {pr-branch}"]),
     // CI checks the PR's title: here, the last commit's subject.
     gate("check-mentions", "tickets", Filter::Always)
         .fast()
