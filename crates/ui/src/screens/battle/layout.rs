@@ -1,5 +1,5 @@
 //! Where the parts of the battle screen go on the PC's console
-//! ([`ConsoleSpec::PC`]; ADR-0018, `docs/design/look-and-feel.md`), and
+//! (`ConsoleSpec::PC`; ADR-0018, `docs/design/look-and-feel.md`), and
 //! where its map goes on the Playdate's (ticket 1038). Each part is
 //! placed from the console's size (ticket 0267): the side panel and the
 //! help bar keep their size, the map view takes the rest.

@@ -99,9 +99,10 @@ const SHOTS_WIDTH_PX: i32 = 800;
 
 /// A map shot's zoom (`zoom` in its file, for the PC's console) on
 /// `console`: as many times smaller as the console is narrower than
-/// [`SHOTS_WIDTH_PX`], rounded half up, at least 1 and at most `zoom`. So
-/// a shot shows about as much of the map on the Playdate, half as wide (3×
-/// and 4× become 2×, 2× becomes 1×; ticket 1044), and stays whole steps.
+/// the 800 pixels the shots were chosen for, rounded half up, at least 1
+/// and at most `zoom`. So a shot shows about as much of the map on the
+/// Playdate, half as wide (3× and 4× become 2×, 2× becomes 1×; ticket
+/// 1044), and stays whole steps.
 pub fn console_zoom(console: ConsoleSpec, zoom: u8) -> u8 {
     let (pc, here) = (SHOTS_WIDTH_PX, console.px().0);
     let scaled = (i32::from(zoom) * here + pc / 2) / pc.max(1);
