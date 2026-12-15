@@ -773,6 +773,9 @@ fn the_titles_shots_start_on_round_threes_times() {
 fn a_map_shot_zooms_half_as_much_on_the_playdate() {
     let on_pc = (1..=4).map(|z| super::console_zoom(ConsoleSpec::PC, z));
     assert_eq!(on_pc.collect::<Vec<_>>(), [2, 2, 4, 4]);
+    // On a console as wide as the shots were chosen for, their own zooms.
+    let as_made = (1..=4).map(|z| super::console_zoom(ConsoleSpec::text(100, 32), z));
+    assert_eq!(as_made.collect::<Vec<_>>(), [1, 2, 3, 4]);
     let on_playdate = (1..=4).map(|z| super::console_zoom(ConsoleSpec::PLAYDATE, z));
     assert_eq!(on_playdate.collect::<Vec<_>>(), [1, 1, 2, 2]);
 }
