@@ -290,11 +290,14 @@ mod debug_hint_tests {
         let inside = |x: i32| (key * cell_w..(word - 1) * cell_w).contains(&x);
         assert!(boxes.iter().all(|o| inside(o.rect.x)), "{boxes:?}");
         assert_eq!(buf.get(word, 1).unwrap().fg, p.engine(EngineColor::TextDim));
-        // Text where it would go: no hint.
-        let mut buf = GlyphBuffer::new(30, 2, Cell::new(' ', fg, bg));
-        buf.print(25, 1, "x", fg, bg);
-        paint_debug_hint(p, &test_debug_hint(), &mut buf, 1);
-        assert_eq!(row(&buf, 1).trim(), "x");
+        // Text where it would go, or in the cell just before it: no hint.
+        for x in [25, key - 1] {
+            let mut buf = GlyphBuffer::new(30, 2, Cell::new(' ', fg, bg));
+            buf.set_key_caps(c.key_caps());
+            buf.print(x, 1, "x", fg, bg);
+            paint_debug_hint(p, &test_debug_hint(), &mut buf, 1);
+            assert_eq!(row(&buf, 1).trim(), "x", "text at {x}");
+        }
     }
 }
 
