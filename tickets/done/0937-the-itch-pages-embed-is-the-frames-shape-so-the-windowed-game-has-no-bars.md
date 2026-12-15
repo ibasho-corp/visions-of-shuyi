@@ -5,10 +5,10 @@ type: bug
 milestone: M8 Release
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: setup
-completed:
+completed: 2026-12-15
 ---
 
 # 0937 — The itch pages' embed is the frame's shape, so the windowed game has no bars
@@ -61,10 +61,10 @@ page: the game reaches all four edges of its frame.
 
 ## Acceptance criteria
 
-- [ ] No doc gives an embed size whose shape isn't 800:512.
-- [ ] Nick has set the pages (completion notes).
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system. (No system: docs only.)
-- [ ] All gates in the `run-gates` skill pass.
+- [ ] No doc gives an embed size whose shape isn't 800:512. (Superseded: the shape becomes 16:9 in 0267, and 1280 × 720 is that shape.)
+- [ ] Nick has set the pages (completion notes). (Superseded: no page needs changing.)
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system. (No system: docs only.)
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -72,5 +72,20 @@ page: the game reaches all four edges of its frame.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+**Superseded by 0267** (the game's screen becomes 16:9). Asked to set
+the pages to the frame's 1125 × 720, Nick asked why the game doesn't
+target 16:9 or 16:10, since 800 × 512 (1.5625) matches no common screen:
+"so yes it's a bigger change but it's the right one". He picked 16:9.
+With a 16:9 screen, the pages' current 1280 × 720 embed is already the
+game's shape, so this ticket's change would have been undone:
+
+- No doc changed. `docs/releasing.md` keeps 1280 × 720, which becomes
+  the game's shape when 0267 lands; 0267's scope adds the sentence on
+  why and moves 0901's 1600 × 1024 to a 16:9 size.
+- Nick changed no itch.io page and doesn't need to.
+- Follow-up: 0267 (opus-5.5 / gpt-6.1-sol, high; Nick picks the grid,
+  114 × 32 or 128 × 36, first).
+
+GDD: no system change.
+
+Nothing for the playtest: docs only, and the change moved to 0267.
