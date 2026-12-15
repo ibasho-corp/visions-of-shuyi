@@ -66,6 +66,30 @@ fn pan_x(h: &Harness) -> f32 {
     }
 }
 
+/// The faces: the lead reaches the middle of the screen with the lord
+/// behind it, the knight still off the screen; the screen then.
+fn faces_at_the_middle(h: &mut Harness) -> String {
+    h.wait(11.0 - time(h));
+    let middle = (trpg_ui::console::PC_COLS - 34) / 2;
+    for _ in 0..600 {
+        if matches!(frame(h), Frame::Characters { x, .. } if x <= middle) {
+            break;
+        }
+        h.wait(1.0 / 240.0);
+    }
+    assert_eq!(
+        frame(h),
+        Frame::Characters {
+            x: middle,
+            step: 50
+        }
+    );
+    let faces = h.snapshot();
+    assert!(faces.contains("Ellery") && faces.contains("Test "));
+    assert!(!faces.contains("Knight"));
+    faces
+}
+
 #[test]
 fn the_test_cinematic_plays_cuts_to_the_logo_and_loops() {
     let mut h = opened();
@@ -157,26 +181,7 @@ fn the_test_cinematic_plays_cuts_to_the_logo_and_loops() {
         }
     );
     assert!(h.snapshot().contains("Ellery! You came back for us."));
-    // The faces: the lead reaches the middle of the screen with the lord
-    // behind it, the knight still off the screen.
-    h.wait(11.0 - time(&h));
-    let middle = (trpg_ui::console::PC_COLS - 34) / 2;
-    for _ in 0..600 {
-        if matches!(frame(&h), Frame::Characters { x, .. } if x <= middle) {
-            break;
-        }
-        h.wait(1.0 / 240.0);
-    }
-    assert_eq!(
-        frame(&h),
-        Frame::Characters {
-            x: middle,
-            step: 50
-        }
-    );
-    let faces = h.snapshot();
-    assert!(faces.contains("Ellery") && faces.contains("Test "));
-    assert!(!faces.contains("Knight"));
+    let faces = faces_at_the_middle(&mut h);
     assert_snapshot!("cinematic_faces", faces);
     // The logo: a hard cut again.
     h.wait(16.5 - time(&h));
