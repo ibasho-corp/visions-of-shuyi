@@ -695,7 +695,7 @@ fn the_storyboard_plays_shot_by_shot() {
     let Frame::MapPan { origin_px, zoom: 3 } = frame(&h) else {
         panic!("not the pan: {:?}", frame(&h));
     };
-    let standing = scene(&h);
+    let standing = scene(&h).map(|s| s.units);
     assert_eq!(tile(&h, LEAD), Some(Pos::new(4, 12)));
     assert_eq!(
         (count(&h, Faction::Player), count(&h, Faction::Enemy)),
@@ -714,7 +714,8 @@ fn the_storyboard_plays_shot_by_shot() {
         later.0 < origin_px.0 && later.1 > origin_px.1,
         "{origin_px:?} to {later:?}"
     );
-    assert_eq!(scene(&h), standing);
+    // Only the map's clock has moved (ticket 0884).
+    assert_eq!(scene(&h).map(|s| s.units), standing);
 }
 
 /// Ticket 0833: the storyboard's battle, shots 5 to 11, played as turns,

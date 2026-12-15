@@ -5,10 +5,10 @@ type: bug
 milestone: M7 Chapter 1 & game flow
 model: sonnet-5 / gpt-6.1-terra
 effort: high
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-15
 ---
 
 # 0884 — The opening's map shots move
@@ -104,23 +104,23 @@ decided.
 
 ## Acceptance criteria
 
-- [ ] In a map shot over water, the sprite items drawn for a water tile
+- [x] In a map shot over water, the sprite items drawn for a water tile
       differ at two times that fall on different frames of its loop, and
       are the same at one time drawn twice (a test in
       `crates/ui/src/cinematic/shot_tests.rs` or beside it, with the
       `test_auto` tileset as `map_view/sprite/moving.rs`'s tests use it).
-- [ ] The same in a map shot with an action.
-- [ ] With idle motion off, the water shows its first frame in a map
+- [x] The same in a map shot with an action.
+- [x] With idle motion off, the water shows its first frame in a map
       shot, as on the battle map.
-- [ ] A unit's idle bounce shows in a map shot as it does on the battle
+- [x] A unit's idle bounce shows in a map shot as it does on the battle
       map at the same clock.
-- [ ] `cargo shuyi frame-png` of the title cinematic at two times a few
+- [x] `cargo shuyi frame-png` of the title cinematic at two times a few
       hundred milliseconds apart shows the water in two frames (pictures
       in the PR, cropped as ADR-0118 says).
-- [ ] The title's frame time stays within the PC budget
+- [x] The title's frame time stays within the PC budget
       (`docs/targets.md`); the numbers are in the Completion notes.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -131,7 +131,43 @@ decided.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket.)*
+- **Done:** `Built::scene` (`crates/ui/src/cinematic.rs`) takes the
+  shot's moment and sets the scene's `clock_ms` to the time since the
+  cinematic's start (`moment.t_ms`): the one place a shot's map gets its
+  clock. Every map shot, with an action or without, now paints that
+  scene each frame, so the moving tiles, trees, lamps, the arrows'
+  bounce and the dark move as on the battle map. Each look keeps its own
+  rules for standing still (idle motion off, the Playdate's tier).
+- **The way chosen (Scope's third):** paint the whole map each frame, as
+  the action shots already did; recorded in ADR-0144, which amends
+  ADR-0061's "a shot with no action is painted once". A cache per
+  distinct frame would need a change here for every new clock-driven look
+  (each tile's loop, the 375 ms bounce, each pair of eyes' own beat, the
+  clouds' drift on no loop), which Scope's last point rules out.
+  Painting only the tiles on screen would change every pan snapshot (the
+  backdrop is in them whole) and need a margin for tall pictures; ADR-0144
+  keeps it as the next step if a bigger map makes a shot slow.
+- **Frame time** (headless `cargo shuyi run --perf` on the title with
+  the bought art, this machine, draw time per frame): the still pan
+  (shot 1) 0.09 ms before, 1.40 ms after (p99 1.82 ms); an action shot
+  (shot 5) 2.0 ms, as before; the Chapter 1 battle map 1.07 ms. A
+  60 fps frame has 16.7 ms. The bench has no title scenario, so no
+  instruction count against the 20 M budget; on the Playdate a still
+  pan now costs what the title's action shots (5, 7, 9–11) already did.
+- **Tests:** `cinematic/clock_tests.rs` (water frames at two times and
+  one time twice, with and without an action; idle motion off; the
+  `Reduced` tier; an effect arrow's bounce equal to the battle skin's
+  at the same clock) and `a_map_shots_clock_is_the_time_since_the_cinematics_start`
+  in `cinematic/tests.rs`, which replaces `a_battle_is_painted_once_for_all_its_shots`.
+  Three older tests compared whole scenes and now set the clock or
+  compare units. The glyph snapshots are unchanged.
+- **Deviation:** "the units' idle bounce" of the ticket is the effect
+  arrows' bounce (`BOUNCE_MS` is theirs); the battle's units in a shot
+  carry no effects, so the test gives the lead a bonus on a hand-built
+  shot.
+- **Pictures:** `docs/screenshots/0884-river-at-62.0s.png` and
+  `-62.3s.png`, the river cropped from the title's shot 5, 0.3 s apart.
+- GDD: no system change.
 
 ### For the Act 1 playtest (1064)
 
