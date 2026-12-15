@@ -135,8 +135,8 @@ take the same caps as the rest.
   in ibasho-corp/shuyi-engine#982: the engine's `hint` and `paint_hint`
   styled, and its debug menu, "Debug view" and scene camera help in key
   spans. Until it merges, the game's two items in `screens/mod.rs` are
-  marked `// engine-friction: engine#3299, moves (game 1517 deletes it)`;
-  follow-up **1517** moves the pin and deletes them. The engine PR also
+  marked `// engine-friction: engine#3299, moves (game 1519 deletes it)`;
+  follow-up **1519** moves the pin and deletes them. The engine PR also
   amends engine#3202 (the sprite test's coming engine screen) to build
   its help in key spans; 1212's Context has the dated line.
 - Deviation: the debug screens other than the scene preview have no
@@ -154,7 +154,7 @@ take the same caps as the rest.
 Engine friction: estimate 90 production lines (the ticket's 60 to 100:
 five views' field, a painter, four debug screens), measured 83 added
 (0.9x); signals: workaround yes (engine#3299, done in
-ibasho-corp/shuyi-engine#982; game 1517 deletes it), third copy no,
+ibasho-corp/shuyi-engine#982; game 1519 deletes it), third copy no,
 budget no.
 
 PR size: 521 changed lines (`cargo xtask pr-size`).

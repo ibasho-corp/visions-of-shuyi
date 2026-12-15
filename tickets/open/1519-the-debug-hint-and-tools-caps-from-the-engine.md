@@ -1,5 +1,5 @@
 ---
-id: "1517"
+id: "1519"
 title: "The debug hint and the debug tools take their key caps from the engine"
 type: feature
 milestone: M1 Engine
@@ -11,7 +11,7 @@ nick_input: none
 completed:
 ---
 
-# 1517 — The debug hint and the debug tools take their key caps from the engine
+# 1519 — The debug hint and the debug tools take their key caps from the engine
 
 ## Context
 
@@ -20,7 +20,7 @@ engine's `shuyi_ui::debug::hint` returned a plain `String` and its
 `debug::glyph::paint_hint` printed plain cells, so the game built the
 styled hint and painted it itself, in `crates/ui/src/screens/mod.rs`
 (`debug_hint` and `paint_debug_hint`), each marked
-`// engine-friction: engine#3299, moves (game 1517 deletes it)`.
+`// engine-friction: engine#3299, moves (game 1519 deletes it)`.
 
 Engine#3299 (Nick's OK, 2026-12-15) makes `debug::hint` return
 `Option<StyledText>` with the key in a key span, makes `paint_hint`
@@ -70,7 +70,7 @@ None.
 
 ## Acceptance criteria
 
-- [ ] `git grep "game 1517 deletes it"` finds nothing.
+- [ ] `git grep "game 1519 deletes it"` finds nothing.
 - [ ] `crates/ui/src/screens/mod.rs`'s `debug_hint_tests` pass on the
       engine's hint and painter.
 - [ ] The pin is at or past engine#3299's merge, with its

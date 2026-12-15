@@ -161,7 +161,7 @@ pub(crate) fn popped_with<T: 'static>(transition: Transition) -> Option<T> {
     }
 }
 
-// engine-friction: engine#3299, moves (game 1517 deletes it)
+// engine-friction: engine#3299, moves (game 1519 deletes it)
 /// The debug-menu hint, e.g. `F2 debug`, its key in a key span (ticket
 /// 0266): `None` unless debug tools are on and the Debug action has a key
 /// ([`shuyi_ui::debug::hint`], whose words it keeps). The Debug key is
@@ -176,7 +176,7 @@ pub(crate) fn debug_hint(ctx: &Ctx) -> Option<StyledText> {
     Some(hint)
 }
 
-// engine-friction: engine#3299, moves (game 1517 deletes it)
+// engine-friction: engine#3299, moves (game 1519 deletes it)
 /// Prints `hint` (a screen's view holds the [`debug_hint`]) right-aligned
 /// on row `y`, one cell in from the edge, its key a key cap where the
 /// frame draws caps, unless those cells or the one before them already
