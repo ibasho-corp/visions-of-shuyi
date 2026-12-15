@@ -129,7 +129,8 @@ drops the refuted ones and writes the report:
 1. **How it was run** — the mode, the range, the agent counts (20
    finders plus the skeptics), the outcome
    (how many confirmed, weakened, covered, refuted).
-2. **Headline** — 4–6 plain bullets.
+2. **Headline** — 4–6 plain bullets, one the Act 1 share (merged PRs that
+   closed a ticket blocking 1064, of all merged PRs in the window).
 3. **Action items** — a table: proposed ticket, priority, size, Nick?,
    verdict, corrected scope, and the ticket it became (filled in at step 5).
    Then **amended existing tickets**.
@@ -146,11 +147,10 @@ English. No bare `@word` anywhere (it goes on GitHub).
 First:
 
 - **Check the previous retro's tickets and amendments.** Report which are
-  done, open or superseded, and each carried-over item with its age in
-  windows. Close or merge the stale ones before filing more.
-- **File every action item that survived** — ten or twenty is fine
-  (Nick, 2026-11-17: as many as a hygienic process needs). Prefer amending
-  an open ticket over a near-duplicate.
+  done, open or superseded, and each carried-over item's age in windows.
+  Supersede or close a ticket carried once; don't amend it again. The new
+  tickets name the 3 oldest carried process tickets.
+- **File every action item that survived** (Nick, 2026-11-17: ten or twenty is fine).
 - **Group them into buckets.** Sort the action items into a few logical
   buckets (for example: Act 1 completeness, hand-kept copies to derive,
   tests, engine adoption, process and tooling, code structure, Nick's

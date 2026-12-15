@@ -88,9 +88,9 @@ without asking questions.
    snapshots, generated or binary files. Judge it by a done ticket of the
    same kind (a chapter's script is about 1,300–1,900; a chapter's battle
    about 2,250). Split a bigger one now, by a part that works alone: the
-   first piece keeps the number, so the chains that name it still hold, and
-   the next pieces are `blocked_by` it. The other tickets that need a later
-   piece name it too (step 6).
+   first piece keeps the number and the next are `blocked_by` it; tickets
+   that need a later piece name it (step 6). Text-only fixes from one
+   audit go in one ticket and one PR (tooling changes stay separate).
 6. **Check the chain** (see below) before you finish.
 
 ## Check the dependency chain

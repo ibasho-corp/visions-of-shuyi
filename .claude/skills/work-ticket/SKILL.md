@@ -242,26 +242,30 @@ callers draw too, not only on the screen the ticket is for (ticket
 `frame-png` of the cinematic's shots it changed (the title left alone,
 `wait` to the shot's time).
 
-Measure the change against the estimate: `cargo xtask code-lines`, the
-**added** column of `total (game)` (ADR-0092). Ratio = measured ÷
-estimate; what each ratio asks, the refactor rule (net ≤ 0) included, is
-the table in `engine-friction` step 2. Any signal (a workaround for an
+After the last code commit, measure the change against the estimate
+(the PR body's numbers come from that run, #982): `cargo xtask
+code-lines`, the **added** column of `total (game)` (ADR-0092). Ratio =
+measured ÷ estimate, read by `engine-friction` step 2's table. Any signal (a workaround for an
 engine assumption, the third copy of the same boilerplate, a performance
 budget missed because of the engine) runs that skill at any ratio (its
 step 3).
 
 A finding never blocks the ticket: fix first, or ship and follow up.
 Compare `cargo xtask pr-size` with your estimate (ADR-0101) and tick
-each **Acceptance criterion** honestly, or say why not in notes and PR.
+each **Acceptance criterion** honestly, or say why not in notes and PR;
+one only a merge can check gets a later session's ticket, filed before
+the PR opens, or is dropped (#992, #995).
 A change that decides when a sound, hint, highlight or mode starts or
 stops gives each way out (it ends, Cancel, pause, mode change, a screen
 over it, the trigger ending that frame) a Harness test or a PR line why not.
 
-A grep that proves something is gone searches for what the code does, in
-every spelling (`is_finite()` on a frame time, not `dt.is_finite()`, which
-missed the five sites 1167 had renamed that morning; a loader that skips a
-file silently has no error message to search for). It runs again after
-merging `main` into the branch, before the PR merges (§6).
+A check covers every instance the change reaches, not a sample: each
+topic, file or battle the data drives, each feature set that compiles a
+touched public type, the real permission of a remote a workflow writes
+to. A grep that proves something is gone searches for what the code does,
+in every spelling (`is_finite()`, not `dt.is_finite()`: 1167), and for a
+reversal the concept, not the old sentences. It runs again after merging
+`main` into the branch, before the PR merges (§6).
 
 ## 5. Archive the ticket (same PR)
 
@@ -279,7 +283,8 @@ merging `main` into the branch, before the PR merges (§6).
    follows it goes into 1064's checklist): `GDD: Part N, <section>
    updated` (and the private pull request), or `GDD: no system change`.
 2. Set `status: done` and `completed: YYYY-MM-DD` in frontmatter.
-3. `git mv tickets/open/<file>.md tickets/done/<file>.md`
+3. Grep `tickets/open` for the setting, symbol or feature changed; update
+   or close each ticket it makes redundant (0935/1320). `git mv` to `done/`.
 
 ## 5b. No checks after merge on gameplay tickets
 
@@ -302,37 +307,32 @@ tickets anymore."
 
 ## 6. Commit and PR
 
-- Commit messages: `[NNNN] imperative summary`.
+- Commit messages: `[NNNN] imperative summary`. Facts only CI knows (a
+  bench size, run ids, the PR's number) go in the PR body, never a commit;
+  engine issues and follow-up tickets are filed before the first push.
 - **Ticket and ADR numbers** (tickets 0131, 0144): CI's `tickets` job
-  fails a PR that adds a ticket id or ADR number an open PR opened earlier
-  also adds, or that `main` already holds, naming the other (the commit
-  status `ids` turns red too when a merge to `main` takes the number). To
-  catch it before pushing, run `cargo xtask next-id ticket <its block>`
-  (or `next-id adr`) for each new one. Either way, renumber yours on the
-  branch: the file, its `id` or ADR number, and every mention of it.
-  **After the last merge of `main`**, re-read the PR body and fix any
-  ticket or ADR number in it that changed.
+  (and the `ids` status after a merge to `main`) fails a PR that adds a
+  ticket id or ADR number `main` or an earlier open PR holds. Check each
+  new one before pushing (`cargo xtask next-id ticket <its block>`, or
+  `next-id adr`) and renumber yours: the file, its id, every mention.
+  **After the last merge of `main`**, re-read the PR body's numbers.
 - Push and open a PR:
-  - Title: `[NNNN] <ticket title>`
-  - **No bare `@word` in a PR title, PR body, commit message or comment.**
-    GitHub reads it as a mention of the user with that name: the release
-    notes are generated from PR titles, and v0.1.0 listed the stranger
-    `github.com/music` as a contributor because PR #157 was titled
-    "...: @music" after the dialogue directive. Put backticks around it
-    (`` `@music` ``) or leave the `@` out ("the music directive"). If the
-    ticket's own title has one, change it for the PR title. `cargo xtask
-    ticket-lint` checks open tickets' titles and CI checks the PR title
-    (`cargo xtask check-mentions`) on each push; the rest is on you.
+  - Title: `[NNNN] <ticket title>`; a PR that departs from its ticket's
+    premise gets a title that says what it does (#1022).
+  - **No bare `@word` in a PR title, PR body, commit message or comment**
+    (AGENTS.md, *Environment*): backticks (`` `@music` ``) or no `@`. If
+    the ticket's title has one, change it for the PR title. CI checks the
+    PR title (`cargo xtask check-mentions`); the rest is on you.
   - Body: summary bullets, list of acceptance criteria (checked), follow-up
     tickets created, an `Engine friction:` line ("Engine friction:
     estimate N, measured M (R×), <outcome or 'under 2×'>; signals:
     workaround no · third copy no · budget no", each "yes" naming the
-    review's outcome; "none: no code" when there is none), a `PR size:` line ("PR size: estimate N,
-    measured M", with the reason if M passes about 3,000), a `Harness
-    problems:` line when there is one (AGENTS.md rule 12), and `Nick input:` line (e.g. "None: verified by tests and the
-    pictures above; starting rules listed for the Act 1 playtest
-    (1064)"). Never ask Nick to check a gameplay ticket after merge
-    (§5b).
+    review's outcome; "none: no code" when there is none), a `PR size:`
+    line ("PR size: estimate N, measured M", why if M passes about 3,000),
+    `Mutants listed before push: N` (`run-gates`), a `Harness problems:`
+    line when there is one (AGENTS.md rule 12), and a `Nick input:` line
+    ("None: verified by tests and the pictures above"). Never ask Nick to
+    check a gameplay ticket after merge (§5b).
 - Don't run mutation testing locally before pushing: CI runs it on the PR
   (see `run-gates`). Push, open the PR, and watch CI once.
 - Wait for CI. If a check fails, fix it on the same branch. Never disable a
