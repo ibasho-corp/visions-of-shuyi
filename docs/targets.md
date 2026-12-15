@@ -53,6 +53,7 @@ drawn in one bit as the Playdate's build draws it (`session_on` in
 | `battle-idle` | the biggest battle (`side_company_ledger`, 22 units), open with no input |
 | `battle-cursor-sweep` | the cursor swept round that battle's map |
 | `battle-enemy-turn` | that battle's first enemy turn, five of fifteen enemies moving (its first 9.9 s) |
+| `battle-danger-zone` | that battle's danger zone shown, hidden and shown again three times: each showing works out what every enemy can strike (1504) |
 | `battle-attack` | a unit sent beside an enemy, the forecast, the attack and its animation |
 | `options-menu` | the fullest menu, Options (18 rows), opened from the title and walked |
 | `dialogue-portrait` | Chapter 1's opening scene to a line beside the lead's portrait, typing out |

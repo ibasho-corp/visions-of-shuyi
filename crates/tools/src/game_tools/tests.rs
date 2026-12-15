@@ -1975,6 +1975,9 @@ fn the_bench_scenarios_play_what_they_say() {
             session.scene().unwrap().text.contains("cursor (9,12)"),
             "{on}"
         );
+        // The danger zone shown (1504): its tiles marked `d` in the map.
+        let session = bench_played("battle-danger-zone", playdate);
+        assert!(session.scene().unwrap().text.contains("+d"), "{on}");
         let options = bench_played("options-menu", playdate);
         assert_eq!(
             options.screens().last().map(String::as_str),
