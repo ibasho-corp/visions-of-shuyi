@@ -18,13 +18,14 @@ use crate::widgets::ask::glyph as ask_glyph;
 use crate::widgets::menu::glyph as menu_glyph;
 use shuyi_ui::screens::print_centered_styled;
 
-/// Row of the question.
-const QUESTION_ROW: i32 = 10;
+/// Row of the question: as far above the middle as on the old 32-row
+/// screen.
+const QUESTION_ROW: i32 = crate::console::centred_down(32) + 10;
 /// Top row of the question's menu.
-const MENU_ROW: i32 = 13;
+const MENU_ROW: i32 = QUESTION_ROW + 3;
 
 /// The slot picker's panel, in cells.
-const PANEL: Rect = Rect::new(2, 1, PC_COLS - 4, 26);
+const PANEL: Rect = Rect::new(2, 1, PC_COLS - 4, crate::console::rows_between(1, 5));
 /// Row of the column headings.
 const HEADING_ROW: i32 = PANEL.y + 2;
 /// Row of the first slot shown.

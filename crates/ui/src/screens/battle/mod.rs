@@ -2811,6 +2811,25 @@ pub(crate) mod testing {
     use super::mode::Line;
     use super::skills::SkillChoice;
 
+    /// How many tiles the glyph map skin shows in the map view: a tile is
+    /// two cells across and one down.
+    pub const VIEW_TILES: (i32, i32) = (MAP_VIEW.w / 2, MAP_VIEW.h);
+
+    /// Where `test_small` (14 × 8 tiles) is centred in [`VIEW_TILES`]: the
+    /// camera's origin, its top-left tile.
+    pub const SMALL_ORIGIN: Pos = Pos::new(-(VIEW_TILES.0 - 14) / 2, -(VIEW_TILES.1 - 8) / 2);
+
+    /// A map's size bigger than [`VIEW_TILES`] by 22 tiles across and 10
+    /// down, so the camera scrolls over it whatever the console's size.
+    pub const BIG: (i32, i32) = (VIEW_TILES.0 + 22, VIEW_TILES.1 + 10);
+
+    /// A plain map [`BIG`] tiles in size.
+    pub fn big_map() -> BattleMap {
+        let side = |n: i32| u16::try_from(n).unwrap();
+        let grid = trpg_core::Grid::filled(side(BIG.0), side(BIG.1), trpg_core::TerrainId(0));
+        BattleMap::new("Big", grid)
+    }
+
     /// What a menu's items stand for, in order.
     pub trait Values<T> {
         /// The items' values.

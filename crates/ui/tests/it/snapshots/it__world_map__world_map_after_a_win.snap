@@ -2,79 +2,105 @@
 source: crates/ui/tests/it/world_map.rs
 expression: h.snapshot()
 ---
-       ≈   ≈  ,.  ,             ..  .  ,  ..  .     ^ ^  ▲^ ^^▲ ^  ▲^   ▲  ^^       ╔════════ Stone Mill ════════╗
-       ≈     .     .      .,  ,   .    ,        ..  ^   ▲ ^ ^^    ^^ ^ ▲^^^ ^       ║ Act 1 · Test World II      ║
-        ≈        ..       ♣♣♣          .   .       .. ^▲    ^^  ^▲    ▲^   ▲        ║                            ║
-          ≈           ♣♣ ♣♣  ♣♣ ♠.       .  .    .   .▲^ ^ ^    ▲ ^ ^▲^^^ ▲^^       ║ Story battle               ║
-           ≈≈≈      ♣♣♣♠♣♣♠♣♠♣♣♣♣♠  Lv1         .      ^  ^    ^ ^  ▲ ^  ▲          ║ Won                        ║
-         ≈   ≈    , ♣ ♣♣♣♣♣♣♣♣ ♣♣♣♣  ♥       ,   .      ^      ^^     ^   ^         ║ Your army is here          ║
-        ≈   ≈≈ ,   ♣♣♣♠♣ ♠♣♣ ♣ ♣ ♣ ♠              .        ^^ ^^^^   ^^^   ^^       ║                            ║
-         ≈   ≈     .♣♣♣♣♣♠♠♣♣♣ ♣♠♠                  .   .  ^  ^ ^^  ^  ^ ^^^^       ║                            ║
-       ≈      .,    ♣ ♣♣♣♣♣ ♣♣ ♠♣♣♣                    ,          ^^ ^  ^ ^^^       ║                            ║
-       ≈≈   ≈     ,   ♠♠♠♣♣ ♠♠♣♣♣    ,            ..  ,≈≈   .              .        ║                            ║
-          ≈      . ,.  .  ♣♣  .                      . ≈≈        ,  .  .            ║                            ║
-       ≈          ,..    ●           .              .  ,≈≈.            ,    .       ║                            ║
-             ..   ,     .  ,     .    ,  ▼   .          ≈≈ , .         .   .        ║                            ║
-        ≈≈    ..      . .                El          Lv1≈≈.       .  .   .,         ║                            ║
-        ≈≈  ,  ●        .        .        ,           ‼ ≈≈♣♠♣   ♣     .             ║                            ║
-                     .                    .         ♠♣♠≈≈♣  ♣♣♣  ♣♣.  .   , .       ║                            ║
-       ≈           ,           ●     .. ,  ..      ♣♣ ♣≈≈♣♣ ♣ ♠♠♣♣♣♣  ,     .       ║                            ║
-           ≈ .         ..   ,. .    ,             ♣ ♠ ≈≈♣♣♣♣♣♠♠ ♣ ♣♣       ,        ║                            ║
-       ≈ ≈≈≈≈            . .        .     ,.       ♣ ♠≈≈♠♠♣♣ ♣ ♣♣♣♣♠♣   .           ║                            ║
-                           . .    ,♣♠ ♣♣ .        ♠♠♠♣♣≈≈♣♣♠♠ ♣♣ ♣♠♣♣    .          ║                            ║
-       ≈≈≈           ⌂           ♣♣ ♣♣♣♣♣♣       ..♣♣♣♣♠≈≈♣♠♣♣♣♣♠♠♣♠     ...        ║                            ║
-                           .  ,♣♣♣♣♣♣♣♣♣♣♠♣♣        ♠♣♣≈≈♣♠♣♣♠ ♠♠♣  .               ║                            ║
-            ≈   ,       ,,    .♣♣  ♣♣♠♣♠♠♣♣♠   ●      ♣♣≈≈♣ ♠♣♣♣♠                   ║                            ║
-              ≈ ≈.       .  .  ♠♣♣♣♣♣♣♣ ♠♣♣♣         .  ≈≈ .   ≈   ≈   ≈    ≈       ║                            ║
-           ≈      ≈         .   ♣♠♠ ♠♣♣♠♠♣  , ,..≈≈        ≈≈≈  ≈          ≈        ║                            ║
-        ≈  ≈ ≈ ≈        .        . ≈  ≈≈         ≈      ≈ ≈    ≈≈        ≈≈≈        ║                            ║
-           ≈                    ⌂     ≈      ≈  ≈    ≈ ≈   ≈  ≈   ≈ ≈               ║                            ║
-       ≈  ≈≈   ≈  ≈≈ ≈ ≈≈  ≈ ≈  ≈      ≈≈     ≈   ≈≈   ≈  ≈≈   ≈   ≈   ≈            ║                            ║
-       ≈ ≈     ≈  ≈           ≈≈    ≈  ≈        ≈ ≈     ≈≈    ≈≈  ≈≈≈  ≈   ≈        ║                            ║
-              ≈                   ≈  ≈≈    ≈    ≈    ≈   ≈≈ ≈ ≈            ≈        ╚════════════════════════════╝
-                                                                                                                  
+                                                                                                                                  ╔════════ Stone Mill ════════╗
+                                                                                                                                  ║ Act 1 · Test World II      ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║ Story battle               ║
+                                                                                                                                  ║ Won                        ║
+                                                                                                                                  ║ Your army is here          ║
+                              ≈   ≈  ,.  ,             ..  .  ,  ..  .     ^ ^  ▲^ ^^▲ ^  ▲^   ▲  ^^                              ║                            ║
+                              ≈     .     .      .,  ,   .    ,        ..  ^   ▲ ^ ^^    ^^ ^ ▲^^^ ^                              ║                            ║
+                               ≈        ..       ♣♣♣          .   .       .. ^▲    ^^  ^▲    ▲^   ▲                               ║                            ║
+                                 ≈           ♣♣ ♣♣  ♣♣ ♠.       .  .    .   .▲^ ^ ^    ▲ ^ ^▲^^^ ▲^^                              ║                            ║
+                                  ≈≈≈      ♣♣♣♠♣♣♠♣♠♣♣♣♣♠  Lv1         .      ^  ^    ^ ^  ▲ ^  ▲                                 ║                            ║
+                                ≈   ≈    , ♣ ♣♣♣♣♣♣♣♣ ♣♣♣♣  ♥       ,   .      ^      ^^     ^   ^                                ║                            ║
+                               ≈   ≈≈ ,   ♣♣♣♠♣ ♠♣♣ ♣ ♣ ♣ ♠              .        ^^ ^^^^   ^^^   ^^                              ║                            ║
+                                ≈   ≈     .♣♣♣♣♣♠♠♣♣♣ ♣♠♠                  .   .  ^  ^ ^^  ^  ^ ^^^^                              ║                            ║
+                              ≈      .,    ♣ ♣♣♣♣♣ ♣♣ ♠♣♣♣                    ,          ^^ ^  ^ ^^^                              ║                            ║
+                              ≈≈   ≈     ,   ♠♠♠♣♣ ♠♠♣♣♣    ,            ..  ,≈≈   .              .                               ║                            ║
+                                 ≈      . ,.  .  ♣♣  .                      . ≈≈        ,  .  .                                   ║                            ║
+                              ≈          ,..    ●           .              .  ,≈≈.            ,    .                              ║                            ║
+                                    ..   ,     .  ,     .    ,  ▼   .          ≈≈ , .         .   .                               ║                            ║
+                               ≈≈    ..      . .                El          Lv1≈≈.       .  .   .,                                ║                            ║
+                               ≈≈  ,  ●        .        .        ,           ‼ ≈≈♣♠♣   ♣     .                                    ║                            ║
+                                            .                    .         ♠♣♠≈≈♣  ♣♣♣  ♣♣.  .   , .                              ║                            ║
+                              ≈           ,           ●     .. ,  ..      ♣♣ ♣≈≈♣♣ ♣ ♠♠♣♣♣♣  ,     .                              ║                            ║
+                                  ≈ .         ..   ,. .    ,             ♣ ♠ ≈≈♣♣♣♣♣♠♠ ♣ ♣♣       ,                               ║                            ║
+                              ≈ ≈≈≈≈            . .        .     ,.       ♣ ♠≈≈♠♠♣♣ ♣ ♣♣♣♣♠♣   .                                  ║                            ║
+                                                  . .    ,♣♠ ♣♣ .        ♠♠♠♣♣≈≈♣♣♠♠ ♣♣ ♣♠♣♣    .                                 ║                            ║
+                              ≈≈≈           ⌂           ♣♣ ♣♣♣♣♣♣       ..♣♣♣♣♠≈≈♣♠♣♣♣♣♠♠♣♠     ...                               ║                            ║
+                                                  .  ,♣♣♣♣♣♣♣♣♣♣♠♣♣        ♠♣♣≈≈♣♠♣♣♠ ♠♠♣  .                                      ║                            ║
+                                   ≈   ,       ,,    .♣♣  ♣♣♠♣♠♠♣♣♠   ●      ♣♣≈≈♣ ♠♣♣♣♠                                          ║                            ║
+                                     ≈ ≈.       .  .  ♠♣♣♣♣♣♣♣ ♠♣♣♣         .  ≈≈ .   ≈   ≈   ≈    ≈                              ║                            ║
+                                  ≈      ≈         .   ♣♠♠ ♠♣♣♠♠♣  , ,..≈≈        ≈≈≈  ≈          ≈                               ║                            ║
+                               ≈  ≈ ≈ ≈        .        . ≈  ≈≈         ≈      ≈ ≈    ≈≈        ≈≈≈                               ║                            ║
+                                  ≈                    ⌂     ≈      ≈  ≈    ≈ ≈   ≈  ≈   ≈ ≈                                      ║                            ║
+                              ≈  ≈≈   ≈  ≈≈ ≈ ≈≈  ≈ ≈  ≈      ≈≈     ≈   ≈≈   ≈  ≈≈   ≈   ≈   ≈                                   ║                            ║
+                              ≈ ≈     ≈  ≈           ≈≈    ≈  ≈        ≈ ≈     ≈≈    ≈≈  ≈≈≈  ≈   ≈                               ║                            ║
+                                     ≈                   ≈  ≈≈    ≈    ≈    ≈   ≈≈ ≈ ≈            ≈                               ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ╚════════════════════════════╝
+                                                                                                                                                                
 --- colours ---
-aaaaaaabbbbbbccccccccccccccccccccccccccccccccccccccdeddddeddddeddddeddddeddddaaaaaaafffffffffggggggggggggfffffffff
-aaaaaaabbbbbbcccccccccccccccccccccccccccccccccccccccddddeddddeddddeddddeddddeaaaaaaafhiiiiiiiiiiiiiiiiiiiiihhhhhhf
-aaaaaaabbbbbbbccccccccccccjjjccccccccccccccccccccccccddeddddeddddeddddeddddedaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbbcccccccjjjjjjjjjjkccccccccccccccccccccceddddeddddeddddeddddeddaaaaaaafhgggggggggggghhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbbcccccjjjkjjkjkjjjjkjclllccccccccccccccccdddeddddeddddeddddedddaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbbcccccjjjjjjjjjjjjjjjccmccccccccccccccccccdddddddddddddddddddddaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbbccccjjjkjjkjjjjjjjjjkcccccccccccccccccccccddddddddddddddddddddaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbbcccccjjjjjkkjjjjjkkjcccccccccccccccccccccccdddddddddddddddddddaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbccccccjjjjjjjjjjjkjjjccccccccccccccccccccccccddddddddddddddddddaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbccccccccckkkjjjkkjjjccccccccccccccccccccccnnccccccccccccccccccccaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbcccccccccccccjjjccccccccccccccccccccccccccnnccccccccccccccccccccaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbcccccccccccccoccccccccccccccccccccccccccccccnncccccccccccccccccccaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbccccccccccccccccccccccccccccccpccccccccccccccnncccccccccccccccccccaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbccccccccccccccccccccccccccccccmmccccccccccqqqnncccccccccccccccccccaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbccccoccccccccccccccccccccccccccccccccccccccrjnnjkjjjjjccccccccccccaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbccccccccccccccccccccccccccccccccccccccccckjknnjjjjjjjjjjccccccccccaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbccccccccccccccccccccocccccccccccccccccccjjjjnnjjjjjkkjjjjcccccccccaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbccccccccccccccccccccccccccccccccccccccjjkjnnjjjjjkkjjjjjjccccccccaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbcccccccccccccccccccccccccccccccccccccjjjknnkkjjjjjjjjjkjccccccccaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbccccccccccccccccccccccjkjjjcccccccccckkkjjnnjjkkjjjjjkjjccccccccaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbcccccccmccccccccccjjjjjjjjjjjccccccccjjjjknnjkjjjjkkjkcccccccccaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbcccccccccccccccccjjjjjjjjjjkjjcccccccckjjnnjkjjkjkkjjccccccccccaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbbccccccccccccccccjjjjjjkjkkjjkcccoccccccjjnnjjkjjjkccccccccccccaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbbbbcccccccccccccckjjjjjjjjkjjjccccccccccccnncccccbbbbbbbbbbbbbbaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbbbbbbcccccccccccccjkkjkjjkkjjccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbbbbbbbbccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbsbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaafhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
-aaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaffffffffffffffffffffffffffffff
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbccccccccccccbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdeeeeeeeeeeeeeeeeeeeeeddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdccccccccccccdddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffgggggggggggggggggggggggggggggggggggggghihhhhihhhhihhhhihhhhihhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffggggggggggggggggggggggggggggggggggggggghhhhihhhhihhhhihhhhihhhhiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaafffffffggggggggggggjjjgggggggggggggggggggggggghhihhhhihhhhihhhhihhhhihaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffgggggggjjjjjjjjjjkgggggggggggggggggggggihhhhihhhhihhhhihhhhihhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffgggggjjjkjjkjkjjjjkjglllgggggggggggggggghhhihhhhihhhhihhhhihhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffgggggjjjjjjjjjjjjjjjggmgggggggggggggggggghhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffggggjjjkjjkjjjjjjjjjkggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffgggggjjjjjkkjjjjjkkjggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaafffffffggggggjjjjjjjjjjjkjjjgggggggggggggggggggggggghhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffgggggggggkkkjjjkkjjjggggggggggggggggggggggnnggggggggggggggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffgggggggggggggjjjggggggggggggggggggggggggggnnggggggggggggggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaafffffgggggggggggggoggggggggggggggggggggggggggggggnngggggggggggggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffggggggggggggggggggggggggggggggpggggggggggggggnngggggggggggggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffggggggggggggggggggggggggggggggmmggggggggggqqqnngggggggggggggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffggggoggggggggggggggggggggggggggggggggggggggrjnnjkjjjjjggggggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffgggggggggggggggggggggggggggggggggggggggggkjknnjjjjjjjjjjggggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffggggggggggggggggggggogggggggggggggggggggjjjjnnjjjjjkkjjjjgggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaafffffggggggggggggggggggggggggggggggggggggggjjkjnnjjjjjkkjjjjjjggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffgggggggggggggggggggggggggggggggggggggjjjknnkkjjjjjjjjjkjggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffggggggggggggggggggggggjkjjjggggggggggkkkjjnnjjkkjjjjjkjjggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaafffffffgggggggmggggggggggjjjjjjjjjjjggggggggjjjjknnjkjjjjkkjkgggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaafffffffgggggggggggggggggjjjjjjjjjjkjjggggggggkjjnnjkjjkjkkjjggggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffggggggggggggggggjjjjjjkjkkjjkgggoggggggjjnnjjkjjjkggggggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffffggggggggggggggkjjjjjjjjkjjjggggggggggggnngggggffffffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffffffgggggggggggggjkkjkjjkkjjggggggffffffffffffffffffffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffffffffggggggggggggggffffffffffffffffffffffffffffffffffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaafffffffffffffffffffffffffsffffffffffffffffffffffffffffffffffffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
-b = fg:water bg:sea
-c = fg:grass bg:grass_bg
-d = fg:mountain bg:mountain_bg
-e = fg:peak bg:peak_bg
-f = fg:panel_border_focus bg:panel_bg
-g = fg:text_highlight bg:panel_bg
-h = fg:text bg:panel_bg
-i = fg:text_dim bg:panel_bg
+b = fg:panel_border_focus bg:panel_bg
+c = fg:text_highlight bg:panel_bg
+d = fg:text bg:panel_bg
+e = fg:text_dim bg:panel_bg
+f = fg:water bg:sea
+g = fg:grass bg:grass_bg
+h = fg:mountain bg:mountain_bg
+i = fg:peak bg:peak_bg
 j = fg:forest bg:forest_bg
 k = fg:thicket bg:thicket_bg
 l = fg:ally bg:grass_bg
@@ -86,48 +112,48 @@ q = fg:text_highlight bg:grass_bg
 r = fg:panel_bg bg:forest_bg
 s = fg:panel_bg bg:sea
 --- overlays ---
-under 165,257 14x78  path
-under 165,257 94x14  path
-under 245,177 14x94  path
-under 197,177 62x14  path
-under 245,209 14x62  path
-under 245,209 94x14  path
-under 325,81 14x142  path
-under 293,81 46x14  path
-under 325,209 62x14  path
-under 373,209 14x158  path
-under 325,209 118x14  path
-under 429,209 14x30  path
-under 165,321 14x110  path
-under 165,417 102x14  path
-under 117,321 62x14  path
-under 117,225 14x110  path
-under 166,258 12x76  #4e422b
-under 166,258 92x12  #4e422b
-under 246,178 12x92  #4e422b
-under 198,178 60x12  #4e422b
-under 246,210 12x60  #4e422b
-under 246,210 92x12  #4e422b
-under 326,82 12x140  #4e422b
-under 294,82 44x12  #4e422b
-under 326,210 60x12  #4e422b
-under 374,210 12x156  #4e422b
-under 326,210 116x12  #4e422b
-under 430,210 12x28  #4e422b
-under 166,322 12x108  #4e422b
-under 166,418 100x12  #4e422b
-under 118,322 60x12  #4e422b
-under 118,226 12x108  #4e422b
-under 164,320 16x16  wood
-under 292,80 16x16  ally
-under 428,224 16x16  text_highlight
-under 252,416 16x16  fort
-under 324,208 24x16  player
-over  323,208 3x1  cursor
-over  323,208 1x3  cursor
-over  346,208 3x1  cursor
-over  348,208 1x3  cursor
-over  323,223 3x1  cursor
-over  323,221 1x3  cursor
-over  346,223 3x1  cursor
-over  348,221 1x3  cursor
+under 349,353 14x78  path
+under 349,353 94x14  path
+under 429,273 14x94  path
+under 381,273 62x14  path
+under 429,305 14x62  path
+under 429,305 94x14  path
+under 509,177 14x142  path
+under 477,177 46x14  path
+under 509,305 62x14  path
+under 557,305 14x158  path
+under 509,305 118x14  path
+under 613,305 14x30  path
+under 349,417 14x110  path
+under 349,513 102x14  path
+under 301,417 62x14  path
+under 301,321 14x110  path
+under 350,354 12x76  #4e422b
+under 350,354 92x12  #4e422b
+under 430,274 12x92  #4e422b
+under 382,274 60x12  #4e422b
+under 430,306 12x60  #4e422b
+under 430,306 92x12  #4e422b
+under 510,178 12x140  #4e422b
+under 478,178 44x12  #4e422b
+under 510,306 60x12  #4e422b
+under 558,306 12x156  #4e422b
+under 510,306 116x12  #4e422b
+under 614,306 12x28  #4e422b
+under 350,418 12x108  #4e422b
+under 350,514 100x12  #4e422b
+under 302,418 60x12  #4e422b
+under 302,322 12x108  #4e422b
+under 348,416 16x16  wood
+under 476,176 16x16  ally
+under 612,320 16x16  text_highlight
+under 436,512 16x16  fort
+under 508,304 24x16  player
+over  507,304 3x1  cursor
+over  507,304 1x3  cursor
+over  530,304 3x1  cursor
+over  532,304 1x3  cursor
+over  507,319 3x1  cursor
+over  507,317 1x3  cursor
+over  530,319 3x1  cursor
+over  532,317 1x3  cursor

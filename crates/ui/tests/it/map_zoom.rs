@@ -2,7 +2,7 @@
 //! under a skin that paints the whole map from pictures it switches the
 //! battle map between 1× and 2×, the cursor's tile stays in view, and the
 //! game remembers the choice. Played on the generated test tileset (24 px
-//! tiles: 28 × 20 of them in the map area at 1×, 14 × 10 at 2×).
+//! tiles: as many as the map area's pixels hold at 1×, and at 2×).
 
 use insta::assert_snapshot;
 use trpg_content::keymap::ActionSet;
@@ -13,9 +13,10 @@ use trpg_ui::input::{LEFT_HANDED, RIGHT_HANDED};
 use trpg_ui::screens::battle::layout::MAP_VIEW;
 use trpg_ui::settings::MapZoom;
 
-/// The tiles the test tileset shows at 1× and at 2×.
-const VIEW_X1: (i32, i32) = (28, 20);
-const VIEW_X2: (i32, i32) = (14, 10);
+/// The tiles the test tileset shows at 1× and at 2×: its 24 px tiles, and
+/// 48 px, in the map area's pixels (8 × 16 a cell).
+const VIEW_X1: (i32, i32) = (MAP_VIEW.w * 8 / 24, MAP_VIEW.h * 16 / 24);
+const VIEW_X2: (i32, i32) = (MAP_VIEW.w * 8 / 48, MAP_VIEW.h * 16 / 48);
 
 /// The Quick Battle (a 14 × 8 map) under the skin `skin`, past
 /// Preparations and its `PLAYER PHASE` banner, with the game `h`, reached
@@ -67,7 +68,7 @@ fn cursor_in_view(h: &Harness) -> bool {
 fn status(h: &Harness) -> String {
     let buf = h.game().buffer();
     let row: String = (0..trpg_ui::console::PC_COLS)
-        .map(|x| buf.get(x, 30).map_or(' ', |c| c.glyph))
+        .map(|x| buf.get(x, MAP_VIEW.h).map_or(' ', |c| c.glyph))
         .collect();
     row.trim().to_owned()
 }
@@ -110,18 +111,18 @@ fn the_default_key_switches_between_the_two_zooms() {
 }
 
 /// At each corner of the map, the cursor's tile is in the view after
-/// every switch (at 2× the 14-tile map is wider than the 11-tile view).
+/// every switch (at 2× `test_wide`'s 24-tile map is wider than the view).
 #[test]
 fn the_cursors_tile_stays_in_view_at_every_corner_of_the_map() {
     let corners = [
         ("Left", "Up", Pos::new(0, 0)),
-        ("Right", "Up", Pos::new(13, 0)),
-        ("Right", "Down", Pos::new(13, 7)),
-        ("Left", "Down", Pos::new(0, 7)),
+        ("Right", "Up", Pos::new(23, 0)),
+        ("Right", "Down", Pos::new(23, 5)),
+        ("Left", "Down", Pos::new(0, 5)),
     ];
     for (across, down, corner) in corners {
-        let mut h = skinned_battle("sprite");
-        h.keys(&presses(across, 14)).keys(&presses(down, 8));
+        let mut h = wide_battle("sprite");
+        h.keys(&presses(across, 24)).keys(&presses(down, 6));
         assert_eq!(h.cursor_tile(), Some(corner));
         for zoom in [MapZoom::X1, MapZoom::X2, MapZoom::X1, MapZoom::X2] {
             h.keys("q");
@@ -134,13 +135,17 @@ fn the_cursors_tile_stays_in_view_at_every_corner_of_the_map() {
             // The view never shows past the map's sides at 2×.
             let origin = h.map_scene().map(|s| s.origin.x);
             if zoom == MapZoom::X2 {
-                assert!(origin.is_some_and(|x| (0..=3).contains(&x)), "{origin:?}");
+                let past = 24 - VIEW_X2.0;
+                assert!(
+                    origin.is_some_and(|x| (0..=past).contains(&x)),
+                    "{origin:?}"
+                );
             }
         }
         // The cursor still scrolls the map as before.
         h.keys(&presses(
             if across == "Left" { "Right" } else { "Left" },
-            13,
+            23,
         ));
         assert!(cursor_in_view(&h), "{corner:?}");
     }
@@ -304,7 +309,7 @@ fn wide_battle(skin: &str) -> Harness {
 
 /// The arrows at the map's edges (ticket 0449): at 1× the `test_wide`
 /// battle's 24 × 6 map fits the test tileset's view and has none; at 2×
-/// it is wider than the 14-tile view, so the scene says the map goes on
+/// it is wider than the view, so the scene says the map goes on
 /// to the right at its left edge, both ways in the middle and to the left
 /// at its right edge, as the cursor scrolls across it; never up or down.
 #[test]

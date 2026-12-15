@@ -19,24 +19,26 @@ use crate::screens::print_centered;
 use crate::widgets::name_entry::glyph::{paint_grid_in, paint_typing_in};
 use shuyi_ui::screens::print_centered_styled;
 
+/// How far down the screen's 32-row block goes to sit in the middle.
+const DOWN: i32 = crate::console::centred_down(32);
 /// Row of the heading.
-const HEADING_ROW: i32 = 1;
+const HEADING_ROW: i32 = DOWN + 1;
 /// Portrait frame size: a 32×16-cell portrait plus its border.
 const FRAME: (i32, i32) = (34, 18);
 /// Top row of the portrait frames.
-const FRAME_Y: i32 = 3;
+const FRAME_Y: i32 = DOWN + 3;
 /// Left column of the male and female frames.
 const FRAME_X: [i32; 2] = [(PC_COLS - 72) / 2, (PC_COLS - 72) / 2 + 38];
 /// Row of the gender labels under the frames.
-const LABEL_ROW: i32 = 21;
+const LABEL_ROW: i32 = DOWN + 21;
 /// Row of the name.
-const NAME_ROW: i32 = 24;
+const NAME_ROW: i32 = DOWN + 24;
 /// Row of the Start button.
-const START_ROW: i32 = 27;
+const START_ROW: i32 = DOWN + 27;
 /// The name grid's box (its height is the grid's).
-const GRID_BOX: Rect = Rect::new((PC_COLS - 46) / 2, 8, 46, 14);
+const GRID_BOX: Rect = Rect::new((PC_COLS - 46) / 2, DOWN + 8, 46, 14);
 /// The typing box.
-const TYPE_BOX: Rect = Rect::new((PC_COLS - 46) / 2, 10, 46, 7);
+const TYPE_BOX: Rect = Rect::new((PC_COLS - 46) / 2, DOWN + 10, 46, 7);
 /// How much the portrait not chosen fades (0 = full colour, 1 = gone).
 const DIM_NOT_CHOSEN: f32 = 0.45;
 

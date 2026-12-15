@@ -135,16 +135,16 @@ mod tests {
 
     #[test]
     fn the_box_and_its_columns_sit_at_the_top_of_the_map_view() {
-        // Centred in the map view: (84 - 44) / 2 = 20 in; the columns two
-        // cells in from each half's left edge.
-        assert_eq!(BOX, Rect::new((MAP_VIEW.w - 44) / 2, 1, 44, 5));
-        assert_eq!(BOX, Rect::new(20, 1, 44, 5));
-        assert_eq!(BOX_COLUMNS, [22, 44]);
+        // Centred in the map view; the columns two cells in from each
+        // half's left edge.
+        let x = (MAP_VIEW.w - 44) / 2;
+        assert_eq!(BOX, Rect::new(x, 1, 44, 5));
+        assert_eq!(BOX_COLUMNS, [x + 2, x + 24]);
         let buf = painted(|_| {});
-        assert_eq!(text(&buf, 22, 2, 9), "Test Lord");
-        assert_eq!(text(&buf, 44, 2, 7), "Brigand");
-        assert_eq!(text(&buf, 21, 2, 1), " ");
-        assert_eq!(text(&buf, 43, 2, 1), " ");
+        assert_eq!(text(&buf, x + 2, 2, 9), "Test Lord");
+        assert_eq!(text(&buf, x + 24, 2, 7), "Brigand");
+        assert_eq!(text(&buf, x + 1, 2, 1), " ");
+        assert_eq!(text(&buf, x + 23, 2, 1), " ");
     }
 
     #[test]

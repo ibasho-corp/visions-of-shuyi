@@ -84,7 +84,10 @@ fn after_the_last_row_the_list_starts_again_from_the_top() {
     let mut h = credits();
     let top = h.snapshot_whole();
     let rows = glyphs(&top).lines().count();
-    assert_eq!(rows, 32);
+    assert_eq!(
+        rows,
+        usize::try_from(trpg_ui::console::PC_ROWS).unwrap_or(0)
+    );
     // Roll until the bottom is on screen (well under two minutes).
     let mut bottom = None;
     for _ in 0..240 {

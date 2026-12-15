@@ -2,117 +2,98 @@
 source: crates/ui/src/screens/battle/guides/tests.rs
 expression: "snap(&render(&s, &c), &c, ABOVE_HELP_ROW)"
 ---
-╔═ Guides ═══════════════════════════════════════════════════════════════════════════════════════════════════════╗
-║                                 │                                                                              ║
-║ Moving the cursor               │  Moving the cursor                                                           ║
-║ Played on the keys              │                                                                              ║
-║ Finding your units              │  That's your cursor. It picks tiles and units.                               ║
-║ Moving a unit                   │  One tile each way, so you know the feel.                                    ║
-║ Attacking                       │                                                                              ║
-║ Swapping weapons                │  Move it up: ↑                                                               ║
-║ Zooming the map                 │  Move it down: ↓                                                             ║
-║ Ending the turn                 │  Move it left: ←                                                             ║
-║ Rewind                          │  Move it right: →                                                            ║
-║ Threat arrows                   │                                                                              ║
-║ Combat Arts                     │                                                                              ║
-║ Spells that change tiles        │                                                                              ║
-║ Moving the cursor               │ ┌────────────────────────────────┐                                           ║
-║ Your move                       │ │                                │                                           ║
-║ Zooming the map                 │ │                                │                                           ║
-║ Moving a unit                   │ │                                │                                           ║
-║ Enemy in reach                  │ │                        ≈≈≈≈≈≈≈≈│                                           ║
-║ Attack forecast                 │ │                        ≈≈≈≈≈≈≈≈│                                           ║
-║ Low HP                          │ │                        ≈≈≈≈≈≈==│                                           ║
-║ Level up!                       │ │                        ..≈≈≈≈..│                                           ║
-║ Enemy phase                     │ │                        ....Ar··│                                           ║
-║ Danger zone                     │ │                        ..♣♣··Lo│                                           ║
-║ Skills                          │ │                        ♣♣♣♣··Ma│                                           ║
-║ Magic                           │ │                        ♣♣♠♠··..│                                           ║
-║ Terrain                         │ │                                │                                           ║
-║ Wading                          │ └────────────────────────────────┘                                           ║
-║                                 │                                                                              ║
-╚════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
-                                                                                                                  
+╔═ Guides ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║                                 │                                                                                                                            ║
+║ Moving the cursor               │  Moving the cursor                                                                                                         ║
+║ Played on the keys              │                                                                                                                            ║
+║ Finding your units              │  That's your cursor. It picks tiles and units.                                                                             ║
+║ Moving a unit                   │  One tile each way, so you know the feel.                                                                                  ║
+║ Attacking                       │                                                                                                                            ║
+║ Swapping weapons                │  Move it up: ↑                                                                                                             ║
+║ Zooming the map                 │  Move it down: ↓                                                                                                           ║
+║ Ending the turn                 │  Move it left: ←                                                                                                           ║
+║ Rewind                          │  Move it right: →                                                                                                          ║
+║ Threat arrows                   │                                                                                                                            ║
+║ Combat Arts                     │                                                                                                                            ║
+║ Spells that change tiles        │                                                                                                                            ║
+║ Moving the cursor               │                                                                                                                            ║
+║ Your move                       │                                                                                                                            ║
+║ Zooming the map                 │                                                                                                                            ║
+║ Moving a unit                   │                                                                                                                            ║
+║ Enemy in reach                  │                                                                                                                            ║
+║ Attack forecast                 │                                                                                                                            ║
+║ Low HP                          │                                                                                                                            ║
+║ Level up!                       │                                                                                                                            ║
+║ Enemy phase                     │                                                                                                                            ║
+║ Danger zone                     │                                                                                                                            ║
+║ Skills                          │                                                                                                                            ║
+║ Magic                           │                                                                                                                            ║
+║ Terrain                         │                                                                                                                            ║
+║ Wading                          │ ┌────────────────────────────────┐                                                                                         ║
+║ Weapon kinds                    │ │                                │                                                                                         ║
+║ Swapping weapons                │ │                                │                                                                                         ║
+║ Exporting a save                │ │                                │                                                                                         ║
+║ Exporting a profile             │ │                                │                                                                                         ║
+║                                 │ │                                │                                                                                         ║
+║                                 │ │                                │                                                                                         ║
+║                                 │ │                                │                                                                                         ║
+║                                 │ │                                │                                                                                         ║
+║                                 │ │                                │                                                                                         ║
+║                                 │ │                                │                                                                                         ║
+║                                 │ │                                │                                                                                         ║
+║                                 │ │                                │                                                                                         ║
+║                                 │ └────────────────────────────────┘                                                                                         ║
+║                                 │                                                                                                                            ║
+╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
+                                                                                                                                                                
 --- colours ---
-aabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-addddddddddddddddddddddddddddddddcaccbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeffffffggaccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeffffggggaccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeffgggghhaccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeiiggggiiaccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeiiiijjkkaccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeiillkkmmaccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeellllkkmmaccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeellnnkkiiaccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+addddddddddddddddddddddddddddddddcaccbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 --- legend ---
 a = fg:panel_border bg:panel_bg
 b = fg:text_highlight bg:panel_bg
 c = fg:text bg:panel_bg
 d = fg:panel_bg bg:panel_border_focus
 e = fg:text bg:black
-f = fg:water bg:sea
-g = fg:water bg:water_bg
-h = fg:wood bg:water_bg
-i = fg:grass bg:grass_bg
-j = fg:player bg:road_bg
-k = fg:road bg:road_bg
-l = fg:forest bg:forest_bg
-m = fg:player bg:grass_bg
-n = fg:thicket bg:thicket_bg
---- overlays ---
-over  537,382 14x2  hp_high
-over  521,366 14x2  hp_high
-over  537,398 14x2  hp_high
-over  535,368 3x1  cursor
-over  535,368 1x3  cursor
-over  549,368 3x1  cursor
-over  551,368 1x3  cursor
-over  535,381 3x1  cursor
-over  535,379 1x3  cursor
-over  549,381 3x1  cursor
-over  551,379 1x3  cursor
-over  551,367 1x4  black
-over  551,367 1x4  black
-over  550,368 2x4  black
-over  549,369 3x4  black
-over  549,369 3x4  black
-over  548,370 3x4  black
-over  547,371 3x4  black
-over  547,367 3x3  black
-over  547,368 4x3  black
-over  547,369 5x3  black
-over  546,370 6x3  black
-over  546,371 6x3  black
-over  545,372 3x3  black
-over  551,369 1x2  enemy
-over  550,370 1x2  enemy
-over  550,370 1x2  enemy
-over  549,371 1x2  enemy
-over  548,372 1x2  enemy
-over  548,368 1x1  enemy
-over  548,369 2x1  enemy
-over  548,370 3x1  enemy
-over  547,371 5x1  enemy
-over  547,372 5x1  enemy
-over  546,373 1x1  enemy

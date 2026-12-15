@@ -2,67 +2,93 @@
 source: crates/ui/src/screens/battle/progress_tests.rs
 expression: h.snapshot_of(MAP_VIEW)
 ---
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-            ╔══════════════════════════════════════════════════════════╗            
-            ║ ┌────────────────────────────────┐                       ║            
-            ║ │                                │  LEVEL UP!            ║            
-            ║ │                                │                       ║            
-            ║ │                                │  Test Lord            ║            
-            ║ │                                │  Lv 1 → 2             ║            
-            ║ │                                │                       ║            
-            ║ │                                │  HP   19 → 20  +1     ║            
-            ║ │                                │  Str   6              ║            
-            ║ │                                │  Mag   1              ║            
-            ║ │                                │  Dex   7              ║            
-            ║ │                                │  Spd   7 → 8   +1     ║            
-            ║ │                                │  Def   4              ║            
-            ║ │                                │  Res   3              ║            
-            ║ │                                │                       ║            
-            ║ │                                │                       ║            
-            ║ │                                │                       ║            
-            ║ │                                │                       ║            
-            ║ └────────────────────────────────┘                       ║            
-            ╚══════════════════════════════════════════════════════════╝            
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                   ╔══════════════════════════════════════════════════════════╗                                   
+                                   ║ ┌────────────────────────────────┐                       ║                                   
+                                   ║ │                                │  LEVEL UP!            ║                                   
+                                   ║ │                                │                       ║                                   
+                                   ║ │                                │  Test Lord            ║                                   
+                                   ║ │                                │  Lv 1 → 2             ║                                   
+                                   ║ │                                │                       ║                                   
+                                   ║ │                                │  HP   19 → 20  +1     ║                                   
+                                   ║ │                                │  Str   6              ║                                   
+                                   ║ │                                │  Mag   1              ║                                   
+                                   ║ │                                │  Dex   7              ║                                   
+                                   ║ │                                │  Spd   7 → 8   +1     ║                                   
+                                   ║ │                                │  Def   4              ║                                   
+                                   ║ │                                │  Res   3              ║                                   
+                                   ║ │                                │                       ║                                   
+                                   ║ │                                │                       ║                                   
+                                   ║ │                                │                       ║                                   
+                                   ║ │                                │                       ║                                   
+                                   ║ └────────────────────────────────┘                       ║                                   
+                                   ╚══════════════════════════════════════════════════════════╝                                   
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaa
-aaaaaaaaaaaabcddddddddddddddddddddddddddddddddddcccccccccccccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcceeeeeeeeeccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdccfffffffffccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdccgggggggccccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdccgggggggccccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdccgggggggccccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdccgggggggccccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdccgggggggccccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabcddddddddddddddddddddddddddddddddddcccccccccccccccccccccccbaaaaaaaaaaaa
-aaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcddddddddddddddddddddddddddddddddddcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcceeeeeeeeeccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdccfffffffffccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdccgggggggccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdccgggggggccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdccgggggggccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdccgggggggccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdccgggggggccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcddddddddddddddddddddddddddddddddddcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:panel_border_focus bg:panel_bg
@@ -72,4 +98,4 @@ e = fg:text_highlight bg:panel_bg
 f = fg:player bg:panel_bg
 g = fg:text_dim bg:panel_bg
 --- overlays ---
-under sprite 120,112 256x256  portraits/test_lord/happy.png 0,0 32x32
+under sprite 304,208 256x256  portraits/test_lord/happy.png 0,0 32x32

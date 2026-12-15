@@ -692,7 +692,7 @@ mod tests {
                 .to_owned()
         };
         let rows: Vec<String> = (r.y + 1..r.y + r.h - 1).map(row).collect();
-        // The 80 cells inside the borders and margins.
+        // The cells inside the borders and margins.
         let inside = MAP_VIEW.w - 4;
         let gap = usize::try_from(inside - 4 - 11).unwrap();
         let head = format!("Head{}1 of 3 done", " ".repeat(gap));
@@ -713,9 +713,12 @@ mod tests {
     #[test]
     fn items_too_wide_for_two_columns_take_one() {
         let mut v = lesson(1, 2);
-        // 4 + 37 + 2 + 4 + 37 = 84 cells: over the 80 inside the borders.
-        v.items[0].label = "a".repeat(37).as_str().into();
-        v.items[1].label = "b".repeat(37).as_str().into();
+        // 4 + n + 2 + 4 + n cells: over those inside the borders and
+        // margins.
+        let inside = MAP_VIEW.w - 4;
+        let n = usize::try_from((inside - 10) / 2 + 1).unwrap();
+        v.items[0].label = "a".repeat(n).as_str().into();
+        v.items[1].label = "b".repeat(n).as_str().into();
         let r = lesson_rect(&v, false, &N);
         assert_eq!(r.h, 2 + 1 + 1 + 1 + 2);
         let c = ctx();
@@ -798,8 +801,9 @@ mod tests {
     #[test]
     fn a_count_too_wide_for_the_heading_takes_the_last_row() {
         let mut v = lesson(1, 2);
-        // 74 + 11 cells: over the 80 inside the borders.
-        v.heading = "H".repeat(74);
+        // The heading 6 cells short of those inside the borders and
+        // margins, and the count's 11: over them.
+        v.heading = "H".repeat(usize::try_from(MAP_VIEW.w - 4 - 6).unwrap());
         let beside = lesson_rect(&lesson(1, 2), true, &N);
         let r = lesson_rect(&v, true, &N);
         assert_eq!(r.h, beside.h + 1);
@@ -982,20 +986,22 @@ mod tests {
         assert_eq!(scene.sprites().len(), 4);
     }
 
-    /// Tickets 1321 and 1518: beside the face and the picture a
-    /// 70-character line wraps in the room left (60 cells), and the box
-    /// stays over the map view, its text a cell clear of the picture.
+    /// Tickets 1321 and 1518: beside the face and the picture a line
+    /// longer than the room left wraps in it (the map view less 24
+    /// cells), and the box stays over the map view, its text a cell clear
+    /// of the picture.
     #[test]
     fn beside_the_face_and_the_picture_a_long_line_wraps_in_the_room_left() {
-        let mut v = view(true, "Guide", &[&"word ".repeat(14)]);
+        let room = usize::try_from(MAP_VIEW.w - 24).unwrap();
+        let mut v = view(true, "Guide", &[&"word ".repeat(room / 5 + 2)]);
         v.picture = Some(picture());
         let r = rect(&v, &N);
         assert!(r.x >= MAP_VIEW.x && r.x + r.w <= MAP_VIEW.x + MAP_VIEW.w);
-        assert_eq!(text_room(MAP_VIEW, v.face.as_ref(), true), 60);
+        assert_eq!(text_room(MAP_VIEW, v.face.as_ref(), true), room);
         let rows = tip_lines(MAP_VIEW, &v, &N);
         assert_eq!(rows.len(), 2);
-        assert!(rows.iter().all(|l| l.width(&N) <= 60), "{rows:?}");
-        let text_end = r.x + 2 + 8 + 1 + 60;
+        assert!(rows.iter().all(|l| l.width(&N) <= room), "{rows:?}");
+        let text_end = r.x + 2 + 8 + 1 + i32::try_from(room).unwrap();
         assert_eq!(text_end + 1, picture_place(r).x);
     }
 
@@ -1058,7 +1064,12 @@ mod tests {
             portrait: "guide".into(),
             expression: "smile".into(),
         });
-        v.items[0].label = format!("{} end", "item ".repeat(16).trim_end()).into();
+        // As many items as the first row holds after the mark, and three
+        // and an end more.
+        let room = text_room(MAP_VIEW, v.face.as_ref(), false);
+        let first = (room - 4 + 1) / 5;
+        let label = format!("{} end", "item ".repeat(first + 3).trim_end());
+        v.items[0].label = label.as_str().into();
         let r = lesson_rect(&v, false, &N);
         assert!(r.x + r.w <= MAP_VIEW.x + MAP_VIEW.w, "{r:?}");
         // The heading, the line, a blank row and the item's two rows; as
@@ -1076,7 +1087,7 @@ mod tests {
         };
         assert_eq!(
             row(r.y + 4),
-            format!("[x] {}", "item ".repeat(13).trim_end())
+            format!("[x] {}", "item ".repeat(first).trim_end())
         );
         assert_eq!(row(r.y + 5), "    item item item end");
     }
@@ -1179,7 +1190,8 @@ mod tests {
             // Against the room's edge: a row in from the screen's top, a
             // row over the help bar.
             let edge = if at_bottom { at.y + at.h } else { at.y };
-            assert_eq!(edge, if at_bottom { 29 } else { 1 });
+            let over_help = MAP_VIEW.y + MAP_VIEW.h - 1;
+            assert_eq!(edge, if at_bottom { over_help } else { 1 });
         }
     }
 

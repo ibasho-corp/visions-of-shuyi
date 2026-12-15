@@ -6,6 +6,7 @@ use super::*;
 use crate::console::{ConsoleSizes, ConsoleSpec};
 use crate::input::Action::{Cancel, Confirm, CursorLeft, CursorRight};
 use crate::screen::tests::ctx;
+use crate::screens::battle::glyph::progress::{LEVEL_BANNER_ROW, LEVEL_TEXT_X, STAT_ROW};
 use crate::screens::class_change::tests::{demo, render, step};
 use crate::screens::class_change::{ChangeKind, ClassChangeScreen};
 use trpg_core::{ClassId, ClassRecord, Stock};
@@ -18,6 +19,9 @@ fn text(buf: &GlyphBuffer, x: i32, y: i32, w: i32) -> String {
         .trim()
         .to_owned()
 }
+
+/// The columns' right edge in the glyph look: the seals' count ends there.
+const RIGHT: i32 = COLUMNS_X + COLUMN_W * COLUMNS_I32;
 
 /// The text inside column `slot` (0 = leftmost shown) on row `row` of it.
 fn cell(buf: &GlyphBuffer, slot: i32, row: i32) -> String {
@@ -48,9 +52,9 @@ fn the_columns_show_each_stat_before_and_after_and_mark_a_maxed_one() {
     let c = ctx();
     let s = demo(&c, ChangeKind::Promote);
     let buf = render(&s, &c);
-    assert_eq!(text(&buf, 2, 1, 40), "Promotion");
-    assert_eq!(text(&buf, 2, 2, 40), "Test Knight  Guard  Lv 12");
-    assert_eq!(text(&buf, 77, 2, 28), "Tier 2 Seal ×1");
+    assert_eq!(text(&buf, COLUMNS_X, 1, 40), "Promotion");
+    assert_eq!(text(&buf, COLUMNS_X, 2, 40), "Test Knight  Guard  Lv 12");
+    assert_eq!(text(&buf, RIGHT - 28, 2, 28), "Tier 2 Seal ×1");
     let column = |slot| (1..24).map(|row| cell(&buf, slot, row)).collect::<Vec<_>>();
     assert_eq!(
         column(0),
@@ -125,7 +129,7 @@ fn the_columns_show_each_stat_before_and_after_and_mark_a_maxed_one() {
     // The help line, at the bottom.
     let bottom = i32::from(ConsoleSpec::PC.rows) - 1;
     assert_eq!(
-        text(&buf, 0, bottom, 100),
+        text(&buf, 0, bottom, crate::console::PC_COLS),
         "Left/Right class · f choose · d back"
     );
 }
@@ -201,11 +205,12 @@ fn the_question_is_a_box_in_the_middle_and_the_pages_replace_the_columns() {
     assert!(!shows(&render(&s, &c), "Promote Test Knight"));
     step(&mut s, &mut c, &[Confirm, Confirm, Confirm]);
     let buf = render(&s, &c);
-    assert_eq!(text(&buf, 50, 7, 20), "PROMOTED!");
-    assert_eq!(text(&buf, 50, 9, 20), "Test Knight");
-    assert_eq!(text(&buf, 50, 10, 20), "Guard → Iron Rider");
-    assert_eq!(text(&buf, 50, 12, 20), "HP   28 → 35  +7");
-    assert_eq!(text(&buf, 50, 17, 20), "Def  99 → 100 +1");
+    let (x, y) = (LEVEL_TEXT_X, LEVEL_BANNER_ROW);
+    assert_eq!(text(&buf, x, y, 20), "PROMOTED!");
+    assert_eq!(text(&buf, x, y + 2, 20), "Test Knight");
+    assert_eq!(text(&buf, x, y + 3, 20), "Guard → Iron Rider");
+    assert_eq!(text(&buf, x, STAT_ROW, 20), "HP   28 → 35  +7");
+    assert_eq!(text(&buf, x, STAT_ROW + 5, 20), "Def  99 → 100 +1");
     // Nothing else is on screen.
     assert_eq!(text(&buf, 0, 2, crate::console::PC_COLS), "");
 }
@@ -222,7 +227,8 @@ fn the_leads_promotion_page_shows_the_face_the_player_picked() {
         s.unit.character = Some(CharacterId(LEAD_ID.into()));
         step(&mut s, &mut c, &[Confirm, Confirm]);
         let buf = render(&s, &c);
-        assert_eq!(text(&buf, 50, 7, 20), "PROMOTED!");
+        let banner = text(&buf, LEVEL_TEXT_X, LEVEL_BANNER_ROW, 20);
+        assert_eq!(banner, "PROMOTED!");
         assert!(shows_face_of(&buf, &c, face), "{face}");
         assert!(!shows_face_of(&buf, &c, "test_knight"));
     }
@@ -244,8 +250,9 @@ fn a_refused_class_is_dimmed_with_the_reason() {
     assert_eq!((at(0, 1).fg, at(0, 13).fg), (dim, dim));
     assert_eq!(at(0, 23).fg, c.palette.get(UiColor::HpLow));
     // No seal in stock: the count is in the warning colour.
-    assert_eq!(text(&buf, 77, 2, 28), "Tier 2 Seal ×0");
-    assert_eq!(buf.get(97, 2).unwrap().fg, c.palette.get(UiColor::HpLow));
+    assert_eq!(text(&buf, RIGHT - 28, 2, 28), "Tier 2 Seal ×0");
+    let fg = |buf: &GlyphBuffer| buf.get(RIGHT - 8, 2).unwrap().fg;
+    assert_eq!(fg(&buf), c.palette.get(UiColor::HpLow));
     // Not mastered.
     let mut fresh = knight;
     fresh
@@ -257,8 +264,8 @@ fn a_refused_class_is_dimmed_with_the_reason() {
     let buf = render(&s, &c);
     assert_eq!(cell(&buf, 1, 23), "Class not mastered");
     // With one in stock the count is plain.
-    assert_eq!(text(&buf, 77, 2, 28), "Tier 2 Seal ×1");
-    assert_eq!(buf.get(97, 2).unwrap().fg, c.palette.get(UiColor::Text));
+    assert_eq!(text(&buf, RIGHT - 28, 2, 28), "Tier 2 Seal ×1");
+    assert_eq!(fg(&buf), c.palette.get(UiColor::Text));
 }
 
 #[test]
@@ -276,8 +283,8 @@ fn the_columns_scroll_with_marks_over_them() {
     let mut c = ctx();
     let mut s = demo(&c, ChangeKind::Reclass);
     let buf = render(&s, &c);
-    assert_eq!(text(&buf, 2, 1, 40), "Class change");
-    assert_eq!(text(&buf, 77, 2, 28), "Reclass Seal ×1");
+    assert_eq!(text(&buf, COLUMNS_X, 1, 40), "Class change");
+    assert_eq!(text(&buf, RIGHT - 28, 2, 28), "Reclass Seal ×1");
     let names = |buf: &GlyphBuffer| (0..4).map(|slot| cell(buf, slot, 1)).collect::<Vec<_>>();
     assert_eq!(names(&buf), ["Archer", "Brawler", "Cleric", "Mage"]);
     assert_eq!(text(&buf, 0, MORE_ROW, crate::console::PC_COLS), "more →");
@@ -357,7 +364,7 @@ fn every_cell_is_painted_and_an_empty_view_shows_only_the_help() {
     };
     let buf = render_view(&c, &done);
     let bottom = i32::from(ConsoleSpec::PC.rows) - 1;
-    assert_eq!(text(&buf, 0, bottom, 100), "help");
+    assert_eq!(text(&buf, 0, bottom, crate::console::PC_COLS), "help");
     assert!(!shows(&buf, "Promotion"));
 }
 
@@ -402,7 +409,7 @@ fn the_picture_look_frames_the_columns_and_the_question() {
     let buf = render(&s, &c);
     let ch = i32::from(buf.spec().cell_h);
     let row = (0..i32::from(buf.height()))
-        .find(|&y| text(&buf, 0, y, 100).contains("Promote Test Knight"))
+        .find(|&y| text(&buf, 0, y, crate::console::PC_COLS).contains("Promote Test Knight"))
         .expect("the question");
     let framed = |y: i32| {
         buf.sprites()
@@ -411,5 +418,6 @@ fn the_picture_look_frames_the_columns_and_the_question() {
     };
     assert!(framed((row - 1) * ch), "a frame over the question");
     assert!(framed((row + 3) * ch), "and under it");
-    assert_apart(&buf, &[(Rect::new(50, row, 1, 1), Over::Question)]);
+    let middle = crate::console::PC_COLS / 2;
+    assert_apart(&buf, &[(Rect::new(middle, row, 1, 1), Over::Question)]);
 }

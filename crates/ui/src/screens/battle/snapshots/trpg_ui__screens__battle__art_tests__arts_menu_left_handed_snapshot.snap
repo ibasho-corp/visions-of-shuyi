@@ -2,67 +2,93 @@
 source: crates/ui/src/screens/battle/art_tests.rs
 expression: "snap(&render(&s, &c), &c, MAP_VIEW)"
 ---
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                            ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                            
-                            ≈≈≈≈≈≈≈≈....··Ra·┌─ Iron Sword 20/20 ──────────────┐    
-                            ≈≈≈≈≈≈====····LoB│ Flowing Cut     −2 dur  E       │    
-                            ..≈≈≈≈..··.......│ Guard Break     −4 dur  D       │    
-                            ....······....BrA│ Keen Edge       −3 dur  active  │    
-                            ..♣♣··....╦╦.....├─────────────────────────────────┤    
-                            ♣♣♣♣··MaKn.......│ Attack: +10 hit; no counter     │    
-                            ♣♣♠♠··..........F└─────────────────────────────────┘    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                  ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                                                    
+                                                  ≈≈≈≈≈≈≈≈....··Ra·┌─ Iron Sword 20/20 ──────────────┐                            
+                                                  ≈≈≈≈≈≈====····LoB│ Flowing Cut     −2 dur  E       │                            
+                                                  ..≈≈≈≈..··.......│ Guard Break     −4 dur  D       │                            
+                                                  ....······....BrA│ Keen Edge       −3 dur  active  │                            
+                                                  ..♣♣··....╦╦.....├─────────────────────────────────┤                            
+                                                  ♣♣♣♣··MaKn.......│ Attack: +10 hit; no counter     │                            
+                                                  ♣♣♠♠··..........F└─────────────────────────────────┘                            
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbccccddddeeeeffffgggghhaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbccccddddiijjikkllllllllllllmmmmmmkkkkkkkkkkkkkkkaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaabbccccnnnniiiioopkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaddccccddiidddddddkqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaddddiiiiiiddddpprkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaddeeiiddddssdddddkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeiirrrrdddddddkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaeeffiiddddddddddpkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbccccddddeeeeffffgggghhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbccccddddiijjikkllllllllllllmmmmmmkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbccccnnnniiiioopkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddccccddiidddddddkqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddddiiiiiiddddpprkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddeeiiddddssdddddkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeiirrrrdddddddkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeffiiddddddddddpkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:water bg:sea
@@ -84,84 +110,84 @@ q = fg:panel_bg bg:panel_border_focus
 r = fg:player bg:grass_bg
 s = fg:fort bg:fort_bg
 --- overlays ---
-over  337,222 14x2  hp_high
-over  289,286 14x2  hp_high
-over  353,254 7x2  hp_high
-over  353,222 7x2  hp_high
-over  337,254 14x2  hp_high
-over  337,206 14x2  hp_high
-over  353,302 7x2  hp_high
-over  273,286 14x2  hp_high
-over  348,212 5x4  black
-over  348,212 3x4  black
-over  347,213 3x4  black
-over  348,209 3x3  black
-over  348,210 3x3  black
-over  347,211 5x3  black
-over  347,212 5x3  black
-over  346,213 7x3  black
-over  345,214 8x3  black
-over  351,215 3x3  black
-over  343,235 4x6  black
-over  343,232 4x6  black
-over  343,230 4x5  black
-over  343,228 4x5  black
-over  343,226 4x5  black
-over  343,224 4x5  black
-over  343,222 4x5  black
-over  343,220 4x5  black
-over  343,219 4x4  black
-over  343,217 3x3  black
-over  343,218 3x3  black
-over  342,219 5x3  black
-over  342,220 5x3  black
-over  341,221 7x3  black
-over  340,222 9x3  black
-over  343,207 4x5  black
-over  340,206 9x3  black
-over  341,207 7x3  black
-over  342,208 5x3  black
-over  342,209 5x3  black
-over  343,210 3x3  black
-over  343,211 3x3  black
-over  349,213 3x2  enemy
-over  349,213 1x2  enemy
-over  348,214 1x2  enemy
-over  349,210 1x1  enemy
-over  349,211 1x1  enemy
-over  348,212 3x1  enemy
-over  348,213 3x1  enemy
-over  347,214 5x1  enemy
-over  346,215 6x1  enemy
-over  352,216 1x1  enemy
-over  344,236 2x4  enemy
-over  344,233 2x4  enemy
-over  344,231 2x3  enemy
-over  344,229 2x3  enemy
-over  344,227 2x3  enemy
-over  344,225 2x3  enemy
-over  344,223 2x3  enemy
-over  344,221 2x3  enemy
-over  344,220 2x2  enemy
-over  344,218 1x1  enemy
-over  344,219 1x1  enemy
-over  343,220 3x1  enemy
-over  343,221 3x1  enemy
-over  342,222 5x1  enemy
-over  341,223 7x1  enemy
-over  344,208 2x3  enemy
-over  341,207 7x1  enemy
-over  342,208 5x1  enemy
-over  343,209 3x1  enemy
-over  343,210 3x1  enemy
-over  344,211 1x1  enemy
-over  344,212 1x1  enemy
-over  357,195 3x11  black
-over  341,227 5x11  black
-over  341,179 5x11  black
-over  358,196 2x6  text_highlight
-over  358,203 2x2  text_highlight
-over  342,228 3x6  text_highlight
-over  342,235 3x2  text_highlight
-over  342,180 3x6  text_highlight
-over  342,187 3x2  text_highlight
+over  513,318 14x2  hp_high
+over  465,382 14x2  hp_high
+over  529,350 7x2  hp_high
+over  529,318 7x2  hp_high
+over  513,350 14x2  hp_high
+over  513,302 14x2  hp_high
+over  529,398 7x2  hp_high
+over  449,382 14x2  hp_high
+over  524,308 5x4  black
+over  524,308 3x4  black
+over  523,309 3x4  black
+over  524,305 3x3  black
+over  524,306 3x3  black
+over  523,307 5x3  black
+over  523,308 5x3  black
+over  522,309 7x3  black
+over  521,310 8x3  black
+over  527,311 3x3  black
+over  519,331 4x6  black
+over  519,328 4x6  black
+over  519,326 4x5  black
+over  519,324 4x5  black
+over  519,322 4x5  black
+over  519,320 4x5  black
+over  519,318 4x5  black
+over  519,316 4x5  black
+over  519,315 4x4  black
+over  519,313 3x3  black
+over  519,314 3x3  black
+over  518,315 5x3  black
+over  518,316 5x3  black
+over  517,317 7x3  black
+over  516,318 9x3  black
+over  519,303 4x5  black
+over  516,302 9x3  black
+over  517,303 7x3  black
+over  518,304 5x3  black
+over  518,305 5x3  black
+over  519,306 3x3  black
+over  519,307 3x3  black
+over  525,309 3x2  enemy
+over  525,309 1x2  enemy
+over  524,310 1x2  enemy
+over  525,306 1x1  enemy
+over  525,307 1x1  enemy
+over  524,308 3x1  enemy
+over  524,309 3x1  enemy
+over  523,310 5x1  enemy
+over  522,311 6x1  enemy
+over  528,312 1x1  enemy
+over  520,332 2x4  enemy
+over  520,329 2x4  enemy
+over  520,327 2x3  enemy
+over  520,325 2x3  enemy
+over  520,323 2x3  enemy
+over  520,321 2x3  enemy
+over  520,319 2x3  enemy
+over  520,317 2x3  enemy
+over  520,316 2x2  enemy
+over  520,314 1x1  enemy
+over  520,315 1x1  enemy
+over  519,316 3x1  enemy
+over  519,317 3x1  enemy
+over  518,318 5x1  enemy
+over  517,319 7x1  enemy
+over  520,304 2x3  enemy
+over  517,303 7x1  enemy
+over  518,304 5x1  enemy
+over  519,305 3x1  enemy
+over  519,306 3x1  enemy
+over  520,307 1x1  enemy
+over  520,308 1x1  enemy
+over  533,291 3x11  black
+over  517,323 5x11  black
+over  517,275 5x11  black
+over  534,292 2x6  text_highlight
+over  534,299 2x2  text_highlight
+over  518,324 3x6  text_highlight
+over  518,331 3x2  text_highlight
+over  518,276 3x6  text_highlight
+over  518,283 3x2  text_highlight

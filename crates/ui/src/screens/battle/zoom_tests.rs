@@ -7,7 +7,7 @@
 use trpg_core::{Phase, Pos};
 
 use super::layout::MAP_VIEW;
-use super::testing::{skirmish_charged, through_ai_phases};
+use super::testing::{VIEW_TILES, skirmish_charged, through_ai_phases};
 use super::*;
 use crate::harness::{FRAME_DT, Harness};
 use crate::map_view::skin_named;
@@ -63,7 +63,8 @@ fn the_key_flips_the_skins_zoom_and_saves_it() {
     let mut s = BattleScreen::new(quick_battle(&c.game.content).unwrap());
     tick(&mut s, &mut c);
     let (state, cursor) = (s.state().clone(), s.cursor().pos);
-    assert_eq!(s.scene(&c).size, (14, 10));
+    let at_2x = c.game.map_skin.view_tiles(MAP_VIEW);
+    assert_eq!(s.scene(&c).size, at_2x);
     assert_eq!(
         s.status(&c).plain(),
         "q zoom: 2× · w danger zone: OFF · Shift+Space auto-end: OFF"
@@ -71,7 +72,18 @@ fn the_key_flips_the_skins_zoom_and_saves_it() {
     press(&mut s, &mut c, &[Action::ZoomMap]);
     assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X1));
     assert_eq!(c.settings().game.map_zoom, MapZoom::X1);
-    assert_eq!(s.scene(&c).size, (28, 20));
+    // Tiles half the size: twice as many each way (and the odd one the
+    // map view's room left over).
+    let at_1x = c.game.map_skin.view_tiles(MAP_VIEW);
+    assert_eq!(s.scene(&c).size, at_1x);
+    assert!(
+        at_1x.0 >= 2 * at_2x.0 && at_1x.0 <= 2 * at_2x.0 + 1,
+        "{at_1x:?}"
+    );
+    assert!(
+        at_1x.1 >= 2 * at_2x.1 && at_1x.1 <= 2 * at_2x.1 + 1,
+        "{at_1x:?}"
+    );
     assert!(
         s.status(&c).plain().starts_with("q zoom: 1× · "),
         "{}",
@@ -108,12 +120,12 @@ fn under_the_glyph_skin_the_key_does_nothing_and_isnt_listed() {
         s.status(&c).plain(),
         "w danger zone: OFF · Shift+Space auto-end: OFF"
     );
-    assert_eq!(s.scene(&c).size, (42, 30));
+    assert_eq!(s.scene(&c).size, VIEW_TILES);
 }
 
 /// Wherever the cursor is, its tile is shown right after each switch and
-/// once the camera is fitted. (At 2× the view is as wide as the Quick
-/// Battle's map, 14 tiles; at 1× it is wider.)
+/// once the camera is fitted. (At 2× and at 1× the view is wider than the
+/// Quick Battle's map, 14 tiles.)
 #[test]
 fn the_camera_shows_the_cursors_tile_after_each_switch() {
     let mut c = sprite_ctx();
@@ -132,10 +144,10 @@ fn the_camera_shows_the_cursors_tile_after_each_switch() {
         let view = c.game.map_skin.view_tiles(MAP_VIEW);
         assert_eq!(s.scene(&c).size, view);
     }
-    // At 2× (14 tiles across a 14-tile map) the view starts at the map's
-    // left edge and ends at its right one.
+    // At 2× the 14 × 8 map is centred in the view.
     assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X2));
-    assert_eq!(s.camera().origin, Pos::new(0, -1));
+    let (w, h) = c.game.map_skin.view_tiles(MAP_VIEW);
+    assert_eq!(s.camera().origin, Pos::new(-(w - 14) / 2, -(h - 8) / 2));
 }
 
 #[test]

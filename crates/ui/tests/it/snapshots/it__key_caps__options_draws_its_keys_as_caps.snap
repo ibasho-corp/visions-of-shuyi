@@ -2,24 +2,10 @@
 source: crates/ui/tests/it/key_caps.rs
 expression: "h.snapshot_of(trpg_ui::glyph_buffer::Rect::new(0, 31,\ntrpg_ui::console::PC_COLS, 1))"
 ---
-                                              move · F  change · D  back                                          
+                                                  │   Restore defaults                                       │                                                  
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbaabbbbbbbbbbaabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
-b = fg:text_dim bg:black
---- overlays ---
-over  sprite 336,0 24x16  images/key_arrows.png 0,0 24x16
-under 425,1 13x14  key_bg
-under 425,0 13x1  key_edge
-under 425,15 13x1  key_edge
-under 424,1 1x14  key_edge
-under 438,1 1x14  key_edge
-under 521,1 13x14  key_bg
-under 521,0 13x1  key_edge
-under 521,15 13x1  key_edge
-under 520,1 1x14  key_edge
-under 534,1 1x14  key_edge
---- glyph styles ---
-53,0  +3,+0 bold
-65,0  +3,+0 bold
+b = fg:panel_border bg:panel_bg
+c = fg:text bg:panel_bg

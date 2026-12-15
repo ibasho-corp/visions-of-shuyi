@@ -174,8 +174,11 @@ fn the_battle_map_behind_a_battles_scene_is_darkened() {
     assert!(dialogue(&h).view(h.game().ctx()).overlay);
     let during = h.game().buffer();
     let mut terrain = 0;
-    // Between the portraits' frames, above the text box.
-    for (x, y) in (2..19).flat_map(|y| (36..64).map(move |x| (x, y))) {
+    // Between the portraits' frames (34 cells each and a cell from the
+    // screen's sides), above their plates and the text box.
+    let (cols, rows) = (trpg_ui::console::PC_COLS, trpg_ui::console::PC_ROWS);
+    let between = 36..cols - 35;
+    for (x, y) in (2..rows - 13).flat_map(|y| between.clone().map(move |x| (x, y))) {
         let (Some(was), Some(now)) = (before.get(x, y), during.get(x, y)) else {
             continue;
         };

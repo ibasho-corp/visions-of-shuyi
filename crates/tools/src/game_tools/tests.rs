@@ -396,11 +396,11 @@ fn writes_the_title_screen_and_the_same_bytes_twice() {
     assert!(summary.starts_with("frame-png: title → "), "{summary}");
     let first = fs::read(dir.join("out/title.png")).unwrap();
     let (w, h, rgba) = decode_png(&first).unwrap();
-    assert_eq!((w, h), (912, 512));
-    // The console background, opaque, in the bottom corner (the help
-    // line's row: the title's backdrop ends above it).
-    let corner = 511 * 912 * 4;
-    assert_eq!(&rgba[corner..corner + 4], &[0, 0, 0, 255]);
+    assert_eq!((w, h), (1280, 720));
+    // Opaque in the bottom corner: the title's backdrop, at 4×, covers
+    // the whole console (ticket 0267).
+    let corner = 719 * 1280 * 4;
+    assert_eq!(rgba[corner + 3], 255);
     // Something is drawn.
     assert!(rgba.chunks(4).any(|p| p[..3] != [0, 0, 0]));
     run(&dir, &options).unwrap();
@@ -562,7 +562,7 @@ fn the_map_alone_fills_the_screen() {
     assert_ne!(screen, rgba);
     // The PC's map alone: the glyph skin over the whole console.
     let (w, h, _) = picture(&["--scale", "1"]);
-    assert_eq!((w, h), (912, 512));
+    assert_eq!((w, h), (1280, 720));
     let options = parse(&["t.png", "--map"]).unwrap();
     let error = run(&dir, &options).unwrap_err();
     assert_eq!(error, "--map: no battle on screen (title)");
@@ -1297,7 +1297,7 @@ fn the_session_reads_the_battles_scene_and_paints_its_frame() {
     assert!(units.is_some_and(|u| !u.is_empty()), "{}", scene.data);
     let picture = session.picture(Some(1)).unwrap();
     let shot = frame(&Start::of(&[]).unwrap(), &script, Some(1)).unwrap();
-    assert_eq!((picture.width, picture.height), (912, 512));
+    assert_eq!((picture.width, picture.height), (1280, 720));
     assert_eq!(picture, shot.image);
 }
 

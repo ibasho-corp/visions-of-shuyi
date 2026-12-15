@@ -2,37 +2,50 @@
 source: crates/ui/src/screens/battle/keg_tests.rs
 expression: scene.to_text(&terrains) + &props
 ---
-origin (-14,-11) size 42x30
- -11: -*42
- -10: -*42
-  -9: -*42
-  -8: -*42
-  -7: -*42
-  -6: -*42
-  -5: -*42
-  -4: -*42
-  -3: -*42
-  -2: -*42
-  -1: -*42
-   0: -*14 sea*3 water*2 plain*2 forest*2 thicket*2 mountain*2 peak -*14
-   1: -*14 sea*2 water*2 plain*2 road*3 forest*2 mountain*3 -*14
-   2: -*14 sea water*2 bridge+f bridge road*3 plain*2 forest*2 plain*2 -*14
-   3: -*14 plain water*2 plain+f road plain*7 fort plain -*14
-   4: -*14 plain plain+f road+f*3 plain+f plain*3 wall*4 plain -*14
-   5: -*14 plain forest road plain+f plain fort plain*3 wall floor fort wall plain -*14
-   6: -*14 forest*2 road plain+f plain*5 wall floor*2 wall plain -*14
-   7: -*14 forest thicket road plain*6 wall*2 door wall plain -*14
-   8: -*42
-   9: -*42
-  10: -*42
-  11: -*42
-  12: -*42
-  13: -*42
-  14: -*42
-  15: -*42
-  16: -*42
-  17: -*42
-  18: -*42
+origin (-25,-17) size 65x43
+ -17: -*65
+ -16: -*65
+ -15: -*65
+ -14: -*65
+ -13: -*65
+ -12: -*65
+ -11: -*65
+ -10: -*65
+  -9: -*65
+  -8: -*65
+  -7: -*65
+  -6: -*65
+  -5: -*65
+  -4: -*65
+  -3: -*65
+  -2: -*65
+  -1: -*65
+   0: -*25 sea*3 water*2 plain*2 forest*2 thicket*2 mountain*2 peak -*26
+   1: -*25 sea*2 water*2 plain*2 road*3 forest*2 mountain*3 -*26
+   2: -*25 sea water*2 bridge+f bridge road*3 plain*2 forest*2 plain*2 -*26
+   3: -*25 plain water*2 plain+f road plain*7 fort plain -*26
+   4: -*25 plain plain+f road+f*3 plain+f plain*3 wall*4 plain -*26
+   5: -*25 plain forest road plain+f plain fort plain*3 wall floor fort wall plain -*26
+   6: -*25 forest*2 road plain+f plain*5 wall floor*2 wall plain -*26
+   7: -*25 forest thicket road plain*6 wall*2 door wall plain -*26
+   8: -*65
+   9: -*65
+  10: -*65
+  11: -*65
+  12: -*65
+  13: -*65
+  14: -*65
+  15: -*65
+  16: -*65
+  17: -*65
+  18: -*65
+  19: -*65
+  20: -*65
+  21: -*65
+  22: -*65
+  23: -*65
+  24: -*65
+  25: -*65
 units 8
   #1 Lo player exile [test_lord] (3,5) hp 19/19
   #2 Kn player guard [test_knight] (4,6) hp 20/20

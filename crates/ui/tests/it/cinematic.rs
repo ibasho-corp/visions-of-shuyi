@@ -91,13 +91,14 @@ fn the_test_cinematic_plays_cuts_to_the_logo_and_loops() {
     );
     assert_eq!(unit(&h, BRIGAND).unwrap(), brigand);
     assert_snapshot!("cinematic_mid_walk", h.snapshot());
-    // The pan's middle: the test map, narrower than the 912-pixel screen
-    // (0267), held centred (a moving pan: the cinematic's own tests).
+    // The pan's middle: the test map, narrower than the 1280-pixel screen
+    // at the shot's 4× (0267), held centred (a moving pan: the
+    // cinematic's own tests).
     h.wait(3.0 - time(&h));
     assert!((time(&h) - 3.0).abs() < 0.02, "{}", time(&h));
-    assert!((pan_x(&h) + 2.0).abs() < 0.2, "{}", pan_x(&h));
+    assert!((pan_x(&h) + 48.0).abs() < 0.2, "{}", pan_x(&h));
     let middle = h.snapshot();
-    assert!(middle.contains("--- backdrop: clip 0,0 114x32  origin -2."));
+    assert!(middle.contains("--- backdrop: clip 0,0 160x45  origin -48."));
     assert!(middle.contains("zoom 4 ---"));
     // Mid-strike: the lead, arrived beside the brigand, leans at it, and
     // the brigand flashes with less HP.
@@ -116,7 +117,7 @@ fn the_test_cinematic_plays_cuts_to_the_logo_and_loops() {
     // Just before the cut the map is still centred, and the brigand has
     // fallen: the others are still there.
     h.wait(5.9 - time(&h));
-    assert!((pan_x(&h) + 2.0).abs() < 0.2, "{}", pan_x(&h));
+    assert!((pan_x(&h) + 48.0).abs() < 0.2, "{}", pan_x(&h));
     assert_eq!(unit(&h, BRIGAND), None);
     assert_eq!(scene(&h).unwrap().units.len(), 2);
     assert_eq!(unit(&h, LEAD).unwrap().pos, Pos::new(7, 3));
@@ -156,16 +157,23 @@ fn the_test_cinematic_plays_cuts_to_the_logo_and_loops() {
         }
     );
     assert!(h.snapshot().contains("Ellery! You came back for us."));
-    // The faces: the lead reaches the middle of the screen while the lord
-    // is half in behind.
+    // The faces: the lead reaches the middle of the screen with the lord
+    // behind it, the knight still off the screen.
     h.wait(11.0 - time(&h));
+    let middle = (trpg_ui::console::PC_COLS - 34) / 2;
     for _ in 0..600 {
-        if matches!(frame(&h), Frame::Characters { x, .. } if x <= 33) {
+        if matches!(frame(&h), Frame::Characters { x, .. } if x <= middle) {
             break;
         }
         h.wait(1.0 / 240.0);
     }
-    assert_eq!(frame(&h), Frame::Characters { x: 33, step: 50 });
+    assert_eq!(
+        frame(&h),
+        Frame::Characters {
+            x: middle,
+            step: 50
+        }
+    );
     let faces = h.snapshot();
     assert!(faces.contains("Ellery") && faces.contains("Test "));
     assert!(!faces.contains("Knight"));

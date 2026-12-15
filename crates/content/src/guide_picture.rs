@@ -31,7 +31,7 @@ pub const MAX_LOOP_S: u32 = 8;
 /// The staged game's screen, in cells: the PC's console (`trpg-ui`'s
 /// `ConsoleSpec::PC`, 16:9 since ticket 0267), the only one pictures show
 /// on (the Playdate has none). A region lies inside it.
-pub const SCREEN: (i32, i32) = (114, 32);
+pub const SCREEN: (i32, i32) = (160, 45);
 
 /// A region of the staged game's screen, in cells: the part a picture is
 /// about (the cursor and its tile; a unit, its path and menu; attacker,
@@ -375,14 +375,14 @@ mod tests {
                  steps: [Wait(1.0), Show({shown})])])"
             )
         };
-        let whole = "(x: 0, y: 0, w: 114, h: 32)";
-        let corner = "(x: 113, y: 31, w: 1, h: 1)";
+        let whole = "(x: 0, y: 0, w: 160, h: 45)";
+        let corner = "(x: 159, y: 44, w: 1, h: 1)";
         assert!(refs_check(&picture(whole, corner)).is_ok());
         for bad in [
             "(x: -1, y: 0, w: 4, h: 4)",
             "(x: 0, y: -1, w: 4, h: 4)",
-            "(x: 111, y: 0, w: 4, h: 4)",
-            "(x: 0, y: 29, w: 4, h: 4)",
+            "(x: 157, y: 0, w: 4, h: 4)",
+            "(x: 0, y: 42, w: 4, h: 4)",
             "(x: 10, y: 10, w: 0, h: 4)",
             "(x: 10, y: 10, w: 4, h: 0)",
             "(x: 10, y: 10, w: -4, h: 4)",
@@ -390,7 +390,7 @@ mod tests {
         ] {
             for source in [picture(bad, whole), picture(whole, bad)] {
                 let errors = refs_check(&source).err().unwrap_or_default();
-                let off = |e: &String| e.contains("not wholly on the 114 x 32 screen");
+                let off = |e: &String| e.contains("not wholly on the 160 x 45 screen");
                 assert_eq!(
                     errors.iter().filter(|e| off(e)).count(),
                     1,

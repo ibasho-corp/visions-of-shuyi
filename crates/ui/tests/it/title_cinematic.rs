@@ -210,10 +210,10 @@ fn left_alone_the_cinematic_joins_the_song_shows_the_logo_and_loops() {
     assert_alone_at(&h, 17.0);
     // The first shot, from where the song is; then the other shots, to
     // the logo.
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     wait_until(&mut h, 53.0);
     assert_alone_at(&h, 53.0);
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     wait_until(&mut h, LOGO - 0.1);
     assert_alone_at(&h, LOGO - 0.1);
     // The logo: the menu fades in on it over half a second.
@@ -235,7 +235,7 @@ fn left_alone_the_cinematic_joins_the_song_shows_the_logo_and_loops() {
     assert_eq!(shows(&h), Shows::FromBlack);
     wait(&mut h, 1.1);
     assert_alone_at(&h, 1.5);
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     // All by itself: one request for the song, and the sounds of the
     // fight, as its combat scene plays them in a battle (ticket 0843).
     assert_eq!(music(&h), ["title"]);
@@ -692,7 +692,7 @@ fn the_storyboard_plays_shot_by_shot() {
     // starts, nobody moving, the camera drifting to them at 3×.
     wait(&mut h, SONG - 125.0 + 3.0);
     assert_alone_at(&h, song(&h));
-    let Frame::MapPan { origin_px, zoom: 3 } = frame(&h) else {
+    let Frame::MapPan { origin_px, zoom: 4 } = frame(&h) else {
         panic!("not the pan: {:?}", frame(&h));
     };
     let standing = scene(&h).map(|s| s.units);
@@ -781,7 +781,7 @@ fn the_battle_plays_as_turns_with_the_combat_scene() {
     // 5 (0:56): turn 1 at 3×. Everyone is still at the cut; then one
     // after another: the `sergeant` first, the lead next.
     wait_until(&mut h, 56.1);
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     assert_eq!(tile(&h, LEAD), Some(Pos::new(4, 12)));
     assert_eq!(tile(&h, SERGEANT), Some(Pos::new(6, 11)));
     wait_until(&mut h, 59.0);
@@ -796,7 +796,7 @@ fn the_battle_plays_as_turns_with_the_combat_scene() {
     wait_until(&mut h, 68.4);
     assert_eq!(tile(&h, ROAD_BRIGAND), Some(Pos::new(10, 10)));
     wait_until(&mut h, ROAD_FIGHT - 0.05);
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     assert_eq!(tile(&h, ROAD_BRIGAND), Some(Pos::new(9, 11)));
     let lead = scene(&h).and_then(|s| s.unit(UnitId(LEAD)).map(|u| u.hp));
     // 6 (1:09.95): the combat scene: the brigand attacks the lead, and
@@ -813,7 +813,7 @@ fn the_battle_plays_as_turns_with_the_combat_scene() {
     // back; the party moves up; the `sergeant` goes to the footbridge's
     // brigand.
     wait_until(&mut h, 75.0);
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     assert_eq!(tile(&h, ROAD_BRIGAND), None);
     assert_eq!(count(&h, Faction::Enemy), 13);
     let hurt = scene(&h).and_then(|s| s.unit(UnitId(LEAD)).map(|u| u.hp));
@@ -823,7 +823,7 @@ fn the_battle_plays_as_turns_with_the_combat_scene() {
     assert_eq!(tile(&h, LEAD), Some(Pos::new(11, 9)));
     assert_private_snapshot!(dir, "title_cinematic_7_turn_two", h.snapshot());
     wait_until(&mut h, FOOTBRIDGE_FIGHT - 0.05);
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     assert_eq!(tile(&h, SERGEANT), Some(Pos::new(5, 5)));
     assert_eq!(tile(&h, FOOTBRIDGE_BRIGAND), Some(Pos::new(5, 4)));
     // 8 (1:28.2): the combat scene: the `sergeant` attacks it, and it
@@ -849,7 +849,7 @@ fn the_battle_plays_as_turns_with_the_combat_scene() {
     assert_private_snapshot!(dir, "title_cinematic_9_footbridge", h.snapshot());
     // 10 (1:35.5): turn 3 at 3×: the party moves up to the road bridge.
     wait_until(&mut h, 102.0);
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     assert_eq!(tile(&h, LEAD), Some(Pos::new(11, 8)));
     assert_private_snapshot!(dir, "title_cinematic_10_turn_three", h.snapshot());
     // 11 (1:44.5): the whole map at 2×, the two moving on.

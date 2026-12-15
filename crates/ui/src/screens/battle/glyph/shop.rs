@@ -335,19 +335,21 @@ mod tests {
     #[test]
     fn a_long_list_scrolls_to_its_focus() {
         let rows = usize::try_from(LIST_ROWS).unwrap();
-        let buf = painted(&view(40, 39));
+        // 16 lines more than the box has rows.
+        let n = rows + 16;
+        let buf = painted(&view(n, n - 1));
         let last = TOP_ROW + LIST_ROWS - 1;
-        assert_eq!(last, 27);
-        assert_eq!(text(&buf, LIST_X, last, 3), "l39");
+        assert_eq!(last, AREA.h - 3);
+        assert_eq!(text(&buf, LIST_X, last, 3), format!("l{}", n - 1));
         // Nothing under it: a blank row, then the border.
         assert_eq!(text(&buf, LIST_X, last + 1, 3), "   ");
         assert_eq!(text(&buf, LIST_X, last + 2, 3), "═══");
         // At the top of the list, the lines past the box stay unshown.
-        let top = painted(&view(40, 0));
+        let top = painted(&view(n, 0));
         assert_eq!(text(&top, LIST_X, last, 3), format!("l{}", rows - 1));
         assert_eq!(text(&top, LIST_X, last + 1, 3), "   ");
         assert_eq!(text(&top, LIST_X, last + 2, 3), "═══");
-        let first = 40 - rows;
+        let first = n - rows;
         assert_eq!(text(&buf, LIST_X, TOP_ROW, 3), format!("l{first}"));
     }
 
@@ -381,8 +383,10 @@ mod tests {
         let c = crate::screen::tests::ctx();
         let bg = c.palette.get(UiColor::PanelBg);
         let mut v = view(9, 3);
+        // Two weapons' numbers: long enough to run past the box's right
+        // edge on any console.
         for line in &mut v.lines {
-            line.detail = "Mt 10  Hit 100  Crit 10  Rng 1-2  Wt 10".into();
+            line.detail = "Mt 10  Hit 100  Crit 10  Rng 1-2  Wt 10  ".repeat(2);
         }
         v.selling = Some(SellConfirmView {
             question: "Sell?".into(),
@@ -419,9 +423,10 @@ mod tests {
 
     #[test]
     fn the_columns_fit_in_the_box() {
-        assert_eq!(AREA, Rect::new(0, 0, PC_COLS, 30));
+        let rows = crate::screens::battle::layout::MAP_VIEW.h;
+        assert_eq!(AREA, Rect::new(0, 0, PC_COLS, rows));
         assert_eq!(TOP_ROW, 4);
-        assert_eq!(LIST_ROWS, 24);
+        assert_eq!(LIST_ROWS, rows - 6);
         // The widest weapon numbers fit inside the right border.
         let numbers = "Mt 10  Hit 100  Crit 10  Rng 1-2  Wt 10";
         let numbers = i32::try_from(text_width(numbers, &CellWidths::NARROW)).unwrap();
@@ -452,7 +457,7 @@ mod tests {
         assert_apart(&buf, &[]);
         let top = top_row(AREA_FRAMED);
         let last = top + LIST_ROWS - 1;
-        assert_eq!(text(&buf, LIST_X, last, 3), "l23");
+        assert_eq!(text(&buf, LIST_X, last, 3), format!("l{}", LIST_ROWS - 1));
         assert_eq!(last, AREA_FRAMED.y + AREA_FRAMED.h - 2, "over the border");
         v.selling = Some(SellConfirmView {
             question: "Sell?".into(),

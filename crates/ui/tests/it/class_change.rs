@@ -31,11 +31,11 @@ fn row(h: &Harness, y: i32) -> String {
 
 /// Whether some row of the screen contains `text`.
 fn shows(h: &Harness, text: &str) -> bool {
-    (0..32).any(|y| row(h, y).contains(text))
+    (0..trpg_ui::console::PC_ROWS).any(|y| row(h, y).contains(text))
 }
 
 fn help(h: &Harness) -> String {
-    row(h, 31)
+    row(h, trpg_ui::console::PC_ROWS - 1)
 }
 
 /// Promote the knight into the second branch: the class changes and the

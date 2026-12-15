@@ -502,7 +502,9 @@ mod tests {
 
     #[test]
     fn a_frame_cut_by_a_fill_painted_after_it_is_found() {
-        let mut buf = painted(&[(Rect::new(10, 1, 30, 29), None)]);
+        // To the row over the battle's help bar.
+        let help_bar = crate::screens::battle::layout::HELP_BAR;
+        let mut buf = painted(&[(Rect::new(10, 1, 30, help_bar.y - 1), None)]);
         // As the battle's help bar is, over the frame's bottom.
         let black = Rgb::new(0, 0, 0);
         buf.fill_rect(

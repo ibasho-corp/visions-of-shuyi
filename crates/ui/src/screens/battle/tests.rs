@@ -2,9 +2,11 @@
 
 use insta::assert_snapshot;
 
-use trpg_core::{BattleMap, Grid, Objective, Phase, TerrainId, Unit};
+use trpg_core::{BattleMap, Grid, Objective, Phase, Unit};
 
-use super::testing::{battle, frame, quick, step, vaulted, wait};
+use super::testing::{
+    BIG, SMALL_ORIGIN, VIEW_TILES, battle, big_map, frame, quick, step, vaulted, wait,
+};
 use super::view::{MenuPlace, PanelUnitView, PanelView, TerrainView};
 use super::*;
 use crate::audio::CURSOR_MOVE;
@@ -102,9 +104,9 @@ fn camera_starts_on_the_first_player_unit() {
     let c = ctx();
     let s = quick();
     // test_small is smaller than the viewport: centred.
-    assert_eq!(s.camera().origin, Pos::new(-14, -11));
+    assert_eq!(s.camera().origin, SMALL_ORIGIN);
     assert_eq!(s.state().units().len(), 8);
-    let big = BattleMap::new("Big", Grid::filled(64, 40, TerrainId(0)));
+    let big = big_map();
     let units = s.state().units().to_vec();
     let camera = |units: Vec<Unit>| {
         BattleScreen::new(battle(&c, big.clone(), units))
@@ -114,11 +116,11 @@ fn camera_starts_on_the_first_player_unit() {
     // Lord at (3, 5): clamped to the top-left.
     assert_eq!(camera(units.clone()), Pos::new(0, 0));
     let mut far = units.clone();
-    far[0].pos = Pos::new(60, 30);
+    far[0].pos = Pos::new(BIG.0 - 4, BIG.1 - 10);
     assert_eq!(camera(far), Pos::new(22, 10));
     let mut enemies_only = units;
     enemies_only.retain(|u| u.faction != Faction::Player);
-    // Map centre (32, 20).
+    // Centred on the map's centre.
     assert_eq!(camera(enemies_only), Pos::new(11, 5));
 }
 
@@ -253,7 +255,7 @@ fn cursor_moves_one_tile_per_step_and_stays_on_the_map() {
         &[Action::Confirm, Action::Info, Action::DangerZone],
     );
     assert_eq!(s.cursor().pos, Pos::new(13, 7));
-    assert_eq!(s.camera().origin, Pos::new(-14, -11));
+    assert_eq!(s.camera().origin, SMALL_ORIGIN);
 }
 
 #[test]
@@ -318,26 +320,28 @@ fn cycling_does_nothing_without_ready_units_and_scrolls_the_camera() {
     for u in &mut units {
         u.acted = u.faction == Faction::Player;
     }
-    let map = BattleMap::new("Big", Grid::filled(64, 40, TerrainId(0)));
+    let map = big_map();
     let mut s = BattleScreen::new(battle(&c, map.clone(), units.clone()));
     step(&mut s, &mut ctx_, &[Action::NextUnit, Action::PrevUnit]);
     assert_eq!(s.cursor().pos, Pos::new(3, 5));
     // A ready unit far away: the camera follows the jump.
     units[1].acted = false;
-    units[1].pos = Pos::new(60, 35);
+    let far = Pos::new(BIG.0 - 4, BIG.1 - 5);
+    units[1].pos = far;
     let mut s = BattleScreen::new(battle(&c, map, units));
     // (Past the mage, the one unit between the lord and it.)
     step(&mut s, &mut ctx_, &[Action::NextUnit, Action::NextUnit]);
-    assert_eq!(s.cursor().pos, Pos::new(60, 35));
+    assert_eq!(s.cursor().pos, far);
     // Scrolled just enough to keep it 3 tiles from the edges.
     assert_eq!(s.camera().origin, Pos::new(22, 9));
 }
 
-/// The Quick Battle's units on a 64 × 40 plain, in the harness.
+/// The Quick Battle's units on a plain bigger than the view ([`BIG`]), in
+/// the harness.
 fn big_battle_harness() -> Harness {
     let c = ctx();
     let units = quick_battle(&c.game.content).unwrap().units().to_vec();
-    let map = BattleMap::new("Big", Grid::filled(64, 40, TerrainId(0)));
+    let map = big_map();
     Harness::with_screen(Box::new(BattleScreen::new(battle(&c, map, units))))
 }
 
@@ -394,18 +398,20 @@ fn harness_hold_repeats_with_the_keymap_timing_and_scrolls() {
     // 1 press + repeats at 300 ms, then every 55 ms: 18 tiles, to x = 21.
     assert_eq!(moves(1200), 18);
     assert_eq!(cursor_in_view(&h), (3 + 18, 5));
-    h.hold("Right", 1.2);
-    // x = 39: the camera keeps it 3 tiles from the right edge.
-    let x = 3 + 2 * moves(1200);
+    h.hold("Right", 2.5);
+    // x = 63, past the view's right margin: the camera keeps it 3 tiles
+    // from the right edge.
+    let x = 3 + moves(1200) + moves(2500);
     let view_w = h.map_scene().unwrap().size.0;
-    assert_eq!(view_w, 42);
+    assert_eq!(view_w, VIEW_TILES.0);
     let origin = x - (view_w - 1 - Camera::MARGIN);
+    assert!(origin > 0, "{origin}");
     assert_eq!(cursor_in_view(&h), (x - origin, 5));
     // Far right, then back: the cursor stops at the edge and the
     // camera shows the map's last columns, then scrolls back.
-    h.hold("Right", 3.0).hold("Down", 3.0);
-    assert_eq!(cursor_in_view(&h), (41, 29));
-    h.hold("Left", 4.0).hold("Up", 3.0);
+    h.hold("Right", 3.0).hold("Down", 4.0);
+    assert_eq!(cursor_in_view(&h), (VIEW_TILES.0 - 1, VIEW_TILES.1 - 1));
+    h.hold("Left", 5.0).hold("Up", 4.0);
     assert_eq!(cursor_in_view(&h), (0, 0));
 }
 
@@ -629,49 +635,58 @@ fn terrain_tiles_use_their_two_glyphs_and_colours() {
     let s = quick();
     let buf = render(&s, &c);
     let p = &c.palette;
-    // Tile (0, 0) is sea, drawn at cell (28, 11).
+    // Tile (0, 0) is sea, drawn two cells a tile right of the camera's
+    // left column and a row a tile down.
+    let (x0, y0) = (-2 * SMALL_ORIGIN.x, -SMALL_ORIGIN.y);
     let display = &c.game.content.terrain.display;
     let sea = display.get(display.id_of("sea").unwrap()).unwrap();
-    let cell = |x| *buf.get(x, 11).unwrap();
-    for x in [28, 29] {
-        assert_eq!(cell(x).glyph, sea.glyphs[usize::try_from(x - 28).unwrap()]);
+    let cell = |x| *buf.get(x, y0).unwrap();
+    for x in [x0, x0 + 1] {
+        assert_eq!(cell(x).glyph, sea.glyphs[usize::try_from(x - x0).unwrap()]);
         assert_eq!(Some(cell(x).fg), p.lookup(&sea.fg));
         assert_eq!(Some(cell(x).bg), p.lookup(&sea.bg));
     }
     // Left of the map: blank.
     assert_eq!(
-        cell(27),
+        cell(x0 - 1),
         Cell::new(' ', p.get(UiColor::Text), p.get(UiColor::Black))
     );
 }
 
-/// A 64 × 40 map of stripes, a unit in the bottom-right corner and the
-/// cursor and camera moved there.
+/// A map of stripes bigger than the view ([`BIG`]), a unit in the
+/// bottom-right corner and the cursor and camera moved there.
 #[test]
 fn large_map_scrolled_to_bottom_right_snapshot() {
     let c = ctx();
     let display = &c.game.content.terrain.display;
     let ids = ["plain", "forest", "road", "water", "mountain"].map(|t| display.id_of(t).unwrap());
-    let cells = (0..40)
-        .flat_map(|y: usize| (0..64).map(move |x: usize| ids[(x / 3 + y / 2) % ids.len()]))
+    let (w, h) = (
+        BIG.0.cast_unsigned() as usize,
+        BIG.1.cast_unsigned() as usize,
+    );
+    let cells = (0..h)
+        .flat_map(|y: usize| (0..w).map(move |x: usize| ids[(x / 3 + y / 2) % ids.len()]))
         .collect();
+    let corner = Pos::new(BIG.0 - 1, BIG.1 - 1);
     let mut units = quick_battle(&c.game.content).unwrap().units().to_vec();
     // The camera starts on the lord at (3, 5), top-left.
-    units[5].pos = Pos::new(63, 39);
+    units[5].pos = corner;
     let cornered = units[5].id;
     units[3].pos = Pos::new(30, 12);
     units[4].pos = Pos::new(28, 9); // Above the viewport: not drawn.
-    let map = BattleMap::new("Stripes", Grid::from_cells(64, 40, cells).unwrap());
+    let side = |n: i32| u16::try_from(n).unwrap();
+    let grid = Grid::from_cells(side(BIG.0), side(BIG.1), cells).unwrap();
+    let map = BattleMap::new("Stripes", grid);
     let mut s = BattleScreen::new(battle(&c, map, units));
     assert_eq!(s.camera().origin, Pos::new(0, 0));
-    s.cursor.jump(Pos::new(63, 39));
-    s.follow(Pos::new(63, 39));
+    s.cursor.jump(corner);
+    s.follow(corner);
     assert_eq!(s.camera().origin, Pos::new(22, 10));
     // The corner unit sits in the viewport's last tile.
     let scene = s.scene(&c);
-    let corner = Pos::new(63, 39);
-    assert_eq!(scene.size, (42, 30));
-    assert_eq!(scene.offset(corner), Some((41, 29)));
+    assert_eq!(scene.size, VIEW_TILES);
+    let last = (VIEW_TILES.0 - 1, VIEW_TILES.1 - 1);
+    assert_eq!(scene.offset(corner), Some(last));
     assert_eq!(scene.unit_at(corner).map(|u| u.id), Some(cornered));
     assert_snapshot!(layout::snap(&render(&s, &c), &c, layout::MAP_VIEW));
 }
@@ -898,7 +913,9 @@ fn the_info_hint_names_the_unit_or_says_unit_info() {
     };
     let line = "arrows move · f move here · d cancel · e ";
     assert_eq!(named(40), format!("{line}{}'s info", "B".repeat(40)));
-    assert_eq!(named(70), format!("{line}unit info"));
+    // A name as wide as the screen never fits.
+    let wide = usize::try_from(crate::console::PC_COLS).unwrap();
+    assert_eq!(named(wide), format!("{line}unit info"));
 }
 
 /// 1307: the name is shown exactly while the line fits the help row (from

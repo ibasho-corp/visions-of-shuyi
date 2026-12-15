@@ -2,11 +2,11 @@
 source: crates/ui/tests/it/key_caps.rs
 expression: h.snapshot_of(HELP_BAR)
 ---
- W  danger zone: OFF                                                  Shift+Space  auto-end: OFF                  
- F  select · E  info · S  next unit · R  rewind · D  menu             Space  end turn                    F2 debug 
+ W  danger zone: OFF                                                  Shift+Space  auto-end: OFF                                                                
+ F  select · E  info · S  next unit · R  rewind · D  menu             Space  end turn                                                                  F2 debug 
 --- colours ---
-aaabbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaa
-aaabbbbbbbbbbaabbbbbbbbaabbbbbbbbbbbbbaabbbbbbbbbbaabbbbbbbbbbbbbbbbbbaaaaaabbbbbbbbbaaaaaaaaaaaaaaaaaaaabbbbbbbba
+aaabbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaabbbbbbbbbbaabbbbbbbbaabbbbbbbbbbbbbaabbbbbbbbbbaabbbbbbbbbbbbbbbbbbaaaaaabbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbba
 --- legend ---
 a = fg:text bg:black
 b = fg:text_dim bg:black

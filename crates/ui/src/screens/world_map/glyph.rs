@@ -397,10 +397,10 @@ mod tests {
     fn a_small_map_is_centred() {
         let ctx = crate::screen::tests::ctx();
         let maps = &ctx.game.content.worldmaps;
-        // 70 × 30 in 84 × 30.
-        assert_eq!(origin(&maps["test_world"]), (7, 0));
-        // 40 × 12 in 84 × 30.
-        assert_eq!(origin(&maps["test_world_2"]), (22, 9));
+        let area = crate::screens::battle::layout::MAP_VIEW;
+        let centred = |w: i32, h: i32| ((area.w - w) / 2, (area.h - h) / 2);
+        assert_eq!(origin(&maps["test_world"]), centred(70, 30));
+        assert_eq!(origin(&maps["test_world_2"]), centred(40, 12));
     }
 
     /// Each sparse ground shows its glyph below its threshold and not at

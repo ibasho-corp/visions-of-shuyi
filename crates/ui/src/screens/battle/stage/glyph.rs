@@ -24,14 +24,18 @@ use crate::screens::battle::units::{faction_color, paint_hp_bar};
 
 /// Console pixels per picture pixel.
 pub const ZOOM: u32 = 2;
-/// The whole stage, in cells: the map view and the side panel, which says
-/// nothing during a fight that the plates don't.
+/// The whole stage, in cells: the width of the map view and the side
+/// panel, which says nothing during a fight that the plates don't, and
+/// [`STAGE_ROWS`] of their height, in its middle (until the fight's
+/// pictures grow to fill it, ticket 1522).
 pub const STAGE: Rect = Rect::new(
     MAP_VIEW.x,
-    MAP_VIEW.y,
+    MAP_VIEW.y + (MAP_VIEW.h - STAGE_ROWS) / 2,
     MAP_VIEW.w + SIDE_PANEL.w,
-    MAP_VIEW.h,
+    STAGE_ROWS,
 );
+/// How many rows the stage has: the scene's and the plates'.
+pub const STAGE_ROWS: i32 = SCENE_ROWS + 6;
 /// Rows of the pictures' part of the stage, from its top.
 pub const SCENE_ROWS: i32 = 24;
 /// The pictures' part of the stage, in cells.
@@ -253,6 +257,10 @@ fn plate(ctx: &Ctx, buf: &mut GlyphBuffer, slot: i32, fighter: &FighterView) {
 pub fn paint(ctx: &Ctx, view: &StageView, buf: &mut GlyphBuffer) {
     let c = |u| ctx.palette.get(u);
     let (bg, white) = (c(UiColor::PanelBg), c(UiColor::White));
+    // The rows over and under the stage go dark too: the map isn't seen
+    // around the fight.
+    let around = Rect::new(STAGE.x, MAP_VIEW.y, STAGE.w, MAP_VIEW.h);
+    buf.fill_rect(around, Cell::new(' ', c(UiColor::Text), c(UiColor::Black)));
     buf.fill_rect(STAGE, Cell::new(' ', c(UiColor::Text), bg));
     let scene = scene_px();
     if let Some(backdrop) = view.backdrop {

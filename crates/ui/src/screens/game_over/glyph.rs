@@ -25,12 +25,16 @@ use shuyi_ui::float::Float;
 use shuyi_ui::screens::print_centered_styled;
 use shuyi_ui::text::StyledText;
 
+/// How far the words and the menu sit below where they did on the old
+/// 32-row screen: none, so they stay under the logo, which keeps its
+/// place at the top as on the title.
+const DOWN: i32 = 0;
 /// Row of "To be continued"'s heading.
-const HEADING_ROW: i32 = 10;
+const HEADING_ROW: i32 = DOWN + 10;
 /// Top row of Game Over's words ([`words_sprite`] says it in words).
-const WORDS_ROW: i32 = 19;
+const WORDS_ROW: i32 = DOWN + 19;
 /// Top row of Game Over's menu.
-const MENU_ROW: i32 = 24;
+const MENU_ROW: i32 = DOWN + 24;
 
 /// The part of the animation in which the lost battle fades out, as
 /// shares of it: from, to.
@@ -254,8 +258,10 @@ mod tests {
         let gold = words_sprite(words, words_size);
         assert_eq!(buf.sprites(), [grey, gold]);
         assert_eq!(gold.src, PxRect::new(0, 0, 52, 7));
-        // Centred on the console's 912 px: (912 - 416) / 2.
-        assert_eq!(gold.dest, PxRect::new(248, 304, 416, 56));
+        // Centred on the console, on the words' row.
+        let console_w = ConsoleSpec::PC.px().0;
+        let y = WORDS_ROW * i32::from(ConsoleSpec::PC.cell_h);
+        assert_eq!(gold.dest, PxRect::new((console_w - 416) / 2, y, 416, 56));
         assert_eq!(
             (gold.layer, gold.flip_x, gold.opacity, gold.paint),
             (Layer::Over, false, 255, Paint::Image)
@@ -265,7 +271,7 @@ mod tests {
         // Another size is centred too, on the same row.
         assert_eq!(
             words_sprite(words, (10, 4)).dest,
-            PxRect::new(416, 304, 80, 32)
+            PxRect::new((console_w - 80) / 2, y, 80, 32)
         );
         // The menu under the words, clear of them; the help at the bottom.
         assert!(gold.dest.y + gold.dest.h <= MENU_ROW * i32::from(ConsoleSpec::PC.cell_h));
@@ -283,7 +289,7 @@ mod tests {
         let old = stale(&c);
         assert!(
             (0..i32::from(ConsoleSpec::PC.rows))
-                .all(|y| (0..100).all(|x| buf.get(x, y) != Some(&old)))
+                .all(|y| (0..crate::console::PC_COLS).all(|x| buf.get(x, y) != Some(&old)))
         );
     }
 
@@ -313,7 +319,7 @@ mod tests {
         let buf = painted(&c, 90);
         assert!(
             (0..i32::from(ConsoleSpec::PC.rows))
-                .all(|y| (0..100).all(|x| buf.get(x, y) == Some(&empty)))
+                .all(|y| (0..crate::console::PC_COLS).all(|x| buf.get(x, y) == Some(&empty)))
         );
     }
 
@@ -378,7 +384,8 @@ mod tests {
         let buf = painted(&c, FULL);
         let words = buf.sprites()[1];
         assert_eq!((words.image, words.src), (copy, PxRect::new(0, 0, 23, 7)));
-        assert_eq!(words.dest, PxRect::new(364, 304, 184, 56));
+        let (console_w, y) = (ConsoleSpec::PC.px().0, WORDS_ROW * 16);
+        assert_eq!(words.dest, PxRect::new((console_w - 184) / 2, y, 184, 56));
         assert!((0..i32::from(ConsoleSpec::PC.rows)).all(|y| !row(&buf, y).contains("OVER")));
         // Without debug tools the test pack isn't shown: English again.
         c.debug_tools = false;
@@ -441,7 +448,7 @@ mod tests {
         let old = stale(&c);
         assert!(
             (0..i32::from(ConsoleSpec::PC.rows))
-                .all(|y| (0..100).all(|x| buf.get(x, y) != Some(&old)))
+                .all(|y| (0..crate::console::PC_COLS).all(|x| buf.get(x, y) != Some(&old)))
         );
     }
 

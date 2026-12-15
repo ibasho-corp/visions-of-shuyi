@@ -340,7 +340,7 @@ upload key is the secret `BUTLER_API_KEY`.
   tick **This file will be played in the browser** for the `web` upload, set
   the embed size to 1280×720 and tick **Fullscreen button** (Nick's
   setting, 2026-11-12), **Save**. 1280×720 is the game's own 16:9 shape
-  (114 × 32 cells, ticket 0267), so the windowed web game fills it with no
+  (1280 × 720, ticket 0267), so the windowed web game fills it with no
   bars. On the Windows project's, tick **Windows** for the `windows`
   upload, **Save**.
 - **Change the web demo's password:** **Edit game → Visibility & access →

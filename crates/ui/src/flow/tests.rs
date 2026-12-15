@@ -237,8 +237,8 @@ fn a_battle_has_the_look_its_maps_file_names() {
 /// Whether some row of the screen contains `text`.
 fn shows(h: &Harness, text: &str) -> bool {
     let buf = h.game().buffer();
-    (0..32).any(|y| {
-        (0..100)
+    (0..crate::console::PC_ROWS).any(|y| {
+        (0..crate::console::PC_COLS)
             .map(|x| buf.get(x, y).map_or(' ', |c| c.glyph))
             .collect::<String>()
             .contains(text)

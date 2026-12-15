@@ -2,69 +2,95 @@
 source: crates/ui/tests/it/key_caps.rs
 expression: h.snapshot()
 ---
-                                                                                                                  
-  Preparations                               Loadouts      Pack      Shop      Options      Fight!                
-                                                                                                                  
-┌─ Units ──────┐┌─ Test Lord · Exile ──────────────┐┌─ Stock: weapons ───────────────────────────────────────────┐
-│ Test Lord    ││ Weapon     Iron Sword      20/20 ││ (put back in stock)                                        │
-│ Test Knight  ││ Weapon     Steel Sword     25/25 ││ Steel Spear     can't use spears                           │
-│ Test Archer  ││ Weapon     -                     ││ Iron Axe        can't use axes                             │
-│ Test Mage    ││ Armor      Leather Vest          ││ Iron Sword      Mt 5 Hit 90 Wt 2 Rng1 20/20                │
-│ Test Scout   ││ Accessory  -                     ││                                                            │
-│              ││                                  ││                                                            │
-│              ││ AS 5 with Iron Sword             ││                                                            │
-│              ││                                  ││                                                            │
-│              ││                                  ││                                                            │
-│              ││                                  ││                                                            │
-│              ││                                  ││                                                            │
-│              ││                                  ││                                                            │
-│              ││                                  ││                                                            │
-│              ││                                  ││                                                            │
-│              ││                                  ││                                                            │
-│              ││                                  ││                                                            │
-│              ││                                  ││                                                            │
-│              ││                                  ││                                                            │
-│              ││                                  ││                                                            │
-│              ││                                  ││                                                            │
-│              ││                                  ││                                                            │
-│              ││                                  ││                                                            │
-│              ││                                  ││                                                            │
-└──────────────┘└──────────────────────────────────┘└────────────────────────────────────────────────────────────┘
-                                                                                                                  
-                                                                                                                  
-                                                                                                                  
+                                                                                                                                                                
+  Preparations                                                                             Loadouts      Pack      Shop      Options      Fight!                
+                                                                                                                                                                
+┌─ Units ──────┐┌─ Test Lord · Exile ──────────────┐┌─ Stock: weapons ─────────────────────────────────────────────────────────────────────────────────────────┐
+│ Test Lord    ││ Weapon     Iron Sword      20/20 ││ (put back in stock)                                                                                      │
+│ Test Knight  ││ Weapon     Steel Sword     25/25 ││ Steel Spear     can't use spears                                                                         │
+│ Test Archer  ││ Weapon     -                     ││ Iron Axe        can't use axes                                                                           │
+│ Test Mage    ││ Armor      Leather Vest          ││ Iron Sword      Mt 5 Hit 90 Wt 2 Rng1 20/20                                                              │
+│ Test Scout   ││ Accessory  -                     ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││ AS 5 with Iron Sword             ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+│              ││                                  ││                                                                                                          │
+└──────────────┘└──────────────────────────────────┘└──────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+                                                                                                                                                                
+                                                                                                                                                                
+                                                                                                                                                                
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aabbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-ddeeeeeeedddddddddeeeeeeeeeeeeeeeeeeedddddddddddddddddeeeeeeeeeeeeeeeedddddddddddddddddddddddddddddddddddddddddddd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dggggggggggggggddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aabbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ddeeeeeeedddddddddeeeeeeeeeeeeeeeeeeedddddddddddddddddeeeeeeeeeeeeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dggggggggggggggddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dffffffffffffffddffffffffffffffffffffffffffffffffffddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:text_highlight bg:black

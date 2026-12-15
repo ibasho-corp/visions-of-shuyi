@@ -26,14 +26,14 @@ fn drawn(s: &ResultsScreen) -> GlyphBuffer {
 }
 
 fn row_text(buf: &GlyphBuffer, y: i32) -> String {
-    let row: String = (0..100)
+    let row: String = (0..crate::console::PC_COLS)
         .map(|x| buf.get(x, y).map_or(' ', |c| c.glyph))
         .collect();
     row.trim().to_owned()
 }
 
 fn shows(buf: &GlyphBuffer, text: &str) -> bool {
-    (0..32).any(|y| row_text(buf, y).contains(text))
+    (0..crate::console::PC_ROWS).any(|y| row_text(buf, y).contains(text))
 }
 
 #[test]
@@ -75,7 +75,8 @@ fn the_level_up_page_is_moved_from_the_map_view_to_the_middle_of_the_screen() {
     press(&mut s, Action::Confirm);
     let buf = drawn(&s);
     assert!(!shows(&buf, "Gold for clearing the map"));
-    let x = LEVEL_TEXT_X + 15;
+    // The map view's page in the middle of the screen's width.
+    let x = LEVEL_TEXT_X + (crate::console::PC_COLS - MAP_VIEW.w) / 2;
     let banner: String = (x..x + 9)
         .map(|x| buf.get(x, LEVEL_BANNER_ROW).unwrap().glyph)
         .collect();

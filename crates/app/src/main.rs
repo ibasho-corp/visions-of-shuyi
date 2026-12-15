@@ -28,11 +28,11 @@ const _: () = assert!(
      alone, with `-p trpg-app` (ADR-0057)"
 );
 
-/// The window: the console at 2x plus a margin of 40 pixels, since the
-/// framebuffer can come out a pixel smaller than asked, which would drop
-/// to 1x (ticket 1283). Its title and icon are `shuyi.ron`'s `app`
-/// (tickets 1199, 1201).
-const WINDOW: Window = Window::console(APP.name, ConsoleSpec::PC, 2, 40).with_icon(APP.window_icon);
+/// The window: the console at 1x (1280 x 720, ticket 0267) plus a margin
+/// of 40 pixels, since the framebuffer can come out a pixel smaller than
+/// asked, which would shrink it (ticket 1283). Its title and icon are
+/// `shuyi.ron`'s `app` (tickets 1199, 1201).
+const WINDOW: Window = Window::console(APP.name, ConsoleSpec::PC, 1, 40).with_icon(APP.window_icon);
 
 /// The storage's name: never change it, or every player's saves are lost
 /// (`localStorage` keys under `tactical-rpg/` on the web, the folder

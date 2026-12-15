@@ -19,7 +19,7 @@ completed:
 frame its `frame-png` arguments draw with the bought art. Their test,
 `the_readme_s_shots_are_what_the_game_draws` (`crates/tools/src/game_tools/tests.rs`),
 runs only with `--features private-assets`, which the gates never turn
-on, so the shots drifted unseen. Ticket 0267 (the 16:9 console, 114 × 32
+on, so the shots drifted unseen. Ticket 0267 (the 16:9 console, 160 × 45
 cells, ADR-0145) re-shot them with `cargo shuyi frame-png --shots` and
 found that, already at its base commit:
 
@@ -34,7 +34,7 @@ found that, already at its base commit:
 
 0267 kept the old stills (800 × 512 wide, `shots/*.png`) rather than
 commit shots of the wrong screens. This ticket fixes the steps and
-re-shoots them on the 16:9 console (1824 × 1024 at scale 2).
+re-shoots them on the 16:9 console (2560 × 1440 at scale 2).
 
 ## Nick input
 
@@ -71,7 +71,7 @@ None. Verified by the shots' test and the stills themselves.
 
 ## Acceptance criteria
 
-- [ ] Every `shots/*.png` is 1824 × 1024 and shows the screen its name
+- [ ] Every `shots/*.png` is 2560 × 1440 and shows the screen its name
   says (the PR shows each).
 - [ ] `cargo test -p trpg-tools --features private-assets the_readme_s_shots`
   passes.

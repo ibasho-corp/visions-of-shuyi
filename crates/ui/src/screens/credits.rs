@@ -35,7 +35,8 @@ use crate::widgets::word_wrap;
 pub const TITLE: &str = "credits.title";
 
 /// Rows of the list on screen at once.
-const LIST_H: usize = 25;
+#[allow(clippy::cast_sign_loss)] // a console has rows
+const LIST_H: usize = (crate::console::PC_ROWS - 7) as usize;
 
 /// Seconds between rows while the list rolls by itself (*tunable*): an
 /// entry is three rows, so one goes by every second and a half.

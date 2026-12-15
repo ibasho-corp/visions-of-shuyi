@@ -233,12 +233,13 @@ fn auto_end_falls_back_one_separator_after_danger_zone() {
     // In its column when it fits.
     let t = row_of("d".to_owned(), "auto-end".to_owned(), 40);
     assert_eq!(t, Some(("auto-end".to_owned(), 40)));
-    // The row holds 112 characters (columns 1 to 112 of 114): ending on
-    // the 112th fits, one more falls back.
-    assert_eq!(TogglesView::ROOM, 112);
-    let t = row_of("d".to_owned(), "auto-end".to_owned(), 104);
-    assert_eq!(t, Some(("auto-end".to_owned(), 104)));
-    let t = row_of("d".to_owned(), "auto-end!".to_owned(), 104);
+    // The row holds all but its first and last columns: ending on the
+    // last of them fits, one more falls back.
+    let room = TogglesView::ROOM;
+    assert_eq!(room, usize::try_from(HELP_BAR.w - 2).unwrap());
+    let t = row_of("d".to_owned(), "auto-end".to_owned(), room - 8);
+    assert_eq!(t, Some(("auto-end".to_owned(), room - 8)));
+    let t = row_of("d".to_owned(), "auto-end!".to_owned(), room - 8);
     assert_eq!(t, Some(("auto-end!".to_owned(), 1 + sep)));
     // Left out when it fits nowhere.
     let long = "x".repeat(TogglesView::ROOM);

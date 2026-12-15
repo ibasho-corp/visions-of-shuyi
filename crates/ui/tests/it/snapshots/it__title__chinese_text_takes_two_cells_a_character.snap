@@ -2,16 +2,13 @@
 source: crates/ui/tests/it/title.rs
 expression: "h.snapshot_of(trpg_ui::glyph_buffer::Rect::new(0, y, w, 1))"
 ---
-                                          游戏上次意外关闭，已保存报告。                                          
+                                                                 游戏上次意外关闭，已保存报告。                                                                 
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:text_dim bg:panel_bg
 c = fg:hp_low bg:panel_bg
 --- overlays ---
-under sprite 120,-448 672x496  title/fields_b_day.png 0,0 336x248 clip=120,0 208x16
-under sprite 120,-448 672x496  title/fields_b_day.png 0,0 336x248 clip=584,0 208x16
-under sprite 0,-448 120x496  title/fields_b_day.png 0,0 60x248 flip clip=0,0 120x16
-under sprite 792,-448 120x496  title/fields_b_day.png 276,0 60x248 flip clip=792,0 120x16
-under sprite 40,-160 104x208  title/campfire.png 0,0 26x52 clip=40,0 104x16
+under sprite -32,-584 1344x992  title/fields_b_day.png 0,0 336x248 clip=0,0 512x16
+under sprite -32,-584 1344x992  title/fields_b_day.png 0,0 336x248 clip=768,0 512x16

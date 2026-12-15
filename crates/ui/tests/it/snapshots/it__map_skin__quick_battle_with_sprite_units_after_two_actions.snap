@@ -2,67 +2,93 @@
 source: crates/ui/tests/it/map_skin.rs
 expression: h.snapshot_of(MAP_VIEW)
 ---
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                            ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                            
-                            ≈≈≈≈≈≈≈≈....··  ··♣♣♣♣^^^^^^                            
-                            ≈≈≈≈≈≈====······  ..♣♣♣♣....                            
-                            ..≈≈≈≈..··..............╦╦..                            
-                            ....······  ..  ..▓▓▓▓▓▓▓▓..                            
-                            ..♣♣··  ..╦╦......▓▓░░╦╦▓▓..                            
-                            ♣♣♣♣··    ........▓▓░░░░▓▓..                            
-                            ♣♣♠♠··..........  ▓▓▓▓▐▌▓▓..                            
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
-                                                                                    
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                  ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                                                    
+                                                  ≈≈≈≈≈≈≈≈....··  ··♣♣♣♣^^^^^^                                                    
+                                                  ≈≈≈≈≈≈====······  ..♣♣♣♣....                                                    
+                                                  ..≈≈≈≈..··..............╦╦..                                                    
+                                                  ....······  ..  ..▓▓▓▓▓▓▓▓..                                                    
+                                                  ..♣♣··  ..╦╦......▓▓░░╦╦▓▓..                                                    
+                                                  ♣♣♣♣··    ........▓▓░░░░▓▓..                                                    
+                                                  ♣♣♠♠··..........  ▓▓▓▓▐▌▓▓..                                                    
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbccccddddeeeeffffgggghhaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbccccddddiiiiiieeeeggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaabbccccjjjjiiiiiiddddeeeeddddaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaddccccddiiddddddddddddddkkddaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaddddiiiiiiddddddddllllllllddaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaddeeiiddddkkddddddllmmkkllddaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeiiddddddddddddllmmmmllddaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaeeffiiddddddddddddllllnnllddaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbccccddddeeeeffffgggghhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbccccddddiiiiiieeeeggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbccccjjjjiiiiiiddddeeeeddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddccccddiiddddddddddddddkkddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddddiiiiiiddddddddllllllllddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddeeiiddddkkddddddllmmkkllddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeiiddddddddddddllmmmmllddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeffiiddddddddddddllllnnllddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:water bg:sea
@@ -79,64 +105,64 @@ l = fg:stone bg:stone_bg
 m = fg:floor bg:floor_bg
 n = fg:wood bg:stone_bg
 --- overlays ---
-over  sprite 336,185 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
-over  sprite 336,187 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
-over  sprite 335,186 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
-over  sprite 337,186 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
-over  sprite 336,186 16x20  tilesets/test_units/raider.png 16,0 16x20
-over  sprite 352,201 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
-over  sprite 352,203 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
-over  sprite 351,202 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy clip=351,208 1x14
-over  sprite 351,202 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy clip=352,202 15x20
-over  sprite 353,202 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
-over  sprite 352,202 16x20  tilesets/test_units/brigand.png 16,0 16x20
-over  sprite 304,233 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=#3f4967
-over  sprite 304,235 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=#3f4967
-over  sprite 303,234 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=#3f4967
-over  sprite 305,234 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=#3f4967
-over  sprite 304,234 16x20  tilesets/test_units/archer.png 16,0 16x20 dimmed
-over  sprite 336,233 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
-over  sprite 336,235 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
-over  sprite 335,234 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
-over  sprite 337,234 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
-over  sprite 336,234 16x20  tilesets/test_units/brigand.png 16,0 16x20
-over  sprite 272,249 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline
-over  sprite 272,251 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline
-over  sprite 271,250 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline
-over  sprite 273,250 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline
-over  sprite 272,250 16x20  tilesets/test_units/exile.png 16,0 16x20
-over  sprite 288,265 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=#3f4967
-over  sprite 288,267 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=#3f4967
-over  sprite 287,266 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=#3f4967 clip=287,272 1x14
-over  sprite 287,266 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=#3f4967 clip=288,266 15x20
-over  sprite 289,266 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=#3f4967
-over  sprite 288,266 16x20  tilesets/test_units/guard.png 16,0 16x20 dimmed
-over  sprite 272,265 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=272,272 16x13
-over  sprite 272,267 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=272,272 16x15
-over  sprite 271,266 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=271,272 16x14
-over  sprite 273,266 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=273,272 16x14
-over  sprite 272,266 16x20  tilesets/test_units/mage.png 16,0 16x20 clip=272,272 16x14
-over  sprite 352,281 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
-over  sprite 352,283 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
-over  sprite 351,282 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
-over  sprite 353,282 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
-over  sprite 352,282 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20
-over  273,270 14x2  hp_high
-over  289,286 14x2  hp_high
-over  sprite 298,269 7x7  images/effect_marks.png 0,0 7x7 dimmed
-over  305,254 14x2  hp_high
-over  353,222 14x2  hp_high
-over  337,254 8x2  hp_mid
-over  345,254 6x2  black
-over  sprite 346,237 7x7  images/effect_marks.png 7,0 7x7
-over  337,206 14x2  hp_high
-over  353,302 14x2  hp_high
-over  273,286 14x2  hp_high
-over  335,272 3x1  cursor
-over  335,272 1x3  cursor
-over  349,272 3x1  cursor
-over  351,272 1x3  cursor
-over  335,285 3x1  cursor
-over  335,283 1x3  cursor
-over  349,285 3x1  cursor
-over  351,283 1x3  cursor
+over  sprite 512,281 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
+over  sprite 512,283 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
+over  sprite 511,282 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
+over  sprite 513,282 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
+over  sprite 512,282 16x20  tilesets/test_units/raider.png 16,0 16x20
+over  sprite 528,297 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
+over  sprite 528,299 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
+over  sprite 527,298 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy clip=527,304 1x14
+over  sprite 527,298 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy clip=528,298 15x20
+over  sprite 529,298 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
+over  sprite 528,298 16x20  tilesets/test_units/brigand.png 16,0 16x20
+over  sprite 480,329 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=#3f4967
+over  sprite 480,331 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=#3f4967
+over  sprite 479,330 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=#3f4967
+over  sprite 481,330 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=#3f4967
+over  sprite 480,330 16x20  tilesets/test_units/archer.png 16,0 16x20 dimmed
+over  sprite 512,329 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
+over  sprite 512,331 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
+over  sprite 511,330 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
+over  sprite 513,330 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
+over  sprite 512,330 16x20  tilesets/test_units/brigand.png 16,0 16x20
+over  sprite 448,345 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline
+over  sprite 448,347 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline
+over  sprite 447,346 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline
+over  sprite 449,346 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline
+over  sprite 448,346 16x20  tilesets/test_units/exile.png 16,0 16x20
+over  sprite 464,361 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=#3f4967
+over  sprite 464,363 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=#3f4967
+over  sprite 463,362 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=#3f4967 clip=463,368 1x14
+over  sprite 463,362 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=#3f4967 clip=464,362 15x20
+over  sprite 465,362 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=#3f4967
+over  sprite 464,362 16x20  tilesets/test_units/guard.png 16,0 16x20 dimmed
+over  sprite 448,361 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=448,368 16x13
+over  sprite 448,363 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=448,368 16x15
+over  sprite 447,362 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=447,368 16x14
+over  sprite 449,362 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=449,368 16x14
+over  sprite 448,362 16x20  tilesets/test_units/mage.png 16,0 16x20 clip=448,368 16x14
+over  sprite 528,377 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
+over  sprite 528,379 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
+over  sprite 527,378 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
+over  sprite 529,378 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
+over  sprite 528,378 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20
+over  449,366 14x2  hp_high
+over  465,382 14x2  hp_high
+over  sprite 474,365 7x7  images/effect_marks.png 0,0 7x7 dimmed
+over  481,350 14x2  hp_high
+over  529,318 14x2  hp_high
+over  513,350 8x2  hp_mid
+over  521,350 6x2  black
+over  sprite 522,333 7x7  images/effect_marks.png 7,0 7x7
+over  513,302 14x2  hp_high
+over  529,398 14x2  hp_high
+over  449,382 14x2  hp_high
+over  511,368 3x1  cursor
+over  511,368 1x3  cursor
+over  525,368 3x1  cursor
+over  527,368 1x3  cursor
+over  511,381 3x1  cursor
+over  511,379 1x3  cursor
+over  525,381 3x1  cursor
+over  527,379 1x3  cursor

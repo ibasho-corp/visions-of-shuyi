@@ -180,9 +180,9 @@ fn every_cell_is_painted_on_every_tab() {
 fn the_lists_sit_side_by_side_under_the_tabs() {
     let c = ctx();
     let buf = painted(&c, &view());
-    // The tabs from column 44, as far from the right edge as on any
-    // console, the first one's name a cell in.
-    assert_eq!(TABS_X, 44);
+    // The tabs 70 columns from the right edge, as on any console, the
+    // first one's name a cell in.
+    assert_eq!(TABS_X, crate::console::PC_COLS - 70);
     let gap = " ".repeat(usize::try_from(TABS_X + 1 - 14).unwrap());
     assert_eq!(
         row(&buf, 1).trim_end(),
@@ -211,8 +211,8 @@ fn the_lists_sit_side_by_side_under_the_tabs() {
     assert!(row(&buf, 8).contains("││ Rng 1-2  Wt 12 "));
     assert!(row(&buf, 9).contains("││ AS 5 "));
     assert!(row(&buf, 11).contains("││ Not in this battle "));
-    assert_eq!(row(&buf, 29).trim(), "No.");
-    assert_eq!(row(&buf, 31).trim(), "help");
+    assert_eq!(row(&buf, MESSAGE_ROW).trim(), "No.");
+    assert_eq!(row(&buf, crate::console::PC_ROWS - 1).trim(), "help");
 }
 
 #[test]
@@ -279,15 +279,17 @@ fn the_leave_question_takes_the_messages_place() {
     let mut view = view();
     view.leave_question = Some(AskView::new("Leave?".to_owned(), Vec::new()));
     let buf = painted(&c, &view);
-    assert_eq!(row(&buf, 29).trim(), "Leave?");
-    let at = row(&buf, 29).find("Leave?").unwrap_or(0);
+    // Under the lists' boxes and a gap.
+    assert_eq!(MESSAGE_ROW, UNITS_BOX.y + UNITS_BOX.h + 1);
+    assert_eq!(row(&buf, MESSAGE_ROW).trim(), "Leave?");
+    let at = row(&buf, MESSAGE_ROW).find("Leave?").unwrap_or(0);
     let x = i32::try_from(at).unwrap_or(0);
     let black = c.palette.get(UiColor::Black);
     let lit = c.palette.get(UiColor::TextHighlight);
-    assert_eq!(colours(&buf, x, 29), (lit, black));
+    assert_eq!(colours(&buf, x, MESSAGE_ROW), (lit, black));
     view.leave_question = None;
     view.message = None;
-    assert_eq!(row(&painted(&c, &view), 29).trim(), "");
+    assert_eq!(row(&painted(&c, &view), MESSAGE_ROW).trim(), "");
 }
 
 /// Row `y` of the screen as drawn.
@@ -308,28 +310,33 @@ fn a_long_list_scrolls_inside_its_box() {
     let mut c = ctx();
     let mut s = screen(&c);
     let scout = s.prep.bench[0].clone();
-    for i in 0..30 {
+    // 7 more than the box shows with the 5 units there are.
+    let extras = LIST_ROWS + 7;
+    for i in 0..extras {
         let mut extra = scout.clone();
         extra.name = format!("Extra {i}");
         s.prep.bench.push(extra);
     }
-    // 4 deployed units, the scout and 30 more: Up from the first wraps to
-    // the last.
+    // 4 deployed units, the scout and the extras: Up from the first wraps
+    // to the last.
     update(&mut s, &mut c, &[Confirm, CursorUp]);
-    assert_eq!(s.unit().map(|u| u.name.as_str()), Some("Extra 29"));
-    // The box spans rows 3..=27: 23 rows of names between its borders.
+    let last = format!("Extra {}", extras - 1);
+    assert_eq!(s.unit().map(|u| u.name.as_str()), Some(last.as_str()));
+    // The box's rows of names between its borders.
+    let bottom = UNITS_BOX.y + UNITS_BOX.h - 1;
     assert!(
         drawn_row(&s, &c, 4).starts_with("│ Extra 7"),
         "{}",
         drawn_row(&s, &c, 4)
     );
-    assert!(drawn_row(&s, &c, 26).starts_with("│ Extra 29"));
-    assert!(drawn_row(&s, &c, 27).starts_with("└──────────────┘"));
-    assert_eq!(drawn_row(&s, &c, 28).trim(), "");
+    assert!(drawn_row(&s, &c, bottom - 1).starts_with(&format!("│ {last}")));
+    assert!(drawn_row(&s, &c, bottom).starts_with("└──────────────┘"));
+    assert_eq!(drawn_row(&s, &c, bottom + 1).trim(), "");
     // Back at the top, the first rows show again.
     update(&mut s, &mut c, &[CursorDown]);
     assert!(drawn_row(&s, &c, 4).starts_with("│ Test Lord"));
-    assert!(drawn_row(&s, &c, 26).starts_with("│ Extra 17"));
+    let at_bottom = format!("│ Extra {}", LIST_ROWS - 6);
+    assert!(drawn_row(&s, &c, bottom - 1).starts_with(&at_bottom));
 }
 
 /// A swap row with a face is three rows tall: the face at its left, its
@@ -375,21 +382,22 @@ fn the_letters_on_the_bar_are_the_bars_colour() {
 #[test]
 fn arrows_show_rows_hidden_above_and_below() {
     let c = ctx();
-    let faces = || (0..10).map(|_| swap("Lo", Some("test_lord"))).collect();
+    // Rows of three: three more than the box shows.
+    let n = usize::try_from((STOCK_BOX.h - 2) / 3 + 3).unwrap();
+    let faces = || (0..n).map(|_| swap("Lo", Some("test_lord"))).collect();
     let mark = |buf: &GlyphBuffer, y| buf.get(STOCK_BOX.x + STOCK_BOX.w - 2, y).map(|c| c.glyph);
     let (top, bottom) = (STOCK_BOX.y + 1, STOCK_BOX.y + STOCK_BOX.h - 2);
-    // Ten rows of three in 23: the first seven show.
     let first = painted(&c, &with_stock(faces(), 0));
     assert_eq!(
         (mark(&first, top), mark(&first, bottom)),
         (Some(' '), Some('▼'))
     );
-    let middle = painted(&c, &with_stock(faces(), 8));
+    let middle = painted(&c, &with_stock(faces(), n - 2));
     assert_eq!(
         (mark(&middle, top), mark(&middle, bottom)),
         (Some('▲'), Some('▼'))
     );
-    let last = painted(&c, &with_stock(faces(), 9));
+    let last = painted(&c, &with_stock(faces(), n - 1));
     assert_eq!(
         (mark(&last, top), mark(&last, bottom)),
         (Some('▲'), Some(' '))
@@ -415,7 +423,7 @@ fn rows_that_just_fit_all_show() {
     let bottom = STOCK_BOX.y + inner;
     let skip = usize::try_from(STOCK_BOX.x).unwrap();
     let last: String = row(&buf, bottom).chars().skip(skip).collect();
-    assert!(last.starts_with("│ Row 22 "), "{last}");
+    assert!(last.starts_with(&format!("│ Row {} ", inner - 1)), "{last}");
     let mark = buf
         .get(STOCK_BOX.x + STOCK_BOX.w - 2, bottom)
         .map(|c| c.glyph);
@@ -435,7 +443,9 @@ fn a_face_is_drawn_48_pixels_keeping_its_shape() {
 fn a_long_list_shows_only_the_rows_that_fit_from_its_first() {
     let c = ctx();
     let mut buf = stale(&c);
-    let rows: Vec<UnitRowView> = (0..40).map(|i| unit(&format!("u{i}"), true)).collect();
+    // From the sixth row, with 12 rows more past the box's.
+    let n = 5 + LIST_ROWS + 12;
+    let rows: Vec<UnitRowView> = (0..n).map(|i| unit(&format!("u{i}"), true)).collect();
     let mut view = list("Units", rows, 20, ListState::Focused);
     view.first = 5;
     paint_list(&c, &mut buf, UNITS_BOX, &view, |u| {
@@ -443,8 +453,9 @@ fn a_long_list_shows_only_the_rows_that_fit_from_its_first() {
     });
     let (top, bottom) = (UNITS_BOX.y + 1, UNITS_BOX.y + UNITS_BOX.h - 1);
     assert!(row(&buf, top).contains("u5 "));
-    assert!(row(&buf, bottom - 1).contains("u27"));
-    assert!(!row(&buf, bottom - 1).contains("u28"));
+    let last = 5 + LIST_ROWS - 1;
+    assert!(row(&buf, bottom - 1).contains(&format!("u{last}")));
+    assert!(!row(&buf, bottom - 1).contains(&format!("u{}", last + 1)));
     assert!(!row(&buf, bottom).contains('u'), "nothing over the border");
     assert!(row(&buf, bottom).contains("──"), "the border is whole");
 }

@@ -2,67 +2,93 @@
 source: crates/ui/src/screens/battle/attack_tests.rs
 expression: h.snapshot()
 ---
-                                                                                    ╔═════════ Forecast ═════════╗
-                                                                                    ║                            ║
-                                                                                    ║ Test Lord     Brigand      ║
-                                                                                    ║ Moonblade 30  Iron Axe 20  ║
-                                                                                    ║ HP 19 → 11    HP 20 → 0    ║
-                                                                                    ║ ███████▒▒▒▒▒  ▒▒▒▒▒▒▒▒▒▒▒▒ ║
-                                                                                    ║ Hit  91       Hit  65      ║
-                                                                                    ║ Crit 3        Crit 0       ║
-                                                                                    ║                            ║
-                                                                                    ║ ────────────────────────── ║
-                                                                                    ║ 16 dmg   →  1              ║
-                            ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                            ║             2 ←  8 dmg     ║
-                            ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                            ║ 19 dmg   →  3              ║
-                            ≈≈≈≈≈≈====····LoBr..♣♣♣♣....                            ║ ────────────────────────── ║
-                            ..≈≈≈≈..··..............╦╦..                            ║ 35 ×2     Total  8 ×1      ║
-                            ....······....BrAr▓▓▓▓▓▓▓▓..                            ║                            ║
-                            ..♣♣··....╦╦......▓▓░░╦╦▓▓..                            ║ moonlit: hits Res          ║
-                            ♣♣♣♣··MaKn........▓▓░░░░▓▓..                            ║                            ║
-                            ♣♣♠♠··..........Fr▓▓▓▓▐▌▓▓..                            ║                            ║
-                                                                                    ║                            ║
-                                                                                    ║                            ║
-                                                                                    ║                            ║
-                                                                                    ║                            ║
-                                                                                    ║                            ║
-                                                                                    ║                            ║
-                                                                                    ║                            ║
-                                                                                    ║                            ║
-                                                                                    ║                            ║
-                                                                                    ║                            ║
-                                                                                    ╚════ Left/Right weapon ═════╝
+                                                                                                                                  ╔═════════ Forecast ═════════╗
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║ Test Lord     Brigand      ║
+                                                                                                                                  ║ Moonblade 30  Iron Axe 20  ║
+                                                                                                                                  ║ HP 19 → 11    HP 20 → 0    ║
+                                                                                                                                  ║ ███████▒▒▒▒▒  ▒▒▒▒▒▒▒▒▒▒▒▒ ║
+                                                                                                                                  ║ Hit  91       Hit  65      ║
+                                                                                                                                  ║ Crit 3        Crit 0       ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║ ────────────────────────── ║
+                                                                                                                                  ║ 16 dmg   →  1              ║
+                                                                                                                                  ║             2 ←  8 dmg     ║
+                                                                                                                                  ║ 19 dmg   →  3              ║
+                                                                                                                                  ║ ────────────────────────── ║
+                                                                                                                                  ║ 35 ×2     Total  8 ×1      ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║ moonlit: hits Res          ║
+                                                  ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                                                    ║                            ║
+                                                  ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                                                    ║                            ║
+                                                  ≈≈≈≈≈≈====····LoBr..♣♣♣♣....                                                    ║                            ║
+                                                  ..≈≈≈≈..··..............╦╦..                                                    ║                            ║
+                                                  ....······....BrAr▓▓▓▓▓▓▓▓..                                                    ║                            ║
+                                                  ..♣♣··....╦╦......▓▓░░╦╦▓▓..                                                    ║                            ║
+                                                  ♣♣♣♣··MaKn........▓▓░░░░▓▓..                                                    ║                            ║
+                                                  ♣♣♠♠··..........Fr▓▓▓▓▐▌▓▓..                                                    ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ║                            ║
+                                                                                                                                  ╚════ Left/Right weapon ═════╝
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbccccccccccbbbbbbbbbb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdeeeeeeeeedddddfffffffddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdgggggggggdddddggggggggdddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdggddddgdhhddddggddddgdiddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdhhhhhhhiiiiiddiiiiiiiiiiiidb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdgggdddddddddddgggddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdggggddddddddddggggdddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdbbbbbbbbbbbbbbbbbbbbbbbbbbdb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddgddgddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaajjjjjjkkkkllllmmmmnnnnooooppaaaaaaaaaaaaaaaaaaaaaaaaaaaabdddddddddddddgdgddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaajjjjkkkkllllqqrrqqmmmmooooooaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddgddgddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaajjkkkkssssqqqqttuullmmmmllllaaaaaaaaaaaaaaaaaaaaaaaaaaaabdbbbbbbbbbbbbbbbbbbbbbbbbbbdb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaallkkkkllqqllllllllllllllvvllaaaaaaaaaaaaaaaaaaaaaaaaaaaabdddddddddddgggggddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaallllqqqqqqllllwwxxyyyyyyyyllaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaallmmqqllllvvllllllyyzzvvyyllaaaaaaaaaaaaaaaaaaaaaaaaaaaabdAAAAAAAAAAAAAAAAAddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaammmmqqxxxxllllllllyyzzzzyyllaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaammnnqqllllllllllwwyyyyBByyllaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbcCCCCcCCCCCccccccccbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbccccccccccbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdeeeeeeeeedddddfffffffddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdgggggggggdddddggggggggdddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdggddddgdhhddddggddddgdiddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdhhhhhhhiiiiiddiiiiiiiiiiiidb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdgggdddddddddddgggddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdggggddddddddddggggdddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdbbbbbbbbbbbbbbbbbbbbbbbbbbdb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddgddgddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdddddddddddddgdgddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddgddgddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdbbbbbbbbbbbbbbbbbbbbbbbbbbdb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdddddddddddgggggddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdjjjjjjjjjjjjjjjjjddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkkkkkllllmmmmnnnnooooppppqqaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkkkllllmmmmrrssrrnnnnppppppaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkllllttttrrrruuvvmmnnnnmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaammllllmmrrmmmmmmmmmmmmmmwwmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmrrrrrrmmmmxxyyzzzzzzzzmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaammnnrrmmmmwwmmmmmmzzAAwwzzmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaannnnrryyyymmmmmmmmzzAAAAzzmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaannoorrmmmmmmmmmmxxzzzzBBzzmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbcCCCCcCCCCCccccccccbbbbbb
 --- legend ---
 a = fg:text bg:black
 b = fg:panel_border bg:panel_bg
@@ -73,63 +99,63 @@ f = fg:enemy bg:panel_bg
 g = fg:text_dim bg:panel_bg
 h = fg:hp_mid bg:panel_bg
 i = fg:hp_low bg:panel_bg
-j = fg:water bg:sea
-k = fg:water bg:water_bg
-l = fg:grass bg:grass_bg
-m = fg:forest bg:forest_bg
-n = fg:thicket bg:thicket_bg
-o = fg:mountain bg:mountain_bg
-p = fg:peak bg:peak_bg
-q = fg:road bg:road_bg
-r = fg:enemy bg:#8a2a1b
-s = fg:wood bg:water_bg
-t = fg:player bg:road_bg
-u = fg:enemy bg:#832719
-v = fg:fort bg:fort_bg
-w = fg:enemy bg:grass_bg
-x = fg:player bg:grass_bg
-y = fg:stone bg:stone_bg
-z = fg:floor bg:floor_bg
-A = fg:effect bg:panel_bg
+j = fg:effect bg:panel_bg
+k = fg:water bg:sea
+l = fg:water bg:water_bg
+m = fg:grass bg:grass_bg
+n = fg:forest bg:forest_bg
+o = fg:thicket bg:thicket_bg
+p = fg:mountain bg:mountain_bg
+q = fg:peak bg:peak_bg
+r = fg:road bg:road_bg
+s = fg:enemy bg:#8a2a1b
+t = fg:wood bg:water_bg
+u = fg:player bg:road_bg
+v = fg:enemy bg:#832719
+w = fg:fort bg:fort_bg
+x = fg:enemy bg:grass_bg
+y = fg:player bg:grass_bg
+z = fg:stone bg:stone_bg
+A = fg:floor bg:floor_bg
 B = fg:wood bg:stone_bg
 C = fg:text bg:key_bg
 --- overlays ---
-under 338,208 16x2  #360c08
-under 352,194 2x16  #360c08
-under 336,192 16x1  #e26458
-under 351,192 1x16  #e26458
-under 336,207 16x1  #e26458
-under 336,192 1x16  #e26458
-under 354,224 16x2  #360c08
-under 368,210 2x16  #360c08
-under 352,208 16x1  #e26458
-under 367,208 1x16  #e26458
-under 352,223 16x1  #e26458
-under 352,208 1x16  #e26458
-over  337,222 14x2  hp_high
-over  289,286 14x2  hp_high
-over  353,254 14x2  hp_high
-over  353,222 14x2  hp_high
-over  337,254 14x2  hp_high
-over  337,206 14x2  hp_high
-over  353,302 14x2  hp_high
-over  273,286 14x2  hp_high
-over  351,208 3x1  cursor
-over  351,208 1x3  cursor
-over  365,208 3x1  cursor
-over  367,208 1x3  cursor
-over  351,221 3x1  cursor
-over  351,219 1x3  cursor
-over  365,221 3x1  cursor
-over  367,219 1x3  cursor
-over  682,53 1x1  text_highlight
-over  684,53 1x1  text_highlight
-over  681,54 2x1  text_highlight
-over  684,54 2x1  text_highlight
-over  680,55 3x1  text_highlight
-over  684,55 3x1  text_highlight
-over  681,56 2x1  text_highlight
-over  684,56 2x1  text_highlight
-over  682,57 1x1  text_highlight
-over  684,57 1x1  text_highlight
-over  sprite 744,196 8x9  images/kill_mark.png 0,0 8x9 solid=hp_low
+under 514,304 16x2  #360c08
+under 528,290 2x16  #360c08
+under 512,288 16x1  #e26458
+under 527,288 1x16  #e26458
+under 512,303 16x1  #e26458
+under 512,288 1x16  #e26458
+under 530,320 16x2  #360c08
+under 544,306 2x16  #360c08
+under 528,304 16x1  #e26458
+under 543,304 1x16  #e26458
+under 528,319 16x1  #e26458
+under 528,304 1x16  #e26458
+over  513,318 14x2  hp_high
+over  465,382 14x2  hp_high
+over  529,350 14x2  hp_high
+over  529,318 14x2  hp_high
+over  513,350 14x2  hp_high
+over  513,302 14x2  hp_high
+over  529,398 14x2  hp_high
+over  449,382 14x2  hp_high
+over  527,304 3x1  cursor
+over  527,304 1x3  cursor
+over  541,304 3x1  cursor
+over  543,304 1x3  cursor
+over  527,317 3x1  cursor
+over  527,315 1x3  cursor
+over  541,317 3x1  cursor
+over  543,315 1x3  cursor
+over  1050,53 1x1  text_highlight
+over  1052,53 1x1  text_highlight
+over  1049,54 2x1  text_highlight
+over  1052,54 2x1  text_highlight
+over  1048,55 3x1  text_highlight
+over  1052,55 3x1  text_highlight
+over  1049,56 2x1  text_highlight
+over  1052,56 2x1  text_highlight
+over  1050,57 1x1  text_highlight
+over  1052,57 1x1  text_highlight
+over  sprite 1112,196 8x9  images/kill_mark.png 0,0 8x9 solid=hp_low

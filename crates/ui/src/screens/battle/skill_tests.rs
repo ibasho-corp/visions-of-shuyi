@@ -211,8 +211,8 @@ fn brace_from_the_menu_raises_def_on_the_info_screen_until_the_next_own_phase() 
     );
     assert_eq!(menu.items().len(), 1);
     let buf = render(&s, &c);
-    let line = (0..30)
-        .map(|y| text(&buf, 0, y, 70))
+    let line = (0..MAP_VIEW.h)
+        .map(|y| text(&buf, 0, y, MAP_VIEW.w))
         .find(|l| l.contains("Brace"));
     let line = line.expect("the list shows Brace");
     assert!(line.contains("Brace     3/3"), "{line}");
@@ -306,14 +306,14 @@ fn the_info_screen_lists_skills_with_markers_costs_and_timed_effects() {
     info.cursor.jump(p(4, 6));
     step(&mut info, &mut c, &[Action::Info]);
     let buf = render(&info, &c);
-    let rows: Vec<String> = (0..30).map(|y| text(&buf, 29, y, 26)).collect();
+    let rows: Vec<String> = (0..MAP_VIEW.h).map(|y| text(&buf, 29, y, 26)).collect();
     let find = |needle: &str| rows.iter().any(|r| r.contains(needle));
     assert!(find("A Brace"), "{rows:?}");
     // One of its 3 uses is spent.
     assert!(find("2/3"), "{rows:?}");
     assert!(!find("dur"), "{rows:?}");
     assert!(find("self: Def +5 Res +5"), "{rows:?}");
-    let effects: Vec<String> = (0..30).map(|y| text(&buf, 37, y, 18)).collect();
+    let effects: Vec<String> = (0..MAP_VIEW.h).map(|y| text(&buf, 37, y, 18)).collect();
     assert!(effects.iter().any(|r| r == "Effects"), "{effects:?}");
     assert!(effects.iter().any(|r| r == "Def +5 Res +5"), "{effects:?}");
     assert!(
@@ -331,7 +331,7 @@ fn a_learned_passive_is_marked_p_with_its_effect() {
     // The lord is under the cursor at the start.
     step(&mut s, &mut c, &[Action::Info]);
     let buf = render(&s, &c);
-    let rows: Vec<String> = (0..30).map(|y| text(&buf, 29, y, 26)).collect();
+    let rows: Vec<String> = (0..MAP_VIEW.h).map(|y| text(&buf, 29, y, 26)).collect();
     let find = |needle: &str| rows.iter().any(|r| r.contains(needle));
     assert!(find("P Sword Focus 1"), "{rows:?}");
     assert!(find("+10 crit with Sword"), "{rows:?}");
@@ -438,7 +438,7 @@ fn a_skill_with_no_uses_left_is_dimmed_with_the_reason() {
     assert_eq!(enabled, [false, true]);
     let buf = render(&s, &c);
     let row = |name: &str| {
-        (0..30)
+        (0..MAP_VIEW.h)
             .map(|y| text(&buf, 0, y, MAP_VIEW.w))
             .find(|l| l.contains(name))
             .unwrap_or_else(|| panic!("the list shows {name}"))
@@ -485,8 +485,8 @@ fn a_skill_that_only_lacks_someone_to_use_it_on_is_dimmed_without_a_reason() {
     );
     assert!(!menu.items()[shove].enabled);
     let buf = render(&s, &c);
-    let line = (0..30)
-        .map(|y| text(&buf, 0, y, 70))
+    let line = (0..MAP_VIEW.h)
+        .map(|y| text(&buf, 0, y, MAP_VIEW.w))
         .find(|l| l.contains("Shove"))
         .expect("the list shows Shove");
     // The lord's own Inspire makes the names 7 wide.
@@ -539,7 +539,7 @@ fn shove_picks_an_adjacent_enemy_and_pushes_it() {
     assert_eq!(t.target(), UnitId(4));
     step(&mut s, &mut c, &[Action::CursorRight]);
     let buf = render(&s, &c);
-    let message = text(&buf, 1, 30, 60);
+    let message = text(&buf, 1, super::layout::MESSAGE_ROW.y, 60);
     // The message says what it costs: one of the 8 uses.
     assert!(
         message.starts_with("Shove on Raider (8 → 7 uses)"),

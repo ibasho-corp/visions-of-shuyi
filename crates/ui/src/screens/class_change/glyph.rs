@@ -39,7 +39,7 @@ const COLUMNS_I32: i32 = COLUMNS as i32;
 const COLUMNS_Y: i32 = 4;
 
 /// Height of a column's box.
-const COLUMN_H: i32 = 25;
+const COLUMN_H: i32 = crate::console::rows_between(COLUMNS_Y, 3);
 
 /// Widest text in a column (one blank cell inside each border).
 const TEXT_W: usize = 20;
