@@ -9,6 +9,7 @@ use trpg_core::Faction;
 use super::testing::{render, step};
 use super::*;
 use crate::console::{ConsoleSizes, ConsoleSpec};
+use crate::glyph_buffer::Rect;
 use crate::harness::Harness;
 use crate::input::{Chord, Key, RIGHT_HANDED};
 use crate::screen::tests::ctx;
@@ -260,4 +261,23 @@ fn rebinding_the_key_changes_the_help_bar() {
     keys.clear(Action::GuideToggle, 0);
     h.ctx_mut().set_layout_bindings(RIGHT_HANDED, keys).unwrap();
     assert!(!help(&h).contains(" show"), "{}", help(&h));
+}
+
+/// 1518's rule on a narrower box (1517): a box steps aside for a tile in
+/// its rows left of its right edge, never for one from that edge on, nor
+/// for one in other rows.
+#[test]
+fn a_strip_put_away_steps_aside_only_for_a_tile_under_it() {
+    use super::glyph::steps_aside;
+    let strip = Rect::new(10, 0, 20, 3);
+    let tile = |x, y| Rect::new(x, y, 2, 1);
+    assert!(steps_aside(tile(10, 0), strip));
+    assert!(steps_aside(tile(28, 2), strip), "its last tile");
+    assert!(!steps_aside(tile(30, 1), strip), "from its right edge on");
+    assert!(!steps_aside(tile(40, 1), strip));
+    assert!(!steps_aside(tile(12, 3), strip), "below it");
+    // A box as wide as the map: any tile in its rows.
+    let whole = Rect::new(MAP_VIEW.x, MAP_VIEW.y, MAP_VIEW.w, 3);
+    let last = MAP_VIEW.x + MAP_VIEW.w - 2;
+    assert!(steps_aside(Rect::new(last, MAP_VIEW.y + 2, 2, 1), whole));
 }
