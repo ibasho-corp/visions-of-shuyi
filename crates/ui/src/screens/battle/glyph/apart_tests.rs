@@ -180,6 +180,7 @@ fn the_tip_and_lesson_boxes_keep_apart() {
             how: Vec::new(),
             close: "x".into(),
             picture: None,
+            tucked: None,
         });
     });
     assert_apart(&tip, &[]);
@@ -197,6 +198,7 @@ fn the_tip_and_lesson_boxes_keep_apart() {
                 progress: "0 of 1 done".into(),
                 clear_of,
                 picture: None,
+                tucked: None,
             });
         });
         assert_apart(&lesson, &[]);

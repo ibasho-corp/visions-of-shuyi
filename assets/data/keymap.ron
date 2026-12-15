@@ -86,6 +86,9 @@
                 // action menu's Dismount (Mount) line (ticket 1455).
                 // Optional, and no default key (Nick).
                 "ToggleMount": [],
+                // Puts the guide's tip or lesson box away to one line, or
+                // brings it back (ticket 1517, Nick's key).
+                "GuideToggle": ["v"],
             },
         ),
         // W A S D steer; the right hand acts from the J K L ; row, a finger
@@ -122,6 +125,7 @@
                 "WorldArmy": [","],
                 "WorldFind": ["."],
                 "ToggleMount": [],
+                "GuideToggle": ["v"],
             },
         ),
     ],
@@ -181,6 +185,8 @@
         "WorldFind": ["West"],
         // No default button (ticket 1455).
         "ToggleMount": [],
+        // Pressing the right stick, a button nothing else had (ticket 1517).
+        "GuideToggle": ["RightStickPress"],
     },
     // The Playdate's buttons (docs/design/playdate.md, Buttons and the
     // crank), in place of `pad` on a Playdate: the D-pad, A (East) and B
@@ -218,6 +224,8 @@
         "WorldArmy": [],
         "WorldFind": [],
         "ToggleMount": [],
+        // Its box is text there (1058): nothing to put away.
+        "GuideToggle": [],
     },
     // Held cursor keys and buttons, in every layout and the layout picker:
     // first repeat after delay_ms, then every interval_ms.
