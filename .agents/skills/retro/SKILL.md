@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Run a retrospective with many agents — over the merged PRs since the last retro (what went well, what went wrong, what to change), or as a sweep of the codebase for friction (too many touchpoints, engine candidates, features built but never filled in, slow processes) — verify every finding with skeptics, write the report to docs/research/ and file the surviving action items as tickets. Use when asked for a retro, a retrospective, a look back over recent PRs, or a friction or dev-time analysis. Not for one PR's review (code-review) or for a single engine-friction judgment on one ticket (engine-friction).
+description: Use when asked for a retro, a retrospective, a look back over recent PRs, or a friction or dev-time analysis. Covers many agents over the merged PRs or the codebase, skeptics verifying every finding, a report in docs/research/ and tickets for the action items. Not for one PR's review (code-review) or one engine-friction judgment (engine-friction).
 metadata:
   version: "1.1"
 ---

@@ -1,6 +1,6 @@
 ---
 name: ascii-art
-description: Author visual content — mockups of the picture look, UI mockups, title screen art, the glyph look's map terrain glyphs, and the small edits allowed on bought portraits and battle art — following the project's visual style (ADR-0018, ADR-0032, docs/design/look-and-feel.md). Use for map files, portrait edits, and any mockup shown to Nick. Not for new character art, which is bought and never drawn, or for a screen's input (keyboard-input).
+description: Use when making a mockup shown to Nick (picture look, UI, title art), a map file's glyph terrain, or the small edits allowed on bought portraits and battle art. Covers the visual style (ADR-0018, ADR-0032, docs/design/look-and-feel.md). Not for new character art, which is bought and never drawn, or a screen's input (keyboard-input).
 metadata:
   version: "1.1"
 ---

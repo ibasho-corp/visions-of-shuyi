@@ -1,6 +1,6 @@
 ---
 name: engine-pin
-description: Move the game's Shuyi Engine pin to the engine's main and review what the engine PRs it passes give the game, for a GitHub issue labelled engine-pin (filed by the engine watcher), or for the engine PRs a game ticket's own pin move passes. Use when pointed at an engine-pin issue, asked to move or bump the engine pin, or when a ticket moves the pin itself (engine-change §3.6 and §7). Not for making an engine change (engine-change).
+description: Use when pointed at a GitHub issue labelled engine-pin, asked to move or bump the engine pin, or when a ticket moves the pin itself (engine-change §3.6 and §7). Covers moving the game's Shuyi Engine pin to the engine's main and reviewing what the engine PRs it passes give the game. Not for making an engine change (engine-change).
 metadata:
   version: "1.0"
 ---
