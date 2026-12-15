@@ -561,13 +561,13 @@ pub fn sprites_of(buf: &GlyphBuffer) -> String {
             "--- backdrop: clip {}  origin {ox:.1},{oy:.1}  zoom {zoom} ---",
             px(clip)
         );
-        #[allow(clippy::cast_possible_truncation)] // a scene is far below 2^31 px
-        let shown = Rect::new(
-            ox.floor() as i32,
-            oy.floor() as i32,
-            (clip.w + zoom - 1) / zoom + 1,
-            (clip.h + zoom - 1) / zoom + 1,
-        );
+        // The scene's pixels the window covers, any it shows part of.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
+        let shown = {
+            let (x, y) = (ox.floor() as i32, oy.floor() as i32);
+            let end = |o: f32, len: i32| (o + len as f32 / zoom as f32).ceil() as i32;
+            Rect::new(x, y, end(ox, clip.w) - x, end(oy, clip.h) - y)
+        };
         sprite_lines(b.scene(), Some(shown), &mut out);
     }
     out
@@ -841,26 +841,41 @@ mod tests {
             "under a.png 0,0 16x16 -> 8,8 32x32\n\
              over  a.png 16,0 16x16 -> -8,4 16x16 clip=0,4 8x16 flip bright=128\n"
         );
-        // A scene behind, at 2× from its pixel (40, 0): only the sprite
-        // the window shows.
+        // A scene behind, at 2× from its pixel (40, 20), its window 4 × 2
+        // cells: the sprites with a pixel in the window, none past an edge.
+        let (cw, ch) = ConsoleSpec::PC.cell_px();
+        let (right, bottom) = (40 + 2 * cw, 20 + ch);
         let mut scene = blank();
-        scene.add_sprite(Sprite::new(a, tile, Rect::new(0, 0, 16, 16), Layer::Under));
-        scene.add_sprite(Sprite::new(a, tile, Rect::new(48, 0, 16, 16), Layer::Under));
+        for (x, y) in [
+            (40, 4),
+            (40, 5),
+            (24, 20),
+            (25, 20),
+            (right - 1, 20),
+            (right, 20),
+            (40, bottom - 1),
+            (40, bottom),
+        ] {
+            scene.add_sprite(Sprite::new(a, tile, Rect::new(x, y, 16, 16), Layer::Under));
+        }
         let mut front = blank();
         front.set_backdrop(
             alloc::rc::Rc::new(scene),
             Rect::new(0, 0, 4, 2),
-            (40.0, 0.0),
+            (40.0, 20.0),
             2,
         );
-        let (cw, ch) = ConsoleSpec::PC.cell_px();
+        let line = |x: i32, y: i32| format!("under a.png 0,0 16x16 -> {x},{y} 16x16\n");
         assert_eq!(
             sprites_of(&front),
             format!(
-                "--- backdrop: clip 0,0 {}x{}  origin 40.0,0.0  zoom 2 ---\n\
-                 under a.png 0,0 16x16 -> 48,0 16x16\n",
+                "--- backdrop: clip 0,0 {}x{}  origin 40.0,20.0  zoom 2 ---\n{}{}{}{}",
                 4 * cw,
-                2 * ch
+                2 * ch,
+                line(40, 5),
+                line(25, 20),
+                line(right - 1, 20),
+                line(40, bottom - 1),
             )
         );
     }
