@@ -233,6 +233,15 @@ worked `until`.
 A moving picture for the PR is `cargo shuyi clip out.gif <steps>` (a
 span of a headless run as a looping GIF), beside `frame-png`'s stills.
 
+A change to a **shared painter** (the map skin, panels and frames,
+portraits, hints and key caps, the text box) is checked where its other
+callers draw too, not only on the screen the ticket is for (ticket
+1516). The opening cinematic borrows them all: if its look changed,
+`the_storyboard_in_the_picture_look`'s sprite snapshots
+(`Harness::sprite_snapshot`) change with it, and the PR adds a
+`frame-png` of the cinematic's shots it changed (the title left alone,
+`wait` to the shot's time).
+
 Measure the change against the estimate: `cargo xtask code-lines`, the
 **added** column of `total (game)` (ADR-0092). Ratio = measured ÷
 estimate; what each ratio asks, the refactor rule (net ≤ 0) included, is

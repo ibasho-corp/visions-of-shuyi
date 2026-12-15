@@ -25,7 +25,7 @@ use trpg_ui::Storage;
 use trpg_ui::audio::{AudioRequest, MusicCommand};
 use trpg_ui::cinematic::{CinematicPlayer, Frame};
 use trpg_ui::glyph_buffer::Rect;
-use trpg_ui::harness::Harness;
+use trpg_ui::harness::{Harness, with_picture_look};
 use trpg_ui::input::RIGHT_HANDED;
 use trpg_ui::map_view::MapScene;
 use trpg_ui::screens::TitleScreen;
@@ -715,6 +715,53 @@ fn the_storyboard_plays_shot_by_shot() {
         "{origin_px:?} to {later:?}"
     );
     assert_eq!(scene(&h), standing);
+}
+
+/// Ticket 1516: [`the_storyboard_plays_shot_by_shot`] in the picture look
+/// (the test tileset whose water flows, the bought frames' stand-ins, key
+/// caps, idle motion: [`with_picture_look`]), each shot's sprites in a
+/// private snapshot: the opening's map, the faces and the text boxes are
+/// pictures there, which the cells don't show. A moving shot at two
+/// moments: the first map shot, over the river, and the faces, crossing
+/// the right edge and then both edges.
+#[test]
+fn the_storyboard_in_the_picture_look() {
+    let Some(dir) = trpg_content::bundle::content_tests() else {
+        return;
+    };
+    let mut h = Harness::with_layout_and(RIGHT_HANDED, with_picture_look);
+    let ctx = h.game().ctx();
+    assert_eq!(ctx.game.map_skin.tileset_id(), Some("test_auto"));
+    assert!(trpg_ui::frames::pictures(ctx));
+    let sprites = |h: &mut Harness, t: f32, name: &str| {
+        wait_until(h, t);
+        let shown = h.sprite_snapshot();
+        assert!(shown.contains(" -> "), "{name}: no sprites");
+        assert_private_snapshot!(dir, name, shown);
+    };
+    sprites(&mut h, 22.0, "title_cinematic_pictures_2_intro_lines");
+    // The faces come in at the right; later the first is cut by the left
+    // edge and the last by the right.
+    sprites(&mut h, 31.3, "title_cinematic_pictures_3_faces_coming");
+    assert!(matches!(frame(&h), Frame::Characters { x, .. } if x > 50 && x < 100));
+    sprites(&mut h, 40.3, "title_cinematic_pictures_3_faces_crossing");
+    let Frame::Characters { x, step } = frame(&h) else {
+        panic!("not the faces: {:?}", frame(&h));
+    };
+    let on_screen = (0..6)
+        .map(|i| x + i * step)
+        .filter(|c| (-step..100).contains(c));
+    let edges: Vec<i32> = on_screen.filter(|c| *c < 0 || c + step > 100).collect();
+    assert_eq!(edges.len(), 2, "{x} {step}");
+    sprites(&mut h, 53.0, "title_cinematic_pictures_4_prebattle_line");
+    sprites(&mut h, 60.0, "title_cinematic_pictures_5_turn_one");
+    sprites(&mut h, 125.0, "title_cinematic_pictures_12_logo");
+    // 1, seen from the first loop on, alone: the river in the window, at
+    // two moments.
+    wait(&mut h, SONG - 125.0 + 3.0);
+    sprites(&mut h, 8.0, "title_cinematic_pictures_1_party");
+    assert!(h.sprite_snapshot().contains("--- backdrop"));
+    sprites(&mut h, 14.0, "title_cinematic_pictures_1_party_later");
 }
 
 /// Ticket 0833: the storyboard's battle, shots 5 to 11, played as turns,

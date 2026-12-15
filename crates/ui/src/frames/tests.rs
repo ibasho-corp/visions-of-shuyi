@@ -1,48 +1,14 @@
 //! The frame name → look helper (ticket 1380): the picture look, the
 //! glyph look, and a build without the picture.
 
-use shuyi_assets::image::{ImageInfo, ImageTable};
-use trpg_content::frames::{Borders, NineSlice, UiFrames};
+use trpg_content::frames::{Borders, NineSlice};
 
 use super::*;
 use crate::console::{ConsoleSizes, ConsoleSpec};
 use crate::glyph_buffer::{BoxStyle, Sprite};
 use crate::screen::tests::ctx;
 
-/// The bought frames' stand-ins: the embedded `frames.ron` read over
-/// images of the bought pictures' sizes, so a test sees what a build with
-/// the art sees (never the art itself).
-pub(crate) fn bought_frames() -> UiFrames {
-    let panel = ImageInfo::new(96, 96);
-    let images = ImageTable::new(
-        [
-            ("ui/panel.png", panel),
-            ("ui/menu.png", panel),
-            ("ui/map_menu.png", panel),
-            ("ui/options.png", panel),
-            ("ui/dialogue.png", panel),
-            ("ui/portrait.png", ImageInfo::new(144, 144)),
-            ("ui/plate.png", ImageInfo::new(33, 32)),
-            ("ui/focus.png", ImageInfo::new(78, 18)),
-            ("ui/hand.png", ImageInfo::new(28, 20)),
-            ("ui/gauge.png", ImageInfo::new(142, 26)),
-            ("ui/gauge_green.png", ImageInfo::new(1, 4)),
-            ("ui/gauge_gold.png", ImageInfo::new(1, 4)),
-            ("ui/gauge_red.png", ImageInfo::new(1, 4)),
-            ("ui/icons/sword.png", ImageInfo::new(16, 16)),
-            ("ui/icons/spear.png", ImageInfo::new(16, 16)),
-            ("ui/icons/axe.png", ImageInfo::new(16, 16)),
-            ("ui/icons/bow.png", ImageInfo::new(16, 16)),
-            ("ui/icons/gauntlet.png", ImageInfo::new(16, 16)),
-            ("ui/icons/armor.png", ImageInfo::new(16, 16)),
-            ("ui/icons/accessory.png", ImageInfo::new(16, 16)),
-            ("ui/icons/consumable.png", ImageInfo::new(16, 16)),
-            ("ui/icons/seal.png", ImageInfo::new(16, 16)),
-        ]
-        .into(),
-    );
-    trpg_content::frames::load(&images).unwrap()
-}
+pub(crate) use crate::harness::bought_frames;
 
 /// [`ctx`] with the bought frames' stand-ins.
 pub(crate) fn framed_ctx() -> Ctx {
