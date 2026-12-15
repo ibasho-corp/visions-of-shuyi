@@ -67,6 +67,12 @@ to judge by playing goes on 1064's checklist.
 - Other scales (a third, smooth zoom): engine#3287's Out.
 - The box's size and text (1459's 22 × 12 stands; it may shrink back
   only by an `ask-nick` question, not here).
+- Vix's box's size: 1518 (Nick, 2026-12-14) makes it a slim strip
+  whose picture is always at half size, 11 × 6 cells showing a 22 × 12
+  region. **Either order with 1518:** if 1518 is done, only Guides'
+  picture needs the half path here, and a region over 22 × 12 shows its
+  middle in Vix's box (whole in Guides); if not, build both and 1518
+  reuses the half frame.
 - The glyph look's regions: 1462. **Either order with 1462:** if 1462
   is done first, write the grown regions in its format (tiles where
   they are on the map); if not, nothing to do (1462 rewrites them).

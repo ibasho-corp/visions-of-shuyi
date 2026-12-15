@@ -527,7 +527,7 @@ pub fn snapshot_of(buf: &GlyphBuffer, area: Rect, palette: &Palette) -> String {
     out.blit(buf, -area.x, -area.y);
     if let Some(b) = buf.backdrop().filter(|_| (area.x, area.y) == (0, 0)) {
         let scene = alloc::rc::Rc::new(b.scene().clone());
-        out.set_backdrop(scene, b.clip(), b.origin_px(), b.zoom());
+        out.set_backdrop_scaled(scene, b.clip(), b.origin_px(), b.scale());
     }
     out.to_snapshot(palette)
 }

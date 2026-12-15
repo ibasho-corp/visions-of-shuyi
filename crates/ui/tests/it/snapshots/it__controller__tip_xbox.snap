@@ -2,19 +2,19 @@
 source: crates/ui/tests/it/controller.rs
 expression: xbox.snapshot_of(MAP_VIEW)
 ---
+╔═ Vix ══════════════════════════════════════════════════════════════╗
+║ Your move                                                  A close ║
+║ Over to you. Steer the cursor onto one of your units and           ║
+║ pick it up. You can jump straight to whoever can still act,        ║
+║ and look anyone over to see what you're working with.              ║
+║                                                                    ║
+║ Move the cursor: D-pad/L-stick. Pick up a unit: A                  ║
+║ Next unit to act: RB. A unit's details: Y                          ║
+╚════════════════════════════════════════════════════════════════════╝
                                                                       
-   ╔═ Vix ═══════════════════════════════════════════════════════╗    
-   ║                                                             ║    
-   ║ Your move                                                   ║    
-   ║ Over to you. Steer the cursor onto one of your units and    ║    
-   ║ pick it up. You can jump straight to whoever can still act, ║    
-   ║ and look anyone over to see what you're working with.       ║    
-   ║                                                             ║    
-   ║ Move the cursor: D-pad/L-stick. Pick up a unit: A           ║    
-   ║ Next unit to act: RB. A unit's details: Y                   ║    
-   ║                                                             ║    
-   ║ A close                                                     ║    
-   ╚═════════════════════════════════════════════════════════════╝    
+                                                                      
+                    ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                      
+                    ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                      
                     ≈≈≈≈≈≈====······Br..♣♣♣♣....                      
                     ..≈≈≈≈..··..............╦╦..                      
                     ....Ar····....Br..▓▓▓▓▓▓▓▓..                      
@@ -33,62 +33,66 @@ expression: xbox.snapshot_of(MAP_VIEW)
                                                                       
                                                                       
 --- colours ---
+aabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+acbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccdddddddca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaabbcccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdcccccccccdddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdeeeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaa
-aaaaaaaaaaaaaaaaaaaaffgggghhhhiiiiiijjkkllllkkkkaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaakkggggkkiikkkkkkkkkkkkkkmmkkaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaakkkknniiiikkkkjjkkooooooookkaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaakklliippkkmmkkkkkkooqqmmookkaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaalllliippppkkkkkkkkooqqqqookkaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaallrriikkkkkkkkkkjjoooossookkaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeffffffgggghhhhiiiijjjjkkkklleeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeffffgggghhhhmmnnmmiiiikkkkkkeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeffggggoooommmmmmpphhiiiihhhheeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeehhgggghhmmhhhhhhhhhhhhhhqqhheeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeehhhhrrmmmmhhhhpphhsssssssshheeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeehhiimmtthhqqhhhhhhssuuqqsshheeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeiiiimmtttthhhhhhhhssuuuusshheeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeiijjmmhhhhhhhhhhppssssvvsshheeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 --- legend ---
-a = fg:text bg:black
-b = fg:panel_border bg:panel_bg
-c = fg:text_highlight bg:panel_bg
-d = fg:text bg:panel_bg
-e = fg:text_dim bg:panel_bg
+a = fg:panel_border bg:panel_bg
+b = fg:text_highlight bg:panel_bg
+c = fg:text bg:panel_bg
+d = fg:text_dim bg:panel_bg
+e = fg:text bg:black
 f = fg:water bg:sea
 g = fg:water bg:water_bg
-h = fg:wood bg:water_bg
-i = fg:road bg:road_bg
-j = fg:enemy bg:grass_bg
-k = fg:grass bg:grass_bg
-l = fg:forest bg:forest_bg
-m = fg:fort bg:fort_bg
-n = fg:player bg:road_bg
-o = fg:stone bg:stone_bg
-p = fg:player bg:grass_bg
-q = fg:floor bg:floor_bg
-r = fg:thicket bg:thicket_bg
-s = fg:wood bg:stone_bg
+h = fg:grass bg:grass_bg
+i = fg:forest bg:forest_bg
+j = fg:thicket bg:thicket_bg
+k = fg:mountain bg:mountain_bg
+l = fg:peak bg:peak_bg
+m = fg:road bg:road_bg
+n = fg:enemy bg:road_bg
+o = fg:wood bg:water_bg
+p = fg:enemy bg:grass_bg
+q = fg:fort bg:fort_bg
+r = fg:player bg:road_bg
+s = fg:stone bg:stone_bg
+t = fg:player bg:grass_bg
+u = fg:floor bg:floor_bg
+v = fg:wood bg:stone_bg
 --- overlays ---
 over  209,270 14x2  hp_high
 over  225,286 14x2  hp_high
 over  193,254 14x2  hp_high
 over  289,222 14x2  hp_high
 over  273,254 14x2  hp_high
+over  273,206 14x2  hp_high
 over  289,302 14x2  hp_high
 over  209,286 14x2  hp_high
 over  207,256 3x1  cursor

@@ -9,7 +9,7 @@ use trpg_content::{DoneWhen, Lesson, LessonItem, LessonLevel, TipTrigger};
 use trpg_core::{Command, Phase, TutorialLevel, UnitAction};
 
 use super::cursor::Cursor;
-use super::glyph::{in_top_half, lesson_rect};
+use super::glyph::{lesson_box, lesson_rect, under};
 use super::layout::MAP_VIEW;
 use super::mode::Selection;
 use super::testing::step;
@@ -528,16 +528,20 @@ fn rewinding_keeps_the_ticks_and_the_lessons_done() {
 }
 
 /// The box goes against the map's top edge, or its bottom edge while the
-/// cursor is in the top half of the map: it never hides the cursor's tile,
-/// wherever on the map that is.
+/// cursor's tile is under the strip at the top (1518): it never hides the
+/// cursor's tile, wherever on the map that is.
 #[test]
 fn the_box_never_hides_the_cursor() {
     let mut c = lessoned();
+    // A long text, so the strip reaches over the test map's top rows and
+    // has a cursor to step aside from.
+    c.game.content.lessons.lessons[0].text = "word ".repeat(85);
     let mut s = quick();
     step(&mut s, &mut c, &[]);
     let tiles = &s.state().map().tiles;
     let (w, h) = (i32::from(tiles.width()), i32::from(tiles.height()));
     let mut places = std::collections::BTreeSet::new();
+    let mut top = None;
     for y in 0..h {
         for x in 0..w {
             s.cursor = Cursor::new(Pos::new(x, y));
@@ -549,41 +553,71 @@ fn the_box_never_hides_the_cursor() {
                 .map_skin
                 .tile_cells(&view.scene, MAP_VIEW, Pos::new(x, y));
             let cell = cell.expect("the cursor's tile in view");
-            let apart = cell.y + cell.h <= rect.y || rect.y + rect.h <= cell.y;
-            assert!(apart, "({x}, {y}): {cell:?} under {rect:?}");
-            // Down exactly while the cursor's row (a glyph tile is one) is
-            // in the top half.
-            assert_eq!(cell.h, 1);
-            let middle = MAP_VIEW.y + MAP_VIEW.h / 2;
+            assert!(!under(cell, rect), "({x}, {y}): {cell:?} under {rect:?}");
             let at_bottom = rect.y > MAP_VIEW.y;
-            assert_eq!(at_bottom, cell.y < middle, "({x}, {y}): {cell:?}");
-            places.insert(at_bottom);
+            if !at_bottom {
+                top = Some(rect);
+            }
+            places.insert((at_bottom, cell.y));
         }
     }
-    let middle = MAP_VIEW.y + MAP_VIEW.h / 2;
-    let top_row = c
-        .game
-        .map_skin
-        .tile_cells(&s.scene(&c), MAP_VIEW, Pos::new(0, 0))
-        .map(|r| r.y);
-    // The test map's first row is in the top half: the box went down.
-    assert!(top_row.is_some_and(|y| y < middle) && places.contains(&true));
+    // Down exactly while the cursor's tile would be under the strip.
+    let top = top.expect("the box at the top somewhere");
+    for &(at_bottom, row) in &places {
+        let tile = Rect::new(0, row, 1, 1);
+        assert_eq!(at_bottom, under(tile, top), "row {row}");
+    }
+    assert!(places.iter().any(|p| p.0) && places.iter().any(|p| !p.0));
 }
 
-/// A tile is in the map's top half when its middle row is: with tiles
-/// taller than a row (a sprite skin's), what counts is their middle.
+/// A tile is under a box when any of its rows is one of the box's.
 #[test]
-fn a_tile_is_high_by_its_middle_row() {
-    let middle = MAP_VIEW.y + MAP_VIEW.h / 2;
-    let tile = |y, h| Rect::new(0, y, 2, h);
-    assert!(in_top_half(tile(middle - 1, 1)));
-    assert!(!in_top_half(tile(middle, 1)));
-    // Rows 13 and 14, middle 14: high. Rows 14 and 15, middle 15: low.
-    assert!(in_top_half(tile(middle - 2, 2)));
-    assert!(!in_top_half(tile(middle - 1, 2)));
-    // Rows 12 to 15, middle 14: high; rows 13 to 16, middle 15: low.
-    assert!(in_top_half(tile(middle - 3, 4)));
-    assert!(!in_top_half(tile(middle - 2, 4)));
+fn a_tile_is_under_a_box_by_any_row() {
+    let strip = Rect::new(0, 0, 70, 8);
+    let tile = |y, h| Rect::new(3, y, 2, h);
+    assert!(under(tile(7, 1), strip));
+    assert!(!under(tile(8, 1), strip));
+    // A tall tile reaching into the strip's last row is under it.
+    assert!(under(tile(6, 4), strip));
+    assert!(!under(tile(8, 4), strip));
+    // A strip against the bottom: a tall tile whose last row is its first
+    // is under it, one ending just above it isn't.
+    let low = Rect::new(0, 20, 70, 8);
+    assert!(under(tile(18, 3), low));
+    assert!(!under(tile(17, 3), low));
+    assert!(!under(tile(28, 1), low));
+}
+
+/// Ticket 1518: the box at the end of the lessons steps aside as the
+/// lesson's does: at the top, or the bottom while the tile it must not
+/// hide is under the strip at the top.
+#[test]
+fn the_lessons_end_box_never_hides_its_tile() {
+    let mut c = lessoned();
+    let mut s = quick();
+    step(&mut s, &mut c, &[]);
+    let tiles = &s.state().map().tiles;
+    let (w, h) = (i32::from(tiles.width()), i32::from(tiles.height()));
+    let mut places = std::collections::BTreeSet::new();
+    for y in 0..h {
+        for x in 0..w {
+            let pos = Pos::new(x, y);
+            s.cursor = Cursor::new(pos);
+            s.follow(pos);
+            let mut view = s.view(&c);
+            view.lesson = None;
+            let mut end = crate::tips::LessonsEndView::new(&c, &crate::tips::EndAnswer::ask(), pos);
+            // Tall enough to reach over the test map's top rows.
+            end.lines = vec![StyledText::from("line"); 6];
+            view.lessons_end = Some(end);
+            let rect = lesson_box(&c, &view).expect("the end's box");
+            let cell = c.game.map_skin.tile_cells(&view.scene, MAP_VIEW, pos);
+            let cell = cell.expect("the tile in view");
+            assert!(!under(cell, rect), "({x}, {y}): {cell:?} under {rect:?}");
+            places.insert(rect.y > MAP_VIEW.y);
+        }
+    }
+    assert_eq!(places.len(), 2, "both edges: {places:?}");
 }
 
 /// The lesson's box over the Quick Battle, two of its four items done.

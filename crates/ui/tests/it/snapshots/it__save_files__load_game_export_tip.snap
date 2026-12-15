@@ -2,17 +2,17 @@
 source: crates/ui/tests/it/save_files.rs
 expression: h.snapshot()
 ---
-                                                                                                    
-  ┌─ L╔═ Vix ══════════════════════════════════════════════════╗─────────────────────────────────┐  
-  │   ║                                                        ║                                 │  
-  │  S║ Exporting a save                                       ║e      Army                Time  │  
-  │   ║ Any save on this list can go out to a file of its own: ║                                 │  
-  │  0║ a copy to keep, or to play on another computer.        ║ssic   2 units          0:00:00  │  
-  │  0║                                                        ║ssic   2 units          0:00:00  │  
-  │  0║ Export the save under the cursor: e                    ║                                 │  
-  │  0║                                                        ║                                 │  
-  │  0║ f close                                                ║                                 │  
-  │  0╚════════════════════════════════════════════════════════╝                                 │  
+╔═ Vix ══════════════════════════════════════════════════════════════╗                              
+║ Exporting a save                                           f close ║───────────────────────────┐  
+║ Any save on this list can go out to a file of its own:             ║                           │  
+║ a copy to keep, or to play on another computer.                    ║ Army                Time  │  
+║                                                                    ║                           │  
+║ Export the save under the cursor: e                                ║ 2 units          0:00:00  │  
+╚════════════════════════════════════════════════════════════════════╝ 2 units          0:00:00  │  
+  │  03    Empty                                                                                 │  
+  │  04    Empty                                                                                 │  
+  │  05    Empty                                                                                 │  
+  │  06    Empty                                                                                 │  
   │  07    Empty                                                                                 │  
   │  08    Empty                                                                                 │  
   │  09    Empty                                                                                 │  
@@ -34,43 +34,43 @@ expression: h.snapshot()
                    Saves are kept in C:\Users\Player\AppData\Roaming\tactical-rpg                   
                                                                                                     
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aabbccbbcccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaa
-aabdddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddbdddddddddddddddddddddddddddddddddbaa
-aabddebdccccccccccccccccdddddddddddddddddddddddddddddddddddddddbeddddddeeeeddddddddddddddddeeeeddbaa
-aabdddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddbdddddddddddddddddddddddddddddddddbaa
-aabfffbddddddddddddddddddddddddddddddddddddddddddddddddddddddddbfffffffffffffffffffffffffffffffffbaa
-aabdddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddbdddddddddddddddddddddddddddddddddbaa
-aabdddbdddddddddddddddddddddddddddddddddddgddddddddddddddddddddbdddddddddddddddddddddddddddddddddbaa
-aabdddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddbdddddddddddddddddddddddddddddddddbaa
-aabdddbdgeeeeeeddddddddddddddddddddddddddddddddddddddddddddddddbdddddddddddddddddddddddddddddddddbaa
-aabdddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeebbaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccccc
+adbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddddddddddddddddeffffffdaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc
+addddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddadddddddddddddddddddddddddddacc
+addddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddadffffddddddddddddddddffffddacc
+addddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddadddddddddddddddddddddddddddacc
+adddddddddddddddddddddddddddddddddddeddddddddddddddddddddddddddddddddagggggggggggggggggggggggggggacc
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffffffaacc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ccccccccccccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 --- legend ---
-a = fg:text bg:black
-b = fg:panel_border bg:panel_bg
-c = fg:text_highlight bg:panel_bg
+a = fg:panel_border bg:panel_bg
+b = fg:text_highlight bg:panel_bg
+c = fg:text bg:black
 d = fg:text bg:panel_bg
-e = fg:text_dim bg:panel_bg
-f = fg:panel_bg bg:panel_border_focus
-g = fg:text bg:key_bg
+e = fg:text bg:key_bg
+f = fg:text_dim bg:panel_bg
+g = fg:panel_bg bg:panel_border_focus
 h = fg:text_dim bg:black

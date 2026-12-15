@@ -2,19 +2,19 @@
 source: crates/ui/tests/it/key_caps.rs
 expression: h.snapshot_of(MAP_VIEW)
 ---
+╔═ Vix ══════════════════════════════════════════════════════════════╗
+║ Your move                                                 J  close ║
+║ Over to you. Steer the cursor onto one of your units and           ║
+║ pick it up. You can jump straight to whoever can still act,        ║
+║ and look anyone over to see what you're working with.              ║
+║                                                                    ║
+║ Move the cursor: W  A  S  D . Pick up a unit: J                    ║
+║ Next unit to act: L . A unit's details: I                          ║
+╚════════════════════════════════════════════════════════════════════╝
                                                                       
-   ╔═ Vix ═══════════════════════════════════════════════════════╗    
-   ║                                                             ║    
-   ║ Your move                                                   ║    
-   ║ Over to you. Steer the cursor onto one of your units and    ║    
-   ║ pick it up. You can jump straight to whoever can still act, ║    
-   ║ and look anyone over to see what you're working with.       ║    
-   ║                                                             ║    
-   ║ Move the cursor: W  A  S  D . Pick up a unit: J             ║    
-   ║ Next unit to act: L . A unit's details: I                   ║    
-   ║                                                             ║    
-   ║ J  close                                                    ║    
-   ╚═════════════════════════════════════════════════════════════╝    
+                                                                      
+                    ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                      
+                    ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                      
                     ≈≈≈≈≈≈====······Br..♣♣♣♣....                      
                     ..≈≈≈≈..··..............╦╦..                      
                     ....Ar····....Br..▓▓▓▓▓▓▓▓..                      
@@ -33,62 +33,66 @@ expression: h.snapshot_of(MAP_VIEW)
                                                                       
                                                                       
 --- colours ---
+aabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+acbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccddddddca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaabbcccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdcccccccccdddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabdddeeeeeeddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaa
-aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaa
-aaaaaaaaaaaaaaaaaaaaffgggghhhhiiiiiijjkkllllkkkkaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaakkggggkkiikkkkkkkkkkkkkkmmkkaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaakkkknniiiikkkkjjkkooooooookkaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaakklliippkkmmkkkkkkooqqmmookkaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaalllliippppkkkkkkkkooqqqqookkaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaallrriikkkkkkkkkkjjoooossookkaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeffffffgggghhhhiiiijjjjkkkklleeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeffffgggghhhhmmnnmmiiiikkkkkkeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeffggggoooommmmmmpphhiiiihhhheeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeehhgggghhmmhhhhhhhhhhhhhhqqhheeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeehhhhrrmmmmhhhhpphhsssssssshheeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeehhiimmtthhqqhhhhhhssuuqqsshheeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeiiiimmtttthhhhhhhhssuuuusshheeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeiijjmmhhhhhhhhhhppssssvvsshheeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 --- legend ---
-a = fg:text bg:black
-b = fg:panel_border bg:panel_bg
-c = fg:text_highlight bg:panel_bg
-d = fg:text bg:panel_bg
-e = fg:text_dim bg:panel_bg
+a = fg:panel_border bg:panel_bg
+b = fg:text_highlight bg:panel_bg
+c = fg:text bg:panel_bg
+d = fg:text_dim bg:panel_bg
+e = fg:text bg:black
 f = fg:water bg:sea
 g = fg:water bg:water_bg
-h = fg:wood bg:water_bg
-i = fg:road bg:road_bg
-j = fg:enemy bg:grass_bg
-k = fg:grass bg:grass_bg
-l = fg:forest bg:forest_bg
-m = fg:fort bg:fort_bg
-n = fg:player bg:road_bg
-o = fg:stone bg:stone_bg
-p = fg:player bg:grass_bg
-q = fg:floor bg:floor_bg
-r = fg:thicket bg:thicket_bg
-s = fg:wood bg:stone_bg
+h = fg:grass bg:grass_bg
+i = fg:forest bg:forest_bg
+j = fg:thicket bg:thicket_bg
+k = fg:mountain bg:mountain_bg
+l = fg:peak bg:peak_bg
+m = fg:road bg:road_bg
+n = fg:enemy bg:road_bg
+o = fg:wood bg:water_bg
+p = fg:enemy bg:grass_bg
+q = fg:fort bg:fort_bg
+r = fg:player bg:road_bg
+s = fg:stone bg:stone_bg
+t = fg:player bg:grass_bg
+u = fg:floor bg:floor_bg
+v = fg:wood bg:stone_bg
 --- overlays ---
 over  209,270 14x2  hp_high
 over  225,286 14x2  hp_high
 over  193,254 14x2  hp_high
 over  289,222 14x2  hp_high
 over  273,254 14x2  hp_high
+over  273,206 14x2  hp_high
 over  289,302 14x2  hp_high
 over  209,286 14x2  hp_high
 over  207,256 3x1  cursor
@@ -206,52 +210,52 @@ over  218,261 1x1  enemy
 over  277,227 5x11  black
 over  278,228 3x6  text_highlight
 over  278,235 3x2  text_highlight
-under 177,129 13x14  key_bg
-under 177,128 13x1  key_edge
-under 177,143 13x1  key_edge
-under 176,129 1x14  key_edge
-under 190,129 1x14  key_edge
-under 201,129 13x14  key_bg
-under 201,128 13x1  key_edge
-under 201,143 13x1  key_edge
-under 200,129 1x14  key_edge
-under 214,129 1x14  key_edge
-under 225,129 13x14  key_bg
-under 225,128 13x1  key_edge
-under 225,143 13x1  key_edge
-under 224,129 1x14  key_edge
-under 238,129 1x14  key_edge
-under 249,129 13x14  key_bg
-under 249,128 13x1  key_edge
-under 249,143 13x1  key_edge
-under 248,129 1x14  key_edge
-under 262,129 1x14  key_edge
-under 409,129 13x14  key_bg
-under 409,128 13x1  key_edge
-under 409,143 13x1  key_edge
-under 408,129 1x14  key_edge
-under 422,129 1x14  key_edge
-under 185,145 13x14  key_bg
-under 185,144 13x1  key_edge
-under 185,159 13x1  key_edge
-under 184,145 1x14  key_edge
-under 198,145 1x14  key_edge
-under 361,145 13x14  key_bg
-under 361,144 13x1  key_edge
-under 361,159 13x1  key_edge
-under 360,145 1x14  key_edge
-under 374,145 1x14  key_edge
-under 41,177 13x14  key_bg
-under 41,176 13x1  key_edge
-under 41,191 13x1  key_edge
-under 40,177 1x14  key_edge
-under 54,177 1x14  key_edge
+under 153,97 13x14  key_bg
+under 153,96 13x1  key_edge
+under 153,111 13x1  key_edge
+under 152,97 1x14  key_edge
+under 166,97 1x14  key_edge
+under 177,97 13x14  key_bg
+under 177,96 13x1  key_edge
+under 177,111 13x1  key_edge
+under 176,97 1x14  key_edge
+under 190,97 1x14  key_edge
+under 201,97 13x14  key_bg
+under 201,96 13x1  key_edge
+under 201,111 13x1  key_edge
+under 200,97 1x14  key_edge
+under 214,97 1x14  key_edge
+under 225,97 13x14  key_bg
+under 225,96 13x1  key_edge
+under 225,111 13x1  key_edge
+under 224,97 1x14  key_edge
+under 238,97 1x14  key_edge
+under 385,97 13x14  key_bg
+under 385,96 13x1  key_edge
+under 385,111 13x1  key_edge
+under 384,97 1x14  key_edge
+under 398,97 1x14  key_edge
+under 161,113 13x14  key_bg
+under 161,112 13x1  key_edge
+under 161,127 13x1  key_edge
+under 160,113 1x14  key_edge
+under 174,113 1x14  key_edge
+under 337,113 13x14  key_bg
+under 337,112 13x1  key_edge
+under 337,127 13x1  key_edge
+under 336,113 1x14  key_edge
+under 350,113 1x14  key_edge
+under 481,17 13x14  key_bg
+under 481,16 13x1  key_edge
+under 481,31 13x1  key_edge
+under 480,17 1x14  key_edge
+under 494,17 1x14  key_edge
 --- glyph styles ---
-22,8  +3,+0 bold
-25,8  +3,+0 bold
-28,8  +3,+0 bold
-31,8  +3,+0 bold
-51,8  +3,+0 bold
-23,9  +3,+0 bold
-45,9  +3,+0 bold
-5,11  +3,+0 bold
+60,1  +3,+0 bold
+19,6  +3,+0 bold
+22,6  +3,+0 bold
+25,6  +3,+0 bold
+28,6  +3,+0 bold
+48,6  +3,+0 bold
+20,7  +3,+0 bold
+42,7  +3,+0 bold
