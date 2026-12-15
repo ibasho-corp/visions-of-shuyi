@@ -103,7 +103,7 @@ const MAX_PAN_ZOOM: i32 = 4;
 ///
 /// - on a wider console (the PC's 1280 pixels), as many times bigger as
 ///   the console is wider, rounded down to an even zoom, at least 2 and at
-///   most [`MAX_PAN_ZOOM`], so the map's pixels are whole screen pixels at
+///   most 4 (the engine's biggest backdrop zoom), so the map's pixels are whole screen pixels at
 ///   × 1.5 too (3× becomes 4×, 2× and 4× stay; ticket 0267);
 /// - on a narrower one (the Playdate's 400), as many times smaller,
 ///   rounded half up, at least 1 and at most `zoom` (3× and 4× become 2×,
