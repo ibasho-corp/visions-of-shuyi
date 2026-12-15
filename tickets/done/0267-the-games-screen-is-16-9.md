@@ -231,6 +231,12 @@ left to judge by playing goes under `### For the Act 1 playtest (1064)`.
 - `docs/releasing.md` says 1280 × 720 is the game's own shape (both
   itch.io pages); 0901's embed size is 1280 × 720. 1431 checks its repro
   on the new grid (a line added to its Context).
+- Engine friction: estimate about 250 production lines (at the survey),
+  measured 157 added (`cargo xtask code-lines`): under 2×; one engine
+  limit met, a backdrop's zoom tops out at 4× (the cinematic's shots
+  stay within it), no workaround. PR size: about 3,700 changed lines, past
+  the 3,000 guideline: most is the tests and the ticket of a console size
+  that can't ship half-changed; what could wait went to 1522–1524.
 - GDD: Part 7 (*Frames stay on screen*) and Part 8 (*Windows and big
   screens*) updated, in the private pull request with this PR's pin file
   (the zooms are 1522's to change).
