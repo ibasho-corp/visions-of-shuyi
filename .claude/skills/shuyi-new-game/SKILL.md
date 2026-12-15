@@ -1,6 +1,6 @@
 ---
 name: shuyi-new-game
-description: Start a new game on Shuyi Engine with `shuyi new`, on the engine's short path (BasicGame, BasicData, run_game, BasicTools), with its gates, its tools and the engine's MCP server for coding agents. Use when making a game from nothing, picking a template (blank or grid), getting the engine's tools or MCP server running on a game, or deciding when a game leaves the short path. Not for growing a game that exists (shuyi-screen adds a screen, shuyi-stage-grid a stage) or for the checks before a commit (shuyi-gates).
+description: Use when making a game from nothing, picking a template (blank or grid), getting the engine's tools or MCP server running on a game, or deciding when a game leaves the short path. Covers `shuyi new` and the short path (BasicGame, run_game, BasicTools). Not for growing a game (shuyi-screen, shuyi-stage-grid) or pre-commit checks (shuyi-gates).
 license: MIT OR Apache-2.0
 metadata:
   version: "1.0"
@@ -32,6 +32,8 @@ game one part at a time.
 - Moving the engine's pin: run `cargo shuyi changes` (or the MCP tool
   `changes`) first. It lists what changed since the pin, and every place
   the game's code holds what a migration renames: that is the plan.
+  `SH3022` says the feed ends before the pin: nothing newer is known
+  until the engine's site publishes, so there is nothing to move yet.
 
 ## Steps
 
