@@ -71,4 +71,19 @@ mod tests {
             assert_eq!((left.src.y, left.src.h), (src.y, src.h));
         }
     }
+
+    /// An area that doesn't start at the console's edge: the strips reach
+    /// its own edges, measured from where it starts.
+    #[test]
+    fn the_strips_reach_the_edges_of_an_area_inset_from_the_console() {
+        let c = crate::screen::tests::ctx();
+        let image = c.game.content.battlers.backdrops.default.unwrap();
+        let src = PxRect::new(0, 40, 336, 192);
+        let area = PxRect::new(40, 16, 912, 384);
+        let [middle, left, right] = mirrored(image, src, area, 2);
+        assert_eq!(middle.dest, PxRect::new(160, 16, 672, 384));
+        assert_eq!(left.dest, PxRect::new(40, 16, 120, 384));
+        assert_eq!(left.src.w, 60);
+        assert_eq!(right.dest, PxRect::new(832, 16, 120, 384));
+    }
 }
