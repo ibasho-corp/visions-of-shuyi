@@ -5,10 +5,10 @@ type: bug
 milestone: M1 Engine
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-15
 ---
 
 # 0266 — The debug hint and the debug tools name their keys in key caps
@@ -92,19 +92,19 @@ take the same caps as the rest.
 
 ## Acceptance criteria
 
-- [ ] On the title (menu and cinematic) and the battle, with debug tools
+- [x] On the title (menu and cinematic) and the battle, with debug tools
       on, the hint's key is a cap: a test reads the view's `debug_hint`
       spans (the key span holds the Debug action's key name) and a look
       test finds the cap's sprite or cells where the key is.
-- [ ] Rebinding Debug changes the cap's name (a test).
-- [ ] The debug cinematic viewer, portrait viewer, scene preview and
+- [x] Rebinding Debug changes the cap's name (a test).
+- [x] The debug cinematic viewer, portrait viewer, scene preview and
       sprite test show their keys in caps (view tests on their help's
       spans).
-- [ ] `grep -rn "debug_hint: Option<String>" crates/` finds nothing.
-- [ ] A `cargo shuyi frame-png` of the title's cinematic with debug
+- [x] `grep -rn "debug_hint: Option<String>" crates/` finds nothing.
+- [x] A `cargo shuyi frame-png` of the title's cinematic with debug
       tools on, cropped to the hint, in the PR.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -116,4 +116,51 @@ take the same caps as the rest.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket.)*
+- `screens::debug_hint` returns `Option<StyledText>`: the Debug action's
+  key (`HelpKeys::keyboard`, `key_name`, never a literal) in a key span,
+  then the engine's own words after it, so nothing is reworded. A key
+  span with a controller in use too: the Debug key is keyboard-only.
+- `screens::paint_debug_hint` measures the hint with the buffer's widths
+  (a cap's extra cells counted) and prints it with `print_styled`,
+  right-aligned one cell in, still skipping when the cells hold text.
+  On the Playdate's one-bit look the frame has no caps (0256), so it
+  reads as plain text there without a special case.
+- The five views' `debug_hint` fields are `Option<StyledText>`; the
+  battle's room for the info hint (1307) measures the hint's real width.
+- The game's debug screens (cinematic viewer, portrait viewer, scene
+  preview, sprite test) build their help with `help_line_styled` /
+  `key_pair` / `action_key` and print it styled; the scene preview's
+  view holds `StyledText`.
+- **Engine side (Nick's OK, 2026-12-15):** engine#3299 written and done
+  in ibasho-corp/shuyi-engine#982: the engine's `hint` and `paint_hint`
+  styled, and its debug menu, "Debug view" and scene camera help in key
+  spans. Until it merges, the game's two items in `screens/mod.rs` are
+  marked `// engine-friction: engine#3299, moves (game 1517 deletes it)`;
+  follow-up **1517** moves the pin and deletes them. The engine PR also
+  amends engine#3202 (the sprite test's coming engine screen) to build
+  its help in key spans; 1212's Context has the dated line.
+- Deviation: the debug screens other than the scene preview have no
+  view, so their tests read a `help(ctx)` function's spans instead.
+- Snapshots: 11 game snapshots (the portrait viewer, the debug
+  cinematic's seven shots, the sprite test, the title prompt, the
+  key-caps battle bar) and 9 private ones (the title cinematic's shots,
+  ibasho-corp/visions-of-shuyi-assets#67) re-blessed only in the key
+  cells' colours; the key-caps battle snapshot also gains the hint's cap
+  (`F2  debug` and its box).
+- Picture: `docs/screenshots/0266-debug-hint-cap.png`, `cargo shuyi
+  frame-png --wait 31` (the title cinematic over its turn-one shot,
+  debug tools on), cropped to the hint.
+
+Engine friction: estimate 90 production lines (the ticket's 60 to 100:
+five views' field, a painter, four debug screens), measured 83 added
+(0.9x); signals: workaround yes (engine#3299, done in
+ibasho-corp/shuyi-engine#982; game 1517 deletes it), third copy no,
+budget no.
+
+PR size: 521 changed lines (`cargo xtask pr-size`).
+
+GDD: no system change
+
+### For the Act 1 playtest (1064)
+
+Nothing for the playtest: a debug-tools hint's look, no gameplay rule.

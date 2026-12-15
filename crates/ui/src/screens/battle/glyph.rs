@@ -199,7 +199,7 @@ pub fn in_top_half(tile: Rect) -> bool {
 
 /// Paints the help line `help`, its keys as key caps, and the debug hint
 /// `hint`, if any, at the right of the help row.
-fn paint_help(ctx: &Ctx, help: &StyledText, hint: Option<&String>, buf: &mut GlyphBuffer) {
+fn paint_help(ctx: &Ctx, help: &StyledText, hint: Option<&StyledText>, buf: &mut GlyphBuffer) {
     let c = |u| ctx.palette.get(u);
     let colors = ctx
         .palette

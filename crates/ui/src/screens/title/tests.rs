@@ -515,7 +515,10 @@ fn the_first_frame_shows_the_names_the_menu_and_the_help() {
         view.help.as_ref().map(StyledText::plain).as_deref(),
         Some("arrows move · f select · d back")
     );
-    assert_eq!(view.debug_hint.as_deref(), Some("F2 debug"));
+    assert_eq!(
+        view.debug_hint.as_ref().map(StyledText::plain).as_deref(),
+        Some("F2 debug")
+    );
     assert_eq!(
         shown(&view),
         [
@@ -596,7 +599,10 @@ fn the_prompt_stands_in_for_the_menu_until_a_key_is_pressed() {
         (&view.menu, &view.help, &view.notice),
         (&None, &None, &None)
     );
-    assert_eq!(view.debug_hint.as_deref(), Some("F2 debug"));
+    assert_eq!(
+        view.debug_hint.as_ref().map(StyledText::plain).as_deref(),
+        Some("F2 debug")
+    );
     // A key ends the wait: the menu, the help and no prompt.
     c.key_prompt = KeyPrompt::Pressed;
     t.update(&mut c, &input(&[]));

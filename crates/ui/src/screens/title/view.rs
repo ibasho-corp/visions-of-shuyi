@@ -66,7 +66,7 @@ pub struct TitleView {
     /// each key in a key span.
     pub help: Option<StyledText>,
     /// The hint at the debug menu's key, in a build with debug tools.
-    pub debug_hint: Option<String>,
+    pub debug_hint: Option<StyledText>,
 }
 
 /// The guide's note beside the title's menu (ticket 0842): a small tip box

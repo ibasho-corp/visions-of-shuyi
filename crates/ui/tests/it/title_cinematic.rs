@@ -183,6 +183,52 @@ fn focused(h: &Harness) -> Option<String> {
 }
 
 /// Acceptance: after the first press the menu shows; left alone, the
+/// Ticket 0266: with debug tools on, the debug hint names its key in a
+/// key span, and the frame draws that key as a cap (its box under the
+/// key's cells, on the bottom row), as the key of every other hint.
+fn assert_debug_hint_is_a_cap(h: &Harness) {
+    use trpg_ui::input::Action;
+    use trpg_ui::widgets::help::{HelpKeys, key_name, key_spans};
+    let ctx = h.game().ctx();
+    let key = key_name(HelpKeys::keyboard(&ctx.keymap), Action::Debug);
+    let hint = view(h)
+        .debug_hint
+        .unwrap_or_else(|| panic!("debug tools are on"));
+    assert_eq!(key_spans(&hint), [key.as_str()]);
+    let buf = h.game().buffer();
+    let y = i32::from(buf.height()) - 1;
+    let row: String = (0..i32::from(buf.width()))
+        .map(|x| buf.get(x, y).map_or('?', |c| c.glyph))
+        .collect();
+    let shown = format!("{}  debug ", key.to_uppercase());
+    let at = row.find(&shown).unwrap_or_else(|| panic!("{row:?}"));
+    let x = i32::try_from(row[..at].chars().count()).unwrap_or(0);
+    let spec = buf.spec();
+    let (cell_w, cell_h) = (i32::from(spec.cell_w), i32::from(spec.cell_h));
+    let cap = |o: &&trpg_ui::glyph_buffer::Overlay| {
+        (x * cell_w..(x + 3) * cell_w).contains(&o.rect.x)
+            && (y * cell_h..(y + 1) * cell_h).contains(&o.rect.y)
+    };
+    let boxes = buf.overlays();
+    assert!(
+        boxes.iter().any(|o| cap(&o)),
+        "no cap's box at {x}: {boxes:?}"
+    );
+}
+
+/// Ticket 0266: the debug hint is a cap on the menu and over the
+/// cinematic alone.
+#[test]
+fn the_debug_hint_s_key_is_a_cap_on_the_menu_and_over_the_cinematic() {
+    let mut h = title();
+    h.with_key_caps();
+    assert_eq!(shows(&h), Shows::Menu(255));
+    assert_debug_hint_is_a_cap(&h);
+    wait_until(&mut h, 17.0);
+    assert_alone_at(&h, 17.0);
+    assert_debug_hint_is_a_cap(&h);
+}
+
 /// cinematic takes over 15 s in, where the song is; the logo has the
 /// menu; and it loops with the song.
 #[test]

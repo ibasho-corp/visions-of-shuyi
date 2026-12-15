@@ -106,11 +106,22 @@ fn no_portraits() {
 
 #[test]
 fn help_names_the_keys() {
+    use crate::widgets::help::{key_spans, spans_of};
     let ctx = ctx();
+    let help = PortraitViewerScreen::help(&ctx);
     assert_eq!(
-        PortraitViewerScreen::help(&ctx),
+        help.plain(),
         "Left/Right expression · Down/Up character · d back"
     );
+    // Ticket 0266: each key in a key span.
+    let names = [
+        "CursorLeft",
+        "CursorRight",
+        "CursorDown",
+        "CursorUp",
+        "Cancel",
+    ];
+    assert_eq!(key_spans(&help), spans_of(ctx.help_keys(), &names));
 }
 
 #[test]

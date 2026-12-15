@@ -11,8 +11,9 @@ use crate::color::UiColor;
 use crate::glyph_buffer::{Cell, GlyphBuffer};
 use crate::input::Action;
 use crate::screen::{Ctx, FrameInput, Screen, Shuyi, Transition};
-use crate::screens::print_centered;
-use crate::widgets::help::{help_line, key_name};
+use crate::screens::print_centered_styled;
+use crate::widgets::help::{help_line_styled, key_name};
+use shuyi_ui::text::StyledText;
 
 /// The cinematic played: `assets-test/cinematics/test.ron`.
 pub const TEST_CINEMATIC: &str = "test";
@@ -52,6 +53,12 @@ impl CinematicScreen {
     }
 }
 
+/// The help line, `d back`, its key in a key span (ticket 0266).
+fn help(ctx: &Ctx) -> StyledText {
+    let keys = ctx.help_keys();
+    help_line_styled(keys, &[(Some(key_name(keys, Action::Cancel)), "back")])
+}
+
 impl Screen<Shuyi> for CinematicScreen {
     fn name(&self) -> &'static str {
         Self::NAME
@@ -85,8 +92,8 @@ impl Screen<Shuyi> for CinematicScreen {
             let missing = format!("No {}", test_display_path(&path));
             buf.print(2, 2, &missing, text, black);
         }
-        let help = help_line(&[(Some(key_name(ctx.help_keys(), Action::Cancel)), "back")]);
-        print_centered(buf, i32::from(buf.height()) - 1, &help, dim, black);
+        let colors = ctx.palette.text_colors_on(dim, black);
+        print_centered_styled(buf, i32::from(buf.height()) - 1, &help(ctx), colors);
     }
 
     fn as_any(&self) -> Option<&dyn core::any::Any> {
@@ -213,6 +220,16 @@ mod tests {
         assert_eq!(row.trim(), "No assets-test/cinematics/test.ron");
         assert!(bottom(&buf).ends_with(" back"));
         assert_eq!(buf.get(0, 0).unwrap().glyph, ' ');
+    }
+
+    /// Ticket 0266: the help line's key is a key span.
+    #[test]
+    fn the_help_names_its_key_in_a_key_span() {
+        use crate::widgets::help::{key_spans, spans_of};
+        let ctx = ctx();
+        let help = help(&ctx);
+        assert_eq!(key_spans(&help), spans_of(ctx.help_keys(), &["Cancel"]));
+        assert!(help.plain().ends_with(" back"), "{}", help.plain());
     }
 
     #[test]

@@ -9,8 +9,9 @@ use crate::input::Action;
 use crate::portrait::draw_portrait;
 use crate::prelude::*;
 use crate::screen::{Ctx, FrameInput, Screen, Shuyi, Transition};
-use crate::widgets::help::{help_line, key_name};
+use crate::widgets::help::{action_key, join_hints, key_pair};
 use crate::widgets::wrap_step;
+use shuyi_ui::text::StyledText;
 
 /// Left column of the character list.
 const LIST_X: i32 = 1;
@@ -51,14 +52,24 @@ impl PortraitViewerScreen {
         Some((id.as_str(), expression.name.as_str()))
     }
 
-    /// The help line, e.g. `Left/Right expression · Down/Up character · d back`.
-    fn help(ctx: &Ctx) -> String {
+    /// The help line, e.g. `Left/Right expression · Down/Up character · d
+    /// back`, each key in a key span (ticket 0266).
+    fn help(ctx: &Ctx) -> StyledText {
         let km = ctx.help_keys();
-        let pair = |a, b| Some(format!("{}/{}", key_name(km, a), key_name(km, b)));
-        help_line(&[
-            (pair(Action::CursorLeft, Action::CursorRight), "expression"),
-            (pair(Action::CursorDown, Action::CursorUp), "character"),
-            (Some(key_name(km, Action::Cancel)), "back"),
+        let hint = |mut keys: StyledText, label: &str| {
+            keys.push_plain(" ").push_plain(label);
+            keys
+        };
+        join_hints([
+            hint(
+                key_pair(km, Action::CursorLeft, Action::CursorRight),
+                "expression",
+            ),
+            hint(
+                key_pair(km, Action::CursorDown, Action::CursorUp),
+                "character",
+            ),
+            hint(action_key(km, Action::Cancel), "back"),
         ])
     }
 }
@@ -118,7 +129,8 @@ impl Screen<Shuyi> for PortraitViewerScreen {
         buf.fill_rect(buf.bounds(), Cell::new(' ', text, black));
         buf.print(LIST_X, 0, "Portraits (debug)", hi, black);
         let bottom = i32::from(buf.height()) - 1;
-        buf.print(LIST_X, bottom, &Self::help(ctx), dim, black);
+        let colors = ctx.palette.text_colors_on(dim, black);
+        buf.print_styled(LIST_X, bottom, &Self::help(ctx), colors);
         let Some((id, expr)) = self.showing(ctx) else {
             buf.print(
                 LIST_X,

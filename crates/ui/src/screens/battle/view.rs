@@ -101,7 +101,7 @@ pub struct BattleView {
     /// The help line: what the keys do now (each key in a key span).
     pub help: StyledText,
     /// The debug tools' key, when they are on.
-    pub debug_hint: Option<String>,
+    pub debug_hint: Option<StyledText>,
     /// The attack forecast, while an attack or a spell is aimed at an
     /// enemy: it fills the side panel.
     pub forecast: Option<ForecastView>,

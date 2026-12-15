@@ -1058,7 +1058,7 @@ mod tests {
     fn the_debug_hint_is_on_the_bottom_row_at_the_right() {
         let c = ctx();
         let mut v = view();
-        v.debug_hint = Some("F2 debug".to_owned());
+        v.debug_hint = Some(crate::screens::test_debug_hint());
         let buf = painted(&c, &v);
         let bottom = text(&buf, i32::from(ConsoleSpec::PC.rows) - 1);
         assert!(bottom.ends_with("F2 debug "), "{bottom:?}");

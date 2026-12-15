@@ -37,7 +37,10 @@ fn browsing_shows_the_panel_the_toggles_and_the_help_and_nothing_over_the_map() 
     let row = format!("{} · {}", toggles.left.plain(), auto_end.plain());
     assert_eq!(row, s.status(&c).plain());
     assert_eq!(view.help, s.help_styled(&c));
-    assert_eq!(view.debug_hint.as_deref(), Some("F2 debug"));
+    assert_eq!(
+        view.debug_hint.as_ref().map(StyledText::plain).as_deref(),
+        Some("F2 debug")
+    );
     assert_eq!(view.scene, s.scene(&c));
     assert_eq!(view.menu, None);
     assert_eq!(view.popups, [] as [crate::screens::battle::HealPopup; 0]);

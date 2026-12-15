@@ -15,7 +15,7 @@ use trpg_ui::input::{Action, LEFT_HANDED, PadKind, RIGHT_HANDED};
 use trpg_ui::screens::battle::layout::{HELP_BAR, MAP_VIEW};
 use trpg_ui::screens::dialogue::DialogueScreen;
 use trpg_ui::screens::{PreparationsScreen, WorldMapScreen};
-use trpg_ui::widgets::help::{cursor_keys_name, key_name, key_spans, spans_of};
+use trpg_ui::widgets::help::{HelpKeys, cursor_keys_name, key_name, key_spans, spans_of};
 use trpg_ui::{MemoryStorage, Storage};
 
 /// The keys of `text`, in order: `!` for the arrows picture.
@@ -119,6 +119,15 @@ fn the_battle_help_bar_draws_its_keys_as_caps() {
         column(toggles, "Shift+Space"),
         column(help, "Space  end turn"),
         "{snap}"
+    );
+    // The debug hint's key too (ticket 0266), in its view and as a cap.
+    let ctx = h.game().ctx();
+    let debug = key_name(HelpKeys::keyboard(&ctx.keymap), Action::Debug);
+    let hint = battle(&h).view(ctx).debug_hint.expect("debug tools are on");
+    assert_eq!(key_spans(&hint), [debug.as_str()]);
+    assert!(
+        help.ends_with(&format!("{}  debug ", debug.to_uppercase())),
+        "{help}"
     );
     assert_snapshot!(h.snapshot_of(HELP_BAR));
 }
