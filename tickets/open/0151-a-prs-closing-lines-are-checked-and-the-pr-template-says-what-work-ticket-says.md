@@ -40,6 +40,8 @@ and 1239, and the `Engine friction:` line is left out when a PR changes no
 production Rust. What stays here is the PR template's rewrite or removal.
 Worked before or after 0181, this ticket now does only that part.
 
+2026-12-15: 1507 changed only the template's *Harness problems* section, to say it is written only when there is one (as `work-ticket` §6 says). The rewrite keeps that.
+
 ## Nick input
 
 None.
