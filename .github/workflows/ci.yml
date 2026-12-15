@@ -831,11 +831,15 @@ jobs:
           # battle-cursor-sweep only until ticket 1472 (engine#3292's
           # constant-time draw order) brings it back under and takes it out
           # (Nick, 2026-12-04, at the pin move of PR #986).
+          # battle-danger-zone (ticket 1504) was over from its first run: a
+          # showing's frame is the danger zone's work on top of the one-bit
+          # drawing, 1248's to bring under (Nick, 2026-12-14, PR #1039).
           KNOWN_OVER: >-
             playdate/frame-instructions/battle-attack
             playdate/frame-instructions/battle-enemy-turn
             playdate/frame-instructions/dialogue-portrait
             playdate/frame-instructions/battle-cursor-sweep
+            playdate/frame-instructions/battle-danger-zone
         run: |
           set +e
           cargo shuyi bench --out dist/bench 2>&1 | tee bench.log

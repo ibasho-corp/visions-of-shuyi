@@ -1,0 +1,22 @@
+// `cargo shuyi bench`'s scenarios (ticket 1244; the engine's
+// docs/targets/README.md, the game's docs/targets.md): each is played
+// headless, and its frames' instructions, its heap's peak and the
+// package are gated against the budgets of every target `shuyi.ron`
+// lists. The steps press the game's actions by name, so they hold for
+// any key layout and for the Playdate's buttons.
+//
+// The danger zone of the biggest battle (ticket 1504): shown, hidden and
+// shown again three times, each showing working out the tiles every
+// enemy could strike next turn (the engine's `strike_area` for each of
+// fifteen), the frame a press lands on holding that work.
+(
+    format_version: 1,
+    about: "the danger zone of the biggest battle, shown three times",
+    start: [(flag: "--battle", value: "side_company_ledger")],
+    script: (steps: [
+        act("DangerZone"), act("DangerZone"),
+        act("DangerZone"), act("DangerZone"),
+        act("DangerZone"),
+    ]),
+    frames: 5,
+)

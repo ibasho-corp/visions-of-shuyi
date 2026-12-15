@@ -5,10 +5,10 @@ type: infra
 milestone: "Engine: carve"
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: blocked
-blocked_by: []
+status: done
+blocked_by: ["engine#2183"]
 nick_input: none
-completed:
+completed: 2026-12-14
 ---
 
 # 1504 — The danger zone and threat areas fast again on the engine's `strike_area`
@@ -50,13 +50,11 @@ Sibling tickets of the retro's *Code structure* bucket: 1503 (the
 
 ## Nick input
 
-None for the game. **Blocked on Nick's OK for the engine step**, as every
-engine step is (AGENTS.md, *Who decides what*): writing the engine
-ticket that clips `strike_area`'s rows to the farthest range. The
-session that gets his OK writes the engine ticket (`engine-change` §2,
-step 1), then sets this ticket's `blocked_by: ["engine#NNNN"]` and
-`status: todo` in the same engine-ticket session's game PR, or in a
-one-line game PR of its own.
+None. Nick OKed the engine step on 2026-12-14: engine#2183
+(`strike_area` walks only the rows within the farthest range) holds the
+change, and its engine PR makes it too. This ticket starts when
+engine#2183 is in the engine's `tickets/done/` and the pin is at or past
+it.
 
 ## Scope
 
@@ -84,10 +82,10 @@ one-line game PR of its own.
 
 ## Implementation steps
 
-1. (Before this ticket is ready.) With Nick's OK, the engine ticket is
-   written and this ticket gets `blocked_by: ["engine#NNNN"]` and
+1. (Done 2026-12-14.) With Nick's OK, the engine ticket engine#2183 is
+   written and this ticket gets `blocked_by: ["engine#2183"]` and
    `status: todo` (Nick input above).
-2. When `engine#NNNN` is in the engine's `tickets/done/` and the pin is at
+2. When `engine#2183` is in the engine's `tickets/done/` and the pin is at
    or past it, or an `engine-pin` PR moves it, start from the moved pin
    (`engine-change` §7; the `engine-pin` skill's review for the engine PRs
    it passes).
@@ -103,16 +101,16 @@ one-line game PR of its own.
 
 ## Acceptance criteria
 
-- [ ] The PR body gives the Chapter 1 danger zone and threat-area times
+- [x] The PR body gives the Chapter 1 danger zone and threat-area times
       before and after, and the after is at or below 1180's "before"
       (67 µs and 125 µs) within noise, or says why not.
-- [ ] The seeded playtest results of the Chapter 1 battles are unchanged.
-- [ ] Either a new bench scenario shows the danger zone's cost, or the PR
+- [x] The seeded playtest results of the Chapter 1 battles are unchanged.
+- [x] Either a new bench scenario shows the danger zone's cost, or the PR
       body names the existing scenario that does.
-- [ ] 1180's row in `docs/engine/friction.md` names the engine ticket and
+- [x] 1180's row in `docs/engine/friction.md` names the engine ticket and
       the measured result.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -123,5 +121,46 @@ one-line game PR of its own.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+The engine side was engine#2183 (`strike_area` walks only the rows
+within the farthest range, ibasho-corp/shuyi-engine#958), made in this
+session with Nick's OK. The pin move of 2026-12-14 (#1043) passes it, so
+this ticket moved no pin.
+
+**Speed on Chapter 1** (`ch01`, 24 × 16, 20 units at its start; a
+throwaway release-build test timing the game's `danger_zone` for the
+player's side and `threat_tiles` for every unit, best of 7 runs of 2,000
+calls, not committed). The same machine and method on both pins, the
+old pin's three files checked out for "before":
+
+| | before (pin `c9b95f1a`) | after (pin `5307ffc5`) | 1180's before |
+| --- | --- | --- | --- |
+| danger zone | 69.2 µs | 50.6 µs | 67 µs |
+| every unit's threat area | 116.0 µs | 78.1 µs | 125 µs |
+
+Both are under 1180's "before". 1180's 177 µs and 277 µs came from
+another method, so only this table's two columns compare.
+
+**Personas** (`cargo xtask playtest ch01 --bot all --runs 20 --seed 1
+--threads 1`): every try's line is the same on both pins (casual 9/20,
+normal 10/20, hardcore 14/20 succeed). The time per try is noise on this
+machine, which was short of memory (two runs on the new pin differed by
+up to 45%): casual 0.35 → 0.38 s, normal 1.24 → 1.32 s, hardcore 4.29
+→ 3.53 s. The persona's share of the time in threat areas is too small to
+see here; the two timings above are the measure.
+
+**Bench.** On `main`'s CI the pin move took `battle-enemy-turn`'s
+heaviest frame from 4,554,593 to 4,524,572 instructions on desktop
+(−0.7%), with 17 other engine PRs in the same move, so it doesn't
+isolate this. New scenario `bench/battle-danger-zone.bench.ron` shows
+the danger zone of `side_company_ledger` three times (each a
+`danger_zone` over fifteen enemies) and
+`the_bench_scenarios_play_what_they_say` checks the zone is shown, on
+the colour targets and the Playdate. Its first CI run: the costliest
+frame 3,246,437 instructions on desktop and web, 3,376,078 on the
+Playdate, over the Playdate's 2,000,000 like the other battle scenarios;
+it joins CI's `KNOWN_OVER` (Nick, 2026-12-14) and 1248's scope.
+
+1180's row in `docs/engine/friction.md` names engine#2183 and the
+result. No game system changed, so no GDD part.
+
+Follow-ups: none.

@@ -57,6 +57,15 @@ None.
 - Every Playdate scenario's costliest frame under 2,000,000 instructions,
   or a ticket for each that isn't, naming what is slow.
 
+- **From 1504 (done):** `battle-danger-zone`, added by 1504, was over
+  from its first run (PR #1039's `bench`): on the Playdate its costliest
+  frame took 3,376,078 instructions (frame 9, a showing of the danger
+  zone; mean 2,395,933), against 3,246,437 on desktop and web and about
+  1.8 M for `battle-idle`'s frames. The danger zone (`danger_zone` over
+  fifteen enemies, then its tiles marked) adds about 1.5 M to a frame.
+  It is in CI's `KNOWN_OVER` (Nick, 2026-12-14); take it out once it is
+  under.
+
 **Out (do not do):**
 - Raising the budget (only a device measurement changes one).
 - The unit menu's spike (1247, first).
