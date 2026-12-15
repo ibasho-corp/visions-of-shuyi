@@ -80,9 +80,23 @@ New Game asks the player how familiar they are, with three answers:
   Angel in Borderlands 2, the voice guiding the player who turns out to be
   part of the plot) is decided **much later**.
 - The guide **speaks every lesson and every tip**, in a box with the face
-  beside the text (the mockup "A1": the tip box over the map, the face at
-  twice its size on the left, the guide's name as the box's title). The
-  conversation box with the big portrait is not used for tips.
+  beside the text (the mockup "A1": the tip box over the map, the face on
+  the left, the guide's name as the box's title). The conversation box
+  with the big portrait is not used for tips.
+- **Her box is a slim strip** (Nick, 2026-12-14, ticket 1518: "condense
+  Vix's tutorial tips so they don't take up 2/3 of the screen"; of four
+  mockups he picked A, "align to top of window, align the columns for
+  the key icons"). It spans the map's width against the top of the
+  window, about a quarter of the map's height (it was over half): her
+  face at its own size (64 × 64, it was twice that) on the left; in the
+  middle the topic's title, with a lesson's "x of y done" (or a tip's
+  close hint) on the same row at the right, her line under it, then the
+  checklist; the topic's picture at half size on the right. The
+  checklist is **two columns** when every item fits, one otherwise, and
+  in each column the keys the items end in line up. *Claude's starting
+  rules:* the strip goes to the map's bottom edge only while the
+  cursor's tile would be under it (it used to whenever the cursor was in
+  the map's top half); a tip's box is the same strip, at the top.
 - The guide's **name** and voice: **Vix**, the dry insider (ticket 0731,
   Nick's words in `assets-private/story/characters/guide.md`). The box's title is
   her name, from the names table. Claude writes every line
@@ -456,9 +470,9 @@ So:
   pictures (1304).
 - In Guides the picture is about 8 × 6 map tiles. In Vix's box it is a
   smaller crop of the same loop, at the box's top right with the text
-  between: the box widens by it as far as the map allows (never past the
-  map; a lesson's box stays within half of it, clear of the cursor), and
-  the text wraps again in the room left (1321). The picture starts as
+  between (1321), shown at half size since the box became a strip
+  (1518): the same part of the screen as before, in a quarter of the
+  room. The picture starts as
   the box opens and stops when it closes; the rewind screen's copy of a
   lesson box has none. *Claude's starting rules*, tunable.
 - **Each picture keeps what the topic is about in frame** (Nick,
@@ -468,7 +482,8 @@ So:
   each moment: in *Attacking*, the sergeant and the brigand it walks
   to, then the forecast's names, HP, hit and damage, then the brigand
   as the blow lands. Both boxes show that part whole, centred, at the
-  game's own size, Guides with more around it. Vix's picture grew to
+  game's own size, Guides with more around it (Vix's box at half size
+  since 1518). Vix's picture grew to
   the most her box allows, about 5 × 6 map tiles (it was 4 × 4, her
   face's size), so it does. What is still too wide for her box shows
   its most important part: the forecast without its last column (the

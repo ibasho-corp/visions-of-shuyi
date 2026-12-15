@@ -2,19 +2,19 @@
 source: crates/ui/src/screens/battle/lesson_tests.rs
 expression: h.snapshot_of(MAP_VIEW)
 ---
-            ╔═ Vix ══════════════════════════════════════╗            
-            ║                                            ║            
-            ║ Moving the cursor                          ║            
-            ║ Move the cursor one tile each way.         ║            
-            ║ The turn can't end until the list is done. ║            
-            ║                                            ║            
-            ║ [x] Move it up: ↑                          ║            
-            ║ [ ] Move it down: ↓                        ║            
-            ║ [x] Move it left: ←                        ║            
-            ║ [ ] Move it right: →                       ║            
-            ║                                            ║            
-            ║ 2 of 4 done                                ║            
-            ╚════════════════════════════════════════════╝            
+╔═ Vix ══════════════════════════════════════════════════════════════╗
+║ Moving the cursor                                      2 of 4 done ║
+║ Move the cursor one tile each way.                                 ║
+║ The turn can't end until the list is done.                         ║
+║                                                                    ║
+║ [x] Move it up:   ↑  [ ] Move it down:  ↓                          ║
+║ [x] Move it left: ←  [ ] Move it right: →                          ║
+╚════════════════════════════════════════════════════════════════════╝
+                                                                      
+                                                                      
+                                                                      
+                    ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                      
+                    ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                      
                     ≈≈≈≈≈≈====······Br..♣♣♣♣....                      
                     ..≈≈≈≈..··..............╦╦..                      
                     ....Ar····....Br..▓▓▓▓▓▓▓▓..                      
@@ -33,64 +33,68 @@ expression: h.snapshot_of(MAP_VIEW)
                                                                       
                                                                       
 --- colours ---
-aaaaaaaaaaaabbcccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaa
-aaaaaaaaaaaabddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaaaa
-aaaaaaaaaaaabdcccccccccccccccccddddddddddddddddddddddddddbaaaaaaaaaaaa
-aaaaaaaaaaaabddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaaaa
-aaaaaaaaaaaabddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaaaa
-aaaaaaaaaaaabddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaaaa
-aaaaaaaaaaaabdeeedffffffffffffgddddddddddddddddddddddddddbaaaaaaaaaaaa
-aaaaaaaaaaaabdddddddddddddddddddgddddddddddddddddddddddddbaaaaaaaaaaaa
-aaaaaaaaaaaabdeeedffffffffffffffgddddddddddddddddddddddddbaaaaaaaaaaaa
-aaaaaaaaaaaabddddddddddddddddddddgdddddddddddddddddddddddbaaaaaaaaaaaa
-aaaaaaaaaaaabddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaaaa
-aaaaaaaaaaaabdfffffffffffddddddddddddddddddddddddddddddddbaaaaaaaaaaaa
-aaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaahhiiiijjjjkkkkkkllmmnnnnmmmmaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaammiiiimmkkmmmmmmmmmmmmmmoommaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaammmmppkkkkmmmmllmmqqqqqqqqmmaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaammnnkkrrmmoommmmmmqqssooqqmmaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaannnnkkrrrrmmmmmmmmqqssssqqmmaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaannttkkmmmmmmmmmmllqqqquuqqmmaaaaaaaaaaaaaaaaaaaaaa
+aabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+acbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccdddddddddddca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+aceeecddddddddddddddfcccccccccccccccccccccfcccccccccccccccccccccccccca
+aceeecddddddddddddddfcccccccccccccccccccccfcccccccccccccccccccccccccca
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggghhhhhhiiiijjjjkkkkllllmmmmnngggggggggggggggggggggg
+gggggggggggggggggggghhhhiiiijjjjooppookkkkmmmmmmgggggggggggggggggggggg
+gggggggggggggggggggghhiiiiqqqqoooooorrjjkkkkjjjjgggggggggggggggggggggg
+ggggggggggggggggggggjjiiiijjoojjjjjjjjjjjjjjssjjgggggggggggggggggggggg
+ggggggggggggggggggggjjjjttoooojjjjrrjjuuuuuuuujjgggggggggggggggggggggg
+ggggggggggggggggggggjjkkoovvjjssjjjjjjuuwwssuujjgggggggggggggggggggggg
+ggggggggggggggggggggkkkkoovvvvjjjjjjjjuuwwwwuujjgggggggggggggggggggggg
+ggggggggggggggggggggkklloojjjjjjjjjjrruuuuxxuujjgggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 --- legend ---
-a = fg:text bg:black
-b = fg:panel_border bg:panel_bg
-c = fg:text_highlight bg:panel_bg
-d = fg:text bg:panel_bg
+a = fg:panel_border bg:panel_bg
+b = fg:text_highlight bg:panel_bg
+c = fg:text bg:panel_bg
+d = fg:text_dim bg:panel_bg
 e = fg:hp_high bg:panel_bg
-f = fg:text_dim bg:panel_bg
-g = fg:text bg:key_bg
+f = fg:text bg:key_bg
+g = fg:text bg:black
 h = fg:water bg:sea
 i = fg:water bg:water_bg
-j = fg:wood bg:water_bg
-k = fg:road bg:road_bg
-l = fg:enemy bg:grass_bg
-m = fg:grass bg:grass_bg
-n = fg:forest bg:forest_bg
-o = fg:fort bg:fort_bg
-p = fg:player bg:road_bg
-q = fg:stone bg:stone_bg
-r = fg:player bg:grass_bg
-s = fg:floor bg:floor_bg
-t = fg:thicket bg:thicket_bg
-u = fg:wood bg:stone_bg
+j = fg:grass bg:grass_bg
+k = fg:forest bg:forest_bg
+l = fg:thicket bg:thicket_bg
+m = fg:mountain bg:mountain_bg
+n = fg:peak bg:peak_bg
+o = fg:road bg:road_bg
+p = fg:enemy bg:road_bg
+q = fg:wood bg:water_bg
+r = fg:enemy bg:grass_bg
+s = fg:fort bg:fort_bg
+t = fg:player bg:road_bg
+u = fg:stone bg:stone_bg
+v = fg:player bg:grass_bg
+w = fg:floor bg:floor_bg
+x = fg:wood bg:stone_bg
 --- overlays ---
 over  209,270 14x2  hp_high
 over  225,286 14x2  hp_high
 over  193,254 14x2  hp_high
 over  289,222 14x2  hp_high
 over  273,254 14x2  hp_high
+over  273,206 14x2  hp_high
 over  289,302 14x2  hp_high
 over  209,286 14x2  hp_high
 over  191,240 3x1  cursor
