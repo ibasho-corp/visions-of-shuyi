@@ -64,6 +64,31 @@ engine commit (ticket 1426), and an engine release waits for a green one
    game holds its `find` strings (ticket 1446). An entry marked
    `Partial` straddles the old pin, so some of it is already in.
 
+   The feed is published after the engine's `main` moves, so it can end
+   a few commits before the `main` the report pins (the move of
+   2026-12-14, `c9b95f1a → 5307ffc5`: the feed ended two PRs short).
+   Three answers say so, each with nothing listed:
+
+   - **`SH3022`**: `main`'s commit is past the feed's end (its message
+     names the feed's newest commit and date). Run both `changes`
+     commands again **without `--to`**: they read to the feed's end,
+     which the answer's first limit names (`the feed ends at <12
+     digits>, <day>`). Keep that answer. The engine PRs between the
+     feed's end and `main` have no entry: read them from the report's
+     rows and each PR's body (`gh pr view <n> --repo
+     ibasho-corp/shuyi-engine`), and their `Breaking:` and `Behaviour:`
+     lines there. The PR body names the feed's end and those PRs. Still
+     pin `main`: never wait for the feed, never pin the feed's end.
+   - **`SH3023`**: GitHub didn't answer, so the commit couldn't be
+     placed. Its help says which failure: a 404 is a wrong sha (copy
+     all 40 digits from the report again); a 403, 429 or no network is
+     the harness (AGENTS.md rule 12): run it once more with
+     `GITHUB_TOKEN` set (`gh auth token`), then read without `--to` as
+     for `SH3022` and put a `Harness problems:` line in the PR body.
+   - **`SH0001`** (`no commit of the feed`, after GitHub placed it):
+     the commit isn't on the engine's `main`. Pin only `main`'s commit
+     from the report; re-run step 2.
+
 3. **Branch, pin, build.** With `<8 hex>` the first eight of that
    commit:
 

@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-14
 ---
 
 # 1515 — The engine-pin skill reads the change feed when `main` is past its end
@@ -64,11 +64,11 @@ None. A skill's text; nothing to judge by playing.
 
 ## Acceptance criteria
 
-- [ ] The skill's step 2 names `SH3022` and `SH3023` and what to do on
+- [x] The skill's step 2 names `SH3022` and `SH3023` and what to do on
       each.
-- [ ] `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -78,5 +78,14 @@ None. A skill's text; nothing to judge by playing.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- Step 2 of `.claude/skills/engine-pin/SKILL.md` now says what each
+  answer of `changes --to` means when the feed ends before `main`:
+  `SH3022` reads again without `--to` (to the feed's end) and takes the
+  PRs past it from the report's rows and their bodies, the PR body
+  naming the feed's end; `SH3023` tells a wrong sha (404) from the
+  harness (403, 429, no network: one retry with `GITHUB_TOKEN`, then a
+  `Harness problems:` line); `SH0001` is a commit off `main`.
+- Read `cargo shuyi explain SH3022` and `SH3023` at the pin first; the
+  404 case of `SH3023` (a wrong sha, not the harness) came from it.
+- Loaders synced; no follow-up tickets.
+- GDD: no system change.
