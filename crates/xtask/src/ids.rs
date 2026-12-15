@@ -182,8 +182,14 @@ pub struct Collision {
 }
 
 impl Collision {
-    /// The line CI prints and posts.
+    /// The line CI prints and posts; the local mode's branch with no PR is
+    /// [`LOCAL_PR`].
     pub fn message(&self) -> String {
+        let whose = if self.pr == LOCAL_PR {
+            "this branch".to_owned()
+        } else {
+            format!("PR #{}", self.pr)
+        };
         let fix = match self.kind {
             Kind::Ticket => format!("cargo xtask next-id ticket {}", &self.id[..2]),
             Kind::Adr => "cargo xtask next-id adr".to_owned(),
@@ -193,12 +199,82 @@ impl Collision {
             Other::Main(path) => format!("main has it already ({path})"),
         };
         format!(
-            "{} {} of PR #{}: {who}; renumber this PR's (`{fix}`)",
+            "{} {} of {whose}: {who}; renumber this PR's (`{fix}`)",
             self.kind.noun(),
             self.id,
-            self.pr
         )
     }
+}
+
+/// The number the local mode gives a branch no open PR has.
+pub const LOCAL_PR: u64 = 0;
+
+/// The local mode's record of `HEAD` (ticket 1506): the files it changes
+/// over the main tree (`git diff --name-status --no-renames`, so a move is
+/// a delete and an add). When an open PR's head is `branch`, the record is
+/// that PR, with HEAD's files (what is about to be pushed); otherwise it is
+/// a PR opened now, later than every open one.
+pub fn local_pr(name_status: &str, branch: Option<&str>, prs: &[Pr]) -> Pr {
+    let files = name_status
+        .lines()
+        .filter_map(|line| {
+            let (status, path) = line.split_once('\t')?;
+            let change = match status {
+                "A" => "ADDED",
+                "D" => "DELETED",
+                _ => "MODIFIED",
+            };
+            Some((path.to_owned(), change.to_owned()))
+        })
+        .collect();
+    let own = branch.and_then(|b| prs.iter().find(|pr| !b.is_empty() && pr.head_ref == b));
+    Pr {
+        number: own.map_or(LOCAL_PR, |pr| pr.number),
+        // `~` sorts after every `createdAt` timestamp.
+        created: own.map_or_else(|| "~".to_owned(), |pr| pr.created.clone()),
+        head_ref: branch.unwrap_or_default().to_owned(),
+        head_sha: String::new(),
+        files,
+    }
+}
+
+/// The local mode's verdict: the error lines, empty when HEAD may be
+/// pushed, or the warning when the open PRs couldn't be read.
+pub fn local_verdict(
+    name_status: &str,
+    branch: Option<&str>,
+    json: Result<String, String>,
+    main: &Held,
+) -> Result<Vec<String>, String> {
+    let mut prs = json.and_then(|j| parse_prs(&j)).map_err(|reason| {
+        format!("open PRs not checked ({reason}); ticket-lint still checks this tree")
+    })?;
+    let mine = local_pr(name_status, branch, &prs);
+    let own = mine.number;
+    prs.retain(|pr| pr.number != own);
+    prs.push(mine);
+    Ok(collisions(&prs, main)
+        .iter()
+        .filter(|c| c.pr == own)
+        .map(Collision::message)
+        .collect())
+}
+
+/// `git diff --name-status --no-renames <main_rev>...HEAD` over the
+/// numbered folders.
+fn head_changes(repo_root: &Path, main_rev: &str) -> Result<String, String> {
+    let range = format!("{main_rev}...HEAD");
+    let output = Command::new("git")
+        .current_dir(repo_root)
+        .args(["diff", "--name-status", "--no-renames", &range, "--"])
+        .args(["tickets", "docs/adr"])
+        .output()
+        .map_err(|e| format!("can't run git: {e}"))?;
+    if !output.status.success() {
+        let said = String::from_utf8_lossy(&output.stderr);
+        return Err(format!("git diff {range} failed: {}", said.trim()));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
 /// Every number an open PR must change. A file of the same path elsewhere
@@ -382,43 +458,86 @@ fn post_status(repo_root: &Path, pr: &Pr, failures: &[&Collision]) -> Result<(),
 
 /// `id-check`'s usage.
 pub const CHECK_USAGE: &str = "usage: cargo xtask id-check --main <rev> [--pr <number>] [--post-status] [--pr-list <file>]\n\
+       cargo xtask id-check --main <rev> --local [--pr-branch <name>] [--pr-list <file>]\n\
   --main is the tree whose numbers are taken (HEAD^1 on a PR's merge commit, HEAD on main);\n\
+  --local checks the numbers HEAD adds over --main before a push: as branch <name>'s open PR,\n\
+  or as a PR opened now when it has none (the pre-push hook's gate, ticket 1506);\n\
   --pr fails when that PR must renumber, without it every open PR is reported and it passes;\n\
   --post-status posts each verdict as the commit status `ids`; --pr-list reads gh's JSON from a file";
 
-/// `cargo xtask id-check`.
-pub fn check_command(repo_root: &Path, args: &[String]) -> u8 {
-    let mut main_rev = None;
-    let mut own = None;
-    let mut post = false;
-    let mut pr_list = None;
-    let mut args = args.iter();
-    while let Some(arg) = args.next() {
-        let known = match arg.as_str() {
-            "--main" => {
-                main_rev = args.next().cloned();
-                main_rev.is_some()
+/// `id-check --local`: HEAD before a push (ticket 1506). It passes with a
+/// warning when the open PRs or the main tree can't be read.
+fn local_command(
+    repo_root: &Path,
+    main_rev: &str,
+    branch: Option<&str>,
+    json: Result<String, String>,
+) -> u8 {
+    let main = held(&tree_paths(repo_root, main_rev));
+    let verdict = head_changes(repo_root, main_rev)
+        .and_then(|changes| local_verdict(&changes, branch, json, &main));
+    match verdict {
+        Err(note) => {
+            eprintln!("warning: {note}");
+            0
+        }
+        Ok(errors) if errors.is_empty() => {
+            println!("id-check: OK");
+            0
+        }
+        Ok(errors) => {
+            for text in errors {
+                eprintln!("error: {text}");
             }
-            "--pr" => {
-                own = args.next().and_then(|n| n.parse::<u64>().ok());
-                own.is_some()
-            }
-            "--post-status" => {
-                post = true;
-                true
-            }
-            "--pr-list" => {
-                pr_list = args.next().cloned();
-                pr_list.is_some()
-            }
-            _ => false,
-        };
-        if !known {
-            eprintln!("{CHECK_USAGE}");
-            return 2;
+            1
         }
     }
-    let Some(main_rev) = main_rev else {
+}
+
+/// `id-check`'s arguments.
+#[derive(Debug, Default)]
+struct CheckArgs {
+    main_rev: String,
+    own: Option<u64>,
+    post: bool,
+    pr_list: Option<String>,
+    local: bool,
+    branch: Option<String>,
+}
+
+impl CheckArgs {
+    /// The arguments, or `None` on an unknown one or no `--main`.
+    fn parse(args: &[String]) -> Option<Self> {
+        let mut parsed = Self::default();
+        let mut main_rev = None;
+        let mut args = args.iter();
+        while let Some(arg) = args.next() {
+            match arg.as_str() {
+                "--main" => main_rev = Some(args.next()?.clone()),
+                "--pr" => parsed.own = Some(args.next()?.parse().ok()?),
+                "--local" => parsed.local = true,
+                "--pr-branch" => parsed.branch = Some(args.next()?.clone()),
+                "--post-status" => parsed.post = true,
+                "--pr-list" => parsed.pr_list = Some(args.next()?.clone()),
+                _ => return None,
+            }
+        }
+        parsed.main_rev = main_rev?;
+        Some(parsed)
+    }
+}
+
+/// `cargo xtask id-check`.
+pub fn check_command(repo_root: &Path, args: &[String]) -> u8 {
+    let Some(CheckArgs {
+        main_rev,
+        own,
+        post,
+        pr_list,
+        local,
+        branch,
+    }) = CheckArgs::parse(args)
+    else {
         eprintln!("{CHECK_USAGE}");
         return 2;
     };
@@ -431,6 +550,9 @@ pub fn check_command(repo_root: &Path, args: &[String]) -> u8 {
         Some(file) => std::fs::read_to_string(&file).map_err(|e| format!("{file}: {e}")),
         None => open_prs(repo_root),
     };
+    if local {
+        return local_command(repo_root, &main_rev, branch.as_deref(), json);
+    }
     let prs = match json.and_then(|j| parse_prs(&j)) {
         Ok(prs) => prs,
         Err(reason) => {
@@ -703,6 +825,89 @@ mod tests {
         );
         assert_eq!(worked_ticket_edits(&prs, 748), Vec::<String>::new());
         assert_eq!(worked_ticket_edits(&prs, 999), Vec::<String>::new());
+    }
+
+    /// gh's list for the local mode's tests: #900 opened at 10:00 adds
+    /// ticket 1506 and ADR 0150; #901, branch `t1600-mine`, opened at 09:00,
+    /// has pushed only code so far.
+    fn local_prs() -> String {
+        r#"[
+            {"number": 900, "createdAt": "2026-12-15T10:00:00Z", "headRefName": "t1599-other",
+             "files": [{"path": "tickets/open/1506-theirs.md", "changeType": "ADDED"},
+                       {"path": "docs/adr/0150-theirs.md", "changeType": "ADDED"}]},
+            {"number": 901, "createdAt": "2026-12-15T09:00:00Z", "headRefName": "t1600-mine",
+             "files": [{"path": "crates/x.rs", "changeType": "MODIFIED"}]}
+        ]"#
+        .to_owned()
+    }
+
+    /// HEAD's diff over main: it adds ticket 1506 and archives 1600.
+    const HEAD_ADDS_1506: &str = "A\ttickets/open/1506-mine.md\n\
+        D\ttickets/open/1600-x.md\nA\ttickets/done/1600-x.md\nM\ttickets/open/1601-y.md\n";
+
+    #[test]
+    fn a_branch_with_no_pr_is_later_than_every_open_pr() {
+        let main = main_with(&["tickets/open/1600-x.md", "tickets/open/1601-y.md"]);
+        let errors =
+            local_verdict(HEAD_ADDS_1506, Some("t1602-new"), Ok(local_prs()), &main).unwrap();
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert!(
+            errors[0].starts_with("ticket 1506 of this branch: PR #900, opened first"),
+            "{}",
+            errors[0]
+        );
+        assert!(errors[0].contains("cargo xtask next-id ticket 15"));
+        // No branch (a detached HEAD) is a PR opened now too.
+        assert_eq!(
+            local_verdict(HEAD_ADDS_1506, None, Ok(local_prs()), &main)
+                .unwrap()
+                .len(),
+            1
+        );
+    }
+
+    #[test]
+    fn a_branch_whose_own_pr_is_older_passes() {
+        let main = main_with(&["tickets/open/1600-x.md"]);
+        let errors = local_verdict(HEAD_ADDS_1506, Some("t1600-mine"), Ok(local_prs()), &main);
+        // HEAD's files, not the ones #901 pushed, judged as #901.
+        assert_eq!(errors, Ok(Vec::new()));
+        let prs = parse_prs(&local_prs()).unwrap();
+        let mine = local_pr(HEAD_ADDS_1506, Some("t1600-mine"), &prs);
+        assert_eq!((mine.number, mine.files.len()), (901, 4));
+    }
+
+    #[test]
+    fn a_branch_with_no_clash_passes_and_main_s_number_fails() {
+        let main = main_with(&["tickets/done/1507-merged.md"]);
+        let own = "A\ttickets/open/1508-free.md\nM\tdocs/adr/0150-theirs.md\n";
+        assert_eq!(
+            local_verdict(own, Some("t1508-x"), Ok(local_prs()), &main),
+            Ok(Vec::new())
+        );
+        let taken = "A\ttickets/open/1507-mine.md\n";
+        let errors = local_verdict(taken, Some("t1507-x"), Ok(local_prs()), &main).unwrap();
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert!(
+            errors[0].contains("main has it already (tickets/done/1507-merged.md)"),
+            "{}",
+            errors[0]
+        );
+    }
+
+    #[test]
+    fn gh_failing_leaves_the_local_mode_a_note() {
+        let note = local_verdict(
+            HEAD_ADDS_1506,
+            Some("t1602-new"),
+            Err("can't run gh: not found".to_owned()),
+            &Held::new(),
+        )
+        .unwrap_err();
+        assert_eq!(
+            note,
+            "open PRs not checked (can't run gh: not found); ticket-lint still checks this tree"
+        );
     }
 
     #[test]
