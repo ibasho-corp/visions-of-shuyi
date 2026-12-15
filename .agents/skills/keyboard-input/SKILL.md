@@ -1,6 +1,6 @@
 ---
 name: keyboard-input
-description: This game's own input rules on top of the engine pack's shuyi-input — its Actions, its keymap file and Nick's default keys, the files allowed to name keys, the Playdate's buttons, chords and crank, and help-bar, tip and dialogue text that names a key. Use when adding or changing a screen's controls, a help bar, a tip or dialogue text that names a key, a new input Action, a default key, or the key-binding config/screen. Not for the input rules every Shuyi game keeps (shuyi-input) or for running the gates (run-gates).
+description: Use when adding or changing a screen's controls, a help bar, a tip or dialogue text that names a key, an input Action, a default key, or the key-binding screen. Covers this game's Actions, keymap and Nick's default keys, the files allowed to name keys, the Playdate's chords and crank. Not for every Shuyi game's input rules (shuyi-input).
 metadata:
   version: "1.0"
 ---

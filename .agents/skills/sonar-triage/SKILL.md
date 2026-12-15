@@ -1,6 +1,6 @@
 ---
 name: sonar-triage
-description: Refresh the SonarQube debt queue. Use when asked to triage Sonar findings, file or update sonar GitHub issues, run sonar-triage, or decide whether a Sonar finding is wrong for this repo. Not for fixing a batch (sonar-fix).
+description: Use when asked to triage Sonar findings, file or update sonar GitHub issues, run sonar-triage, or decide whether a Sonar finding is wrong for this repo. Covers refreshing the SonarQube debt queue. Not for fixing a batch (sonar-fix).
 metadata:
   version: "1.0"
 ---

@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-14
 ---
 
 # 1514 — The game's own skills lead their descriptions with when to use them
@@ -72,11 +72,11 @@ by playing.
 
 ## Acceptance criteria
 
-- [ ] `cargo shuyi check-skills .claude/skills` prints no warning.
-- [ ] `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
-- [ ] No `shuyi-*` file changes.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] `cargo shuyi check-skills .claude/skills` prints no warning.
+- [x] `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
+- [x] No `shuyi-*` file changes.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -86,5 +86,20 @@ by playing.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+Rewrote the `description:` of the game's own 16 skills (the Context's
+count of 17 was one high: its list names 16, and `check-skills` warned on
+16) to open with `Use when …`, then one *Covers …* clause, then the *Not
+for …* pointer to the neighboring skill, each 350 characters or fewer
+(the longest, `engine-friction`, is 350). The words agents match on stay
+(`sonar`, `engine-pin`, `ticket`, `.dlg`, `Nick`, `engine#NNNN`, `00xx`,
+`07xx`). Every detail a description dropped (content-change's
+`check-leaks`, `patch` then `check` and the dialogue pause; run-gates'
+WASM, Playdate, no-std, pin and skill-pack gates; engine-friction's
+sweep triggers; story-import's writing pause) was already in its skill's
+body, so no body changed. `scripts/sync-agent-skills.ps1` carried the
+new descriptions into `.agents/skills/`. No `shuyi-*` file changed.
+
+No follow-up tickets.
+
+GDD: no system change.
+

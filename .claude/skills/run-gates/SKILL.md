@@ -1,6 +1,6 @@
 ---
 name: run-gates
-description: This game's local quality gates before pushing — `cargo xtask gates`, which runs the gates the diff needs as CI's own filter decides (`--full` every one, to reproduce a CI failure), its summary naming HEAD for the PR body, the pre-push hook, what each gate means here (content, the WASM, Playdate and no-std builds, the pins, the skill pack), hermetic tests and the private-assets tests — and its CI's mutation testing. Use before every commit you intend to push, and whenever CI fails and you need to reproduce it. Not for what the gates every Shuyi game runs mean, lint's findings or snapshots in general (shuyi-gates), or for writing tests (shuyi-test).
+description: Use when about to push a commit, or when CI fails and you need to reproduce it. Covers `cargo xtask gates` (`--full` for every gate), the pre-push hook, what each gate means in this game, the private-assets tests and CI's mutation testing. Not for what every Shuyi game's gates, lint or snapshots mean (shuyi-gates) or writing tests (shuyi-test).
 metadata:
   version: "2.0"
 ---
