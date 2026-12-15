@@ -2,69 +2,69 @@
 source: crates/ui/tests/it/class_change.rs
 expression: h.snapshot()
 ---
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-     ╔══════════════════════════════════════════════════════════╗                                   
-     ║ ┌────────────────────────────────┐                       ║                                   
-     ║ │                                │  PROMOTED!            ║                                   
-     ║ │                                │                       ║                                   
-     ║ │                                │  Test Knight          ║                                   
-     ║ │                                │  Guard → Iron Rider   ║                                   
-     ║ │                                │                       ║                                   
-     ║ │                                │  HP   28 → 35  +7     ║                                   
-     ║ │                                │  Str  11 → 14  +3     ║                                   
-     ║ │                                │  Mag   0              ║                                   
-     ║ │                                │  Dex   7 → 9   +2     ║                                   
-     ║ │                                │  Spd   5 → 9   +4     ║                                   
-     ║ │                                │  Def  99 → 100 +1     ║                                   
-     ║ │                                │  Res   0 → 2   +2     ║                                   
-     ║ │                                │                       ║                                   
-     ║ │                                │                       ║                                   
-     ║ │                                │                       ║                                   
-     ║ │                                │                       ║                                   
-     ║ └────────────────────────────────┘                       ║                                   
-     ╚══════════════════════════════════════════════════════════╝                                   
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+            ╔══════════════════════════════════════════════════════════╗                                          
+            ║ ┌────────────────────────────────┐                       ║                                          
+            ║ │                                │  PROMOTED!            ║                                          
+            ║ │                                │                       ║                                          
+            ║ │                                │  Test Knight          ║                                          
+            ║ │                                │  Guard → Iron Rider   ║                                          
+            ║ │                                │                       ║                                          
+            ║ │                                │  HP   28 → 35  +7     ║                                          
+            ║ │                                │  Str  11 → 14  +3     ║                                          
+            ║ │                                │  Mag   0              ║                                          
+            ║ │                                │  Dex   7 → 9   +2     ║                                          
+            ║ │                                │  Spd   5 → 9   +4     ║                                          
+            ║ │                                │  Def  99 → 100 +1     ║                                          
+            ║ │                                │  Res   0 → 2   +2     ║                                          
+            ║ │                                │                       ║                                          
+            ║ │                                │                       ║                                          
+            ║ │                                │                       ║                                          
+            ║ │                                │                       ║                                          
+            ║ └────────────────────────────────┘                       ║                                          
+            ╚══════════════════════════════════════════════════════════╝                                          
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcddddddddddddddddddddddddddddddddddcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdcceeeeeeeeeccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdccfffffffffffccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdccgggggggccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabcddddddddddddddddddddddddddddddddddcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcddddddddddddddddddddddddddddddddddcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcceeeeeeeeeccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdccfffffffffffccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdccgggggggccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccceecccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcdccccccccccccccccccccccccccccccccdcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabcddddddddddddddddddddddddddddddddddcccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:panel_border_focus bg:panel_bg
@@ -74,4 +74,4 @@ e = fg:text_highlight bg:panel_bg
 f = fg:player bg:panel_bg
 g = fg:text_dim bg:panel_bg
 --- overlays ---
-under sprite 64,112 256x256  portraits/test_knight/happy.png 0,0 32x32
+under sprite 120,112 256x256  portraits/test_knight/happy.png 0,0 32x32

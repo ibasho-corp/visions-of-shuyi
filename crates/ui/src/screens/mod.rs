@@ -1,6 +1,7 @@
 //! The game's screens. Debug-only screens live in [`crate::debug`].
 
 pub mod actions;
+pub mod backdrop;
 pub mod battle;
 pub mod camp;
 pub mod chapter_card;

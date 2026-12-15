@@ -7,6 +7,7 @@
 
 use super::{ImportRowView, ImportView};
 use crate::color::UiColor;
+use crate::console::PC_COLS;
 use crate::frames;
 use crate::glyph_buffer::{BoxStyle, Cell, GlyphBuffer, PanelLook, Rect};
 use crate::prelude::*;
@@ -18,7 +19,7 @@ use shuyi_assets::lang::text_width;
 use shuyi_ui::screens::print_centered_styled;
 
 /// The panel, in cells: Load Game's.
-pub(super) const PANEL: Rect = Rect::new(2, 1, 96, 26);
+pub(super) const PANEL: Rect = Rect::new(2, 1, PC_COLS - 4, 26);
 /// Column where the lines start.
 const LEFT: i32 = PANEL.x + 3;
 /// Row of the file's name; the build and where it goes follow.

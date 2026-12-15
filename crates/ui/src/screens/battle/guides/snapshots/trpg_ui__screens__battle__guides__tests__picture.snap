@@ -2,69 +2,69 @@
 source: crates/ui/src/screens/battle/guides/tests.rs
 expression: "snap(&render(&s, &c), &c, ABOVE_HELP_ROW)"
 ---
-╔═ Guides ═════════════════════════════════════════════════════════════════════════════════════════╗
-║                                 │                                                                ║
-║ Moving the cursor               │  Moving the cursor                                             ║
-║ Played on the keys              │                                                                ║
-║ Finding your units              │  That's your cursor. It picks tiles and units.                 ║
-║ Moving a unit                   │  One tile each way, so you know the feel.                      ║
-║ Attacking                       │                                                                ║
-║ Swapping weapons                │  Move it up: ↑                                                 ║
-║ Zooming the map                 │  Move it down: ↓                                               ║
-║ Ending the turn                 │  Move it left: ←                                               ║
-║ Rewind                          │  Move it right: →                                              ║
-║ Threat arrows                   │                                                                ║
-║ Combat Arts                     │                                                                ║
-║ Spells that change tiles        │                                                                ║
-║ Moving the cursor               │ ┌────────────────────────────────┐                             ║
-║ Your move                       │ │                                │                             ║
-║ Zooming the map                 │ │                                │                             ║
-║ Moving a unit                   │ │                                │                             ║
-║ Enemy in reach                  │ │                ≈≈≈≈≈≈≈≈≈≈....♣♣│                             ║
-║ Attack forecast                 │ │                ≈≈≈≈≈≈≈≈....··Ra│                             ║
-║ Low HP                          │ │                ≈≈≈≈≈≈====······│                             ║
-║ Level up!                       │ │                ..≈≈≈≈..··......│                             ║
-║ Enemy phase                     │ │                ....Ar····....Br│                             ║
-║ Danger zone                     │ │                ..♣♣··Lo..╦╦....│                             ║
-║ Skills                          │ │                ♣♣♣♣··MaKn......│                             ║
-║ Magic                           │ │                ♣♣♠♠··..........│                             ║
-║ Terrain                         │ │                                │                             ║
-║ Wading                          │ └────────────────────────────────┘                             ║
-║                                 │                                                                ║
-╚══════════════════════════════════════════════════════════════════════════════════════════════════╝
-                                                                                                    
+╔═ Guides ═══════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║                                 │                                                                              ║
+║ Moving the cursor               │  Moving the cursor                                                           ║
+║ Played on the keys              │                                                                              ║
+║ Finding your units              │  That's your cursor. It picks tiles and units.                               ║
+║ Moving a unit                   │  One tile each way, so you know the feel.                                    ║
+║ Attacking                       │                                                                              ║
+║ Swapping weapons                │  Move it up: ↑                                                               ║
+║ Zooming the map                 │  Move it down: ↓                                                             ║
+║ Ending the turn                 │  Move it left: ←                                                             ║
+║ Rewind                          │  Move it right: →                                                            ║
+║ Threat arrows                   │                                                                              ║
+║ Combat Arts                     │                                                                              ║
+║ Spells that change tiles        │                                                                              ║
+║ Moving the cursor               │ ┌────────────────────────────────┐                                           ║
+║ Your move                       │ │                                │                                           ║
+║ Zooming the map                 │ │                                │                                           ║
+║ Moving a unit                   │ │                                │                                           ║
+║ Enemy in reach                  │ │                        ≈≈≈≈≈≈≈≈│                                           ║
+║ Attack forecast                 │ │                        ≈≈≈≈≈≈≈≈│                                           ║
+║ Low HP                          │ │                        ≈≈≈≈≈≈==│                                           ║
+║ Level up!                       │ │                        ..≈≈≈≈..│                                           ║
+║ Enemy phase                     │ │                        ....Ar··│                                           ║
+║ Danger zone                     │ │                        ..♣♣··Lo│                                           ║
+║ Skills                          │ │                        ♣♣♣♣··Ma│                                           ║
+║ Magic                           │ │                        ♣♣♠♠··..│                                           ║
+║ Terrain                         │ │                                │                                           ║
+║ Wading                          │ └────────────────────────────────┘                                           ║
+║                                 │                                                                              ║
+╚════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
+                                                                                                                  
 --- colours ---
-aabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-addddddddddddddddddddddddddddddddcaccbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeffffffgggghhhhiiaccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeffffgggghhhhjjkkaccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeffgggglllljjjjjjaccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeehhgggghhjjhhhhhhaccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeehhhhmmjjjjhhhhnnaccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeehhiijjoohhpphhhhaccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeiiiijjoooohhhhhhaccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeiiqqjjhhhhhhhhhhaccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+addddddddddddddddddddddddddddddddcaccbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeffffffggaccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeffffggggaccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeffgggghhaccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeiiggggiiaccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeiiiijjkkaccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeiillkkmmaccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeellllkkmmaccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeellnnkkiiaccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 --- legend ---
 a = fg:panel_border bg:panel_bg
 b = fg:text_highlight bg:panel_bg
@@ -73,135 +73,46 @@ d = fg:panel_bg bg:panel_border_focus
 e = fg:text bg:black
 f = fg:water bg:sea
 g = fg:water bg:water_bg
-h = fg:grass bg:grass_bg
-i = fg:forest bg:forest_bg
-j = fg:road bg:road_bg
-k = fg:enemy bg:road_bg
-l = fg:wood bg:water_bg
-m = fg:player bg:road_bg
-n = fg:enemy bg:grass_bg
-o = fg:player bg:grass_bg
-p = fg:fort bg:fort_bg
-q = fg:thicket bg:thicket_bg
+h = fg:wood bg:water_bg
+i = fg:grass bg:grass_bg
+j = fg:player bg:road_bg
+k = fg:road bg:road_bg
+l = fg:forest bg:forest_bg
+m = fg:player bg:grass_bg
+n = fg:thicket bg:thicket_bg
 --- overlays ---
-over  473,382 14x2  hp_high
-over  489,398 14x2  hp_high
-over  457,366 14x2  hp_high
-over  537,366 14x2  hp_high
-over  537,318 14x2  hp_high
-over  473,398 14x2  hp_high
-over  471,368 3x1  cursor
-over  471,368 1x3  cursor
-over  485,368 3x1  cursor
-over  487,368 1x3  cursor
-over  471,381 3x1  cursor
-over  471,379 1x3  cursor
-over  485,381 3x1  cursor
-over  487,379 1x3  cursor
-over  532,355 4x4  black
-over  531,354 3x4  black
-over  529,354 5x4  black
-over  528,354 4x4  black
-over  527,353 3x4  black
-over  526,353 4x4  black
-over  524,353 5x4  black
-over  522,353 5x4  black
-over  520,353 5x4  black
-over  518,353 5x4  black
-over  516,353 5x4  black
-over  514,353 5x4  black
-over  513,353 4x4  black
-over  512,354 3x4  black
-over  510,354 5x4  black
-over  509,354 4x4  black
-over  508,355 3x4  black
-over  506,355 5x4  black
-over  505,355 4x4  black
-over  504,356 3x4  black
-over  503,356 4x4  black
-over  502,357 3x4  black
-over  501,357 4x4  black
-over  500,358 3x4  black
-over  499,358 4x4  black
-over  498,359 3x4  black
-over  497,359 4x4  black
-over  496,360 3x4  black
-over  496,360 3x4  black
-over  495,361 3x4  black
-over  495,361 3x4  black
-over  494,362 3x4  black
-over  493,363 3x4  black
-over  492,363 4x4  black
-over  491,364 3x4  black
-over  491,364 3x4  black
-over  490,365 3x4  black
-over  489,366 3x4  black
-over  488,366 4x4  black
-over  487,367 3x4  black
-over  487,367 3x4  black
-over  486,368 3x4  black
-over  485,369 3x4  black
-over  485,369 3x4  black
-over  484,370 3x4  black
-over  483,371 3x4  black
-over  483,367 3x3  black
-over  483,368 4x3  black
-over  483,369 5x3  black
-over  482,370 7x3  black
-over  482,371 8x3  black
-over  481,372 3x3  black
-over  533,356 2x2  enemy
-over  532,355 1x2  enemy
-over  530,355 3x2  enemy
-over  529,355 2x2  enemy
-over  528,354 1x2  enemy
-over  527,354 2x2  enemy
-over  525,354 3x2  enemy
-over  523,354 3x2  enemy
-over  521,354 3x2  enemy
-over  519,354 3x2  enemy
-over  517,354 3x2  enemy
-over  515,354 3x2  enemy
-over  514,354 2x2  enemy
-over  513,355 1x2  enemy
-over  511,355 3x2  enemy
-over  510,355 2x2  enemy
-over  509,356 1x2  enemy
-over  507,356 3x2  enemy
-over  506,356 2x2  enemy
-over  505,357 1x2  enemy
-over  504,357 2x2  enemy
-over  503,358 1x2  enemy
-over  502,358 2x2  enemy
-over  501,359 1x2  enemy
-over  500,359 2x2  enemy
-over  499,360 1x2  enemy
-over  498,360 2x2  enemy
-over  497,361 1x2  enemy
-over  497,361 1x2  enemy
-over  496,362 1x2  enemy
-over  496,362 1x2  enemy
-over  495,363 1x2  enemy
-over  494,364 1x2  enemy
-over  493,364 2x2  enemy
-over  492,365 1x2  enemy
-over  492,365 1x2  enemy
-over  491,366 1x2  enemy
-over  490,367 1x2  enemy
-over  489,367 2x2  enemy
-over  488,368 1x2  enemy
-over  488,368 1x2  enemy
-over  487,369 1x2  enemy
-over  486,370 1x2  enemy
-over  486,370 1x2  enemy
-over  485,371 1x2  enemy
-over  484,372 1x2  enemy
-over  484,368 1x1  enemy
-over  484,369 2x1  enemy
-over  484,370 3x1  enemy
-over  483,371 5x1  enemy
-over  483,372 6x1  enemy
-over  482,373 1x1  enemy
-over  541,339 5x11  black
-over  542,340 3x6  text_highlight
-over  542,347 3x2  text_highlight
+over  537,382 14x2  hp_high
+over  521,366 14x2  hp_high
+over  537,398 14x2  hp_high
+over  535,368 3x1  cursor
+over  535,368 1x3  cursor
+over  549,368 3x1  cursor
+over  551,368 1x3  cursor
+over  535,381 3x1  cursor
+over  535,379 1x3  cursor
+over  549,381 3x1  cursor
+over  551,379 1x3  cursor
+over  551,367 1x4  black
+over  551,367 1x4  black
+over  550,368 2x4  black
+over  549,369 3x4  black
+over  549,369 3x4  black
+over  548,370 3x4  black
+over  547,371 3x4  black
+over  547,367 3x3  black
+over  547,368 4x3  black
+over  547,369 5x3  black
+over  546,370 6x3  black
+over  546,371 6x3  black
+over  545,372 3x3  black
+over  551,369 1x2  enemy
+over  550,370 1x2  enemy
+over  550,370 1x2  enemy
+over  549,371 1x2  enemy
+over  548,372 1x2  enemy
+over  548,368 1x1  enemy
+over  548,369 2x1  enemy
+over  548,370 3x1  enemy
+over  547,371 5x1  enemy
+over  547,372 5x1  enemy
+over  546,373 1x1  enemy

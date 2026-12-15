@@ -2729,15 +2729,18 @@ its places.
 - Options' title plate is cut while its panel rises to the top row to
   hold every row; the engine places that panel (engine ticket 3813, game
   ticket 1463).
-- The screen is the same 100 × 32 cells at every window size, the Steam
-  Deck's included, so these places hold there too.
+- The screen is the same 114 × 32 cells at every window size, the Steam
+  Deck's included, so these places hold there too (16:9; `options.md`,
+  *A big screen*).
 
 ### Screen layout
 
 As in ADR-0018 and the screenshots: map on the left (single-line frame), side
 panel on the right (single-line; **double-line** when a unit is selected), a
 status line on top (chapter, objective, phase and turn, rewinds), and a 2-row
-message and key-help bar at the bottom.
+message and key-help bar at the bottom. The side panel is 30 columns wide;
+the map takes the rest of the screen's width (84 of its 114 columns since
+the screen became 16:9, ticket 0267).
 
 **The bottom bar** (ticket 0445; Nick, 2026-10-04 and 2026-11-17, from
 rendered frames of the Quick Battle):

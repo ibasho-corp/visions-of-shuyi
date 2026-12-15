@@ -2,69 +2,69 @@
 source: crates/ui/src/screens/lead_select/tests.rs
 expression: h.snapshot()
 ---
-                                                                                                    
-                                          Choose your lead                                          
-                                                                                                    
-              ┌────────────────────────────────┐    ┌────────────────────────────────┐              
-              │                                │    │                                │              
-              │                                │    │                                │              
-              │                                │    │                                │              
-              │                                │    │                                │              
-              │                                │    │                                │              
-              │                                │    │                                │              
-              │            ╔═ First name ═══════════════════════════════╗            │              
-              │            ║                                            ║            │              
-              │            ║                   Mara_                    ║            │              
-              │            ║                                            ║            │              
-              │            ║       Type a name on your keyboard.        ║            │              
-              │            ║                                            ║            │              
-              │            ╚════════════════════════════════════════════╝            │              
-              │                                │    │                                │              
-              │                                │    │                                │              
-              │                                │    │                                │              
-              └────────────────────────────────┘    └────────────────────────────────┘              
-                             Male                                 Female                            
-                                                                                                    
-                                                                                                    
-                                         Name   Mara Veyne                                          
-                                                                                                    
-                                                                                                    
-                                             [ Start ]                                              
-                                                                                                    
-                                                                                                    
-                                                                                                    
+                                                                                                                  
+                                                 Choose your lead                                                 
+                                                                                                                  
+                     ┌────────────────────────────────┐    ┌────────────────────────────────┐                     
+                     │                                │    │                                │                     
+                     │                                │    │                                │                     
+                     │                                │    │                                │                     
+                     │                                │    │                                │                     
+                     │                                │    │                                │                     
+                     │                                │    │                                │                     
+                     │            ╔═ First name ═══════════════════════════════╗            │                     
+                     │            ║                                            ║            │                     
+                     │            ║                   Mara_                    ║            │                     
+                     │            ║                                            ║            │                     
+                     │            ║       Type a name on your keyboard.        ║            │                     
+                     │            ║                                            ║            │                     
+                     │            ╚════════════════════════════════════════════╝            │                     
+                     │                                │    │                                │                     
+                     │                                │    │                                │                     
+                     │                                │    │                                │                     
+                     └────────────────────────────────┘    └────────────────────────────────┘                     
+                                    Male                                 Female                                   
+                                                                                                                  
+                                                                                                                  
+                                                Name   Mara Veyne                                                 
+                                                                                                                  
+                                                                                                                  
+                                                    [ Start ]                                                     
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccaaaaddddddddddddddddddddddddddddddddddaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeeddffffffffffffddddddddddddddddddddddddddddddddeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeedeeeeeeegggggggggggggggggggggggggggggeeeeeeeedeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeeddddddddddddddddddddddddddddddddddddddddddddddeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccaaaaddddddddddddddddddddddddddddddddddaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhaaaaaaaahhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccaaaaddddddddddddddddddddddddddddddddddaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeeddffffffffffffddddddddddddddddddddddddddddddddeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeedeeeeeeegggggggggggggggggggggggggggggeeeeeeeedeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeeddddddddddddddddddddddddddddddddddddddddddddddeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccaaaaddddddddddddddddddddddddddddddddddaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhaaaaaaaahhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:text_highlight bg:black
@@ -75,9 +75,9 @@ f = fg:text_highlight bg:panel_bg
 g = fg:text_dim bg:panel_bg
 h = fg:text_dim bg:black
 --- overlays ---
-under sprite 120,64 256x256  portraits/lead_m/neutral.png 0,0 32x32 clip=120,64 256x96
-under sprite 120,64 256x256  portraits/lead_m/neutral.png 0,0 32x32 clip=120,272 256x48
-under sprite 120,64 256x256  portraits/lead_m/neutral.png 0,0 32x32 clip=120,160 96x112
-under sprite 424,64 256x256  portraits/lead_f/neutral.png 0,0 32x32 opacity=140 clip=424,64 256x96
-under sprite 424,64 256x256  portraits/lead_f/neutral.png 0,0 32x32 opacity=140 clip=424,272 256x48
-under sprite 424,64 256x256  portraits/lead_f/neutral.png 0,0 32x32 opacity=140 clip=584,160 96x112
+under sprite 176,64 256x256  portraits/lead_m/neutral.png 0,0 32x32 clip=176,64 256x96
+under sprite 176,64 256x256  portraits/lead_m/neutral.png 0,0 32x32 clip=176,272 256x48
+under sprite 176,64 256x256  portraits/lead_m/neutral.png 0,0 32x32 clip=176,160 96x112
+under sprite 480,64 256x256  portraits/lead_f/neutral.png 0,0 32x32 opacity=140 clip=480,64 256x96
+under sprite 480,64 256x256  portraits/lead_f/neutral.png 0,0 32x32 opacity=140 clip=480,272 256x48
+under sprite 480,64 256x256  portraits/lead_f/neutral.png 0,0 32x32 opacity=140 clip=640,160 96x112

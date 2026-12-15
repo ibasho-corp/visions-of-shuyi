@@ -7,6 +7,7 @@
 
 use super::view::{CreditRowKind, CreditsView};
 use crate::color::UiColor;
+use crate::console::PC_COLS;
 use crate::frames;
 use crate::glyph_buffer::{BoxStyle, Cell, GlyphBuffer, PanelLook, Rect};
 use crate::prelude::*;
@@ -14,7 +15,7 @@ use crate::screen::Ctx;
 use shuyi_ui::screens::print_centered_styled;
 
 /// The panel, in cells.
-const PANEL: Rect = Rect::new(2, 1, 96, 29);
+const PANEL: Rect = Rect::new(2, 1, PC_COLS - 4, 29);
 /// Column of the group headings: one blank cell in from the panel's left
 /// border (a test pins it to the panel).
 const HEADING_X: i32 = 4;

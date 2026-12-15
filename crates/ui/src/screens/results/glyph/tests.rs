@@ -17,7 +17,10 @@ fn drawn(s: &ResultsScreen) -> GlyphBuffer {
         c.palette.get(UiColor::Text),
         c.palette.get(UiColor::Text),
     );
-    let mut buf = GlyphBuffer::new(100, 32, blank);
+    let mut buf = GlyphBuffer::with_spec(
+        <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
+        blank,
+    );
     s.draw(&c, &mut buf);
     buf
 }
@@ -52,7 +55,10 @@ fn the_leads_level_up_page_shows_the_face_the_player_picked() {
             c.palette.get(UiColor::Text),
             c.palette.get(UiColor::Text),
         );
-        let mut buf = GlyphBuffer::new(100, 32, blank);
+        let mut buf = GlyphBuffer::with_spec(
+            <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
+            blank,
+        );
         s.draw(&c, &mut buf);
         assert!(shows(&buf, "LEVEL UP!"));
         assert!(shows_face_of(&buf, &c, face), "{face}");
@@ -218,9 +224,8 @@ fn the_picture_look_frames_the_panel() {
     let s0 = state();
     let c = crate::frames::tests::framed_ctx();
     let s = ResultsScreen::new(&rewards(&s0), (&s0, Words::ENGLISH), 3, 500);
-    let mut buf = GlyphBuffer::new(
-        100,
-        32,
+    let mut buf = GlyphBuffer::with_spec(
+        <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
         Cell::new(
             ' ',
             crate::color::Rgb::new(0, 0, 0),

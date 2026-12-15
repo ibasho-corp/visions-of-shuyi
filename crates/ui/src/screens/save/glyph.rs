@@ -7,6 +7,7 @@
 
 use super::view::{SavePromptView, SlotColumnsView, SlotEntryView, SlotPickerView, SlotView};
 use crate::color::UiColor;
+use crate::console::PC_COLS;
 use crate::frames;
 use crate::glyph_buffer::{BoxStyle, Cell, GlyphBuffer, PanelLook, Rect};
 use crate::prelude::*;
@@ -23,7 +24,7 @@ const QUESTION_ROW: i32 = 10;
 const MENU_ROW: i32 = 13;
 
 /// The slot picker's panel, in cells.
-const PANEL: Rect = Rect::new(2, 1, 96, 26);
+const PANEL: Rect = Rect::new(2, 1, PC_COLS - 4, 26);
 /// Row of the column headings.
 const HEADING_ROW: i32 = PANEL.y + 2;
 /// Row of the first slot shown.

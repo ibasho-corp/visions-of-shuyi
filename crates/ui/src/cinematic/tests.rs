@@ -13,7 +13,7 @@ use crate::map_view::{Facing, skin_named};
 use crate::screen::tests::ctx;
 use crate::screens::title::glyph;
 
-const SCREEN: Rect = Rect::new(0, 0, 100, 32);
+const SCREEN: Rect = crate::console::PC_SCREEN;
 
 fn player(ctx: &Ctx) -> CinematicPlayer {
     CinematicPlayer::new(ctx, "test", None).unwrap()
@@ -110,12 +110,18 @@ fn a_map_picture_is_the_whole_scene_as_the_skin_paints_it() {
 fn the_pan_moves_the_middle_of_the_screen_from_one_point_to_the_other() {
     let ctx = ctx();
     let player = player(&ctx);
-    let origin = |t: f32| match player.frame(&ctx, t, SCREEN) {
+    let origin_on = |t: f32, screen: Rect| match player.frame(&ctx, t, screen) {
         Frame::MapPan { origin_px, zoom: 4 } => origin_px,
         other => panic!("{t}: {other:?}"),
     };
-    // At 4× the screen shows 200 × 128 of the 224 × 128 picture: the
-    // middle goes from x = 100 to x = 124, so the left edge from 0 to 24.
+    // The PC's 912 px at 4× show 228 × 128 pixels: more than the test
+    // map's 224 × 128, which stays centred all the shot.
+    assert!(near(origin_on(0.0, SCREEN), (-2.0, 0.0)));
+    assert!(near(origin_on(5.999, SCREEN), (-2.0, 0.0)));
+    // A screen of 100 columns (800 px) at 4× shows 200 × 128 of the
+    // picture: the middle goes from x = 100 to x = 124, so the left edge
+    // from 0 to 24.
+    let origin = |t: f32| origin_on(t, Rect::new(0, 0, 100, 32));
     assert!(near(origin(0.0), (0.0, 0.0)));
     assert!(near(origin(3.0), (12.0, 0.0)));
     // Eased: a quarter of the time is less than a quarter of the way.
@@ -211,7 +217,8 @@ fn the_pan_is_the_battles_picture_behind_the_whole_screen() {
     let backdrop = buf.backdrop().unwrap();
     assert_eq!(backdrop.clip(), buf.bounds());
     assert_eq!(backdrop.zoom(), 4);
-    assert!(near(backdrop.origin_px(), (12.0, 0.0)));
+    // The test map, 224 px wide at 4× on the console's 912, centred.
+    assert!(near(backdrop.origin_px(), (-2.0, 0.0)));
     // Three seconds in the lead is on its way: the picture is of the
     // battle as the action has it then.
     let start = battle_scene(&ctx, &ctx.game.content.battles["test"]);
@@ -260,7 +267,9 @@ fn the_same_time_draws_the_same_frame() {
     let mut ctx = ctx();
     ctx.idle_motion = IdleMotion::On;
     let player = player(&ctx);
-    for t in [0.0, 1.7, 3.0, 5.999, 6.0, 8.3, 10.0, 12.4, 16.0, 18.3] {
+    // From 0.5 s, not 0: the PC's screen shows the whole test map, so
+    // nothing moves before the lead's walk starts then.
+    for t in [0.5, 1.7, 3.0, 5.999, 6.0, 8.3, 10.0, 12.4, 16.0, 18.3] {
         let first = draw(&ctx, &player, t, 1.0);
         assert_eq!(draw(&ctx, &player, t, 1.0), first, "{t}");
         // Whatever was drawn in between, and a whole round later.
@@ -322,12 +331,12 @@ fn a_pan_over_a_sprite_map_fades_its_sprites() {
         let expected = (f32::from(full.brightness) * 0.5).round() as u8;
         assert_eq!((half.brightness, half.opacity), (expected, full.opacity));
     }
-    // 336 × 192 at 4×: room both ways, and the 24 px tiles put the
-    // points elsewhere: (150, 96) to (186, 96).
+    // 336 × 192 at 4× (228 × 128 shown): room both ways, and the 24 px
+    // tiles put the points elsewhere: (150, 96) to (186, 96).
     let Frame::MapPan { origin_px, .. } = player.frame(&ctx, 0.0, SCREEN) else {
         panic!("not a pan");
     };
-    assert!(near(origin_px, (50.0, 32.0)));
+    assert!(near(origin_px, (36.0, 32.0)));
 }
 
 /// `scene` at `clock_ms` on its clock.

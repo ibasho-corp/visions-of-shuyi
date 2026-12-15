@@ -17,8 +17,8 @@
 //!   window's inside): two windows' frames overlap, or a box inside a
 //!   window touches the window's own frame.
 //!
-//! The console is the same 100 × 32 cells at every window size (the Steam
-//! Deck's 1280 × 800 shows it × 1.5625), so what holds at 800 × 512 holds
+//! The console is the same 114 × 32 cells at every window size (the Steam
+//! Deck's 1280 × 800 shows it × 1.40), so what holds at 912 × 512 holds
 //! there: the check reads console pixels.
 
 use crate::prelude::*;
@@ -505,7 +505,10 @@ mod tests {
         let mut buf = painted(&[(Rect::new(10, 1, 30, 29), None)]);
         // As the battle's help bar is, over the frame's bottom.
         let black = Rgb::new(0, 0, 0);
-        buf.fill_rect(Rect::new(0, 30, 100, 2), Cell::new(' ', black, black));
+        buf.fill_rect(
+            crate::screens::battle::layout::HELP_BAR,
+            Cell::new(' ', black, black),
+        );
         let found = problems(&buf, &bought_frames(), &[]);
         assert!(found.iter().any(|p| p.contains("cut at")), "{found:?}");
     }

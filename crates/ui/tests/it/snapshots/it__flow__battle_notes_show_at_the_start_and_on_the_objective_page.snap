@@ -2,67 +2,67 @@
 source: crates/ui/tests/it/flow.rs
 expression: h.snapshot_of(MAP_VIEW)
 ---
-                                                                      
-         ╔═ BATTLE NOTES ══════════════════════════════════╗          
-         ║                                                 ║          
-         ║ • Brigand: guards the road, but the fort is     ║          
-         ║   nearer than the fight.                        ║          
-         ║ • Seize the fort within 3 turns: send your lead ║          
-         ║   straight there.                               ║          
-         ║                                                 ║          
-         ╚═════════════════════════════════════════════════╝          
-                                                                      
-                                                                      
-                    ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                      
-                    ≈≈≈≈≈≈≈≈....······♣♣♣♣^^^^^^                      
-                    ≈≈≈≈≈≈====······....♣♣♣♣....                      
-                    ..≈≈≈≈..··......Br......╦╦..                      
-                    ....······........▓▓▓▓▓▓▓▓..                      
-                    ..♣♣··El..╦╦......▓▓░░╦╦▓▓..                      
-                    ♣♣♣♣··Kn..........▓▓░░░░▓▓..                      
-                    ♣♣♠♠··............▓▓▓▓▐▌▓▓..                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
+                                                                                    
+                ╔═ BATTLE NOTES ══════════════════════════════════╗                 
+                ║                                                 ║                 
+                ║ • Brigand: guards the road, but the fort is     ║                 
+                ║   nearer than the fight.                        ║                 
+                ║ • Seize the fort within 3 turns: send your lead ║                 
+                ║   straight there.                               ║                 
+                ║                                                 ║                 
+                ╚═════════════════════════════════════════════════╝                 
+                                                                                    
+                                                                                    
+                            ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                            
+                            ≈≈≈≈≈≈≈≈....······♣♣♣♣^^^^^^                            
+                            ≈≈≈≈≈≈====······....♣♣♣♣....                            
+                            ..≈≈≈≈..··......Br......╦╦..                            
+                            ....······........▓▓▓▓▓▓▓▓..                            
+                            ..♣♣··El..╦╦......▓▓░░╦╦▓▓..                            
+                            ♣♣♣♣··Kn..........▓▓░░░░▓▓..                            
+                            ♣♣♠♠··............▓▓▓▓▐▌▓▓..                            
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaabbccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaa
-aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaa
-aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaa
-aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaa
-aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaa
-aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaa
-aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaa
-aaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaeeeeeeffffgggghhhhiiiijjjjkkaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaeeeeffffggggllllllhhhhjjjjjjaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaeeffffmmmmllllllgggghhhhggggaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaggffffggllggggggnnggggggooggaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaggggllllllggggggggppppppppggaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaagghhllqqggrrggggggppssooppggaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaahhhhllqqggggggggggppssssppggaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaahhiillggggggggggggppppttppggaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaabbccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeffffgggghhhhiiiijjjjkkaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeffffggggllllllhhhhjjjjjjaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaeeffffmmmmllllllgggghhhhggggaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaggffffggllggggggnnggggggooggaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaggggllllllggggggggppppppppggaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaagghhllqqggrrggggggppssooppggaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhllqqggggggggggppssssppggaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaahhiillggggggggggggppppttppggaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:panel_border bg:panel_bg
@@ -85,20 +85,20 @@ r = fg:fort bg:#225c57
 s = fg:floor bg:floor_bg
 t = fg:wood bg:stone_bg
 --- overlays ---
-under 242,272 16x2  #072323
-under 256,258 2x16  #072323
-under 240,256 16x1  #53a7a7
-under 255,256 1x16  #53a7a7
-under 240,271 16x1  #53a7a7
-under 240,256 1x16  #53a7a7
-over  209,270 14x2  hp_high
-over  209,286 14x2  hp_high
-over  289,238 14x2  hp_high
-over  207,256 3x1  cursor
-over  207,256 1x3  cursor
-over  221,256 3x1  cursor
-over  223,256 1x3  cursor
-over  207,269 3x1  cursor
-over  207,267 1x3  cursor
-over  221,269 3x1  cursor
-over  223,267 1x3  cursor
+under 306,272 16x2  #072323
+under 320,258 2x16  #072323
+under 304,256 16x1  #53a7a7
+under 319,256 1x16  #53a7a7
+under 304,271 16x1  #53a7a7
+under 304,256 1x16  #53a7a7
+over  273,270 14x2  hp_high
+over  273,286 14x2  hp_high
+over  353,238 14x2  hp_high
+over  271,256 3x1  cursor
+over  271,256 1x3  cursor
+over  285,256 3x1  cursor
+over  287,256 1x3  cursor
+over  271,269 3x1  cursor
+over  271,267 1x3  cursor
+over  285,269 3x1  cursor
+over  287,267 1x3  cursor

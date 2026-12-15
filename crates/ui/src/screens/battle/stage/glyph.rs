@@ -37,18 +37,20 @@ pub const SCENE_ROWS: i32 = 24;
 /// The pictures' part of the stage, in cells.
 pub const SCENE: Rect = Rect::new(STAGE.x, STAGE.y, STAGE.w, SCENE_ROWS);
 /// The part of a backdrop that is shown, in its own pixels: its whole
-/// width. At [`ZOOM`] it is as tall as [`SCENE`] and [`EDGE_PX`] narrower
-/// on each side.
+/// width. At [`ZOOM`] it is as tall as [`SCENE`]; mirrored strips of its
+/// edges fill the scene's width beside it.
 pub const BACKDROP_SRC: PxRect = PxRect::new(0, 40, 336, 192);
-/// The strip of the backdrop that is drawn again, mirrored, beside each of
-/// its edges to fill the scene's width, in backdrop pixels.
-pub const EDGE_PX: i32 = 32;
 /// Where the fighters' feet are, in console pixels down from the scene's
 /// top.
 pub const FEET_Y: i32 = 276;
 /// The middle of the left and the right fighter, in console pixels from
-/// the scene's left edge.
-pub const MIDDLES: [i32; 2] = [250, 550];
+/// the scene's left edge: [`APART`] apart, either side of the scene's
+/// middle, whatever the console's width (ticket 0267).
+pub const MIDDLES: [i32; 2] = [SCENE_MIDDLE - APART / 2, SCENE_MIDDLE + APART / 2];
+/// How far apart the two fighters' middles are, in console pixels.
+pub const APART: i32 = 300;
+/// The middle of the scene, in console pixels from its left edge.
+const SCENE_MIDDLE: i32 = SCENE.w * CELL_W / 2;
 /// How far a striker's picture overlaps its target's when it arrives.
 pub const OVERLAP_PX: i32 = 24;
 /// How far a striker steps forward when it doesn't fight hand to hand.
@@ -79,28 +81,10 @@ fn scene_px() -> PxRect {
 }
 
 /// The backdrop `image` across the scene: its window in the middle, and
-/// the strip at each of its edges again, mirrored, outside it (a mirrored
-/// edge continues the picture without a seam).
+/// the strip at each of its edges again, mirrored, out to the scene's
+/// edges (a mirrored edge continues the picture without a seam).
 pub fn backdrop_sprites(image: trpg_content::ImageId) -> [Sprite; 3] {
-    let (scene, src) = (scene_px(), BACKDROP_SRC);
-    let zoom = int(ZOOM);
-    let edge = EDGE_PX * zoom;
-    let middle = PxRect::new(scene.x + edge, scene.y, src.w * zoom, scene.h);
-    let strip = |src_x: i32, dest_x: i32| {
-        let mut s = Sprite::new(
-            image,
-            PxRect::new(src_x, src.y, EDGE_PX, src.h),
-            PxRect::new(dest_x, scene.y, edge, scene.h),
-            Layer::Under,
-        );
-        s.flip_x = true;
-        s
-    };
-    [
-        Sprite::new(image, src, middle, Layer::Under),
-        strip(src.x, scene.x),
-        strip(src.x + src.w - EDGE_PX, middle.x + middle.w),
-    ]
+    crate::screens::backdrop::mirrored(image, BACKDROP_SRC, scene_px(), int(ZOOM))
 }
 
 /// A whole number of pixels for `v` (a bad number counts as 0).

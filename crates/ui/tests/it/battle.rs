@@ -10,7 +10,7 @@ use trpg_ui::harness::{FRAME_DT, Harness};
 use trpg_ui::input::RIGHT_HANDED;
 use trpg_ui::map_view::range;
 use trpg_ui::screens::BattleScreen;
-use trpg_ui::screens::battle::layout::MAP_VIEW;
+use trpg_ui::screens::battle::layout::{MAP_VIEW, SIDE_PANEL};
 
 /// At the title with the right-handed layout, then Quick Battle, still
 /// under its objective's banner (0481).
@@ -406,7 +406,7 @@ fn panel(h: &Harness) -> Vec<String> {
     let buf = h.game().buffer();
     (1..9)
         .map(|y| {
-            (71..99)
+            (SIDE_PANEL.x + 1..SIDE_PANEL.x + SIDE_PANEL.w - 1)
                 .map(|x| buf.get(x, y).map_or(' ', |c| c.glyph))
                 .collect::<String>()
                 .trim()

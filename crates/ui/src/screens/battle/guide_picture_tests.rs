@@ -24,7 +24,7 @@ fn pictures(c: &Ctx) -> GuidePictures {
     let tip = &tip.expect("the start tip").id;
     let picture = |topic: String| {
         format!(
-            "(topic: {topic}, battle: \"quick\", show: (x: 18, y: 13, w: 4, h: 2), \
+            "(topic: {topic}, battle: \"quick\", show: (x: 25, y: 13, w: 4, h: 2), \
              steps: [Wait(0.1), Act(\"CursorUp\"), Wait(0.1)])"
         )
     };

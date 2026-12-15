@@ -5,11 +5,11 @@ type: feature
 milestone: M3 Battle UI
 model: opus-5.5 / gpt-6.1-sol
 effort: high
-status: todo
+status: done
 blocked_by: []
 blocks: ["1064"]
 nick_input: decision
-completed:
+completed: 2026-12-15
 ---
 
 # 0267 — The game's screen is 16:9
@@ -140,20 +140,20 @@ left to judge by playing goes under `### For the Act 1 playtest (1064)`.
 
 ## Acceptance criteria
 
-- [ ] `ConsoleSpec::PC.px()` is the chosen grid's picture, and
+- [x] `ConsoleSpec::PC.px()` is the chosen grid's picture, and
   `shuyi.ron`'s desktop and web frames say the same.
-- [ ] At a 1280 × 720 window the picture fills it (bars of at most 1 px).
-- [ ] `crates/ui/src/frames/guard_tests.rs` passes for every framed
+- [x] At a 1280 × 720 window the picture fills it (bars of at most 1 px).
+- [x] `crates/ui/src/frames/guard_tests.rs` passes for every framed
   screen; no screen is cut off or overlaps (the guard tests and the
   PR's pictures).
-- [ ] `git grep -nE '100 ?(×|x) ?32|800 ?(×|x) ?512' -- docs/design
+- [x] `git grep -nE '100 ?(×|x) ?32|800 ?(×|x) ?512' -- docs/design
   docs/releasing.md crates` finds only history (ADRs) and the Playdate.
-- [ ] The new ADR supersedes ADR-0138 §3; the ADR index says so.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md
+- [x] The new ADR supersedes ADR-0138 §3; the ADR index says so.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md
   rule 11), or the ticket changes no game system (the screen's shape is
   the look, not a system: check the GDD's text for "800 × 512" or "100 ×
   32" and update it if it names them).
-- [ ] All gates in the `run-gates` skill pass.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -164,5 +164,72 @@ left to judge by playing goes under `### For the Act 1 playtest (1064)`.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- **The pick**: Nick chose **114 × 32** (912 × 512) from the comparison
+  page (battle, ranges, fight, dialogue and title at 1280 × 720 and
+  1920 × 1080 on both grids): "I pref sharp pixels overall". 1080p and 4K
+  stay whole-scale (× 2, × 4) with thin bars; 1280 × 720 fills (a pixel
+  short in height). Recorded in `docs/design/options.md` (*A big screen*),
+  `look-and-feel.md` and ADR-0145, which supersedes ADR-0138 §3.
+- **The console**: `ConsoleSpec::PC` is `text(114, 32)`; `shuyi.ron`'s
+  desktop and web frames are 912 × 512. `console::PC_COLS`, `PC_ROWS` and
+  `PC_SCREEN` are the `const`s screens lay out from.
+  `the_pc_console_fills_common_windows` holds 1280 × 720, 1366 × 768,
+  1600 × 900, the Steam Deck's 1280 × 800, 1080p, 1440p, 4K, 800 × 600
+  (under × 1 now: 800 × 449) and 912 × 512.
+- **Placed from the console's size** (no screen keeps a 100 × 32 cell
+  number): the battle (`MAP_VIEW` 84 × 30, the side panel's 30 columns
+  and the help bar after it, the boxes over the map), unit info, the
+  level-up and class pages (centred over the map view), the world map
+  (the battle's regions), dialogue (frames and text box from the edges),
+  Preparations (tabs as far from the right edge as before, the stock box
+  and the shop to the edge, the Pack tab centred), class change (the
+  four columns centred), save and load, save import, credits (and the
+  width the list wraps to), camp's panel, lead select and results
+  (centred). Screens that already centred on the console (title menu,
+  Options, game over, mode select, questions, tips) needed nothing.
+- **Pictures drawn for 800 pixels**: the title's backdrop and a fight's
+  are centred with mirrored strips out to the edges, one helper
+  (`screens::backdrop::mirrored`); the fighters stand 300 pixels apart
+  either side of the scene's middle (they were at 250 and 550). A
+  cinematic's map shot keeps its zoom on the PC and shows more map; the
+  Playdate's shot zoom is still measured against 800 pixels
+  (`cinematic::console_zoom`), so the Playdate's cinematic doesn't change.
+- **Guides' pictures** (private `content/data/guide_pictures.ron`): all
+  29 regions re-found by staging each region's moment on both grids and
+  matching the old crop in the new frame (28 exact): map regions a
+  column left, side-panel regions 14 right, the fight's 7 right, the
+  combat-arts menu (it now opens beside its unit) 13 right and 3 up. The
+  zoom lesson gets a second region while zoomed out (the 1× map is
+  centred in the wider view, 8 columns right) and its first back after.
+- **Tests**: about 100 tests that pinned a 100 × 32 position now derive
+  it from the layout `const`s (a helper agent did most, each judged
+  stale or real); `the_battle_map_area_shows_35_by_30_tiles` is now
+  `…_42_by_30_tiles`. The map-edge arrows test needed a map wider than
+  the 2× view (14 tiles now): new test battle `test_wide` (24 × 6,
+  `assets-test/`). The test cinematic's map (224 px at 4×) is narrower
+  than the screen, so its pan holds it centred on the PC; the pan itself
+  is tested on a narrower screen. About 190 snapshots re-recorded (public
+  and private), each checked for content left in the old 100 columns.
+- **Debug tools** (portrait viewer, glyph sampler, scene camera, sprite
+  test) keep their left-aligned layouts: tools, nothing cut.
+- **The README's shots** were stale already (their steps drift past the
+  screens they name, and the gates never build them): kept as they were;
+  follow-up **1521** fixes the steps and re-shoots them at 16:9.
+- `docs/releasing.md` says 1280 × 720 is the game's own shape (both
+  itch.io pages); 0901's embed size is 1280 × 720.
+- 1431 (the Guides screen cut off on the Steam Deck) is still open: it
+  checks its repro on the new grid (a line added to its Context).
+- Engine friction: estimate about 250 production lines (at the survey:
+  each fixed layout `const` from the console's size, one backdrop
+  helper), measured 101 added (`cargo xtask code-lines`): under 2×, no
+  signal. PR size: estimate about 1,200, measured 1,760.
+- GDD: Part 7 (*Frames stay on screen*) and Part 8 (*Windows and big
+  screens*) updated, in the private pull request with this PR's pin file.
+
+### For the Act 1 playtest (1064)
+
+- The world map's picture is 70 columns wide (560 pixels), made for the
+  old map area: on the 84-column area it is centred with 7 dark columns
+  each side. A wider picture would fill it.
+- On a 16:10 screen (the Steam Deck) the game shows thin bars at the top
+  and bottom (41 pixels each) where it used to show them at the sides.

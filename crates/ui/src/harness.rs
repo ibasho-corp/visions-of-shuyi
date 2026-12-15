@@ -1051,11 +1051,17 @@ def
         // The title: its help line, the bottom row.
         let mut h = Harness::with_layout(RIGHT_HANDED);
         assert_eq!(rows(&h.snapshot_whole()), 32);
-        assert_eq!(h.snapshot(), h.snapshot_of(Rect::new(0, 0, 100, 31)));
+        assert_eq!(
+            h.snapshot(),
+            h.snapshot_of(Rect::new(0, 0, crate::console::PC_COLS, 31))
+        );
         // The battle: its message row and its keys.
         h.keys("Down f").keys("Left f");
         assert_eq!(h.top_screen(), "battle");
-        assert_eq!(h.snapshot(), h.snapshot_of(Rect::new(0, 0, 100, 30)));
+        assert_eq!(
+            h.snapshot(),
+            h.snapshot_of(Rect::new(0, 0, crate::console::PC_COLS, 30))
+        );
         assert!(h.snapshot_whole().contains("F2 debug"));
         assert!(!h.snapshot().contains("F2 debug"));
     }
@@ -1101,7 +1107,7 @@ def
         assert_eq!(scene.units.len(), 8);
         let terrains = TerrainLooks(&h.game().ctx().game.content.terrain.display);
         assert_eq!(h.map_text(), scene.to_text(&terrains));
-        assert!(h.map_text().starts_with("origin (-10,-11) size 35x30\n"));
+        assert!(h.map_text().starts_with("origin (-14,-11) size 42x30\n"));
         // A battle screen on the stack itself.
         let state = quick_battle(&embedded_ctx().game.content).unwrap();
         let h = Harness::with_screen(Box::new(BattleScreen::new(state)));
@@ -1121,8 +1127,8 @@ def
         h.with_map_skin("sprite").wait(FRAME_DT);
         assert_eq!(h.game().ctx().game.map_skin.name(), "sprite");
         // The test tileset's 24 px tiles at the zoom a new player has
-        // (2×, 48 px): 11 × 10 of them.
-        assert!(h.map_text().contains(" size 11x10\n"), "{}", h.map_text());
+        // (2×, 48 px) in the map view's 672 × 480 px: 14 × 10 of them.
+        assert!(h.map_text().contains(" size 14x10\n"), "{}", h.map_text());
         h.with_map_skin("glyph");
         assert_eq!(h.game().ctx().game.map_skin.name(), "glyph");
     }

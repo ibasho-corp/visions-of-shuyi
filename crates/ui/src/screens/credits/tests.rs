@@ -472,7 +472,7 @@ fn long_lines_wrap_to_the_width_of_their_kind() {
         assert!(text.chars().count() <= width(*kind), "{text:?}");
     }
     assert_eq!(s.rows[4].1, "CC0-1.0 ·");
-    assert_eq!(s.rows[5].1.chars().count(), 87);
+    assert_eq!(s.rows[5].1.chars().count(), width(CreditRowKind::Detail));
 }
 
 /// The first frame of a long list: its first rows, a screenful of them,

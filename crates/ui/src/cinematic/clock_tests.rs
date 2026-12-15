@@ -9,6 +9,7 @@ use trpg_content::image::EFFECT_MARKS_PATH;
 use trpg_content::motion::GraphicsTier;
 
 use super::*;
+use crate::console::ConsoleSizes;
 use crate::console::ConsoleSpec;
 use crate::glyph_buffer::{Item, PxRect, Sprite};
 use crate::map_view::sprite::src_rect;

@@ -114,7 +114,7 @@ const OPTIONS: [GameOption; 10] = [
 
 /// What `frame-png --help` adds about the game's pictures.
 const NOTES: &str = "\
-The picture is 800×512 times the scale (2 by default), or 400×240 times
+The picture is 912×512 times the scale (2 by default), or 400×240 times
 it with --playdate (1 by default).
 
 With the private-assets feature the picture shows the bought art: commit

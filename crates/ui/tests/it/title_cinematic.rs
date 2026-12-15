@@ -32,7 +32,7 @@ use trpg_ui::screens::TitleScreen;
 use trpg_ui::screens::title::glyph::MENU_ROW;
 use trpg_ui::screens::title::{TITLE_CINEMATIC, TitleView};
 
-const SCREEN: Rect = Rect::new(0, 0, 100, 32);
+const SCREEN: Rect = trpg_ui::console::PC_SCREEN;
 /// The title song's length, in seconds (`assets/audio/audio.ron`).
 const SONG: f32 = 133.743;
 /// Where the logo shot starts, in seconds.
@@ -686,7 +686,7 @@ fn the_storyboard_plays_shot_by_shot() {
     assert_eq!(shows(&h), Shows::Menu(255));
     assert!((time(&h) - 125.0).abs() < 0.05, "{}", time(&h));
     // The logo over the field, without the public menu under it (1290).
-    let over_the_menu = Rect::new(0, 0, 100, MENU_ROW);
+    let over_the_menu = Rect::new(0, 0, trpg_ui::console::PC_COLS, MENU_ROW);
     assert_private_snapshot!(dir, "title_cinematic_12_logo", h.snapshot_of(over_the_menu));
     // 1 (0:00), seen from the first loop on: the party where the battle
     // starts, nobody moving, the camera drifting to them at 3×.
@@ -744,15 +744,19 @@ fn the_storyboard_in_the_picture_look() {
     // The faces come in at the right; later the first is cut by the left
     // edge and the last by the right.
     sprites(&mut h, 31.3, "title_cinematic_pictures_3_faces_coming");
-    assert!(matches!(frame(&h), Frame::Characters { x, .. } if x > 50 && x < 100));
+    assert!(
+        matches!(frame(&h), Frame::Characters { x, .. } if x > 50 && x < trpg_ui::console::PC_COLS)
+    );
     sprites(&mut h, 40.3, "title_cinematic_pictures_3_faces_crossing");
     let Frame::Characters { x, step } = frame(&h) else {
         panic!("not the faces: {:?}", frame(&h));
     };
     let on_screen = (0..6)
         .map(|i| x + i * step)
-        .filter(|c| (-step..100).contains(c));
-    let edges: Vec<i32> = on_screen.filter(|c| *c < 0 || c + step > 100).collect();
+        .filter(|c| (-step..trpg_ui::console::PC_COLS).contains(c));
+    let edges: Vec<i32> = on_screen
+        .filter(|c| *c < 0 || c + step > trpg_ui::console::PC_COLS)
+        .collect();
     assert_eq!(edges.len(), 2, "{x} {step}");
     sprites(&mut h, 53.0, "title_cinematic_pictures_4_prebattle_line");
     sprites(&mut h, 60.0, "title_cinematic_pictures_5_turn_one");

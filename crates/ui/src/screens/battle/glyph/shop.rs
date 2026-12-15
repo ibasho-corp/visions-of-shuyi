@@ -250,7 +250,7 @@ mod tests {
     use super::*;
 
     use crate::color::Rgb;
-    use crate::console::{ConsoleSizes, ConsoleSpec};
+    use crate::console::{ConsoleSizes, ConsoleSpec, PC_COLS};
     use crate::screens::battle::view::ShopLineView;
     use shuyi_assets::font::CellWidths;
     use shuyi_assets::lang::text_width;
@@ -304,7 +304,7 @@ mod tests {
     fn the_tabs_lines_and_gold_go_in_their_columns() {
         let buf = painted(&view(3, 2));
         assert_eq!(text(&buf, TABS_X, TAB_ROW, 12), " Buy   Sell ");
-        assert_eq!((TAB_ROW, TOP_ROW, ROW_W), (2, 4, 96));
+        assert_eq!((TAB_ROW, TOP_ROW, ROW_W), (2, 4, PC_COLS - 4));
         assert_eq!(text(&buf, LIST_X, TOP_ROW, 2), "l0");
         // The gold right-aligned, then the detail.
         let gold_end = LIST_X + NAME_W + GOLD_W;
@@ -419,7 +419,7 @@ mod tests {
 
     #[test]
     fn the_columns_fit_in_the_box() {
-        assert_eq!(AREA, Rect::new(0, 0, 100, 30));
+        assert_eq!(AREA, Rect::new(0, 0, PC_COLS, 30));
         assert_eq!(TOP_ROW, 4);
         assert_eq!(LIST_ROWS, 24);
         // The widest weapon numbers fit inside the right border.

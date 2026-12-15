@@ -339,7 +339,9 @@ upload key is the secret `BUTLER_API_KEY`.
 - **Once, after the first push:** on the web project's **Edit game** page,
   tick **This file will be played in the browser** for the `web` upload, set
   the embed size to 1280×720 and tick **Fullscreen button** (Nick's
-  setting, 2026-11-12), **Save**. On the Windows project's, tick **Windows** for the `windows`
+  setting, 2026-11-12), **Save**. 1280×720 is the game's own 16:9 shape
+  (114 × 32 cells, ticket 0267), so the windowed web game fills it with no
+  bars. On the Windows project's, tick **Windows** for the `windows`
   upload, **Save**.
 - **Change the web demo's password:** **Edit game → Visibility & access →
   Restricted → Password**, type the new one, **Save**. The old one stops
@@ -384,7 +386,8 @@ view page** (a password of its own, not the demo's).
   publish, and stays green.
 - **Once, after the first push:** on the project's **Edit game** page, tick
   **This file will be played in the browser** for the `web` upload, set the
-  embed size to 1280×720 and tick **Fullscreen button**, **Save**. Put the
+  embed size to 1280×720 (the game's 16:9 shape, so no bars) and tick
+  **Fullscreen button**, **Save**. Put the
   page's link and password in the trial packet (0766) next to the Windows
   zip.
 - The password and the `html-classic.itch.zone` address behave as the web

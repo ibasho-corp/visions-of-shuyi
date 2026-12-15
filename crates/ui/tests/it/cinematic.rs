@@ -19,7 +19,7 @@ use trpg_ui::input::RIGHT_HANDED;
 use trpg_ui::map_view::{Facing, MapScene, UnitView};
 use trpg_ui::save;
 
-const SCREEN: Rect = Rect::new(0, 0, 100, 32);
+const SCREEN: Rect = trpg_ui::console::PC_SCREEN;
 
 /// The title with the test cinematic opened from the debug menu (its last
 /// tool but three: the scene camera, the map skin and the engine's debug
@@ -91,12 +91,13 @@ fn the_test_cinematic_plays_cuts_to_the_logo_and_loops() {
     );
     assert_eq!(unit(&h, BRIGAND).unwrap(), brigand);
     assert_snapshot!("cinematic_mid_walk", h.snapshot());
-    // The pan's middle: half of the 24 pixels there are to move.
+    // The pan's middle: the test map, narrower than the 912-pixel screen
+    // (0267), held centred (a moving pan: the cinematic's own tests).
     h.wait(3.0 - time(&h));
     assert!((time(&h) - 3.0).abs() < 0.02, "{}", time(&h));
-    assert!((pan_x(&h) - 12.0).abs() < 0.2, "{}", pan_x(&h));
+    assert!((pan_x(&h) + 2.0).abs() < 0.2, "{}", pan_x(&h));
     let middle = h.snapshot();
-    assert!(middle.contains("--- backdrop: clip 0,0 100x32  origin 12."));
+    assert!(middle.contains("--- backdrop: clip 0,0 114x32  origin -2."));
     assert!(middle.contains("zoom 4 ---"));
     // Mid-strike: the lead, arrived beside the brigand, leans at it, and
     // the brigand flashes with less HP.
@@ -112,10 +113,10 @@ fn the_test_cinematic_plays_cuts_to_the_logo_and_loops() {
     assert!(struck.flash > 0.2 && struck.flash < 0.8, "{}", struck.flash);
     assert_eq!((struck.pos, struck.hp.1), (brigand.pos, full.1));
     assert_snapshot!("cinematic_mid_strike", h.snapshot());
-    // Just before the cut the pan is nearly at its end, and the brigand
-    // has fallen: the others are still there.
+    // Just before the cut the map is still centred, and the brigand has
+    // fallen: the others are still there.
     h.wait(5.9 - time(&h));
-    assert!(pan_x(&h) > 23.9, "{}", pan_x(&h));
+    assert!((pan_x(&h) + 2.0).abs() < 0.2, "{}", pan_x(&h));
     assert_eq!(unit(&h, BRIGAND), None);
     assert_eq!(scene(&h).unwrap().units.len(), 2);
     assert_eq!(unit(&h, LEAD).unwrap().pos, Pos::new(7, 3));

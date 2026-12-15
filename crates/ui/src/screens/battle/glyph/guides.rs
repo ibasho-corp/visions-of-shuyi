@@ -126,7 +126,7 @@ mod tests {
 
     #[test]
     fn the_box_covers_the_map_and_the_panel_and_the_text_fits() {
-        assert_eq!(AREA, Rect::new(0, 0, 100, 30));
+        assert_eq!(AREA, Rect::new(0, 0, crate::console::PC_COLS, 30));
         // The picture's frame ends on the list's last row; the text above
         // it has 9 rows, a blank row before the frame.
         assert_eq!(PICTURE, Rect::new(37, 15, 32, 12));

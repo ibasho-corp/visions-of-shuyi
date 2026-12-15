@@ -2,69 +2,69 @@
 source: crates/ui/src/screens/save/tests.rs
 expression: h.snapshot()
 ---
-                                                                                                    
-  ┌─ Save ───────────────────────────────────────────────────────────────────────────────────────┐  
-  │                                                                                              │  
-  │  Slot  Chapter                                           Mode      Army                Time  │  
-  │                                                                                              │  
-  │  01    Empty                                                                                 │  
-  │  02    Test Chapter (cleared)                            Classic   2 units          1:02:05  │  
-  │  03    Empty                                                                                 │  
-  │  04    Test Chapter (cleared)                            Casual    1 unit           0:00:59  │  
-  │  05    This save can't be read                                                               │  
-  │  06    This save is from an incompatible version                                             │  
-  │  07    Empty                                                                                 │  
-  │  08    Empty                                                                                 │  
-  │  09    Empty                       ╔════════════════════╗                                    │  
-  │  10    Empty                       ║                    ║                                    │  
-  │  11    Empty                       ║ Overwrite slot 02? ║                                    │  
-  │  12    Empty                       ║ F  yes / D  no     ║                                    │  
-  │  13    Empty                       ║                    ║                                    │  
-  │  14    Empty                       ╚════════════════════╝                                    │  
-  │  15    Empty                                                                                 │  
-  │  16    Empty                                                                                 │  
-  │  17    Empty                                                                                 │  
-  │  18    Empty                                                                                 │  
-  │  19    Empty                                                                                 │  
-  │  20    Empty                                                                                 │  
-  │                                                                                              │  
-  └───────────────────────────────────────────────────────────────────────────────── 1-20 of 30 ─┘  
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
+                                                                                                                  
+  ┌─ Save ─────────────────────────────────────────────────────────────────────────────────────────────────────┐  
+  │                                                                                                            │  
+  │  Slot  Chapter                                           Mode      Army                              Time  │  
+  │                                                                                                            │  
+  │  01    Empty                                                                                               │  
+  │  02    Test Chapter (cleared)                            Classic   2 units                        1:02:05  │  
+  │  03    Empty                                                                                               │  
+  │  04    Test Chapter (cleared)                            Casual    1 unit                         0:00:59  │  
+  │  05    This save can't be read                                                                             │  
+  │  06    This save is from an incompatible version                                                           │  
+  │  07    Empty                                                                                               │  
+  │  08    Empty                                                                                               │  
+  │  09    Empty                              ╔════════════════════╗                                           │  
+  │  10    Empty                              ║                    ║                                           │  
+  │  11    Empty                              ║ Overwrite slot 02? ║                                           │  
+  │  12    Empty                              ║ F  yes / D  no     ║                                           │  
+  │  13    Empty                              ║                    ║                                           │  
+  │  14    Empty                              ╚════════════════════╝                                           │  
+  │  15    Empty                                                                                               │  
+  │  16    Empty                                                                                               │  
+  │  17    Empty                                                                                               │  
+  │  18    Empty                                                                                               │  
+  │  19    Empty                                                                                               │  
+  │  20    Empty                                                                                               │  
+  │                                                                                                            │  
+  └─────────────────────────────────────────────────────────────────────────────────────────────── 1-20 of 30 ─┘  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aabbccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaa
-aabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddeeeeddeeeeeeedddddddddddddddddddddddddddddddddddddddddddeeeeddddddeeeeddddddddddddddddeeeeddbaa
-aabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddgggggggggggggggggggggggdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddgggggggggggggggggggggggggggggggggggggggggdddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddhhhhhhhhhhhhhhhhhhhhhhddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddhddddddddddddddddddddhddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddhddddddddddddddddddddhddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddhdddeeeeeeeddeeedddddhddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddhddddddddddddddddddddhddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddhhhhhhhhhhhhhhhhhhhhhhddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeebbaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aabbccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaa
+aabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabddeeeeddeeeeeeedddddddddddddddddddddddddddddddddddddddddddeeeeddddddeeeeddddddddddddddddddddddddddddddeeeeddbaa
+aabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbaa
+aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddgggggggggggggggggggggggdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddgggggggggggggggggggggggggggggggggggggggggdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddeeeeeddddddddddddddddddddddddddddddhhhhhhhhhhhhhhhhhhhhhhdddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddeeeeeddddddddddddddddddddddddddddddhddddddddddddddddddddhdddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddeeeeeddddddddddddddddddddddddddddddhddddddddddddddddddddhdddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddeeeeeddddddddddddddddddddddddddddddhdddeeeeeeeddeeedddddhdddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddeeeeeddddddddddddddddddddddddddddddhddddddddddddddddddddhdddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddeeeeeddddddddddddddddddddddddddddddhhhhhhhhhhhhhhhhhhhhhhdddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
+aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeebbaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:panel_border bg:panel_bg
@@ -75,16 +75,16 @@ f = fg:panel_bg bg:panel_border_focus
 g = fg:hp_low bg:panel_bg
 h = fg:panel_border_focus bg:panel_bg
 --- overlays ---
-under 329,257 13x14  key_bg
-under 329,256 13x1  key_edge
-under 329,271 13x1  key_edge
-under 328,257 1x14  key_edge
-under 342,257 1x14  key_edge
-under 401,257 13x14  key_bg
-under 401,256 13x1  key_edge
-under 401,271 13x1  key_edge
-under 400,257 1x14  key_edge
-under 414,257 1x14  key_edge
+under 385,257 13x14  key_bg
+under 385,256 13x1  key_edge
+under 385,271 13x1  key_edge
+under 384,257 1x14  key_edge
+under 398,257 1x14  key_edge
+under 457,257 13x14  key_bg
+under 457,256 13x1  key_edge
+under 457,271 13x1  key_edge
+under 456,257 1x14  key_edge
+under 470,257 1x14  key_edge
 --- glyph styles ---
-41,16  +3,+0 bold
-50,16  +3,+0 bold
+48,16  +3,+0 bold
+57,16  +3,+0 bold

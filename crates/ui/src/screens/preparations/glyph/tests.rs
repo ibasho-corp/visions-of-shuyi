@@ -180,9 +180,13 @@ fn every_cell_is_painted_on_every_tab() {
 fn the_lists_sit_side_by_side_under_the_tabs() {
     let c = ctx();
     let buf = painted(&c, &view());
+    // The tabs from column 44, as far from the right edge as on any
+    // console, the first one's name a cell in.
+    assert_eq!(TABS_X, 44);
+    let gap = " ".repeat(usize::try_from(TABS_X + 1 - 14).unwrap());
     assert_eq!(
         row(&buf, 1).trim_end(),
-        "  Preparations                 Loadouts      Fight!"
+        format!("  Preparations{gap}Loadouts      Fight!")
     );
     let top = row(&buf, 3);
     assert!(top.starts_with("┌─ Units ──────┐┌─ Bob · Guard ─"), "{top}");
@@ -238,7 +242,7 @@ fn the_cursors_row_is_a_bar_the_chosen_rows_are_lit_and_the_rest_dim_or_plain() 
     assert_eq!(colours(&buf, 18, 5), (p(UiColor::TextHighlight), bg));
     // Stock: the cursor's row is a bar from border to border; the item the
     // unit can't use is dim.
-    for x in [53, 54, 98] {
+    for x in [53, 54, crate::console::PC_COLS - 2] {
         assert_eq!(colours(&buf, x, 4), (bg, bar), "column {x}");
     }
     assert_eq!(colours(&buf, 54, 5), (p(UiColor::TextDim), bg));
@@ -248,15 +252,18 @@ fn the_cursors_row_is_a_bar_the_chosen_rows_are_lit_and_the_rest_dim_or_plain() 
     assert_eq!(colours(&buf, 52, 3).0, p(UiColor::PanelBorderFocus));
     // The shown tab is lit; it is a bar while the cursor is on the tabs.
     let black = p(UiColor::Black);
-    assert_eq!(colours(&buf, 31, 1), (p(UiColor::TextHighlight), black));
-    assert_eq!(colours(&buf, 45, 1), (p(UiColor::Text), black));
+    assert_eq!(
+        colours(&buf, TABS_X + 1, 1),
+        (p(UiColor::TextHighlight), black)
+    );
+    assert_eq!(colours(&buf, TABS_X + 15, 1), (p(UiColor::Text), black));
     let on_tabs = PreparationsView {
         on_tabs: true,
         ..view
     };
     let buf = painted(&c, &on_tabs);
-    assert_eq!(colours(&buf, 30, 1), (bg, bar));
-    assert_eq!(colours(&buf, 45, 1), (p(UiColor::Text), black));
+    assert_eq!(colours(&buf, TABS_X, 1), (bg, bar));
+    assert_eq!(colours(&buf, TABS_X + 15, 1), (p(UiColor::Text), black));
     // The bar wins over dim: the cursor on a unit left out of the battle.
     let mut benched = on_tabs;
     if let PrepBody::Loadouts(loadouts) = &mut benched.body {
@@ -286,7 +293,10 @@ fn the_leave_question_takes_the_messages_place() {
 /// Row `y` of the screen as drawn.
 fn drawn_row(s: &crate::screens::PreparationsScreen, c: &Ctx, y: i32) -> String {
     let black = c.palette.get(UiColor::Black);
-    let mut buf = GlyphBuffer::new(100, 32, Cell::new(' ', black, black));
+    let mut buf = GlyphBuffer::with_spec(
+        <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
+        Cell::new(' ', black, black),
+    );
     s.draw(c, &mut buf);
     row(&buf, y)
 }

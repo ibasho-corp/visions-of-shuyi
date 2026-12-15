@@ -96,7 +96,10 @@ mod tests {
         change(&mut view);
         let p = &c.palette;
         let blank = Cell::new(' ', p.get(UiColor::Text), p.get(UiColor::Black));
-        let mut buf = GlyphBuffer::new(100, 32, blank);
+        let mut buf = GlyphBuffer::with_spec(
+            <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
+            blank,
+        );
         paint(c, &view, &mut buf);
         buf
     }
@@ -132,15 +135,16 @@ mod tests {
 
     #[test]
     fn the_box_and_its_columns_sit_at_the_top_of_the_map_view() {
-        // Centred: (70 - 44) / 2 = 13 in; the columns two cells in from
-        // each half's left edge.
-        assert_eq!(BOX, Rect::new(13, 1, 44, 5));
-        assert_eq!(BOX_COLUMNS, [15, 37]);
+        // Centred in the map view: (84 - 44) / 2 = 20 in; the columns two
+        // cells in from each half's left edge.
+        assert_eq!(BOX, Rect::new((MAP_VIEW.w - 44) / 2, 1, 44, 5));
+        assert_eq!(BOX, Rect::new(20, 1, 44, 5));
+        assert_eq!(BOX_COLUMNS, [22, 44]);
         let buf = painted(|_| {});
-        assert_eq!(text(&buf, 15, 2, 9), "Test Lord");
-        assert_eq!(text(&buf, 37, 2, 7), "Brigand");
-        assert_eq!(text(&buf, 14, 2, 1), " ");
-        assert_eq!(text(&buf, 36, 2, 1), " ");
+        assert_eq!(text(&buf, 22, 2, 9), "Test Lord");
+        assert_eq!(text(&buf, 44, 2, 7), "Brigand");
+        assert_eq!(text(&buf, 21, 2, 1), " ");
+        assert_eq!(text(&buf, 43, 2, 1), " ");
     }
 
     #[test]

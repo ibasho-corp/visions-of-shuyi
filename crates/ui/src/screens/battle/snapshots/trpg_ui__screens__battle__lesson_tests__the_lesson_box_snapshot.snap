@@ -2,67 +2,67 @@
 source: crates/ui/src/screens/battle/lesson_tests.rs
 expression: h.snapshot_of(MAP_VIEW)
 ---
-╔═ Vix ══════════════════════════════════════════════════════════════╗
-║ Moving the cursor                                      2 of 4 done ║
-║ Move the cursor one tile each way.                                 ║
-║ The turn can't end until the list is done.                         ║
-║                                                                    ║
-║ [x] Move it up:   ↑  [ ] Move it down:  ↓                          ║
-║ [x] Move it left: ←  [ ] Move it right: →                          ║
-╚════════════════════════════════════════════════════════════════════╝
-                                                                      
-                                                                      
-                                                                      
-                    ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                      
-                    ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                      
-                    ≈≈≈≈≈≈====······Br..♣♣♣♣....                      
-                    ..≈≈≈≈..··..............╦╦..                      
-                    ....Ar····....Br..▓▓▓▓▓▓▓▓..                      
-                    ..♣♣··Lo..╦╦......▓▓░░╦╦▓▓..                      
-                    ♣♣♣♣··MaKn........▓▓░░░░▓▓..                      
-                    ♣♣♠♠··..........Fr▓▓▓▓▐▌▓▓..                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
+╔═ Vix ════════════════════════════════════════════════════════════════════════════╗
+║ Moving the cursor                                                    2 of 4 done ║
+║ Move the cursor one tile each way.                                               ║
+║ The turn can't end until the list is done.                                       ║
+║                                                                                  ║
+║ [x] Move it up:   ↑  [ ] Move it down:  ↓                                        ║
+║ [x] Move it left: ←  [ ] Move it right: →                                        ║
+╚══════════════════════════════════════════════════════════════════════════════════╝
+                                                                                    
+                                                                                    
+                                                                                    
+                            ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                            
+                            ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                            
+                            ≈≈≈≈≈≈====······Br..♣♣♣♣....                            
+                            ..≈≈≈≈..··..............╦╦..                            
+                            ....Ar····....Br..▓▓▓▓▓▓▓▓..                            
+                            ..♣♣··Lo..╦╦......▓▓░░╦╦▓▓..                            
+                            ♣♣♣♣··MaKn........▓▓░░░░▓▓..                            
+                            ♣♣♠♠··..........Fr▓▓▓▓▐▌▓▓..                            
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
 --- colours ---
-aabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-acbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccdddddddddddca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-aceeecddddddddddddddfcccccccccccccccccccccfcccccccccccccccccccccccccca
-aceeecddddddddddddddfcccccccccccccccccccccfcccccccccccccccccccccccccca
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggghhhhhhiiiijjjjkkkkllllmmmmnngggggggggggggggggggggg
-gggggggggggggggggggghhhhiiiijjjjooppookkkkmmmmmmgggggggggggggggggggggg
-gggggggggggggggggggghhiiiiqqqqoooooorrjjkkkkjjjjgggggggggggggggggggggg
-ggggggggggggggggggggjjiiiijjoojjjjjjjjjjjjjjssjjgggggggggggggggggggggg
-ggggggggggggggggggggjjjjttoooojjjjrrjjuuuuuuuujjgggggggggggggggggggggg
-ggggggggggggggggggggjjkkoovvjjssjjjjjjuuwwssuujjgggggggggggggggggggggg
-ggggggggggggggggggggkkkkoovvvvjjjjjjjjuuwwwwuujjgggggggggggggggggggggg
-ggggggggggggggggggggkklloojjjjjjjjjjrruuuuxxuujjgggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+aabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+acbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccdddddddddddca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+aceeecddddddddddddddfcccccccccccccccccccccfcccccccccccccccccccccccccccccccccccccccca
+aceeecddddddddddddddfcccccccccccccccccccccfcccccccccccccccccccccccccccccccccccccccca
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggghhhhhhiiiijjjjkkkkllllmmmmnngggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggghhhhiiiijjjjooppookkkkmmmmmmgggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggghhiiiiqqqqoooooorrjjkkkkjjjjgggggggggggggggggggggggggggg
+ggggggggggggggggggggggggggggjjiiiijjoojjjjjjjjjjjjjjssjjgggggggggggggggggggggggggggg
+ggggggggggggggggggggggggggggjjjjttoooojjjjrrjjuuuuuuuujjgggggggggggggggggggggggggggg
+ggggggggggggggggggggggggggggjjkkoovvjjssjjjjjjuuwwssuujjgggggggggggggggggggggggggggg
+ggggggggggggggggggggggggggggkkkkoovvvvjjjjjjjjuuwwwwuujjgggggggggggggggggggggggggggg
+ggggggggggggggggggggggggggggkklloojjjjjjjjjjrruuuuxxuujjgggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 --- legend ---
 a = fg:panel_border bg:panel_bg
 b = fg:text_highlight bg:panel_bg
@@ -89,146 +89,146 @@ v = fg:player bg:grass_bg
 w = fg:floor bg:floor_bg
 x = fg:wood bg:stone_bg
 --- overlays ---
-over  209,270 14x2  hp_high
-over  225,286 14x2  hp_high
-over  193,254 14x2  hp_high
-over  289,222 14x2  hp_high
-over  273,254 14x2  hp_high
-over  273,206 14x2  hp_high
-over  289,302 14x2  hp_high
-over  209,286 14x2  hp_high
-over  191,240 3x1  cursor
-over  191,240 1x3  cursor
-over  205,240 3x1  cursor
-over  207,240 1x3  cursor
-over  191,253 3x1  cursor
-over  191,251 1x3  cursor
-over  205,253 3x1  cursor
-over  207,251 1x3  cursor
-over  268,240 4x4  black
-over  267,239 3x4  black
-over  266,239 4x4  black
-over  265,238 3x4  black
-over  264,238 4x4  black
-over  263,237 3x4  black
-over  262,237 4x4  black
-over  261,236 3x4  black
-over  260,236 4x4  black
-over  259,235 3x4  black
-over  259,235 3x4  black
-over  258,234 3x4  black
-over  256,234 5x4  black
-over  255,234 4x4  black
-over  254,233 3x4  black
-over  252,233 5x4  black
-over  251,233 4x4  black
-over  250,232 3x4  black
-over  248,232 5x4  black
-over  247,232 4x4  black
-over  246,231 3x4  black
-over  244,231 5x4  black
-over  242,231 5x4  black
-over  240,231 5x4  black
-over  238,231 5x4  black
-over  236,231 5x4  black
-over  234,231 5x4  black
-over  232,231 5x4  black
-over  231,231 4x4  black
-over  230,232 3x4  black
-over  228,232 5x4  black
-over  227,232 4x4  black
-over  226,233 3x4  black
-over  224,233 5x4  black
-over  223,233 4x4  black
-over  222,234 3x4  black
-over  220,234 5x4  black
-over  220,234 3x4  black
-over  219,235 3x4  black
-over  218,235 4x4  black
-over  217,236 3x4  black
-over  216,236 4x4  black
-over  215,237 3x4  black
-over  214,237 4x4  black
-over  213,238 3x4  black
-over  212,238 4x4  black
-over  211,239 3x4  black
-over  210,239 4x4  black
-over  209,240 3x4  black
-over  208,240 4x4  black
-over  207,241 3x4  black
-over  207,241 3x4  black
-over  206,242 3x4  black
-over  205,243 3x4  black
-over  204,243 4x4  black
-over  203,244 3x4  black
-over  203,240 3x3  black
-over  203,241 3x3  black
-over  203,242 4x3  black
-over  202,243 6x3  black
-over  202,244 7x3  black
-over  201,245 9x3  black
-over  269,241 2x2  enemy
-over  268,240 1x2  enemy
-over  267,240 2x2  enemy
-over  266,239 1x2  enemy
-over  265,239 2x2  enemy
-over  264,238 1x2  enemy
-over  263,238 2x2  enemy
-over  262,237 1x2  enemy
-over  261,237 2x2  enemy
-over  260,236 1x2  enemy
-over  260,236 1x2  enemy
-over  259,235 1x2  enemy
-over  257,235 3x2  enemy
-over  256,235 2x2  enemy
-over  255,234 1x2  enemy
-over  253,234 3x2  enemy
-over  252,234 2x2  enemy
-over  251,233 1x2  enemy
-over  249,233 3x2  enemy
-over  248,233 2x2  enemy
-over  247,232 1x2  enemy
-over  245,232 3x2  enemy
-over  243,232 3x2  enemy
-over  241,232 3x2  enemy
-over  239,232 3x2  enemy
-over  237,232 3x2  enemy
-over  235,232 3x2  enemy
-over  233,232 3x2  enemy
-over  232,232 2x2  enemy
-over  231,233 1x2  enemy
-over  229,233 3x2  enemy
-over  228,233 2x2  enemy
-over  227,234 1x2  enemy
-over  225,234 3x2  enemy
-over  224,234 2x2  enemy
-over  223,235 1x2  enemy
-over  221,235 3x2  enemy
-over  221,235 1x2  enemy
-over  220,236 1x2  enemy
-over  219,236 2x2  enemy
-over  218,237 1x2  enemy
-over  217,237 2x2  enemy
-over  216,238 1x2  enemy
-over  215,238 2x2  enemy
-over  214,239 1x2  enemy
-over  213,239 2x2  enemy
-over  212,240 1x2  enemy
-over  211,240 2x2  enemy
-over  210,241 1x2  enemy
-over  209,241 2x2  enemy
-over  208,242 1x2  enemy
-over  208,242 1x2  enemy
-over  207,243 1x2  enemy
-over  206,244 1x2  enemy
-over  205,244 2x2  enemy
-over  204,245 1x2  enemy
-over  204,241 1x1  enemy
-over  204,242 1x1  enemy
-over  204,243 2x1  enemy
-over  203,244 4x1  enemy
-over  203,245 5x1  enemy
-over  202,246 7x1  enemy
-over  277,227 5x11  black
-over  278,228 3x6  text_highlight
-over  278,235 3x2  text_highlight
+over  273,270 14x2  hp_high
+over  289,286 14x2  hp_high
+over  257,254 14x2  hp_high
+over  353,222 14x2  hp_high
+over  337,254 14x2  hp_high
+over  337,206 14x2  hp_high
+over  353,302 14x2  hp_high
+over  273,286 14x2  hp_high
+over  255,240 3x1  cursor
+over  255,240 1x3  cursor
+over  269,240 3x1  cursor
+over  271,240 1x3  cursor
+over  255,253 3x1  cursor
+over  255,251 1x3  cursor
+over  269,253 3x1  cursor
+over  271,251 1x3  cursor
+over  332,240 4x4  black
+over  331,239 3x4  black
+over  330,239 4x4  black
+over  329,238 3x4  black
+over  328,238 4x4  black
+over  327,237 3x4  black
+over  326,237 4x4  black
+over  325,236 3x4  black
+over  324,236 4x4  black
+over  323,235 3x4  black
+over  323,235 3x4  black
+over  322,234 3x4  black
+over  320,234 5x4  black
+over  319,234 4x4  black
+over  318,233 3x4  black
+over  316,233 5x4  black
+over  315,233 4x4  black
+over  314,232 3x4  black
+over  312,232 5x4  black
+over  311,232 4x4  black
+over  310,231 3x4  black
+over  308,231 5x4  black
+over  306,231 5x4  black
+over  304,231 5x4  black
+over  302,231 5x4  black
+over  300,231 5x4  black
+over  298,231 5x4  black
+over  296,231 5x4  black
+over  295,231 4x4  black
+over  294,232 3x4  black
+over  292,232 5x4  black
+over  291,232 4x4  black
+over  290,233 3x4  black
+over  288,233 5x4  black
+over  287,233 4x4  black
+over  286,234 3x4  black
+over  284,234 5x4  black
+over  284,234 3x4  black
+over  283,235 3x4  black
+over  282,235 4x4  black
+over  281,236 3x4  black
+over  280,236 4x4  black
+over  279,237 3x4  black
+over  278,237 4x4  black
+over  277,238 3x4  black
+over  276,238 4x4  black
+over  275,239 3x4  black
+over  274,239 4x4  black
+over  273,240 3x4  black
+over  272,240 4x4  black
+over  271,241 3x4  black
+over  271,241 3x4  black
+over  270,242 3x4  black
+over  269,243 3x4  black
+over  268,243 4x4  black
+over  267,244 3x4  black
+over  267,240 3x3  black
+over  267,241 3x3  black
+over  267,242 4x3  black
+over  266,243 6x3  black
+over  266,244 7x3  black
+over  265,245 9x3  black
+over  333,241 2x2  enemy
+over  332,240 1x2  enemy
+over  331,240 2x2  enemy
+over  330,239 1x2  enemy
+over  329,239 2x2  enemy
+over  328,238 1x2  enemy
+over  327,238 2x2  enemy
+over  326,237 1x2  enemy
+over  325,237 2x2  enemy
+over  324,236 1x2  enemy
+over  324,236 1x2  enemy
+over  323,235 1x2  enemy
+over  321,235 3x2  enemy
+over  320,235 2x2  enemy
+over  319,234 1x2  enemy
+over  317,234 3x2  enemy
+over  316,234 2x2  enemy
+over  315,233 1x2  enemy
+over  313,233 3x2  enemy
+over  312,233 2x2  enemy
+over  311,232 1x2  enemy
+over  309,232 3x2  enemy
+over  307,232 3x2  enemy
+over  305,232 3x2  enemy
+over  303,232 3x2  enemy
+over  301,232 3x2  enemy
+over  299,232 3x2  enemy
+over  297,232 3x2  enemy
+over  296,232 2x2  enemy
+over  295,233 1x2  enemy
+over  293,233 3x2  enemy
+over  292,233 2x2  enemy
+over  291,234 1x2  enemy
+over  289,234 3x2  enemy
+over  288,234 2x2  enemy
+over  287,235 1x2  enemy
+over  285,235 3x2  enemy
+over  285,235 1x2  enemy
+over  284,236 1x2  enemy
+over  283,236 2x2  enemy
+over  282,237 1x2  enemy
+over  281,237 2x2  enemy
+over  280,238 1x2  enemy
+over  279,238 2x2  enemy
+over  278,239 1x2  enemy
+over  277,239 2x2  enemy
+over  276,240 1x2  enemy
+over  275,240 2x2  enemy
+over  274,241 1x2  enemy
+over  273,241 2x2  enemy
+over  272,242 1x2  enemy
+over  272,242 1x2  enemy
+over  271,243 1x2  enemy
+over  270,244 1x2  enemy
+over  269,244 2x2  enemy
+over  268,245 1x2  enemy
+over  268,241 1x1  enemy
+over  268,242 1x1  enemy
+over  268,243 2x1  enemy
+over  267,244 4x1  enemy
+over  267,245 5x1  enemy
+over  266,246 7x1  enemy
+over  341,227 5x11  black
+over  342,228 3x6  text_highlight
+over  342,235 3x2  text_highlight

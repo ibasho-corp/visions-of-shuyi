@@ -2,67 +2,67 @@
 source: crates/ui/tests/it/battle.rs
 expression: h.snapshot_of(MAP_VIEW)
 ---
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                    ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                      
-                    ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                      
-                    ≈≈≈≈≈≈====······Br..♣♣♣♣....                      
-                    ..≈≈≈≈..··..............╦╦..                      
-                    ....Ar····....Br..▓▓▓▓▓▓▓▓..                      
-                    ..♣♣··Lo..╦╦......▓▓░░╦╦▓▓..                      
-                    ♣♣♣♣··MaKn........▓▓░░░░▓▓..                      
-                    ♣♣♠♠··..........Fr▓▓▓▓▐▌▓▓..                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                            ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                            
+                            ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                            
+                            ≈≈≈≈≈≈====······Br..♣♣♣♣....                            
+                            ..≈≈≈≈..··..............╦╦..                            
+                            ....Ar····....Br..▓▓▓▓▓▓▓▓..                            
+                            ..♣♣··Lo..╦╦......▓▓░░╦╦▓▓..                            
+                            ♣♣♣♣··MaKn........▓▓░░░░▓▓..                            
+                            ♣♣♠♠··..........Fr▓▓▓▓▐▌▓▓..                            
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaabbbbbbccddeeeeffffgggghhhhiiaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaabbbbccddjjkkllmmllffffhhhhhhaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaannccddooooppqqllrreeffffeeeeaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaajjddddjjppjjjjkkeeeeeeeesseeaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaajjjjttppppjjjjuueevvvvvvvveeaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaajjwwppxxjjyyjjjjkkvvzzssvveeaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaAAwwppxxxxjjjjjjkkvvzzzzvveeaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaffBBppjjjjjjjjkkrrvvvvCCvveeaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbccddeeeeffffgggghhhhiiaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbccddjjkkllmmllffffhhhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaannccddooooppqqllrreeffffeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaajjddddjjppjjjjkkeeeeeeeesseeaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaajjjjttppppjjjjuueevvvvvvvveeaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaajjwwppxxjjyyjjjjkkvvzzssvveeaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaAAwwppxxxxjjjjjjkkvvzzzzvveeaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaffBBppjjjjjjjjkkrrvvvvCCvveeaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:water bg:sea
@@ -94,364 +94,364 @@ A = fg:forest bg:#802919
 B = fg:thicket bg:#7d2516
 C = fg:wood bg:stone_bg
 --- overlays ---
-under 240,178 2x16  #360c08
-under 224,176 16x1  #e26458
-under 239,176 1x16  #e26458
-under 224,176 1x16  #e26458
-under 208,192 16x1  #e26458
-under 208,192 1x16  #e26458
-under 256,194 2x16  #360c08
-under 240,192 16x1  #e26458
-under 255,192 1x16  #e26458
-under 176,210 2x16  #360c08
-under 160,208 16x1  #e26458
-under 175,208 1x16  #e26458
-under 160,208 1x16  #e26458
-under 192,208 16x1  #e26458
-under 192,208 1x16  #e26458
-under 272,210 2x16  #360c08
+under 304,178 2x16  #360c08
+under 288,176 16x1  #e26458
+under 303,176 1x16  #e26458
+under 288,176 1x16  #e26458
+under 272,192 16x1  #e26458
+under 272,192 1x16  #e26458
+under 320,194 2x16  #360c08
+under 304,192 16x1  #e26458
+under 319,192 1x16  #e26458
+under 240,210 2x16  #360c08
+under 224,208 16x1  #e26458
+under 239,208 1x16  #e26458
+under 224,208 1x16  #e26458
 under 256,208 16x1  #e26458
-under 271,208 1x16  #e26458
-under 160,224 1x16  #6b93dc
-under 176,224 16x1  #e26458
-under 288,226 2x16  #360c08
-under 272,224 16x1  #e26458
-under 287,224 1x16  #e26458
-under 160,240 1x16  #6b93dc
-under 288,242 2x16  #360c08
-under 287,240 1x16  #e26458
-under 160,256 1x16  #6b93dc
-under 304,258 2x16  #360c08
-under 288,256 16x1  #e26458
-under 303,256 1x16  #e26458
-under 162,288 16x2  #360c08
-under 160,287 16x1  #e26458
-under 160,272 1x16  #e26458
-under 290,288 16x2  #360c08
-under 304,274 2x16  #360c08
-under 303,272 1x16  #e26458
-under 288,287 16x1  #e26458
-under 178,304 16x2  #360c08
-under 176,303 16x1  #e26458
-under 176,288 1x16  #e26458
-under 194,304 16x2  #0f1c34
-under 192,303 16x1  #6b93dc
-under 210,304 16x2  #0f1c34
-under 208,303 16x1  #6b93dc
-under 226,304 16x2  #0f1c34
-under 224,303 16x1  #6b93dc
-under 242,304 16x2  #0f1c34
-under 240,303 16x1  #6b93dc
+under 256,208 1x16  #e26458
+under 336,210 2x16  #360c08
+under 320,208 16x1  #e26458
+under 335,208 1x16  #e26458
+under 224,224 1x16  #6b93dc
+under 240,224 16x1  #e26458
+under 352,226 2x16  #360c08
+under 336,224 16x1  #e26458
+under 351,224 1x16  #e26458
+under 224,240 1x16  #6b93dc
+under 352,242 2x16  #360c08
+under 351,240 1x16  #e26458
+under 224,256 1x16  #6b93dc
+under 368,258 2x16  #360c08
+under 352,256 16x1  #e26458
+under 367,256 1x16  #e26458
+under 226,288 16x2  #360c08
+under 224,287 16x1  #e26458
+under 224,272 1x16  #e26458
+under 354,288 16x2  #360c08
+under 368,274 2x16  #360c08
+under 367,272 1x16  #e26458
+under 352,287 16x1  #e26458
+under 242,304 16x2  #360c08
+under 240,303 16x1  #e26458
+under 240,288 1x16  #e26458
 under 258,304 16x2  #0f1c34
 under 256,303 16x1  #6b93dc
-under 274,304 16x2  #360c08
-under 288,290 2x16  #360c08
-under 287,288 1x16  #e26458
-under 272,303 16x1  #e26458
-over  209,270 14x2  hp_high
-over  225,286 14x2  hp_high
-over  193,254 14x2  hp_high
-over  289,222 14x2  hp_high
-over  273,254 14x2  hp_high
-over  273,206 14x2  hp_high
-over  289,302 14x2  hp_high
-over  209,286 14x2  hp_high
-under 224,263 10x3  path
-under 231,263 19x3  path
-over  245,259 1x11  path
-over  246,260 1x9  path
-over  247,261 1x7  path
-over  248,262 1x5  path
-over  249,263 1x3  path
-over  250,264 1x1  path
-over  285,216 3x4  black
-over  284,217 3x4  black
-over  282,217 5x4  black
-over  282,217 3x4  black
-over  281,218 3x4  black
-over  280,218 4x4  black
-over  279,219 3x4  black
-over  279,219 3x4  black
-over  278,220 3x4  black
-over  278,220 3x4  black
-over  277,221 3x4  black
-over  276,221 4x4  black
-over  275,222 3x4  black
-over  275,222 3x4  black
-over  274,223 3x4  black
-over  273,223 4x4  black
-over  272,224 3x4  black
-over  272,224 3x4  black
-over  271,225 3x4  black
-over  271,225 4x4  black
-over  270,227 3x4  black
-over  269,227 4x4  black
-over  268,228 3x4  black
-over  268,228 4x4  black
-over  267,230 3x4  black
-over  267,230 3x4  black
-over  266,231 3x4  black
-over  265,232 3x4  black
-over  265,232 4x4  black
-over  264,234 3x4  black
-over  264,234 4x4  black
-over  263,236 3x4  black
-over  263,236 3x4  black
-over  262,237 3x4  black
-over  261,238 3x4  black
-over  261,238 4x4  black
-over  260,240 3x4  black
-over  260,240 3x4  black
-over  259,241 3x4  black
-over  258,242 3x4  black
-over  258,242 4x4  black
-over  257,244 3x4  black
-over  257,244 3x4  black
-over  256,245 4x4  black
-over  255,247 3x4  black
-over  255,247 4x4  black
-over  254,249 3x4  black
-over  254,249 4x4  black
-over  253,251 4x4  black
-over  253,252 3x4  black
-over  252,253 3x4  black
-over  251,254 3x4  black
-over  251,254 4x4  black
-over  250,256 4x4  black
-over  248,253 3x3  black
-over  249,254 4x3  black
-over  249,255 6x3  black
-over  249,256 8x3  black
-over  249,257 6x3  black
-over  249,258 4x3  black
-over  249,259 3x3  black
-over  268,246 5x4  black
-over  267,246 4x4  black
-over  266,246 4x4  black
-over  265,247 3x4  black
-over  264,247 4x4  black
-over  263,248 3x4  black
-over  262,248 4x4  black
-over  261,249 3x4  black
-over  260,249 4x4  black
-over  259,250 3x4  black
-over  259,250 3x4  black
-over  258,251 3x4  black
-over  258,251 3x4  black
-over  257,252 3x4  black
-over  256,253 3x4  black
-over  255,253 4x4  black
-over  254,254 3x4  black
-over  254,254 3x4  black
-over  253,255 3x4  black
-over  252,256 3x4  black
-over  252,256 4x4  black
-over  251,258 3x4  black
-over  250,254 3x3  black
-over  250,255 4x3  black
-over  250,256 5x3  black
-over  250,257 6x3  black
-over  250,258 8x3  black
-over  250,259 5x3  black
-over  249,260 3x3  black
-over  270,205 3x4  black
-over  269,206 3x4  black
-over  269,206 4x4  black
-over  268,208 3x4  black
-over  268,208 3x4  black
-over  267,209 3x4  black
-over  267,209 4x4  black
-over  267,210 4x4  black
-over  266,212 3x4  black
-over  266,212 3x4  black
-over  265,213 3x4  black
-over  265,213 4x4  black
-over  264,215 3x4  black
-over  264,215 4x4  black
-over  263,217 3x4  black
-over  263,217 4x4  black
-over  262,219 3x4  black
-over  262,219 3x4  black
-over  261,220 3x4  black
-over  261,220 4x4  black
-over  260,222 3x4  black
-over  260,222 4x4  black
-over  259,224 4x4  black
-over  259,225 4x5  black
-over  259,227 4x4  black
-over  258,229 3x4  black
-over  258,229 4x4  black
-over  257,231 3x4  black
-over  257,231 4x4  black
-over  256,233 4x4  black
-over  256,234 4x4  black
-over  255,236 3x4  black
-over  255,236 4x4  black
-over  254,238 4x4  black
-over  254,239 4x4  black
-over  253,241 4x4  black
-over  253,242 4x4  black
-over  252,244 3x4  black
-over  252,244 4x4  black
-over  251,246 4x4  black
-over  251,247 4x6  black
-over  251,250 4x4  black
-over  250,252 4x4  black
-over  250,253 4x4  black
-over  249,255 4x4  black
-over  246,253 3x3  black
-over  247,254 9x3  black
-over  247,255 7x3  black
-over  248,256 5x3  black
-over  248,257 4x3  black
-over  248,258 3x3  black
-over  286,217 1x2  enemy
-over  285,218 1x2  enemy
-over  283,218 3x2  enemy
-over  283,218 1x2  enemy
-over  282,219 1x2  enemy
-over  281,219 2x2  enemy
-over  280,220 1x2  enemy
-over  280,220 1x2  enemy
-over  279,221 1x2  enemy
-over  279,221 1x2  enemy
-over  278,222 1x2  enemy
-over  277,222 2x2  enemy
-over  276,223 1x2  enemy
-over  276,223 1x2  enemy
-over  275,224 1x2  enemy
-over  274,224 2x2  enemy
-over  273,225 1x2  enemy
-over  273,225 1x2  enemy
-over  272,226 1x2  enemy
-over  272,226 2x2  enemy
-over  271,228 1x2  enemy
-over  270,228 2x2  enemy
-over  269,229 1x2  enemy
-over  269,229 2x2  enemy
-over  268,231 1x2  enemy
-over  268,231 1x2  enemy
-over  267,232 1x2  enemy
-over  266,233 1x2  enemy
-over  266,233 2x2  enemy
-over  265,235 1x2  enemy
-over  265,235 2x2  enemy
-over  264,237 1x2  enemy
-over  264,237 1x2  enemy
-over  263,238 1x2  enemy
-over  262,239 1x2  enemy
-over  262,239 2x2  enemy
-over  261,241 1x2  enemy
-over  261,241 1x2  enemy
-over  260,242 1x2  enemy
-over  259,243 1x2  enemy
-over  259,243 2x2  enemy
-over  258,245 1x2  enemy
-over  258,245 1x2  enemy
-over  257,246 2x2  enemy
-over  256,248 1x2  enemy
-over  256,248 2x2  enemy
-over  255,250 1x2  enemy
-over  255,250 2x2  enemy
-over  254,252 2x2  enemy
-over  254,253 1x2  enemy
-over  253,254 1x2  enemy
-over  252,255 1x2  enemy
-over  252,255 2x2  enemy
-over  251,257 2x2  enemy
-over  249,254 1x1  enemy
-over  250,255 2x1  enemy
-over  250,256 4x1  enemy
-over  250,257 6x1  enemy
-over  250,258 4x1  enemy
-over  250,259 2x1  enemy
-over  250,260 1x1  enemy
-over  269,247 3x2  enemy
-over  268,247 2x2  enemy
-over  267,247 2x2  enemy
-over  266,248 1x2  enemy
-over  265,248 2x2  enemy
-over  264,249 1x2  enemy
-over  263,249 2x2  enemy
-over  262,250 1x2  enemy
-over  261,250 2x2  enemy
-over  260,251 1x2  enemy
-over  260,251 1x2  enemy
-over  259,252 1x2  enemy
-over  259,252 1x2  enemy
-over  258,253 1x2  enemy
-over  257,254 1x2  enemy
-over  256,254 2x2  enemy
-over  255,255 1x2  enemy
-over  255,255 1x2  enemy
-over  254,256 1x2  enemy
-over  253,257 1x2  enemy
-over  253,257 2x2  enemy
-over  252,259 1x2  enemy
-over  251,255 1x1  enemy
-over  251,256 2x1  enemy
-over  251,257 3x1  enemy
-over  251,258 4x1  enemy
-over  251,259 6x1  enemy
-over  251,260 3x1  enemy
-over  250,261 1x1  enemy
-over  271,206 1x2  enemy
-over  270,207 1x2  enemy
-over  270,207 2x2  enemy
-over  269,209 1x2  enemy
-over  269,209 1x2  enemy
-over  268,210 1x2  enemy
-over  268,210 2x2  enemy
-over  268,211 2x2  enemy
-over  267,213 1x2  enemy
-over  267,213 1x2  enemy
-over  266,214 1x2  enemy
-over  266,214 2x2  enemy
-over  265,216 1x2  enemy
-over  265,216 2x2  enemy
-over  264,218 1x2  enemy
-over  264,218 2x2  enemy
-over  263,220 1x2  enemy
-over  263,220 1x2  enemy
-over  262,221 1x2  enemy
-over  262,221 2x2  enemy
-over  261,223 1x2  enemy
-over  261,223 2x2  enemy
-over  260,225 2x2  enemy
-over  260,226 2x3  enemy
-over  260,228 2x2  enemy
-over  259,230 1x2  enemy
-over  259,230 2x2  enemy
-over  258,232 1x2  enemy
-over  258,232 2x2  enemy
-over  257,234 2x2  enemy
-over  257,235 2x2  enemy
-over  256,237 1x2  enemy
-over  256,237 2x2  enemy
-over  255,239 2x2  enemy
-over  255,240 2x2  enemy
-over  254,242 2x2  enemy
-over  254,243 2x2  enemy
-over  253,245 1x2  enemy
-over  253,245 2x2  enemy
-over  252,247 2x2  enemy
-over  252,248 2x4  enemy
-over  252,251 2x2  enemy
-over  251,253 2x2  enemy
-over  251,254 2x2  enemy
-over  250,256 2x2  enemy
-over  247,254 1x1  enemy
-over  248,255 7x1  enemy
-over  248,256 5x1  enemy
-over  249,257 3x1  enemy
-over  249,258 2x1  enemy
-over  249,259 1x1  enemy
-over  293,195 5x11  black
-over  277,227 5x11  black
-over  277,179 5x11  black
-over  294,196 3x6  text_highlight
-over  294,203 3x2  text_highlight
-over  278,228 3x6  text_highlight
-over  278,235 3x2  text_highlight
-over  278,180 3x6  text_highlight
-over  278,187 3x2  text_highlight
+under 274,304 16x2  #0f1c34
+under 272,303 16x1  #6b93dc
+under 290,304 16x2  #0f1c34
+under 288,303 16x1  #6b93dc
+under 306,304 16x2  #0f1c34
+under 304,303 16x1  #6b93dc
+under 322,304 16x2  #0f1c34
+under 320,303 16x1  #6b93dc
+under 338,304 16x2  #360c08
+under 352,290 2x16  #360c08
+under 351,288 1x16  #e26458
+under 336,303 16x1  #e26458
+over  273,270 14x2  hp_high
+over  289,286 14x2  hp_high
+over  257,254 14x2  hp_high
+over  353,222 14x2  hp_high
+over  337,254 14x2  hp_high
+over  337,206 14x2  hp_high
+over  353,302 14x2  hp_high
+over  273,286 14x2  hp_high
+under 288,263 10x3  path
+under 295,263 19x3  path
+over  309,259 1x11  path
+over  310,260 1x9  path
+over  311,261 1x7  path
+over  312,262 1x5  path
+over  313,263 1x3  path
+over  314,264 1x1  path
+over  349,216 3x4  black
+over  348,217 3x4  black
+over  346,217 5x4  black
+over  346,217 3x4  black
+over  345,218 3x4  black
+over  344,218 4x4  black
+over  343,219 3x4  black
+over  343,219 3x4  black
+over  342,220 3x4  black
+over  342,220 3x4  black
+over  341,221 3x4  black
+over  340,221 4x4  black
+over  339,222 3x4  black
+over  339,222 3x4  black
+over  338,223 3x4  black
+over  337,223 4x4  black
+over  336,224 3x4  black
+over  336,224 3x4  black
+over  335,225 3x4  black
+over  335,225 4x4  black
+over  334,227 3x4  black
+over  333,227 4x4  black
+over  332,228 3x4  black
+over  332,228 4x4  black
+over  331,230 3x4  black
+over  331,230 3x4  black
+over  330,231 3x4  black
+over  329,232 3x4  black
+over  329,232 4x4  black
+over  328,234 3x4  black
+over  328,234 4x4  black
+over  327,236 3x4  black
+over  327,236 3x4  black
+over  326,237 3x4  black
+over  325,238 3x4  black
+over  325,238 4x4  black
+over  324,240 3x4  black
+over  324,240 3x4  black
+over  323,241 3x4  black
+over  322,242 3x4  black
+over  322,242 4x4  black
+over  321,244 3x4  black
+over  321,244 3x4  black
+over  320,245 4x4  black
+over  319,247 3x4  black
+over  319,247 4x4  black
+over  318,249 3x4  black
+over  318,249 4x4  black
+over  317,251 4x4  black
+over  317,252 3x4  black
+over  316,253 3x4  black
+over  315,254 3x4  black
+over  315,254 4x4  black
+over  314,256 4x4  black
+over  312,253 3x3  black
+over  313,254 4x3  black
+over  313,255 6x3  black
+over  313,256 8x3  black
+over  313,257 6x3  black
+over  313,258 4x3  black
+over  313,259 3x3  black
+over  332,246 5x4  black
+over  331,246 4x4  black
+over  330,246 4x4  black
+over  329,247 3x4  black
+over  328,247 4x4  black
+over  327,248 3x4  black
+over  326,248 4x4  black
+over  325,249 3x4  black
+over  324,249 4x4  black
+over  323,250 3x4  black
+over  323,250 3x4  black
+over  322,251 3x4  black
+over  322,251 3x4  black
+over  321,252 3x4  black
+over  320,253 3x4  black
+over  319,253 4x4  black
+over  318,254 3x4  black
+over  318,254 3x4  black
+over  317,255 3x4  black
+over  316,256 3x4  black
+over  316,256 4x4  black
+over  315,258 3x4  black
+over  314,254 3x3  black
+over  314,255 4x3  black
+over  314,256 5x3  black
+over  314,257 6x3  black
+over  314,258 8x3  black
+over  314,259 5x3  black
+over  313,260 3x3  black
+over  334,205 3x4  black
+over  333,206 3x4  black
+over  333,206 4x4  black
+over  332,208 3x4  black
+over  332,208 3x4  black
+over  331,209 3x4  black
+over  331,209 4x4  black
+over  331,210 4x4  black
+over  330,212 3x4  black
+over  330,212 3x4  black
+over  329,213 3x4  black
+over  329,213 4x4  black
+over  328,215 3x4  black
+over  328,215 4x4  black
+over  327,217 3x4  black
+over  327,217 4x4  black
+over  326,219 3x4  black
+over  326,219 3x4  black
+over  325,220 3x4  black
+over  325,220 4x4  black
+over  324,222 3x4  black
+over  324,222 4x4  black
+over  323,224 4x4  black
+over  323,225 4x5  black
+over  323,227 4x4  black
+over  322,229 3x4  black
+over  322,229 4x4  black
+over  321,231 3x4  black
+over  321,231 4x4  black
+over  320,233 4x4  black
+over  320,234 4x4  black
+over  319,236 3x4  black
+over  319,236 4x4  black
+over  318,238 4x4  black
+over  318,239 4x4  black
+over  317,241 4x4  black
+over  317,242 4x4  black
+over  316,244 3x4  black
+over  316,244 4x4  black
+over  315,246 4x4  black
+over  315,247 4x6  black
+over  315,250 4x4  black
+over  314,252 4x4  black
+over  314,253 4x4  black
+over  313,255 4x4  black
+over  310,253 3x3  black
+over  311,254 9x3  black
+over  311,255 7x3  black
+over  312,256 5x3  black
+over  312,257 4x3  black
+over  312,258 3x3  black
+over  350,217 1x2  enemy
+over  349,218 1x2  enemy
+over  347,218 3x2  enemy
+over  347,218 1x2  enemy
+over  346,219 1x2  enemy
+over  345,219 2x2  enemy
+over  344,220 1x2  enemy
+over  344,220 1x2  enemy
+over  343,221 1x2  enemy
+over  343,221 1x2  enemy
+over  342,222 1x2  enemy
+over  341,222 2x2  enemy
+over  340,223 1x2  enemy
+over  340,223 1x2  enemy
+over  339,224 1x2  enemy
+over  338,224 2x2  enemy
+over  337,225 1x2  enemy
+over  337,225 1x2  enemy
+over  336,226 1x2  enemy
+over  336,226 2x2  enemy
+over  335,228 1x2  enemy
+over  334,228 2x2  enemy
+over  333,229 1x2  enemy
+over  333,229 2x2  enemy
+over  332,231 1x2  enemy
+over  332,231 1x2  enemy
+over  331,232 1x2  enemy
+over  330,233 1x2  enemy
+over  330,233 2x2  enemy
+over  329,235 1x2  enemy
+over  329,235 2x2  enemy
+over  328,237 1x2  enemy
+over  328,237 1x2  enemy
+over  327,238 1x2  enemy
+over  326,239 1x2  enemy
+over  326,239 2x2  enemy
+over  325,241 1x2  enemy
+over  325,241 1x2  enemy
+over  324,242 1x2  enemy
+over  323,243 1x2  enemy
+over  323,243 2x2  enemy
+over  322,245 1x2  enemy
+over  322,245 1x2  enemy
+over  321,246 2x2  enemy
+over  320,248 1x2  enemy
+over  320,248 2x2  enemy
+over  319,250 1x2  enemy
+over  319,250 2x2  enemy
+over  318,252 2x2  enemy
+over  318,253 1x2  enemy
+over  317,254 1x2  enemy
+over  316,255 1x2  enemy
+over  316,255 2x2  enemy
+over  315,257 2x2  enemy
+over  313,254 1x1  enemy
+over  314,255 2x1  enemy
+over  314,256 4x1  enemy
+over  314,257 6x1  enemy
+over  314,258 4x1  enemy
+over  314,259 2x1  enemy
+over  314,260 1x1  enemy
+over  333,247 3x2  enemy
+over  332,247 2x2  enemy
+over  331,247 2x2  enemy
+over  330,248 1x2  enemy
+over  329,248 2x2  enemy
+over  328,249 1x2  enemy
+over  327,249 2x2  enemy
+over  326,250 1x2  enemy
+over  325,250 2x2  enemy
+over  324,251 1x2  enemy
+over  324,251 1x2  enemy
+over  323,252 1x2  enemy
+over  323,252 1x2  enemy
+over  322,253 1x2  enemy
+over  321,254 1x2  enemy
+over  320,254 2x2  enemy
+over  319,255 1x2  enemy
+over  319,255 1x2  enemy
+over  318,256 1x2  enemy
+over  317,257 1x2  enemy
+over  317,257 2x2  enemy
+over  316,259 1x2  enemy
+over  315,255 1x1  enemy
+over  315,256 2x1  enemy
+over  315,257 3x1  enemy
+over  315,258 4x1  enemy
+over  315,259 6x1  enemy
+over  315,260 3x1  enemy
+over  314,261 1x1  enemy
+over  335,206 1x2  enemy
+over  334,207 1x2  enemy
+over  334,207 2x2  enemy
+over  333,209 1x2  enemy
+over  333,209 1x2  enemy
+over  332,210 1x2  enemy
+over  332,210 2x2  enemy
+over  332,211 2x2  enemy
+over  331,213 1x2  enemy
+over  331,213 1x2  enemy
+over  330,214 1x2  enemy
+over  330,214 2x2  enemy
+over  329,216 1x2  enemy
+over  329,216 2x2  enemy
+over  328,218 1x2  enemy
+over  328,218 2x2  enemy
+over  327,220 1x2  enemy
+over  327,220 1x2  enemy
+over  326,221 1x2  enemy
+over  326,221 2x2  enemy
+over  325,223 1x2  enemy
+over  325,223 2x2  enemy
+over  324,225 2x2  enemy
+over  324,226 2x3  enemy
+over  324,228 2x2  enemy
+over  323,230 1x2  enemy
+over  323,230 2x2  enemy
+over  322,232 1x2  enemy
+over  322,232 2x2  enemy
+over  321,234 2x2  enemy
+over  321,235 2x2  enemy
+over  320,237 1x2  enemy
+over  320,237 2x2  enemy
+over  319,239 2x2  enemy
+over  319,240 2x2  enemy
+over  318,242 2x2  enemy
+over  318,243 2x2  enemy
+over  317,245 1x2  enemy
+over  317,245 2x2  enemy
+over  316,247 2x2  enemy
+over  316,248 2x4  enemy
+over  316,251 2x2  enemy
+over  315,253 2x2  enemy
+over  315,254 2x2  enemy
+over  314,256 2x2  enemy
+over  311,254 1x1  enemy
+over  312,255 7x1  enemy
+over  312,256 5x1  enemy
+over  313,257 3x1  enemy
+over  313,258 2x1  enemy
+over  313,259 1x1  enemy
+over  357,195 5x11  black
+over  341,227 5x11  black
+over  341,179 5x11  black
+over  358,196 3x6  text_highlight
+over  358,203 3x2  text_highlight
+over  342,228 3x6  text_highlight
+over  342,235 3x2  text_highlight
+over  342,180 3x6  text_highlight
+over  342,187 3x2  text_highlight

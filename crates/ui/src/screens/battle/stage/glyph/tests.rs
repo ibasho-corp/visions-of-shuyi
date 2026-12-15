@@ -70,7 +70,10 @@ fn painted(c: &Ctx, view: &StageView) -> GlyphBuffer {
         c.palette.get(UiColor::Text),
         c.palette.get(UiColor::Black),
     );
-    let mut buf = GlyphBuffer::new(100, 32, blank);
+    let mut buf = GlyphBuffer::with_spec(
+        <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
+        blank,
+    );
     paint(c, view, &mut buf);
     buf
 }
@@ -84,34 +87,38 @@ fn row(buf: &GlyphBuffer, y: i32) -> String {
 }
 
 /// The lord's and the brigand's sprites as `stage` has them.
-const LORD: (PxRect, PxRect) = (PxRect::new(0, 0, 48, 72), PxRect::new(202, 132, 96, 144));
-const BRIGAND: (PxRect, PxRect) = (PxRect::new(0, 0, 64, 64), PxRect::new(470, 116, 160, 160));
-/// The backdrop's three pieces: the middle, the left edge, the right edge.
+const LORD: (PxRect, PxRect) = (PxRect::new(0, 0, 48, 72), PxRect::new(258, 132, 96, 144));
+const BRIGAND: (PxRect, PxRect) = (PxRect::new(0, 0, 64, 64), PxRect::new(526, 116, 160, 160));
+/// The backdrop's three pieces on the 912-pixel scene: the middle, the
+/// left edge, the right edge, each strip 60 backdrop pixels.
 const BACK: [(PxRect, PxRect); 3] = [
-    (PxRect::new(0, 40, 336, 192), PxRect::new(64, 0, 672, 384)),
-    (PxRect::new(0, 40, 32, 192), PxRect::new(0, 0, 64, 384)),
-    (PxRect::new(304, 40, 32, 192), PxRect::new(736, 0, 64, 384)),
+    (PxRect::new(0, 40, 336, 192), PxRect::new(120, 0, 672, 384)),
+    (PxRect::new(0, 40, 60, 192), PxRect::new(0, 0, 120, 384)),
+    (PxRect::new(276, 40, 60, 192), PxRect::new(792, 0, 120, 384)),
 ];
 
 #[test]
 fn the_stage_covers_the_map_and_the_side_panel_and_the_backdrop_fits() {
-    assert_eq!(STAGE, Rect::new(0, 0, 100, 30));
-    assert_eq!(SCENE, Rect::new(0, 0, 100, 24));
-    assert_eq!(scene_px(), PxRect::new(0, 0, 800, 384));
+    assert_eq!(STAGE, Rect::new(0, 0, crate::console::PC_COLS, 30));
+    assert_eq!(SCENE, Rect::new(0, 0, crate::console::PC_COLS, 24));
+    assert_eq!(scene_px(), PxRect::new(0, 0, 912, 384));
     // A cell is 8×16 console pixels, as on the map grid.
     assert_eq!(px_rect(Rect::new(3, 5, 7, 2)), PxRect::new(24, 80, 56, 32));
-    assert_eq!(PLATE, (50, 6));
+    assert_eq!(PLATE, (57, 6));
     assert_eq!(SCENE.h + PLATE.1, STAGE.h);
     assert_eq!(PLATE.0 * 2, STAGE.w);
     // The backdrop's window and its two mirrored edges at double size are
     // the scene, inside the file.
     let (w, h) = trpg_content::battler::BACKDROP_PX;
-    assert_eq!((BACKDROP_SRC.w + 2 * EDGE_PX) * int(ZOOM), scene_px().w);
+    let edges: i32 = BACK[1..].iter().map(|(_, dest)| dest.w).sum();
+    assert_eq!(BACKDROP_SRC.w * int(ZOOM) + edges, scene_px().w);
     assert_eq!(BACKDROP_SRC.h * int(ZOOM), scene_px().h);
     assert_eq!((BACKDROP_SRC.x, BACKDROP_SRC.w), (0, int(w)));
     assert!(BACKDROP_SRC.y + BACKDROP_SRC.h <= int(h));
-    // The fighters stand as far from the middle as each other.
+    // The fighters stand as far from the middle as each other, as far
+    // apart as on any console.
     assert_eq!(MIDDLES[0] + MIDDLES[1], scene_px().w);
+    assert_eq!(MIDDLES, [306, 606]);
     // The biggest picture allowed stands on the ground inside the scene.
     let (_, max_h) = trpg_content::battler::MAX_SCALED_PX;
     assert!(int(max_h * ZOOM) > FEET_Y, "the tallest pictures are cut");
@@ -153,10 +160,10 @@ fn each_picture_stands_on_the_ground_at_double_size_facing_the_other() {
     // Swapped: each takes the other's place and is mirrored.
     let swapped = StageView { left: 1, ..view };
     let lord = fighter_sprite(&swapped, 0, WHITE).unwrap();
-    assert_eq!(lord.dest, PxRect::new(502, 132, 96, 144));
+    assert_eq!(lord.dest, PxRect::new(558, 132, 96, 144));
     assert!(lord.flip_x);
     let brigand = fighter_sprite(&swapped, 1, WHITE).unwrap();
-    assert_eq!(brigand.dest, PxRect::new(170, 116, 160, 160));
+    assert_eq!(brigand.dest, PxRect::new(226, 116, 160, 160));
     assert!(brigand.flip_x);
     assert_eq!(fighter_sprite(&swapped, 2, WHITE), None);
 }
@@ -230,11 +237,11 @@ fn the_left_fighter_moves_right_and_the_right_one_left() {
     view.fighters[0].pose.lunge = 1.0;
     view.fighters[1].pose.lunge = 1.0;
     let x = |view: &StageView, i| fighter_sprite(view, i, WHITE).unwrap().dest.x;
-    assert_eq!((x(&view, 0), x(&view, 1)), (202 + 196, 470 - 196));
+    assert_eq!((x(&view, 0), x(&view, 1)), (258 + 196, 526 - 196));
     view.melee = false;
-    assert_eq!((x(&view, 0), x(&view, 1)), (202 + 32, 470 - 32));
+    assert_eq!((x(&view, 0), x(&view, 1)), (258 + 32, 526 - 32));
     view.left = 1;
-    assert_eq!((x(&view, 0), x(&view, 1)), (502 - 32, 170 + 32));
+    assert_eq!((x(&view, 0), x(&view, 1)), (558 - 32, 226 + 32));
 }
 
 #[test]
@@ -251,7 +258,7 @@ fn a_hit_picture_is_a_white_shape_and_a_falling_one_fades_and_sinks() {
     };
     let falling = fighter_sprite(&view, 1, WHITE).unwrap();
     assert_eq!(falling.opacity, 128);
-    assert_eq!(falling.dest, PxRect::new(470, 122, 160, 160));
+    assert_eq!(falling.dest, PxRect::new(526, 122, 160, 160));
     assert_eq!(falling.paint, Paint::Image);
     view.fighters[1].pose.fade = 1.0;
     assert_eq!(fighter_sprite(&view, 1, WHITE).unwrap().opacity, 0);
@@ -262,7 +269,7 @@ fn a_picture_is_cut_at_the_scenes_edges() {
     let c = ctx();
     let mut view = stage(&c);
     // Thrown far past the left edge: what is left of it inside.
-    view.fighters[0].pose.dodge = 8.0;
+    view.fighters[0].pose.dodge = 10.0;
     let lord = fighter_sprite(&view, 0, WHITE).unwrap();
     assert_eq!(lord.dest, PxRect::new(-22, 132, 96, 144));
     assert_eq!(lord.clip, PxRect::new(0, 132, 74, 144));
@@ -361,34 +368,34 @@ fn the_plates_show_names_hp_and_numbers_left_and_right() {
     let buf = painted(&c, &view);
     let p = |u| c.palette.get(u);
     assert_eq!(text(&buf, 2, 25, 6), "Ellery");
-    assert_eq!(text(&buf, 52, 25, 7), "Brigand");
+    assert_eq!(text(&buf, 59, 25, 7), "Brigand");
     assert_eq!(buf.get(2, 25).unwrap().fg, p(UiColor::Player));
-    assert_eq!(buf.get(52, 25).unwrap().fg, p(UiColor::Enemy));
+    assert_eq!(buf.get(59, 25).unwrap().fg, p(UiColor::Enemy));
     assert_eq!(buf.get(2, 25).unwrap().bg, p(UiColor::PanelBg));
     // 13 of 20 HP: 13 of the bar's 20 cells, in the middle colour.
     assert_eq!(text(&buf, 2, 26, 31), "HP 13 █████████████░░░░░░░ /20 ");
-    assert_eq!(text(&buf, 52, 26, 5), "HP 13");
+    assert_eq!(text(&buf, 59, 26, 5), "HP 13");
     assert_eq!(buf.get(8, 26).unwrap().fg, p(UiColor::HpMid));
     assert_eq!(buf.get(21, 26).unwrap().fg, p(UiColor::TextDim));
     assert_eq!(text(&buf, 2, 28, 22), "8 dmg  Hit 96  Crit 3 ");
-    assert_eq!(text(&buf, 52, 28, 11), "no counter ");
+    assert_eq!(text(&buf, 59, 28, 11), "no counter ");
     // Each plate is a box in its side's colour, under the scene.
     assert_eq!(buf.get(0, 24).unwrap().glyph, '┌');
-    assert_eq!(buf.get(49, 29).unwrap().glyph, '┘');
-    assert_eq!(buf.get(50, 24).unwrap().glyph, '┌');
-    assert_eq!(buf.get(99, 29).unwrap().glyph, '┘');
+    assert_eq!(buf.get(56, 29).unwrap().glyph, '┘');
+    assert_eq!(buf.get(57, 24).unwrap().glyph, '┌');
+    assert_eq!(buf.get(113, 29).unwrap().glyph, '┘');
     assert_eq!(buf.get(0, 24).unwrap().fg, p(UiColor::Player));
-    assert_eq!(buf.get(50, 24).unwrap().fg, p(UiColor::Enemy));
+    assert_eq!(buf.get(57, 24).unwrap().fg, p(UiColor::Enemy));
     // The scene's cells are blank over the pictures; the rows under the
     // stage are untouched.
-    assert_eq!(row(&buf, 0), " ".repeat(100));
-    assert_eq!(row(&buf, 23), " ".repeat(100));
-    assert_eq!(row(&buf, 30), "#".repeat(100));
+    assert_eq!(row(&buf, 0), " ".repeat(114));
+    assert_eq!(row(&buf, 23), " ".repeat(114));
+    assert_eq!(row(&buf, 30), "#".repeat(114));
     // Swapped sides: the defender's plate on the left.
     view.left = 1;
     let buf = painted(&c, &view);
     assert_eq!(text(&buf, 2, 25, 7), "Brigand");
-    assert_eq!(text(&buf, 52, 25, 6), "Ellery");
+    assert_eq!(text(&buf, 59, 25, 6), "Ellery");
 }
 
 #[test]
@@ -409,7 +416,7 @@ fn a_lit_name_is_inverted_and_a_heal_reads_as_one() {
         (name.fg, name.bg),
         (p(UiColor::PanelBg), p(UiColor::Player))
     );
-    let other = buf.get(52, 25).unwrap();
+    let other = buf.get(59, 25).unwrap();
     assert_eq!(
         (other.fg, other.bg),
         (p(UiColor::Enemy), p(UiColor::PanelBg))
@@ -423,8 +430,8 @@ fn long_names_and_numbers_stay_inside_their_plate() {
     let mut view = stage(&c);
     view.fighters[0].name = "N".repeat(60);
     let buf = painted(&c, &view);
-    // 46 cells inside the border and its margin, then the border.
-    assert_eq!(text(&buf, 2, 25, 48), format!("{} │", "N".repeat(46)));
+    // 53 cells inside the border and its margin, then the border.
+    assert_eq!(text(&buf, 2, 25, 55), format!("{} │", "N".repeat(53)));
 }
 
 #[test]
@@ -434,27 +441,27 @@ fn the_result_and_the_banner_are_labels_over_the_scene() {
     view.result = Some((1, "HIT -8".to_owned()));
     view.banner = Some("Pinning Shot".to_owned());
     let buf = painted(&c, &view);
-    // Over the brigand: centred on its middle (550 px, column 68), one
+    // Over the brigand: centred on its middle (606 px, column 75), one
     // row above its head.
-    assert_eq!(text(&buf, 63, 6, 10), "  HIT -8  ");
-    let cell = buf.get(65, 6).unwrap();
+    assert_eq!(text(&buf, 70, 6, 10), "  HIT -8  ");
+    let cell = buf.get(72, 6).unwrap();
     let p = |u| c.palette.get(u);
     assert_eq!(
         (cell.fg, cell.bg),
         (p(UiColor::TextHighlight), p(UiColor::PanelBg))
     );
     // The banner in the middle of the top row.
-    assert_eq!(text(&buf, 42, 0, 16), "  Pinning Shot  ");
+    assert_eq!(text(&buf, 49, 0, 16), "  Pinning Shot  ");
     // The labels cut the backdrop under them into more pieces.
     assert!(buf.sprites().len() > 5);
     // Over the lord when he is the target; over the right fighter when
     // the sides are swapped.
     view.result = Some((0, "MISS".to_owned()));
     let buf = painted(&c, &view);
-    assert_eq!(text(&buf, 27, 7, 8), "  MISS  ");
+    assert_eq!(text(&buf, 34, 7, 8), "  MISS  ");
     view.left = 1;
     let buf = painted(&c, &view);
-    assert_eq!(text(&buf, 64, 7, 8), "  MISS  ");
+    assert_eq!(text(&buf, 71, 7, 8), "  MISS  ");
 }
 
 #[test]
@@ -463,19 +470,19 @@ fn a_long_label_stays_inside_the_scene() {
     let mut view = stage(&c);
     view.result = Some((1, "R".repeat(120)));
     let buf = painted(&c, &view);
-    assert_eq!(row(&buf, 6), format!(" {} ", "R".repeat(98)));
+    assert_eq!(row(&buf, 6), format!(" {} ", "R".repeat(112)));
     // A label near an edge is pushed back in.
-    view.result = Some((1, "R".repeat(70)));
+    view.result = Some((1, "R".repeat(90)));
     let buf = painted(&c, &view);
     assert_eq!(
         row(&buf, 6),
-        format!("{} {} ", " ".repeat(28), "R".repeat(70))
+        format!("{} {} ", " ".repeat(22), "R".repeat(90))
     );
     view.left = 1;
     let buf = painted(&c, &view);
     assert_eq!(
         row(&buf, 6),
-        format!(" {} {}", "R".repeat(70), " ".repeat(28))
+        format!(" {} {}", "R".repeat(90), " ".repeat(22))
     );
 }
 
@@ -515,26 +522,26 @@ fn with_sheets() -> Ctx {
 fn a_burst_plays_at_its_targets_near_edge_its_feet_or_on_its_way() {
     let c = ctx();
     let view = stage(&c);
-    // The brigand's picture is (470, 116) 160 × 160: a quarter in from
+    // The brigand's picture is (526, 116) 160 × 160: a quarter in from
     // its left, two fifths down.
     assert_eq!(
         bursts::point(&view, &burst("spark", (0, 0), 0.0, Place::Edge)),
-        (510, 180)
+        (566, 180)
     );
     assert_eq!(
         bursts::point(&view, &burst("dust", (0, 0), 0.0, Place::Feet)),
-        (550, FEET_Y)
+        (606, FEET_Y)
     );
-    // Half way from the lord's near edge, (274, 189).
+    // Half way from the lord's near edge, (330, 189).
     let arrow = burst("arrow", (0, 1), 0.3, Place::Flying(0.5));
-    assert_eq!(bursts::point(&view, &arrow), (392, 184));
+    assert_eq!(bursts::point(&view, &arrow), (448, 184));
     let mut on_lord = arrow;
     on_lord.fighter = 0;
     on_lord.at = Place::Flying(0.0);
-    assert_eq!(bursts::point(&view, &on_lord), (510, 180));
+    assert_eq!(bursts::point(&view, &on_lord), (566, 180));
     // On the left, a quarter in from its right.
     on_lord.at = Place::Edge;
-    assert_eq!(bursts::point(&view, &on_lord), (274, 189));
+    assert_eq!(bursts::point(&view, &on_lord), (330, 189));
 }
 
 #[test]
@@ -551,10 +558,10 @@ fn in_the_picture_look_a_burst_is_its_sheets_frame_at_double_size() {
     let buf = painted(&c, &view);
     let sprites = buf.sprites();
     // The backdrop, the two fighters, then the crit's star under the
-    // sparks: their anchors (32, 32) on (510, 180), 128 px wide.
+    // sparks: their anchors (32, 32) on (566, 180), 128 px wide.
     assert_eq!(sprites.len(), 7);
     let shown: Vec<(PxRect, PxRect)> = sprites[5..].iter().map(|s| (s.src, s.dest)).collect();
-    let dest = PxRect::new(446, 116, 128, 128);
+    let dest = PxRect::new(502, 116, 128, 128);
     assert_eq!(
         shown,
         [
@@ -583,7 +590,7 @@ fn in_the_glyph_look_a_burst_is_marks_that_spread_and_darken() {
     let buf = painted(&c, &at_peak);
     // No sprite of the sheet: the backdrop and the fighters alone.
     assert_eq!(buf.sprites().len(), 5);
-    let (cx, cy) = (510 / CELL_W, 180 / CELL_H);
+    let (cx, cy) = (566 / CELL_W, 180 / CELL_H);
     let cell = buf.get(cx, cy).unwrap();
     assert_eq!(
         (cell.glyph, cell.fg),
@@ -640,7 +647,7 @@ fn in_the_glyph_look_the_marks_spread_by_the_sheets_size() {
     // Half way through a 64 px sheet: 1 + 0.5 × 4 steps out.
     let view = bursting(&c, vec![burst("spark", (1, 6), 0.5, Place::Edge)]);
     let buf = painted(&c, &view);
-    let (cx, cy) = (510 / CELL_W, 180 / CELL_H);
+    let (cx, cy) = (566 / CELL_W, 180 / CELL_H);
     assert_eq!(buf.get(cx + 6, cy).unwrap().glyph, '+');
     assert_eq!(buf.get(cx, cy - 3).unwrap().glyph, '+');
     let fg = buf.get(cx, cy).unwrap().fg;
@@ -663,12 +670,12 @@ fn a_fighter_without_a_picture_takes_its_blow_where_it_would_stand() {
     let c = ctx();
     let mut view = stage(&c);
     view.fighters[1].picture = None;
-    // A box 64 × 128 on the right's middle, 550: a quarter in, two
+    // A box 64 × 128 on the right's middle, 606: a quarter in, two
     // fifths down.
     let edge = bursts::point(&view, &burst("spark", (0, 0), 0.0, Place::Edge));
-    assert_eq!(edge, (534, 199));
+    assert_eq!(edge, (590, 199));
     let feet = bursts::point(&view, &burst("dust", (0, 0), 0.0, Place::Feet));
-    assert_eq!(feet, (550, FEET_Y));
+    assert_eq!(feet, (606, FEET_Y));
 }
 
 #[test]
@@ -677,7 +684,7 @@ fn without_its_sheet_a_burst_shows_its_marks_in_the_picture_look_too() {
     let view = bursting(&c, vec![burst("spark", (0, 0), 0.0, Place::Edge)]);
     let buf = painted(&c, &view);
     assert_eq!(buf.sprites().len(), 5);
-    assert_eq!(buf.get(510 / CELL_W, 180 / CELL_H).unwrap().glyph, '*');
+    assert_eq!(buf.get(566 / CELL_W, 180 / CELL_H).unwrap().glyph, '*');
 }
 
 fn glyph(marks: &str) -> trpg_content::effect::bursts::Glyph {

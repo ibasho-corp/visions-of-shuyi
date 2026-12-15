@@ -41,8 +41,8 @@ fn long_line() -> String {
 #[test]
 fn the_picture_look_keeps_the_side_panel_off_the_help_bar() {
     let c = framed_ctx();
-    assert_eq!(SIDE_PANEL_FRAMED, Rect::new(70, 1, 30, 28));
-    assert_eq!(MAP_BOXES_FRAMED, Rect::new(1, 1, 67, 28));
+    assert_eq!(SIDE_PANEL_FRAMED, Rect::new(MAP_VIEW.w, 1, 30, 28));
+    assert_eq!(MAP_BOXES_FRAMED, Rect::new(1, 1, MAP_VIEW.w - 3, 28));
     assert_eq!(side_panel(&c), SIDE_PANEL_FRAMED);
     assert_eq!(map_boxes(&c), MAP_BOXES_FRAMED);
     let glyphs = crate::screen::tests::ctx();

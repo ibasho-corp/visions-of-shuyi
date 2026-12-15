@@ -2,20 +2,20 @@
 source: crates/ui/tests/it/options.rs
 expression: h.snapshot_of(question)
 ---
-╔═════════════════════════════╗
-║                             ║
-║ Keep these changes?         ║
-║  Keep     Discard     Back  ║
-║                             ║
-╚═════════════════════════════╝
+n towns╔═══════════════════════
+ors    ║                       
+ic volu║ Keep these changes?   
+nd volu║  Keep     Discard     
+ience v║                       
+ces (AI╚═══════════════════════
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbbbbbbbbbbbbbbbbba
-abbbbbbbbbbbbbbbbbbbbbbbbbbbbba
-abbbbbbbbbbbbbbbbbbbbbbccccccba
-abbbbbbbbbbbbbbbbbbbbbbbbbbbbba
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaabbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaabaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaabaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaabaaaaaaaaaaaaaaaaaaaaaac
+aaaaaaabaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaabbbbbbbbbbbbbbbbbbbbbbbb
 --- legend ---
-a = fg:panel_border_focus bg:panel_bg
-b = fg:text bg:panel_bg
+a = fg:text bg:panel_bg
+b = fg:panel_border_focus bg:panel_bg
 c = fg:panel_bg bg:panel_border_focus

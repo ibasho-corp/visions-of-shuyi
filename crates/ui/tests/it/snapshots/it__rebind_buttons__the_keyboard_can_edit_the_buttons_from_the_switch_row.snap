@@ -2,69 +2,69 @@
 source: crates/ui/tests/it/rebind_buttons.rs
 expression: h.snapshot()
 ---
-                                                                                                    
-  ┌─ Key bindings ───────────────────────────────────────────────────────────────────────────────┐  
-  │   Keyboard · Right-handed    Controller                                                      │  
-  │                           Button 1          Button 2          Button 3                       │  
-  │ Must have a button                                                                           │  
-  │   Cursor up               ↑                 L-stick ↑         ·                              │  
-  │   Cursor down             ↓                 L-stick ↓         ·                              │  
-  │   Cursor left             ←                 L-stick ←         ·                              │  
-  │   Cursor right            →                 L-stick →         ·                              │  
-  │   Confirm                 A                 ·                 ·                              │  
-  │   Cancel                  B                 ·                 ·                              │  
-  │   End turn                Start             ·                 ·                              │  
-  │                                                                                              │  
-  │ Optional                                                                                     │  
-  │   Select                  ·                 ·                 ·                 ! not mapped │  
-  │   Confirm end turn        ·                 ·                 ·                 ! not mapped │  
-  │   Previous ready unit     LB                ·                 ·                              │  
-  │   Next ready unit         RB                ·                 ·                              │  
-  │   Unit info               Y                 ·                 ·                              │  
-  │   Danger zone             X                 ·                 ·                              │  
-  │   Auto-end on/off         Back              ·                 ·                              │  
-  │   Rewind                  LT                ·                 ·                              │  
-  │   Zoom map                RT                ·                 ·                              │  
-  │   Map menu                ·                 ·                 ·                 ! not mapped │  
-  │   Dismount / mount        ·                 ·                 ·                 ! not mapped │  
-  │                                                                                              │  
-  │ In the dialogue log                                                                          │  
-  │   Open the log            X                 ·                 ·                              │  
-  │                                                                                              ▼  
-  └──────────────────────────────────────────────────────────────────────────────────────────────┘  
-                                                                                                    
+                                                                                                                  
+         ┌─ Key bindings ───────────────────────────────────────────────────────────────────────────────┐         
+         │   Keyboard · Right-handed    Controller                                                      │         
+         │                           Button 1          Button 2          Button 3                       │         
+         │ Must have a button                                                                           │         
+         │   Cursor up               ↑                 L-stick ↑         ·                              │         
+         │   Cursor down             ↓                 L-stick ↓         ·                              │         
+         │   Cursor left             ←                 L-stick ←         ·                              │         
+         │   Cursor right            →                 L-stick →         ·                              │         
+         │   Confirm                 A                 ·                 ·                              │         
+         │   Cancel                  B                 ·                 ·                              │         
+         │   End turn                Start             ·                 ·                              │         
+         │                                                                                              │         
+         │ Optional                                                                                     │         
+         │   Select                  ·                 ·                 ·                 ! not mapped │         
+         │   Confirm end turn        ·                 ·                 ·                 ! not mapped │         
+         │   Previous ready unit     LB                ·                 ·                              │         
+         │   Next ready unit         RB                ·                 ·                              │         
+         │   Unit info               Y                 ·                 ·                              │         
+         │   Danger zone             X                 ·                 ·                              │         
+         │   Auto-end on/off         Back              ·                 ·                              │         
+         │   Rewind                  LT                ·                 ·                              │         
+         │   Zoom map                RT                ·                 ·                              │         
+         │   Map menu                ·                 ·                 ·                 ! not mapped │         
+         │   Dismount / mount        ·                 ·                 ·                 ! not mapped │         
+         │                                                                                              │         
+         │ In the dialogue log                                                                          │         
+         │   Open the log            X                 ·                 ·                              │         
+         │                                                                                              ▼         
+         └──────────────────────────────────────────────────────────────────────────────────────────────┘         
+                                                                                                                  
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aabbccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaa
-aabdddeeeeeeeeeeeeeeeeeeeeeeedddffffffffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddeeeeeeeeddddddddddeeeeeeeeddddddddddeeeeeeeedddddddddddddddddddddddbaa
-aabdggggggggggggggggggdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaa
-aabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabdggggggggdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddedddddddddddddddddedddddddddddddddddedddddddddddddddddeeeeeeeeeeeedbaa
-aabdddddddddddddddddddddddddddedddddddddddddddddedddddddddddddddddedddddddddddddddddeeeeeeeeeeeedbaa
-aabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddedddddddddddddddddedddddddddddddddddedddddddddddddddddeeeeeeeeeeeedbaa
-aabdddddddddddddddddddddddddddedddddddddddddddddedddddddddddddddddedddddddddddddddddeeeeeeeeeeeedbaa
-aabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabdgggggggggggggggggggddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaa
-aabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaa
-aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaabbccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaa
+aaaaaaaaabdddeeeeeeeeeeeeeeeeeeeeeeedddffffffffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddeeeeeeeeddddddddddeeeeeeeeddddddddddeeeeeeeedddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdggggggggggggggggggdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdggggggggdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddedddddddddddddddddedddddddddddddddddedddddddddddddddddeeeeeeeeeeeedbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddedddddddddddddddddedddddddddddddddddedddddddddddddddddeeeeeeeeeeeedbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddedddddddddddddddddedddddddddddddddddedddddddddddddddddeeeeeeeeeeeedbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddedddddddddddddddddedddddddddddddddddedddddddddddddddddeeeeeeeeeeeedbaaaaaaaaa
+aaaaaaaaabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdgggggggggggggggggggddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabdddddddddddddddddddddddddddddddddddddddddddddedddddddddddddddddeddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbaaaaaaaaa
+aaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:panel_border bg:panel_bg

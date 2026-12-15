@@ -13,6 +13,7 @@ use super::view::{
     ClassChangeBody, ClassChangeView, ColumnView, ColumnsView, QuestionView, StatRowView,
 };
 use crate::color::UiColor;
+use crate::console::PC_COLS;
 use crate::frames;
 use crate::glyph_buffer::{BoxStyle, Cell, GlyphBuffer, PanelLook, Rect};
 use crate::prelude::*;
@@ -26,8 +27,13 @@ use shuyi_ui::text::StyledText;
 /// Width of a column's box, in cells.
 const COLUMN_W: i32 = 24;
 
-/// Column of the first column's box.
-const COLUMNS_X: i32 = 2;
+/// Column of the first column's box: the four boxes centred on the
+/// console.
+const COLUMNS_X: i32 = (PC_COLS - COLUMN_W * COLUMNS_I32) / 2;
+
+/// [`COLUMNS`] as a number of cells' worth of boxes.
+#[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)] // 4
+const COLUMNS_I32: i32 = COLUMNS as i32;
 
 /// Row of the columns' top border.
 const COLUMNS_Y: i32 = 4;

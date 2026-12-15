@@ -24,18 +24,18 @@ fn p(x: i32, y: i32) -> Pos {
 }
 
 #[test]
-fn the_battle_map_area_shows_35_by_30_tiles() {
+fn the_battle_map_area_shows_42_by_30_tiles() {
     assert_eq!(MapSkin::glyph().name(), "glyph");
-    assert_eq!(MapSkin::glyph().view_tiles(MAP_VIEW), (35, 30));
+    assert_eq!(MapSkin::glyph().view_tiles(MAP_VIEW), (42, 30));
     // Where a tile is: the kit's glyph skin's.
-    let scene = MapScene::new(Pos::new(-10, -11), (35, 30));
+    let scene = MapScene::new(Pos::new(-14, -11), (42, 30));
     let tile = MapSkin::glyph().tile_px(&scene, MAP_VIEW, Pos::new(0, 0));
-    assert_eq!(tile, Some(Rect::new(160, 176, 16, 16)));
+    assert_eq!(tile, Some(Rect::new(224, 176, 16, 16)));
     assert_eq!(
-        MapSkin::glyph().tile_px(&scene, MAP_VIEW, Pos::new(25, 18)),
+        MapSkin::glyph().tile_px(&scene, MAP_VIEW, Pos::new(28, 18)),
         None
     );
-    assert_eq!(px_rect(MAP_VIEW), Rect::new(0, 0, 560, 480));
+    assert_eq!(px_rect(MAP_VIEW), Rect::new(0, 0, 672, 480));
     // An odd cell is left over; an empty area shows nothing.
     assert_eq!(MapSkin::glyph().view_tiles(Rect::new(3, 4, 7, 5)), (3, 5));
     assert_eq!(MapSkin::glyph().view_tiles(Rect::new(0, 0, -4, -1)), (0, 0));
@@ -57,7 +57,10 @@ fn ranges_have_their_palette_colours() {
 
 /// A buffer the size of the console, every cell `fill()`.
 fn blank() -> GlyphBuffer {
-    GlyphBuffer::new(100, 32, fill())
+    GlyphBuffer::with_spec(
+        <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
+        fill(),
+    )
 }
 
 fn fill() -> Cell {

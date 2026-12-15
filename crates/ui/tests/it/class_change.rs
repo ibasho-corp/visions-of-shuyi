@@ -22,7 +22,7 @@ fn class_change(reclass: bool) -> Harness {
 /// The text of row `y`, trimmed.
 fn row(h: &Harness, y: i32) -> String {
     let buf = h.game().buffer();
-    (0..100)
+    (0..trpg_ui::console::PC_COLS)
         .map(|x| buf.get(x, y).map_or(' ', |c| c.glyph))
         .collect::<String>()
         .trim()

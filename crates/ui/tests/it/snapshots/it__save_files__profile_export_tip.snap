@@ -2,69 +2,69 @@
 source: crates/ui/tests/it/save_files.rs
 expression: h.snapshot()
 ---
-╔═ Vix ══════════════════════════════════════════════════════════════╗                              
-║ Exporting a profile                                        f close ║                              
-║ A profile can go out to a file of its own, with all its            ║                              
-║ saves, options and keys: handy for a new computer.                 ║                              
-║                                                                    ║                              
-║ Export the profile under the cursor: e                             ║                              
-╚════════════════════════════════════════════════════════════════════╝                              
-                              │   Player 1            in use         │                              
-                              │                                      │                              
-                              │   Add a profile                      │                              
-                              │                                      │                              
-                              └──────────────────────────────────────┘                              
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                   Saves are kept in C:\Users\Player\AppData\Roaming\tactical-rpg                   
-                                                                                                    
+╔═ Vix ════════════════════════════════════════════════════════════════════════════╗                              
+║ Exporting a profile                                                      f close ║                              
+║ A profile can go out to a file of its own, with all its                          ║                              
+║ saves, options and keys: handy for a new computer.                               ║                              
+║                                                                                  ║                              
+║ Export the profile under the cursor: e                                           ║                              
+╚══════════════════════════════════════════════════════════════════════════════════╝                              
+                                     │   Player 1            in use         │                                     
+                                     │                                      │                                     
+                                     │   Add a profile                      │                                     
+                                     │                                      │                                     
+                                     └──────────────────────────────────────┘                                     
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
+                          Saves are kept in C:\Users\Player\AppData\Roaming\tactical-rpg                          
+                                                                                                                  
 --- colours ---
-aabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccccc
-adbbbbbbbbbbbbbbbbbbbddddddddddddddddddddddddddddddddddddddddeffffffdacccccccccccccccccccccccccccccc
-addddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacccccccccccccccccccccccccccccc
-addddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacccccccccccccccccccccccccccccc
-addddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacccccccccccccccccccccccccccccc
-addddddddddddddddddddddddddddddddddddddedddddddddddddddddddddddddddddacccccccccccccccccccccccccccccc
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccccc
-ccccccccccccccccccccccccccccccaddggggggggggdddddddddddbbbbbbdddddddddacccccccccccccccccccccccccccccc
-ccccccccccccccccccccccccccccccaddddddddddddddddddddddddddddddddddddddacccccccccccccccccccccccccccccc
-ccccccccccccccccccccccccccccccaddddddddddddddddddddddddddddddddddddddacccccccccccccccccccccccccccccc
-ccccccccccccccccccccccccccccccaddddddddddddddddddddddddddddddddddddddacccccccccccccccccccccccccccccc
-ccccccccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-ccccccccccccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccccc
+adbbbbbbbbbbbbbbbbbbbddddddddddddddddddddddddddddddddddddddddddddddddddddddeffffffdacccccccccccccccccccccccccccccc
+addddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacccccccccccccccccccccccccccccc
+addddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacccccccccccccccccccccccccccccc
+addddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacccccccccccccccccccccccccccccc
+addddddddddddddddddddddddddddddddddddddedddddddddddddddddddddddddddddddddddddddddddacccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccaddggggggggggdddddddddddbbbbbbdddddddddaccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccaddddddddddddddddddddddddddddddddddddddaccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccaddddddddddddddddddddddddddddddddddddddaccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccaddddddddddddddddddddddddddddddddddddddaccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhcccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 --- legend ---
 a = fg:panel_border bg:panel_bg
 b = fg:text_highlight bg:panel_bg

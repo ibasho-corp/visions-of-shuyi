@@ -11,6 +11,7 @@ use super::view::{
     PrepBody, PreparationsView, SlotRowView,
 };
 use crate::color::{Rgb, UiColor};
+use crate::console::PC_COLS;
 use crate::frames;
 use crate::glyph_buffer::{BoxStyle, Cell, GlyphBuffer, Layer, PanelLook, PxRect, Rect, Sprite};
 use crate::prelude::*;
@@ -39,13 +40,13 @@ const FACE_EXPRESSION: &str = "neutral";
 /// Row of the heading and the tabs.
 const TABS_ROW: i32 = 1;
 /// Column of the first tab.
-const TABS_X: i32 = 30;
+const TABS_X: i32 = PC_COLS - 70;
 /// The units list.
 const UNITS_BOX: Rect = Rect::new(0, 3, 16, 25);
 /// The chosen unit's slots.
 const SLOTS_BOX: Rect = Rect::new(16, 3, 36, 25);
 /// The stock for the chosen slot.
-const STOCK_BOX: Rect = Rect::new(52, 3, 48, 25);
+const STOCK_BOX: Rect = Rect::new(52, 3, PC_COLS - 52, 25);
 /// The Loadouts tab's three lists in the picture look (ticket 1460): two
 /// columns apart, so no frame lies over its neighbour's, each a little
 /// narrower (the units 15 cells: a 12-letter name; the slots 35: their
@@ -53,7 +54,7 @@ const STOCK_BOX: Rect = Rect::new(52, 3, 48, 25);
 const LOADOUT_BOXES_FRAMED: [Rect; 3] = [
     Rect::new(0, 3, 15, 25),
     Rect::new(17, 3, 35, 25),
-    Rect::new(54, 3, 46, 25),
+    Rect::new(54, 3, PC_COLS - 54, 25),
 ];
 
 /// The units list, the slots and the stock, where `ctx`'s window look puts
@@ -63,11 +64,11 @@ fn loadout_boxes(ctx: &Ctx) -> [Rect; 3] {
 }
 
 /// The stock's consumables (Pack tab).
-const SPARE_BOX: Rect = Rect::new(8, 3, 40, 25);
+const SPARE_BOX: Rect = Rect::new(PC_COLS / 2 - 42, 3, 40, 25);
 /// The pack (Pack tab).
-const PACK_BOX: Rect = Rect::new(52, 3, 40, 25);
+const PACK_BOX: Rect = Rect::new(PC_COLS / 2 + 2, 3, 40, 25);
 /// The shop (Shop tab).
-pub const SHOP_BOX: Rect = Rect::new(0, 3, 100, 25);
+pub const SHOP_BOX: Rect = Rect::new(0, 3, PC_COLS, 25);
 /// Row of what the battle starts with (Fight tab).
 const READY_ROW: i32 = 14;
 /// Row of the message.

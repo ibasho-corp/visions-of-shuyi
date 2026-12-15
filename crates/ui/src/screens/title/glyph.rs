@@ -36,9 +36,6 @@ pub const LOGO_SCALE: i32 = 8;
 pub const LOGO_TOP_PX: i32 = 16;
 /// Console pixels per backdrop pixel.
 pub const BACKDROP_ZOOM: i32 = 2;
-/// The strip of the backdrop that is drawn again, mirrored, beside each of
-/// its edges to fill the console's width, in backdrop pixels.
-pub const EDGE_PX: i32 = 32;
 /// Top row of the menu box.
 pub const MENU_ROW: i32 = 18;
 /// Row of the "press any key or button" line.
@@ -253,32 +250,13 @@ pub fn embers(ctx: &Ctx, millis: u32) -> impl Iterator<Item = Ember> {
 
 /// The backdrop `image` across the console: the whole picture in the
 /// middle at [`BACKDROP_ZOOM`], and the strip at each of its edges again,
-/// mirrored, outside it (as behind a fight, ADR-0056).
+/// mirrored, out to the console's edges (as behind a fight, ADR-0056).
 pub fn backdrop_sprites(image: ImageId) -> [Sprite; 3] {
     let (w, h) = trpg_content::battler::BACKDROP_PX;
     let (w, h) = (i32::try_from(w).unwrap_or(0), i32::try_from(h).unwrap_or(0));
     let zoom = BACKDROP_ZOOM;
-    let edge = EDGE_PX * zoom;
-    let strip = |src_x: i32, dest_x: i32| {
-        let mut s = Sprite::new(
-            image,
-            PxRect::new(src_x, 0, EDGE_PX, h),
-            PxRect::new(dest_x, 0, edge, h * zoom),
-            Layer::Under,
-        );
-        s.flip_x = true;
-        s
-    };
-    [
-        Sprite::new(
-            image,
-            PxRect::new(0, 0, w, h),
-            PxRect::new(edge, 0, w * zoom, h * zoom),
-            Layer::Under,
-        ),
-        strip(0, 0),
-        strip(w - EDGE_PX, edge + w * zoom),
-    ]
+    let area = PxRect::new(0, 0, ConsoleSpec::PC.px().0, h * zoom);
+    crate::screens::backdrop::mirrored(image, PxRect::new(0, 0, w, h), area, zoom)
 }
 
 /// The logo `image`, `size` pixels big: centred, [`LOGO_TOP_PX`] down,
@@ -569,13 +547,14 @@ mod tests {
         assert_eq!(size, (52, 31), "the shipped logo");
         let logo = logo_sprite(image, size);
         assert_eq!(logo.src, px(0, 0, 52, 31));
-        assert_eq!(logo.dest, px(192, 16, 416, 248));
+        // Centred on the 912-pixel console: (912 - 416) / 2.
+        assert_eq!(logo.dest, px(248, 16, 416, 248));
         assert_eq!(
             (logo.layer, logo.flip_x, logo.opacity),
             (Layer::Over, false, 255)
         );
         // Another size is centred too, and as far down.
-        assert_eq!(logo_sprite(image, (10, 4)).dest, px(360, 16, 80, 32));
+        assert_eq!(logo_sprite(image, (10, 4)).dest, px(416, 16, 80, 32));
         // With no backdrop, only the campfire is under it, standing still.
         let fire = c.game.content.title.campfire.unwrap();
         assert_eq!(
@@ -592,18 +571,21 @@ mod tests {
         let c = ctx();
         let image = c.game.content.title.backdrops[0];
         let [middle, left, right] = backdrop_sprites(image);
+        // The 912-pixel console: the picture at 2× in the middle, 120
+        // pixels (60 of the picture's) mirrored each side.
         assert_eq!(
             (middle.src, middle.dest),
-            (px(0, 0, 336, 248), px(64, 0, 672, 496))
+            (px(0, 0, 336, 248), px(120, 0, 672, 496))
         );
         assert_eq!(
             (left.src, left.dest),
-            (px(0, 0, 32, 248), px(0, 0, 64, 496))
+            (px(0, 0, 60, 248), px(0, 0, 120, 496))
         );
         assert_eq!(
             (right.src, right.dest),
-            (px(304, 0, 32, 248), px(736, 0, 64, 496))
+            (px(276, 0, 60, 248), px(792, 0, 120, 496))
         );
+        assert_eq!(right.dest.x + right.dest.w, ConsoleSpec::PC.px().0);
         assert_eq!(
             [middle.flip_x, left.flip_x, right.flip_x],
             [false, true, true]
@@ -928,10 +910,11 @@ mod tests {
             size(&note(true, "Vix", &["a"])),
             (2 + 8 + 2 + 1 + 2, 4 + 2, rows)
         );
-        // 46 cells to the screen's last column: 42 for the text, or 32
+        // 60 cells to the screen's last column: 56 for the text, or 46
         // beside the face; one-letter words fill all but one of them.
+        assert_eq!(crate::console::PC_COLS - left - 1, 60);
         let long = ["a"; 30].join(" ");
-        for (face, room) in [(false, 42), (true, 32)] {
+        for (face, room) in [(false, 56), (true, 46)] {
             let (w, h, rows) = size(&note(face, "Vix", &[&long]));
             assert_eq!(rows[1].chars().count(), room - 1, "{face}");
             let face_w = if face { 10 } else { 0 };

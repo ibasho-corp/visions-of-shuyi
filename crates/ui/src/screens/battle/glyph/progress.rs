@@ -36,8 +36,16 @@ const CLASS_W: usize = 27;
 /// Widest line of what was learned or stowed in the class box.
 const LINE_W: usize = 38;
 
-/// The level-up panel, over the map view.
-pub const LEVEL_PANEL: Rect = Rect::new(MAP_VIEW.x + 5, MAP_VIEW.y + 5, 60, 20);
+/// The level-up panel, centred across the map view, 5 rows down.
+pub const LEVEL_PANEL: Rect = Rect::new(
+    MAP_VIEW.x + (MAP_VIEW.w - LEVEL_PANEL_W) / 2,
+    MAP_VIEW.y + 5,
+    LEVEL_PANEL_W,
+    20,
+);
+
+/// How wide the level-up panel is.
+const LEVEL_PANEL_W: i32 = 60;
 
 /// The portrait frame in the level-up panel: a 32×16-cell portrait and its
 /// border.

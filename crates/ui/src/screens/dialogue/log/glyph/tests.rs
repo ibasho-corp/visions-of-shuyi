@@ -215,8 +215,9 @@ fn long_text_wraps_under_the_name() {
 
 /// A narration row of `lines` text lines saying `tag` first.
 fn tall(tag: &str, lines: usize) -> LogRow {
-    // Too long to share a line with the tag: one line each.
-    let word = "x".repeat(84);
+    // Too long to share a line with the tag: one line each. (A line of
+    // text is the console's width less 15 cells.)
+    let word = "x".repeat(usize::try_from(crate::console::PC_COLS - 16).unwrap());
     let rest = vec![word; lines.saturating_sub(1)].join(" ");
     let text = if rest.is_empty() {
         tag.to_owned()
@@ -314,10 +315,11 @@ fn the_picture_look_frames_the_log_its_title_on_the_plate() {
     );
     let mut buf = GlyphBuffer::with_spec(ConsoleSpec::PC, blank);
     paint(&c, &log(vec![]), &mut buf);
-    assert_framed(&buf, "ui/panel.png", Rect::new(0, 1, 100, 31));
+    let cols = crate::console::PC_COLS;
+    assert_framed(&buf, "ui/panel.png", Rect::new(0, 1, cols, 31));
     assert_plated(&buf, Rect::new(4, 1, buf.text_cells("Log"), 1));
     crate::frames::guard_tests::assert_apart(&buf, &[]);
     // Its keys on its bottom border, the screen's last row.
-    let last: String = (0..100).map(|x| buf.get(x, 31).unwrap().glyph).collect();
+    let last: String = (0..cols).map(|x| buf.get(x, 31).unwrap().glyph).collect();
     assert_ne!(last.trim(), "", "the keys on row 31");
 }

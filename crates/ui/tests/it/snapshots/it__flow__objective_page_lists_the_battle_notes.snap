@@ -2,67 +2,67 @@
 source: crates/ui/tests/it/flow.rs
 expression: h.snapshot_of(MAP_VIEW)
 ---
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                    ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                      
-                    ≈≈≈≈≈≈≈≈....······♣♣♣♣^^^^^^                      
-                    ≈≈≈≈≈≈====······....♣♣♣♣....                      
-                    ..≈≈≈≈..··......Br......╦╦..                      
-         ╔═ Objective ═════════════════════════════════════╗          
-         ║                                                 ║          
-         ║ Win:  Seize the Fort                            ║          
-         ║ Lose: Turn 3 ends                               ║          
-         ║ or    Ellery falls                              ║          
-         ║ Turn 1/3                                        ║          
-         ║                                                 ║          
-         ║ Battle notes                                    ║          
-         ║ • Brigand: guards the road, but the fort is     ║          
-         ║   nearer than the fight.                        ║          
-         ║ • Seize the fort within 3 turns: send your lead ║          
-         ║   straight there.                               ║          
-         ║                                                 ║          
-         ╚═════════════════════════════════════════════════╝          
-                                                                      
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                            ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                            
+                            ≈≈≈≈≈≈≈≈....······♣♣♣♣^^^^^^                            
+                            ≈≈≈≈≈≈====······....♣♣♣♣....                            
+                            ..≈≈≈≈..··......Br......╦╦..                            
+                ╔═ Objective ═════════════════════════════════════╗                 
+                ║                                                 ║                 
+                ║ Win:  Seize the Fort                            ║                 
+                ║ Lose: Turn 3 ends                               ║                 
+                ║ or    Ellery falls                              ║                 
+                ║ Turn 1/3                                        ║                 
+                ║                                                 ║                 
+                ║ Battle notes                                    ║                 
+                ║ • Brigand: guards the road, but the fort is     ║                 
+                ║   nearer than the fight.                        ║                 
+                ║ • Seize the fort within 3 turns: send your lead ║                 
+                ║   straight there.                               ║                 
+                ║                                                 ║                 
+                ╚═════════════════════════════════════════════════╝                 
+                                                                                    
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaabbbbbbccccddddeeeeffffgggghhaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaabbbbccccddddiiiiiieeeeggggggaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaabbccccjjjjiiiiiiddddeeeeddddaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaddccccddiiddddddkkddddddllddaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaammnnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmaaaaaaaaaa
-aaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaa
-aaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaa
-aaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaa
-aaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaa
-aaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaa
-aaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaa
-aaaaaaaaamoppppppppppppoooooooooooooooooooooooooooooooooooomaaaaaaaaaa
-aaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaa
-aaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaa
-aaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaa
-aaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaa
-aaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaa
-aaaaaaaaammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbccccddddeeeeffffgggghhaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbccccddddiiiiiieeeeggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaabbccccjjjjiiiiiiddddeeeeddddaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaddccccddiiddddddkkddddddllddaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaammnnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaamoppppppppppppoooooooooooooooooooooooooooooooooooomaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaamooooooooooooooooooooooooooooooooooooooooooooooooomaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:water bg:sea
@@ -81,4 +81,4 @@ n = fg:text_highlight bg:panel_bg
 o = fg:text bg:panel_bg
 p = fg:text_dim bg:panel_bg
 --- overlays ---
-over  289,238 14x2  hp_high
+over  353,238 14x2  hp_high

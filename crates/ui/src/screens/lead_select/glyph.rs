@@ -9,6 +9,7 @@
 use super::Row;
 use super::view::{GenderView, LeadSelectView, NameRowView};
 use crate::color::UiColor;
+use crate::console::PC_COLS;
 use crate::frames;
 use crate::glyph_buffer::{BoxStyle, Cell, GlyphBuffer, PanelLook, Rect};
 use crate::portrait::draw_portrait;
@@ -25,7 +26,7 @@ const FRAME: (i32, i32) = (34, 18);
 /// Top row of the portrait frames.
 const FRAME_Y: i32 = 3;
 /// Left column of the male and female frames.
-const FRAME_X: [i32; 2] = [14, 52];
+const FRAME_X: [i32; 2] = [(PC_COLS - 72) / 2, (PC_COLS - 72) / 2 + 38];
 /// Row of the gender labels under the frames.
 const LABEL_ROW: i32 = 21;
 /// Row of the name.
@@ -33,9 +34,9 @@ const NAME_ROW: i32 = 24;
 /// Row of the Start button.
 const START_ROW: i32 = 27;
 /// The name grid's box (its height is the grid's).
-const GRID_BOX: Rect = Rect::new(27, 8, 46, 14);
+const GRID_BOX: Rect = Rect::new((PC_COLS - 46) / 2, 8, 46, 14);
 /// The typing box.
-const TYPE_BOX: Rect = Rect::new(27, 10, 46, 7);
+const TYPE_BOX: Rect = Rect::new((PC_COLS - 46) / 2, 10, 46, 7);
 /// How much the portrait not chosen fades (0 = full colour, 1 = gone).
 const DIM_NOT_CHOSEN: f32 = 0.45;
 

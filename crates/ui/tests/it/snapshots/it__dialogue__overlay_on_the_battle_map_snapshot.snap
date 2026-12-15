@@ -2,71 +2,71 @@
 source: crates/ui/tests/it/dialogue.rs
 expression: h.snapshot()
 ---
-                                       Village of Heth, dusk          ┌────────────────────────────┐
-                                                                      │ Plain                      │
-                                                                      │ DEF +0  AVO +0             │
-                                                                      │                            │
-                                                                      │                            │
- ╔════════════════════════════════╗                              ┌────────────────────────────────┐│
- ║                                ║                              │                                ││
- ║                                ║                              │                                ││
- ║                                ║                              │                                ││
- ║                                ║                              │                                ││
- ║                                ║                              │                                ││
- ║                                ║♣♣♣♠♠♠♠^^^^▲▲                 │                                ││
- ║                                ║a··♣♣♣♣^^^^^^                 │                                ││
- ║                                ║·Br..♣♣♣♣....                 │                                ││
- ║                                ║.........╦╦..                 │                                ││
- ║                                ║r..▓▓▓▓▓▓▓▓..                 │                                ││
- ║                                ║...▓▓░░╦╦▓▓..                 │                                ││
- ║                                ║...▓▓░░░░▓▓..                 │                                ││
- ║                                ║.Fr▓▓▓▓▐▌▓▓..                 │                                ││
- ║                                ║                              │                                ││
- ║                                ║                              │                                ││
- ║                                ║                              │                                ││
- ╚════════════════════════════════╝                              └────────────────────────────────┘│
-             Test Lord                                                      Test Knight            │
-                                                                      │                            │
-┌── Test Lord ─────────────────────────────────────────────────────────────────────────────────────┐
-│                                                                                                  │
-│   Better late than... well.                                                                      │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                     b log   f ▼  │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+                                              Village of Heth, dusk                 ┌────────────────────────────┐
+                                                                                    │ Plain                      │
+                                                                                    │ DEF +0  AVO +0             │
+                                                                                    │                            │
+                                                                                    │                            │
+ ╔════════════════════════════════╗                                            ┌────────────────────────────────┐│
+ ║                                ║                                            │                                ││
+ ║                                ║                                            │                                ││
+ ║                                ║                                            │                                ││
+ ║                                ║                                            │                                ││
+ ║                                ║                                            │                                ││
+ ║                                ║≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                       │                                ││
+ ║                                ║≈....··Ra··♣♣♣♣^^^^^^                       │                                ││
+ ║                                ║===······Br..♣♣♣♣....                       │                                ││
+ ║                                ║.··..............╦╦..                       │                                ││
+ ║                                ║···....Br..▓▓▓▓▓▓▓▓..                       │                                ││
+ ║                                ║o..╦╦......▓▓░░╦╦▓▓..                       │                                ││
+ ║                                ║aKn........▓▓░░░░▓▓..                       │                                ││
+ ║                                ║.........Fr▓▓▓▓▐▌▓▓..                       │                                ││
+ ║                                ║                                            │                                ││
+ ║                                ║                                            │                                ││
+ ║                                ║                                            │                                ││
+ ╚════════════════════════════════╝                                            └────────────────────────────────┘│
+             Test Lord                                                                    Test Knight            │
+                                                                                    │                            │
+┌── Test Lord ───────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                                                                                                │
+│   Better late than... well.                                                                                    │
+│                                                                                                                │
+│                                                                                                                │
+│                                                                                                   b log   f ▼  │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaacccccccccccccccccccccccccccccc
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacdeeeeeddddddddddddddddddddddc
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacddddddddddddddddddddddddddddc
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacddddddddddddddddddddddddddddc
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacddddddddddddddddddddddddddddc
-affffffffffffffffffffffffffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaggggggggggggggggggggggggggggggggggc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfiiijjjjkkkkllaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfmnniiiikkkkkkaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfnooppiiiippppaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfpppppppppqqppaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfopprrrrrrrrppaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfppprrssqqrrppaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfppprrssssrrppaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfpoorrrrttrrppaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
-affffffffffffffffffffffffffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaggggggggggggggggggggggggggggggggggc
-ahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhhhhhhuuuuuuuuuuuhhhhhhhhhhhhc
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacddddddddddddddddddddddddddddc
-gggvvvvvvvvvvvgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhwuuuuhhhwhvhhg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaacccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacdeeeeeddddddddddddddddddddddc
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacddddddddddddddddddddddddddddc
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacddddddddddddddddddddddddddddc
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacddddddddddddddddddddddddddddc
+affffffffffffffffffffffffffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaggggggggggggggggggggggggggggggggggc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfiiijjjjkkkkllllmmmmnnaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfijjjjooppookkkkmmmmmmaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfqqqoooooorrjjkkkkjjjjaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfjoojjjjjjjjjjjjjjssjjaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfooojjjjrrjjttttttttjjaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfujjssjjjjjjttvvssttjjaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfuuujjjjjjjjttvvvvttjjaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfjjjjjjjjjrrttttwwttjjaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+afhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgc
+affffffffffffffffffffffffffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaggggggggggggggggggggggggggggggggggc
+ahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhhhhhhxxxxxxxxxxxhhhhhhhhhhhhc
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacddddddddddddddddddddddddddddc
+gggyyyyyyyyyyygggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhzxxxxhhhzhyhhg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 --- legend ---
 a = fg:#534e43 bg:black
 b = fg:text_highlight bg:black
@@ -76,28 +76,142 @@ e = fg:#5c4a26 bg:#0b0907
 f = fg:panel_border_focus bg:panel_bg
 g = fg:panel_border bg:panel_bg
 h = fg:text bg:panel_bg
-i = fg:#263a16 bg:#080d06
-j = fg:#192a10 bg:#060a04
-k = fg:#40362a bg:#110d09
-l = fg:#504a3d bg:#17120e
-m = fg:#552a20 bg:#110e08
-n = fg:#4a402d bg:#110e08
-o = fg:#552a20 bg:#0b0b06
-p = fg:#31331d bg:#0b0b06
-q = fg:#534326 bg:#120e0a
-r = fg:#3e3b36 bg:#0e0d0d
-s = fg:#2a2723 bg:#0a0a09
-t = fg:#3e2a17 bg:#0e0d0d
-u = fg:text_dim bg:panel_bg
-v = fg:text_highlight bg:panel_bg
-w = fg:text bg:key_bg
+i = fg:#2a3e4a bg:#080e13
+j = fg:#31331d bg:#0b0b06
+k = fg:#263a16 bg:#080d06
+l = fg:#192a10 bg:#060a04
+m = fg:#40362a bg:#110d09
+n = fg:#504a3d bg:#17120e
+o = fg:#4a402d bg:#110e08
+p = fg:#552a20 bg:#110e08
+q = fg:#3e2a17 bg:#080e13
+r = fg:#552a20 bg:#0b0b06
+s = fg:#534326 bg:#120e0a
+t = fg:#3e3b36 bg:#0e0d0d
+u = fg:#32435a bg:#0b0b06
+v = fg:#2a2723 bg:#0a0a09
+w = fg:#3e2a17 bg:#0e0d0d
+x = fg:text_dim bg:panel_bg
+y = fg:text_highlight bg:panel_bg
+z = fg:text bg:key_bg
 --- overlays ---
-over  289,222 14x2  #374620
-over  280,254 7x2  #374620
-over  280,206 7x2  #374620
-over  289,302 14x2  #374620
-over  280,227 2x11  black
-over  280,228 1x6  #5c4a26
-over  280,235 1x2  #5c4a26
+over  280,270 7x2  #374620
+over  289,286 14x2  #374620
+over  353,222 14x2  #374620
+over  337,254 14x2  #374620
+over  337,206 14x2  #374620
+over  353,302 14x2  #374620
+over  280,286 7x2  #374620
+over  285,256 3x1  #605840
+over  287,256 1x3  #605840
+over  285,269 3x1  #605840
+over  287,267 1x3  #605840
+over  332,243 4x4  black
+over  331,242 3x4  black
+over  329,242 5x4  black
+over  328,242 4x4  black
+over  327,241 3x4  black
+over  326,241 4x4  black
+over  324,241 5x4  black
+over  322,241 5x4  black
+over  320,241 5x4  black
+over  318,241 5x4  black
+over  316,241 5x4  black
+over  314,241 5x4  black
+over  313,241 4x4  black
+over  312,242 3x4  black
+over  310,242 5x4  black
+over  309,242 4x4  black
+over  308,243 3x4  black
+over  306,243 5x4  black
+over  305,243 4x4  black
+over  304,244 3x4  black
+over  303,244 4x4  black
+over  302,245 3x4  black
+over  301,245 4x4  black
+over  300,246 3x4  black
+over  299,246 4x4  black
+over  298,247 3x4  black
+over  297,247 4x4  black
+over  296,248 3x4  black
+over  296,248 3x4  black
+over  295,249 3x4  black
+over  295,249 3x4  black
+over  294,250 3x4  black
+over  293,251 3x4  black
+over  292,251 4x4  black
+over  291,252 3x4  black
+over  291,252 3x4  black
+over  290,253 3x4  black
+over  289,254 3x4  black
+over  288,254 4x4  black
+over  287,255 3x4  black
+over  287,255 3x4  black
+over  286,256 3x4  black
+over  285,257 3x4  black
+over  285,257 3x4  black
+over  284,258 3x4  black
+over  283,259 3x4  black
+over  283,255 3x3  black
+over  283,256 4x3  black
+over  283,257 5x3  black
+over  282,258 7x3  black
+over  282,259 8x3  black
+over  281,260 3x3  black
+over  333,244 2x2  #552a20
+over  332,243 1x2  #552a20
+over  330,243 3x2  #552a20
+over  329,243 2x2  #552a20
+over  328,242 1x2  #552a20
+over  327,242 2x2  #552a20
+over  325,242 3x2  #552a20
+over  323,242 3x2  #552a20
+over  321,242 3x2  #552a20
+over  319,242 3x2  #552a20
+over  317,242 3x2  #552a20
+over  315,242 3x2  #552a20
+over  314,242 2x2  #552a20
+over  313,243 1x2  #552a20
+over  311,243 3x2  #552a20
+over  310,243 2x2  #552a20
+over  309,244 1x2  #552a20
+over  307,244 3x2  #552a20
+over  306,244 2x2  #552a20
+over  305,245 1x2  #552a20
+over  304,245 2x2  #552a20
+over  303,246 1x2  #552a20
+over  302,246 2x2  #552a20
+over  301,247 1x2  #552a20
+over  300,247 2x2  #552a20
+over  299,248 1x2  #552a20
+over  298,248 2x2  #552a20
+over  297,249 1x2  #552a20
+over  297,249 1x2  #552a20
+over  296,250 1x2  #552a20
+over  296,250 1x2  #552a20
+over  295,251 1x2  #552a20
+over  294,252 1x2  #552a20
+over  293,252 2x2  #552a20
+over  292,253 1x2  #552a20
+over  292,253 1x2  #552a20
+over  291,254 1x2  #552a20
+over  290,255 1x2  #552a20
+over  289,255 2x2  #552a20
+over  288,256 1x2  #552a20
+over  288,256 1x2  #552a20
+over  287,257 1x2  #552a20
+over  286,258 1x2  #552a20
+over  286,258 1x2  #552a20
+over  285,259 1x2  #552a20
+over  284,260 1x2  #552a20
+over  284,256 1x1  #552a20
+over  284,257 2x1  #552a20
+over  284,258 3x1  #552a20
+over  283,259 5x1  #552a20
+over  283,260 6x1  #552a20
+over  282,261 1x1  #552a20
+over  341,227 5x11  black
+over  342,228 3x6  #5c4a26
+over  342,235 3x2  #5c4a26
 under sprite 16,96 256x256  portraits/test_lord/happy.png 0,0 32x32
-under sprite 528,96 256x256  portraits/test_knight/angry.png 0,0 32x32 flip opacity=140
+under sprite 640,96 256x256  portraits/test_knight/angry.png 0,0 32x32 flip opacity=140

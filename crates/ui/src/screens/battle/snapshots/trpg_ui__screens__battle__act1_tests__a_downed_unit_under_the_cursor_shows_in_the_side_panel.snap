@@ -2,67 +2,67 @@
 source: crates/ui/src/screens/battle/act1_tests.rs
 expression: h.snapshot()
 ---
-                                                                      ┌────────────────────────────┐
-                                                                      │ Plain                      │
-                                                                      │ DEF +0  AVO +0             │
-                                                                      │                            │
-                                                                      │                            │
-                                                                      │ Brigand                    │
-                                                                      │ Brigand  Lv 1              │
-                                                                      │ HP 0/20    ░░░░░░░░░░      │
-                                                                      │ Enemy                      │
-                                                                      │                            │
-                                                                      │ Str   6     Mag   0        │
-                    ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                      │ Dex   2     Spd   4        │
-                    ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                      │ Def   3     Res   0        │
-                    ≈≈≈≈≈≈====····LoBr..♣♣♣♣....                      │ Mov   5                    │
-                    ..≈≈≈≈..··..............╦╦..                      │                            │
-                    ....······....BrAr▓▓▓▓▓▓▓▓..                      │ Iron Axe          20/20    │
-                    ..♣♣··....╦╦......▓▓░░╦╦▓▓..                      │ Atk  14     Hit  79        │
-                    ♣♣♣♣··MaKn........▓▓░░░░▓▓..                      │ Crit  1     Avo   8        │
-                    ♣♣♠♠··..........Fr▓▓▓▓▐▌▓▓..                      │ AS   -1                    │
-                                                                      │                            │
-                                                                      │                            │
-                                                                      │                            │
-                                                                      │                            │
-                                                                      │                            │
-                                                                      │                            │
-                                                                      │                            │
-                                                                      │                            │
-                                                                      │                            │
-                                                                      │ Gold 0                     │
-                                                                      └────────────────────────────┘
+                                                                                    ┌────────────────────────────┐
+                                                                                    │ Plain                      │
+                                                                                    │ DEF +0  AVO +0             │
+                                                                                    │                            │
+                                                                                    │                            │
+                                                                                    │ Brigand                    │
+                                                                                    │ Brigand  Lv 1              │
+                                                                                    │ HP 0/20    ░░░░░░░░░░      │
+                                                                                    │ Enemy                      │
+                                                                                    │                            │
+                                                                                    │ Str   6     Mag   0        │
+                            ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                            │ Dex   2     Spd   4        │
+                            ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                            │ Def   3     Res   0        │
+                            ≈≈≈≈≈≈====····LoBr..♣♣♣♣....                            │ Mov   5                    │
+                            ..≈≈≈≈..··..............╦╦..                            │                            │
+                            ....······....BrAr▓▓▓▓▓▓▓▓..                            │ Iron Axe          20/20    │
+                            ..♣♣··....╦╦......▓▓░░╦╦▓▓..                            │ Atk  14     Hit  79        │
+                            ♣♣♣♣··MaKn........▓▓░░░░▓▓..                            │ Crit  1     Avo   8        │
+                            ♣♣♠♠··..........Fr▓▓▓▓▐▌▓▓..                            │ AS   -1                    │
+                                                                                    │                            │
+                                                                                    │                            │
+                                                                                    │                            │
+                                                                                    │                            │
+                                                                                    │                            │
+                                                                                    │                            │
+                                                                                    │                            │
+                                                                                    │                            │
+                                                                                    │                            │
+                                                                                    │ Gold 0                     │
+                                                                                    └────────────────────────────┘
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdddddccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabceeeeeeeccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccffffffffffccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcfffffccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
-aaaaaaaaaaaaaaaaaaaagggggghhhhiiiijjjjkkkkllllmmaaaaaaaaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
-aaaaaaaaaaaaaaaaaaaagggghhhhiiiinnoonnjjjjllllllaaaaaaaaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
-aaaaaaaaaaaaaaaaaaaagghhhhppppnnnnqqrriijjjjiiiiaaaaaaaaaaaaaaaaaaaaaabcfffccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaiihhhhiinniiiiiiiiiiiiiissiiaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaiiiinnnnnniiiittuuvvvvvvvviiaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaiijjnniiiissiiiiiivvwwssvviiaaaaaaaaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
-aaaaaaaaaaaaaaaaaaaajjjjnnuuuuiiiiiiiivvwwwwvviiaaaaaaaaaaaaaaaaaaaaaabcffffccccccccfffccccccccccccb
-aaaaaaaaaaaaaaaaaaaajjkknniiiiiiiiiittvvvvxxvviiaaaaaaaaaaaaaaaaaaaaaabcffcccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdddddccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabceeeeeeeccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccffffffffffccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcfffffccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaagggggghhhhiiiijjjjkkkkllllmmaaaaaaaaaaaaaaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaagggghhhhiiiinnoonnjjjjllllllaaaaaaaaaaaaaaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaagghhhhppppnnnnqqrriijjjjiiiiaaaaaaaaaaaaaaaaaaaaaaaaaaaabcfffccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaiihhhhiinniiiiiiiiiiiiiissiiaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaiiiinnnnnniiiittuuvvvvvvvviiaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaiijjnniiiissiiiiiivvwwssvviiaaaaaaaaaaaaaaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaajjjjnnuuuuiiiiiiiivvwwwwvviiaaaaaaaaaaaaaaaaaaaaaaaaaaaabcffffccccccccfffccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaajjkknniiiiiiiiiittvvvvxxvviiaaaaaaaaaaaaaaaaaaaaaaaaaaaabcffcccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 --- legend ---
 a = fg:text bg:black
 b = fg:panel_border bg:panel_bg
@@ -89,19 +89,19 @@ v = fg:stone bg:stone_bg
 w = fg:floor bg:floor_bg
 x = fg:wood bg:stone_bg
 --- overlays ---
-over  273,222 14x2  hp_high
-over  225,286 14x2  hp_high
-over  289,254 14x2  hp_high
-over  273,254 14x2  hp_high
-over  273,206 14x2  hp_high
-over  289,302 14x2  hp_high
-over  209,286 14x2  hp_high
-over  289,222 14x2  black
-over  287,208 3x1  cursor
-over  287,208 1x3  cursor
-over  301,208 3x1  cursor
-over  303,208 1x3  cursor
-over  287,221 3x1  cursor
-over  287,219 1x3  cursor
-over  301,221 3x1  cursor
-over  303,219 1x3  cursor
+over  337,222 14x2  hp_high
+over  289,286 14x2  hp_high
+over  353,254 14x2  hp_high
+over  337,254 14x2  hp_high
+over  337,206 14x2  hp_high
+over  353,302 14x2  hp_high
+over  273,286 14x2  hp_high
+over  353,222 14x2  black
+over  351,208 3x1  cursor
+over  351,208 1x3  cursor
+over  365,208 3x1  cursor
+over  367,208 1x3  cursor
+over  351,221 3x1  cursor
+over  351,219 1x3  cursor
+over  365,221 3x1  cursor
+over  367,219 1x3  cursor

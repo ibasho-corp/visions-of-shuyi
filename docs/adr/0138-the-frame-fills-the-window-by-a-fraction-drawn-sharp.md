@@ -1,6 +1,6 @@
 # ADR-0138: The frame fills the window by a fraction, drawn sharp
 
-- **Status:** Accepted
+- **Status:** Accepted; §3 (the console stays 100 × 32) superseded by ADR-0145 (114 × 32, 16:9)
 - **Date:** 2026-12-02
 - **Related tickets:** 1320 (Nick's report); engine 2333 (the engine's
   half, engine ADR-0140), engine 3240 (a player's own pick), 3242 (the

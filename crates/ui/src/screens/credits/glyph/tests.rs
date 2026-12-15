@@ -45,7 +45,7 @@ fn the_panel_fits_what_the_screen_wraps_to() {
 #[test]
 fn long_lines_stay_inside_the_panel() {
     let mut long = entry(CreditGroup::Music, &"word ".repeat(30));
-    long.source = format!("https://example.org/{}", "x".repeat(120));
+    long.source = format!("https://example.org/{}", "x".repeat(140));
     let c = ctx_with(vec![long]);
     let s = CreditsScreen::new(&c);
     // Nothing is drawn on or past the panel's border, or in the scroll
@@ -53,11 +53,11 @@ fn long_lines_stay_inside_the_panel() {
     let buf = draw(&s, &c);
     for y in LIST_Y..LIST_Y + 7 {
         let line = row(&buf, y);
-        assert_eq!(line.chars().nth(95), Some(' '), "{line}");
-        assert_eq!(line.chars().nth(96), Some(' '), "{line}");
-        assert_eq!(line.chars().nth(97), Some('│'), "{line}");
+        assert_eq!(line.chars().nth(109), Some(' '), "{line}");
+        assert_eq!(line.chars().nth(110), Some(' '), "{line}");
+        assert_eq!(line.chars().nth(111), Some('│'), "{line}");
     }
-    assert_eq!(row(&buf, LIST_Y + 5).chars().nth(94), Some('x'));
+    assert_eq!(row(&buf, LIST_Y + 5).chars().nth(108), Some('x'));
 }
 
 #[test]
@@ -82,8 +82,8 @@ fn draws_the_rows_from_the_top_one_with_scroll_marks() {
     // 25 rows: the last is the eighth entry's second line, with the
     // "more below" mark at the right.
     assert!(row(&buf, 27).starts_with("  │     CC0-1.0 · https://example.org/Track07 "));
-    assert_eq!(row(&buf, 27).chars().nth(95), Some(MORE_BELOW));
-    assert_eq!(row(&buf, 3).chars().nth(95), Some(' '));
+    assert_eq!(row(&buf, 27).chars().nth(109), Some(MORE_BELOW));
+    assert_eq!(row(&buf, 3).chars().nth(109), Some(' '));
     // The row above the bottom border stays blank.
     assert_eq!(row(&buf, 28).replace(' ', ""), "││");
     assert!(row(&buf, 29).starts_with("  └─"));
@@ -92,14 +92,14 @@ fn draws_the_rows_from_the_top_one_with_scroll_marks() {
     s.update(&mut c, &input(&[Action::CursorDown; 3]));
     let buf = draw(&s, &c);
     assert!(row(&buf, 3).starts_with("  │     CC0-1.0 · https://example.org/Track00 "));
-    assert_eq!(row(&buf, 3).chars().nth(95), Some(MORE_ABOVE));
-    assert_eq!(row(&buf, 27).chars().nth(95), Some(MORE_BELOW));
+    assert_eq!(row(&buf, 3).chars().nth(109), Some(MORE_ABOVE));
+    assert_eq!(row(&buf, 27).chars().nth(109), Some(MORE_BELOW));
 
     s.update(&mut c, &input(&[Action::CursorDown; 40]));
     let buf = draw(&s, &c);
     assert!(row(&buf, 27).starts_with("  │     CC0-1.0 · https://example.org/Track19 "));
-    assert_eq!(row(&buf, 27).chars().nth(95), Some(' '));
-    assert_eq!(row(&buf, 3).chars().nth(95), Some(MORE_ABOVE));
+    assert_eq!(row(&buf, 27).chars().nth(109), Some(' '));
+    assert_eq!(row(&buf, 3).chars().nth(109), Some(MORE_ABOVE));
 }
 
 #[test]

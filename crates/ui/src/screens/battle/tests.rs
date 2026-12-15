@@ -102,7 +102,7 @@ fn camera_starts_on_the_first_player_unit() {
     let c = ctx();
     let s = quick();
     // test_small is smaller than the viewport: centred.
-    assert_eq!(s.camera().origin, Pos::new(-10, -11));
+    assert_eq!(s.camera().origin, Pos::new(-14, -11));
     assert_eq!(s.state().units().len(), 8);
     let big = BattleMap::new("Big", Grid::filled(64, 40, TerrainId(0)));
     let units = s.state().units().to_vec();
@@ -115,11 +115,11 @@ fn camera_starts_on_the_first_player_unit() {
     assert_eq!(camera(units.clone()), Pos::new(0, 0));
     let mut far = units.clone();
     far[0].pos = Pos::new(60, 30);
-    assert_eq!(camera(far), Pos::new(29, 10));
+    assert_eq!(camera(far), Pos::new(22, 10));
     let mut enemies_only = units;
     enemies_only.retain(|u| u.faction != Faction::Player);
     // Map centre (32, 20).
-    assert_eq!(camera(enemies_only), Pos::new(15, 5));
+    assert_eq!(camera(enemies_only), Pos::new(11, 5));
 }
 
 #[test]
@@ -253,7 +253,7 @@ fn cursor_moves_one_tile_per_step_and_stays_on_the_map() {
         &[Action::Confirm, Action::Info, Action::DangerZone],
     );
     assert_eq!(s.cursor().pos, Pos::new(13, 7));
-    assert_eq!(s.camera().origin, Pos::new(-10, -11));
+    assert_eq!(s.camera().origin, Pos::new(-14, -11));
 }
 
 #[test]
@@ -330,7 +330,7 @@ fn cycling_does_nothing_without_ready_units_and_scrolls_the_camera() {
     step(&mut s, &mut ctx_, &[Action::NextUnit, Action::NextUnit]);
     assert_eq!(s.cursor().pos, Pos::new(60, 35));
     // Scrolled just enough to keep it 3 tiles from the edges.
-    assert_eq!(s.camera().origin, Pos::new(29, 9));
+    assert_eq!(s.camera().origin, Pos::new(22, 9));
 }
 
 /// The Quick Battle's units on a 64 × 40 plain, in the harness.
@@ -398,13 +398,13 @@ fn harness_hold_repeats_with_the_keymap_timing_and_scrolls() {
     // x = 39: the camera keeps it 3 tiles from the right edge.
     let x = 3 + 2 * moves(1200);
     let view_w = h.map_scene().unwrap().size.0;
-    assert_eq!(view_w, 35);
+    assert_eq!(view_w, 42);
     let origin = x - (view_w - 1 - Camera::MARGIN);
     assert_eq!(cursor_in_view(&h), (x - origin, 5));
     // Far right, then back: the cursor stops at the edge and the
     // camera shows the map's last columns, then scrolls back.
     h.hold("Right", 3.0).hold("Down", 3.0);
-    assert_eq!(cursor_in_view(&h), (34, 29));
+    assert_eq!(cursor_in_view(&h), (41, 29));
     h.hold("Left", 4.0).hold("Up", 3.0);
     assert_eq!(cursor_in_view(&h), (0, 0));
 }
@@ -629,18 +629,18 @@ fn terrain_tiles_use_their_two_glyphs_and_colours() {
     let s = quick();
     let buf = render(&s, &c);
     let p = &c.palette;
-    // Tile (0, 0) is sea, drawn at cell (20, 11).
+    // Tile (0, 0) is sea, drawn at cell (28, 11).
     let display = &c.game.content.terrain.display;
     let sea = display.get(display.id_of("sea").unwrap()).unwrap();
     let cell = |x| *buf.get(x, 11).unwrap();
-    for x in [20, 21] {
-        assert_eq!(cell(x).glyph, sea.glyphs[usize::try_from(x - 20).unwrap()]);
+    for x in [28, 29] {
+        assert_eq!(cell(x).glyph, sea.glyphs[usize::try_from(x - 28).unwrap()]);
         assert_eq!(Some(cell(x).fg), p.lookup(&sea.fg));
         assert_eq!(Some(cell(x).bg), p.lookup(&sea.bg));
     }
     // Left of the map: blank.
     assert_eq!(
-        cell(19),
+        cell(27),
         Cell::new(' ', p.get(UiColor::Text), p.get(UiColor::Black))
     );
 }
@@ -666,12 +666,12 @@ fn large_map_scrolled_to_bottom_right_snapshot() {
     assert_eq!(s.camera().origin, Pos::new(0, 0));
     s.cursor.jump(Pos::new(63, 39));
     s.follow(Pos::new(63, 39));
-    assert_eq!(s.camera().origin, Pos::new(29, 10));
+    assert_eq!(s.camera().origin, Pos::new(22, 10));
     // The corner unit sits in the viewport's last tile.
     let scene = s.scene(&c);
     let corner = Pos::new(63, 39);
-    assert_eq!(scene.size, (35, 30));
-    assert_eq!(scene.offset(corner), Some((34, 29)));
+    assert_eq!(scene.size, (42, 30));
+    assert_eq!(scene.offset(corner), Some((41, 29)));
     assert_eq!(scene.unit_at(corner).map(|u| u.id), Some(cornered));
     assert_snapshot!(layout::snap(&render(&s, &c), &c, layout::MAP_VIEW));
 }

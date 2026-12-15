@@ -18,10 +18,10 @@ use crate::glyph_buffer::{BoxStyle, Cell, GlyphBuffer, Layer, Overlay, PanelLook
 use crate::prelude::*;
 use crate::screen::Ctx;
 
-/// The map's part of the screen, in cells.
-pub const MAP: Rect = Rect::new(0, 0, 70, 30);
-/// The panel beside the map.
-pub const PANEL: Rect = Rect::new(70, 0, 30, 30);
+/// The map's part of the screen, in cells: where the battle's map view is.
+pub const MAP: Rect = crate::screens::battle::layout::MAP_VIEW;
+/// The panel beside the map: where the battle's side panel is.
+pub const PANEL: Rect = crate::screens::battle::layout::SIDE_PANEL;
 /// The panel in the picture look (ticket 1460), as the battle's side
 /// panel: a row down, so its title's plate lies whole on the screen, and
 /// a row shorter.
@@ -397,9 +397,10 @@ mod tests {
     fn a_small_map_is_centred() {
         let ctx = crate::screen::tests::ctx();
         let maps = &ctx.game.content.worldmaps;
-        assert_eq!(origin(&maps["test_world"]), (0, 0));
-        // 40 × 12 in 70 × 30.
-        assert_eq!(origin(&maps["test_world_2"]), (15, 9));
+        // 70 × 30 in 84 × 30.
+        assert_eq!(origin(&maps["test_world"]), (7, 0));
+        // 40 × 12 in 84 × 30.
+        assert_eq!(origin(&maps["test_world_2"]), (22, 9));
     }
 
     /// Each sparse ground shows its glyph below its threshold and not at

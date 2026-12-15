@@ -903,13 +903,13 @@ pub(crate) mod tests {
         assert_eq!(sprite(&c).zoom(), Some(MapZoom::X1));
         c.set_map_skin(sprite(&c));
         assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X2));
-        assert_eq!(c.game.map_skin.view_tiles(MAP_VIEW), (11, 10));
+        assert_eq!(c.game.map_skin.view_tiles(MAP_VIEW), (14, 10));
         // Changing the zoom redraws the same skin at it, and saves it.
         c.change_settings(|s| s.game.map_zoom = MapZoom::X1)
             .unwrap();
         assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X1));
         assert_eq!(c.game.map_skin.tileset_id(), Some("test"));
-        assert_eq!(c.game.map_skin.view_tiles(MAP_VIEW), (23, 20));
+        assert_eq!(c.game.map_skin.view_tiles(MAP_VIEW), (28, 20));
         let saved = c.storage.read(SETTINGS_KEY).unwrap().unwrap();
         assert_eq!(
             Settings::from_ron(&saved).unwrap().game.map_zoom,

@@ -57,6 +57,14 @@ fn at(s: &WorldMapScreen) -> &str {
     &s.campaign().world.as_ref().expect("on the map").at
 }
 
+/// The screen cell of the test world map's cell `(x, y)`: the 70 × 30 map
+/// is centred in the map area, from cell (7, 0).
+fn cell_of(ctx: &Ctx, (x, y): (i32, i32)) -> (i32, i32) {
+    let (ox, oy) = glyph::origin(&ctx.game.content.worldmaps["test_world"]);
+    assert_eq!((ox, oy), (7, 0));
+    (ox + x, oy + y)
+}
+
 /// The open places shown, with their marks and level markers; the army's
 /// own isn't one (the army is drawn there).
 #[test]
@@ -503,12 +511,13 @@ fn the_ground_gives_way_beside_a_plate() {
     };
     let before = paint(&view);
     let glyph = |buf: &GlyphBuffer, x, y| buf.get(x, y).map_or(' ', |c| c.glyph);
-    let (x, y) = (1..29)
-        .flat_map(|y| (1..69).map(move |x| (x, y)))
+    let (ox, oy) = cell_of(&ctx, (0, 0));
+    let (x, y) = (oy + 1..oy + 29)
+        .flat_map(|y| (ox + 1..ox + 69).map(move |x| (x, y)))
         .find(|&(x, y)| glyph(&before, x - 1, y) != ' ' && glyph(&before, x + 1, y) != ' ')
         .expect("ground with glyphs");
     view.places.push(PlaceView {
-        pos: Pos::new(x, y),
+        pos: Pos::new(x - ox, y - oy),
         mark: PlaceMark::Town,
         level: None,
         locked: false,
@@ -521,7 +530,8 @@ fn the_ground_gives_way_beside_a_plate() {
 }
 
 /// A level marker is centred over its place, a longer one too: "Lv12"
-/// over Stone Mill (34, 13) starts a cell to its left (a look test).
+/// over Stone Mill (34, 13, cell (41, 13)) starts a cell to its left (a
+/// look test).
 #[test]
 fn the_glyph_looks_level_marker_is_centred() {
     use crate::console::{ConsoleSizes, ConsoleSpec};
@@ -544,8 +554,9 @@ fn the_glyph_looks_level_marker_is_centred() {
     let black = crate::color::Rgb::new(0, 0, 0);
     let mut buf = GlyphBuffer::with_spec(ConsoleSpec::PC, Cell::new(' ', black, black));
     glyph::paint(&ctx, &view, &mut buf);
-    let label: String = (33..37)
-        .filter_map(|x| buf.get(x, 12).map(|c| c.glyph))
+    let (x, y) = cell_of(&ctx, (33, 12));
+    let label: String = (x..x + 4)
+        .filter_map(|x| buf.get(x, y).map(|c| c.glyph))
         .collect();
     assert_eq!(label, "Lv12");
 }
@@ -571,7 +582,8 @@ fn the_picture_looks_dots_run_from_turn_to_turn() {
     let s = screen(&ctx);
     let view = s.view(&ctx);
     let buf = paint_pictures(&ctx, &s);
-    let centre = |p: Pos| (p.x * 8 + 4, p.y * 16 + 8);
+    let (ox, oy) = cell_of(&ctx, (0, 0));
+    let centre = |p: Pos| ((ox + p.x) * 8 + 4, (oy + p.y) * 16 + 8);
     let mut want = BTreeSet::new();
     for pair in view.roads.iter().flat_map(|r| r.windows(2)) {
         let ((mut x, mut y), end) = (centre(pair[0]), centre(pair[1]));
@@ -606,7 +618,7 @@ fn the_picture_looks_dots_run_from_turn_to_turn() {
 }
 
 /// The picture look on a map smaller than the screen: its places where
-/// the map is centred (cell (15, 9)), each plate inside a dark edge, the
+/// the map is centred (cell (22, 9)), each plate inside a dark edge, the
 /// symbol in the plate's ink (an empty place's in its own colour), the
 /// level marker centred above (a look test).
 #[test]
@@ -631,7 +643,7 @@ fn the_picture_look_puts_a_small_maps_places_where_it_is_centred() {
     c.enter_world(&ctx.game.content.worldmaps["test_world_2"].map);
     let s = WorldMapScreen::new(c, 0.0);
     // The map's picture stretched over the map where it is centred:
-    // 40 × 12 cells from cell (15, 9).
+    // 40 × 12 cells from cell (22, 9).
     {
         use crate::console::{ConsoleSizes, ConsoleSpec};
         use crate::glyph_buffer::Cell;
@@ -639,29 +651,29 @@ fn the_picture_look_puts_a_small_maps_places_where_it_is_centred() {
         let mut buf = GlyphBuffer::with_spec(ConsoleSpec::PC, Cell::new(' ', black, black));
         picture::paint(&ctx, &s.view(&ctx), "images/test_card.png", &mut buf);
         let ground = buf.sprites().into_iter().next().expect("the picture");
-        assert_eq!(ground.dest, PxRect::new(120, 144, 320, 192));
+        assert_eq!(ground.dest, PxRect::new(176, 144, 320, 192));
     }
     let buf = paint_pictures(&ctx, &s);
-    // Salt Keep at (30, 6): cell (45, 15), its plate 16 × 16 at
-    // (356, 240), "Lv12" from cell 44 above it.
+    // Salt Keep at (30, 6): cell (52, 15), its plate 16 × 16 at
+    // (412, 240), "Lv12" from cell 51 above it.
     let ink = ctx.palette.lookup("panel_bg").expect("a color");
-    let symbol = buf.get(45, 15).copied().expect("a cell");
+    let symbol = buf.get(52, 15).copied().expect("a cell");
     assert_eq!((symbol.glyph, symbol.fg), ('‼', ink));
-    let label: String = (44..48)
+    let label: String = (51..55)
         .filter_map(|x| buf.get(x, 14).map(|c| c.glyph))
         .collect();
     assert_eq!(label, "Lv12");
     let dark = ctx.palette.get(UiColor::Black);
-    let edge = PxRect::new(355, 239, 18, 18);
+    let edge = PxRect::new(411, 239, 18, 18);
     assert!(
         buf.overlays()
             .iter()
             .any(|o| o.rect == edge && o.color == dark)
     );
-    // The army at Grey Harbor (6, 6): cell (21, 15), on a blue plate when
+    // The army at Grey Harbor (6, 6): cell (28, 15), on a blue plate when
     // the game has no unit pictures.
     let player = ctx.palette.get(UiColor::Player);
-    let army = PxRect::new(164, 240, 16, 16);
+    let army = PxRect::new(220, 240, 16, 16);
     assert!(
         buf.overlays()
             .iter()
@@ -676,8 +688,9 @@ fn the_picture_look_centres_a_short_level_and_ends_with_the_help() {
     let ctx = ctx();
     let s = screen(&ctx);
     let buf = paint_pictures(&ctx, &s);
-    let label: String = (33..36)
-        .filter_map(|x| buf.get(x, 12).map(|c| c.glyph))
+    let (x, y) = cell_of(&ctx, (33, 12));
+    let label: String = (x..x + 3)
+        .filter_map(|x| buf.get(x, y).map(|c| c.glyph))
         .collect();
     assert_eq!(label, "Lv5");
     let bottom = i32::from(buf.height()) - 1;
@@ -698,7 +711,8 @@ fn the_picture_looks_empty_place_is_a_dot_in_its_colour() {
     let s = screen(&ctx);
     let buf = paint_pictures(&ctx, &s);
     // The crossroads at (24, 16).
-    let cross = buf.get(24, 16).copied().expect("a cell");
+    let (x, y) = cell_of(&ctx, (24, 16));
+    let cross = buf.get(x, y).copied().expect("a cell");
     let path = ctx.palette.lookup("path").expect("a color");
     assert_eq!((cross.glyph, cross.fg), ('●', path));
 }
@@ -712,8 +726,9 @@ fn the_picture_looks_cursor_has_two_arms_at_each_corner() {
     let ctx = ctx();
     let s = screen(&ctx);
     let buf = paint_pictures(&ctx, &s);
-    // Millbrook at (14, 20): the plate at (108, 320).
-    let (x, y) = (108, 320);
+    // Millbrook at (14, 20), cell (21, 20): the plate at (164, 320).
+    let (x, y) = (164, 320);
+    assert_eq!(cell_of(&ctx, (14, 20)), ((x + 8) / 8, y / 16));
     let rect = |dx, dy, w, h| (x + dx, y + dy, w, h);
     let want: BTreeSet<_> = [
         rect(-2, -2, 6, 4),
@@ -769,8 +784,8 @@ fn the_picture_looks_army_is_the_leads_sprite_on_its_plate() {
     let sprite = buf.sprites().into_iter().next().expect("the lead's sprite");
     let (w, h) = (sprite.src.w * 2, sprite.src.h * 2);
     assert!(w > 0 && h > 0);
-    // Millbrook's plate at (108, 320), 16 × 16.
-    assert_eq!(sprite.dest, PxRect::new(108 + 8 - w / 2, 336 - h, w, h));
+    // Millbrook's plate at (164, 320), 16 × 16.
+    assert_eq!(sprite.dest, PxRect::new(164 + 8 - w / 2, 336 - h, w, h));
 }
 
 /// The picture look's list: its title on a tab one cell into the list.
@@ -814,7 +829,7 @@ fn distance_counts_a_cell_down_as_twice_one_across() {
 }
 
 /// A map smaller than the screen's map area is drawn centred: the second
-/// test act (40 × 12) starts at cell (15, 9).
+/// test act (40 × 12) starts at cell (22, 9).
 #[test]
 fn a_small_map_is_drawn_where_it_is_centred() {
     use crate::console::{ConsoleSizes, ConsoleSpec};
@@ -829,9 +844,9 @@ fn a_small_map_is_drawn_where_it_is_centred() {
     let mut buf = GlyphBuffer::with_spec(ConsoleSpec::PC, Cell::new(' ', black, black));
     glyph::paint(&ctx, &view, &mut buf);
     // Salt Keep at (30, 6), the army at Grey Harbor (6, 6), its flag above.
-    assert_eq!(buf.get(45, 15).map(|c| c.glyph), Some('‼'));
-    assert_eq!(buf.get(21, 15).map(|c| c.glyph), Some('M'));
-    assert_eq!(buf.get(21, 14).map(|c| c.glyph), Some('▼'));
+    assert_eq!(buf.get(52, 15).map(|c| c.glyph), Some('‼'));
+    assert_eq!(buf.get(28, 15).map(|c| c.glyph), Some('M'));
+    assert_eq!(buf.get(28, 14).map(|c| c.glyph), Some('▼'));
 }
 
 /// A road running down is wider than its cell: the ground's glyphs beside
@@ -846,13 +861,14 @@ fn the_ground_gives_way_beside_a_road_running_down() {
     let mut buf = GlyphBuffer::with_spec(ConsoleSpec::PC, Cell::new(' ', black, black));
     glyph::paint(&ctx, &view, &mut buf);
     let mut checked = 0;
+    let (ox, oy) = cell_of(&ctx, (0, 0));
     for pair in view.roads.iter().flat_map(|r| r.windows(2)) {
         let (a, b) = (pair[0], pair[1]);
         if a.x != b.x {
             continue;
         }
-        for y in a.y.min(b.y) + 1..a.y.max(b.y) {
-            for x in [a.x - 1, a.x + 1] {
+        for y in oy + a.y.min(b.y) + 1..oy + a.y.max(b.y) {
+            for x in [ox + a.x - 1, ox + a.x + 1] {
                 assert_eq!(buf.get(x, y).map(|c| c.glyph), Some(' '), "({x}, {y})");
                 checked += 1;
             }
@@ -1174,17 +1190,21 @@ fn the_glyph_look_draws_plates_and_road_bands() {
         .into_iter()
         .filter(|o| o.layer == Layer::Under)
         .collect();
-    // Stone Mill's plate: 16 × 16, centred on its cell (34, 13).
+    // Stone Mill's plate: 16 × 16, centred on its cell (34, 13), on the
+    // screen (41, 13).
     let plate = under.iter().find(|o| o.color == story).expect("a plate");
     assert_eq!(
         (plate.rect.x, plate.rect.y, plate.rect.w, plate.rect.h),
-        (268, 208, 16, 16)
+        (324, 208, 16, 16)
     );
-    let symbol = buf.get(34, 13).map(|c| c.glyph);
-    assert_eq!(symbol, Some('‼'));
-    assert_eq!(buf.get(33, 12).map(|c| c.glyph), Some('L'), "Lv1 above");
+    let at = |p| {
+        let (x, y) = cell_of(&ctx, p);
+        buf.get(x, y).map(|c| c.glyph)
+    };
+    assert_eq!(at((34, 13)), Some('‼'));
+    assert_eq!(at((33, 12)), Some('L'), "Lv1 above");
     // The army's flag.
-    assert_eq!(buf.get(14, 19).map(|c| c.glyph), Some('▼'));
+    assert_eq!(at((14, 19)), Some('▼'));
 }
 
 /// The picture look, for a map with a picture: the picture under the
@@ -1217,9 +1237,10 @@ fn the_picture_look_draws_the_maps_picture_dotted_roads_and_no_flag() {
         .iter()
         .find(|s| s.image == card)
         .expect("the picture");
+    // Over the 70 × 30 map's cells, from cell (7, 0).
     assert_eq!(
         (ground.dest.x, ground.dest.y, ground.dest.w, ground.dest.h),
-        (0, 0, 560, 480)
+        (56, 0, 560, 480)
     );
     let info = ctx.game.content.images.info(card).expect("its size");
     let (w, h) = (i32::try_from(info.width), i32::try_from(info.height));
@@ -1244,8 +1265,12 @@ fn the_picture_look_draws_the_maps_picture_dotted_roads_and_no_flag() {
             .iter()
             .any(|o| o.color == story && o.rect.w == 16)
     );
-    assert_eq!(buf.get(34, 13).map(|c| c.glyph), Some('‼'));
-    assert_ne!(buf.get(14, 19).map(|c| c.glyph), Some('▼'));
+    let at = |p| {
+        let (x, y) = cell_of(&ctx, p);
+        buf.get(x, y).map(|c| c.glyph)
+    };
+    assert_eq!(at((34, 13)), Some('‼'));
+    assert_ne!(at((14, 19)), Some('▼'));
 }
 
 /// The screen paints with pictures only when the player's look is
@@ -1332,15 +1357,16 @@ fn skirmish_marks_levels_find_rows_and_hover_work_in_both_skins() {
         } else {
             glyph::paint(&ctx, &view, &mut buf);
         }
-        assert_eq!(buf.get(54, 20).map(|c| c.glyph), Some('!'));
-        assert_eq!(buf.get(34, 13).map(|c| c.glyph), Some('?'));
-        assert_eq!(buf.get(53, 19).map(|c| c.glyph), Some('L'));
-        assert_eq!(buf.get(33, 12).map(|c| c.glyph), Some('L'));
-        assert_eq!(buf.get(53, 19).map(|c| c.fg), ctx.palette.lookup("enemy"));
-        assert_eq!(
-            buf.get(33, 12).map(|c| c.fg),
-            ctx.palette.lookup("text_dim")
-        );
+        let at = |p| {
+            let (x, y) = cell_of(&ctx, p);
+            buf.get(x, y)
+        };
+        assert_eq!(at((54, 20)).map(|c| c.glyph), Some('!'));
+        assert_eq!(at((34, 13)).map(|c| c.glyph), Some('?'));
+        assert_eq!(at((53, 19)).map(|c| c.glyph), Some('L'));
+        assert_eq!(at((33, 12)).map(|c| c.glyph), Some('L'));
+        assert_eq!(at((53, 19)).map(|c| c.fg), ctx.palette.lookup("enemy"));
+        assert_eq!(at((33, 12)).map(|c| c.fg), ctx.palette.lookup("text_dim"));
         assert_eq!(glyph::plate(PlaceMark::FixedSkirmish), ("enemy", '!'));
         assert_eq!(glyph::plate(PlaceMark::RandomSkirmish), ("text_dim", '?'));
     }
@@ -1452,7 +1478,7 @@ fn the_picture_look_frames_the_panel_and_the_list() {
     // A row down and shorter in the picture look (1460), as the
     // battle's side panel: its title's plate whole on the screen.
     let glyphs = crate::frames::tests::drawn(&s, &c);
-    let framed = crate::glyph_buffer::Rect::new(70, 1, 30, 28);
+    let framed = crate::glyph_buffer::Rect::new(glyph::PANEL.x, 1, 30, 28);
     assert_eq!(glyph::PANEL_FRAMED, framed);
     assert_framed(&glyphs, "ui/panel.png", glyph::PANEL_FRAMED);
     assert_framed(&paint_pictures(&c, &s), "ui/panel.png", glyph::PANEL_FRAMED);

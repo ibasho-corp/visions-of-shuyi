@@ -99,7 +99,6 @@ mod tests {
     use super::*;
     use crate::cinematic::Frame;
     use crate::console::{ConsoleSizes, ConsoleSpec};
-    use crate::glyph_buffer::Rect;
     use crate::screen::tests::ctx;
 
     fn frame(pressed: &[Action], dt: f32) -> FrameInput {
@@ -131,7 +130,7 @@ mod tests {
         assert_eq!(screen.time().to_bits(), 0.0_f32.to_bits());
         let player = screen.player().unwrap().clone();
         let shown =
-            |ctx: &Ctx, s: &CinematicScreen| player.frame(ctx, s.time(), Rect::new(0, 0, 100, 32));
+            |ctx: &Ctx, s: &CinematicScreen| player.frame(ctx, s.time(), crate::console::PC_SCREEN);
         assert!(matches!(shown(&ctx, &screen), Frame::MapPan { .. }));
         // Keys other than Cancel do nothing; time goes on.
         let stay = screen.update(&mut ctx, &frame(&[Action::Confirm], 2.5));
@@ -179,7 +178,11 @@ mod tests {
         }
         assert_eq!(buf.backdrop(), expected.backdrop());
         assert!(bottom(&buf).ends_with(" back"), "{}", bottom(&buf));
-        assert!(!buf.get(50, last).unwrap().see_through);
+        assert!(
+            !buf.get(crate::console::PC_COLS / 2, last)
+                .unwrap()
+                .see_through
+        );
         // The logo is over the title's first backdrop.
         let first = ctx.game.content.title.backdrops[0];
         screen.update(&mut ctx, &frame(&[], 14.0));

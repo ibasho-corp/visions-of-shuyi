@@ -7,6 +7,7 @@
 
 use super::view::{ResultsBody, ResultsView, TallyView, UnitView};
 use crate::color::UiColor;
+use crate::console::PC_COLS;
 use crate::frames;
 use crate::glyph_buffer::{BoxStyle, Cell, GlyphBuffer, PanelLook, Rect};
 use crate::prelude::*;
@@ -18,7 +19,7 @@ use crate::screens::clip;
 use shuyi_ui::screens::print_centered_styled;
 
 /// The panel.
-const PANEL: Rect = Rect::new(14, 3, 72, 24);
+const PANEL: Rect = Rect::new((PC_COLS - 72) / 2, 3, 72, 24);
 /// Column of the labels and the unit names.
 const X: i32 = PANEL.x + 4;
 /// Column of the numbers on the gold, rewinds and bonus lines.

@@ -63,7 +63,7 @@ fn the_key_flips_the_skins_zoom_and_saves_it() {
     let mut s = BattleScreen::new(quick_battle(&c.game.content).unwrap());
     tick(&mut s, &mut c);
     let (state, cursor) = (s.state().clone(), s.cursor().pos);
-    assert_eq!(s.scene(&c).size, (11, 10));
+    assert_eq!(s.scene(&c).size, (14, 10));
     assert_eq!(
         s.status(&c).plain(),
         "q zoom: 2× · w danger zone: OFF · Shift+Space auto-end: OFF"
@@ -71,7 +71,7 @@ fn the_key_flips_the_skins_zoom_and_saves_it() {
     press(&mut s, &mut c, &[Action::ZoomMap]);
     assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X1));
     assert_eq!(c.settings().game.map_zoom, MapZoom::X1);
-    assert_eq!(s.scene(&c).size, (23, 20));
+    assert_eq!(s.scene(&c).size, (28, 20));
     assert!(
         s.status(&c).plain().starts_with("q zoom: 1× · "),
         "{}",
@@ -108,11 +108,12 @@ fn under_the_glyph_skin_the_key_does_nothing_and_isnt_listed() {
         s.status(&c).plain(),
         "w danger zone: OFF · Shift+Space auto-end: OFF"
     );
-    assert_eq!(s.scene(&c).size, (35, 30));
+    assert_eq!(s.scene(&c).size, (42, 30));
 }
 
-/// At 2× the map is wider than the view: wherever the cursor is, its
-/// tile is shown right after each switch and once the camera is fitted.
+/// Wherever the cursor is, its tile is shown right after each switch and
+/// once the camera is fitted. (At 2× the view is as wide as the Quick
+/// Battle's map, 14 tiles; at 1× it is wider.)
 #[test]
 fn the_camera_shows_the_cursors_tile_after_each_switch() {
     let mut c = sprite_ctx();
@@ -131,9 +132,10 @@ fn the_camera_shows_the_cursors_tile_after_each_switch() {
         let view = c.game.map_skin.view_tiles(MAP_VIEW);
         assert_eq!(s.scene(&c).size, view);
     }
-    // At 2× (11 tiles across a 14-tile map) the view ends at the map's edge.
+    // At 2× (14 tiles across a 14-tile map) the view starts at the map's
+    // left edge and ends at its right one.
     assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X2));
-    assert_eq!(s.camera().origin, Pos::new(3, -1));
+    assert_eq!(s.camera().origin, Pos::new(0, -1));
 }
 
 #[test]

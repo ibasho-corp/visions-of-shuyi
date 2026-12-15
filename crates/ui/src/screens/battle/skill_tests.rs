@@ -439,7 +439,7 @@ fn a_skill_with_no_uses_left_is_dimmed_with_the_reason() {
     let buf = render(&s, &c);
     let row = |name: &str| {
         (0..30)
-            .map(|y| text(&buf, 0, y, 70))
+            .map(|y| text(&buf, 0, y, MAP_VIEW.w))
             .find(|l| l.contains(name))
             .unwrap_or_else(|| panic!("the list shows {name}"))
     };

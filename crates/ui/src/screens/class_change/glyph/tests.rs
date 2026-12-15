@@ -50,7 +50,7 @@ fn the_columns_show_each_stat_before_and_after_and_mark_a_maxed_one() {
     let buf = render(&s, &c);
     assert_eq!(text(&buf, 2, 1, 40), "Promotion");
     assert_eq!(text(&buf, 2, 2, 40), "Test Knight  Guard  Lv 12");
-    assert_eq!(text(&buf, 70, 2, 28), "Tier 2 Seal ×1");
+    assert_eq!(text(&buf, 77, 2, 28), "Tier 2 Seal ×1");
     let column = |slot| (1..24).map(|row| cell(&buf, slot, row)).collect::<Vec<_>>();
     assert_eq!(
         column(0),
@@ -111,7 +111,7 @@ fn the_columns_show_each_stat_before_and_after_and_mark_a_maxed_one() {
     );
     // Two columns only: nothing past them, no scroll marks.
     assert_eq!(text(&buf, COLUMNS_X + 2 * COLUMN_W, COLUMNS_Y, 48), "");
-    assert_eq!(text(&buf, 0, MORE_ROW, 100), "");
+    assert_eq!(text(&buf, 0, MORE_ROW, crate::console::PC_COLS), "");
     // The gain and the mark are highlighted; the focused column is boxed
     // double, the other single.
     let hi = c.palette.get(UiColor::TextHighlight);
@@ -201,13 +201,13 @@ fn the_question_is_a_box_in_the_middle_and_the_pages_replace_the_columns() {
     assert!(!shows(&render(&s, &c), "Promote Test Knight"));
     step(&mut s, &mut c, &[Confirm, Confirm, Confirm]);
     let buf = render(&s, &c);
-    assert_eq!(text(&buf, 43, 7, 20), "PROMOTED!");
-    assert_eq!(text(&buf, 43, 9, 20), "Test Knight");
-    assert_eq!(text(&buf, 43, 10, 20), "Guard → Iron Rider");
-    assert_eq!(text(&buf, 43, 12, 20), "HP   28 → 35  +7");
-    assert_eq!(text(&buf, 43, 17, 20), "Def  99 → 100 +1");
+    assert_eq!(text(&buf, 50, 7, 20), "PROMOTED!");
+    assert_eq!(text(&buf, 50, 9, 20), "Test Knight");
+    assert_eq!(text(&buf, 50, 10, 20), "Guard → Iron Rider");
+    assert_eq!(text(&buf, 50, 12, 20), "HP   28 → 35  +7");
+    assert_eq!(text(&buf, 50, 17, 20), "Def  99 → 100 +1");
     // Nothing else is on screen.
-    assert_eq!(text(&buf, 0, 2, 100), "");
+    assert_eq!(text(&buf, 0, 2, crate::console::PC_COLS), "");
 }
 
 #[test]
@@ -222,7 +222,7 @@ fn the_leads_promotion_page_shows_the_face_the_player_picked() {
         s.unit.character = Some(CharacterId(LEAD_ID.into()));
         step(&mut s, &mut c, &[Confirm, Confirm]);
         let buf = render(&s, &c);
-        assert_eq!(text(&buf, 43, 7, 20), "PROMOTED!");
+        assert_eq!(text(&buf, 50, 7, 20), "PROMOTED!");
         assert!(shows_face_of(&buf, &c, face), "{face}");
         assert!(!shows_face_of(&buf, &c, "test_knight"));
     }
@@ -244,7 +244,7 @@ fn a_refused_class_is_dimmed_with_the_reason() {
     assert_eq!((at(0, 1).fg, at(0, 13).fg), (dim, dim));
     assert_eq!(at(0, 23).fg, c.palette.get(UiColor::HpLow));
     // No seal in stock: the count is in the warning colour.
-    assert_eq!(text(&buf, 70, 2, 28), "Tier 2 Seal ×0");
+    assert_eq!(text(&buf, 77, 2, 28), "Tier 2 Seal ×0");
     assert_eq!(buf.get(97, 2).unwrap().fg, c.palette.get(UiColor::HpLow));
     // Not mastered.
     let mut fresh = knight;
@@ -257,7 +257,7 @@ fn a_refused_class_is_dimmed_with_the_reason() {
     let buf = render(&s, &c);
     assert_eq!(cell(&buf, 1, 23), "Class not mastered");
     // With one in stock the count is plain.
-    assert_eq!(text(&buf, 70, 2, 28), "Tier 2 Seal ×1");
+    assert_eq!(text(&buf, 77, 2, 28), "Tier 2 Seal ×1");
     assert_eq!(buf.get(97, 2).unwrap().fg, c.palette.get(UiColor::Text));
 }
 
@@ -277,10 +277,10 @@ fn the_columns_scroll_with_marks_over_them() {
     let mut s = demo(&c, ChangeKind::Reclass);
     let buf = render(&s, &c);
     assert_eq!(text(&buf, 2, 1, 40), "Class change");
-    assert_eq!(text(&buf, 70, 2, 28), "Reclass Seal ×1");
+    assert_eq!(text(&buf, 77, 2, 28), "Reclass Seal ×1");
     let names = |buf: &GlyphBuffer| (0..4).map(|slot| cell(buf, slot, 1)).collect::<Vec<_>>();
     assert_eq!(names(&buf), ["Archer", "Brawler", "Cleric", "Mage"]);
-    assert_eq!(text(&buf, 0, MORE_ROW, 100), "more →");
+    assert_eq!(text(&buf, 0, MORE_ROW, crate::console::PC_COLS), "more →");
     // A class never entered is `new`; no stat changes.
     assert_eq!(cell(&buf, 0, 2), "Tier 1   new");
     assert_eq!(cell(&buf, 0, 4), "Mov   4 → 5 foot");
@@ -292,7 +292,7 @@ fn the_columns_scroll_with_marks_over_them() {
     let buf = render(&s, &c);
     assert_eq!(names(&buf), ["Cleric", "Mage", "Raider", "Rider"]);
     assert_eq!(
-        text(&buf, 0, MORE_ROW, 100).replace("  ", ""),
+        text(&buf, 0, MORE_ROW, crate::console::PC_COLS).replace("  ", ""),
         "← moremore →"
     );
     // The Rider's saved class level; its box is the double one.
@@ -304,7 +304,7 @@ fn the_columns_scroll_with_marks_over_them() {
     step(&mut s, &mut c, &[CursorRight]);
     let buf = render(&s, &c);
     assert_eq!(names(&buf), ["Mage", "Raider", "Rider", "Swordsman"]);
-    assert!(text(&buf, 0, MORE_ROW, 100).ends_with("more →"));
+    assert!(text(&buf, 0, MORE_ROW, crate::console::PC_COLS).ends_with("more →"));
     for _ in 0..3 {
         step(&mut s, &mut c, &[CursorRight]);
     }
@@ -312,7 +312,7 @@ fn the_columns_scroll_with_marks_over_them() {
     step(&mut s, &mut c, &[CursorLeft]);
     let buf = render(&s, &c);
     assert_eq!(names(&buf), ["Rider", "Swordsman", "Bulwark", "Iron Rider"]);
-    assert_eq!(text(&buf, 0, MORE_ROW, 100), "← more");
+    assert_eq!(text(&buf, 0, MORE_ROW, crate::console::PC_COLS), "← more");
     assert_eq!(cell(&buf, 3, 15), "HP   28");
     assert_eq!(cell(&buf, 3, 2), "Tier 2   new");
 }

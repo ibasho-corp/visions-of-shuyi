@@ -60,11 +60,11 @@ fn browsing_shows_the_terrain_the_units_and_the_cursor() {
     c.clock_s = -3.0;
     assert_eq!(s.scene(&c).clock_ms, 0);
     c.clock_s = 0.0;
-    // `test_small` (14 × 8) centred in the glyph skin's 35 × 30 tiles.
-    assert_eq!((scene.origin, scene.size), (p(-10, -11), (35, 30)));
-    assert_eq!(scene.tiles.len(), 35 * 30);
+    // `test_small` (14 × 8) centred in the glyph skin's 42 × 30 tiles.
+    assert_eq!((scene.origin, scene.size), (p(-14, -11), (42, 30)));
+    assert_eq!(scene.tiles.len(), 42 * 30);
     let map = &s.state().map().tiles;
-    for pos in (-11..19).flat_map(|y| (-10..25).map(move |x| p(x, y))) {
+    for pos in (-11..19).flat_map(|y| (-14..28).map(move |x| p(x, y))) {
         let tile = scene.tile(pos).unwrap();
         assert_eq!(tile.terrain, map.get(pos).copied(), "{pos:?}");
         assert!(scene.tints_at(pos).is_empty(), "{pos:?}");
@@ -424,7 +424,7 @@ fn more(s: &BattleScreen, c: &Ctx) -> [bool; 4] {
     [m.left(), m.right(), m.up(), m.down()]
 }
 
-/// On a map bigger than the view (64 × 40 under the glyph skin's 35 × 30),
+/// On a map bigger than the view (64 × 40 under the glyph skin's 42 × 30),
 /// the scene says which sides the map goes on past (ticket 0449): at the
 /// left edge, in the middle and at the right edge, and the same down the
 /// map; only while the player browses. The Quick Battle's map fits: none.
@@ -464,7 +464,7 @@ fn the_scene_has_the_terrain_round_the_view_and_the_maps_look() {
     let s = quick();
     let scene = s.scene(&c);
     assert_eq!(scene.look, MapLook::default());
-    assert_eq!(scene.rim.len(), 2 * 37 + 2 * 30);
+    assert_eq!(scene.rim.len(), 2 * (42 + 2) + 2 * 30);
     assert!(scene.rim.iter().all(Option::is_none));
     // A map bigger than the view, with a column of forest just left of
     // it and a row of water just below: the ring has them.
@@ -511,8 +511,8 @@ fn the_view_is_as_big_as_the_skin_says() {
     let mut c = ctx();
     c.game.map_skin = narrow_skin();
     let mut s = big_battle(&c);
-    // The screen starts with the default skin's 35 × 30 tiles in mind…
-    assert_eq!(s.camera().origin, p(13, 5));
+    // The screen starts with the default skin's 42 × 30 tiles in mind…
+    assert_eq!(s.camera().origin, p(9, 5));
     // …but its first frame is already this skin's: centred on the cursor.
     let scene = s.scene(&c);
     assert_eq!((scene.origin, scene.size), (p(25, 16), (10, 8)));
@@ -546,10 +546,10 @@ fn the_view_is_as_big_as_the_skin_says() {
     // Back to the default skin: fitted again, around the cursor.
     c.game.map_skin = MapSkin::glyph();
     let scene = s.scene(&c);
-    assert_eq!((scene.origin, scene.size), (p(17, 5), (35, 30)));
+    assert_eq!((scene.origin, scene.size), (p(13, 5), (42, 30)));
     assert_eq!(s.camera().origin, p(28, 16));
     step(&mut s, &mut c, &[]);
-    assert_eq!(s.camera().origin, p(17, 5));
+    assert_eq!(s.camera().origin, p(13, 5));
 }
 
 #[test]
@@ -557,7 +557,7 @@ fn a_skin_switch_refits_the_kept_camera_and_an_ai_pan() {
     let mut c = ctx();
     let mut s = big_battle(&c);
     step(&mut s, &mut c, &[]);
-    assert_eq!(s.camera().origin, p(13, 5));
+    assert_eq!(s.camera().origin, p(9, 5));
     // As if the player phase had ended with the cursor on the lord, and
     // an enemy's action were panning over to the archer's tile.
     s.player_view = Some((p(30, 20), s.camera));
@@ -601,10 +601,10 @@ fn menus_open_beside_the_tile_where_the_skin_has_it() {
     let mut buf = GlyphBuffer::with_spec(ConsoleSpec::PC, stale);
     s.draw(&c, &mut buf);
     // The cursor's tile is at cells (10, 4) and (11, 4) in this view (it
-    // would be at (34, 15) in the default one): the menu's box starts one
+    // would be at (42, 15) in the default one): the menu's box starts one
     // cell right of it, one row up.
     assert_eq!(buf.get(13, 3).map(|c| c.glyph), Some('┌'));
-    assert_eq!(buf.get(37, 14).map(|c| c.glyph), Some(' '));
+    assert_eq!(buf.get(45, 14).map(|c| c.glyph), Some(' '));
 }
 
 proptest! {
@@ -647,7 +647,7 @@ proptest! {
             }
             let scene = s.scene(&c);
             let (w, h) = scene.size;
-            prop_assert_eq!((w, h), if narrow { (10, 8) } else { (35, 30) });
+            prop_assert_eq!((w, h), if narrow { (10, 8) } else { (42, 30) });
             prop_assert_eq!(scene.tiles.len(), usize::try_from(w * h).unwrap());
             for u in &scene.units {
                 prop_assert!(scene.contains(u.pos), "{:?} in {:?}", u, s.mode());

@@ -2,69 +2,69 @@
 source: crates/ui/src/screens/town/tests.rs
 expression: h.snapshot()
 ---
-╔══ Armory ══════════════════════════════════════════════════════════════════════════ Gold 2 000 ══╗
-║                                                                                                  ║
-║  Millbrook                      Buy   Sell                                                       ║
-║                                                                                                  ║
-║  Potion ×2                   150   Restore 20 HP                                                 ║
-║                                                                                                  ║
-║                                  ╔════════════════════════════╗                                  ║
-║                                  ║                            ║                                  ║
-║                                  ║        Sell Potion?        ║                                  ║
-║                                  ║             ▲              ║                                  ║
-║                                  ║           1 / 2            ║                                  ║
-║                                  ║             ▼              ║                                  ║
-║                                  ║        For 150 gold        ║                                  ║
-║                                  ║                            ║                                  ║
-║                                  ╚════════════════════════════╝                                  ║
-║                                                                                                  ║
-║                                                                                                  ║
-║                                                                                                  ║
-║                                                                                                  ║
-║                                                                                                  ║
-║                                                                                                  ║
-║                                                                                                  ║
-║                                                                                                  ║
-║                                                                                                  ║
-║                                                                                                  ║
-║                                                                                                  ║
-║                                                                                                  ║
-║                                                                                                  ║
-║                                                                                                  ║
-╚══════════════════════════════════════════════════════════════════════════════════════════════════╝
-                                                                                                    
+╔══ Armory ════════════════════════════════════════════════════════════════════════════════════════ Gold 2 000 ══╗
+║                                                                                                                ║
+║  Millbrook                      Buy   Sell                                                                     ║
+║                                                                                                                ║
+║  Potion ×2                   150   Restore 20 HP                                                               ║
+║                                                                                                                ║
+║                                         ╔════════════════════════════╗                                         ║
+║                                         ║                            ║                                         ║
+║                                         ║        Sell Potion?        ║                                         ║
+║                                         ║             ▲              ║                                         ║
+║                                         ║           1 / 2            ║                                         ║
+║                                         ║             ▼              ║                                         ║
+║                                         ║        For 150 gold        ║                                         ║
+║                                         ║                            ║                                         ║
+║                                         ╚════════════════════════════╝                                         ║
+║                                                                                                                ║
+║                                                                                                                ║
+║                                                                                                                ║
+║                                                                                                                ║
+║                                                                                                                ║
+║                                                                                                                ║
+║                                                                                                                ║
+║                                                                                                                ║
+║                                                                                                                ║
+║                                                                                                                ║
+║                                                                                                                ║
+║                                                                                                                ║
+║                                                                                                                ║
+║                                                                                                                ║
+╚════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
+                                                                                                                  
 --- colours ---
-aaabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbaaa
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-accbbbbbbbbbcccccccccccccccccccccdddddceeeeeecccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-aceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-accccccccccccccccccccccccccccccccccffffffffffffffffffffffffffffffcccccccccccccccccccccccccccccccccca
-accccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccfcccccccccccccccccccccccccccccccccca
-accccccccccccccccccccccccccccccccccfccccccccbbbbbbbbbbbbccccccccfcccccccccccccccccccccccccccccccccca
-accccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccfcccccccccccccccccccccccccccccccccca
-accccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccfcccccccccccccccccccccccccccccccccca
-accccccccccccccccccccccccccccccccccfcccccccccccccdccccccccccccccfcccccccccccccccccccccccccccccccccca
-accccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccfcccccccccccccccccccccccccccccccccca
-accccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccfcccccccccccccccccccccccccccccccccca
-accccccccccccccccccccccccccccccccccffffffffffffffffffffffffffffffcccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+aaabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbaaa
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+accbbbbbbbbbcccccccccccccccccccccdddddceeeeeecccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+aceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccffffffffffffffffffffffffffffffccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccfccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccfccccccccbbbbbbbbbbbbccccccccfccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccfccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccfccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccfcccccccccccccdccccccccccccccfccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccfccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccfccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccffffffffffffffffffffffffffffffccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 --- legend ---
 a = fg:panel_border bg:panel_bg
 b = fg:text_highlight bg:panel_bg

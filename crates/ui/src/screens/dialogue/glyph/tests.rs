@@ -76,13 +76,12 @@ fn replies(labels: &[&str], focus: usize) -> MenuView {
     MenuView::new(labels.iter().enumerate().map(item).collect())
 }
 
-/// `view` painted over a 100×32 screen of `x`s.
+/// `view` painted over the PC console's screen of `x`s.
 fn painted(view: &DialogueView) -> GlyphBuffer {
     let c = ctx();
     let p = &c.palette;
-    let mut buf = GlyphBuffer::new(
-        100,
-        32,
+    let mut buf = GlyphBuffer::with_spec(
+        <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
         Cell::new('x', p.get(UiColor::Text), p.get(UiColor::Black)),
     );
     paint(&c, view, &mut buf);
@@ -267,7 +266,7 @@ fn the_overlay_leaves_the_rest_of_the_screen() {
 /// glyph look's screen, in its middle.
 fn small_place(c: &Ctx) -> crate::map_view::MapScene {
     let place = crate::map_view::Place::of_map(&c.game.content.maps["test_small"]);
-    let view = c.game.map_skin.view_tiles(Rect::new(0, 0, 100, 32));
+    let view = c.game.map_skin.view_tiles(crate::console::PC_SCREEN);
     place.scene(trpg_core::Pos::new(7, 4), view)
 }
 
@@ -286,23 +285,27 @@ fn the_place_is_painted_by_the_map_skin_darkened_under_the_talk() {
     // talk leaves it showing (between the frames, around the box).
     let black = c.palette.get(UiColor::Black);
     let empty = Cell::new(' ', c.palette.get(UiColor::Text), black);
-    let mut place = GlyphBuffer::new(100, 32, empty);
+    let mut place = GlyphBuffer::with_spec(
+        <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
+        empty,
+    );
     c.game
         .map_skin
         .paint(&c, &scene, place.bounds(), &mut place);
     place.fade(PLACE_BRIGHTNESS);
-    for (x, y) in [(40, 14), (50, 20), (60, 3), (36, 16)] {
+    // (The 14-tile map, centred, is cells 42 to 69 of the screen.)
+    for (x, y) in [(46, 14), (56, 20), (66, 3), (42, 16)] {
         assert_eq!(buf.get(x, y), place.get(x, y), "cell {x},{y}");
         assert_ne!(glyph(&buf, x, y), Some('x'), "cell {x},{y}");
     }
     // A map tile there, not the black around the map.
     assert_ne!(
-        buf.get(40, 14).map(|c| c.bg),
+        buf.get(46, 14).map(|c| c.bg),
         Some(black.scale(PLACE_BRIGHTNESS))
     );
     // The place covers the whole screen, between the plates and the box
     // too.
-    assert_eq!(buf.get(50, PLATE_Y + 1), place.get(50, PLATE_Y + 1));
+    assert_eq!(buf.get(56, PLATE_Y + 1), place.get(56, PLATE_Y + 1));
     // Portraits, plates, box and caption go on top at full brightness.
     let lit = c.palette.get(UiColor::PanelBorderFocus);
     assert_eq!(buf.get(LEFT_X, FRAME_Y).map(|c| c.fg), Some(lit));
@@ -319,8 +322,8 @@ fn the_place_is_painted_by_the_map_skin_darkened_under_the_talk() {
         overlay: true,
         ..view
     });
-    assert_eq!(over.get(40, 14), place.get(40, 14));
-    assert_eq!(over.get(50, PLATE_Y + 1), place.get(50, PLATE_Y + 1));
+    assert_eq!(over.get(46, 14), place.get(46, 14));
+    assert_eq!(over.get(56, PLATE_Y + 1), place.get(56, PLATE_Y + 1));
 }
 
 /// While an opening plays (0734) the place shows bright under the caption
@@ -338,7 +341,10 @@ fn an_opening_shows_the_place_bright_then_darkening_without_the_talk() {
         })
     };
     let black = c.palette.get(UiColor::Black);
-    let mut place = GlyphBuffer::new(100, 32, Cell::new(' ', c.palette.get(UiColor::Text), black));
+    let mut place = GlyphBuffer::with_spec(
+        <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
+        Cell::new(' ', c.palette.get(UiColor::Text), black),
+    );
     c.game
         .map_skin
         .paint(&c, &scene, place.bounds(), &mut place);
@@ -370,7 +376,10 @@ fn a_place_may_be_darkened_less_than_the_rest() {
     let c = ctx();
     let scene = small_place(&c);
     let black = c.palette.get(UiColor::Black);
-    let mut place = GlyphBuffer::new(100, 32, Cell::new(' ', c.palette.get(UiColor::Text), black));
+    let mut place = GlyphBuffer::with_spec(
+        <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
+        Cell::new(' ', c.palette.get(UiColor::Text), black),
+    );
     c.game
         .map_skin
         .paint(&c, &scene, place.bounds(), &mut place);
@@ -418,7 +427,7 @@ fn the_caption_is_top_centre() {
     };
     let buf = painted(&view);
     assert_eq!(row(&buf, 0).trim(), "Heth");
-    assert_eq!(row(&buf, 0).find("Heth"), Some(48));
+    assert_eq!(row(&buf, 0).find("Heth"), Some(55));
 }
 
 #[test]
@@ -431,7 +440,11 @@ fn a_character_without_a_portrait_gets_an_empty_frame() {
     };
     let buf = painted(&view);
     assert_eq!(glyph(&buf, RIGHT_X, FRAME_Y), Some('╔'));
-    let inside: String = row(&buf, FRAME_Y + 8).chars().skip(66).take(32).collect();
+    let inside: String = row(&buf, FRAME_Y + 8)
+        .chars()
+        .skip(usize::try_from(RIGHT_X + 1).unwrap())
+        .take(32)
+        .collect();
     assert_eq!(inside.trim(), "");
     assert!(row(&buf, PLATE_Y).contains("Test Archer"));
 }
@@ -505,7 +518,7 @@ fn the_text_box_grows_to_fit_the_replies() {
     // 3 question rows, a blank one and 3 replies: 7 rows from row 24.
     let (rect, text_y) = text_box(&view.text);
     assert_eq!(text_y, 24);
-    assert_eq!(rect, Rect::new(0, 22, 100, 10));
+    assert_eq!(rect, Rect::new(0, 22, crate::console::PC_COLS, 10));
     let buf = painted(&view);
     assert!(row(&buf, 22).starts_with("┌── Test Knight ─"));
     assert!(row(&buf, 24).starts_with("│   word word"));

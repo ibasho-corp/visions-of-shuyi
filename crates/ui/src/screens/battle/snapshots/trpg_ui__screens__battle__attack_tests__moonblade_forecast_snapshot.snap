@@ -2,67 +2,67 @@
 source: crates/ui/src/screens/battle/attack_tests.rs
 expression: h.snapshot()
 ---
-                                                                      ╔═════════ Forecast ═════════╗
-                                                                      ║                            ║
-                                                                      ║ Test Lord     Brigand      ║
-                                                                      ║ Moonblade 30  Iron Axe 20  ║
-                                                                      ║ HP 19 → 11    HP 20 → 0    ║
-                                                                      ║ ███████▒▒▒▒▒  ▒▒▒▒▒▒▒▒▒▒▒▒ ║
-                                                                      ║ Hit  91       Hit  65      ║
-                                                                      ║ Crit 3        Crit 0       ║
-                                                                      ║                            ║
-                                                                      ║ ────────────────────────── ║
-                                                                      ║ 16 dmg   →  1              ║
-                    ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                      ║             2 ←  8 dmg     ║
-                    ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                      ║ 19 dmg   →  3              ║
-                    ≈≈≈≈≈≈====····LoBr..♣♣♣♣....                      ║ ────────────────────────── ║
-                    ..≈≈≈≈..··..............╦╦..                      ║ 35 ×2     Total  8 ×1      ║
-                    ....······....BrAr▓▓▓▓▓▓▓▓..                      ║                            ║
-                    ..♣♣··....╦╦......▓▓░░╦╦▓▓..                      ║ moonlit: hits Res          ║
-                    ♣♣♣♣··MaKn........▓▓░░░░▓▓..                      ║                            ║
-                    ♣♣♠♠··..........Fr▓▓▓▓▐▌▓▓..                      ║                            ║
-                                                                      ║                            ║
-                                                                      ║                            ║
-                                                                      ║                            ║
-                                                                      ║                            ║
-                                                                      ║                            ║
-                                                                      ║                            ║
-                                                                      ║                            ║
-                                                                      ║                            ║
-                                                                      ║                            ║
-                                                                      ║                            ║
-                                                                      ╚════ Left/Right weapon ═════╝
+                                                                                    ╔═════════ Forecast ═════════╗
+                                                                                    ║                            ║
+                                                                                    ║ Test Lord     Brigand      ║
+                                                                                    ║ Moonblade 30  Iron Axe 20  ║
+                                                                                    ║ HP 19 → 11    HP 20 → 0    ║
+                                                                                    ║ ███████▒▒▒▒▒  ▒▒▒▒▒▒▒▒▒▒▒▒ ║
+                                                                                    ║ Hit  91       Hit  65      ║
+                                                                                    ║ Crit 3        Crit 0       ║
+                                                                                    ║                            ║
+                                                                                    ║ ────────────────────────── ║
+                                                                                    ║ 16 dmg   →  1              ║
+                            ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                            ║             2 ←  8 dmg     ║
+                            ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                            ║ 19 dmg   →  3              ║
+                            ≈≈≈≈≈≈====····LoBr..♣♣♣♣....                            ║ ────────────────────────── ║
+                            ..≈≈≈≈..··..............╦╦..                            ║ 35 ×2     Total  8 ×1      ║
+                            ....······....BrAr▓▓▓▓▓▓▓▓..                            ║                            ║
+                            ..♣♣··....╦╦......▓▓░░╦╦▓▓..                            ║ moonlit: hits Res          ║
+                            ♣♣♣♣··MaKn........▓▓░░░░▓▓..                            ║                            ║
+                            ♣♣♠♠··..........Fr▓▓▓▓▐▌▓▓..                            ║                            ║
+                                                                                    ║                            ║
+                                                                                    ║                            ║
+                                                                                    ║                            ║
+                                                                                    ║                            ║
+                                                                                    ║                            ║
+                                                                                    ║                            ║
+                                                                                    ║                            ║
+                                                                                    ║                            ║
+                                                                                    ║                            ║
+                                                                                    ║                            ║
+                                                                                    ╚════ Left/Right weapon ═════╝
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbccccccccccbbbbbbbbbb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdeeeeeeeeedddddfffffffddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdgggggggggdddddggggggggdddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdggddddgdhhddddggddddgdiddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdhhhhhhhiiiiiddiiiiiiiiiiiidb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdgggdddddddddddgggddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdggggddddddddddggggdddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdbbbbbbbbbbbbbbbbbbbbbbbbbbdb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddgddgddddddddddddddb
-aaaaaaaaaaaaaaaaaaaajjjjjjkkkkllllmmmmnnnnooooppaaaaaaaaaaaaaaaaaaaaaabdddddddddddddgdgddddddddddddb
-aaaaaaaaaaaaaaaaaaaajjjjkkkkllllqqrrqqmmmmooooooaaaaaaaaaaaaaaaaaaaaaabddddddddddgddgddddddddddddddb
-aaaaaaaaaaaaaaaaaaaajjkkkkssssqqqqttuullmmmmllllaaaaaaaaaaaaaaaaaaaaaabdbbbbbbbbbbbbbbbbbbbbbbbbbbdb
-aaaaaaaaaaaaaaaaaaaallkkkkllqqllllllllllllllvvllaaaaaaaaaaaaaaaaaaaaaabdddddddddddgggggddddddddddddb
-aaaaaaaaaaaaaaaaaaaallllqqqqqqllllwwxxyyyyyyyyllaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaallmmqqllllvvllllllyyzzvvyyllaaaaaaaaaaaaaaaaaaaaaabdAAAAAAAAAAAAAAAAAddddddddddb
-aaaaaaaaaaaaaaaaaaaammmmqqxxxxllllllllyyzzzzyyllaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaammnnqqllllllllllwwyyyyBByyllaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbcCCCCcCCCCCccccccccbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbccccccccccbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdeeeeeeeeedddddfffffffddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdgggggggggdddddggggggggdddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdggddddgdhhddddggddddgdiddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdhhhhhhhiiiiiddiiiiiiiiiiiidb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdgggdddddddddddgggddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdggggddddddddddggggdddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdbbbbbbbbbbbbbbbbbbbbbbbbbbdb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddgddgddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaajjjjjjkkkkllllmmmmnnnnooooppaaaaaaaaaaaaaaaaaaaaaaaaaaaabdddddddddddddgdgddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaajjjjkkkkllllqqrrqqmmmmooooooaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddgddgddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaajjkkkkssssqqqqttuullmmmmllllaaaaaaaaaaaaaaaaaaaaaaaaaaaabdbbbbbbbbbbbbbbbbbbbbbbbbbbdb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaallkkkkllqqllllllllllllllvvllaaaaaaaaaaaaaaaaaaaaaaaaaaaabdddddddddddgggggddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaallllqqqqqqllllwwxxyyyyyyyyllaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaallmmqqllllvvllllllyyzzvvyyllaaaaaaaaaaaaaaaaaaaaaaaaaaaabdAAAAAAAAAAAAAAAAAddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaammmmqqxxxxllllllllyyzzzzyyllaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaammnnqqllllllllllwwyyyyBByyllaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddddddddddddddddddddddb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbcCCCCcCCCCCccccccccbbbbbb
 --- legend ---
 a = fg:text bg:black
 b = fg:panel_border bg:panel_bg
@@ -94,42 +94,42 @@ A = fg:effect bg:panel_bg
 B = fg:wood bg:stone_bg
 C = fg:text bg:key_bg
 --- overlays ---
-under 274,208 16x2  #360c08
-under 288,194 2x16  #360c08
-under 272,192 16x1  #e26458
-under 287,192 1x16  #e26458
-under 272,207 16x1  #e26458
-under 272,192 1x16  #e26458
-under 290,224 16x2  #360c08
-under 304,210 2x16  #360c08
-under 288,208 16x1  #e26458
-under 303,208 1x16  #e26458
-under 288,223 16x1  #e26458
-under 288,208 1x16  #e26458
-over  273,222 14x2  hp_high
-over  225,286 14x2  hp_high
-over  289,254 14x2  hp_high
-over  289,222 14x2  hp_high
-over  273,254 14x2  hp_high
-over  273,206 14x2  hp_high
-over  289,302 14x2  hp_high
-over  209,286 14x2  hp_high
-over  287,208 3x1  cursor
-over  287,208 1x3  cursor
-over  301,208 3x1  cursor
-over  303,208 1x3  cursor
-over  287,221 3x1  cursor
-over  287,219 1x3  cursor
-over  301,221 3x1  cursor
-over  303,219 1x3  cursor
-over  570,53 1x1  text_highlight
-over  572,53 1x1  text_highlight
-over  569,54 2x1  text_highlight
-over  572,54 2x1  text_highlight
-over  568,55 3x1  text_highlight
-over  572,55 3x1  text_highlight
-over  569,56 2x1  text_highlight
-over  572,56 2x1  text_highlight
-over  570,57 1x1  text_highlight
-over  572,57 1x1  text_highlight
-over  sprite 632,196 8x9  images/kill_mark.png 0,0 8x9 solid=hp_low
+under 338,208 16x2  #360c08
+under 352,194 2x16  #360c08
+under 336,192 16x1  #e26458
+under 351,192 1x16  #e26458
+under 336,207 16x1  #e26458
+under 336,192 1x16  #e26458
+under 354,224 16x2  #360c08
+under 368,210 2x16  #360c08
+under 352,208 16x1  #e26458
+under 367,208 1x16  #e26458
+under 352,223 16x1  #e26458
+under 352,208 1x16  #e26458
+over  337,222 14x2  hp_high
+over  289,286 14x2  hp_high
+over  353,254 14x2  hp_high
+over  353,222 14x2  hp_high
+over  337,254 14x2  hp_high
+over  337,206 14x2  hp_high
+over  353,302 14x2  hp_high
+over  273,286 14x2  hp_high
+over  351,208 3x1  cursor
+over  351,208 1x3  cursor
+over  365,208 3x1  cursor
+over  367,208 1x3  cursor
+over  351,221 3x1  cursor
+over  351,219 1x3  cursor
+over  365,221 3x1  cursor
+over  367,219 1x3  cursor
+over  682,53 1x1  text_highlight
+over  684,53 1x1  text_highlight
+over  681,54 2x1  text_highlight
+over  684,54 2x1  text_highlight
+over  680,55 3x1  text_highlight
+over  684,55 3x1  text_highlight
+over  681,56 2x1  text_highlight
+over  684,56 2x1  text_highlight
+over  682,57 1x1  text_highlight
+over  684,57 1x1  text_highlight
+over  sprite 744,196 8x9  images/kill_mark.png 0,0 8x9 solid=hp_low

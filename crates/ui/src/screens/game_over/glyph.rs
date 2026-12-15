@@ -254,7 +254,8 @@ mod tests {
         let gold = words_sprite(words, words_size);
         assert_eq!(buf.sprites(), [grey, gold]);
         assert_eq!(gold.src, PxRect::new(0, 0, 52, 7));
-        assert_eq!(gold.dest, PxRect::new(192, 304, 416, 56));
+        // Centred on the console's 912 px: (912 - 416) / 2.
+        assert_eq!(gold.dest, PxRect::new(248, 304, 416, 56));
         assert_eq!(
             (gold.layer, gold.flip_x, gold.opacity, gold.paint),
             (Layer::Over, false, 255, Paint::Image)
@@ -264,7 +265,7 @@ mod tests {
         // Another size is centred too, on the same row.
         assert_eq!(
             words_sprite(words, (10, 4)).dest,
-            PxRect::new(360, 304, 80, 32)
+            PxRect::new(416, 304, 80, 32)
         );
         // The menu under the words, clear of them; the help at the bottom.
         assert!(gold.dest.y + gold.dest.h <= MENU_ROW * i32::from(ConsoleSpec::PC.cell_h));
@@ -377,7 +378,7 @@ mod tests {
         let buf = painted(&c, FULL);
         let words = buf.sprites()[1];
         assert_eq!((words.image, words.src), (copy, PxRect::new(0, 0, 23, 7)));
-        assert_eq!(words.dest, PxRect::new(308, 304, 184, 56));
+        assert_eq!(words.dest, PxRect::new(364, 304, 184, 56));
         assert!((0..i32::from(ConsoleSpec::PC.rows)).all(|y| !row(&buf, y).contains("OVER")));
         // Without debug tools the test pack isn't shown: English again.
         c.debug_tools = false;

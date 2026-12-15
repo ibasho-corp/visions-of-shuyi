@@ -2,69 +2,69 @@
 source: crates/ui/src/screens/preparations/tests.rs
 expression: h.snapshot()
 ---
-                                                                                                    
-  Preparations                 Loadouts      Pack      Shop      Options      Fight!                
-                                                                                                    
-┌─ Units ──────┐┌─ Test Knight · Guard ────────────┐┌─ Stock: armor ───────────────────────────────┐
-│ Test Lord    ││ Weapon     Iron Spear      20/20 ││ (put back in stock)                          │
-│ Test Knight  ││ Weapon     -                     ││ Chain Mail      ×1  Def +4  Res +1  Wt 3     │
-│ Test Archer  ││ Weapon     -                     ││ Iron Plate      ×1  Def +8  Res -3  Wt 6     │
-│ Test Mage    ││ Armor      Chain Mail            ││ Linen Robe      ×1  Res +4  Wt 0             │
-│ Test Scout   ││ Accessory  -                     ││                                              │
-│              ││                                  ││        Leather Vest    from Test Lord        │
-│              ││ Leather  Def +2  Res +2  Wt 1    ││                                              │
-│              ││ AS -4 → -2                       ││ Ar Leather Vest    from Test Archer          │
-│              ││                                  ││ Ma Linen Robe      from Test Mage            │
-│              ││                                  ││ Sc Leather Vest    from Test Scout           │
-│              ││                                  ││                                              │
-│              ││                                  ││                                              │
-│              ││                                  ││                                              │
-│              ││                                  ││                                              │
-│              ││                                  ││                                              │
-│              ││                                  ││                                              │
-│              ││                                  ││                                              │
-│              ││                                  ││                                              │
-│              ││                                  ││                                              │
-│              ││                                  ││                                              │
-│              ││                                  ││                                              │
-│              ││                                  ││                                              │
-│              ││                                  ││                                              │
-└──────────────┘└──────────────────────────────────┘└──────────────────────────────────────────────┘
-                                                                                                    
-                                                                                                    
-                                                                                                    
+                                                                                                                  
+  Preparations                               Loadouts      Pack      Shop      Options      Fight!                
+                                                                                                                  
+┌─ Units ──────┐┌─ Test Knight · Guard ────────────┐┌─ Stock: armor ─────────────────────────────────────────────┐
+│ Test Lord    ││ Weapon     Iron Spear      20/20 ││ (put back in stock)                                        │
+│ Test Knight  ││ Weapon     -                     ││ Chain Mail      ×1  Def +4  Res +1  Wt 3                   │
+│ Test Archer  ││ Weapon     -                     ││ Iron Plate      ×1  Def +8  Res -3  Wt 6                   │
+│ Test Mage    ││ Armor      Chain Mail            ││ Linen Robe      ×1  Res +4  Wt 0                           │
+│ Test Scout   ││ Accessory  -                     ││                                                            │
+│              ││                                  ││        Leather Vest    from Test Lord                      │
+│              ││ Leather  Def +2  Res +2  Wt 1    ││                                                            │
+│              ││ AS -4 → -2                       ││ Ar Leather Vest    from Test Archer                        │
+│              ││                                  ││ Ma Linen Robe      from Test Mage                          │
+│              ││                                  ││ Sc Leather Vest    from Test Scout                         │
+│              ││                                  ││                                                            │
+│              ││                                  ││                                                            │
+│              ││                                  ││                                                            │
+│              ││                                  ││                                                            │
+│              ││                                  ││                                                            │
+│              ││                                  ││                                                            │
+│              ││                                  ││                                                            │
+│              ││                                  ││                                                            │
+│              ││                                  ││                                                            │
+│              ││                                  ││                                                            │
+│              ││                                  ││                                                            │
+│              ││                                  ││                                                            │
+│              ││                                  ││                                                            │
+└──────────────┘└──────────────────────────────────┘└────────────────────────────────────────────────────────────┘
+                                                                                                                  
+                                                                                                                  
+                                                                                                                  
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aabbbbbbbbbbbbaaaaaaaaaaaaaaaabbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-ccdddddddcccccccccdddddddddddddddddddddccccccccccccceeddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cddddddddddddddccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccddddddddddddddddddddddddddddddddddceffffffffffffffffffffffffffffffffffffffffffffffe
-cggggggggggggggccffffffffffffffffffffffffffffffffffcehhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhe
-cffffffffffffffccffffffffffffffffffffffffffffffffffcehhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhe
-cffffffffffffffccfdddddddddddddddddddddddddddddffffcehhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhe
-cffffffffffffffccffffffffffffffffffffffffffffffffffcefiifffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffcefiifffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffcefiifffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffe
-cccccccccccccccccccccccccccccccccccccccccccccccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aabbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ccdddddddcccccccccdddddddddddddddddddddccccccccccccceeddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cddddddddddddddccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccddddddddddddddddddddddddddddddddddceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cggggggggggggggccffffffffffffffffffffffffffffffffffcehhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhe
+cffffffffffffffccffffffffffffffffffffffffffffffffffcehhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhe
+cffffffffffffffccfdddddddddddddddddddddddddddddffffcehhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhe
+cffffffffffffffccffffffffffffffffffffffffffffffffffcefiifffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffcefiifffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffcefiifffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cffffffffffffffccffffffffffffffffffffffffffffffffffceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe
+cccccccccccccccccccccccccccccccccccccccccccccccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:text_highlight bg:black

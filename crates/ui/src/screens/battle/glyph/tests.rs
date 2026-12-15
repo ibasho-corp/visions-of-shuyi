@@ -55,24 +55,25 @@ fn menus_go_right_of_the_tile_unless_they_would_leave_the_view() {
     let beside = |(x, y), size| menu_origin(Rect::new(x, y, 2, 1), size);
     // The first item (under the top border) level with the tile.
     assert_eq!(beside((10, 4), (10, 4)), (13, 3));
-    // Too far right: left of the tile.
-    assert_eq!(beside((60, 4), (10, 4)), (49, 3));
-    assert_eq!(beside((57, 4), (10, 4)), (60, 3));
+    // Too far right (the map view is 84 cells wide): left of the tile.
+    assert_eq!(MAP_VIEW.w, 84);
+    assert_eq!(beside((74, 4), (10, 4)), (63, 3));
+    assert_eq!(beside((71, 4), (10, 4)), (74, 3));
     // Too low or high: moved to fit; never off the left edge.
     assert_eq!(beside((10, 29), (10, 4)), (13, 26));
     // Too wide for either side: below the tile, or above it when there is
-    // no room below, never over it.
-    assert_eq!(beside((36, 15), (46, 4)), (24, 16));
-    assert_eq!(beside((2, 0), (70, 4)), (0, 1));
+    // no room below, never over it; kept inside the view's right edge.
+    assert_eq!(beside((43, 15), (46, 4)), (MAP_VIEW.w - 46, 16));
+    assert_eq!(beside((2, 0), (MAP_VIEW.w, 4)), (0, 1));
     let area = MAP_VIEW;
     let bottom = area.y + area.h - 1;
-    assert_eq!(beside((36, bottom), (46, 4)), (24, bottom - 4));
+    assert_eq!(beside((43, bottom), (46, 4)), (MAP_VIEW.w - 46, bottom - 4));
     // Room neither below nor above: today's place.
-    assert_eq!(beside((2, 3), (70, area.h)), (0, 0));
+    assert_eq!(beside((2, 3), (MAP_VIEW.w, area.h)), (0, 0));
     // A bigger tile (another skin's): right of all of it, level with
     // its top row.
     assert_eq!(menu_origin(Rect::new(10, 4, 4, 2), (10, 4)), (15, 3));
-    assert_eq!(menu_origin(Rect::new(58, 4, 4, 2), (10, 4)), (47, 3));
+    assert_eq!(menu_origin(Rect::new(72, 4, 4, 2), (10, 4)), (61, 3));
 }
 
 /// A menu that keeps clear of an area skill's reach goes beside the whole
@@ -93,10 +94,11 @@ fn a_menu_goes_beside_the_reach_it_keeps_clear_of() {
     assert_eq!(menu_origin(anchor, (10, 4)), (27, 7));
     // No reach: beside the tile, as every menu.
     assert_eq!(beside_all(tile, []), tile);
-    // At the view's right edge (the map's): left of the reach.
-    let edge = beside_all(Rect::new(64, 10, 2, 1), reach(64));
-    assert_eq!(edge, Rect::new(60, 8, 10, 5));
-    assert_eq!(menu_origin(edge, (10, 4)), (49, 7));
+    // At the view's right edge (the map's, 84): left of the reach.
+    let edge = beside_all(Rect::new(78, 10, 2, 1), reach(78));
+    assert_eq!(edge, Rect::new(74, 8, 10, 5));
+    assert_eq!(edge.x + edge.w, MAP_VIEW.w);
+    assert_eq!(menu_origin(edge, (10, 4)), (63, 7));
 }
 
 #[test]
@@ -104,18 +106,19 @@ fn the_menu_is_painted_one_cell_right_of_its_units_tile() {
     let mut c = ctx();
     let s = lord_menu(&mut c);
     let buf = render(&s, &c);
-    // The lord stands at (5, 5); its first item is level with its tile.
-    assert_eq!(cells(&buf, 15, 33, 10), "┌────────┐");
-    assert_eq!(cells(&buf, 16, 33, 10), "│ Attack │");
-    assert_eq!(cells(&buf, 17, 33, 10), "│ Arts   │");
-    assert_eq!(cells(&buf, 18, 33, 10), "│ Skill  │");
-    assert_eq!(cells(&buf, 19, 33, 10), "│ Item   │");
-    assert_eq!(cells(&buf, 20, 33, 10), "│ Equip  │");
-    assert_eq!(cells(&buf, 21, 33, 10), "│ Wait   │");
+    // The lord stands at (5, 5), in cells 38 and 39 (the camera's left
+    // column is -14); its first item is level with its tile.
+    assert_eq!(cells(&buf, 15, 41, 10), "┌────────┐");
+    assert_eq!(cells(&buf, 16, 41, 10), "│ Attack │");
+    assert_eq!(cells(&buf, 17, 41, 10), "│ Arts   │");
+    assert_eq!(cells(&buf, 18, 41, 10), "│ Skill  │");
+    assert_eq!(cells(&buf, 19, 41, 10), "│ Item   │");
+    assert_eq!(cells(&buf, 20, 41, 10), "│ Equip  │");
+    assert_eq!(cells(&buf, 21, 41, 10), "│ Wait   │");
     let p = &c.palette;
-    assert_eq!(buf.get(35, 16).unwrap().fg, p.get(UiColor::TextDim));
+    assert_eq!(buf.get(43, 16).unwrap().fg, p.get(UiColor::TextDim));
     assert_eq!(
-        buf.get(35, 21).unwrap().bg,
+        buf.get(43, 21).unwrap().bg,
         p.get(UiColor::PanelBorderFocus)
     );
     // The panel shows the lord.
@@ -140,11 +143,11 @@ fn a_menus_header_is_painted_in_its_top_border() {
         })
     };
     let buf = spent(false);
-    assert_eq!(cells(&buf, 15, 33, 18), "┌─ Iron Sword 0/20");
+    assert_eq!(cells(&buf, 15, 41, 18), "┌─ Iron Sword 0/20");
     let p = &c.palette;
-    assert_eq!(buf.get(36, 15).unwrap().fg, p.get(UiColor::TextHighlight));
-    assert_eq!(buf.get(47, 15).unwrap().fg, p.get(UiColor::Text));
-    assert_eq!(spent(true).get(47, 15).unwrap().fg, p.get(UiColor::HpLow));
+    assert_eq!(buf.get(44, 15).unwrap().fg, p.get(UiColor::TextHighlight));
+    assert_eq!(buf.get(55, 15).unwrap().fg, p.get(UiColor::Text));
+    assert_eq!(spent(true).get(55, 15).unwrap().fg, p.get(UiColor::HpLow));
 }
 
 #[test]
@@ -415,8 +418,8 @@ fn panel_text_fits_inside_the_border() {
         TEXT_X + i32::try_from(TEXT_W).unwrap(),
         SIDE_PANEL.x + SIDE_PANEL.w - 2
     );
-    // The bar ends well inside the border (column 99).
-    assert_eq!(HP_BAR_X + HP_BAR_CELLS, 93);
+    // The bar ends well inside the border (the panel's last column, 113).
+    assert_eq!(HP_BAR_X + HP_BAR_CELLS, SIDE_PANEL.x + 23);
 }
 
 #[test]
@@ -455,9 +458,9 @@ fn banners_take_their_phases_colour_and_are_centred_on_the_map() {
             lines: Vec::new(),
         });
     });
-    // A 24 × 6 box in the middle of the 70 × 30 map view.
+    // A 24 × 6 box in the middle of the 84 × 30 map view.
     let (x, y) = ((MAP_VIEW.w - BANNER_W) / 2, (MAP_VIEW.h - BANNER_H) / 2);
-    assert_eq!((x, y), (23, 12));
+    assert_eq!((x, y), (30, 12));
     assert_eq!(buf.get(x, y).unwrap().glyph, '╔');
     assert_eq!(cells(&buf, y + 2, x, BANNER_W), "║        DEFEAT        ║");
     assert_eq!(
@@ -603,7 +606,7 @@ fn a_note_is_a_strip_over_the_maps_bottom_row() {
 
 #[test]
 fn a_long_warning_wraps_in_a_box_inside_the_map() {
-    let text = "Save storage error: localStorage is turned off or blocked in this browser";
+    let text = "Save storage error: localStorage is turned off or blocked in this browser's privacy settings";
     let buf = bar(None, Some(MessageView::warning(text.to_owned())));
     // The box's bottom border is on the map's bottom row, its left on the
     // map's left edge, and nothing passes the map's right edge.
@@ -708,20 +711,21 @@ fn a_short_warning_is_a_box_of_three_rows() {
 
 #[test]
 fn a_note_wider_than_the_map_wraps_onto_a_second_row_above() {
-    // 69 characters: one more than the 68 a row of the map holds.
-    let text = format!("{} {}", "a".repeat(34), "b".repeat(34));
+    // 83 characters: one more than the 82 a row of the map holds.
+    assert_eq!(MAP_VIEW.w - 2, 82);
+    let text = format!("{} {}", "a".repeat(41), "b".repeat(41));
     let buf = bar(None, Some(MessageView::note(text)));
     let row = |y| cells(&buf, y, MAP_VIEW.x, MAP_VIEW.w);
     assert_eq!(
         row(HELP_BAR.y - 2).trim_end(),
-        format!(" {}", "a".repeat(34))
+        format!(" {}", "a".repeat(41))
     );
     assert_eq!(
         row(HELP_BAR.y - 1).trim_end(),
-        format!(" {}", "b".repeat(34))
+        format!(" {}", "b".repeat(41))
     );
-    // A note of 68 fits on one row.
-    let text = format!("{} {}", "a".repeat(34), "b".repeat(33));
+    // A note of 82 fits on one row.
+    let text = format!("{} {}", "a".repeat(41), "b".repeat(40));
     let buf = bar(None, Some(MessageView::note(text.clone())));
     let one = cells(&buf, HELP_BAR.y - 1, MAP_VIEW.x, MAP_VIEW.w);
     assert_eq!(one.trim_end(), format!(" {text}"));

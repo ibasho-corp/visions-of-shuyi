@@ -2,67 +2,67 @@
 source: crates/ui/tests/it/language.rs
 expression: h.snapshot_of(MAP_VIEW)
 ---
-╔═ VIX ══════════════════════════════════════════════════════════════╗
-║ ATTACK FORECAST                                            f CLOSE ║
-║ READ THIS BEFORE YOU SWING: DAMAGE, HIT CHANCE, AND WHO            ║
-║ STRIKES FIRST. PICK YOUR TARGET AND ATTACK, OR BACK OUT;           ║
-║ BACKING OUT DOESN'T SPEND THE TURN.                                ║
-║                                                                    ║
-║ PICK THE TARGET: ARROWS. ATTACK: f                                 ║
-║ BACK OUT: d                                                        ║
-╚════════════════════════════════════════════════════════════════════╝
-                                                                      
-                                                                      
-                    ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                      
-                    ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                      
-                    ≈≈≈≈≈≈====······Br..♣♣♣♣....                      
-                    ..≈≈≈≈..··..............╦╦..                      
-                    ....Ar····....Br..▓▓▓▓▓▓▓▓..                      
-                    ..♣♣··....╦╦..Lo..▓▓░░╦╦▓▓..                      
-                    ♣♣♣♣··MaKn........▓▓░░░░▓▓..                      
-                    ♣♣♠♠··..........Fr▓▓▓▓▐▌▓▓..                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
+╔═ VIX ════════════════════════════════════════════════════════════════════════════╗
+║ ATTACK FORECAST                                                          f CLOSE ║
+║ READ THIS BEFORE YOU SWING: DAMAGE, HIT CHANCE, AND WHO                          ║
+║ STRIKES FIRST. PICK YOUR TARGET AND ATTACK, OR BACK OUT;                         ║
+║ BACKING OUT DOESN'T SPEND THE TURN.                                              ║
+║                                                                                  ║
+║ PICK THE TARGET: ARROWS. ATTACK: f                                               ║
+║ BACK OUT: d                                                                      ║
+╚══════════════════════════════════════════════════════════════════════════════════╝
+                                                                                    
+                                                                                    
+                            ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                            
+                            ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                            
+                            ≈≈≈≈≈≈====······Br..♣♣♣♣....                            
+                            ..≈≈≈≈..··..............╦╦..                            
+                            ....Ar····....Br..▓▓▓▓▓▓▓▓..                            
+                            ..♣♣··....╦╦..Lo..▓▓░░╦╦▓▓..                            
+                            ♣♣♣♣··MaKn........▓▓░░░░▓▓..                            
+                            ♣♣♠♠··..........Fr▓▓▓▓▐▌▓▓..                            
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
+                                                                                    
 --- colours ---
-aabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-acbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccdeeeeeeca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-accccccccccccccccccddddddccccccccccdccccccccccccccccccccccccccccccccca
-acccccccccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccccca
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-ffffffffffffffffffffgggggghhhhiiiijjjjkkkkllllmmffffffffffffffffffffff
-ffffffffffffffffffffgggghhhhiiiinnoonnjjjjllllllffffffffffffffffffffff
-ffffffffffffffffffffgghhhhppppnnnnnnqqiijjjjiiiiffffffffffffffffffffff
-ffffffffffffffffffffiihhhhiinniiiiiiiiiiiiiirriiffffffffffffffffffffff
-ffffffffffffffffffffiiiissnnnniiiittiiuuuuuuuuiiffffffffffffffffffffff
-ffffffffffffffffffffiijjnniiiirriivviiuuwwrruuiiffffffffffffffffffffff
-ffffffffffffffffffffjjjjnnvvvviiiiiiiiuuwwwwuuiiffffffffffffffffffffff
-ffffffffffffffffffffjjkknniiiiiiiiiiqquuuuxxuuiiffffffffffffffffffffff
-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+aabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+acbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdeeeeeeca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+accccccccccccccccccddddddccccccccccdccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccdcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffgggggghhhhiiiijjjjkkkkllllmmffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffgggghhhhiiiinnoonnjjjjllllllffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffgghhhhppppnnnnnnqqiijjjjiiiiffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffiihhhhiinniiiiiiiiiiiiiirriiffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffiiiissnnnniiiittiiuuuuuuuuiiffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffiijjnniiiirriivviiuuwwrruuiiffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffjjjjnnvvvviiiiiiiiuuwwwwuuiiffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffjjkknniiiiiiiiiiqquuuuxxuuiiffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 --- legend ---
 a = fg:panel_border bg:panel_bg
 b = fg:text_highlight bg:panel_bg
@@ -89,25 +89,25 @@ v = fg:player bg:grass_bg
 w = fg:floor bg:floor_bg
 x = fg:wood bg:stone_bg
 --- overlays ---
-under 274,256 16x2  #360c08
-under 288,242 2x16  #360c08
-under 272,240 16x1  #e26458
-under 287,240 1x16  #e26458
-under 272,255 16x1  #e26458
-under 272,240 1x16  #e26458
-over  273,270 14x2  hp_high
-over  225,286 14x2  hp_high
-over  193,254 14x2  hp_high
-over  289,222 14x2  hp_high
-over  273,254 14x2  hp_high
-over  273,206 14x2  hp_high
-over  289,302 14x2  hp_high
-over  209,286 14x2  hp_high
-over  271,240 3x1  cursor
-over  271,240 1x3  cursor
-over  285,240 3x1  cursor
-over  287,240 1x3  cursor
-over  271,253 3x1  cursor
-over  271,251 1x3  cursor
-over  285,253 3x1  cursor
-over  287,251 1x3  cursor
+under 338,256 16x2  #360c08
+under 352,242 2x16  #360c08
+under 336,240 16x1  #e26458
+under 351,240 1x16  #e26458
+under 336,255 16x1  #e26458
+under 336,240 1x16  #e26458
+over  337,270 14x2  hp_high
+over  289,286 14x2  hp_high
+over  257,254 14x2  hp_high
+over  353,222 14x2  hp_high
+over  337,254 14x2  hp_high
+over  337,206 14x2  hp_high
+over  353,302 14x2  hp_high
+over  273,286 14x2  hp_high
+over  335,240 3x1  cursor
+over  335,240 1x3  cursor
+over  349,240 3x1  cursor
+over  351,240 1x3  cursor
+over  335,253 3x1  cursor
+over  335,251 1x3  cursor
+over  349,253 3x1  cursor
+over  351,251 1x3  cursor

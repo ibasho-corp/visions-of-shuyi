@@ -2,69 +2,69 @@
 source: crates/ui/tests/it/class_change.rs
 expression: h.snapshot()
 ---
-                                                                                                    
-  Class change                                                                                      
-  Test Knight  Guard  Lv 12                                                        Reclass Seal ×1  
-                                                                                            more →  
-  ╔══════════════════════╗┌──────────────────────┐┌──────────────────────┐┌──────────────────────┐  
-  ║ Archer               ║│ Brawler              ││ Cleric               ││ Mage                 │  
-  ║ Tier 1   new         ║│ Tier 1   new         ││ Tier 1   new         ││ Tier 1   new         │  
-  ║                      ║│                      ││                      ││                      │  
-  ║ Mov   4 → 5 foot     ║│ Mov   4 → 5 foot     ││ Mov   4 → 5 foot     ││ Mov   4 → 5 foot     │  
-  ║                      ║│                      ││                      ││                      │  
-  ║                      ║│                      ││                      ││                      │  
-  ║ Weapons              ║│ Weapons              ││ Weapons              ││ Weapons              │  
-  ║ Bow      E → D       ║│ Gauntlet E → D       ││ Gauntlet E           ││ Sword    E           │  
-  ║                      ║│                      ││                      ││                      │  
-  ║                      ║│                      ││                      ││                      │  
-  ║                      ║│                      ││                      ││                      │  
-  ║ Active               ║│ Active               ││ Active               ││ Active               │  
-  ║ Vault                ║│ Flurry               ││ Sanctuary            ││ Overcast             │  
-  ║                      ║│                      ││                      ││                      │  
-  ║ HP   28              ║│ HP   28              ││ HP   28              ││ HP   28              │  
-  ║ Str  11              ║│ Str  11              ││ Str  11              ││ Str  11              │  
-  ║ Mag   0              ║│ Mag   0              ││ Mag   0              ││ Mag   0              │  
-  ║ Dex   7              ║│ Dex   7              ││ Dex   7              ││ Dex   7              │  
-  ║ Spd   5              ║│ Spd   5              ││ Spd   5              ││ Spd   5              │  
-  ║ Def  99              ║│ Def  99              ││ Def  99              ││ Def  99              │  
-  ║ Res   0              ║│ Res   0              ││ Res   0              ││ Res   0              │  
-  ║                      ║│                      ││                      ││                      │  
-  ║                      ║│                      ││                      ││                      │  
-  ╚══════════════════════╝└──────────────────────┘└──────────────────────┘└──────────────────────┘  
-                                                                                                    
-                                                                                                    
+                                                                                                                  
+         Class change                                                                                             
+         Test Knight  Guard  Lv 12                                                        Reclass Seal ×1         
+                                                                                                   more →         
+         ╔══════════════════════╗┌──────────────────────┐┌──────────────────────┐┌──────────────────────┐         
+         ║ Archer               ║│ Brawler              ││ Cleric               ││ Mage                 │         
+         ║ Tier 1   new         ║│ Tier 1   new         ││ Tier 1   new         ││ Tier 1   new         │         
+         ║                      ║│                      ││                      ││                      │         
+         ║ Mov   4 → 5 foot     ║│ Mov   4 → 5 foot     ││ Mov   4 → 5 foot     ││ Mov   4 → 5 foot     │         
+         ║                      ║│                      ││                      ││                      │         
+         ║                      ║│                      ││                      ││                      │         
+         ║ Weapons              ║│ Weapons              ││ Weapons              ││ Weapons              │         
+         ║ Bow      E → D       ║│ Gauntlet E → D       ││ Gauntlet E           ││ Sword    E           │         
+         ║                      ║│                      ││                      ││                      │         
+         ║                      ║│                      ││                      ││                      │         
+         ║                      ║│                      ││                      ││                      │         
+         ║ Active               ║│ Active               ││ Active               ││ Active               │         
+         ║ Vault                ║│ Flurry               ││ Sanctuary            ││ Overcast             │         
+         ║                      ║│                      ││                      ││                      │         
+         ║ HP   28              ║│ HP   28              ││ HP   28              ││ HP   28              │         
+         ║ Str  11              ║│ Str  11              ││ Str  11              ││ Str  11              │         
+         ║ Mag   0              ║│ Mag   0              ││ Mag   0              ││ Mag   0              │         
+         ║ Dex   7              ║│ Dex   7              ││ Dex   7              ││ Dex   7              │         
+         ║ Spd   5              ║│ Spd   5              ││ Spd   5              ││ Spd   5              │         
+         ║ Def  99              ║│ Def  99              ││ Def  99              ││ Def  99              │         
+         ║ Res   0              ║│ Res   0              ││ Res   0              ││ Res   0              │         
+         ║                      ║│                      ││                      ││                      │         
+         ║                      ║│                      ││                      ││                      │         
+         ╚══════════════════════╝└──────────────────────┘└──────────────────────┘└──────────────────────┘         
+                                                                                                                  
+                                                                                                                  
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aabbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aacccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddddddaa
-aaeeeeeeeeeeeeeeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaa
-aaeghhhhhhgggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaegiiiiiiiiiiiigggggggggefgiiiiiiiiiiiigggggggggffgiiiiiiiiiiiigggggggggffgiiiiiiiiiiiigggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeghhhhhhhggggggggggggggefghhhhhhhggggggggggggggffghhhhhhhggggggggggggggffghhhhhhhggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeghhhhhhgggggggggggggggefghhhhhhgggggggggggggggffghhhhhhgggggggggggggggffghhhhhhgggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaa
-aaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaa
-aaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaa
-aaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaa
-aaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaa
-aaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaa
-aaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeeeeeeeeeeeeeeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaabbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaacccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddddddaaaaaaaaa
+aaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaaaaaaaaa
+aaaaaaaaaeghhhhhhgggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaa
+aaaaaaaaaegiiiiiiiiiiiigggggggggefgiiiiiiiiiiiigggggggggffgiiiiiiiiiiiigggggggggffgiiiiiiiiiiiigggggggggfaaaaaaaaa
+aaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaa
+aaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaa
+aaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaa
+aaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaa
+aaaaaaaaaeghhhhhhhggggggggggggggefghhhhhhhggggggggggggggffghhhhhhhggggggggggggggffghhhhhhhggggggggggggggfaaaaaaaaa
+aaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaa
+aaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaa
+aaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaa
+aaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaa
+aaaaaaaaaeghhhhhhgggggggggggggggefghhhhhhgggggggggggggggffghhhhhhgggggggggggggggffghhhhhhgggggggggggggggfaaaaaaaaa
+aaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaa
+aaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaa
+aaaaaaaaaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaaaaaaaaa
+aaaaaaaaaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaaaaaaaaa
+aaaaaaaaaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaaaaaaaaa
+aaaaaaaaaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaaaaaaaaa
+aaaaaaaaaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaaaaaaaaa
+aaaaaaaaaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaaaaaaaaa
+aaaaaaaaaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaaaaaaaaa
+aaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaa
+aaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaa
+aaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:text_highlight bg:black

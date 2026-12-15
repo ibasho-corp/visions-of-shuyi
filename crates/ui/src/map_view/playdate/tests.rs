@@ -174,7 +174,7 @@ fn the_playdate_screen_shows_24_by_15_tiles() {
     assert_eq!(s.view_tiles(Rect::new(0, 0, -4, -1)), (0, 0));
     // The PC's battle map area (the Playdate's battle uses its whole
     // screen, 1038).
-    assert_eq!(s.view_tiles(MAP_VIEW), (34, 30));
+    assert_eq!(s.view_tiles(MAP_VIEW), (41, 30));
     // It can't zoom.
     assert_eq!(s.zoom(), None);
     assert!(s.at_zoom(crate::settings::MapZoom::X2).is_none());

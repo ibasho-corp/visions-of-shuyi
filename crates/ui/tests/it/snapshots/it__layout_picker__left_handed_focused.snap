@@ -2,69 +2,69 @@
 source: crates/ui/tests/it/layout_picker.rs
 expression: h.snapshot()
 ---
-                                                                                                    
-                                          Pick your layout                                          
-                                                                                                    
-            ┌─ Right-handed ───────────────────────────────────────────────────────────┐            
-            │                                                                          │            
-            │                                                 arrows      move         │            
-            │                                                 f/Enter     select       │            
-            │  [q][w][e][r][t][y][u][i][o][p]       [↑]       d/Escape    back         │            
-            │   [a][s][d][f][g][h][j][k][l][;]   [←][↓][→]    a           prev unit    │            
-            │                                                 s           next unit    │            
-            │         [      Space      ]                     e           unit info    │            
-            │                                                 w           danger zone  │            
-            │                                                 Space       end turn     │            
-            │                                                 Shift+Space auto-end     │            
-            │                                                 r           rewind       │            
-            └──────────────────────────────────────────────────────────────────────────┘            
-                                                                                                    
-            ╔═ ► Left-handed ══════════════════════════════════════════════════════════╗            
-            ║                                                                          ║            
-            ║                                                 w a s d     move         ║            
-            ║                                                 j/Enter     select       ║            
-            ║  [q][w][e][r][t][y][u][i][o][p]       [↑]       k/Escape    back         ║            
-            ║   [a][s][d][f][g][h][j][k][l][;]   [←][↓][→]    ;           prev unit    ║            
-            ║                                                 l           next unit    ║            
-            ║         [      Space      ]                     i           unit info    ║            
-            ║                                                 o           danger zone  ║            
-            ║                                                 Space       end turn     ║            
-            ║                                                 Shift+Space auto-end     ║            
-            ║                                                 u           rewind       ║            
-            ╚══════════════════════════════════════════════════════════════════════════╝            
-                                                                                                    
+                                                                                                                  
+                                                 Pick your layout                                                 
+                                                                                                                  
+                   ┌─ Right-handed ───────────────────────────────────────────────────────────┐                   
+                   │                                                                          │                   
+                   │                                                 arrows      move         │                   
+                   │                                                 f/Enter     select       │                   
+                   │  [q][w][e][r][t][y][u][i][o][p]       [↑]       d/Escape    back         │                   
+                   │   [a][s][d][f][g][h][j][k][l][;]   [←][↓][→]    a           prev unit    │                   
+                   │                                                 s           next unit    │                   
+                   │         [      Space      ]                     e           unit info    │                   
+                   │                                                 w           danger zone  │                   
+                   │                                                 Space       end turn     │                   
+                   │                                                 Shift+Space auto-end     │                   
+                   │                                                 r           rewind       │                   
+                   └──────────────────────────────────────────────────────────────────────────┘                   
+                                                                                                                  
+                   ╔═ ► Left-handed ══════════════════════════════════════════════════════════╗                   
+                   ║                                                                          ║                   
+                   ║                                                 w a s d     move         ║                   
+                   ║                                                 j/Enter     select       ║                   
+                   ║  [q][w][e][r][t][y][u][i][o][p]       [↑]       k/Escape    back         ║                   
+                   ║   [a][s][d][f][g][h][j][k][l][;]   [←][↓][→]    ;           prev unit    ║                   
+                   ║                                                 l           next unit    ║                   
+                   ║         [      Space      ]                     i           unit info    ║                   
+                   ║                                                 o           danger zone  ║                   
+                   ║                                                 Space       end turn     ║                   
+                   ║                                                 Shift+Space auto-end     ║                   
+                   ║                                                 u           rewind       ║                   
+                   ╚══════════════════════════════════════════════════════════════════════════╝                   
+                                                                                                                  
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaccddddddddddddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaaa
-aaaaaaaaaaaacddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcaaaaaaaaaaaa
-aaaaaaaaaaaacdddddddddddddddddddddddddddddddddddddddddddddddddeeeeeedddddddddddddddddddcaaaaaaaaaaaa
-aaaaaaaaaaaacdddddddddddddddddddddddddddddddddddddddddddddddddfffffffddddddddddddddddddcaaaaaaaaaaaa
-aaaaaaaaaaaacddgfggfggfggfgggggggggggggggggggdddddddgegdddddddffffffffdddddddddddddddddcaaaaaaaaaaaa
-aaaaaaaaaaaacdddgfggfggfggfgggggggggggggggggggdddgeggeggegddddfddddddddddddddddddddddddcaaaaaaaaaaaa
-aaaaaaaaaaaacdddddddddddddddddddddddddddddddddddddddddddddddddfddddddddddddddddddddddddcaaaaaaaaaaaa
-aaaaaaaaaaaacdddddddddgggggggfffffgggggggdddddddddddddddddddddfddddddddddddddddddddddddcaaaaaaaaaaaa
-aaaaaaaaaaaacdddddddddddddddddddddddddddddddddddddddddddddddddfddddddddddddddddddddddddcaaaaaaaaaaaa
-aaaaaaaaaaaacdddddddddddddddddddddddddddddddddddddddddddddddddfffffddddddddddddddddddddcaaaaaaaaaaaa
-aaaaaaaaaaaacdddddddddddddddddddddddddddddddddddddddddddddddddfffffffffffddddddddddddddcaaaaaaaaaaaa
-aaaaaaaaaaaacdddddddddddddddddddddddddddddddddddddddddddddddddfddddddddddddddddddddddddcaaaaaaaaaaaa
-aaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaahhfffffffffffffffhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaa
-aaaaaaaaaaaahddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhaaaaaaaaaaaa
-aaaaaaaaaaaahdddddddddddddddddddddddddddddddddddddddddddddddddeeeeeeeddddddddddddddddddhaaaaaaaaaaaa
-aaaaaaaaaaaahdddddddddddddddddddddddddddddddddddddddddddddddddfffffffddddddddddddddddddhaaaaaaaaaaaa
-aaaaaaaaaaaahddggggeggggggggggggggfggfggfggfgdddddddgggdddddddffffffffdddddddddddddddddhaaaaaaaaaaaa
-aaaaaaaaaaaahdddgeggeggegggggggggggfggfggfggfgdddgggggggggddddfddddddddddddddddddddddddhaaaaaaaaaaaa
-aaaaaaaaaaaahdddddddddddddddddddddddddddddddddddddddddddddddddfddddddddddddddddddddddddhaaaaaaaaaaaa
-aaaaaaaaaaaahdddddddddgggggggfffffgggggggdddddddddddddddddddddfddddddddddddddddddddddddhaaaaaaaaaaaa
-aaaaaaaaaaaahdddddddddddddddddddddddddddddddddddddddddddddddddfddddddddddddddddddddddddhaaaaaaaaaaaa
-aaaaaaaaaaaahdddddddddddddddddddddddddddddddddddddddddddddddddfffffddddddddddddddddddddhaaaaaaaaaaaa
-aaaaaaaaaaaahdddddddddddddddddddddddddddddddddddddddddddddddddfffffffffffddddddddddddddhaaaaaaaaaaaa
-aaaaaaaaaaaahdddddddddddddddddddddddddddddddddddddddddddddddddfddddddddddddddddddddddddhaaaaaaaaaaaa
-aaaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaccddddddddddddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaacddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaacdddddddddddddddddddddddddddddddddddddddddddddddddeeeeeedddddddddddddddddddcaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaacdddddddddddddddddddddddddddddddddddddddddddddddddfffffffddddddddddddddddddcaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaacddgfggfggfggfgggggggggggggggggggdddddddgegdddddddffffffffdddddddddddddddddcaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaacdddgfggfggfggfgggggggggggggggggggdddgeggeggegddddfddddddddddddddddddddddddcaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaacdddddddddddddddddddddddddddddddddddddddddddddddddfddddddddddddddddddddddddcaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaacdddddddddgggggggfffffgggggggdddddddddddddddddddddfddddddddddddddddddddddddcaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaacdddddddddddddddddddddddddddddddddddddddddddddddddfddddddddddddddddddddddddcaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaacdddddddddddddddddddddddddddddddddddddddddddddddddfffffddddddddddddddddddddcaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaacdddddddddddddddddddddddddddddddddddddddddddddddddfffffffffffddddddddddddddcaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaacdddddddddddddddddddddddddddddddddddddddddddddddddfddddddddddddddddddddddddcaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaahhfffffffffffffffhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaahddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaahdddddddddddddddddddddddddddddddddddddddddddddddddeeeeeeeddddddddddddddddddhaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaahdddddddddddddddddddddddddddddddddddddddddddddddddfffffffddddddddddddddddddhaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaahddggggeggggggggggggggfggfggfggfgdddddddgggdddddddffffffffdddddddddddddddddhaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaahdddgeggeggegggggggggggfggfggfggfgdddgggggggggddddfddddddddddddddddddddddddhaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaahdddddddddddddddddddddddddddddddddddddddddddddddddfddddddddddddddddddddddddhaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaahdddddddddgggggggfffffgggggggdddddddddddddddddddddfddddddddddddddddddddddddhaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaahdddddddddddddddddddddddddddddddddddddddddddddddddfddddddddddddddddddddddddhaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaahdddddddddddddddddddddddddddddddddddddddddddddddddfffffddddddddddddddddddddhaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaahdddddddddddddddddddddddddddddddddddddddddddddddddfffffffffffddddddddddddddhaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaahdddddddddddddddddddddddddddddddddddddddddddddddddfddddddddddddddddddddddddhaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:text_highlight bg:black

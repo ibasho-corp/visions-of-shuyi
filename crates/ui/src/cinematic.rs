@@ -33,7 +33,7 @@ use trpg_content::{ImageId, Shot, ShotAction, Side, battle_campaign};
 use trpg_core::{BattleDef, GameMode, LEAD_ID, LeadGender, LeadProfile, Pos};
 
 use crate::color::UiColor;
-use crate::console::{ConsoleSizes, ConsoleSpec};
+use crate::console::ConsoleSpec;
 use crate::glyph_buffer::{Cell, GlyphBuffer, Rect};
 use crate::map_view::{MapScene, MapSkin, UnitView};
 use crate::screen::{Ctx, IdleMotion, Shuyi};
@@ -90,13 +90,20 @@ pub fn shot_skin(ctx: &Ctx) -> MapSkin {
     skin.at_zoom(MapZoom::X1).unwrap_or_else(|| skin.clone())
 }
 
+/// The console width, in pixels, the shots' zooms were chosen for: the
+/// PC's before it became 16:9 (ticket 0267). The PC's own console, 912
+/// pixels, shows a shot at its file's zoom with more of the map beside
+/// it; the Playdate's zoom is measured against this width, so its shots
+/// stay as ticket 1044 made them.
+const SHOTS_WIDTH_PX: i32 = 800;
+
 /// A map shot's zoom (`zoom` in its file, for the PC's console) on
-/// `console`: as many times smaller as the console is narrower, rounded
-/// half up, and at least 1. So a shot shows about as much of the map on
-/// the Playdate, half as wide (3× and 4× become 2×, 2× becomes 1×;
-/// ticket 1044), and stays whole steps.
+/// `console`: as many times smaller as the console is narrower than
+/// [`SHOTS_WIDTH_PX`], rounded half up, at least 1 and at most `zoom`. So
+/// a shot shows about as much of the map on the Playdate, half as wide (3×
+/// and 4× become 2×, 2× becomes 1×; ticket 1044), and stays whole steps.
 pub fn console_zoom(console: ConsoleSpec, zoom: u8) -> u8 {
-    let (pc, here) = (ConsoleSpec::PC.px().0, console.px().0);
+    let (pc, here) = (SHOTS_WIDTH_PX, console.px().0);
     let scaled = (i32::from(zoom) * here + pc / 2) / pc.max(1);
     u8::try_from(scaled.clamp(1, i32::from(zoom.max(1)))).unwrap_or(zoom)
 }
