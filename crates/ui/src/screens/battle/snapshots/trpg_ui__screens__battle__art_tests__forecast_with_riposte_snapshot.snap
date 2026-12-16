@@ -31,6 +31,19 @@ expression: "snap(&render(&s, &c), &c, SIDE_PANEL)"
 ║                            ║
 ║                            ║
 ║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
 ╚════ Left/Right weapon ═════╝
 --- colours ---
 aaaaaaaaaabbbbbbbbbbaaaaaaaaaa
@@ -51,6 +64,19 @@ acaaaaaaaaaaaaaaaaaaaaaaaaaaca
 acccccccccccfffffcccccccccccca
 acccccccccccccccccccccccccccca
 aciiiiiiiiiiiiiiiiiiiiicccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
 acccccccccccccccccccccccccccca
 acccccccccccccccccccccccccccca
 acccccccccccccccccccccccccccca

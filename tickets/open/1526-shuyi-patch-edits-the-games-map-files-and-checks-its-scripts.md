@@ -1,5 +1,5 @@
 ---
-id: "1522"
+id: "1526"
 title: "`shuyi patch` edits the game's `.map` files by their value, and checks its `.dlg` files by the game's rules"
 type: infra
 milestone: M0 Foundation
@@ -11,7 +11,7 @@ nick_input: none
 completed:
 ---
 
-# 1522 — `shuyi patch` edits the game's `.map` files by their value, and checks its `.dlg` files by the game's rules
+# 1526 — `shuyi patch` edits the game's `.map` files by their value, and checks its `.dlg` files by the game's rules
 
 ## Context
 

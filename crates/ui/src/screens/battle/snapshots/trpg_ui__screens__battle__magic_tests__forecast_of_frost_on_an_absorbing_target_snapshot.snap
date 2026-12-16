@@ -31,6 +31,19 @@ expression: "snap(&render(&s, &c), &c, SIDE_PANEL)"
 ║                            ║
 ║                            ║
 ║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
 ╚════════════════════════════╝
 --- colours ---
 aaaaaaaaaabbbbbbbbbbaaaaaaaaaa
@@ -47,6 +60,19 @@ accccccccccfccfcccccccccccccca
 acccccccccccccfcfcccccccccccca
 acaaaaaaaaaaaaaaaaaaaaaaaaaaca
 acccccccccccfffffcccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
 acccccccccccccccccccccccccccca
 acccccccccccccccccccccccccccca
 acccccccccccccccccccccccccccca

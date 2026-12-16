@@ -13,6 +13,7 @@ use super::BattleScreen;
 use super::ai_phase::{AiAction, PACING, Pacing};
 use super::layout::MAP_VIEW;
 use super::mode::Mode;
+use super::testing::{BIG, SMALL_ORIGIN, VIEW_TILES, big_map};
 use super::testing::{Stacked, battle, quick_units, skirmish, vaulted};
 use super::testing::{p, quick, step};
 use super::walk::{SPRITE_HELD_WALK_TILES_PER_S, SPRITE_WALK_TILES_PER_S};
@@ -60,11 +61,16 @@ fn browsing_shows_the_terrain_the_units_and_the_cursor() {
     c.clock_s = -3.0;
     assert_eq!(s.scene(&c).clock_ms, 0);
     c.clock_s = 0.0;
-    // `test_small` (14 × 8) centred in the glyph skin's 35 × 30 tiles.
-    assert_eq!((scene.origin, scene.size), (p(-10, -11), (35, 30)));
-    assert_eq!(scene.tiles.len(), 35 * 30);
+    // `test_small` (14 × 8) centred in the glyph skin's view.
+    assert_eq!((scene.origin, scene.size), (SMALL_ORIGIN, VIEW_TILES));
+    let (w, h) = VIEW_TILES;
+    assert_eq!(scene.tiles.len(), usize::try_from(w * h).unwrap());
     let map = &s.state().map().tiles;
-    for pos in (-11..19).flat_map(|y| (-10..25).map(move |x| p(x, y))) {
+    let (xs, ys) = (
+        SMALL_ORIGIN.x..SMALL_ORIGIN.x + w,
+        SMALL_ORIGIN.y..SMALL_ORIGIN.y + h,
+    );
+    for pos in ys.flat_map(|y| xs.clone().map(move |x| p(x, y))) {
         let tile = scene.tile(pos).unwrap();
         assert_eq!(tile.terrain, map.get(pos).copied(), "{pos:?}");
         assert!(scene.tints_at(pos).is_empty(), "{pos:?}");
@@ -407,15 +413,23 @@ fn narrow_skin() -> MapSkin {
     MapSkin::new(Rc::new(Narrow), Units::Glyph)
 }
 
-/// The Quick Battle's units on a 64 × 40 plain, the lord at (30, 20), the
-/// knight at (34, 20) and the archer at (35, 20).
+/// Where [`big_battle`]'s lord stands: 9 tiles right of and 5 below the
+/// glyph skin's view's middle, so the view centred on it starts at (9, 5).
+const LORD: Pos = Pos::new(VIEW_TILES.0 / 2 + 9, VIEW_TILES.1 / 2 + 5);
+
+/// `LORD` moved `dx` tiles right and `dy` down.
+fn from_lord(dx: i32, dy: i32) -> Pos {
+    p(LORD.x + dx, LORD.y + dy)
+}
+
+/// The Quick Battle's units on a plain bigger than the view ([`BIG`]),
+/// the lord at [`LORD`], the knight 4 tiles right of it and the archer 5.
 fn big_battle(c: &Ctx) -> BattleScreen {
     let (_, mut units) = quick_units(c);
-    units[0].pos = p(30, 20);
-    units[1].pos = p(34, 20);
-    units[2].pos = p(35, 20);
-    let map = BattleMap::new("Big", Grid::filled(64, 40, TerrainId(0)));
-    BattleScreen::new(battle(c, map, units))
+    units[0].pos = LORD;
+    units[1].pos = from_lord(4, 0);
+    units[2].pos = from_lord(5, 0);
+    BattleScreen::new(battle(c, big_map(), units))
 }
 
 /// The sides the map goes on past in `s`'s scene: left, right, up, down.
@@ -424,7 +438,7 @@ fn more(s: &BattleScreen, c: &Ctx) -> [bool; 4] {
     [m.left(), m.right(), m.up(), m.down()]
 }
 
-/// On a map bigger than the view (64 × 40 under the glyph skin's 35 × 30),
+/// On a map bigger than the view ([`BIG`] under the glyph skin's view),
 /// the scene says which sides the map goes on past (ticket 0449): at the
 /// left edge, in the middle and at the right edge, and the same down the
 /// map; only while the player browses. The Quick Battle's map fits: none.
@@ -438,15 +452,15 @@ fn the_scene_says_where_the_map_goes_on_past_the_view_while_browsing() {
             step(s, &mut c, &[key]);
         }
     };
-    // The lord at (30, 20), the view round it.
+    // The lord at [`LORD`], the view round it.
     assert_eq!(more(&s, &ctx()), [true; 4]);
-    go(&mut s, Action::CursorLeft, 30);
+    go(&mut s, Action::CursorLeft, LORD.x);
     assert_eq!(more(&s, &ctx()), [false, true, true, true]);
-    go(&mut s, Action::CursorRight, 63);
+    go(&mut s, Action::CursorRight, BIG.0 - 1);
     assert_eq!(more(&s, &ctx()), [true, false, true, true]);
-    go(&mut s, Action::CursorUp, 20);
+    go(&mut s, Action::CursorUp, LORD.y);
     assert_eq!(more(&s, &ctx()), [true, false, false, true]);
-    go(&mut s, Action::CursorDown, 39);
+    go(&mut s, Action::CursorDown, BIG.1 - 1);
     assert_eq!(more(&s, &ctx()), [true, false, true, false]);
     // The map menu: the arrows go.
     go(&mut s, Action::Cancel, 1);
@@ -464,7 +478,8 @@ fn the_scene_has_the_terrain_round_the_view_and_the_maps_look() {
     let s = quick();
     let scene = s.scene(&c);
     assert_eq!(scene.look, MapLook::default());
-    assert_eq!(scene.rim.len(), 2 * 37 + 2 * 30);
+    let rim = 2 * (VIEW_TILES.0 + 2) + 2 * VIEW_TILES.1;
+    assert_eq!(scene.rim.len(), usize::try_from(rim).unwrap());
     assert!(scene.rim.iter().all(Option::is_none));
     // A map bigger than the view, with a column of forest just left of
     // it and a row of water just below: the ring has them.
@@ -511,15 +526,16 @@ fn the_view_is_as_big_as_the_skin_says() {
     let mut c = ctx();
     c.game.map_skin = narrow_skin();
     let mut s = big_battle(&c);
-    // The screen starts with the default skin's 35 × 30 tiles in mind…
-    assert_eq!(s.camera().origin, p(13, 5));
+    // The screen starts with the default skin's view in mind…
+    assert_eq!(s.camera().origin, p(9, 5));
     // …but its first frame is already this skin's: centred on the cursor.
     let scene = s.scene(&c);
-    assert_eq!((scene.origin, scene.size), (p(25, 16), (10, 8)));
+    let centred = from_lord(-5, -4);
+    assert_eq!((scene.origin, scene.size), (centred, (10, 8)));
     assert_eq!(scene.tiles.len(), 80);
     let ids: Vec<u32> = scene.units.iter().map(|u| u.id.0).collect();
     assert_eq!(ids, [1, 2], "the archer is one tile off the view");
-    assert_eq!(scene.cursor.map(|c| c.pos), Some(p(30, 20)));
+    assert_eq!(scene.cursor.map(|c| c.pos), Some(LORD));
     // Only those tiles are drawn: the top-left 20 × 8 cells of the map view.
     let stale = Cell::new('x', Rgb::new(1, 2, 3), Rgb::new(1, 2, 3));
     let mut buf = GlyphBuffer::with_spec(ConsoleSpec::PC, stale);
@@ -530,26 +546,27 @@ fn the_view_is_as_big_as_the_skin_says() {
     assert_eq!(buf.get(20, 7), Some(&blank));
     assert_eq!(buf.get(19, 8), Some(&blank));
     assert_eq!(buf.get(MAP_VIEW.w - 1, MAP_VIEW.h - 1), Some(&blank));
-    // The lord at (30, 20): tile (5, 4) of the view, cells 10 and 11.
+    // The lord: tile (5, 4) of the view, cells 10 and 11.
     assert_eq!(buf.get(10, 4).map(|c| c.glyph), Some('L'));
     // An update keeps the camera for that view…
     step(&mut s, &mut c, &[]);
-    assert_eq!(s.camera().origin, p(25, 16));
-    assert_eq!(s.scene(&c).origin, p(25, 16));
+    assert_eq!(s.camera().origin, centred);
+    assert_eq!(s.scene(&c).origin, centred);
     // …and it follows the cursor 3 tiles from the edges of 10 × 8.
     step(&mut s, &mut c, &[Action::CursorRight; 4]);
-    assert_eq!(s.cursor().pos, p(34, 20));
-    assert_eq!(s.camera().origin, p(28, 16));
+    assert_eq!(s.cursor().pos, from_lord(4, 0));
+    let followed = from_lord(-2, -4);
+    assert_eq!(s.camera().origin, followed);
     let scene = s.scene(&c);
-    assert_eq!(scene.origin, p(28, 16));
+    assert_eq!(scene.origin, followed);
     assert_eq!(scene.units.len(), 3);
     // Back to the default skin: fitted again, around the cursor.
     c.game.map_skin = MapSkin::glyph();
     let scene = s.scene(&c);
-    assert_eq!((scene.origin, scene.size), (p(17, 5), (35, 30)));
-    assert_eq!(s.camera().origin, p(28, 16));
+    assert_eq!((scene.origin, scene.size), (p(13, 5), VIEW_TILES));
+    assert_eq!(s.camera().origin, followed);
     step(&mut s, &mut c, &[]);
-    assert_eq!(s.camera().origin, p(17, 5));
+    assert_eq!(s.camera().origin, p(13, 5));
 }
 
 #[test]
@@ -557,13 +574,13 @@ fn a_skin_switch_refits_the_kept_camera_and_an_ai_pan() {
     let mut c = ctx();
     let mut s = big_battle(&c);
     step(&mut s, &mut c, &[]);
-    assert_eq!(s.camera().origin, p(13, 5));
+    assert_eq!(s.camera().origin, p(9, 5));
     // As if the player phase had ended with the cursor on the lord, and
     // an enemy's action were panning over to the archer's tile.
-    s.player_view = Some((p(30, 20), s.camera));
+    s.player_view = Some((LORD, s.camera));
     let before = s.state.units().to_vec();
     let archer = before[2].id;
-    s.cursor.jump(p(60, 35));
+    s.cursor.jump(p(BIG.0 - 4, BIG.1 - 5));
     let pan = (s.camera.origin, p(29, 10));
     let action = AiAction::new(archer, before, pan, vec![], Mode::default(), PACING);
     let walk_start = action.walk_start();
@@ -571,19 +588,22 @@ fn a_skin_switch_refits_the_kept_camera_and_an_ai_pan() {
     // The debug menu switches to a skin showing 10 × 8 tiles.
     c.game.map_skin = narrow_skin();
     s.begin_frame(&c, 0.0);
-    // The camera centres on the cursor; the kept one on the kept cursor.
-    assert_eq!(s.camera().origin, p(54, 31));
-    assert_eq!(s.player_view.map(|(_, c)| c.origin), Some(p(25, 16)));
-    // The pan goes from there to show the archer at (35, 20) 3 tiles from
-    // the edges, in the same time.
+    // The camera centres on the cursor (kept on the map: its last 10
+    // columns); the kept one on the kept cursor.
+    let centred = p(BIG.0 - 10, BIG.1 - 9);
+    assert_eq!(s.camera().origin, centred);
+    let kept = Some(from_lord(-5, -4));
+    assert_eq!(s.player_view.map(|(_, c)| c.origin), kept);
+    // The pan goes from there to show the archer 3 tiles from the edges,
+    // in the same time.
     let Mode::AiAction(a) = &s.mode else {
         panic!("{:?}", s.mode);
     };
     let mut a = a.as_ref().clone();
-    assert_eq!(a.camera(), p(54, 31));
+    assert_eq!(a.camera(), centred);
     assert!((a.walk_start() - walk_start).abs() < 1e-6);
     a.tick(PACING.pan, false);
-    assert_eq!(a.camera(), p(32, 17));
+    assert_eq!(a.camera(), from_lord(5 - 3, -3));
     // The same size again changes nothing.
     let kept = (s.camera, s.player_view);
     s.begin_frame(&c, 0.0);
@@ -601,10 +621,10 @@ fn menus_open_beside_the_tile_where_the_skin_has_it() {
     let mut buf = GlyphBuffer::with_spec(ConsoleSpec::PC, stale);
     s.draw(&c, &mut buf);
     // The cursor's tile is at cells (10, 4) and (11, 4) in this view (it
-    // would be at (34, 15) in the default one): the menu's box starts one
+    // would be at (42, 15) in the default one): the menu's box starts one
     // cell right of it, one row up.
     assert_eq!(buf.get(13, 3).map(|c| c.glyph), Some('┌'));
-    assert_eq!(buf.get(37, 14).map(|c| c.glyph), Some(' '));
+    assert_eq!(buf.get(45, 14).map(|c| c.glyph), Some(' '));
 }
 
 proptest! {
@@ -617,7 +637,7 @@ proptest! {
     /// visible tile.
     #[test]
     fn scene_units_are_visible(
-        spots in prop::collection::vec((0..64i32, 0..6i32), 6),
+        spots in prop::collection::vec((0..BIG.0, 0..6i32), 6),
         keys in prop::collection::vec(0usize..7, 0..40),
         narrow in any::<bool>(),
     ) {
@@ -639,15 +659,14 @@ proptest! {
         for ((unit, (x, dy)), band) in units.iter_mut().zip(spots).zip(0..) {
             unit.pos = p(x, band * 6 + dy);
         }
-        let map = BattleMap::new("Big", Grid::filled(64, 40, TerrainId(0)));
-        let mut s = BattleScreen::new(battle(&c, map, units));
+        let mut s = BattleScreen::new(battle(&c, big_map(), units));
         for key in std::iter::once(None).chain(keys.into_iter().map(Some)) {
             if let Some(key) = key {
                 s.update(&mut c, &FrameInput::new(vec![KEYS[key]], 0.1, vec![]));
             }
             let scene = s.scene(&c);
             let (w, h) = scene.size;
-            prop_assert_eq!((w, h), if narrow { (10, 8) } else { (35, 30) });
+            prop_assert_eq!((w, h), if narrow { (10, 8) } else { VIEW_TILES });
             prop_assert_eq!(scene.tiles.len(), usize::try_from(w * h).unwrap());
             for u in &scene.units {
                 prop_assert!(scene.contains(u.pos), "{:?} in {:?}", u, s.mode());

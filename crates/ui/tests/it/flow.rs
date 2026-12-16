@@ -308,8 +308,8 @@ fn bonus(t: &TallyView) -> Option<(&str, u32)> {
 /// Whether some row of the screen contains `text`.
 fn shows(h: &Harness, text: &str) -> bool {
     let buf = h.game().buffer();
-    (0..32).any(|y| {
-        (0..100)
+    (0..trpg_ui::console::PC_ROWS).any(|y| {
+        (0..trpg_ui::console::PC_COLS)
             .map(|x| buf.get(x, y).map_or(' ', |c| c.glyph))
             .collect::<String>()
             .contains(text)

@@ -201,7 +201,8 @@ fn a_message_goes_under_the_panel() {
     let mut buf = stale(&c);
     paint_slots(&c, &with, &mut buf);
     assert_eq!(row(&buf, MESSAGE_ROW).trim(), "Could not save");
-    assert_eq!(MESSAGE_ROW, 28);
+    // A row under the panel, the help line's gap and the help under it.
+    assert_eq!(MESSAGE_ROW, crate::console::PC_ROWS - 4);
     assert!(!shows(
         &{
             let mut buf = stale(&c);

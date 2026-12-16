@@ -1,5 +1,5 @@
 ---
-id: "1523"
+id: "1527"
 title: "A `ship:` bar in `play.ron`, checked by `cargo shuyi verify --complete` before a release"
 type: infra
 milestone: M0 Foundation
@@ -11,7 +11,7 @@ nick_input: none
 completed:
 ---
 
-# 1523 — A `ship:` bar in `play.ron`, checked by `cargo shuyi verify --complete` before a release
+# 1527 — A `ship:` bar in `play.ron`, checked by `cargo shuyi verify --complete` before a release
 
 ## Context
 

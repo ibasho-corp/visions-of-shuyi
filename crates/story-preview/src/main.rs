@@ -38,8 +38,9 @@ const _: () = assert!(
      alone, with `-p trpg-story-preview` (ADR-0057)"
 );
 
-/// The game's window: its console at 2x plus a margin (ticket 1283).
-const WINDOW: Window = Window::console(APP.name, ConsoleSpec::PC, 2, 40).with_icon(APP.window_icon);
+/// The game's window: its console at 1x (1280 x 720) plus a margin
+/// (tickets 1283, 0267).
+const WINDOW: Window = Window::console(APP.name, ConsoleSpec::PC, 1, 40).with_icon(APP.window_icon);
 
 /// The folder of scripts a writer's clone of the mirror has at its root.
 const DIALOGUE: &str = "dialogue";

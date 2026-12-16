@@ -126,11 +126,12 @@ mod tests {
 
     #[test]
     fn the_box_covers_the_map_and_the_panel_and_the_text_fits() {
-        assert_eq!(AREA, Rect::new(0, 0, 100, 30));
+        assert_eq!(AREA, Rect::new(0, 0, crate::console::PC_COLS, MAP_VIEW.h));
         // The picture's frame ends on the list's last row; the text above
-        // it has 9 rows, a blank row before the frame.
-        assert_eq!(PICTURE, Rect::new(37, 15, 32, 12));
-        assert_eq!(PICTURE_TEXT_ROWS, 9);
+        // it has the rest less 4, a blank row before the frame.
+        assert_eq!(PICTURE, Rect::new(37, AREA.h - 15, 32, 12));
+        assert_eq!(PICTURE.y + PICTURE.h, TOP_ROW + LIST_ROWS - 1);
+        assert_eq!(PICTURE_TEXT_ROWS, AREA.h - 21);
         // A text line of 60 cells ends inside the right border.
         let line = i32::try_from(trpg_content::tip::MAX_LINE_CHARS).unwrap();
         assert!(TEXT_X + line < AREA.x + AREA.w - 1);
@@ -155,10 +156,13 @@ mod tests {
         use crate::Rgb;
         use crate::console::{ConsoleSizes, ConsoleSpec};
         let c = crate::screen::tests::ctx();
+        // 14 topics more than the list has rows.
+        let rows = usize::try_from(LIST_ROWS).unwrap();
+        let n = rows + 14;
         let paint_at = |focus: usize, first: usize| {
             let view = GuidesView {
                 title: "G".into(),
-                topics: (0..40).map(|i| format!("t{i}")).collect(),
+                topics: (0..n).map(|i| format!("t{i}")).collect(),
                 focus,
                 first,
                 heading: "Head".into(),
@@ -171,15 +175,15 @@ mod tests {
             buf
         };
         let last = TOP_ROW + LIST_ROWS - 1;
-        assert_eq!(last, 27);
+        assert_eq!(last, AREA.h - 3);
         let top = paint_at(0, 0);
         assert!(row(&top, TOP_ROW).contains("t0 "));
-        assert!(row(&top, last).contains("t25 "));
+        assert!(row(&top, last).contains(&format!("t{} ", rows - 1)));
         assert!(!row(&top, last + 1).contains('t'));
         assert!(row(&top, AREA.h - 1).starts_with("╚═══"));
-        let end = paint_at(39, 14);
+        let end = paint_at(n - 1, 14);
         assert!(row(&end, TOP_ROW).contains("t14 "));
-        assert!(row(&end, last).contains("t39 "));
+        assert!(row(&end, last).contains(&format!("t{} ", n - 1)));
         // The heading, a blank row, then the text.
         assert!(row(&top, TOP_ROW).contains("Head"));
         assert!(!row(&top, TOP_ROW + 1).contains("one"));
@@ -212,8 +216,9 @@ mod tests {
         crate::frames::guard_tests::assert_apart(&buf, &[]);
         // Ticket 1382: the cursor on the focused topic, the second; 1460:
         // the list as long, its last row over the bottom border.
+        let rows = usize::try_from(LIST_ROWS).unwrap();
         let all = GuidesView {
-            topics: (0..40).map(|i| format!("t{i}")).collect(),
+            topics: (0..rows + 14).map(|i| format!("t{i}")).collect(),
             focus: 1,
             ..view
         };
@@ -222,7 +227,8 @@ mod tests {
         let row = Rect::new(LIST_X - 1, TOP_ROW + 2, LIST_W + 2, 1);
         crate::frames::tests::assert_cursor_on(&buf, row);
         let bottom = AREA_FRAMED.y + AREA_FRAMED.h - 1;
-        assert!(self::row(&buf, bottom - 1).contains("t25 "));
+        let last = format!("t{} ", rows - 1);
+        assert!(self::row(&buf, bottom - 1).contains(&last));
         assert!(!self::row(&buf, bottom).contains('t'));
         // The topic's picture comes down with the box, its frame's top-left
         // a row lower than in the glyph look.

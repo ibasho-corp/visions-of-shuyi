@@ -24,7 +24,7 @@ use crate::support::{skip_scenes, state as battle};
 
 /// The screen over the text box: the place, the faces and the scene's
 /// caption. A snapshot shows these alone, not the talk or its keys (1290).
-const PLACE: Rect = Rect::new(0, 0, 100, TEXT_BOX.y);
+const PLACE: Rect = Rect::new(0, 0, trpg_ui::console::PC_COLS, TEXT_BOX.y);
 
 /// The dialogue screen playing (a battle's, or the game flow's).
 fn dialogue(h: &Harness) -> &DialogueScreen {
@@ -43,7 +43,7 @@ fn place(h: &Harness) -> Option<MapScene> {
 /// centred on `centre` with `ctx`'s map skin.
 fn field(ctx: &Ctx, centre: Pos) -> MapScene {
     let def = &ctx.game.content.battles["ch01"];
-    let view = ctx.game.map_skin.view_tiles(Rect::new(0, 0, 100, 32));
+    let view = ctx.game.map_skin.view_tiles(trpg_ui::console::PC_SCREEN);
     Place::of_battle(&ctx.game.content, def).scene(centre, view)
 }
 
@@ -102,7 +102,7 @@ fn chapter_1s_victory_scene_is_drawn_over_its_battles_field() {
 /// Map file `map` as the whole screen shows it centred on `centre` with
 /// `ctx`'s map skin.
 fn map_place(ctx: &Ctx, map: &str, centre: Pos) -> MapScene {
-    let view = ctx.game.map_skin.view_tiles(Rect::new(0, 0, 100, 32));
+    let view = ctx.game.map_skin.view_tiles(trpg_ui::console::PC_SCREEN);
     Place::of_map(&ctx.game.content.maps[map]).scene(centre, view)
 }
 
@@ -174,8 +174,11 @@ fn the_battle_map_behind_a_battles_scene_is_darkened() {
     assert!(dialogue(&h).view(h.game().ctx()).overlay);
     let during = h.game().buffer();
     let mut terrain = 0;
-    // Between the portraits' frames, above the text box.
-    for (x, y) in (2..19).flat_map(|y| (36..64).map(move |x| (x, y))) {
+    // Between the portraits' frames (34 cells each and a cell from the
+    // screen's sides), above their plates and the text box.
+    let (cols, rows) = (trpg_ui::console::PC_COLS, trpg_ui::console::PC_ROWS);
+    let between = 36..cols - 35;
+    for (x, y) in (2..rows - 13).flat_map(|y| between.clone().map(move |x| (x, y))) {
         let (Some(was), Some(now)) = (before.get(x, y), during.get(x, y)) else {
             continue;
         };

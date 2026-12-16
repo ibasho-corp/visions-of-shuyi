@@ -1,5 +1,5 @@
 ---
-id: "1524"
+id: "1528"
 title: "`trpg-content`'s tests build with the `private-assets` feature alone"
 type: bug
 milestone: M0 Foundation
@@ -11,7 +11,7 @@ nick_input: none
 completed:
 ---
 
-# 1524 — `trpg-content`'s tests build with the `private-assets` feature alone
+# 1528 — `trpg-content`'s tests build with the `private-assets` feature alone
 
 ## Context
 

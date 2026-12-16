@@ -17,20 +17,23 @@ fn drawn(s: &ResultsScreen) -> GlyphBuffer {
         c.palette.get(UiColor::Text),
         c.palette.get(UiColor::Text),
     );
-    let mut buf = GlyphBuffer::new(100, 32, blank);
+    let mut buf = GlyphBuffer::with_spec(
+        <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
+        blank,
+    );
     s.draw(&c, &mut buf);
     buf
 }
 
 fn row_text(buf: &GlyphBuffer, y: i32) -> String {
-    let row: String = (0..100)
+    let row: String = (0..crate::console::PC_COLS)
         .map(|x| buf.get(x, y).map_or(' ', |c| c.glyph))
         .collect();
     row.trim().to_owned()
 }
 
 fn shows(buf: &GlyphBuffer, text: &str) -> bool {
-    (0..32).any(|y| row_text(buf, y).contains(text))
+    (0..crate::console::PC_ROWS).any(|y| row_text(buf, y).contains(text))
 }
 
 #[test]
@@ -52,7 +55,10 @@ fn the_leads_level_up_page_shows_the_face_the_player_picked() {
             c.palette.get(UiColor::Text),
             c.palette.get(UiColor::Text),
         );
-        let mut buf = GlyphBuffer::new(100, 32, blank);
+        let mut buf = GlyphBuffer::with_spec(
+            <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
+            blank,
+        );
         s.draw(&c, &mut buf);
         assert!(shows(&buf, "LEVEL UP!"));
         assert!(shows_face_of(&buf, &c, face), "{face}");
@@ -69,7 +75,8 @@ fn the_level_up_page_is_moved_from_the_map_view_to_the_middle_of_the_screen() {
     press(&mut s, Action::Confirm);
     let buf = drawn(&s);
     assert!(!shows(&buf, "Gold for clearing the map"));
-    let x = LEVEL_TEXT_X + 15;
+    // The map view's page in the middle of the screen's width.
+    let x = LEVEL_TEXT_X + (crate::console::PC_COLS - MAP_VIEW.w) / 2;
     let banner: String = (x..x + 9)
         .map(|x| buf.get(x, LEVEL_BANNER_ROW).unwrap().glyph)
         .collect();
@@ -218,9 +225,8 @@ fn the_picture_look_frames_the_panel() {
     let s0 = state();
     let c = crate::frames::tests::framed_ctx();
     let s = ResultsScreen::new(&rewards(&s0), (&s0, Words::ENGLISH), 3, 500);
-    let mut buf = GlyphBuffer::new(
-        100,
-        32,
+    let mut buf = GlyphBuffer::with_spec(
+        <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
         Cell::new(
             ' ',
             crate::color::Rgb::new(0, 0, 0),

@@ -24,19 +24,20 @@ fn as_keys(h: &mut Harness) -> String {
 fn help_rows(h: &Harness) -> String {
     let buf = h.game().buffer();
     let row = |y| {
-        let row: String = (0..100)
+        let row: String = (0..trpg_ui::console::PC_COLS)
             .map(|x| buf.get(x, y).map_or(' ', |c| c.glyph))
             .collect();
         crate::unpadded(row.trim().trim_end_matches("F2 debug"))
     };
-    format!("{}\n{}", row(30), row(31))
+    let rows = trpg_ui::console::PC_ROWS;
+    format!("{}\n{}", row(rows - 2), row(rows - 1))
 }
 
 /// Whether some row of the screen contains `text`.
 fn shows(h: &Harness, text: &str) -> bool {
     let buf = h.game().buffer();
-    (0..32).any(|y| {
-        let row: String = (0..100)
+    (0..trpg_ui::console::PC_ROWS).any(|y| {
+        let row: String = (0..trpg_ui::console::PC_COLS)
             .map(|x| buf.get(x, y).map_or(' ', |c| c.glyph))
             .collect();
         row.contains(text)

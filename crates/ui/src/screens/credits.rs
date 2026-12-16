@@ -35,7 +35,8 @@ use crate::widgets::word_wrap;
 pub const TITLE: &str = "credits.title";
 
 /// Rows of the list on screen at once.
-const LIST_H: usize = 25;
+#[allow(clippy::cast_sign_loss)] // a console has rows
+const LIST_H: usize = (crate::console::PC_ROWS - 7) as usize;
 
 /// Seconds between rows while the list rolls by itself (*tunable*): an
 /// entry is three rows, so one goes by every second and a half.
@@ -61,11 +62,15 @@ pub fn heading(group: CreditGroup) -> &'static str {
 /// to. (The skin indents each kind; a test of the skin pins these to its
 /// panel.)
 fn width(kind: CreditRowKind) -> usize {
-    match kind {
-        CreditRowKind::Heading => 91,
-        CreditRowKind::Entry => 89,
-        CreditRowKind::Detail => 87,
-    }
+    // The panel spans the console less two columns each side; each kind
+    // is indented two more than the one before.
+    let inside = crate::console::PC_COLS - 9;
+    let indent = match kind {
+        CreditRowKind::Heading => 0,
+        CreditRowKind::Entry => 2,
+        CreditRowKind::Detail => 4,
+    };
+    usize::try_from(inside - indent).unwrap_or(0)
 }
 
 // engine-friction: engine#3201, moves (game 1211 deletes it)

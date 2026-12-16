@@ -45,10 +45,12 @@ fn the_window_has_an_icon() {
 }
 
 /// Acceptance (1283): the window, sized by the console, first opens at
-/// 1640 x 1064, as it did when the numbers were written by hand.
+/// its picture and a 40-pixel margin: 1320 x 760 for the 1280 x 720
+/// console (0267; 1640 x 1064, at 2x, before), inside a 1920 x 1080
+/// screen.
 #[test]
-fn the_window_first_opens_at_1640_by_1064() {
-    assert_eq!((WINDOW.width, WINDOW.height), (1640, 1064));
+fn the_window_first_opens_at_1320_by_760() {
+    assert_eq!((WINDOW.width, WINDOW.height), (1320, 760));
 }
 
 /// Acceptance (1199): the name and the storage name players' saves depend

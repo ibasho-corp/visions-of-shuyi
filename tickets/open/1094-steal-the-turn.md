@@ -113,7 +113,7 @@ look on the map. Measure with `cargo xtask code-lines`; at 3× run
 5. **It ends** after the stolen action (and its `MoveAfter`):
    `Event::TurnResumed { phase }`, then the outcome check; the AI goes
    on. A steal never starts in a stolen move. Write the rules in
-   `battle.rs`'s module docs (*Phases*).
+   `battle.rs`'s *Phases* (on `Phase`'s docs since 1510, 2026-12-15).
 6. **Whose move.** `impl Sides for BattleState`: `side_to_move` is the
    player during a steal. Switch the game's loops to it:
    `crates/bots/src/arrival.rs`, `testkit.rs`, `measures.rs`,

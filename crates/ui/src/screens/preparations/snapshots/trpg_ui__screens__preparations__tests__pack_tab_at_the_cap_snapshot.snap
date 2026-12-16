@@ -2,69 +2,95 @@
 source: crates/ui/src/screens/preparations/tests.rs
 expression: h.snapshot()
 ---
-                                                                                                    
-  Preparations                 Loadouts      Pack      Shop      Options      Fight!                
-                                                                                                    
-        ┌─ Stock ──────────────────────────────┐    ┌─ Pack 6/6 ───────────────────────────┐        
-        │ Elixir          ×1   Restore all HP  │    │ Elixir          ×1   Restore all HP  │        
-        │ Potion          ×1   Restore 20 HP   │    │ Potion          ×5   Restore 20 HP   │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        │                                      │    │                                      │        
-        └──────────────────────────────────────┘    └──────────────────────────────────────┘        
-                                                                                                    
-                                      The pack is full (6/6).                                       
-                                                                                                    
+                                                                                                                                                                
+  Preparations                                                                             Loadouts      Pack      Shop      Options      Fight!                
+                                                                                                                                                                
+                                      ┌─ Stock ──────────────────────────────┐    ┌─ Pack 6/6 ───────────────────────────┐                                      
+                                      │ Elixir          ×1   Restore all HP  │    │ Elixir          ×1   Restore all HP  │                                      
+                                      │ Potion          ×1   Restore 20 HP   │    │ Potion          ×5   Restore 20 HP   │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      │                                      │    │                                      │                                      
+                                      └──────────────────────────────────────┘    └──────────────────────────────────────┘                                      
+                                                                                                                                                                
+                                                                    The pack is full (6/6).                                                                     
+                                                                                                                                                                
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aabbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaccdddddddcccccccccccccccccccccccccccccccaaaaeeddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacggggggggggggggggggggggggggggggggggggggcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaa
-aaaaaaaaccccccccccccccccccccccccccccccccccccccccaaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aabbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccdddddddcccccccccccccccccccccccccccccccaaaaeeddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacggggggggggggggggggggggggggggggggggggggcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffffffffffffffffffffffffffffffffffffffcaaaaeffffffffffffffffffffffffffffffffffffffeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccaaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:text_highlight bg:black

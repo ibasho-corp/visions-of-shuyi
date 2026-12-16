@@ -13,7 +13,10 @@ fn painted(view: &ProgressView) -> GlyphBuffer {
 fn painted_in(c: &Ctx, view: &ProgressView) -> GlyphBuffer {
     let p = &c.palette;
     let blank = Cell::new(' ', p.get(UiColor::Text), p.get(UiColor::Black));
-    let mut buf = GlyphBuffer::new(100, 32, blank);
+    let mut buf = GlyphBuffer::with_spec(
+        <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
+        blank,
+    );
     paint(c, view, &mut buf);
     buf
 }
@@ -82,10 +85,13 @@ fn bars_fill_their_share_of_the_cells() {
 #[test]
 fn a_unit_without_a_face_gets_the_placeholder_box() {
     let buf = painted(&gains(None, vec![]));
-    // Centred in the frame at (7, 6), 34 × 18.
-    let label: String = (20..28).map(|x| buf.get(x, 15).unwrap().glyph).collect();
+    // Centred in the frame, 34 × 18: 13 cells in, 9 rows down.
+    let frame = PORTRAIT_FRAME;
+    assert_eq!((frame.w, frame.h), (34, 18));
+    let (x, y) = (frame.x + 13, frame.y + 9);
+    let label: String = (x..x + 8).map(|x| buf.get(x, y).unwrap().glyph).collect();
     assert_eq!(label, "portrait");
-    assert_eq!(buf.get(19, 15).unwrap().glyph, ' ');
+    assert_eq!(buf.get(x - 1, y).unwrap().glyph, ' ');
     // A face whose portrait is missing: the placeholder too.
     let lost = FaceView {
         portrait: "nobody".into(),
@@ -93,7 +99,7 @@ fn a_unit_without_a_face_gets_the_placeholder_box() {
     };
     let buf = painted(&gains(Some(lost), vec![]));
     assert_eq!(buf.sprites(), [] as [shuyi_ui::frame::Sprite; 0]);
-    let label: String = (20..28).map(|x| buf.get(x, 15).unwrap().glyph).collect();
+    let label: String = (x..x + 8).map(|x| buf.get(x, y).unwrap().glyph).collect();
     assert_eq!(label, "portrait");
 }
 

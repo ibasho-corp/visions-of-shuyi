@@ -21,6 +21,7 @@ that ships has none of them.**
 | `battles/test_village.ron`, `maps/test_village.map` | Save the village (ticket 0313): five houses, save at least three, two raiders who burn them. The bots play it (`cargo xtask playtest test_village`) |
 | `battles/test_elements.ron` | Element states on tiles (ticket 1091): oil and a puddle on `test_small` from the start, a brigand in a forest for the mage's Fire. The bots play it (`cargo xtask playtest test_elements`) |
 | `maps/test_small.map` | The map of both battles |
+| `battles/test_wide.ron`, `maps/test_wide.map` | A map wider than the battle's map view at 2× (ticket 0267): the arrows at the map's edges as the cursor scrolls across it (`crates/ui/tests/it/map_zoom.rs`) |
 | `openings/test_opening.ron` | The test opening (ticket 0162): the lead and the test knight on the test buildings' grass (`maps/test_buildings.map`) |
 | `cinematics/test.ron` | The test cinematic: a pan over the test battle's map, on which the lead walks up to the brigand and fells it, two text boxes of the test scene, three faces crossing, then the logo. The debug menu's "Play test cinematic" plays it |
 | `dialogue/test*.dlg` | The test scenes: the dialogue test, the test chapter's scenes, the battle triggers' and the supports' |

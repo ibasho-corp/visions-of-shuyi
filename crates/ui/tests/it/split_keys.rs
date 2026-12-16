@@ -25,8 +25,9 @@ fn quick_battle_with(action: Action, key: &str) -> Harness {
 /// The key-help line, left of the right-aligned debug hint.
 fn help(h: &Harness) -> String {
     let buf = h.game().buffer();
-    let row = (0..90)
-        .map(|x| buf.get(x, 31).map_or(' ', |c| c.glyph))
+    let (cols, rows) = (trpg_ui::console::PC_COLS, trpg_ui::console::PC_ROWS);
+    let row = (0..cols - 24)
+        .map(|x| buf.get(x, rows - 1).map_or(' ', |c| c.glyph))
         .collect::<String>();
     crate::unpadded(&row)
 }

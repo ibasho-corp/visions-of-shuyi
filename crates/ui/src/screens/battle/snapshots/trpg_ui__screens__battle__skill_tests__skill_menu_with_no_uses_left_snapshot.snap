@@ -2,67 +2,93 @@
 source: crates/ui/src/screens/battle/skill_tests.rs
 expression: "snap(&render(&s, &c), &c, MAP_VIEW)"
 ---
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                    ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                      
-                    ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                      
-                    ≈≈≈≈≈≈====······Br..♣♣♣♣....                      
-                    ..≈≈≈≈..··..............╦╦..                      
-                    ....Ar····....Br..▓▓▓▓▓▓▓▓..                      
-                    ..♣♣··Lo..╦┌───────────────────────────────┐      
-                    ♣♣♣♣··MaKn.│ Brace       0/3  no uses left │      
-                    ♣♣♠♠··.....│ Fortify     2/2               │      
-                               ├───────────────────────────────┤      
-                               │ self: Def +8 Res +8           │      
-                               └───────────────────────────────┘      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                  ≈≈≈≈≈≈≈≈≈≈....♣♣♣♣♠♠♠♠^^^^▲▲                                                    
+                                                  ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                                                    
+                                                  ≈≈≈≈≈≈====······Br..♣♣♣♣....                                                    
+                                                  ..≈≈≈≈..··..............╦╦..                                                    
+                                                  ....Ar····....Br..▓▓▓▓▓▓▓▓..                                                    
+                                                  ..♣♣··Lo..╦┌───────────────────────────────┐                                    
+                                                  ♣♣♣♣··MaKn.│ Brace       0/3  no uses left │                                    
+                                                  ♣♣♠♠··.....│ Fortify     2/2               │                                    
+                                                             ├───────────────────────────────┤                                    
+                                                             │ self: Def +8 Res +8           │                                    
+                                                             └───────────────────────────────┘                                    
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaabbbbbbccccddddeeeeffffgggghhaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaabbbbccccddddiijjiieeeeggggggaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaabbcccckkkkiiiiiillddeeeeddddaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaddccccddiiddddddddddddddmmddaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaddddnniiiiddddllddooooooooddaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaddeeiippddmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqaaaaaa
-aaaaaaaaaaaaaaaaaaaaeeeeiippppdqrrrrrrrrrrrrrrrrrsssssssssssssrqaaaaaa
-aaaaaaaaaaaaaaaaaaaaeeffiidddddqtttttttttttttttttttttttttttttttqaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaquuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuqaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbccccddddeeeeffffgggghhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbccccddddiijjiieeeeggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbcccckkkkiiiiiillddeeeeddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddccccddiiddddddddddddddmmddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddddnniiiiddddllddooooooooddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddeeiippddmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeiippppdqrrrrrrrrrrrrrrrrrsssssssssssssrqaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeffiidddddqtttttttttttttttttttttttttttttttqaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaquuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuqaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:water bg:sea
@@ -86,108 +112,108 @@ s = fg:hp_low bg:panel_bg
 t = fg:panel_bg bg:panel_border_focus
 u = fg:text bg:panel_bg
 --- overlays ---
-over  209,270 14x2  hp_high
-over  225,286 14x2  hp_high
-over  193,254 14x2  hp_high
-over  289,222 14x2  hp_high
-over  273,254 14x2  hp_high
-over  273,206 14x2  hp_high
-over  209,286 14x2  hp_high
-over  267,246 5x4  black
-over  267,246 3x4  black
-over  266,247 3x4  black
-over  264,247 5x4  black
-over  263,247 4x4  black
-over  262,248 3x4  black
-over  261,248 4x4  black
-over  260,248 4x4  black
-over  259,249 3x4  black
-over  258,249 4x4  black
-over  257,250 3x4  black
-over  257,250 3x4  black
-over  256,251 3x4  black
-over  255,251 4x4  black
-over  254,252 3x4  black
-over  254,252 3x4  black
-over  253,253 3x3  black
-over  253,253 3x3  black
-over  252,254 3x2  black
-over  251,255 3x1  black
-over  250,255 4x1  black
-over  247,258 1x4  black
-over  246,259 2x4  black
-over  246,259 2x4  black
-over  245,260 3x4  black
-over  244,261 3x4  black
-over  244,261 4x4  black
-over  243,263 3x4  black
-over  243,263 3x4  black
-over  242,264 3x4  black
-over  241,265 3x4  black
-over  241,265 3x4  black
-over  240,266 3x4  black
-over  239,267 3x4  black
-over  239,267 4x4  black
-over  238,269 3x4  black
-over  238,269 3x4  black
-over  237,270 3x4  black
-over  236,271 3x4  black
-over  236,271 3x4  black
-over  235,272 4x4  black
-over  234,274 3x4  black
-over  233,269 3x3  black
-over  233,270 4x3  black
-over  233,271 6x3  black
-over  233,272 7x3  black
-over  233,273 9x3  black
-over  233,274 6x3  black
-over  233,275 3x3  black
-over  268,247 3x2  enemy
-over  268,247 1x2  enemy
-over  267,248 1x2  enemy
-over  265,248 3x2  enemy
-over  264,248 2x2  enemy
-over  263,249 1x2  enemy
-over  262,249 2x2  enemy
-over  261,249 2x2  enemy
-over  260,250 1x2  enemy
-over  259,250 2x2  enemy
-over  258,251 1x2  enemy
-over  258,251 1x2  enemy
-over  257,252 1x2  enemy
-over  256,252 2x2  enemy
-over  255,253 1x2  enemy
-over  255,253 1x2  enemy
-over  254,254 1x2  enemy
-over  254,254 1x2  enemy
-over  253,255 1x1  enemy
-over  247,260 1x2  enemy
-over  247,260 1x2  enemy
-over  246,261 1x2  enemy
-over  245,262 1x2  enemy
-over  245,262 2x2  enemy
-over  244,264 1x2  enemy
-over  244,264 1x2  enemy
-over  243,265 1x2  enemy
-over  242,266 1x2  enemy
-over  242,266 1x2  enemy
-over  241,267 1x2  enemy
-over  240,268 1x2  enemy
-over  240,268 2x2  enemy
-over  239,270 1x2  enemy
-over  239,270 1x2  enemy
-over  238,271 1x2  enemy
-over  237,272 1x2  enemy
-over  237,272 1x2  enemy
-over  236,273 2x2  enemy
-over  235,275 1x2  enemy
-over  234,270 1x1  enemy
-over  234,271 2x1  enemy
-over  234,272 4x1  enemy
-over  234,273 5x1  enemy
-over  234,274 7x1  enemy
-over  234,275 4x1  enemy
-over  234,276 1x1  enemy
-over  277,227 5x11  black
-over  278,228 3x6  text_highlight
-over  278,235 3x2  text_highlight
+over  449,366 14x2  hp_high
+over  465,382 14x2  hp_high
+over  433,350 14x2  hp_high
+over  529,318 14x2  hp_high
+over  513,350 14x2  hp_high
+over  513,302 14x2  hp_high
+over  449,382 14x2  hp_high
+over  507,342 5x4  black
+over  507,342 3x4  black
+over  506,343 3x4  black
+over  504,343 5x4  black
+over  503,343 4x4  black
+over  502,344 3x4  black
+over  501,344 4x4  black
+over  500,344 4x4  black
+over  499,345 3x4  black
+over  498,345 4x4  black
+over  497,346 3x4  black
+over  497,346 3x4  black
+over  496,347 3x4  black
+over  495,347 4x4  black
+over  494,348 3x4  black
+over  494,348 3x4  black
+over  493,349 3x3  black
+over  493,349 3x3  black
+over  492,350 3x2  black
+over  491,351 3x1  black
+over  490,351 4x1  black
+over  487,354 1x4  black
+over  486,355 2x4  black
+over  486,355 2x4  black
+over  485,356 3x4  black
+over  484,357 3x4  black
+over  484,357 4x4  black
+over  483,359 3x4  black
+over  483,359 3x4  black
+over  482,360 3x4  black
+over  481,361 3x4  black
+over  481,361 3x4  black
+over  480,362 3x4  black
+over  479,363 3x4  black
+over  479,363 4x4  black
+over  478,365 3x4  black
+over  478,365 3x4  black
+over  477,366 3x4  black
+over  476,367 3x4  black
+over  476,367 3x4  black
+over  475,368 4x4  black
+over  474,370 3x4  black
+over  473,365 3x3  black
+over  473,366 4x3  black
+over  473,367 6x3  black
+over  473,368 7x3  black
+over  473,369 9x3  black
+over  473,370 6x3  black
+over  473,371 3x3  black
+over  508,343 3x2  enemy
+over  508,343 1x2  enemy
+over  507,344 1x2  enemy
+over  505,344 3x2  enemy
+over  504,344 2x2  enemy
+over  503,345 1x2  enemy
+over  502,345 2x2  enemy
+over  501,345 2x2  enemy
+over  500,346 1x2  enemy
+over  499,346 2x2  enemy
+over  498,347 1x2  enemy
+over  498,347 1x2  enemy
+over  497,348 1x2  enemy
+over  496,348 2x2  enemy
+over  495,349 1x2  enemy
+over  495,349 1x2  enemy
+over  494,350 1x2  enemy
+over  494,350 1x2  enemy
+over  493,351 1x1  enemy
+over  487,356 1x2  enemy
+over  487,356 1x2  enemy
+over  486,357 1x2  enemy
+over  485,358 1x2  enemy
+over  485,358 2x2  enemy
+over  484,360 1x2  enemy
+over  484,360 1x2  enemy
+over  483,361 1x2  enemy
+over  482,362 1x2  enemy
+over  482,362 1x2  enemy
+over  481,363 1x2  enemy
+over  480,364 1x2  enemy
+over  480,364 2x2  enemy
+over  479,366 1x2  enemy
+over  479,366 1x2  enemy
+over  478,367 1x2  enemy
+over  477,368 1x2  enemy
+over  477,368 1x2  enemy
+over  476,369 2x2  enemy
+over  475,371 1x2  enemy
+over  474,366 1x1  enemy
+over  474,367 2x1  enemy
+over  474,368 4x1  enemy
+over  474,369 5x1  enemy
+over  474,370 7x1  enemy
+over  474,371 4x1  enemy
+over  474,372 1x1  enemy
+over  517,323 5x11  black
+over  518,324 3x6  text_highlight
+over  518,331 3x2  text_highlight

@@ -1,6 +1,38 @@
 //! Element states on tiles in a battle: reactions, expiry and the charged
 //! tile's shock (`magic.md`, *Element states on tiles*; the rules are in
-//! the parent module's docs, *Element states*).
+//! *Rules* below).
+//!
+//! # Rules
+//!
+//! **Element states** (`magic.md` *Element states on tiles*; data and
+//! lookups in [`crate::element`], carried out here): a tile's state is
+//! the one stored on the map ([`BattleMap::states`](crate::map::BattleMap::states)) or its terrain's
+//! own ([`BattleState::tile_state`]).
+//! - **A reaction** happens when a tile cast's element meets a tile, or
+//!   after a combat: each side whose attack has an element and hit at
+//!   least once (counters too) reacts with the tile of the unit it hit,
+//!   once per combat however many strikes hit, the defender's tile first
+//!   (right after [`Event::CombatResolved`]); its power is its first
+//!   hit's damage. Physical attacks have no element and never react. The
+//!   row's events: [`Event::ElementReacted`], then in the row's order
+//!   [`Event::TerrainChanged`] and [`Event::TileStateChanged`] (a state
+//!   set or ended; frozen water becomes `ice`, and back), a fire started
+//!   (into the burning list, made by the striker's side) or put out
+//!   (its `then` terrain at once, nobody burnt), [`Event::ElementDamage`]
+//!   (blaze, shock, a hurt; it may fell the unit), [`Event::Pushed`]
+//!   (bumped off a tile it can't stand on: to the nearest free tile it
+//!   can, breadth-first in [`Dir::ALL`] order; Wind's push, Shove's
+//!   rule, onward from the attacker), [`Event::EffectApplied`] (rooted:
+//!   Mov 0 until the end of its next phase). Units a reaction fells,
+//!   other than the two fighters, leave the map at once
+//!   ([`Event::UnitFell`]); the fighters fall with their combat.
+//! - **Steam** stops an attack between two tiles 2 or more apart when
+//!   either is in it ([`CommandError::AttackBlocked`](super::CommandError::AttackBlocked), and no Overwatch
+//!   shot); a tile cast isn't an attack.
+//! - **Oily** ground costs more to move onto ([`crate::movement`]).
+//! - **Charged**: a unit that ends a move on it takes its shock
+//!   ([`Event::ElementDamage`] right after [`Event::UnitMoved`]); one it
+//!   fells doesn't act.
 
 use alloc::collections::{BTreeSet, VecDeque};
 use alloc::sync::Arc;

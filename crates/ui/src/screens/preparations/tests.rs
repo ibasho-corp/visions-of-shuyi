@@ -1058,12 +1058,16 @@ fn the_screen_opts_into_being_found_by_type() {
 #[test]
 fn up_from_the_last_line_keeps_the_window() {
     let mut c = ctx();
-    let mut cursor = ListCursor::new(30);
     let rows = glyph::LIST_ROWS;
-    PreparationsScreen::step_list(&mut cursor, 30, false, rows, &mut c);
-    assert_eq!(cursor.first_shown(), 30 - rows);
-    PreparationsScreen::step_list(&mut cursor, 30, false, rows, &mut c);
-    assert_eq!((cursor.focus(), cursor.first_shown()), (28, 30 - rows));
+    let len = rows + 8;
+    let mut cursor = ListCursor::new(len);
+    PreparationsScreen::step_list(&mut cursor, len, false, rows, &mut c);
+    assert_eq!(cursor.first_shown(), len - rows);
+    PreparationsScreen::step_list(&mut cursor, len, false, rows, &mut c);
+    assert_eq!(
+        (cursor.focus(), cursor.first_shown()),
+        (len - 2, len - rows)
+    );
 }
 
 /// The screen on its Shop tab's lists, on shop tab `tab` (0 Buy, 1 Sell,

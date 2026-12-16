@@ -5,3 +5,4 @@
 # It is recommended to check this file in to source control so that
 # everyone who runs the test benefits from these saved cases.
 cc f8ad0eb719869fa0f3f2c9a60b43eb65ffcd8a35f9f52a97cece7cd7f1ef51f3 # shrinks to spots = [(0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0)], keys = [], narrow = false
+cc e63944f20ca47a0892a7b84e4f45a23d6e379092e6760f4eb8fa7e13020bb01e # shrinks to spots = [(0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0)], keys = [], narrow = false

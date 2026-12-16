@@ -109,12 +109,12 @@ fn the_list_snapshot() {
 /// to the switch, then Restore defaults, then the world map's last row, and
 /// the panel scrolls to show each (ticket 1198).
 #[test]
-fn the_list_scrolls_to_its_bottom() {
+fn the_list_fits_to_its_bottom() {
+    // On the 160 × 45 console (ticket 0267) the whole list shows at once,
+    // its last rows with it.
     let mut h = open(RIGHT_HANDED);
-    assert!(!h.snapshot().contains("Restore defaults"));
-    h.keys("Up Up");
     assert!(h.snapshot().contains("Restore defaults"));
-    h.keys("Up");
+    h.keys("Up Up Up");
     let bottom = h.snapshot();
     assert!(bottom.contains("On the world map"));
     assert!(bottom.contains("Your army"));

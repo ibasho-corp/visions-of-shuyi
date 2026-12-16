@@ -12,9 +12,10 @@
 //! brightness down to that brightness as it darkens, under the caption
 //! alone.
 //!
-//! Layout (100×32): 32×16-cell portraits in 34×18 frames at `x = 1` and
-//! `x = 65` from row 5, name plates on row 23, the text box on rows 25–31
-//! (its bottom on the last row, so in full screen it sits low, 0763).
+//! Layout (on the 114 × 32 console, placed from its size): 32×16-cell
+//! portraits in 34×18 frames a column in from each side (`x = 1` and
+//! `x = 79`) from row 5, name plates on row 23, the text box on the last 7
+//! rows (its bottom on the last row, so in full screen it sits low, 0763).
 //! While the lead's replies are up, the text box grows upward to list them
 //! under the line being answered (Nick, 0708: like Stardew Valley).
 //!
@@ -30,6 +31,7 @@ use trpg_content::Side;
 use super::log;
 use super::view::{DialogueView, FaceView};
 use crate::color::UiColor;
+use crate::console::{PC_COLS, PC_ROWS};
 use crate::frames;
 use crate::glyph_buffer::{BoxStyle, Cell, GlyphBuffer, PanelLook, Rect};
 use crate::portrait::draw_portrait;
@@ -41,8 +43,9 @@ use shuyi_ui::dialogue::text_box::{
     glyph::{BoxPlace, NarrationAlign},
 };
 
-/// Top row of the portrait frames.
-const FRAME_Y: i32 = 5;
+/// Top row of the portrait frames: 27 rows above the console's bottom,
+/// so the frames, their name plates and the text box stay together.
+const FRAME_Y: i32 = PC_ROWS - 27;
 /// Top row of the portrait frames in the picture look: a row higher, so
 /// the frame drawn round them clears the text box (Nick, 1379: *"with the
 /// portraits pushed up a bit so they dont overlap the dialogue box"*).
@@ -58,14 +61,15 @@ pub const FRAMED_LIFT: i32 = 4;
 pub const FRAME: (i32, i32) = (34, 18);
 /// Left column of the left frame.
 const LEFT_X: i32 = 1;
-/// Left column of the right frame.
-const RIGHT_X: i32 = 65;
-/// The text box.
-pub const TEXT_BOX: Rect = Rect::new(0, 25, 100, 7);
+/// Left column of the right frame: as far from the right edge as the
+/// left frame is from the left.
+const RIGHT_X: i32 = PC_COLS - LEFT_X - FRAME.0;
+/// The text box: the console's whole width, its bottom on the last row.
+pub const TEXT_BOX: Rect = Rect::new(0, PC_ROWS - 7, PC_COLS, 7);
 /// Left column of the text.
 const TEXT_X: i32 = 4;
 /// First text row.
-const TEXT_Y: i32 = 27;
+const TEXT_Y: i32 = TEXT_BOX.y + 2;
 /// How much the listener (and both portraits during narration) is dimmed.
 pub const LISTENER_DIM: f32 = 0.45;
 /// How bright the place behind the talk is, and the battle map behind a
