@@ -32,9 +32,9 @@ tool program; `crates/xtask` builds without the game) and paint it as
 items too, so the picture look shows: draw them with the game's own
 picture-look helpers (`trpg_ui::frames`, such as `cursor::focus_row`), not
 cells. Built with `--features private-assets` the picture shows bought
-art: show it to Nick. Only a screenshot of the running game may be
-committed, never a mockup or a picture that hands the art out
-(`AGENTS.md`, *Bought art*).
+art: show it to Nick. No mockup or screenshot of the game is committed
+to the public repository: keep it in the private repository's
+`pictures/` (`AGENTS.md`, *Bought art*; ADR-0146).
 Look at every render yourself before sending it, and fix overlaps, cut-off
 text and invented details (no stats or rules that aren't in
 `docs/design/`). Offer genuinely different options, then iterate on his
@@ -76,7 +76,7 @@ each 80×80 bust to 64×64 into `assets-private/game/portraits/`; use
 
 ## The glyph look
 
-The glyph look's facts (screenshots in `docs/screenshots/0011-*.png`):
+The glyph look's facts (screenshots in the private repository's `pictures/docs/screenshots/0011-*.png`):
 cells are 8×16 px (twice as tall as wide), map tiles are 2 cells wide,
 every cell has fg + bg colour from named palette entries, and the palette
 is mood D "Earthy painterly".

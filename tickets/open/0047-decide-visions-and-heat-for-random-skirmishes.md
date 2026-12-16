@@ -68,7 +68,7 @@ answers).
 2. Draft a list of about 20 drawback cards that use only rules the game has
    (stats, turn limits, reinforcements, rewind charges, the battle pack,
    healing, terrain magic, deployment size). Mark which would need new rules.
-3. Render the mockup (`docs/screenshots/0047-*.png`).
+3. Render the mockup (`assets-private/pictures/docs/screenshots/0047-*.png`).
 4. **Ask Nick**, in this order:
    1. **The name, and the lore.** Options: "Visions", tied to the title and
       to Shuyi (the story pipeline would then give them a source); a
@@ -108,7 +108,7 @@ answers).
 - [ ] Every question above has Nick's answer, verbatim, in `replayability.md`.
 - [ ] The starter card list is in `replayability.md`, each card marked
       "uses existing rules" or "needs a new rule".
-- [ ] The mockup is in `docs/screenshots/` and contains no bought art.
+- [ ] The mockup is in `assets-private/pictures/docs/screenshots/` (the private repository, ADR-0146), never in this one.
 - [ ] The implementation tickets exist; `cargo xtask ticket-lint` passes.
 
 ## Tests required

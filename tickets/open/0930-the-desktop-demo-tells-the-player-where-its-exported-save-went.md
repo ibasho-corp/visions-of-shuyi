@@ -62,7 +62,7 @@ Whichever he picks, the line shows on the desktop when the file was written or f
 ## Implementation steps
 
 1. Run the `ask-nick` skill with the mockups.
-   - Render each option with a throwaway edit that starts `frame-png` on the demo's bundle, as 0914's pictures were made (`docs/img/0914-*.png`). The edit is reverted before the PR, and no committed picture shows a real map (ADR-0118).
+   - Render each option with a throwaway edit that starts `frame-png` on the demo's bundle, as 0914's pictures were made (`assets-private/pictures/docs/img/0914-*.png`). The edit is reverted before the PR, and no committed picture shows a real map (ADR-0118).
    - Record the answer in `docs/design/demo.md`.
 2. **Size first** (rule 9): about 100 production lines for options 1 and 2.
    - An `ExportNotice` on the chosen screen: 15.

@@ -2104,7 +2104,6 @@ name = "trpg-tools"
 version = "0.3.0"
 dependencies = [
  "fontdue",
- "gif",
  "insta",
  "mutants",
  "ron",

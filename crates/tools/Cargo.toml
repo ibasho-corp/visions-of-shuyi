@@ -39,9 +39,6 @@ shuyi-cli.workspace = true
 # 1040); and the corner recipes `tileset-import` makes its corner layers
 # with (ticket 1405).
 shuyi-assets = { workspace = true, features = ["png", "corners"] }
-# `readme-pictures` joins `frame-png --gif`'s clips into the README's intro
-# animation (ticket 1264), with the GIF crate the engine writes them with.
-gif = { version = "0.14", default-features = false, features = ["std"] }
 # `lettering` bakes the chapter card's Cinzel sheets (ticket 0812); the
 # rasterizer macroquad already brings in.
 fontdue = "0.9"

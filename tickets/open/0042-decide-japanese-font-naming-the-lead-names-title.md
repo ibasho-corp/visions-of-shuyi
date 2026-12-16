@@ -69,7 +69,7 @@ translating anything (0719). No mockup made with bought art is committed
    and numbers stay Latin), and beside the Chinese font 0045 chose, so
    Nick sees the two languages side by side. 0045's throwaway script
    (paint over a real 2× frame cell by cell) is described in its
-   completion notes; put the PNGs in `docs/screenshots/0042-*.png`. Use a short Japanese
+   completion notes; put the PNGs in `assets-private/pictures/docs/screenshots/0042-*.png`. Use a short Japanese
    sample of a Chapter 1 line (machine-translated for the mockup only).
 3. **Ask Nick**, in this order:
    1. **The font**, from the mockups.
@@ -103,7 +103,7 @@ translating anything (0719). No mockup made with bought art is committed
 
 - [ ] Every question above has Nick's answer, verbatim, in the design doc.
 - [ ] The chosen font's licence is quoted with its source URL and passes ADR-0013.
-- [ ] The mockups are in `docs/screenshots/` and contain no bought art.
+- [ ] The mockups are in `assets-private/pictures/docs/screenshots/` (the private repository, ADR-0146), never in this one.
 - [ ] Follow-up tickets exist for anything the answers add; `cargo xtask ticket-lint` passes.
 
 ## Tests required

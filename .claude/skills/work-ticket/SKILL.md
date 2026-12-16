@@ -232,6 +232,10 @@ MCP server's entry says what was seen and *The session's scenes* has a
 worked `until`.
 A moving picture for the PR is `cargo shuyi clip out.gif <steps>` (a
 span of a headless run as a looping GIF), beside `frame-png`'s stills.
+**Never commit a picture of the game here** (ADR-0146): the PR's
+pictures go in the private repository's `pictures/pr/<NNNN>/`, on the
+ticket's private branch (the `content-change` skill), and the PR body
+links them there. `cargo xtask check-leaks` refuses one committed here.
 
 A change to a **shared painter** (the map skin, panels and frames,
 portraits, hints and key caps, the text box) is checked where its other

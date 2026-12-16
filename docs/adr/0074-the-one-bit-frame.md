@@ -67,7 +67,7 @@ without `--playdate`, a snapshot's colours) looks roughly right too.
 Patterns are functions of the **screen pixel**, not of the cell or item, so
 neighbouring tiles line up, and each repeats within 8 pixels across and 4
 down (the renderer paints a whole byte at a time). The patterns match the
-mockup Nick chose (`docs/design/playdate/q3r2-e-grey.png`), except the dashes
+mockup Nick chose (the private repository's `pictures/docs/design/playdate/q3r2-e-grey.png`), except the dashes
 (2 on, 2 off there; 2 on, 1 off in the mockup), which must repeat within a
 byte.
 

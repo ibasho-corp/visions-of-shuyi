@@ -27,7 +27,7 @@ serde_json = "1"
 serde_norway = "0.9.42"
 
 [features]
-# Passed on to `trpg-tools` when a command forwards there, so
-# `cargo run -p xtask --features private-assets -- readme-pictures` still
-# draws the bought art (ADR-0040).
+# Passed on to `trpg-tools` when a command forwards there, so a command
+# run through `cargo run -p xtask --features private-assets` still draws
+# the bought art (ADR-0040).
 private-assets = []

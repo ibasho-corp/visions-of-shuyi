@@ -63,7 +63,7 @@ Ironman (0049); the veteran's ghost (0052).
 
 1. Read `replayability.md`, `death-and-difficulty.md` (*Results screen*,
    *Rewind*, *Saving*), `playtest-bots.md` and `chapter-1.md`.
-2. Render the mockups (PNGs in `docs/screenshots/0046-*.png`).
+2. Render the mockups (PNGs in `assets-private/pictures/docs/screenshots/0046-*.png`).
 3. **Ask Nick**, in this order:
    1. **What the extra stars are.** Options: the same challenges on every
       map (Advance Wars DS ranks every map by speed, power and technique);
@@ -113,7 +113,7 @@ Ironman (0049); the veteran's ghost (0052).
 ## Acceptance criteria
 
 - [ ] Every question above has Nick's answer, verbatim, in `replayability.md`.
-- [ ] The mockups are in `docs/screenshots/` and contain no bought art.
+- [ ] The mockups are in `assets-private/pictures/docs/screenshots/` (the private repository, ADR-0146), never in this one.
 - [ ] The implementation tickets exist; `cargo xtask ticket-lint` passes.
 
 ## Tests required
