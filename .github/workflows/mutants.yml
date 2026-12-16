@@ -78,7 +78,7 @@ jobs:
           content: "true"
           required: "true"
       - run: rustup show
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-mutants
       - name: Compute diff against base
@@ -193,7 +193,7 @@ jobs:
         run: |
           sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
           sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-nextest
       - name: Name the proptest seed
@@ -283,7 +283,7 @@ jobs:
         run: |
           sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
           sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-mutants,cargo-nextest
       - name: Compute diff against base
@@ -502,7 +502,7 @@ jobs:
         run: |
           sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
           sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-mutants
       - name: Run baseline once
@@ -542,7 +542,7 @@ jobs:
         run: |
           sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
           sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-mutants
       - name: Run cargo mutants shard
