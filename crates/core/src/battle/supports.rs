@@ -1,6 +1,35 @@
 //! The battle's support rules (ticket 1002): who gains support points and
-//! the Hit/Avoid bonus of a partner nearby. The rules are in the parent
-//! module's docs; the numbers and the pure rules are in [`crate::support`].
+//! the Hit/Avoid bonus of a partner nearby. The rules are below; the
+//! numbers and the pure rules are in [`crate::support`].
+//!
+//! # Rules
+//!
+//! **Supports** ([`crate::support`] has the support rules;
+//! `docs/design/supports.md`): two **player units** on the map whose
+//! characters are a listed pair gain support points
+//! ([`Event::SupportPoints`], with the points really gained: none while a
+//! conversation waits to be viewed, so no event then):
+//! - when the **player phase ends** with the two adjacent, each pair
+//!   once: on [`Command::EndPhase`](super::Command::EndPhase) (before the next phase starts), or
+//!   when an action in the player phase wins the battle (Nick; right
+//!   after its [`Event::UnitActed`], before the EXP pool's shares);
+//! - after an **attack**, once the fallen are gone and unit EXP is given:
+//!   for each unit that fought and still stands (the attacker, the
+//!   target, then a Line Pierce's victim), each partner adjacent to it
+//!   (a unit that fell in the fight gains nothing: *Claude's starting
+//!   rule*). One attack gives a pair its points once, however many
+//!   strikes, and even if both fought (*Claude's starting rule*);
+//! - after a **heal spell**, a healing active (each ally it healed) or a
+//!   **buff** active (each other ally it buffed), with the user;
+//! - after an **item** used on a partner (never for using it on itself).
+//!
+//! In a combat, each player unit gets the Hit and Avoid of its
+//! **best-ranked** partner within the rules' range of where it stands
+//! (the attacker: its `dest`), attacking or countering; bonuses never
+//! combine. A rank counts once its conversation was viewed (at camp), so
+//! ranks never change during a battle. The support state is part of the
+//! battle ([`BattleState::supports`]), so rewinds and replays keep it;
+//! the campaign takes it back after a victory (0801).
 
 use crate::prelude::*;
 
