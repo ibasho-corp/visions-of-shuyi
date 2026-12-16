@@ -880,7 +880,7 @@ pub(crate) mod tests {
             c.change_settings(|s| s.game.map_look = look).unwrap();
             assert_eq!(c.game.map_skin.name(), "playdate", "{look:?}");
         }
-        c.change_settings(|s| s.game.map_zoom = MapZoom::X1)
+        c.change_settings(|s| s.game.map_zoom = MapZoom::X2)
             .unwrap();
         assert_eq!(c.game.map_skin.name(), "playdate");
         let loaded = c.with_storage(Box::new(crate::storage::MemoryStorage::new()));
@@ -899,29 +899,31 @@ pub(crate) mod tests {
         use crate::settings::MapZoom;
         let mut c = ctx();
         let sprite = |c: &Ctx| skin_named(&c.game.content, "sprite").unwrap();
-        // A skin that zooms starts at the player's zoom (2× for a new one).
-        assert_eq!(sprite(&c).zoom(), Some(MapZoom::X1));
+        // A skin that zooms is built at the art's size, and starts at the
+        // player's zoom (4× for a new one).
+        assert_eq!(sprite(&c).zoom(), None);
+        assert!(sprite(&c).can_zoom());
         c.set_map_skin(sprite(&c));
-        assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X2));
-        // The test tileset's 24 px tiles, 48 at 2×: as many as the map
+        assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X4));
+        // The test tileset's 24 px tiles, 96 at 4×: as many as the map
         // view's pixels hold.
         let px = crate::map_view::grid::px_rect(MAP_VIEW);
         let tiles = |size: i32| (px.w / size, px.h / size);
-        assert_eq!(c.game.map_skin.view_tiles(MAP_VIEW), tiles(48));
+        assert_eq!(c.game.map_skin.view_tiles(MAP_VIEW), tiles(96));
         // Changing the zoom redraws the same skin at it, and saves it.
-        c.change_settings(|s| s.game.map_zoom = MapZoom::X1)
+        c.change_settings(|s| s.game.map_zoom = MapZoom::X2)
             .unwrap();
-        assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X1));
+        assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X2));
         assert_eq!(c.game.map_skin.tileset_id(), Some("test"));
-        assert_eq!(c.game.map_skin.view_tiles(MAP_VIEW), tiles(24));
+        assert_eq!(c.game.map_skin.view_tiles(MAP_VIEW), tiles(48));
         let saved = c.storage.read(SETTINGS_KEY).unwrap().unwrap();
         assert_eq!(
             Settings::from_ron(&saved).unwrap().game.map_zoom,
-            MapZoom::X1
+            MapZoom::X2
         );
         // Another setting leaves the skin as it is.
         c.change_settings(|s| s.fullscreen = true).unwrap();
-        assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X1));
+        assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X2));
         // A skin that can't zoom is taken as it is, and the zoom is kept
         // for the next that can.
         c.set_map_skin(MapSkin::glyph());
@@ -929,27 +931,27 @@ pub(crate) mod tests {
             (c.game.map_skin.name(), c.game.map_skin.zoom()),
             ("glyph", None)
         );
-        c.change_settings(|s| s.game.map_zoom = MapZoom::X2)
+        c.change_settings(|s| s.game.map_zoom = MapZoom::X4)
             .unwrap();
         assert_eq!(c.game.map_skin.name(), "glyph");
         c.set_map_skin(skin_named(&c.game.content, "test_auto").unwrap());
-        assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X2));
+        assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X4));
         assert_eq!(c.game.map_skin.tileset_id(), Some("test_auto"));
         // The next launch reads the zoom back with the settings, and a
         // game that starts with a picture skin starts at it.
-        c.change_settings(|s| s.game.map_zoom = MapZoom::X1)
+        c.change_settings(|s| s.game.map_zoom = MapZoom::X2)
             .unwrap();
         let mut content = Ctx::embedded().unwrap().game.content;
         let mut tileset = content.tilesets["test"].clone();
         tileset.id = crate::map_view::GAME_TILESET.to_owned();
         content.tilesets.insert(tileset.id.clone(), tileset);
         let fresh = Ctx::from_content(content.clone()).unwrap();
-        assert_eq!(fresh.game.map_skin.zoom(), Some(MapZoom::X2));
+        assert_eq!(fresh.game.map_skin.zoom(), Some(MapZoom::X4));
         let again = Ctx::from_content(content)
             .unwrap()
             .with_storage(c.storage.into_computer());
-        assert_eq!(again.settings().game.map_zoom, MapZoom::X1);
-        assert_eq!(again.game.map_skin.zoom(), Some(MapZoom::X1));
+        assert_eq!(again.settings().game.map_zoom, MapZoom::X2);
+        assert_eq!(again.game.map_skin.zoom(), Some(MapZoom::X2));
     }
 
     #[test]

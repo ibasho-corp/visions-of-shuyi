@@ -39,7 +39,6 @@ use crate::map_view::{MapScene, MapSkin, UnitView};
 use crate::screen::{Ctx, IdleMotion, Shuyi};
 use crate::screens::battle::stage::{self, view::StageView};
 use crate::screens::title::paint_logo;
-use crate::settings::MapZoom;
 
 mod action;
 pub mod combat;
@@ -84,10 +83,10 @@ impl core::ops::Deref for MapPicture {
 }
 
 /// `ctx`'s map skin at the art's own size, whatever zoom the player has
-/// the battle map at ([`MapZoom`]): a shot's zoom is then the only one.
+/// the battle map at ([`MapZoom`](crate::settings::MapZoom)): a shot's
+/// zoom is then the only one.
 pub fn shot_skin(ctx: &Ctx) -> MapSkin {
-    let skin = &ctx.game.map_skin;
-    skin.at_zoom(MapZoom::X1).unwrap_or_else(|| skin.clone())
+    ctx.game.map_skin.at_art_size()
 }
 
 /// The console width, in pixels, the shots' zooms were chosen for: the

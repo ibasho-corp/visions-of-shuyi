@@ -41,7 +41,9 @@ fn body(view: &StageView, i: usize) -> PxRect {
     fighter_dest(view, i).unwrap_or_else(|| {
         let middle = super::MIDDLES[usize::from(view.left != i)];
         let scene = scene_px();
-        PxRect::new(scene.x + middle - 32, scene.y + FEET_Y - 128, 64, 128)
+        let zoom = int(ZOOM);
+        let (w, h) = (32 * zoom, 64 * zoom);
+        PxRect::new(scene.x + middle - w / 2, scene.y + FEET_Y - h, w, h)
     })
 }
 
@@ -167,7 +169,9 @@ pub fn paint(ctx: &Ctx, view: &StageView, buf: &mut GlyphBuffer, bg: Rgb) {
             .iter()
             .find(|c| c.name() == sheet.glyph.color)
             .map_or(UiColor::White, |c| *c);
-        let spread = int(sheet.book.frame_px.0) / 16;
+        // As far as the sheet's frame reaches at the stage's zoom: two
+        // cells a step across.
+        let spread = int(sheet.book.frame_px.0) * int(ZOOM) / 32;
         for m in marks(view, b, &sheet.glyph, spread) {
             if in_scene(m.x, m.y) {
                 let fg = ctx.palette.get(color).scale(m.brightness);

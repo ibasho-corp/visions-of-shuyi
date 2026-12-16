@@ -131,8 +131,8 @@ fn a_sprite_skinned_map_is_a_scene_of_sprites() {
     let mut h = Harness::with_layout(RIGHT_HANDED);
     h.with_map_skin("sprite").keys("F2 Up Up Up f");
     let scene = h.game().buffer().backdrop().unwrap().scene();
-    // 14 × 8 tiles of 24 px, at the zoom a new player has (2×).
-    assert_eq!((scene.width(), scene.height()), (84, 24));
+    // 14 × 8 tiles of 24 px, at the zoom a new player has (4×).
+    assert_eq!((scene.width(), scene.height()), (168, 48));
     assert!(scene.sprites().len() >= 14 * 8);
     // The console's own items stay its own: the scene's aren't copied in.
     assert_eq!(h.game().buffer().items(), []);

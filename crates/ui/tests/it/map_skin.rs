@@ -140,11 +140,11 @@ const STACK: usize = 16 << 20;
 fn the_skin_never_changes_the_game() {
     // Every play the test compares: the glyph skin at both zooms, each
     // sprite skin at both, and two skins at dusk.
-    let mut runs = vec![("glyph", MapZoom::X1, None), ("glyph", MapZoom::X2, None)];
+    let mut runs = vec![("glyph", MapZoom::X2, None), ("glyph", MapZoom::X4, None)];
     for skin in ["sprite", "test_auto", "sprite_units"] {
         runs.extend(MapZoom::ALL.map(|zoom| (skin, zoom, None)));
     }
-    runs.extend(["test_auto", "glyph"].map(|skin| (skin, MapZoom::X1, Some("dusk"))));
+    runs.extend(["test_auto", "glyph"].map(|skin| (skin, MapZoom::X2, Some("dusk"))));
     let mut played: Vec<_> = std::thread::scope(|scope| {
         let threads: Vec<_> = runs
             .iter()
@@ -167,9 +167,9 @@ fn the_skin_never_changes_the_game() {
             .position(|(run, _)| *run == (skin, zoom, light));
         played.swap_remove(at.unwrap()).1
     };
-    let glyph = take("glyph", MapZoom::X1, None);
+    let glyph = take("glyph", MapZoom::X2, None);
     // The glyph skin doesn't zoom: the same run whatever the setting.
-    assert_eq!(take("glyph", MapZoom::X2, None), glyph);
+    assert_eq!(take("glyph", MapZoom::X4, None), glyph);
     // The script did what it says: the lord moved and fought, the fight
     // was rewound, and the enemy phase came and went.
     let state = |i: usize| glyph.after[i].battle.clone().unwrap();
@@ -183,8 +183,8 @@ fn the_skin_never_changes_the_game() {
     let played = sounds.filter(|r| matches!(r, AudioRequest::PlaySound { .. }));
     assert!(played.count() > 10);
     // Under plain tiles, under tiles with layers between them, and under
-    // unit sprites on glyph terrain, each at both zooms (ticket 0439: at
-    // 2× the view is a quarter of the tiles); then in the dusk light
+    // unit sprites on glyph terrain, each at both zooms (tickets 0439 and
+    // 1522: at 4× the view is a quarter of 2×'s tiles); then in the dusk light
     // (ticket 0438: shaded ground, and a shaded backdrop behind the
     // fight).
     let mut runs = Vec::new();
@@ -194,7 +194,7 @@ fn the_skin_never_changes_the_game() {
         }
     }
     for skin in ["test_auto", "glyph"] {
-        let dusk = take(skin, MapZoom::X1, Some("dusk"));
+        let dusk = take(skin, MapZoom::X2, Some("dusk"));
         runs.push((format!("{skin} at dusk"), dusk));
     }
     // The first run at each walking speed, which the others at that speed
@@ -236,7 +236,7 @@ fn the_skin_never_changes_the_game() {
 fn quick_battle_at_dusk_shades_the_ground_only() {
     let start = |skin: &str, light: Option<&str>| {
         let mut h = Harness::with_layout(RIGHT_HANDED);
-        at_zoom(&mut h, MapZoom::X1);
+        at_zoom(&mut h, MapZoom::X2);
         h.with_map_skin(skin);
         if let Some(light) = light {
             light_quick_battle(&mut h, light);
@@ -293,9 +293,29 @@ fn quick_battle_at_dusk_shades_the_ground_only() {
     );
 }
 
+/// The map's own tiles and what is on them, in `h`'s map text: the view's
+/// size and the blank margins round the map left out, as they are the
+/// zoom's (a 14-tile map in a wider view).
+fn on_the_map(h: &Harness) -> String {
+    let blanks = |cells: &str| cells.split(' ').all(|c| c.starts_with('-'));
+    let mut kept = Vec::new();
+    for line in h.map_text().lines().skip(1) {
+        let Some((row, cells)) = line.split_once(": ") else {
+            kept.push(line.to_owned());
+            continue;
+        };
+        if row.trim().parse::<i32>().is_err() {
+            kept.push(line.to_owned());
+        } else if !blanks(cells) {
+            let tiles: Vec<&str> = cells.split(' ').filter(|c| !c.starts_with('-')).collect();
+            kept.push(format!("{row}: {}", tiles.join(" ")));
+        }
+    }
+    kept.join("\n")
+}
+
 /// The Quick Battle with the lord selected, under the public tileset with
-/// layers (16 × 16 tiles, as the bought art's, so the view is the glyph
-/// skin's): every tile its own picture; the lines round the water and
+/// layers (16 × 16 tiles, as the bought art's): every tile its own picture; the lines round the water and
 /// round the woods as pictures between tiles, cut at the map's edge; the
 /// fort's frame and the bridge's rails on their tiles; the lord's ranges
 /// as each tile's own shape in the range's colour; and the units as
@@ -303,14 +323,16 @@ fn quick_battle_at_dusk_shades_the_ground_only() {
 #[test]
 fn quick_battle_with_layers_between_tiles() {
     let mut h = Harness::with_layout(RIGHT_HANDED);
-    at_zoom(&mut h, MapZoom::X1);
+    at_zoom(&mut h, MapZoom::X2);
     h.with_map_skin("test_auto");
     // Past Preparations (Fight!) and the battle's start; then the lord.
     h.to_quick_battle().dismiss_battle_start().keys("f");
     let mut glyphs = Harness::quick_battle();
     glyphs.keys("f");
-    // What is shown is what the glyph skin shows.
-    assert_eq!(h.map_text(), glyphs.map_text());
+    // What is shown is what the glyph skin shows, in a view of bigger
+    // tiles.
+    assert_eq!(on_the_map(&h), on_the_map(&glyphs));
+    assert!(on_the_map(&h).contains(" sea"), "{}", on_the_map(&h));
     let scene = h.map_scene().unwrap();
     assert_ne!(scene.tinted(range::MOVE), [] as [trpg_core::Pos; 0]);
     assert_eq!(scene.look.tiles, "outdoor");

@@ -36,6 +36,14 @@ in full, as its ticket wrote it: "where the region fits the box at
 shown **scaled down** so the whole region fits, at the largest
 whole-or-half scale that fits (1, 1/2), never below 1/2."
 
+2026-12-16 (ticket 1522): a fight is drawn at 4× now, on a stage the map
+view's whole height: a fighter is up to 48 × 24 cells (the sergeant on
+its horse), the two 120 columns apart. 1522 re-cut the fight regions to
+the part of the target where the blow lands; at half size a region of 44
+× 24 holds about one fighter, never both. The map in a picture stays at
+2× whatever the player's zoom (`PICTURE_ZOOM`), so the map regions are
+as 1459 left them.
+
 ## Nick input
 
 None. Verified by `frame-png` pictures of the topics 1459 cut, before

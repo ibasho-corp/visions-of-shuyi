@@ -23,6 +23,11 @@ in the zoom out toggle with something more interesting than blackness".
 The same space shows around any map narrower or shorter than the view
 (small skirmish maps at 4× too).
 
+2026-12-16 (ticket 1522, built): the title cinematic's last map shot
+(the whole field at 2×, song time 1:44.5) shows the same black round
+Chapter 1's map on the 1280 × 720 screen (768 × 512 of it in the middle):
+whatever fills the battle's view may fill it too, or say why not.
+
 ## Nick input
 
 **Decision** (asked before building, with the `ask-nick` skill, pictures

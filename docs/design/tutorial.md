@@ -478,7 +478,7 @@ So:
   | Moving a unit | A unit is picked, its blue and red tiles show, it walks to a blue tile, its menu opens |
   | Attacking | A unit moves next to an enemy, the forecast opens, the attack lands |
   | Swapping weapons | In the forecast, the weapon swaps one way and back, the numbers changing |
-  | Zooming the map | The map zooms out and back in |
+  | Zooming the map | The map zooms in and back out (it is staged at 2×, below) |
   | Ending the turn | The end-turn question, then the enemy's banner |
   | Rewind | The rewind list opens and a turn is picked |
   | Threat arrows | A unit's path ends where enemies' arrows reach it |
@@ -508,6 +508,11 @@ So:
 - In the glyph look the map has one zoom, so *Zooming the map*'s loop
   shows nothing changing there. The zoom lesson itself waits for
   pictures (1304).
+- **The map in a picture is at 2×, whatever the player's zoom** (ticket
+  1522, *Claude's starting rule*): at the game's 4× Guides' box would
+  hold about 4 × 3 map tiles, too few for a unit and the enemy it
+  attacks. A fight in a picture is the real one, at 4×: the box shows
+  the part of the target where the blow lands.
 - In Guides the picture is about 8 × 6 map tiles. In Vix's box it is a
   smaller crop of the same loop, at the box's top right with the text
   between (1321), shown at half size since the box became a strip

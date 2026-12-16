@@ -1374,18 +1374,23 @@ mod tests {
         }
     }
 
-    /// Units painted at 1× into 2 × 2 tiles from the console's corner and
-    /// at 2× into an area twice the size: the same items in the same order,
-    /// every one twice as far from the corner and twice as big (pictures
+    /// Units painted at the art's size into 2 × 2 tiles from the console's
+    /// corner and at 2× and 4× into an area that many times the size: the
+    /// same items in the same order, every one that many times as far from
+    /// the corner and as big (pictures
     /// and their outlines, HP bars, effect arrows, a walker and the edge
     /// arrows over them), each showing the same part of the same image.
     #[test]
-    fn at_twice_the_zoom_units_and_their_marks_are_twice_the_size() {
+    fn at_each_zoom_units_and_their_marks_are_that_many_times_the_size() {
         let c = ctx();
         let s = with_walking_brigand(&c, &with_lord(&skin(&c)));
-        let twice = zoomed(s.clone(), MapZoom::X2);
-        let double = |r: PxRect| Rect::new(2 * r.x, 2 * r.y, 2 * r.w, 2 * r.h);
-        for clock_ms in [0, BOUNCE_MS, TURN_MS] {
+        for (zoom, clock_ms) in MapZoom::ALL
+            .into_iter()
+            .flat_map(|zoom| [0, BOUNCE_MS, TURN_MS].map(|ms| (zoom, ms)))
+        {
+            let f = zoom.factor();
+            let twice = zoomed(s.clone(), zoom);
+            let double = |r: PxRect| Rect::new(f * r.x, f * r.y, f * r.w, f * r.h);
             let mut scene = MapScene::new(p(0, 0), (2, 2));
             scene.set_terrain(|_| c.game.content.terrain.display.id_of("plain"));
             scene.clock_ms = clock_ms;
@@ -1414,9 +1419,9 @@ mod tests {
                 skin.paint(&c, &scene, area, &mut buf);
                 buf
             };
-            // 48 × 48 px, and 96 × 96 px.
+            // 48 × 48 px, and that times the zoom.
             let small = paint(&s, Rect::new(0, 0, 6, 3));
-            let big = paint(&twice, Rect::new(0, 0, 12, 6));
+            let big = paint(&twice, Rect::new(0, 0, 6 * f, 3 * f));
             assert!(small.items().len() > 20, "{}", small.items().len());
             assert_eq!(small.items().len(), big.items().len());
             for (one, two) in small.items().iter().zip(big.items()) {
@@ -1433,7 +1438,7 @@ mod tests {
                     }
                     ref other => panic!("an item the sprite skin doesn't paint: {other:?}"),
                 };
-                assert_eq!(*two, expected, "at {clock_ms} ms");
+                assert_eq!(*two, expected, "{zoom:?} at {clock_ms} ms");
             }
         }
     }

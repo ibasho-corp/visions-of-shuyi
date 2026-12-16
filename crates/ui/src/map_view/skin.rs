@@ -115,9 +115,31 @@ impl MapSkin {
         self.tileset().map(|t| t.id.as_str())
     }
 
-    /// The zoom it draws the map at, or `None` if it can't zoom.
+    /// Whether it can zoom: only a skin that paints the whole map from
+    /// pictures does.
+    pub fn can_zoom(&self) -> bool {
+        self.grid.zoom().is_some()
+    }
+
+    /// The zoom it draws the map at: `None` if it can't zoom, or draws at
+    /// the art's own size ([`at_art_size`](Self::at_art_size)), which is
+    /// none of the player's zooms.
     pub fn zoom(&self) -> Option<MapZoom> {
         self.grid.zoom().and_then(MapZoom::from_factor)
+    }
+
+    /// The same skin at the art's own size, a pixel of the art a console
+    /// pixel (the cinematic's shots zoom the picture themselves): a
+    /// picture skin built again from its tileset and marks; the others as
+    /// they are, never zoomed.
+    #[must_use]
+    pub fn at_art_size(&self) -> Self {
+        match (&self.units, self.sprite_glyph) {
+            (Units::Sprite(tileset), Some(glyph)) => {
+                Self::sprite_on(Tileset::clone(tileset), glyph)
+            }
+            _ => self.clone(),
+        }
     }
 
     /// The same skin drawing at `zoom`, or `None` if it can't zoom.
@@ -271,11 +293,37 @@ mod tests {
         for skin in [MapSkin::glyph(), MapSkin::playdate()] {
             assert_eq!(skin.tileset_id(), None);
             // A skin can't zoom unless it says it can.
+            assert!(!skin.can_zoom());
             assert_eq!(skin.zoom(), None);
             assert!(skin.at_zoom(MapZoom::X2).is_none());
+            assert_eq!(skin.at_art_size().name(), skin.name());
         }
         assert_eq!(MapSkin::glyph().name(), "glyph");
         assert_eq!(MapSkin::playdate().name(), "playdate");
+    }
+
+    /// Ticket 1522: a sprite skin zooms to 2× and 4× only. At the art's
+    /// own size (as it is built, or [`MapSkin::at_art_size`]) it can zoom
+    /// but is at neither, and it keeps its marks.
+    #[test]
+    fn a_sprite_skin_zooms_to_two_and_four_and_back_to_the_arts_size() {
+        let art = MapSkin::sprite(ctx().game.content.tilesets["test"].clone());
+        assert!(art.can_zoom());
+        assert_eq!(art.zoom(), None);
+        let (w, h) = art.tile_size();
+        for zoom in MapZoom::ALL {
+            let zoomed = art.at_zoom(zoom).unwrap();
+            assert_eq!(zoomed.zoom(), Some(zoom));
+            let f = zoom.factor();
+            assert_eq!(zoomed.tile_size(), (w * f, h * f), "{zoom:?}");
+            let marked = zoomed.with_marks(ThreatArrows::Straight, RangeStyle::Still);
+            assert_eq!(marked.zoom(), Some(zoom));
+            let back = marked.at_art_size();
+            assert_eq!((back.zoom(), back.tile_size()), (None, (w, h)));
+            assert!(back.can_zoom());
+            assert_eq!(back.sprite_glyph, marked.sprite_glyph);
+            assert_eq!(back.tileset_id(), Some("test"));
+        }
     }
 
     #[test]

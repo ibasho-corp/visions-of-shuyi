@@ -1130,9 +1130,9 @@ def
         h.with_map_skin("sprite").wait(FRAME_DT);
         assert_eq!(h.game().ctx().game.map_skin.name(), "sprite");
         // The test tileset's 24 px tiles at the zoom a new player has
-        // (2×, 48 px), as many as the map view's pixels hold.
+        // (4×, 96 px), as many as the map view's pixels hold.
         let view = crate::map_view::grid::px_rect(crate::screens::battle::layout::MAP_VIEW);
-        let size = format!(" size {}x{}\n", view.w / 48, view.h / 48);
+        let size = format!(" size {}x{}\n", view.w / 96, view.h / 96);
         assert!(h.map_text().contains(&size), "{}", h.map_text());
         h.with_map_skin("glyph");
         assert_eq!(h.game().ctx().game.map_skin.name(), "glyph");

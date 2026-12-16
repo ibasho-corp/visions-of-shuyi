@@ -747,13 +747,13 @@ impl BattleScreen {
     /// `Command`: the zoom isn't game state.
     /// Notes which way it went, for the zoom lesson (1304).
     fn toggle_zoom(&mut self, ctx: &mut Ctx) {
-        if !self.mode.shows_map() || ctx.game.map_skin.zoom().is_none() {
+        if !self.mode.shows_map() || !ctx.game.map_skin.can_zoom() {
             return;
         }
         // If saving fails it still holds for this session.
         let _ = ctx.change_settings(|s| s.game.map_zoom = s.game.map_zoom.toggled());
         self.guide
-            .notice(if ctx.settings().game.map_zoom == MapZoom::X1 {
+            .notice(if ctx.settings().game.map_zoom == MapZoom::X2 {
                 DoneWhen::ZoomedOut
             } else {
                 DoneWhen::ZoomedIn
@@ -1922,13 +1922,13 @@ impl BattleScreen {
     }
 
     /// The toggles' hints at the left of the message row: the Zoom map
-    /// key and `zoom: 2×` (only under a map skin that can zoom), then the
+    /// key and `zoom: 4×` (only under a map skin that can zoom), then the
     /// Danger zone key and `danger zone: OFF`, each key named from the
     /// active keymap.
     fn danger_hint(&self, ctx: &Ctx) -> StyledText {
         let zoom = ctx.game.map_skin.zoom().map(|zoom| match zoom {
-            MapZoom::X1 => "battle.status.zoom_x1",
             MapZoom::X2 => "battle.status.zoom_x2",
+            MapZoom::X4 => "battle.status.zoom_x4",
         });
         let danger = if self.threat.danger().is_some() {
             "battle.status.danger_on"
@@ -2724,7 +2724,7 @@ impl BattleScreen {
         self.guide.tick_lessons(ctx);
         // On screen as this frame ends, if it can still be done: open
         // from now on.
-        let can_zoom = ctx.game.map_skin.zoom().is_some();
+        let can_zoom = ctx.game.map_skin.can_zoom();
         self.guide.settle_lessons(&self.state, &self.mode, can_zoom);
         self.guide.mark_shown(self.moment());
         Transition::None

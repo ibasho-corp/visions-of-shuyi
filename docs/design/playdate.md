@@ -584,7 +584,8 @@ line styles are there for players who want the expressions.
 
 #### The combat picture (Q2)
 
-- **The fighters are dithered in style A**, at the PC's double size
+- **The fighters are dithered in style A**, at double size (the PC's
+  until ticket 1522 drew them at 4×)
   (`look-and-feel.md`, *Combat screen*), facing each other as on the PC.
   The portrait style setting does not change them: Nick saw the line
   styles on the Brigand and called his face "totally fucked up"
