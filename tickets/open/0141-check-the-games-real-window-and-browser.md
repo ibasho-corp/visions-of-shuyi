@@ -54,6 +54,11 @@ of the remaining Act 1 content.
 - Changing game content, gameplay or the engine's tolerance to hide a miss.
 - Cross-architecture replay hashes (0142) and scene-data expansion (1202).
   Either can land independently; these plans use existing input and images.
+- What a finished game has (title, menus, pause, settings, HUD, win, lose,
+  restart, levels, audio, credits, no placeholder, a web build that
+  exports): `play.ron`'s ship bar, checked by `cargo shuyi verify
+  --complete` in the release workflow (1527). These captures check that
+  the real window and browser show the frames, not those parts.
 
 ## Implementation steps
 

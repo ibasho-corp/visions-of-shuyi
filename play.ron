@@ -74,4 +74,59 @@
             ],
         ),
     ],
+    // The ship bar (ticket 1527): what a finished game has, which `cargo
+    // shuyi verify --complete` checks through the game's tools before a
+    // release (the release workflow's `ship-bar` job; SH2201–SH2213, `cargo
+    // shuyi explain SH2203` says how to fix one). Only the game's own facts
+    // are written here; the parts it leaves out take the engine's defaults
+    // (the title is "title", a run restarts with Confirm).
+    ship: (
+        // From the title into the first battle by the menus: the second
+        // scenario's steps (New Game, Classic, the first familiarity
+        // answer, the lead's Start row, the chapter card, then 56 Confirms
+        // through the opening scenes). A script change that moves the count
+        // moves both.
+        play: [
+            act("Confirm"), wait(1.0), act("Confirm"), wait(1.0),
+            act("Confirm"), wait(1.0),
+            act("CursorDown"), act("CursorDown"), act("Confirm"), wait(1.0),
+            act("Confirm"), wait(1.0),
+            act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+            act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+            act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+            act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+            act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+            act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+            act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+            act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+            act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+            act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+            act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+            act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+            act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+            act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+            wait(1.0),
+        ],
+        // Cancel with nothing to cancel opens the map menu (Options, Save,
+        // End turn; `docs/design/controls.md`), the game's pause. It is a
+        // mode of the battle screen, not a screen of its own, so the bar's
+        // pause, which reads the top screen, fails (SH2203): ticket 1529.
+        pause: [act("Cancel")],
+        // The engine's Options and Key bindings screens, and the game's
+        // credits.
+        settings: "options",
+        rebinding: "key_bindings",
+        credits: "credits",
+        // What the battle's HUD shows on the first turn: the turn and the
+        // phase, and the unit panel of the lead the cursor starts on.
+        hud: [
+            "/scene/data/turn",
+            "/scene/data/phase",
+            "/scene/data/units/0/name",
+            "/scene/data/units/0/hp",
+            "/scene/data/units/0/level",
+        ],
+        // No `levels`: the battle's scene doesn't count the game's battles
+        // (SH2209); ticket 1530 puts the count in it and writes the part.
+    ),
 )
