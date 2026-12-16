@@ -63,7 +63,12 @@ fn cell(buf: &GlyphBuffer, x: i32, y: i32) -> Option<&Cell> {
 
 /// The portrait frame on the screen.
 const fn portrait() -> Rect {
-    Rect::new(PORTRAIT.x + INFO.x, PORTRAIT.y + INFO.y, PORTRAIT.w, PORTRAIT.h)
+    Rect::new(
+        PORTRAIT.x + INFO.x,
+        PORTRAIT.y + INFO.y,
+        PORTRAIT.w,
+        PORTRAIT.h,
+    )
 }
 
 /// Ticket 1524: the box is a window centred over the map view, clear of
@@ -73,8 +78,14 @@ fn the_box_is_centred_over_the_map() {
     let whole = MAP_VIEW.w + crate::screens::battle::layout::SIDE_PANEL.w;
     assert_eq!((INFO.w, INFO.h), (100, 30));
     assert!(MAP_VIEW.intersect(&INFO) == Some(INFO), "{INFO:?}");
-    assert!((INFO.x - (MAP_VIEW.w - INFO.x - INFO.w)).abs() <= 1, "{INFO:?}");
-    assert!((INFO.y - (MAP_VIEW.h - INFO.y - INFO.h)).abs() <= 1, "{INFO:?}");
+    assert!(
+        (INFO.x - (MAP_VIEW.w - INFO.x - INFO.w)).abs() <= 1,
+        "{INFO:?}"
+    );
+    assert!(
+        (INFO.y - (MAP_VIEW.h - INFO.y - INFO.h)).abs() <= 1,
+        "{INFO:?}"
+    );
     // Everything painted is inside the box: the screen outside it blank.
     let buf = painted(|v| {
         v.supports_title = "Supports".into();
@@ -216,7 +227,10 @@ fn the_middle_column_reads_name_class_exp_hp_and_stats() {
         v.stats[1].changed = true;
     });
     assert_eq!(text(&buf, MID_X, 1, 3), "Ana");
-    assert_eq!(cell(&buf, MID_X, 1).unwrap().fg, c.palette.get(UiColor::Enemy));
+    assert_eq!(
+        cell(&buf, MID_X, 1).unwrap().fg,
+        c.palette.get(UiColor::Enemy)
+    );
     assert_eq!(text(&buf, MID_X, 2, 10), "Lord  Lv 3");
     assert_eq!(text(&buf, MID_X, 3, 6), "EXP 42");
     assert_eq!(text(&buf, MID_X, 4, 8), "HP 5/20 ");

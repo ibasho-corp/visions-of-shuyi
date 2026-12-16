@@ -121,7 +121,12 @@ impl Pen<'_> {
 
     /// The box's `rect` on the screen.
     const fn on_screen(&self, rect: Rect) -> Rect {
-        Rect::new(rect.x + self.origin.0, rect.y + self.origin.1, rect.w, rect.h)
+        Rect::new(
+            rect.x + self.origin.0,
+            rect.y + self.origin.1,
+            rect.w,
+            rect.h,
+        )
     }
 }
 
