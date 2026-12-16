@@ -10,9 +10,9 @@ use trpg_core::UnitId;
 use super::*;
 use crate::console::{ConsoleSizes, ConsoleSpec};
 use crate::map_view::{Facing, skin_named};
-use crate::settings::MapZoom;
 use crate::screen::tests::ctx;
 use crate::screens::title::glyph;
+use crate::settings::MapZoom;
 
 const SCREEN: Rect = crate::console::PC_SCREEN;
 

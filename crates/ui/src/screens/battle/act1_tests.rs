@@ -259,7 +259,9 @@ fn boss_fight(skin: &str) -> Harness {
     let c = ctx();
     state = battle_with(&c, state.map().clone(), state.units().to_vec(), objective);
     let mut h = Harness::with_screen(Box::new(BattleScreen::new(state)));
-    let zoomed_out = h.ctx_mut().change_settings(|s| s.game.map_zoom = MapZoom::X2);
+    let zoomed_out = h
+        .ctx_mut()
+        .change_settings(|s| s.game.map_zoom = MapZoom::X2);
     assert_eq!(zoomed_out, Ok(()));
     h.with_map_skin(skin);
     h.keys("f Right f").wait(0.5);

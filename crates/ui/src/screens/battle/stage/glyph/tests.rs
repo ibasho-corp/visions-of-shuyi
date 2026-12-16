@@ -426,7 +426,10 @@ fn the_plates_show_names_hp_and_numbers_left_and_right() {
     let blank = " ".repeat(STAGE.w.cast_unsigned() as usize);
     assert_eq!(row(&buf, SCENE.y), blank);
     assert_eq!(row(&buf, SCENE.y + SCENE.h - 1), blank);
-    assert_eq!((SCENE.y, STAGE.y + STAGE.h), (MAP_VIEW.y, MAP_VIEW.y + MAP_VIEW.h));
+    assert_eq!(
+        (SCENE.y, STAGE.y + STAGE.h),
+        (MAP_VIEW.y, MAP_VIEW.y + MAP_VIEW.h)
+    );
     let help = "#".repeat(STAGE.w.cast_unsigned() as usize);
     assert_eq!(row(&buf, MAP_VIEW.y + MAP_VIEW.h), help);
     // Swapped sides: the defender's plate on the left.
