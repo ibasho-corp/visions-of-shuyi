@@ -137,6 +137,51 @@ jobs:
           path: THIRD_PARTY_LICENSES.html
           retention-days: 1
 
+  # The ship bar (ticket 1527): `cargo shuyi verify --complete` plays
+  # play.ron's scenarios, then checks the game against its `ship:` part
+  # (title, menus, pause, settings, HUD, win, lose, restart, levels, audio,
+  # credits, no placeholder, the web export; SH2201–SH2213). Here and not on
+  # each pull request: it builds the web export. Each part's line is the
+  # job's summary. No package job waits on it: until the parts the game
+  # fails today are fixed (tickets 1529–1533) it fails, and a release reads
+  # its verdict (docs/releasing.md) rather than being held by it. Its log is
+  # public and a failure's value or frame can hold the private content, so
+  # only the verdict lines are printed, as ci.yml's shuyi-checks job does.
+  ship-bar:
+    name: ship-bar
+    needs: [check-version, licenses]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/private-assets
+        with:
+          key: ${{ secrets.PRIVATE_ASSETS_KEY }}
+          content: "true"
+          required: ${{ github.repository == 'ibasho-corp/visions-of-shuyi' && needs.check-version.outputs.dry_run == 'false' }}
+      - run: rustup show
+      # The web export ships the crates' licenses report.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: licenses
+          path: dist/licenses
+      - run: cargo metadata --locked --format-version 1 > /dev/null
+      - name: Check the ship bar
+        run: |
+          set +e
+          cargo shuyi verify --complete > "$RUNNER_TEMP/bar.txt" 2>&1
+          code=$?
+          lines=$(grep -E '^(pass|FAIL)  |scenario\(s\) passed|part\(s\) of the bar held|^verify: error' \
+            "$RUNNER_TEMP/bar.txt")
+          echo "$lines"
+          { echo '### The ship bar'; echo; echo '```'; echo "$lines"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -ne 0 ]; then
+            echo "::error::cargo shuyi verify --complete failed (exit $code); each FAIL's code says what (cargo shuyi explain SH22NN), and a local run shows why"
+          fi
+          rm -f "$RUNNER_TEMP/bar.txt"
+          exit "$code"
+
   # One job per target: `cargo shuyi export` (shuyi.ron's `export` part, ticket
   # 0910) builds and packages it, then the package is checked and given the
   # release's name. Its runner and image are the plan's (check-version): the

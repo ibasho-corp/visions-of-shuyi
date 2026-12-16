@@ -16,6 +16,18 @@ Releases are cut by pushing a tag ([ADR-0009](adr/0009-distribution.md)):
    no GitHub Release (ticket 0920, ADR-0127): each package's reports and
    `SHA256SUMS` stay as the run's artifacts, and the packages themselves
    leave nothing behind (below).
+4. Beside the packages, its `ship-bar` job runs `cargo shuyi verify
+   --complete` (ticket 1527): `play.ron`'s scenarios, then the ship bar,
+   its `ship:` part, each part checked through the game's tools (title,
+   menus, pause, settings with rebinding, the HUD, win, lose, restart, the
+   levels, audio cues, credits, no placeholder text, the web export;
+   `SH2201`–`SH2213`, `cargo shuyi explain` says how to fix one). Its
+   summary lists every part. No package waits on it, so read it before
+   shipping a build: a part that fails is a ticket, not a hand check.
+   On 2026-12-16 six of thirteen held; tickets 1529–1533 hold the rest.
+   Locally, `cargo shuyi verify --complete` needs
+   `dist/licenses/THIRD_PARTY_LICENSES.html` first (the `licenses` job's
+   `cargo about generate` line), or the web part fails on it.
 
 ## Where each build goes
 
