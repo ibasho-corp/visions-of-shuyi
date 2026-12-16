@@ -61,12 +61,14 @@ take the same caps as the rest.
   hints).
 - The game's debug screens' help lines in caps (`help_line_styled`,
   `action_key`).
-- The engine's side, through the `engine-change` skill with **Nick's OK
-  first**: a styled `hint` and a `paint_hint` that draws caps (keeping
-  its rule of not printing over text), and the engine's debug screens'
-  help in caps. Until then the game builds and paints the styled hint
-  itself, marked `// engine-friction: engine#NNNN, moves (game 0266
-  deletes it)` (rule 9: the game never waits on the engine).
+- ~~The engine's side~~: done by engine 3299 (engine PR #982), in the
+  pin since the pin move of 2026-12-15: `shuyi_ui::debug::hint` returns
+  `Option<StyledText>` with its key in a key span, `paint_hint` takes
+  `&StyledText` and draws caps, and the engine's debug screens' help is
+  styled. That pin move kept the game's hint plain: `debug_hint` in
+  `crates/ui/src/screens/mod.rs` takes `.plain()` and `paint_debug_hint`
+  wraps the `&str` back into a `StyledText`. This ticket deletes both
+  shims and passes the engine's styled hint through.
 
 **Out (do not do):**
 - Rewording any hint; the debug menu's items.
@@ -116,15 +118,15 @@ take the same caps as the rest.
 
 ## Completion notes
 
-- `screens::debug_hint` returns `Option<StyledText>`: the Debug action's
-  key (`HelpKeys::keyboard`, `key_name`, never a literal) in a key span,
-  then the engine's own words after it, so nothing is reworded. A key
-  span with a controller in use too: the Debug key is keyboard-only.
-- `screens::paint_debug_hint` measures the hint with the buffer's widths
-  (a cap's extra cells counted) and prints it with `print_styled`,
-  right-aligned one cell in, still skipping when the cells hold text.
-  On the Playdate's one-bit look the frame has no caps (0256), so it
-  reads as plain text there without a special case.
+- `screens::debug_hint` is the engine's `shuyi_ui::debug::hint`, now
+  `Option<StyledText>`: the Debug key's name in a key span (a key span
+  with a controller in use too: the Debug key is keyboard-only), the
+  words unchanged. `screens::paint_debug_hint` is the engine's
+  `paint_hint`, which measures the hint with the buffer's widths (a
+  cap's extra cells counted) and prints it styled, right-aligned one
+  cell in, still skipping when the cells hold text. On the Playdate's
+  one-bit look the frame has no caps (0256), so it reads as plain text
+  there without a special case.
 - The five views' `debug_hint` fields are `Option<StyledText>`; the
   battle's room for the info hint (1307) measures the hint's real width.
 - The game's debug screens (cinematic viewer, portrait viewer, scene
@@ -134,9 +136,12 @@ take the same caps as the rest.
 - **Engine side (Nick's OK, 2026-12-15):** engine#3299 written and done
   in ibasho-corp/shuyi-engine#982: the engine's `hint` and `paint_hint`
   styled, and its debug menu, "Debug view" and scene camera help in key
-  spans. Until it merges, the game's two items in `screens/mod.rs` are
-  marked `// engine-friction: engine#3299, moves (game 1519 deletes it)`;
-  follow-up **1519** moves the pin and deletes them. The engine PR also
+  spans. This branch first built and painted the styled hint itself,
+  marked for a follow-up (1519) to delete; then the pin moved past
+  engine#3299 on `main` (#1061, which kept the game plain with two
+  shims), so the merge of `main` deleted both the game's copy and the
+  shims and calls the engine's functions, and 1519 was never needed (it
+  is not filed; engine#3299's notes name it). The engine PR also
   amends engine#3202 (the sprite test's coming engine screen) to build
   its help in key spans; 1212's Context has the dated line.
 - Deviation: the debug screens other than the scene preview have no
@@ -153,9 +158,10 @@ take the same caps as the rest.
 
 Engine friction: estimate 90 production lines (the ticket's 60 to 100:
 five views' field, a painter, four debug screens), measured 83 added
-(0.9x); signals: workaround yes (engine#3299, done in
-ibasho-corp/shuyi-engine#982; game 1519 deletes it), third copy no,
-budget no.
+before the pin reached engine#3299 (0.9x); after it, the game's copy is
+gone and the hint is the engine's; signals: workaround no (deleted when
+the pin reached engine#3299, ibasho-corp/shuyi-engine#982), third copy
+no, budget no.
 
 PR size: 521 changed lines (`cargo xtask pr-size`).
 

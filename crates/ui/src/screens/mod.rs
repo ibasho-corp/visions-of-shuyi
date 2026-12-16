@@ -54,7 +54,6 @@ pub use town::TownScreen;
 pub use voices_question::VoicesQuestionScreen;
 pub use world_map::{WorldBattle, WorldMapScreen};
 
-use crate::color::Palette;
 use crate::glyph_buffer::GlyphBuffer;
 use crate::screen::{Ctx, FrameInput, SkinSet, Transition};
 use crate::widgets::{Menu, MenuEvent};
@@ -162,42 +161,18 @@ pub(crate) fn popped_with<T: 'static>(transition: Transition) -> Option<T> {
     }
 }
 
-// engine-friction: engine#3299, moves (game 1519 deletes it)
-/// The debug-menu hint, e.g. `F2 debug`, its key in a key span (ticket
-/// 0266): `None` unless debug tools are on and the Debug action has a key
-/// ([`shuyi_ui::debug::hint`], whose words it keeps). The Debug key is
-/// keyboard-only, so it is a key cap on a controller too.
+/// The debug-menu hint, e.g. `F2 debug`, its key in a key span that a
+/// skin draws as a key cap (ticket 0266): `None` unless debug tools are
+/// on and the Debug action has a key ([`shuyi_ui::debug::hint`]).
 pub(crate) fn debug_hint(ctx: &Ctx) -> Option<StyledText> {
-    use crate::widgets::help::{HelpKeys, key_name, key_styled};
-    let plain = shuyi_ui::debug::hint(ctx)?;
-    let keys = HelpKeys::keyboard(&ctx.keymap);
-    let key = key_name(keys, crate::input::Action::Debug);
-    let mut hint = key_styled(keys, &key);
-    hint.push_plain(plain.strip_prefix(key.as_str()).unwrap_or(&plain));
-    Some(hint)
+    shuyi_ui::debug::hint(ctx)
 }
 
-// engine-friction: engine#3299, moves (game 1519 deletes it)
 /// Prints `hint` (a screen's view holds the [`debug_hint`]) right-aligned
 /// on row `y`, one cell in from the edge, its key a key cap where the
 /// frame draws caps, unless those cells or the one before them already
-/// hold text (as [`shuyi_ui::debug::glyph::paint_hint`] does plain text).
-pub(crate) fn paint_debug_hint(
-    palette: &Palette,
-    hint: &StyledText,
-    buf: &mut GlyphBuffer,
-    y: i32,
-) {
-    use crate::color::EngineColor;
-    let len = i32::try_from(hint.width(buf.widths())).unwrap_or(i32::MAX);
-    let x = i32::from(buf.width()) - 1 - len;
-    let free = (x - 1..x + len).all(|cx| buf.get(cx, y).is_some_and(|c| c.glyph == ' '));
-    if free {
-        let (dim, bg) = (EngineColor::TextDim, EngineColor::Background);
-        let colors = palette.text_colors_on(palette.engine(dim), palette.engine(bg));
-        buf.print_styled(x, y, hint, colors);
-    }
-}
+/// hold text ([`shuyi_ui::debug::glyph::paint_hint`]).
+pub(crate) use shuyi_ui::debug::glyph::paint_hint as paint_debug_hint;
 
 /// A debug hint as [`debug_hint`] makes it, `F2` in a key span, for the
 /// tests of a skin that paints one.
@@ -218,8 +193,7 @@ mod debug_hint_tests {
     use crate::screen::tests::ctx;
     use crate::widgets::help::{HelpKeys, key_name, key_spans};
 
-    /// Acceptance: the hint's key span holds the Debug action's key name,
-    /// and its words are the engine's hint's.
+    /// Acceptance: the hint's key span holds the Debug action's key name.
     #[test]
     fn the_hint_names_the_debug_key_in_a_key_span() {
         let mut c = ctx();
@@ -228,7 +202,6 @@ mod debug_hint_tests {
         let key = key_name(HelpKeys::keyboard(&c.keymap), Action::Debug);
         assert_eq!(key_spans(&hint), [key.as_str()]);
         assert_eq!(hint.plain(), format!("{key} debug"));
-        assert_eq!(Some(hint.plain()), shuyi_ui::debug::hint(&c));
         c.debug_tools = false;
         assert_eq!(debug_hint(&c), None);
     }

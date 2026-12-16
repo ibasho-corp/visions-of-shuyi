@@ -6,7 +6,7 @@ milestone: M7 Chapter 1 & game flow
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
 status: todo
-blocked_by: ["0801", "engine#2339"]
+blocked_by: ["0801"]
 nick_input: decision
 completed:
 ---
@@ -67,6 +67,16 @@ transition where the game's screens change. The game writes no blend,
 no clock, no input lock and no Playdate paint. The time comes from the
 game, so 0805's `anim_speed` Fast halves it. Mockups made for Nick's
 choice before 2339 lands go to it as its acceptance examples.
+
+**Landed** (the pin move of 2026-12-15): engine 2339 (PR #991) gives the
+cut and a fade through a colour on a veil every painter draws, and
+engine 4105 (PR #993) the wipe (`TransitionLook::Wipe`, an `Edge`) and a
+Bayer-ordered dissolve (`TransitionLook::Dissolve`); a screen plays one
+through `Ctx::transition_look` (`cargo shuyi docs transition`). Show
+Nick the dissolve too, beside A–D, and make the mockups with the real
+looks. `docs/design/look-and-feel.md` already decides a few fades
+(Game Over, victory into darkening, the title menu into the cinematic):
+those are not a general rule, so ask about the rest.
 
 ## Implementation steps
 
