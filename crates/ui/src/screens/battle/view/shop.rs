@@ -36,7 +36,7 @@ pub struct ShopScreenView {
     /// The help line: what the keys do, each key in a key span.
     pub help: StyledText,
     /// The debug tools' key, when they are on.
-    pub debug_hint: Option<String>,
+    pub debug_hint: Option<StyledText>,
 }
 
 // engine-friction: engine#3205, moves (game 1215 deletes it)

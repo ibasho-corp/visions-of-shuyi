@@ -14,7 +14,8 @@ use crate::console::ConsoleSpec;
 use crate::glyph_buffer::{BoxStyle, Cell, GlyphBuffer, Layer, PxRect, Rect, Sprite};
 use crate::input::Action;
 use crate::screen::{Ctx, FrameInput, Screen, Shuyi, Transition};
-use crate::widgets::help::{help_line, key_name};
+use crate::widgets::help::{help_line_styled, key_name};
+use shuyi_ui::text::StyledText;
 
 /// Left column of the title, the help line and the first picture.
 const LEFT: i32 = 2;
@@ -51,6 +52,12 @@ fn cell_px(spec: ConsoleSpec, col: i32, row: i32) -> (i32, i32) {
     (col * cw, row * ch)
 }
 
+/// The help line, `d back`, its key in a key span (ticket 0266).
+fn help(ctx: &Ctx) -> StyledText {
+    let keys = ctx.help_keys();
+    help_line_styled(keys, &[(Some(key_name(keys, Action::Cancel)), "back")])
+}
+
 impl Screen<Shuyi> for SpriteTestScreen {
     fn name(&self) -> &'static str {
         Self::NAME
@@ -79,8 +86,8 @@ impl Screen<Shuyi> for SpriteTestScreen {
         );
         buf.fill_rect(buf.bounds(), Cell::new(' ', text, black));
         buf.print(LEFT, 0, "Sprite test (debug)", hi, black);
-        let help = help_line(&[(Some(key_name(ctx.help_keys(), Action::Cancel)), "back")]);
-        buf.print(LEFT, i32::from(buf.height()) - 1, &help, dim, black);
+        let colors = ctx.palette.text_colors_on(dim, black);
+        buf.print_styled(LEFT, i32::from(buf.height()) - 1, &help(ctx), colors);
 
         let images = &ctx.game.content.images;
         let card = images.id(TEST_CARD_PATH);
@@ -159,6 +166,16 @@ mod tests {
     use super::*;
     use crate::console::{ConsoleSizes, ConsoleSpec};
     use crate::screen::tests::ctx;
+
+    /// Ticket 0266: the help line's key is a key span.
+    #[test]
+    fn the_help_names_its_key_in_a_key_span() {
+        use crate::widgets::help::{key_spans, spans_of};
+        let ctx = ctx();
+        let help = help(&ctx);
+        assert_eq!(key_spans(&help), spans_of(ctx.help_keys(), &["Cancel"]));
+        assert!(help.plain().ends_with(" back"), "{}", help.plain());
+    }
 
     /// `sprite` with `change` made to it.
     fn with(mut sprite: Sprite, change: impl FnOnce(&mut Sprite)) -> Sprite {

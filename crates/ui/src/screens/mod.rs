@@ -57,6 +57,7 @@ pub use world_map::{WorldBattle, WorldMapScreen};
 use crate::glyph_buffer::GlyphBuffer;
 use crate::screen::{Ctx, FrameInput, SkinSet, Transition};
 use crate::widgets::{Menu, MenuEvent};
+use shuyi_ui::text::StyledText;
 
 /// What paints a view.
 pub type Paint<V> = fn(&Ctx, &V, &mut GlyphBuffer);
@@ -86,7 +87,7 @@ impl<V> Skins<V> {
     }
 }
 
-pub(crate) use shuyi_ui::screens::{center_x, print_centered};
+pub(crate) use shuyi_ui::screens::{center_x, print_centered, print_centered_styled};
 
 /// The text key of the line under a yes/no question naming its keys
 /// (`{Confirm} yes / {Cancel} no`), for [`Ask::yes_no`](crate::widgets::Ask::yes_no).
@@ -160,25 +161,118 @@ pub(crate) fn popped_with<T: 'static>(transition: Transition) -> Option<T> {
     }
 }
 
-/// The debug-menu hint, e.g. `F2 debug`: `None` unless debug tools are on
-/// and the Debug action has a key ([`shuyi_ui::debug::hint`]), as plain
-/// text.
-pub(crate) fn debug_hint(ctx: &Ctx) -> Option<String> {
-    shuyi_ui::debug::hint(ctx).map(|hint| hint.plain())
+/// The debug-menu hint, e.g. `F2 debug`, its key in a key span that a
+/// skin draws as a key cap (ticket 0266): `None` unless debug tools are
+/// on and the Debug action has a key ([`shuyi_ui::debug::hint`]).
+pub(crate) fn debug_hint(ctx: &Ctx) -> Option<StyledText> {
+    shuyi_ui::debug::hint(ctx)
 }
 
 /// Prints `hint` (a screen's view holds the [`debug_hint`]) right-aligned
-/// on row `y`, one cell in from the edge, unless those cells or the one
-/// before them already hold text ([`shuyi_ui::debug::glyph::paint_hint`]),
-/// as plain text.
-pub(crate) fn paint_debug_hint(
-    palette: &crate::color::Palette,
-    hint: &str,
-    buf: &mut GlyphBuffer,
-    y: i32,
-) {
-    let hint = shuyi_ui::text::StyledText::from(hint);
-    shuyi_ui::debug::glyph::paint_hint(palette, &hint, buf, y);
+/// on row `y`, one cell in from the edge, its key a key cap where the
+/// frame draws caps, unless those cells or the one before them already
+/// hold text ([`shuyi_ui::debug::glyph::paint_hint`]).
+pub(crate) use shuyi_ui::debug::glyph::paint_hint as paint_debug_hint;
+
+/// A debug hint as [`debug_hint`] makes it, `F2` in a key span, for the
+/// tests of a skin that paints one.
+#[cfg(test)]
+pub(crate) fn test_debug_hint() -> StyledText {
+    let mut hint = StyledText::new();
+    hint.push_key("F2").push_plain(" debug");
+    hint
+}
+
+/// Ticket 0266: the debug hint names its key in a key cap.
+#[cfg(test)]
+mod debug_hint_tests {
+    use super::{debug_hint, paint_debug_hint, test_debug_hint};
+    use crate::color::EngineColor;
+    use crate::glyph_buffer::{Cell, GlyphBuffer};
+    use crate::input::{Action, Chord, Device, Key, Keymap, PadKind};
+    use crate::screen::tests::ctx;
+    use crate::widgets::help::{HelpKeys, key_name, key_spans};
+
+    /// Acceptance: the hint's key span holds the Debug action's key name.
+    #[test]
+    fn the_hint_names_the_debug_key_in_a_key_span() {
+        let mut c = ctx();
+        c.debug_tools = true;
+        let hint = debug_hint(&c).expect("debug tools are on");
+        let key = key_name(HelpKeys::keyboard(&c.keymap), Action::Debug);
+        assert_eq!(key_spans(&hint), [key.as_str()]);
+        assert_eq!(hint.plain(), format!("{key} debug"));
+        c.debug_tools = false;
+        assert_eq!(debug_hint(&c), None);
+    }
+
+    /// Acceptance: rebinding Debug changes the cap's name.
+    #[test]
+    fn a_rebound_debug_key_is_the_cap_s_name() {
+        let mut c = ctx();
+        c.debug_tools = true;
+        let before = key_spans(&debug_hint(&c).expect("a hint"));
+        c.keymap = Keymap::new([(Chord::plain(Key::F9), Action::Debug)], c.keymap.repeat());
+        let after = key_spans(&debug_hint(&c).expect("a hint"));
+        assert_eq!(
+            after,
+            [key_name(HelpKeys::keyboard(&c.keymap), Action::Debug)]
+        );
+        assert_ne!(before, after);
+    }
+
+    /// The Debug key is keyboard-only: a cap with a controller in use too.
+    #[test]
+    fn the_hint_is_a_cap_with_a_controller_in_use() {
+        let mut c = ctx();
+        c.debug_tools = true;
+        c.device = Device::Pad(PadKind::Xbox);
+        let hint = debug_hint(&c).expect("a hint");
+        assert_eq!(key_spans(&hint).len(), 1, "{}", hint.plain());
+    }
+
+    /// The row `y` of `buf` as text.
+    fn row(buf: &GlyphBuffer, y: i32) -> String {
+        (0..i32::from(buf.width()))
+            .map(|x| buf.get(x, y).map_or('?', |c| c.glyph))
+            .collect()
+    }
+
+    /// Acceptance: painted right-aligned, one cell in, its key a cap where
+    /// the frame draws caps; never over text.
+    #[test]
+    fn the_hint_is_painted_at_the_right_with_its_key_a_cap() {
+        let mut c = ctx();
+        c.game.key_caps = true;
+        let p = &c.palette;
+        let (fg, bg) = (
+            p.engine(EngineColor::Text),
+            p.engine(EngineColor::Background),
+        );
+        let mut buf = GlyphBuffer::new(30, 2, Cell::new(' ', fg, bg));
+        buf.set_key_caps(c.key_caps());
+        paint_debug_hint(p, &test_debug_hint(), &mut buf, 1);
+        let bottom = row(&buf, 1);
+        assert!(bottom.ends_with("F2  debug "), "{bottom:?}");
+        let at = |glyph| i32::try_from(bottom.find(glyph).unwrap()).unwrap();
+        // The cap: its name in bold, its box in the key's cells.
+        let (key, word) = (at('F'), at('d'));
+        assert!(buf.glyph_style(key, 1).bold && !buf.glyph_style(word, 1).bold);
+        let cell_w = i32::from(buf.spec().cell_w);
+        let boxes = buf.overlays();
+        assert!(!boxes.is_empty(), "no cap's box");
+        let inside = |x: i32| (key * cell_w..(word - 1) * cell_w).contains(&x);
+        assert!(boxes.iter().all(|o| inside(o.rect.x)), "{boxes:?}");
+        assert_eq!(buf.get(word, 1).unwrap().fg, p.engine(EngineColor::TextDim));
+        // Text where it would go, or in the cell just before it: no hint.
+        for x in [25, key - 1] {
+            let mut buf = GlyphBuffer::new(30, 2, Cell::new(' ', fg, bg));
+            buf.set_key_caps(c.key_caps());
+            buf.print(x, 1, "x", fg, bg);
+            paint_debug_hint(p, &test_debug_hint(), &mut buf, 1);
+            assert_eq!(row(&buf, 1).trim(), "x", "text at {x}");
+        }
+    }
 }
 
 #[cfg(test)]

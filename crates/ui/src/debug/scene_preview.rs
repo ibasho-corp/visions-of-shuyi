@@ -17,8 +17,9 @@ use crate::glyph_buffer::{Cell, GlyphBuffer};
 use crate::input::Action;
 use crate::map_view::Place;
 use crate::screen::{Ctx, FrameInput, Screen, Shuyi, Transition};
-use crate::screens::{DialogueScreen, print_centered};
-use crate::widgets::help::{help_line, key_name};
+use crate::screens::{DialogueScreen, print_centered, print_centered_styled};
+use crate::widgets::help::{help_line_styled, key_name};
+use shuyi_ui::text::StyledText;
 
 /// Row of the "End of scene" line.
 const END_ROW: i32 = 14;
@@ -28,8 +29,9 @@ const END_ROW: i32 = 14;
 pub struct ScenePreviewView {
     /// The line that names the scene.
     pub ended: String,
-    /// The help line: the keys that play it again and quit.
-    pub help: String,
+    /// The help line: the keys that play it again and quit, each in a key
+    /// span (ticket 0266).
+    pub help: StyledText,
 }
 
 /// Waits under a previewed scene: `Confirm` plays it again, `Cancel`
@@ -67,10 +69,13 @@ impl ScenePreviewScreen {
         let km = ctx.help_keys();
         ScenePreviewView {
             ended: format!("End of scene {}", self.scene.id),
-            help: help_line(&[
-                (Some(key_name(km, Action::Confirm)), "play again"),
-                (Some(key_name(km, Action::Cancel)), "quit"),
-            ]),
+            help: help_line_styled(
+                km,
+                &[
+                    (Some(key_name(km, Action::Confirm)), "play again"),
+                    (Some(key_name(km, Action::Cancel)), "quit"),
+                ],
+            ),
         }
     }
 }
@@ -82,7 +87,8 @@ pub fn paint(ctx: &Ctx, view: &ScenePreviewView, buf: &mut GlyphBuffer) {
     buf.fill_rect(buf.bounds(), Cell::new(' ', c(UiColor::Text), black));
     print_centered(buf, END_ROW, &view.ended, c(UiColor::TextHighlight), black);
     let bottom = i32::from(buf.height()) - 1;
-    print_centered(buf, bottom, &view.help, c(UiColor::TextDim), black);
+    let colors = ctx.palette.text_colors_on(c(UiColor::TextDim), black);
+    print_centered_styled(buf, bottom, &view.help, colors);
 }
 
 impl Screen<Shuyi> for ScenePreviewScreen {
@@ -169,9 +175,16 @@ mod tests {
         let (again, quit) = (key_name(km, Action::Confirm), key_name(km, Action::Cancel));
         assert_ne!(again, quit);
         let hints = [(Some(again), "play again"), (Some(quit), "quit")];
-        assert_eq!(view.help, help_line(&hints));
-        assert!(view.help.contains(" play again"), "{}", view.help);
-        assert!(view.help.ends_with(" quit"), "{}", view.help);
+        assert_eq!(view.help, help_line_styled(km, &hints));
+        let plain = view.help.plain();
+        assert!(plain.contains(" play again"), "{plain}");
+        assert!(plain.ends_with(" quit"), "{plain}");
+        // Ticket 0266: each key in a key span.
+        let spans = crate::widgets::help::key_spans(&view.help);
+        assert_eq!(
+            spans,
+            crate::widgets::help::spans_of(km, &["Confirm", "Cancel"])
+        );
     }
 
     #[test]
@@ -181,7 +194,7 @@ mod tests {
         let mut buf = GlyphBuffer::new(40, 20, Cell::new('x', black, black));
         let view = ScenePreviewView {
             ended: "ENDED".to_owned(),
-            help: "HELP".to_owned(),
+            help: "HELP".into(),
         };
         paint(&ctx, &view, &mut buf);
         let row = |y: i32| -> String {

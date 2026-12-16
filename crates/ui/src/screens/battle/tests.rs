@@ -926,7 +926,7 @@ fn the_info_hint_keeps_the_name_up_to_the_help_rows_room() {
     for debug in [false, true] {
         let mut c = ctx();
         c.debug_tools = debug;
-        let hint = crate::screens::debug_hint(&c).map_or(0, |h| h.chars().count() + 1);
+        let hint = crate::screens::debug_hint(&c).map_or(0, |h| h.width(&frame_widths(&c)) + 1);
         assert_eq!(hint > 0, debug);
         let room = usize::try_from(layout::HELP_BAR.w - 1).unwrap() - hint;
         let help = |len: usize| {

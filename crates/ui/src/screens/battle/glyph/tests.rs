@@ -555,7 +555,7 @@ fn bar(toggles: Option<TogglesView>, message: Option<MessageView>) -> GlyphBuffe
         v.toggles = toggles;
         v.message = message;
         v.help = "the help".into();
-        v.debug_hint = Some("F2 debug".to_owned());
+        v.debug_hint = Some(crate::screens::test_debug_hint());
     })
 }
 
