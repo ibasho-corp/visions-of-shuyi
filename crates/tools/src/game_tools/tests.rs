@@ -1301,6 +1301,46 @@ fn the_session_reads_the_battles_scene_and_paints_its_frame() {
     assert_eq!(picture, shot.image);
 }
 
+/// Ticket 1530: the battle's scene lists the battles of the game's story
+/// (the ship bar's `levels`): one a chapter of the content's, and none of
+/// the test chapters', the Quick Battle it plays among them.
+#[test]
+fn the_battle_s_scene_lists_the_story_battles_and_no_test_one() {
+    let mut h = harness(&Start::of(&[]).unwrap()).unwrap();
+    Script::new(vec![frame_png::Step::Keys("Down f Left f".into())]).play(&mut h);
+    let scene = super::scene::scene(&h).unwrap();
+    let listed: Vec<&str> = scene.data["story_battles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(serde_json::Value::as_str)
+        .collect();
+    let stems = |dir: &str| -> Vec<String> {
+        fs::read_dir(repo_root().join(dir)).map_or_else(
+            |_| Vec::new(),
+            |files| {
+                let names = files.filter_map(|f| f.ok()?.file_name().into_string().ok());
+                names
+                    .filter_map(|n| Some(n.strip_suffix(".ron")?.to_owned()))
+                    .collect()
+            },
+        )
+    };
+    let chapters = &h.ctx().game.content.chapters;
+    let tests = stems("assets-test/chapters");
+    assert!(tests.contains(&"quick".to_owned()), "{tests:?}");
+    for test in &tests {
+        let battle = chapters[test].battle.as_str();
+        assert!(!listed.contains(&battle), "{battle} in {listed:?}");
+    }
+    let story = stems("assets-private/content/chapters");
+    let mut want: Vec<_> = story.iter().map(|c| chapters[c].battle.as_str()).collect();
+    let mut got = listed.clone();
+    want.sort_unstable();
+    got.sort_unstable();
+    assert_eq!(got, want);
+}
+
 /// Keys pressed in `session`, one frame each.
 fn press(session: &mut dyn Session, keys: &str) {
     session

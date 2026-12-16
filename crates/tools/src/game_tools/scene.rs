@@ -4,7 +4,8 @@
 //! session's scenes*.
 //!
 //! - **A battle** (`grid map`): its map scene as text, its state as data
-//!   (1181, its shape unchanged).
+//!   (1181), and the battles of the game's story by id, its test battles
+//!   left out (`story_battles`, 1530: the ship bar's `levels`).
 //! - **The world map** (`world map`): the army, the cursor, the shown
 //!   places and the open roads by id, the saved random groups, and the
 //!   list open over it: its menu, its Find list, or a town's list of its
@@ -19,6 +20,7 @@
 
 use serde_json::{Value, json};
 use shuyi_cli::prelude::Scene;
+use trpg_content::{Content, bundle};
 use trpg_core::{BattleState, NodeKind};
 use trpg_ui::ShuyiCtx;
 use trpg_ui::harness::{self, Core};
@@ -55,6 +57,7 @@ pub(super) fn scene(h: &Core) -> Result<Scene, String> {
             let battle = h.screen::<BattleScreen>().ok_or_else(none)?;
             let mut scene = Scene::new(h.top_screen(), "grid map", harness::map_text(h));
             scene.data = battle_data(battle.state());
+            scene.data["story_battles"] = json!(story_battles(&h.game().ctx().game.content));
             return Ok(scene);
         }
         None => return Err(none()),
@@ -77,6 +80,21 @@ fn battle_data(state: &BattleState) -> Value {
         "escaped": state.escaped(),
         "outcome": state.outcome(),
     })
+}
+
+/// The battles of the game's story, by id, in its chapters' order: each
+/// chapter's battle in `content`, the test chapters a debug build embeds
+/// (`assets-test/`, ADR-0057) left out (ticket 1530, the ship bar's
+/// `levels`).
+pub(super) fn story_battles(content: &Content) -> Vec<&str> {
+    let shipped = bundle::story_only(|| bundle::files_in("chapters"));
+    let mut chapters: Vec<_> = content
+        .chapters
+        .values()
+        .filter(|c| shipped.contains(&format!("chapters/{}.ron", c.id).as_str()))
+        .collect();
+    chapters.sort_by_key(|c| (c.number, c.id.as_str()));
+    chapters.iter().map(|c| c.battle.as_str()).collect()
 }
 
 /// The world map: its places by id, the army's and the cursor's, and the

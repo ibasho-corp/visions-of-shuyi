@@ -126,7 +126,8 @@
             "/scene/data/units/0/hp",
             "/scene/data/units/0/level",
         ],
-        // No `levels`: the battle's scene doesn't count the game's battles
-        // (SH2209); ticket 1530 puts the count in it and writes the part.
+        // The battles of the game's story, its test battles left out
+        // (ticket 1530): Chapters 1 to 5's, the content's today.
+        levels: (at: "/scene/data/story_battles", min: 5),
     ),
 )
