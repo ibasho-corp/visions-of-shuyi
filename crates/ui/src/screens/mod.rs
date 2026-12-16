@@ -160,15 +160,25 @@ pub(crate) fn popped_with<T: 'static>(transition: Transition) -> Option<T> {
 }
 
 /// The debug-menu hint, e.g. `F2 debug`: `None` unless debug tools are on
-/// and the Debug action has a key ([`shuyi_ui::debug::hint`]).
+/// and the Debug action has a key ([`shuyi_ui::debug::hint`]), as plain
+/// text.
 pub(crate) fn debug_hint(ctx: &Ctx) -> Option<String> {
-    shuyi_ui::debug::hint(ctx)
+    shuyi_ui::debug::hint(ctx).map(|hint| hint.plain())
 }
 
 /// Prints `hint` (a screen's view holds the [`debug_hint`]) right-aligned
 /// on row `y`, one cell in from the edge, unless those cells or the one
-/// before them already hold text ([`shuyi_ui::debug::glyph::paint_hint`]).
-pub(crate) use shuyi_ui::debug::glyph::paint_hint as paint_debug_hint;
+/// before them already hold text ([`shuyi_ui::debug::glyph::paint_hint`]),
+/// as plain text.
+pub(crate) fn paint_debug_hint(
+    palette: &crate::color::Palette,
+    hint: &str,
+    buf: &mut GlyphBuffer,
+    y: i32,
+) {
+    let hint = shuyi_ui::text::StyledText::from(hint);
+    shuyi_ui::debug::glyph::paint_hint(palette, &hint, buf, y);
+}
 
 #[cfg(test)]
 mod clip_tests {

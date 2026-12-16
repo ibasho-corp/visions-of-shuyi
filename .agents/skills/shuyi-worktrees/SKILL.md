@@ -1,6 +1,6 @@
 ---
 name: shuyi-worktrees
-description: Use when starting work in a new git worktree of a game, after the gates pass, or when the disk is low. Covers seeding a new worktree's build from the warm main checkout (`cargo shuyi seed-target --into`) and trimming idle worktrees' build caches (`cargo shuyi trim-targets`). Not for removing, pruning or archiving a worktree, which it never does.
+description: Use when starting work in a new git worktree of a game, setting up a clone, or when the disk is low. Covers seeding a new worktree's build (`cargo shuyi seed-target --into`), trimming idle worktrees' build caches (`cargo shuyi trim-targets`) and git's hooks. Not for removing, pruning or archiving a worktree, which it never does.
 license: MIT OR Apache-2.0
 metadata:
   version: "1.0"

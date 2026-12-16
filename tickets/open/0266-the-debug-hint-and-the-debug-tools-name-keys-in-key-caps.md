@@ -61,12 +61,14 @@ take the same caps as the rest.
   hints).
 - The game's debug screens' help lines in caps (`help_line_styled`,
   `action_key`).
-- The engine's side, through the `engine-change` skill with **Nick's OK
-  first**: a styled `hint` and a `paint_hint` that draws caps (keeping
-  its rule of not printing over text), and the engine's debug screens'
-  help in caps. Until then the game builds and paints the styled hint
-  itself, marked `// engine-friction: engine#NNNN, moves (game 0266
-  deletes it)` (rule 9: the game never waits on the engine).
+- ~~The engine's side~~: done by engine 3299 (engine PR #982), in the
+  pin since the pin move of 2026-12-15: `shuyi_ui::debug::hint` returns
+  `Option<StyledText>` with its key in a key span, `paint_hint` takes
+  `&StyledText` and draws caps, and the engine's debug screens' help is
+  styled. That pin move kept the game's hint plain: `debug_hint` in
+  `crates/ui/src/screens/mod.rs` takes `.plain()` and `paint_debug_hint`
+  wraps the `&str` back into a `StyledText`. This ticket deletes both
+  shims and passes the engine's styled hint through.
 
 **Out (do not do):**
 - Rewording any hint; the debug menu's items.

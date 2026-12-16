@@ -1,6 +1,6 @@
 ---
 name: shuyi-gates
-description: Use when committing or pushing a game's change, when its CI fails, or when `cargo shuyi lint` or the rules crate's fence reports a problem. Covers the checks a game passes (fmt, clippy, tests, verify, check, lint), what each finding means, and why none is weakened. Not for writing tests (shuyi-test) or a bug found by playing (shuyi-debug-replay).
+description: Use when pushing a game's change, when its CI fails, or when `cargo shuyi lint` or the rules crate's fence reports a problem. Covers the fast checks before a push (fmt, lint, touched crates' clippy and tests, verify), the full list CI runs, and why none is weakened. Not for writing tests (shuyi-test) or a bug found in play (shuyi-debug-replay).
 license: MIT OR Apache-2.0
 metadata:
   version: "1.0"

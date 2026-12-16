@@ -40,13 +40,14 @@ None (the engine step waits for his OK, as every engine step does).
 ## Scope
 
 **In:**
-- An engine change, by the `engine-change` skill with Nick's OK, so that a
-  forwarded `start`'s answer says how long the forwarded server's own
-  build took and whether it was cold. Either counted into `build_seconds`
-  and `cold_build`, or as a field of its own; the engine ticket decides
-  which.
-- The pin move that brings it, and `docs/engine/README.md`'s MCP entry and
-  `work-ticket` §4 updated to read it.
+- ~~An engine change~~: done by engine 4001 (engine PR #966, Nick's OK
+  2026-12-14): a forwarded `start` that waited for its server answers
+  `server_seconds` (whole seconds, rounded up, its own build included), a
+  field of its own; `build_seconds` and `cold_build` don't count it, and
+  coldness is read from the time.
+- ~~The pin move that brings it~~ (done by the pin move of 2026-12-15),
+  and `docs/engine/README.md`'s MCP entry and `work-ticket` §4 updated
+  to read `server_seconds`.
 
 **Out (do not do):**
 - The relink failure itself (1511, fixed in `crates/content/build.rs`).
@@ -54,13 +55,11 @@ None (the engine step waits for his OK, as every engine step does).
 
 ## Implementation steps
 
-1. Ask Nick for the engine step (`engine-change`).
-2. In the engine, measure the forwarded server's build: the forwarded
-   process starts with `cargo shuyi mcp`. Its build ends when it answers
-   `initialize` (`Forward::ready`). Coldness needs cargo's messages, which
-   the forwarding doesn't read today (`cargo run -q`). Pick the simplest
-   honest measure and record it in the engine ticket.
-3. Move the pin, update the two passages, and check on a fresh worktree
+1. ~~Ask Nick for the engine step~~ (done, 2026-12-14).
+2. ~~In the engine, measure the forwarded server's build~~ (done by
+   engine 4001: `server_seconds`).
+3. ~~Move the pin~~ (done by the pin move of 2026-12-15); update the two
+   passages, and check on a fresh worktree
    (`git worktree add --detach <folder> HEAD`, then `start` with
    `project` on it).
 
