@@ -50,8 +50,43 @@ fn rank(kind: &str, trait_: Option<&str>) -> InfoRankView {
     }
 }
 
+/// The `n` cells from the box's cell `(x, y)` ([`INFO`]'s own, as the
+/// painter places them).
 fn text(buf: &GlyphBuffer, x: i32, y: i32, n: i32) -> String {
-    (x..x + n).map(|x| buf.get(x, y).unwrap().glyph).collect()
+    (x..x + n).map(|x| cell(buf, x, y).unwrap().glyph).collect()
+}
+
+/// The box's cell `(x, y)`.
+fn cell(buf: &GlyphBuffer, x: i32, y: i32) -> Option<&Cell> {
+    buf.get(INFO.x + x, INFO.y + y)
+}
+
+/// The portrait frame on the screen.
+const fn portrait() -> Rect {
+    Rect::new(PORTRAIT.x + INFO.x, PORTRAIT.y + INFO.y, PORTRAIT.w, PORTRAIT.h)
+}
+
+/// Ticket 1524: the box is a window centred over the map view, clear of
+/// the side panel and the help bar.
+#[test]
+fn the_box_is_centred_over_the_map() {
+    let whole = MAP_VIEW.w + crate::screens::battle::layout::SIDE_PANEL.w;
+    assert_eq!((INFO.w, INFO.h), (100, 30));
+    assert!(MAP_VIEW.intersect(&INFO) == Some(INFO), "{INFO:?}");
+    assert!((INFO.x - (MAP_VIEW.w - INFO.x - INFO.w)).abs() <= 1, "{INFO:?}");
+    assert!((INFO.y - (MAP_VIEW.h - INFO.y - INFO.h)).abs() <= 1, "{INFO:?}");
+    // Everything painted is inside the box: the screen outside it blank.
+    let buf = painted(|v| {
+        v.supports_title = "Supports".into();
+        v.supports = vec![("Mira".into(), "B".into()); 40];
+    });
+    for y in 0..MAP_VIEW.h {
+        for x in 0..whole {
+            if !INFO.contains(x, y) {
+                assert_eq!(buf.get(x, y).unwrap().glyph, ' ', "({x}, {y})");
+            }
+        }
+    }
 }
 
 #[test]
@@ -71,16 +106,17 @@ fn a_unit_with_a_face_shows_its_portrait_in_the_box() {
         panic!("{sprites:?}")
     };
     let (cw, ch) = buf.spec().cell_px();
-    let inside = (PORTRAIT.x + 1) * cw..(PORTRAIT.x + PORTRAIT.w - 1) * cw;
+    let p = portrait();
+    let inside = (p.x + 1) * cw..(p.x + p.w - 1) * cw;
     assert!(inside.contains(&sprite.dest.x), "{sprite:?}");
     assert!(sprite.dest.x + sprite.dest.w <= inside.end, "{sprite:?}");
-    let rows = (PORTRAIT.y + 1) * ch..=(PORTRAIT.y + PORTRAIT.h - 1) * ch;
+    let rows = (p.y + 1) * ch..=(p.y + p.h - 1) * ch;
     assert!(rows.contains(&sprite.dest.y), "{sprite:?}");
     assert!(
         rows.contains(&(sprite.dest.y + sprite.dest.h)),
         "{sprite:?}"
     );
-    assert_eq!(buf.get(PORTRAIT.x, PORTRAIT.y).unwrap().glyph, '┌');
+    assert_eq!(cell(&buf, PORTRAIT.x, PORTRAIT.y).unwrap().glyph, '┌');
     let mid = PORTRAIT.y + PORTRAIT.h / 2;
     let row = text(&buf, PORTRAIT.x + 1, mid, PORTRAIT.w - 2);
     assert_eq!(row.trim(), "");
@@ -100,11 +136,12 @@ fn the_portrait_fills_its_frame() {
         });
     });
     let (cw, ch) = buf.spec().cell_px();
+    let p = portrait();
     let inside = shuyi_ui::frame::glyph_buffer::PxRect::new(
-        (PORTRAIT.x + 1) * cw,
-        (PORTRAIT.y + 1) * ch,
-        (PORTRAIT.w - 2) * cw,
-        (PORTRAIT.h - 2) * ch,
+        (p.x + 1) * cw,
+        (p.y + 1) * ch,
+        (p.w - 2) * cw,
+        (p.h - 2) * ch,
     );
     let sprites = buf.sprites();
     let [sprite] = sprites.as_slice() else {
@@ -159,9 +196,9 @@ fn a_unit_without_a_face_keeps_the_placeholder() {
 #[test]
 fn the_columns_fit_inside_the_border() {
     const { assert!(PORTRAIT.x + PORTRAIT.w < MID_X) };
-    assert!(RIGHT_X + i32::try_from(RIGHT_W).unwrap() < INFO.x + INFO.w - 1);
+    assert!(RIGHT_X + i32::try_from(RIGHT_W).unwrap() < INFO.w - 1);
     const { assert!(ITEM_W + 2 <= RIGHT_W) };
-    // The lists end above the bottom border (row 29).
+    // The lists end above the bottom border.
     assert!(16 + 2 * i32::try_from(SKILL_MAX).unwrap() < INFO.h);
     assert!(18 + i32::try_from(SPELL_ROWS).unwrap() < INFO.h);
 }
@@ -179,7 +216,7 @@ fn the_middle_column_reads_name_class_exp_hp_and_stats() {
         v.stats[1].changed = true;
     });
     assert_eq!(text(&buf, MID_X, 1, 3), "Ana");
-    assert_eq!(buf.get(MID_X, 1).unwrap().fg, c.palette.get(UiColor::Enemy));
+    assert_eq!(cell(&buf, MID_X, 1).unwrap().fg, c.palette.get(UiColor::Enemy));
     assert_eq!(text(&buf, MID_X, 2, 10), "Lord  Lv 3");
     assert_eq!(text(&buf, MID_X, 3, 6), "EXP 42");
     assert_eq!(text(&buf, MID_X, 4, 8), "HP 5/20 ");
@@ -187,9 +224,9 @@ fn the_middle_column_reads_name_class_exp_hp_and_stats() {
     assert_eq!(text(&buf, MID_X + 11, 4, 10), "███░░░░░░░");
     assert_eq!(text(&buf, MID_X, 6, 5), "Stats");
     assert_eq!(text(&buf, MID_X, 7, 7), "Str   7");
-    let changed = buf.get(MID_X + 6, 8).unwrap().fg;
+    let changed = cell(&buf, MID_X + 6, 8).unwrap().fg;
     assert_eq!(changed, c.palette.get(UiColor::Effect));
-    let plain = buf.get(MID_X + 6, 7).unwrap().fg;
+    let plain = cell(&buf, MID_X + 6, 7).unwrap().fg;
     assert_eq!(plain, c.palette.get(UiColor::Text));
     // At the level cap: no EXP.
     let buf = painted(|v| v.exp = None);
@@ -277,7 +314,7 @@ fn a_ranks_trait_follows_it_or_goes_under_it() {
     assert_eq!(LEFT_X + 25, MID_X - 1);
     assert_eq!(text(&buf, MID_X - 1, y + 4, 1), " ");
     let dim = ctx().palette.get(UiColor::TextDim);
-    assert_eq!(buf.get(LEFT_X + RANK_X + 2, y + 4).unwrap().fg, dim);
+    assert_eq!(cell(&buf, LEFT_X + RANK_X + 2, y + 4).unwrap().fg, dim);
     assert_eq!(text(&buf, LEFT_X, y + 5, 10), "Gauntlet D");
     assert_eq!(text(&buf, LEFT_X + 10, y + 5, 3), "   ");
     assert_eq!(text(&buf, LEFT_X, y + 6, 17), format!("  {long}"));
@@ -312,7 +349,7 @@ fn the_left_column_lists_the_supports_last() {
         v.supports_title = "Supports".into();
         v.supports = vec![("Mira".into(), "B".into()); 40];
     });
-    let bottom = INFO.y + INFO.h - 1;
+    let bottom = INFO.h - 1;
     assert_eq!(text(&many, LEFT_X, bottom, 4), "════");
     assert_eq!(text(&many, LEFT_X, bottom - 1, 4), "Mira");
     // Ranks to the box's last row (17 rows of the box are others'): no
@@ -352,7 +389,7 @@ fn the_right_column_lists_weapons_gear_and_spells() {
     assert_eq!(text(&buf, RIGHT_X, 2, 12), "E Iron Sword");
     let right = RIGHT_X + i32::try_from(RIGHT_W).unwrap();
     assert_eq!(text(&buf, right - 6, 2, 6), "broken");
-    let broken = buf.get(RIGHT_X + 2, 2).unwrap().fg;
+    let broken = cell(&buf, RIGHT_X + 2, 2).unwrap().fg;
     assert_eq!(broken, c.palette.get(UiColor::HpLow));
     assert_eq!(text(&buf, RIGHT_X + 2, 4, 2), "--");
     // Gear from row 9, four rows each, then the spells.

@@ -19,6 +19,7 @@ use crate::input::Action;
 use crate::map_view::{UnitView, range};
 use crate::screen::tests::ctx;
 use crate::screen::{Ctx, Screen};
+use crate::screens::battle::glyph::info::INFO;
 
 fn wait(s: &mut BattleScreen, c: &mut Ctx, seconds: f32) {
     s.update(c, &FrameInput::new(vec![], seconds, vec![]));
@@ -31,6 +32,11 @@ fn text(buf: &GlyphBuffer, x: i32, y: i32, w: i32) -> String {
         .collect::<String>()
         .trim_end()
         .to_owned()
+}
+
+/// [`text`] from the info box's cell `(x, y)` ([`INFO`]'s own).
+fn info_text(buf: &GlyphBuffer, x: i32, y: i32, w: i32) -> String {
+    text(buf, INFO.x + x, INFO.y + y, w)
 }
 
 /// The Quick Battle's units on a rout battle, `edit` applied to them first.
@@ -189,7 +195,7 @@ fn shown_def(c: &mut Ctx, state: &BattleState, id: UnitId) -> i32 {
     assert!(matches!(s.mode(), Mode::Info { .. }), "{:?}", s.mode());
     let buf = render(&s, c);
     // The Def row: stats are listed from row 7 (Str, Mag, Dex, Spd, Def...).
-    let row = text(&buf, 29, 11, 8);
+    let row = info_text(&buf, 29, 11, 8);
     assert!(row.starts_with("Def"), "{row}");
     row[3..].trim().parse().expect("a number")
 }
@@ -306,14 +312,14 @@ fn the_info_screen_lists_skills_with_markers_costs_and_timed_effects() {
     info.cursor.jump(p(4, 6));
     step(&mut info, &mut c, &[Action::Info]);
     let buf = render(&info, &c);
-    let rows: Vec<String> = (0..MAP_VIEW.h).map(|y| text(&buf, 29, y, 26)).collect();
+    let rows: Vec<String> = (0..INFO.h).map(|y| info_text(&buf, 29, y, 26)).collect();
     let find = |needle: &str| rows.iter().any(|r| r.contains(needle));
     assert!(find("A Brace"), "{rows:?}");
     // One of its 3 uses is spent.
     assert!(find("2/3"), "{rows:?}");
     assert!(!find("dur"), "{rows:?}");
     assert!(find("self: Def +5 Res +5"), "{rows:?}");
-    let effects: Vec<String> = (0..MAP_VIEW.h).map(|y| text(&buf, 37, y, 18)).collect();
+    let effects: Vec<String> = (0..INFO.h).map(|y| info_text(&buf, 37, y, 18)).collect();
     assert!(effects.iter().any(|r| r == "Effects"), "{effects:?}");
     assert!(effects.iter().any(|r| r == "Def +5 Res +5"), "{effects:?}");
     assert!(
@@ -331,7 +337,7 @@ fn a_learned_passive_is_marked_p_with_its_effect() {
     // The lord is under the cursor at the start.
     step(&mut s, &mut c, &[Action::Info]);
     let buf = render(&s, &c);
-    let rows: Vec<String> = (0..MAP_VIEW.h).map(|y| text(&buf, 29, y, 26)).collect();
+    let rows: Vec<String> = (0..INFO.h).map(|y| info_text(&buf, 29, y, 26)).collect();
     let find = |needle: &str| rows.iter().any(|r| r.contains(needle));
     assert!(find("P Sword Focus 1"), "{rows:?}");
     assert!(find("+10 crit with Sword"), "{rows:?}");
@@ -607,12 +613,12 @@ fn the_info_screen_lists_at_most_two_effects_and_six_skills() {
     step(&mut s, &mut c, &[Action::Info]);
     let buf = render(&s, &c);
     // Effects: three rows each from row 7; the third isn't listed.
-    let name = |y| text(&buf, 37, y, 18);
+    let name = |y| info_text(&buf, 37, y, 18);
     assert_eq!(name(7), "Brace");
     assert_eq!(name(10), "Fortify");
     assert_eq!(name(13), "");
     // Skills: two rows each from row 16; the seventh isn't listed.
-    let rows: Vec<String> = (16..29).map(|y| text(&buf, 29, y, 26)).collect();
+    let rows: Vec<String> = (16..29).map(|y| info_text(&buf, 29, y, 26)).collect();
     let listed = rows
         .iter()
         .filter(|r| r.starts_with("P ") || r.starts_with("A "))

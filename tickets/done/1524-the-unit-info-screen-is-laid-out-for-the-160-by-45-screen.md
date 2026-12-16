@@ -5,10 +5,10 @@ type: feature
 milestone: M3 Battle UI
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: ["0267"]
 nick_input: none
-completed:
+completed: 2026-12-16
 ---
 
 # 1524 — The unit info screen is laid out for the 160 × 45 screen
@@ -61,11 +61,11 @@ Act 1 playtest's checklist (1064).
 
 ## Acceptance criteria
 
-- [ ] At 1280 × 720 the info screen's contents are centred or spread,
+- [x] At 1280 × 720 the info screen's contents are centred or spread,
   nothing stranded in a corner (pictures in the PR).
-- [ ] `frames::guard_tests` pass for the info screen.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] `frames::guard_tests` pass for the info screen.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -74,5 +74,33 @@ Act 1 playtest's checklist (1064).
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `Pen` has an origin, the box's top left: every cell the painter draws
+  (text, the portrait's frame, the face, its placeholder label, the HP
+  bar, the supports' rows down to the bottom border) is placed from it,
+  so `PORTRAIT`, `LEFT_X`, `MID_X`, `RIGHT_X`, `EFFECT_X` and the fixed
+  rows are the box's own cells.
+- `INFO` is a 100 × 30 window, `Rect::centered_in(MAP_VIEW, 100, 30)`:
+  cells (15..115, 6..36). `INFO_FRAMED` is still a row shorter.
+- **Deviation:** centred over the map view, not over the map and the side
+  panel. Centred on all 160 columns, the box's right edge touched the side
+  panel and all the room was on its left (the first picture); over the map
+  view it has the same margin each side and the side panel stays beside
+  it, as the other boxes over the map leave it.
+- The tests read the box's cells from `INFO` (`text`, `cell`,
+  `portrait()` in `glyph/info/tests.rs`; `info_text` in `skill_tests.rs`);
+  a new test checks the box is inside the map view, centred, and that
+  nothing is painted outside it. Seven snapshots re-recorded: each one's
+  contents are the old ones moved by (15, 6), compared row by row; only
+  the box's right border is new.
+- Guides' Tip "skills" second region moved by the same (15, 6), to
+  (44, 18, 22, 7) (private PR); the crop of a frame at that region shows
+  the same Res row, Skills heading and first skill as before.
+- The Playdate's pages and the unnamed enemy's page are unchanged
+  (`an_unnamed_enemys_info_screen_snapshot` moved only).
+- Engine friction: estimate 40, measured 26 added (0.65×).
+- GDD: no system change (one screen's layout).
+
+### For the Act 1 playtest (1064)
+
+Nothing for the playtest: the info screen shows the same rows, moved to a
+window in the middle of the map view.
