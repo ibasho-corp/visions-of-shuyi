@@ -651,7 +651,8 @@ mod tests {
     }
 
     /// Ticket 1510: a file crossing 3,000, one already over that grows,
-    /// one that shrinks, a test file, and a new big file.
+    /// one that shrinks, one that stays the same, a test file, and a new big
+    /// file.
     #[test]
     fn big_files_are_production_files_growing_past_the_limit() {
         let size = |path: &str, before: Option<usize>, after| (path.to_owned(), before, after);
@@ -663,6 +664,7 @@ mod tests {
             size("crates/ui/tests/it/battle.rs", Some(3_100), 3_200),
             size("crates/core/src/new.rs", None, 3_001),
             size("crates/core/src/small.rs", Some(10), 3_000),
+            size("crates/core/src/same.rs", Some(3_500), 3_500),
         ];
         let big = |path: &str, before, after| BigFile {
             path: path.to_owned(),
