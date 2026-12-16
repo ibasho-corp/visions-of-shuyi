@@ -129,12 +129,13 @@ impl MapSkin {
     }
 
     /// The same skin at the art's own size, a pixel of the art a console
-    /// pixel (the cinematic's shots zoom the picture themselves); as it
-    /// is if it can't zoom.
+    /// pixel (the cinematic's shots zoom the picture themselves): a
+    /// picture skin built again from its tileset and marks; the others as
+    /// they are, never zoomed.
     #[must_use]
     pub fn at_art_size(&self) -> Self {
         match (&self.units, self.sprite_glyph) {
-            (Units::Sprite(tileset), Some(glyph)) if self.can_zoom() => {
+            (Units::Sprite(tileset), Some(glyph)) => {
                 Self::sprite_on(Tileset::clone(tileset), glyph)
             }
             _ => self.clone(),
