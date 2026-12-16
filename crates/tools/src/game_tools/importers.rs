@@ -9,16 +9,26 @@
 //! kind reads only a file of its own folder (`battles/`), named by its id.
 //! The rules across files that a patch of one file breaks in another stay
 //! `cargo shuyi check`'s.
+//!
+//! A map (`.map`) is edited through the value the game's map format reads,
+//! and written back keeping the file's comments (ticket 1526). A script
+//! (`.dlg`) is read as the game's dialogue and never written: dialogue
+//! writing is paused (AGENTS.md rule 3), and the engine's own dialogue
+//! kind, which `patch` would write through the engine's checks only, reads
+//! none of the game's.
 
 use std::fmt::Debug;
 use std::marker::PhantomData;
 use std::path::Path;
 use std::sync::OnceLock;
 
+use shuyi_assets::dialogue::{DialogueFile, NoDirective};
 use shuyi_assets::error::line_of;
 use shuyi_assets::format::{AssetKind, AssetPath, DecodeCx, Format, TEXT_MAX_BYTES, text};
 use shuyi_cli::prelude::Importers;
+use trpg_content::dialogue::Stage;
 use trpg_content::formats::Table;
+use trpg_content::map::GameMap;
 use trpg_content::worldmap::{WorldMapDef, WorldRefs};
 use trpg_content::{Content, ContentError, battle, class, skirmish, worldmap};
 use trpg_core::{BattleDef, ClassTable, ItemTable, SkirmishRules};
@@ -37,9 +47,12 @@ pub fn importers() -> Importers {
             .register(ContentRon::<WorldMap>::default()),
         importers.formats.register(ContentRon::<Pool>::default()),
         importers.formats.register(ContentRon::<Classes>::default()),
+        importers.formats.replace(NoScriptEdits).map(drop),
     ] {
         debug_assert!(registered.is_ok(), "{registered:?}");
     }
+    let terrain = trpg_content::terrain::TerrainDef::load(None).unwrap_or_default();
+    let maps = trpg_content::map::text_format(terrain.display);
     importers
         .kind::<Battle>(|b| {
             let b = &b.0;
@@ -62,6 +75,49 @@ pub fn importers() -> Importers {
         })
         .kind::<Classes>(|c| format!("{} classes", c.0.classes.len()))
         .kind::<Table<ItemTable>>(|t| format!("{} items", t.0.items.len()))
+        .kind_written_back::<GameMap>(
+            |m| {
+                let (w, h) = (m.tiles.width(), m.tiles.height());
+                format!("{w}×{h}, {} features", m.features.len())
+            },
+            move |_, source, map| maps.write_back(source, map).map_err(|e| e.to_string()),
+        )
+        .kind::<DialogueFile<Stage>>(|d| format!("{} scenes", d.scenes.len()))
+}
+
+/// The engine's dialogue format, in the game's tools: it reads no file, so
+/// `patch` can't write a game script through the engine's checks alone
+/// (ADR-0045's ASCII rule is the game's). The game's own dialogue kind
+/// reads them, and has no way to write one.
+pub(super) struct NoScriptEdits;
+
+impl Format for NoScriptEdits {
+    type Asset = DialogueFile<NoDirective>;
+
+    fn id(&self) -> &'static str {
+        "dlg"
+    }
+
+    fn extensions(&self) -> &'static [&'static str] {
+        &["dlg"]
+    }
+
+    fn max_bytes(&self) -> usize {
+        TEXT_MAX_BYTES
+    }
+
+    fn decode(
+        &self,
+        file: &AssetPath,
+        _bytes: &[u8],
+        _cx: &DecodeCx<'_>,
+    ) -> Result<Self::Asset, Vec<ContentError>> {
+        Err(vec![ContentError::new(
+            file.shown(),
+            "the game's scripts are read as its dialogue, never edited by a tool: \
+             dialogue writing is paused (AGENTS.md rule 3)",
+        )])
+    }
 }
 
 /// A content file of one folder, read by its loader against the game's

@@ -61,8 +61,15 @@ rewriting the file:
    the others, never the others against it (a class renamed that a
    battle still names).
 
-`.map` and `.dlg` files aren't patched (engine ticket 3783): edit them
-by hand, then `check`.
+A `.map` is patched too (ticket 1526): its kind is `map`, and the ops
+address the value the map format reads, which `patch` with `print`
+answers as `value` (`/features/(x:8,y:3)`, `/name`, `/legend/…`). The
+change is written back into the file's text and its comments are kept.
+A tile is a cell of `/tiles/cells` (row by row, as a terrain number);
+for a run of tiles, editing the grid by hand is still clearer.
+
+A `.dlg` is never patched: the game reads it as `dialogue`, and `patch`
+refuses it, since dialogue writing is paused (AGENTS.md rule 3).
 
 ## Art for the tileset: commit the sources, the land packs the sheet (ADR-0141)
 

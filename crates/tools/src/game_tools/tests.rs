@@ -2430,3 +2430,100 @@ fn the_class_table_is_data_classes_ron_in_the_ron_format() {
         read.errors
     );
 }
+
+/// A fresh folder holding the test file `from` at `to`, and its text.
+fn content_folder(name: &str, from: &str, to: &str) -> (PathBuf, String) {
+    let dir = temp_dir(&format!("importers-{name}"));
+    let path = dir.join(to);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let source = fs::read_to_string(repo_root().join(from)).unwrap();
+    fs::write(&path, &source).unwrap();
+    (dir, source)
+}
+
+/// `patch`'s answer on `file` under `dir`: its ops `ops` (JSON), from the
+/// hash it answers with none.
+fn patch_file(dir: &Path, file: &str, ops: serde_json::Value) -> Answer<PatchOutput> {
+    let importers = Trpg.importers();
+    let read = patch::patch(&importers, dir, &PatchInput::new(file, Vec::new()));
+    let mut input = PatchInput::new(file, serde_json::from_value(ops).unwrap());
+    input.base = Some(read.result.unwrap().hash);
+    patch::patch(&importers, dir, &input)
+}
+
+/// Ticket 1526: `patch` edits a map through the value the game's map
+/// format reads, and writes back only that value, keeping the comments.
+#[test]
+fn a_map_patch_edits_one_value_and_keeps_the_comments() {
+    let file = "maps/test_small.map";
+    let (dir, source) = content_folder("map", "assets-test/maps/test_small.map", file);
+    let answer = patch_file(
+        &dir,
+        file,
+        serde_json::json!([{
+            "op": "replace",
+            "path": "/features/(x:8,y:3)",
+            "value": "Chest(Gold(750))",
+        }]),
+    );
+    let out = answer.result.unwrap();
+    assert!(out.written, "{:?} {:?}", out.errors, answer.limits);
+    assert_eq!(out.kinds, ["map"]);
+    let after = fs::read_to_string(dir.join(file)).unwrap();
+    assert!(after.contains("(8, 3): Chest(Gold(750)),"), "{after}");
+    assert_eq!(
+        after.replace("Gold(750)", "Gold(500)"),
+        source,
+        "only the chest changed"
+    );
+    assert!(after.contains("// One of each tile feature"));
+    let read = import(&Trpg.importers(), &dir, &ImportInput::new(file))
+        .result
+        .unwrap();
+    assert_eq!(read.read_as[0].summary, "map: 14×8, 5 features");
+}
+
+/// Ticket 1526: a script is read as the game's dialogue, and `patch`
+/// refuses to write one (dialogue writing is paused, AGENTS.md rule 3):
+/// the file keeps its bytes.
+#[test]
+fn a_script_patch_is_refused_and_writes_nothing() {
+    let file = "dialogue/test.dlg";
+    let (dir, source) = content_folder("dlg", "assets-test/dialogue/test.dlg", file);
+    let read = import(&Trpg.importers(), &dir, &ImportInput::new(file))
+        .result
+        .unwrap();
+    let kinds: Vec<&str> = read.read_as.iter().map(|r| r.kind.as_str()).collect();
+    assert_eq!(kinds, ["dialogue"], "{:?}", read.errors);
+    let answer = patch_file(
+        &dir,
+        file,
+        serde_json::json!([{
+            "op": "replace",
+            "path": "/scenes/0/scene/id",
+            "value": "\"renamed\"",
+        }]),
+    );
+    assert!(!answer.ok);
+    assert!(answer.result.is_none_or(|out| !out.written));
+    assert_eq!(fs::read_to_string(dir.join(file)).unwrap(), source);
+}
+
+/// Ticket 1526: the format that reads no script claims what the engine's
+/// dialogue format does (its id, its extension, its size), so it takes
+/// that format's place, and the engine's dialogue kind has only it.
+#[test]
+fn no_script_edits_takes_the_engine_dialogue_formats_place() {
+    use super::importers::NoScriptEdits;
+    use shuyi_assets::dialogue::{DialogueFile, Dlg, NoDirective};
+    use shuyi_assets::format::Format;
+    let engine = Dlg::<NoDirective>::new();
+    assert_eq!(NoScriptEdits.id(), engine.id());
+    assert_eq!(NoScriptEdits.extensions(), engine.extensions());
+    assert_eq!(NoScriptEdits.max_bytes(), engine.max_bytes());
+    let importers = Trpg.importers();
+    assert_eq!(
+        importers.formats.ids::<DialogueFile<NoDirective>>(),
+        ["dlg"]
+    );
+}
