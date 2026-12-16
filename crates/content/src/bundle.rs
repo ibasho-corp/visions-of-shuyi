@@ -90,7 +90,10 @@ static PLAYDATE_PRIVATE: &[(&str, &[u8])] =
 static DEMO: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/demo_files.rs"));
 
 /// The demo's table of the bought art.
-#[cfg(all(feature = "private-assets", any(demo_edition, feature = "demo-bundle")))]
+#[cfg(all(
+    feature = "private-assets",
+    any(demo_edition, feature = "demo-bundle", test)
+))]
 static DEMO_PRIVATE: &[(&str, &[u8])] =
     include!(concat!(env!("OUT_DIR"), "/demo_private_files.rs"));
 
@@ -100,7 +103,7 @@ static PRIVATE: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/private_f
 /// Every file of `assets-private/content/` (ADR-0117), empty when the build
 /// had no checkout. Not in the demo edition, whose table holds what it
 /// keeps of it.
-#[cfg(all(feature = "std", not(demo_edition), not(feature = "packed")))]
+#[cfg(any(all(feature = "std", not(demo_edition), not(feature = "packed")), test))]
 static CONTENT: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/content_files.rs"));
 
 /// The Playdate's table of the content, made as [`PLAYDATE`] is.
@@ -346,7 +349,11 @@ fn test_layers() -> Vec<Layer> {
 
 /// The content's layer of `table`: none when it is empty (a build without
 /// the checkout, or with a checkout of nothing but notes).
-#[cfg(all(not(demo_edition), not(feature = "packed")))]
+#[cfg(any(
+    all(not(demo_edition), not(feature = "packed")),
+    feature = "playdate-bundle",
+    test
+))]
 fn content_layer(table: &'static [(&'static str, &'static [u8])]) -> Option<Layer> {
     (!table.is_empty()).then(|| Layer::table(CONTENT_DISPLAY_ROOT, table))
 }
@@ -1346,6 +1353,7 @@ mod tests {
     /// `assets/` (with the content over it), the bytes the game embeds,
     /// and no bought art or test file.
     #[test]
+    #[cfg(not(feature = "packed"))]
     fn the_pack_layers_are_the_shipped_files_of_assets() {
         let packed = Bundle::new(pack_layers());
         let keymap = "data/keymap.ron";
