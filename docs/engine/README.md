@@ -132,7 +132,7 @@ kind but `grid map` adds `stack`, the screens' names, bottom first.
 
 | `kind` | Screen | `data` |
 | ------ | ------ | ------ |
-| `grid map` | `battle` (1181) | `turn`, `phase`, `units`, `fallen`, `down`, `escaped`, `outcome`; `text` is the map scene |
+| `grid map` | `battle` (1181) | `turn`, `phase`, `units`, `fallen`, `down`, `escaped`, `outcome`; `story_battles`, the battles of the game's story by id, the test ones left out (1530); `text` is the map scene |
 | `world map` | `world_map` | `map`; `at` (the campaign's place) and `army` (where it is drawn, mid-walk too); `cursor`; `walking`; `chapter`; `gold`; `places` (the shown ones in the map's order: `id`, `name`, `kind` `story_battle`/`side_quest`/`fixed_skirmish`/`town`/`capital`/`delve`/`empty`, `open`, `cleared`); `roads` (open ones, `[from, to]`); `random_groups` (the saved groups by place: `battle`, `level`, `size`, `seed`, `reward`); `open` (below) |
 | `town shop` | `town_shop` | `town` (the place's id), `shop` (its kind, `Vendor`), `shop_index` (its place in the town's list), `name`, `tab` (`buy`/`sell`/`repair`), `deals` (`item`, `name`, `count`, `gold`, `enabled`), `focus`, `selling` (`count`, `max` of a sale asked about), `asking_special`, `gold`, `stock` |
 | `camp` | `camp` | `section` (`supports`/`events`/`leave`), `focus` (`sections` or `list`), `row` (the focused row while in the list), `list` (its title), `rows` (each `unit`, `talk` with `unit`, `partner`, `rank`, `new`, or `event`, by id, with its `name`), `sections` |
