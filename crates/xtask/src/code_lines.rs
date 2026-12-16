@@ -4,6 +4,7 @@
 //! past 3,000 lines (ticket 1510). It informs; it never fails a build.
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
@@ -326,17 +327,17 @@ pub fn big_files(sizes: &[(String, Option<usize>, usize)]) -> Vec<BigFile> {
 
 /// One warning line per file of [`big_files`].
 fn big_file_warnings(files: &[BigFile]) -> String {
-    files
-        .iter()
-        .map(|f| {
-            let before = f.before.map_or_else(|| "new".to_owned(), |n| n.to_string());
-            format!(
-                "warning: {} grows past {BIG_FILE} lines: {before} -> {} \
-                 (a warning, never a failure; ticket 1510)\n",
-                f.path, f.after
-            )
-        })
-        .collect()
+    let mut out = String::new();
+    for f in files {
+        let before = f.before.map_or_else(|| "new".to_owned(), |n| n.to_string());
+        let _ = writeln!(
+            out,
+            "warning: {} grows past {BIG_FILE} lines: {before} -> {} \
+             (a warning, never a failure; ticket 1510)",
+            f.path, f.after
+        );
+    }
+    out
 }
 
 /// Each changed Rust file's (path now, path on the base) from `git diff

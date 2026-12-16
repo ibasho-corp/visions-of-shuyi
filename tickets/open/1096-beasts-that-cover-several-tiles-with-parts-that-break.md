@@ -144,7 +144,9 @@ the first beast fight (1280).
   offset (`Mode::drawn_pos`). The glyph, picture and Playdate skins draw
   nothing new unless a part's look needs it.
 - `docs/design/beasts.md` gets the starting rules if 0087 left them
-  open; `battle.rs`'s and `movement.rs`'s module docs; the ADR.
+  open; `battle.rs`'s rules (*Beasts* is on `Phase`'s docs since 1510,
+  2026-12-15; its module head lists where each section is) and
+  `movement.rs`'s module docs; the ADR.
 
 **Expected size** (ADR-0092, ADR-0101): about 850 production lines (core
 ~450: the body, its reach, acting and breaking; content ~250; UI ~150)
