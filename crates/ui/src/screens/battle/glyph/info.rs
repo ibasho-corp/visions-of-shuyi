@@ -1,5 +1,5 @@
-//! The glyph look of the unit info screen: a double box over the map and
-//! side panel, an 18 × 10 portrait frame on the left (the unit's face
+//! The glyph look of the unit info screen: a double box over the map,
+//! an 18 × 10 portrait frame on the left (the unit's face
 //! filling it, ticket 1305; drawn as on the level-up page, 1295, an unnamed enemy's
 //! the shared soldier face, 1303; a placeholder box and label for a unit
 //! with no face: a generic unit that isn't an enemy, or a build without
@@ -20,12 +20,21 @@ use crate::screens::battle::layout::MAP_VIEW;
 use crate::screens::battle::units::{faction_color, paint_hp_bar};
 use crate::screens::battle::view::{GearView, InfoView, InfoWeaponView};
 
-/// The whole screen above the help bar (its rows and columns are still
-/// laid out from its top left, ticket 1524).
-pub const INFO: Rect = Rect::new(0, 0, crate::console::PC_COLS, MAP_VIEW.h);
+/// The info box: a 100 × 30 window centred over the map view, the side
+/// panel left beside it (ticket 1524; centred on the whole width, it
+/// touched the side panel with all the room on its left). Every cell it
+/// draws is placed from its top left (the `Pen`'s origin), so the rows
+/// and columns below are the box's own.
+pub const INFO: Rect = Rect::centered_in(MAP_VIEW, INFO_W, INFO_H);
 
-/// The info screen in the picture look (ticket 1460): a row shorter, so
-/// its frame clears the help bar painted after it.
+/// The info box's size, in cells.
+const INFO_W: i32 = 100;
+
+/// See [`INFO_W`].
+const INFO_H: i32 = 30;
+
+/// The info screen in the picture look (ticket 1460): a row shorter, as
+/// when the box reached down to the help bar.
 pub const INFO_FRAMED: Rect = Rect::new(INFO.x, INFO.y, INFO.w, INFO.h - 1);
 
 /// Where the info screen goes in `ctx`'s window look.
@@ -82,25 +91,42 @@ const HP_BAR_CELLS: i32 = 10;
 /// Shown for an empty list or slot.
 const NOTHING: &str = "--";
 
-/// Where the screen is being drawn and in which colours.
+/// Where the screen is being drawn and in which colours. Its cells are
+/// the box's own: `(0, 0)` is the box's top left ([`Pen::origin`]).
 struct Pen<'a> {
     buf: &'a mut GlyphBuffer,
     palette: &'a Palette,
     bg: Rgb,
-    /// The box's bottom border row ([`info_box`]).
+    /// The box's top left on the screen ([`info_box`]).
+    origin: (i32, i32),
+    /// The box's bottom border row, from its top.
     bottom: i32,
 }
 
 impl Pen<'_> {
+    /// `text` from the box's cell `(x, y)`; the box's column after it.
     fn text(&mut self, x: i32, y: i32, text: &str, color: UiColor) -> i32 {
         let fg = self.palette.get(color);
-        let n = self.buf.print(x, y, text, fg, self.bg);
+        let (ox, oy) = self.origin;
+        let n = self.buf.print(ox + x, oy + y, text, fg, self.bg);
         x + i32::from(n)
     }
 
     /// `text`, cut to `width` cells ([`print_clipped`]).
     fn cut(&mut self, x: i32, y: i32, text: &str, width: usize, color: UiColor) {
-        print_clipped(self.buf, (x, y), width, text, self.palette.get(color));
+        let (ox, oy) = self.origin;
+        let fg = self.palette.get(color);
+        print_clipped(self.buf, (ox + x, oy + y), width, text, fg);
+    }
+
+    /// The box's `rect` on the screen.
+    const fn on_screen(&self, rect: Rect) -> Rect {
+        Rect::new(
+            rect.x + self.origin.0,
+            rect.y + self.origin.1,
+            rect.w,
+            rect.h,
+        )
     }
 }
 
@@ -114,26 +140,27 @@ pub fn paint(ctx: &Ctx, view: &InfoView, buf: &mut GlyphBuffer) {
     let bg = look.bg;
     let at = info_box(ctx);
     buf.panel(at, &look, None);
-    let dim = palette.get(UiColor::TextDim);
-    buf.draw_box(PORTRAIT, BoxStyle::Single, dim, bg);
-    let inside = (PORTRAIT.x + 1, PORTRAIT.y + 1);
-    let room = (PORTRAIT.w - 2, PORTRAIT.h - 2);
-    let drawn = view.face.as_ref().is_some_and(|face| {
-        let art = ctx.game.content.portraits.get(&face.portrait);
-        art.is_some_and(|art| {
-            draw_portrait_in(buf, inside, room, art, &face.expression, 0.0, false)
-        })
-    });
-    let bottom = at.y + at.h - 1;
     let mut pen = Pen {
         buf,
         palette,
         bg,
-        bottom,
+        origin: (at.x, at.y),
+        bottom: at.h - 1,
     };
+    let dim = palette.get(UiColor::TextDim);
+    let frame = pen.on_screen(PORTRAIT);
+    pen.buf.draw_box(frame, BoxStyle::Single, dim, bg);
+    let inside = (frame.x + 1, frame.y + 1);
+    let room = (frame.w - 2, frame.h - 2);
+    let drawn = view.face.as_ref().is_some_and(|face| {
+        let art = ctx.game.content.portraits.get(&face.portrait);
+        art.is_some_and(|art| {
+            draw_portrait_in(pen.buf, inside, room, art, &face.expression, 0.0, false)
+        })
+    });
     if !drawn {
         // The row through the box's middle, the label centred by cells.
-        let row = Rect::new(PORTRAIT.x, PORTRAIT.y + PORTRAIT.h / 2, PORTRAIT.w, 1);
+        let row = Rect::new(frame.x, frame.y + frame.h / 2, frame.w, 1);
         pen.buf.print_centered(row, &view.portrait, dim);
     }
     paint_left(&mut pen, view);
@@ -226,7 +253,7 @@ fn paint_middle(ctx: &Ctx, pen: &mut Pen<'_>, view: &InfoView) {
     let hx = pen.text(x, 4, &label, UiColor::TextDim);
     let hp = format!("{}/{}", view.hp, view.max);
     pen.text(hx, 4, &hp, UiColor::Text);
-    let bar = Rect::new(x + 11, 4, HP_BAR_CELLS, 1);
+    let bar = pen.on_screen(Rect::new(x + 11, 4, HP_BAR_CELLS, 1));
     if !frames::gauge::hp_gauge(ctx, pen.buf, bar, (view.hp, view.max), pen.bg) {
         paint_hp_bar(pen.buf, pen.palette, bar, (view.hp, view.max), pen.bg);
     }
