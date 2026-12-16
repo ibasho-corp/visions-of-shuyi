@@ -13,7 +13,13 @@ use crate::console::ConsoleSpec;
 use crate::game::Game;
 use crate::glyph_buffer::{Cell, GlyphBuffer};
 use crate::screen::{Ctx, SkinSet};
+use crate::settings::MapZoom;
 use crate::{GraphicsTier, Rgb};
+
+/// The zoom a picture's map is staged at, whatever the player's (ticket
+/// 1522): its regions were found at it, and at it Guides' box holds about
+/// 8 × 6 map tiles (`docs/design/tutorial.md`); at 4× it would hold 4 × 3.
+pub const PICTURE_ZOOM: MapZoom = MapZoom::X2;
 
 /// A topic's picture, playing.
 pub struct Picture {
@@ -45,17 +51,22 @@ pub fn shown(ctx: &Ctx) -> bool {
 }
 
 /// A context for a staged game over `ctx`'s content, painted as `ctx` is
-/// (its settings, so its look, zoom and theme; its map skin, screen and
-/// platform) but with nothing of its own: no tips or lessons, silent,
-/// storage in memory. `None` if its palette can't be made.
+/// (its settings, so its look and theme; its map skin, screen and
+/// platform) but at [`PICTURE_ZOOM`] and with nothing of its own: no tips
+/// or lessons, silent, storage in memory. `None` if its palette can't be
+/// made.
 fn staged_ctx(ctx: &Ctx) -> Option<Ctx> {
     let mut staged =
         <Ctx as crate::screen::ShuyiCtx>::from_content(ctx.game.content.clone()).ok()?;
-    staged.preview_settings(|s| *s = ctx.settings().clone());
+    staged.preview_settings(|s| {
+        *s = ctx.settings().clone();
+        s.game.map_zoom = PICTURE_ZOOM;
+    });
     staged.console = ctx.console;
     staged.platform = ctx.platform.clone();
     staged.idle_motion = ctx.idle_motion;
-    staged.game.map_skin = ctx.game.map_skin.clone();
+    let skin = &ctx.game.map_skin;
+    staged.game.map_skin = skin.at_zoom(PICTURE_ZOOM).unwrap_or_else(|| skin.clone());
     staged.game.lead = ctx.game.lead.clone();
     staged.game.key_caps = ctx.game.key_caps;
     // The player's layout, so a key a picture shows is theirs.

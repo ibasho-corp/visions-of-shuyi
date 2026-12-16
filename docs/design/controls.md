@@ -152,7 +152,8 @@ four things:
 > and Rewind; required. "Optional"
 
 - **`Q`** (right-handed) and **`P`** (left-handed) switch the battle map
-  between 1× and 2×. On a controller: the **right trigger**.
+  between 4× and 2× (1× and 2× until ticket 1522; `look-and-feel.md`,
+  *Zoom*). On a controller: the **right trigger**.
 - It is **optional**: it may be left `! not mapped`; the zoom can also be
   set in Options (`Map zoom`, `options.md`).
 - It only does something where the map is drawn with pictures. With the
@@ -169,7 +170,7 @@ four things:
 - **After a switch the cursor's tile is in the middle of the view**, or as
   near it as the map's edges allow.
 - **The hint** is first on the toggles line above the key help: `q zoom:
-  2× · w danger zone: OFF · Shift+Space auto-end: OFF` (ticket 0445
+  4× · w danger zone: OFF · Shift+Space auto-end: OFF` (ticket 0445
   decides where that line's hints sit). No sound and no message: the map
   changing is the answer.
 - **On the Key bindings screen** `Zoom map` is the row before `Map menu`.

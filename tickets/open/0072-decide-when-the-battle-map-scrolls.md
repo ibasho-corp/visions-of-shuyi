@@ -33,6 +33,12 @@ with the bought art the view is 17 × 15 tiles; Chapter 1's map is 24 × 16.
 
 No design doc settles this: the 3-tile margin was a technical default.
 
+2026-12-16 (ticket 1522): the zooms are now **4×** (a new player's: about
+16 × 10 tiles in the map view of the 1280 × 720 screen) and **2×** (about
+32 × 21). Chapter 1's 24 × 16 map scrolls at 4× and fits whole at 2×, so
+the question is mostly 4×'s: render Chapter 1 at 4×, and read "1×" and
+"2×" below as 2× and 4×.
+
 ## Nick input
 
 **Decision**, asked with the `ask-nick` skill and pictures (Nick judges

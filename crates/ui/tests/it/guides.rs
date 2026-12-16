@@ -138,7 +138,7 @@ fn every_topics_picture_plays_its_loop_in_its_battle() {
             .steps
             .iter()
             .all(|s| !matches!(s, Step::Act(a) if *a != Action::ZoomMap));
-        let can_change = !zooms_only || ctx.game.map_skin.zoom().is_some();
+        let can_change = !zooms_only || ctx.game.map_skin.can_zoom();
         assert!(
             changed || !can_change,
             "{topic:?}: nothing happened in its loop"

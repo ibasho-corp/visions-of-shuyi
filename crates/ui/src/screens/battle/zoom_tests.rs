@@ -15,11 +15,11 @@ use crate::screen::tests::ctx;
 use crate::settings::MapZoom;
 
 /// A context painting the map with the test tileset (which can zoom), at
-/// the zoom a new player has: 2×.
+/// the zoom a new player has: 4×.
 fn sprite_ctx() -> Ctx {
     let mut c = ctx();
     c.set_map_skin(skin_named(&c.game.content, "sprite").unwrap());
-    assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X2));
+    assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X4));
     c
 }
 
@@ -63,29 +63,29 @@ fn the_key_flips_the_skins_zoom_and_saves_it() {
     let mut s = BattleScreen::new(quick_battle(&c.game.content).unwrap());
     tick(&mut s, &mut c);
     let (state, cursor) = (s.state().clone(), s.cursor().pos);
-    let at_2x = c.game.map_skin.view_tiles(MAP_VIEW);
-    assert_eq!(s.scene(&c).size, at_2x);
+    let at_4x = c.game.map_skin.view_tiles(MAP_VIEW);
+    assert_eq!(s.scene(&c).size, at_4x);
     assert_eq!(
         s.status(&c).plain(),
-        "q zoom: 2× · w danger zone: OFF · Shift+Space auto-end: OFF"
+        "q zoom: 4× · w danger zone: OFF · Shift+Space auto-end: OFF"
     );
     press(&mut s, &mut c, &[Action::ZoomMap]);
-    assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X1));
-    assert_eq!(c.settings().game.map_zoom, MapZoom::X1);
+    assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X2));
+    assert_eq!(c.settings().game.map_zoom, MapZoom::X2);
     // Tiles half the size: twice as many each way (and the odd one the
     // map view's room left over).
-    let at_1x = c.game.map_skin.view_tiles(MAP_VIEW);
-    assert_eq!(s.scene(&c).size, at_1x);
+    let at_2x = c.game.map_skin.view_tiles(MAP_VIEW);
+    assert_eq!(s.scene(&c).size, at_2x);
     assert!(
-        at_1x.0 >= 2 * at_2x.0 && at_1x.0 <= 2 * at_2x.0 + 1,
-        "{at_1x:?}"
+        at_2x.0 >= 2 * at_4x.0 && at_2x.0 <= 2 * at_4x.0 + 1,
+        "{at_2x:?}"
     );
     assert!(
-        at_1x.1 >= 2 * at_2x.1 && at_1x.1 <= 2 * at_2x.1 + 1,
-        "{at_1x:?}"
+        at_2x.1 >= 2 * at_4x.1 && at_2x.1 <= 2 * at_4x.1 + 1,
+        "{at_2x:?}"
     );
     assert!(
-        s.status(&c).plain().starts_with("q zoom: 1× · "),
+        s.status(&c).plain().starts_with("q zoom: 2× · "),
         "{}",
         s.status(&c).plain()
     );
@@ -94,10 +94,10 @@ fn the_key_flips_the_skins_zoom_and_saves_it() {
         &mut c,
         &FrameInput::new(vec![Action::ZoomMap, Action::ZoomMap], 0.0, vec![]),
     );
-    assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X1));
-    press(&mut s, &mut c, &[Action::ZoomMap]);
     assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X2));
-    assert_eq!(c.settings().game.map_zoom, MapZoom::X2);
+    press(&mut s, &mut c, &[Action::ZoomMap]);
+    assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X4));
+    assert_eq!(c.settings().game.map_zoom, MapZoom::X4);
     // The battle and the cursor are untouched; nothing was heard or said.
     assert_eq!((s.state(), s.cursor().pos), (&state, cursor));
     assert_eq!(s.toast(), None);
@@ -114,7 +114,7 @@ fn under_the_glyph_skin_the_key_does_nothing_and_isnt_listed() {
     let mut c = ctx();
     let mut s = BattleScreen::new(quick_battle(&c.game.content).unwrap());
     press(&mut s, &mut c, &[Action::ZoomMap]);
-    assert_eq!(c.settings().game.map_zoom, MapZoom::X2);
+    assert_eq!(c.settings().game.map_zoom, MapZoom::X4);
     assert_eq!(c.game.map_skin.zoom(), None);
     assert_eq!(
         s.status(&c).plain(),
@@ -124,8 +124,8 @@ fn under_the_glyph_skin_the_key_does_nothing_and_isnt_listed() {
 }
 
 /// Wherever the cursor is, its tile is shown right after each switch and
-/// once the camera is fitted. (At 2× and at 1× the view is wider than the
-/// Quick Battle's map, 14 tiles.)
+/// once the camera is fitted. (At 4× the view is narrower than the Quick
+/// Battle's map, 14 tiles; at 2× wider.)
 #[test]
 fn the_camera_shows_the_cursors_tile_after_each_switch() {
     let mut c = sprite_ctx();
@@ -144,7 +144,12 @@ fn the_camera_shows_the_cursors_tile_after_each_switch() {
         let view = c.game.map_skin.view_tiles(MAP_VIEW);
         assert_eq!(s.scene(&c).size, view);
     }
-    // At 2× the 14 × 8 map is centred in the view.
+    // At 4× the view shows the cursor at the map's right edge; at 2× the
+    // 14 × 8 map is centred in it.
+    assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X4));
+    assert!(c.game.map_skin.view_tiles(MAP_VIEW).0 < 14);
+    press(&mut s, &mut c, &[Action::ZoomMap]);
+    tick(&mut s, &mut c);
     assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X2));
     let (w, h) = c.game.map_skin.view_tiles(MAP_VIEW);
     assert_eq!(s.camera().origin, Pos::new(-(w - 14) / 2, -(h - 8) / 2));
@@ -157,24 +162,24 @@ fn it_works_while_a_unit_walks_and_while_picking_a_target() {
     h.keys("f Right f");
     assert!(matches!(battle(&h).mode(), Mode::Moving { .. }));
     h.keys("q");
-    assert_eq!(zoom(&h), Some(MapZoom::X1));
+    assert_eq!(zoom(&h), Some(MapZoom::X2));
     // Its menu: nothing. Attack (the iron sword): picking the target.
     h.wait(0.5);
     assert!(matches!(battle(&h).mode(), Mode::ActionMenu { .. }));
     h.keys("q");
-    assert_eq!(zoom(&h), Some(MapZoom::X1));
+    assert_eq!(zoom(&h), Some(MapZoom::X2));
     h.keys("f");
     assert!(matches!(battle(&h).mode(), Mode::Targeting(_)));
     let state = battle(&h).state().clone();
     h.keys("q");
-    assert_eq!(zoom(&h), Some(MapZoom::X2));
+    assert_eq!(zoom(&h), Some(MapZoom::X4));
     assert!(matches!(battle(&h).mode(), Mode::Targeting(_)));
     assert_eq!(battle(&h).state(), &state);
     // The fight's playback: nothing.
     h.keys("Down f");
     assert!(matches!(battle(&h).mode(), Mode::Combat(_)));
     h.keys("q");
-    assert_eq!(zoom(&h), Some(MapZoom::X2));
+    assert_eq!(zoom(&h), Some(MapZoom::X4));
 }
 
 #[test]
@@ -187,12 +192,12 @@ fn the_rewind_screen_keeps_the_zoom() {
     let open = |h: &Harness| h.screen::<RewindScreen>().is_some();
     assert!(open(&h), "{:?}", battle(&h).mode());
     h.keys("q");
-    assert_eq!(zoom(&h), Some(MapZoom::X2));
-    assert_eq!(h.game().ctx().settings().game.map_zoom, MapZoom::X2);
+    assert_eq!(zoom(&h), Some(MapZoom::X4));
+    assert_eq!(h.game().ctx().settings().game.map_zoom, MapZoom::X4);
     // Closed again, it works.
     h.keys("d q");
     assert!(!open(&h));
-    assert_eq!(zoom(&h), Some(MapZoom::X1));
+    assert_eq!(zoom(&h), Some(MapZoom::X2));
 }
 
 /// The zoom is the player's view, not a move: it works in the enemy's
@@ -209,11 +214,11 @@ fn it_works_in_the_enemy_phase_and_the_phase_ends_the_same() {
         assert!(matches!(s.mode(), Mode::AiAction(_)), "{:?}", s.mode());
         if zooms {
             press(&mut s, &mut c, &[Action::ZoomMap]);
-            assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X1));
+            assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X2));
             assert!(matches!(s.mode(), Mode::AiAction(_)), "{:?}", s.mode());
             s.update(&mut c, &FrameInput::new(vec![], 0.1, vec![]));
             press(&mut s, &mut c, &[Action::ZoomMap]);
-            assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X2));
+            assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X4));
         }
         through_ai_phases(&mut s, &mut c, 0.05);
         s.state().clone()

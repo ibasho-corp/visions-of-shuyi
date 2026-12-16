@@ -10,6 +10,7 @@ use trpg_core::UnitId;
 use super::*;
 use crate::console::{ConsoleSizes, ConsoleSpec};
 use crate::map_view::{Facing, skin_named};
+use crate::settings::MapZoom;
 use crate::screen::tests::ctx;
 use crate::screens::title::glyph;
 
@@ -602,7 +603,7 @@ fn both_skins_paint_a_moving_a_flashing_and_a_fading_unit() {
 fn an_acted_shot_is_painted_by_the_skin_at_the_arts_own_size() {
     let mut ctx = ctx();
     let sprite = skin_named(&ctx.game.content, "sprite").unwrap();
-    ctx.game.map_skin = sprite.at_zoom(MapZoom::X2).unwrap();
+    ctx.game.map_skin = sprite.at_zoom(MapZoom::X4).unwrap();
     let player = player(&ctx);
     // Mid-walk, as at the start: 14 × 8 tiles of 24 px, in whole cells.
     for t in [0.0, 2.25] {
@@ -656,7 +657,8 @@ fn a_shot_is_painted_at_the_arts_own_size_whatever_the_players_map_zoom() {
     for zoom in MapZoom::ALL {
         ctx.game.map_skin = sprite.at_zoom(zoom).unwrap();
         assert_eq!(ctx.game.map_skin.zoom(), Some(zoom));
-        assert_eq!(shot_skin(&ctx).zoom(), Some(MapZoom::X1));
+        assert_eq!(shot_skin(&ctx).zoom(), None);
+        assert!(shot_skin(&ctx).can_zoom());
         assert_eq!(shot_skin(&ctx).tileset_id(), ctx.game.map_skin.tileset_id());
         // 14 × 8 tiles of 24 px, in whole cells.
         let buf = draw(&ctx, &player(&ctx), 0.0, 1.0);

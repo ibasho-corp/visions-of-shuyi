@@ -104,7 +104,7 @@ impl LessonState {
         if ctx.game.campaign_tutorial.is_none() || done.contains(END_ANSWERED) {
             return false;
         }
-        let can_zoom = ctx.game.map_skin.zoom().is_some();
+        let can_zoom = ctx.game.map_skin.can_zoom();
         let zooms = |l: &&Lesson| l.has(DoneWhen::ZoomedIn) || l.has(DoneWhen::ZoomedOut);
         let mut shown = ctx
             .game

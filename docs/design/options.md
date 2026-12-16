@@ -56,13 +56,16 @@ Nick's.
 
 ### Map zoom
 
-- **Map zoom: 1× / 2×** (ticket 0439; `look-and-feel.md`, *Zoom*): how big
-  the battle map's pictures are drawn. It starts at **2×** (Nick,
-  2026-10-12). The Zoom map key in battle (`controls.md`, *Zoom map*)
+- **Map zoom: 2× / 4×** (tickets 0439 and 1522; `look-and-feel.md`,
+  *Zoom*): how big the battle map's pictures are drawn. It starts at
+  **4×** (Nick, 2026-12-15, with the 1280 × 720 screen; 1× / 2× starting
+  at 2× before). The Zoom map key in battle (`controls.md`, *Zoom map*)
   changes the same setting, so the row always shows what the map is at.
+  A profile saved before the change keeps its step: 2× becomes 4×, 1×
+  becomes 2×.
 - The row is under `Map look`, and shows only when the game has pictures
   to zoom (*Claude's starting rule*). `Restore defaults` puts it back to
-  2×.
+  4×.
 
 ### Threat arrows
 

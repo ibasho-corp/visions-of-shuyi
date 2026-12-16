@@ -628,7 +628,7 @@ impl Guide {
         mode: &Mode,
     ) {
         self.lessons.absorb(ctx, battle, state.turn());
-        self.settle_lessons(state, mode, ctx.game.map_skin.zoom().is_some());
+        self.settle_lessons(state, mode, ctx.game.map_skin.can_zoom());
     }
 
     /// In the player's phase of a battle still on, takes out of play the

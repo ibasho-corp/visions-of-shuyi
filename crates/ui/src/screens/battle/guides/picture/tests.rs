@@ -59,6 +59,29 @@ fn a_picture_plays_its_steps_at_their_times_and_starts_over() {
     assert!(!p.at_end());
 }
 
+/// Ticket 1522: the staged map is drawn at 2× whatever the player's zoom,
+/// by the player's skin, and the player's own zoom is left as it was.
+#[test]
+fn a_picture_is_staged_at_two_times_whatever_the_players_zoom() {
+    let mut ctx = crate::screen::tests::ctx();
+    let sprite = crate::map_view::skin_named(&ctx.game.content, "sprite").unwrap();
+    crate::screen::ShuyiCtx::set_map_skin(&mut ctx, sprite);
+    for zoom in MapZoom::ALL {
+        ctx.change_settings(|s| s.game.map_zoom = zoom).unwrap();
+        let p = Picture::new(&ctx, &def()).unwrap();
+        let staged = p.game().unwrap().ctx();
+        assert_eq!(staged.game.map_skin.zoom(), Some(PICTURE_ZOOM), "{zoom:?}");
+        assert_eq!(staged.settings().game.map_zoom, PICTURE_ZOOM);
+        assert_eq!(staged.game.map_skin.tileset_id(), Some("test"));
+        assert_eq!(ctx.settings().game.map_zoom, zoom);
+        assert_eq!(ctx.game.map_skin.zoom(), Some(zoom));
+    }
+    // A skin that can't zoom is the player's as it is.
+    let glyphs = crate::screen::tests::ctx();
+    let p = Picture::new(&glyphs, &def()).unwrap();
+    assert_eq!(p.game().unwrap().ctx().game.map_skin.name(), "glyph");
+}
+
 #[test]
 fn no_picture_below_the_full_graphics_tier_or_in_the_playdates_skins() {
     let mut ctx = crate::screen::tests::ctx();

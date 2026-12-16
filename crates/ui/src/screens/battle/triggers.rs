@@ -362,7 +362,7 @@ fn wade_in_reach(s: &BattleScreen, ctx: &Ctx) -> bool {
 /// waits for the turn to end (0466, 1304).
 fn zoom_available(s: &BattleScreen, ctx: &Ctx) -> bool {
     let browsing = matches!(s.mode, Mode::Idle { .. });
-    browsing && !s.guide.lessons_busy() && ctx.game.map_skin.zoom().is_some()
+    browsing && !s.guide.lessons_busy() && ctx.game.map_skin.can_zoom()
 }
 
 /// A unit of the player's levels up in `events`.

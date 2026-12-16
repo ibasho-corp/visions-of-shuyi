@@ -36,6 +36,10 @@ found that, already at its base commit:
 commit shots of the wrong screens. This ticket fixes the steps and
 re-shoots them on the 16:9 console (2560 × 1440 at scale 2).
 
+2026-12-16 (ticket 1522): the battle map now opens at 4× (2× zoomed out)
+and a fight is drawn at 4× over the map view's whole height, so the
+battle shots change again; re-shoot them after 1522.
+
 ## Nick input
 
 None. Verified by the shots' test and the stills themselves.

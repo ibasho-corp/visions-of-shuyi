@@ -19,6 +19,7 @@ use super::view::ForecastView;
 use crate::harness::Harness;
 use crate::map_view::scene::range;
 use crate::screen::tests::ctx;
+use crate::settings::MapZoom;
 use crate::words::Words;
 use shuyi_ui::grid::scene::RangeName;
 use trpg_content::{LangCode, battle_campaign};
@@ -246,7 +247,8 @@ fn a_unit_that_cant_be_killed_is_drawn_down_on_its_tile() {
 }
 
 /// The attack skirmish won by felling its brigand at 1 HP (unit 4), the
-/// rest fleeing (0845): the lord aiming at it, under map skin `skin`.
+/// rest fleeing (0845): the lord aiming at it, under map skin `skin`
+/// zoomed out, so every unit is in the view.
 fn boss_fight(skin: &str) -> Harness {
     let mut state = skirmish(1, Defeat::Falls);
     let objective = Objective::DefeatUnit {
@@ -257,6 +259,8 @@ fn boss_fight(skin: &str) -> Harness {
     let c = ctx();
     state = battle_with(&c, state.map().clone(), state.units().to_vec(), objective);
     let mut h = Harness::with_screen(Box::new(BattleScreen::new(state)));
+    let zoomed_out = h.ctx_mut().change_settings(|s| s.game.map_zoom = MapZoom::X2);
+    assert_eq!(zoomed_out, Ok(()));
     h.with_map_skin(skin);
     h.keys("f Right f").wait(0.5);
     h.keys("f Down");
