@@ -5,10 +5,10 @@ type: bug
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-16
 ---
 
 # 1528 — `trpg-content`'s tests build with the `private-assets` feature alone
@@ -65,10 +65,10 @@ Estimate: about 5 production lines.
 
 ## Acceptance criteria
 
-- [ ] `cargo build -p trpg-content --features private-assets --tests`
+- [x] `cargo build -p trpg-content --features private-assets --tests`
   and `cargo test -p trpg-content --all-features --no-run` build.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -76,5 +76,29 @@ Estimate: about 5 production lines.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+The `cfg`s in `crates/content/src/bundle.rs` now cover their users:
+
+- `DEMO_PRIVATE` is also compiled under `test` (as `demo_layers` is).
+- `content_layer` is also compiled under `playdate-bundle` and `test`
+  (for `playdate_layers`), not only without `packed`.
+- With `--all-features` (`packed` on) two tests named items a packed
+  build lacks: `CONTENT` is now compiled under `test` (as `ASSETS` is),
+  and `the_pack_layers_are_the_shipped_files_of_assets` is left out of a
+  packed build, which has no `pack_layers` (it reads the pack).
+
+Built: `cargo test -p trpg-content --no-run` with no features,
+`private-assets`, `demo-bundle`, both, `packed` (clippy) and
+`--all-features`, and `cargo build -p trpg-content --features
+private-assets --tests`.
+
+CI: the `private-assets` feature needs the bought art, which no PR gate
+checks out (ADR-0040 §5); an empty `assets-private/game/` doesn't do
+(the demo's cut list names art files and `build.rs` refuses it). The
+`playtest-itch` workflow, on every push to `main`, has the art but built
+only `--test it`; it now also builds the crate's tests with
+`private-assets` alone and with `--all-features` (`--no-run`). A break
+shows on `main` after the merge, not on the PR.
+
+GDD: no system change.
+
+Nothing for the playtest: a build fix, nothing a player sees.
