@@ -39,6 +39,10 @@ plus removed, as GitHub counts them, from the base's merge base with `HEAD`
 to the working tree, untracked files included. Code, tests, docs, tickets and
 hand-written data (`.dlg` scripts, `.ron`, maps) all count: a session reads
 and writes them all.
+A block moved between files, or within one, counts once (ticket 1509): git's
+own move detection (`--color-moved=blocks`, re-indented blocks included)
+finds it and its removed side is left out; a block moved into an untracked
+file still counts in full.
 
 Left out: binary files, and files marked `linguist-generated` in
 `.gitattributes` (snapshots, `Cargo.lock`, the font atlas, the generated test
