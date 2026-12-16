@@ -133,7 +133,7 @@ impl MapFeature for FeatureDef {
     }
 }
 
-/// A map as the game's format reads it ([`register`]): the value `patch`
+/// A map as the game's format reads it ([`text_format`]): the value `patch`
 /// edits a `.map` through (ticket 1526).
 pub type GameMap = GridMap<TerrainId, FeatureDef>;
 
