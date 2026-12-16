@@ -89,7 +89,7 @@ pub fn importers() -> Importers {
 /// `patch` can't write a game script through the engine's checks alone
 /// (ADR-0045's ASCII rule is the game's). The game's own dialogue kind
 /// reads them, and has no way to write one.
-struct NoScriptEdits;
+pub(super) struct NoScriptEdits;
 
 impl Format for NoScriptEdits {
     type Asset = DialogueFile<NoDirective>;

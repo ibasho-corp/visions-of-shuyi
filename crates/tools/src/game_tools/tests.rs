@@ -2508,3 +2508,22 @@ fn a_script_patch_is_refused_and_writes_nothing() {
     assert!(answer.result.is_none_or(|out| !out.written));
     assert_eq!(fs::read_to_string(dir.join(file)).unwrap(), source);
 }
+
+/// Ticket 1526: the format that reads no script claims what the engine's
+/// dialogue format does (its id, its extension, its size), so it takes
+/// that format's place, and the engine's dialogue kind has only it.
+#[test]
+fn no_script_edits_takes_the_engine_dialogue_formats_place() {
+    use super::importers::NoScriptEdits;
+    use shuyi_assets::dialogue::{DialogueFile, Dlg, NoDirective};
+    use shuyi_assets::format::Format;
+    let engine = Dlg::<NoDirective>::new();
+    assert_eq!(NoScriptEdits.id(), engine.id());
+    assert_eq!(NoScriptEdits.extensions(), engine.extensions());
+    assert_eq!(NoScriptEdits.max_bytes(), engine.max_bytes());
+    let importers = Trpg.importers();
+    assert_eq!(
+        importers.formats.ids::<DialogueFile<NoDirective>>(),
+        ["dlg"]
+    );
+}
