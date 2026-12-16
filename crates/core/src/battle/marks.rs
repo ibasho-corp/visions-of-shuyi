@@ -1,6 +1,51 @@
 //! Elements left on units and their pair reactions (`magic.md`, *An
-//! element left on a unit*; the rules are in the parent module's docs,
-//! *Marks*). The table is `elements.ron`'s ([`MarkRules`]).
+//! element left on a unit*; the rules are in *Rules* below,
+//! *Marks*, below). The table is `elements.ron`'s ([`MarkRules`]).
+//!
+//! # Rules
+//!
+//! **Marks** (`magic.md`, *An element left on a unit*, ticket 1439; the
+//! pair table is `elements.ron`'s, [`MarkRules`];
+//! *the agent's starting rules* where `magic.md` is silent are marked
+//! (agent)). A unit holds at most one mark ([`Unit::mark`]); a unit
+//! without one standing on a wet tile counts as marked with Water
+//! ([`BattleState::mark_on`]).
+//! - **Once per combat** (agent, as a tile reaction is): each side
+//!   whose attack has an element reacts with the mark of the unit it
+//!   hit through its first hit that lands. Before the combat, a pair's
+//!   damage change goes in the forecast
+//!   ([`Reactions::boosts`](crate::combat::Reactions::boosts)): it
+//!   applies to that first hit only (agent), after mitigation (Weak's
+//!   ×3 might under it) and before a crit, rounded down. Previews and
+//!   the AI read the same forecast.
+//! - **After the combat**, for the defender's hits then the attacker's:
+//!   the unit reaction, then the tile's (`elements.rs`). With a pair: its
+//!   [`Event::MarkReacted`], the mark used up, and the hit leaves no
+//!   mark of its own (agent, like Genshin's), then what the pair does:
+//!   overload's [`Event::ElementDamage`] to each unit on the 4 tiles
+//!   around and [`Event::Pushed`] of each a tile away from the target
+//!   (Shove's rule, no damage if it hits something; agent), in
+//!   [`Dir::ALL`] order; ignite's fire under a forest or oily target (a
+//!   Fire tile reaction there); frozen's root (as Ice on wet);
+//!   charged's half of the hit to every other unit marked with Water
+//!   within 2 (any side, its mark kept; agent); brittle's Def −3
+//!   ([`Event::EffectApplied`], until the end of its next phase; not on
+//!   a unit of the phase being played, as a root; agent); swirl's
+//!   [`Event::Marked`] of the units on the 4 tiles around with the
+//!   pair's other element, unless they hold another mark (agent: a
+//!   swirl never sets off a second reaction). Without a pair the hit
+//!   marks the unit ([`Event::Marked`]): a new element replaces the old
+//!   one (Ice or Lightning on Oil; agent), the same one renews it. An
+//!   absorbed hit (an Absorb affinity) neither marks nor reacts with the
+//!   mark (agent; the tile still reacts). Damage a reaction does never
+//!   marks; it may fell a unit, which leaves the map as
+//!   [`Outcome`](super::Outcome)'s *Falling* says.
+//! - **How long:** until the end of the marked unit's next phase
+//!   (`phases`): at the end of each phase, before anything else, the
+//!   marks of that phase's side count down and those at 0 end, in unit
+//!   order ([`Event::MarkExpired`]). A mark put on in the unit's own
+//!   phase (a counter's) lasts through its next one too (agent).
+//! - **Oil**: an Oil mark takes 1 Mov away ([`Unit::move_points`]).
 
 use super::elements::Hit;
 use super::{BattleState, Event, Phase};

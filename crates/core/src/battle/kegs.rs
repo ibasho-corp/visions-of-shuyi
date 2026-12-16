@@ -1,6 +1,48 @@
 //! Powder kegs in a battle (`magic.md`, *Powder kegs*; the rules are in
-//! the parent module's docs, *Powder kegs*): the fuse, the cross blast and
+//! *Rules* below): the fuse, the cross blast and
 //! the kick.
+//!
+//! # Rules
+//!
+//! **Powder kegs** (`magic.md`, *Powder kegs*, ticket 1443; the numbers
+//! are `elements.ron`'s, [`KegRules`]): a keg
+//! ([`BattleMap::kegs`](crate::map::BattleMap::kegs), placed by the battle file) blocks its tile as a
+//! downed unit does ([`BattleMap::blocks`](crate::map::BattleMap::blocks)). It isn't a unit: nobody
+//! attacks it. *The agent's starting rules* where `magic.md` is silent
+//! are marked (agent).
+//! - **The fuse** is lit ([`Event::KegLit`], `fuse` actions) by a tile
+//!   cast at the keg's tile of any element but Fire, or a kick, and
+//!   stays lit. Each `Act` of an **Enemy**-phase unit burns one of every
+//!   fuse lit before it began ([`Event::KegFuse`]), after its action;
+//!   the player's, beasts' and green units' don't (agent), nor one whose
+//!   unit fell before acting (an Overwatch shot, a charged tile).
+//! - **Fire sets it off at once**: a Fire tile cast at its tile, its
+//!   tile set burning (a forest, a blaze through oil), another keg's
+//!   blast reaching it.
+//! - **The blast** comes at the end of the action that set it off or
+//!   burnt its fuse to 0, before the unit's [`Event::UnitActed`] and the
+//!   outcome check: [`Event::KegBlew`] with its tiles
+//!   ([`BattleState::blast_tiles`]): its own, then up to `reach` each
+//!   way in [`Dir::ALL`] order, an arm ending before a wall (a tile no
+//!   movement type can enter, but a fire; agent) or the map's edge, and
+//!   on another keg, which goes off next. Every living unit there takes
+//!   `damage` ([`Event::ElementDamage`]), then Fire reacts with each
+//!   tile, then Oil does, by the table (forests burn, ice cracks, water
+//!   steams, oil spills on open ground, a fire burns longer), made by
+//!   the acting side. Units it felled leave the map; an acting unit that
+//!   fell has no `UnitActed`.
+//! - **Kicking** ([`UnitAction::Kick`](super::UnitAction::Kick), [`ActionKind::Kick`](super::ActionKind::Kick)): any unit
+//!   next to a keg after its move; refused with no keg there
+//!   ([`CommandError::NoKeg`]) or none next to `dest`
+//!   ([`CommandError::KegTooFar`]). The keg slides straight away from
+//!   the kicker ([`BattleState::kick_end`]) until the next tile is off
+//!   the map, holds a unit or a keg, is blocked, or is no keg ground (a
+//!   ground unit can stand there and its terrain holds no state but the
+//!   slick one: not water); rough ground (a ground unit's move cost of
+//!   2 or more) stops it on it unless it is frozen (agent), so on ice it
+//!   slides the whole lane ([`Event::KegKicked`]). Then its fuse is lit.
+//!   The AI never kicks, and keeps out of a lit keg's blast
+//!   ([`crate::ai`]).
 
 use alloc::collections::BTreeSet;
 

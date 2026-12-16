@@ -6,7 +6,8 @@
 //! [`Event::SceneTriggered`] into the events, right where its moment is, so
 //! the UI plays it in order. A fall can also recruit the character ("joins
 //! you if defeated"), who joins the army after a won battle
-//! ([`BattleState::recruited`]). The rules are in the parent module's docs.
+//! ([`BattleState::recruited`]). The rules are in *Rules*
+//! below.
 //!
 //! In a battle file (RON, 0801) a trigger reads:
 //!
@@ -21,6 +22,50 @@
 //! (when: UnitFell(unit: "brom", recruit: true), scene: "ch02_brom_yields", once: true)
 //! (when: Talk(a: "ana", b: "rook"), scene: "ch02_ana_rook", once: true)
 //! ```
+//!
+//! # Rules
+//!
+//! **Dialogue triggers** ([`Trigger`], ticket 0705,
+//! `docs/design/battle-scenes-and-recruitment.md`): a battle's story
+//! moments. Each names a scene (a script) and a moment ([`TriggerWhen`]),
+//! and plays only the first time if `once` (fired-once state is part of
+//! the battle, so saves, rewinds and replays keep it). The battle inserts
+//! an [`Event::SceneTriggered`] at the moment, in trigger-list order when
+//! several fire together. The event names the characters whose units are
+//! on the map at that moment (any side), so a script can leave out the
+//! lines of someone who has fallen; a unit about to fall is still there
+//! for the scenes before its [`Event::UnitFell`], and one that arrives
+//! later in the same command isn't there yet:
+//! - **Turn start**: right after that phase's [`Event::PhaseStarted`]
+//!   (the battle's first phase included).
+//! - **Entering an area**: right after an [`Event::UnitMoved`] (an `Act`'s
+//!   move or a move after an attack) that ends inside the area, for a
+//!   unit that matches. Pushes and arrivals don't count (Nick).
+//! - **Combat start**: right before an [`Event::CombatResolved`], **one
+//!   scene at most** (Nick: a fight plays one script, not lines strung
+//!   together). If the two fighters' characters have a scene written for
+//!   the pair (a trigger `against` the other, either way round), only
+//!   that pair's scenes can play, whoever attacks (Nick); else the first
+//!   unplayed trigger, in list order, of either fighter. A Line Pierce
+//!   strike is a combat too.
+//! - **Half HP**: right after a combat that leaves the character standing
+//!   at half its max HP or less (a boss's "halfway" line; not if the
+//!   combat felled it).
+//! - **Falling**: right before the character's [`Event::UnitFell`] (a
+//!   death quote plays before the unit leaves the map), if the trigger's
+//!   `mode` is none or the battle's [`GameMode`] (Classic death quote,
+//!   Casual retreat line; `death-and-difficulty.md`). A trigger that
+//!   recruits ("joins you if defeated") adds the fallen unit to
+//!   [`BattleState::recruited`] ([`Event::UnitRecruited`], right after
+//!   the fall): it joins the army after a won battle (0801). Nobody
+//!   changes sides in a battle (Nick).
+//! - **Talk** ([`Command::Talk`](super::Command::Talk)): the units of a trigger's two
+//!   characters, either one starting it from a tile it can move to next
+//!   to the other, while the trigger hasn't fired
+//!   ([`BattleState::talk_targets`]). Only [`Event::SceneTriggered`]:
+//!   talking is free, like equipping (Nick): the unit doesn't move, stays
+//!   ready and still chooses its move and action. Talking never
+//!   recruits (Nick).
 
 use crate::prelude::*;
 
