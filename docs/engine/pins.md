@@ -812,7 +812,7 @@ Nothing for the game: 15 PRs (#886, #887, #889, #890, #891, #892, #893, #894, #8
 
 Nothing for the game: 7 PRs (#944, #945, #948, #953, #956, #957, #965). They are the engine's site and `llms.txt` (#944, #953), its own run-gates and workflow skills (#945, #956), its pr-size hook (#957), and its tickets from a retro and a survey of its sessions' memory (#948, #965).
 
-## 2026-12-15: 5307ffc5 → 4122957e (40 engine PRs), #PRNUM
+## 2026-12-15: 5307ffc5 → 4122957e (40 engine PRs), #1061
 
 | Engine PR | Ticket | What | Decision |
 | --- | --- | --- | --- |
