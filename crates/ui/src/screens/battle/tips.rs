@@ -23,6 +23,10 @@ use crate::tips::TipsSeen;
 /// its trigger fires with nothing in the way. Nothing waits for a press on
 /// the map; a key closes a tip only once it is on screen (0495), so a key
 /// meant for a menu never closes one unread.
+///
+/// A tip on screen can be put away to one line (ticket 1517): it is not
+/// seen then, gives the battle its keys back, and waits for the key to
+/// show it again or for its moment to pass.
 #[derive(Debug, Clone, Default)]
 pub struct TipState {
     /// Loaded from storage on first use.
@@ -40,6 +44,8 @@ pub struct TipState {
     /// as of the last [`absorb`](Self::absorb): the queue waits, hidden
     /// (ticket 0841).
     off: bool,
+    /// The tip put away to one line (1517), while it is queued.
+    tucked: Option<TipTrigger>,
 }
 
 impl TipState {
@@ -94,6 +100,26 @@ impl TipState {
         self.on_screen == Some(trigger)
     }
 
+    /// Whether `trigger`'s tip is put away to one line (1517).
+    pub fn tucked(&self, trigger: TipTrigger) -> bool {
+        self.tucked == Some(trigger)
+    }
+
+    /// Puts `trigger`'s tip away to one line, or shows it whole again if
+    /// it is. Put away, it is not seen (1517: putting it away isn't
+    /// closing it), until it shows whole again.
+    pub fn toggle_tucked(&mut self, trigger: TipTrigger, ctx: &mut Ctx) {
+        if self.tucked(trigger) {
+            self.tucked = None;
+            return;
+        }
+        self.tucked = Some(trigger);
+        self.on_screen = None;
+        if let Some(tip) = ctx.game.content.tips.for_trigger(trigger) {
+            self.seen = Some(crate::tips::forget_seen(&tip.id, &mut ctx.storage));
+        }
+    }
+
     /// The queued tips' triggers, first to show first: none while tips
     /// are off.
     pub fn queued(&self) -> impl Iterator<Item = TipTrigger> + '_ {
@@ -128,6 +154,24 @@ impl TipState {
     /// Drops `trigger`'s tip from the queue: it was closed.
     pub fn dismiss(&mut self, trigger: TipTrigger) {
         self.queue.retain(|&t| t != trigger);
+        self.forget_tucked();
+    }
+
+    /// The tip put away has left the screen (1517): its moment has
+    /// passed, so it leaves the queue unseen, to show whole the next time
+    /// its trigger fires (1292).
+    pub fn drop_tucked(&mut self) {
+        if let Some(trigger) = self.tucked.take() {
+            self.queue.retain(|&t| t != trigger);
+        }
+    }
+
+    /// A tip put away that left the queue is put away no more: when its
+    /// trigger fires again, it shows whole.
+    fn forget_tucked(&mut self) {
+        if self.tucked.is_some_and(|t| !self.queue.contains(&t)) {
+            self.tucked = None;
+        }
     }
 
     /// The moment of every tip queued has passed (the battle's mode
@@ -136,6 +180,7 @@ impl TipState {
     pub fn go_stale(&mut self) {
         let on_screen = self.on_screen;
         self.queue.retain(|&t| Some(t) == on_screen);
+        self.forget_tucked();
     }
 }
 
@@ -143,6 +188,45 @@ impl TipState {
 mod tests {
     use super::*;
     use crate::screen::tests::ctx;
+
+    /// Ticket 1517: a tip put away isn't seen; shown again, it is; put
+    /// away, it leaves the queue unseen when its moment passes or its
+    /// strip leaves the screen, and is put away no more.
+    #[test]
+    fn a_tip_put_away_is_unseen_and_leaves_with_its_moment() {
+        let mut c = ctx();
+        c.game.tips_enabled = true;
+        let mut tips = TipState::default();
+        let start = TipTrigger::FirstBattleStart;
+        tips.fire(start);
+        tips.absorb(&mut c);
+        tips.show(Some(start), &mut c);
+        assert!(tips.unseen(&c).all(|t| t.id != "battle_start"));
+        tips.toggle_tucked(start, &mut c);
+        assert!(tips.tucked(start) && !tips.on_screen(start));
+        assert!(tips.unseen(&c).any(|t| t.id == "battle_start"));
+        assert!(!crate::tips::TipsSeen::load(&c.storage).contains("battle_start"));
+        // Back whole, then seen when shown.
+        tips.toggle_tucked(start, &mut c);
+        assert!(!tips.tucked(start));
+        tips.show(Some(start), &mut c);
+        assert!(tips.unseen(&c).all(|t| t.id != "battle_start"));
+        // Put away, its moment passes: gone unseen, put away no more.
+        tips.toggle_tucked(start, &mut c);
+        tips.show(None, &mut c);
+        tips.go_stale();
+        assert_eq!(tips.queued().count(), 0);
+        assert!(!tips.tucked(start));
+        // Its strip off the screen: the same.
+        tips.fire(start);
+        tips.absorb(&mut c);
+        tips.show(Some(start), &mut c);
+        tips.toggle_tucked(start, &mut c);
+        tips.drop_tucked();
+        assert_eq!(tips.queued().count(), 0);
+        assert!(!tips.tucked(start));
+        assert!(tips.unseen(&c).any(|t| t.id == "battle_start"));
+    }
 
     /// Ticket 1292: when the moment passes, every queued tip but the one on
     /// screen leaves the queue unseen, and is queued again when its trigger
