@@ -32,7 +32,7 @@ const Z: i32 = ZOOM.cast_signed();
 /// their whole height (ticket 1522).
 pub const STAGE: Rect = Rect::new(
     MAP_VIEW.x,
-    MAP_VIEW.y + (MAP_VIEW.h - STAGE_ROWS) / 2,
+    MAP_VIEW.y,
     MAP_VIEW.w + SIDE_PANEL.w,
     STAGE_ROWS,
 );
@@ -82,15 +82,7 @@ pub mod art {
 pub const OVERLAP_PX: i32 = art::OVERLAP * Z;
 /// How far a striker steps forward when it doesn't fight hand to hand.
 pub const STEP_PX: i32 = art::STEP * Z;
-/// How far a critical's striker leans back first.
-pub const WIND_UP_PX: f32 = art::WIND_UP * ZOOM_F;
-/// How far a missed target steps back.
-pub const DODGE_PX: f32 = art::DODGE * ZOOM_F;
-/// How far a hit target is shaken to each side.
-pub const SHAKE_PX: f32 = art::SHAKE * ZOOM_F;
-/// How far a falling fighter sinks.
-pub const SINK_PX: f32 = art::SINK * ZOOM_F;
-/// [`ZOOM`] as a float, for the moves.
+/// [`ZOOM`] as a float, for the moves ([`offset_px`]).
 const ZOOM_F: f32 = 4.0;
 /// How solid the white over the stage is at a critical.
 pub const VEIL_OPACITY: u8 = 150;

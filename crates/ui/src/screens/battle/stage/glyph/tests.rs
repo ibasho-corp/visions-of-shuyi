@@ -296,7 +296,7 @@ fn a_picture_is_cut_at_the_scenes_edges() {
     let c = ctx();
     let mut view = stage(&c);
     // A dodge `px` console pixels back.
-    let back = |px: i32| f32::from(i16::try_from(px).unwrap()) / DODGE_PX;
+    let back = |px: i32| f32::from(i16::try_from(px).unwrap()) / (art::DODGE * ZOOM_F);
     // Thrown past the left edge: what is left of it inside.
     view.fighters[0].pose.dodge = back(LORD.1.x + 22);
     let lord = fighter_sprite(&view, 0, WHITE).unwrap();
