@@ -157,13 +157,12 @@ take the same caps as the rest.
   debug tools on), cropped to the hint.
 
 Engine friction: estimate 90 production lines (the ticket's 60 to 100:
-five views' field, a painter, four debug screens), measured 83 added
-before the pin reached engine#3299 (0.9x); after it, the game's copy is
-gone and the hint is the engine's; signals: workaround no (deleted when
-the pin reached engine#3299, ibasho-corp/shuyi-engine#982), third copy
-no, budget no.
+five views' field, a painter, four debug screens), measured 61 added
+(0.7x) on the pin that has engine#3299 (83 before it, with the game's
+own copy of the hint, since deleted); signals: workaround no, third
+copy no, budget no.
 
-PR size: 521 changed lines (`cargo xtask pr-size`).
+PR size: 426 changed lines (`cargo xtask pr-size`).
 
 GDD: no system change
 
