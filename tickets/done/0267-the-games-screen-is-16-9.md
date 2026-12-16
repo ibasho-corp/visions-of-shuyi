@@ -224,8 +224,8 @@ left to judge by playing goes under `### For the Act 1 playtest (1064)`.
   test) keep their left-aligned layouts: tools, nothing cut.
 - **The README's shots** were stale already (their steps drift past the
   screens they name, and the gates never build them): kept as they were;
-  follow-up **1521** fixes the steps and re-shoots them.
-- **Follow-ups**: 1521 (the README's shots), 1524 (the unit info screen, still laid out from the top left), 1522 (the map at 4× and 2×,
+  follow-up **1525** fixes the steps and re-shoots them.
+- **Follow-ups**: 1525 (the README's shots), 1524 (the unit info screen, still laid out from the top left), 1522 (the map at 4× and 2×,
   the fight at 4×, the cinematic's map shots), 1523 (Nick's decision:
   what fills the view around a small map).
 - `docs/releasing.md` says 1280 × 720 is the game's own shape (both

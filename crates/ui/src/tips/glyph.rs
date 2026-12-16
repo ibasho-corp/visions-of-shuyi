@@ -21,6 +21,11 @@
 //! one, sits at the box's top right at half size ([`PICTURE_PLACE`],
 //! 1518: the frame's backdrop behind see-through cells), the text between
 //! it and the face.
+//!
+//! A box put away (ticket 1517) is one small strip where the box would
+//! be, at the left of the map view and as narrow as its text: her head at
+//! 1× ([`HEAD_CELLS`]), and on one line the heading, a lesson's "x of y
+//! done" and the hint that shows the box whole again.
 
 use alloc::rc::Rc;
 
@@ -28,7 +33,7 @@ use super::view::{FaceView, LessonView, LessonsEndView, TipView};
 use crate::color::UiColor;
 use crate::frames;
 use crate::glyph_buffer::{BackdropScale, BoxStyle, Cell, GlyphBuffer, PanelLook, Rect};
-use crate::portrait::draw_portrait_in;
+use crate::portrait::{draw_portrait_in, draw_portrait_top};
 use crate::prelude::*;
 use crate::screen::Ctx;
 use crate::screens::battle::layout::{MAP_VIEW, map_boxes};
@@ -70,6 +75,72 @@ const MARKS: [[char; 3]; 2] = [['[', ' ', ']'], ['[', 'x', ']']];
 
 /// Cells across the mark before an item, with the gap after it.
 const MARK_CELLS: i32 = 4;
+
+/// The head's area in a box put away (ticket 1517): the 64×64 bust's top
+/// three rows at 1× (48 console pixels: her ears to her chin).
+pub const HEAD_CELLS: (i32, i32) = (FACE_CELLS.0, 3);
+
+/// The one line of a box put away (1517): `heading`, then what is done
+/// (`progress`, a lesson's) and the hint that shows it whole, two cells
+/// apart.
+fn strip_line(heading: &str, progress: Option<&str>, hint: &StyledText) -> StyledText {
+    let mut line = StyledText::from(heading);
+    for part in progress.map(StyledText::from).iter().chain([hint]) {
+        line.push_plain("  ").append(part);
+    }
+    line
+}
+
+/// Where a box put away goes in `area` (1517): against its left edge and
+/// its top (or its bottom edge if `at_bottom`), as wide as `line` and the
+/// head beside it (no wider than `area`), as tall as the head (from the
+/// row under the top border) or the line, and the borders.
+fn strip_rect(
+    area: Rect,
+    face: Option<&FaceView>,
+    line: &StyledText,
+    at_bottom: bool,
+    widths: &CellWidths,
+) -> Rect {
+    let head = if face.is_some() {
+        HEAD_CELLS.0 + GAP
+    } else {
+        0
+    };
+    let w = (MARGIN + head + cells(line.width(widths)) + MARGIN).min(area.w);
+    let h = if face.is_some() { HEAD_CELLS.1 } else { 1 } + 2;
+    let mut rect = strip(area, h, at_bottom);
+    rect.w = w;
+    rect
+}
+
+/// Paints a box put away at `rect` (1517): its frame with no title, her
+/// head (if the game has her portrait) at the left, then `line` on the
+/// middle row: the heading highlighted, the rest dimmed.
+fn paint_strip(
+    ctx: &Ctx,
+    rect: Rect,
+    face: Option<&FaceView>,
+    (heading, line): (&str, &StyledText),
+    buf: &mut GlyphBuffer,
+) {
+    paint_panel(ctx, (rect, 1.0), None, buf);
+    let mut x = rect.x + MARGIN;
+    if let Some(face) = face {
+        if let Some(portrait) = ctx.game.content.portraits.get(&face.portrait) {
+            let at = (x, rect.y + 1);
+            draw_portrait_top(buf, at, HEAD_CELLS, portrait, &face.expression);
+        }
+        x += HEAD_CELLS.0 + GAP;
+    }
+    // The whole line dimmed, then its heading over it highlighted.
+    let y = rect.y + rect.h / 2;
+    let bg = frames::bg(ctx, frames::PANEL);
+    let dim = ctx.palette.get(UiColor::TextDim);
+    buf.print_styled(x, y, line, ctx.palette.text_colors_on(dim, bg));
+    let highlight = ctx.palette.get(UiColor::TextHighlight);
+    buf.print(x, y, heading, highlight, bg);
+}
 
 /// The cells across a box beside its text, its borders included: the
 /// left margin and the face's place, if it has `face`; the picture's
@@ -299,6 +370,10 @@ pub fn rect(view: &TipView, widths: &CellWidths) -> Rect {
 
 /// [`rect`] in `area` ([`map_boxes`]).
 fn rect_in(area: Rect, view: &TipView, widths: &CellWidths) -> Rect {
+    if let Some(hint) = &view.tucked {
+        let line = strip_line(&view.heading, None, hint);
+        return strip_rect(area, view.face.as_ref(), &line, false, widths);
+    }
     let lines = tip_lines(area, view, widths);
     let picture = view.picture.is_some();
     let room = text_room(area, view.face.as_ref(), picture);
@@ -318,6 +393,10 @@ pub fn lesson_rect(view: &LessonView, at_bottom: bool, widths: &CellWidths) -> R
 
 /// [`lesson_rect`] against `area`'s top or bottom edge ([`map_boxes`]).
 pub fn lesson_rect_in(area: Rect, view: &LessonView, at_bottom: bool, widths: &CellWidths) -> Rect {
+    if let Some(hint) = &view.tucked {
+        let line = strip_line(&view.heading, Some(&view.progress), hint);
+        return strip_rect(area, view.face.as_ref(), &line, at_bottom, widths);
+    }
     let (lines, items) = lesson_rows(area, view, widths);
     let picture = view.picture.is_some();
     let room = text_room(area, view.face.as_ref(), picture);
@@ -400,16 +479,7 @@ fn paint_frame_at(
     (face, face_row, face_gap): (Option<SizedFace<'_>>, i32, i32),
     buf: &mut GlyphBuffer,
 ) -> i32 {
-    let c = |u| ctx.palette.get(u);
-    let look = PanelLook::new(
-        BoxStyle::Double,
-        c(UiColor::Text),
-        frames::bg(ctx, frames::PANEL),
-    )
-    .with_border(c(UiColor::PanelBorder))
-    .with_title(c(UiColor::TextHighlight));
-    let look = frames::framed(ctx, frames::PANEL, look);
-    frames::paint_fading(buf, rect, solid, |b| b.panel(rect, &look, Some(title)));
+    paint_panel(ctx, (rect, solid), Some(title), buf);
     let x = rect.x + MARGIN;
     let Some((face, face_cells, dim)) = face else {
         return x;
@@ -419,6 +489,21 @@ fn paint_frame_at(
         draw_portrait_in(buf, at, face_cells, portrait, &face.expression, dim, false);
     }
     x + face_cells.0 + face_gap
+}
+
+/// Paints the box's frame at `rect`, `solid` of the way faded in, with
+/// `title` over its top border if it has one.
+fn paint_panel(ctx: &Ctx, (rect, solid): (Rect, f32), title: Option<&str>, buf: &mut GlyphBuffer) {
+    let c = |u| ctx.palette.get(u);
+    let look = PanelLook::new(
+        BoxStyle::Double,
+        c(UiColor::Text),
+        frames::bg(ctx, frames::PANEL),
+    )
+    .with_border(c(UiColor::PanelBorder))
+    .with_title(c(UiColor::TextHighlight));
+    let look = frames::framed(ctx, frames::PANEL, look);
+    frames::paint_fading(buf, rect, solid, |b| b.panel(rect, &look, title));
 }
 
 /// Where the picture goes in the box at `rect`: its top right, against
@@ -491,6 +576,11 @@ pub fn paint(ctx: &Ctx, view: &TipView, buf: &mut GlyphBuffer) {
     let widths = frame_widths(ctx);
     let area = map_boxes(ctx);
     let rect = rect_in(area, view, &widths);
+    if let Some(hint) = &view.tucked {
+        let line = strip_line(&view.heading, None, hint);
+        let text = (view.heading.as_str(), &line);
+        return paint_strip(ctx, rect, view.face.as_ref(), text, buf);
+    }
     let x = paint_frame(ctx, rect, &view.title, view.face.as_ref(), buf);
     paint_picture(ctx, rect, view.picture.as_ref(), buf);
     let lines = tip_lines(area, view, &widths);
@@ -508,6 +598,11 @@ pub fn paint_lesson(ctx: &Ctx, view: &LessonView, at_bottom: bool, buf: &mut Gly
     let widths = frame_widths(ctx);
     let area = map_boxes(ctx);
     let rect = lesson_rect_in(area, view, at_bottom, &widths);
+    if let Some(hint) = &view.tucked {
+        let line = strip_line(&view.heading, Some(&view.progress), hint);
+        let text = (view.heading.as_str(), &line);
+        return paint_strip(ctx, rect, view.face.as_ref(), text, buf);
+    }
     let x = paint_frame(ctx, rect, &view.title, view.face.as_ref(), buf);
     paint_picture(ctx, rect, view.picture.as_ref(), buf);
     let (lines, checklist) = lesson_rows(area, view, &widths);
@@ -581,6 +676,7 @@ mod tests {
             how: Vec::new(),
             close: "x".into(),
             picture: None,
+            tucked: None,
         }
     }
 
@@ -658,6 +754,7 @@ mod tests {
             progress: "1 of 3 done".into(),
             clear_of: trpg_core::Pos::new(0, 0),
             picture: None,
+            tucked: None,
         }
     }
 
@@ -882,6 +979,87 @@ mod tests {
         // Without the portrait the face's place stays empty.
         let buf = painted(&ctx(), &v);
         assert_eq!(buf.sprites(), [] as [shuyi_ui::frame::Sprite; 0]);
+    }
+
+    /// Ticket 1517: a tip put away is one strip at the map's top left, as
+    /// wide as its line: her head at 1×, the 64×64 bust's top 48 pixels
+    /// (ears to chin) in three rows under the top border, and on the
+    /// middle row the heading highlighted, then the hint dimmed. No title,
+    /// no picture, no lines.
+    #[test]
+    fn a_tip_put_away_is_one_strip_at_the_left_with_her_head() {
+        let mut c = with_guide();
+        let guide = c.game.content.portraits.get_mut("guide").unwrap();
+        let smile = guide.get("smile").unwrap().clone();
+        let size = shuyi_assets::image::ImageInfo::new(64, 64);
+        guide.pictures.retain(|p| p.name != "smile");
+        guide.pictures.push(trpg_content::portrait::Expression::new(
+            "smile",
+            smile.image,
+            size,
+        ));
+        let mut v = view(true, "Guide", &["a", "b", "c"]);
+        v.picture = Some(picture());
+        v.tucked = Some("v show".into());
+        let r = rect(&v, &N);
+        // "Head  v show": 12 cells; the margins, the head and its gap.
+        assert_eq!(
+            r,
+            Rect::new(MAP_VIEW.x, MAP_VIEW.y, 2 + 8 + 1 + 12 + 2, 2 + 3)
+        );
+        let buf = painted(&c, &v);
+        let sprites = buf.sprites();
+        assert_eq!(sprites.len(), 1, "her head, no picture");
+        let (px, py) = (8, 16);
+        assert_eq!(sprites[0].src, Rect::new(0, 0, 64, 48));
+        assert_eq!(
+            sprites[0].dest,
+            Rect::new((r.x + 2) * px, (r.y + 1) * py, 64, 48)
+        );
+        assert!(buf.backdrop().is_none());
+        let row: String = (r.x..r.x + r.w)
+            .map(|x| buf.get(x, r.y + 2).map_or(' ', |c| c.glyph))
+            .collect();
+        assert_eq!(row, "║          Head  v show ║");
+        let fg = |x| buf.get(x, r.y + 2).map(|c| c.fg);
+        let text = r.x + 2 + 8 + 1;
+        assert_eq!(fg(text), Some(c.palette.get(UiColor::TextHighlight)));
+        assert_eq!(fg(text + 6), Some(c.palette.get(UiColor::TextDim)));
+        // Without her portrait: the line alone, a row tall.
+        let faceless = TipView {
+            face: None,
+            ..v.clone()
+        };
+        let r = rect(&faceless, &N);
+        assert_eq!(r, Rect::new(MAP_VIEW.x, MAP_VIEW.y, 2 + 12 + 2, 3));
+    }
+
+    /// Ticket 1517: a lesson put away says its count between the heading
+    /// and the hint, against the map's top edge, or its bottom one when
+    /// moved out of the cursor's way.
+    #[test]
+    fn a_lesson_put_away_is_a_strip_with_its_count_at_the_top_or_the_bottom() {
+        let mut v = lesson(2, 4);
+        v.tucked = Some("v show".into());
+        // "Head  1 of 3 done  v show": 25 cells.
+        let w = 2 + 25 + 2;
+        let top = lesson_rect(&v, false, &N);
+        assert_eq!(top, Rect::new(MAP_VIEW.x, MAP_VIEW.y, w, 3));
+        let bottom = lesson_rect(&v, true, &N);
+        assert_eq!(
+            bottom,
+            Rect::new(MAP_VIEW.x, MAP_VIEW.y + MAP_VIEW.h - 3, w, 3)
+        );
+        let c = ctx();
+        let blank = Cell::new(' ', Rgb::new(0, 0, 0), Rgb::new(0, 0, 0));
+        let mut buf = GlyphBuffer::with_spec(ConsoleSpec::PC, blank);
+        paint_lesson(&c, &v, true, &mut buf);
+        let row: String = (bottom.x + 2..bottom.x + w - 2)
+            .map(|x| buf.get(x, bottom.y + 1).map_or(' ', |c| c.glyph))
+            .collect();
+        assert_eq!(row, "Head  1 of 3 done  v show");
+        // Nothing of the box whole under it: the row above is the map's.
+        assert_eq!(buf.get(bottom.x, bottom.y - 1).map(|c| c.glyph), Some(' '));
     }
 
     /// A picture of `PICTURE_CELLS`, every cell `#` on a colour of its own.
@@ -1162,7 +1340,31 @@ mod tests {
                     assert!(r.h <= MAP_VIEW.h / 3, "{}: {r:?}", lesson.id);
                 }
             }
+            // Put away (1517): its line fits the strip, in both rooms.
+            let hint = c.text_styled("battle.hint.guide_back", &[]);
+            let line = strip_line(&v.heading, Some(&v.progress), &hint);
+            assert!(strip_fits(&line, &fw), "{}: {}", lesson.id, line.plain());
         }
+        for tip in &c.game.content.tips.tips {
+            let v = TipView::new(&c, tip);
+            let hint = c.text_styled("battle.hint.guide_back", &[]);
+            let line = strip_line(&v.heading, None, &hint);
+            assert!(
+                strip_fits(&line, &fw),
+                "{:?}: {}",
+                tip.trigger,
+                line.plain()
+            );
+        }
+    }
+
+    /// Whether a box put away with `line` (as `widths` measure it) and
+    /// her head fits the map view and the picture look's narrower room
+    /// unclipped (1517).
+    fn strip_fits(line: &StyledText, widths: &CellWidths) -> bool {
+        let w = MARGIN + FACE_CELLS.0 + GAP + cells(line.width(widths)) + MARGIN;
+        let framed = crate::screens::battle::layout::MAP_BOXES_FRAMED;
+        w <= MAP_VIEW.w && w <= framed.w
     }
 
     /// The picture look frames the tip and the lesson's box, the tip's title

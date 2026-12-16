@@ -983,7 +983,7 @@ def
         let mut h = Harness::with_layout(RIGHT_HANDED);
         let keys = h.snapshot_whole();
         assert_eq!(h.game().ctx().device, Device::Keyboard);
-        h.pad("RightStickPress");
+        h.pad("LeftStickPress");
         // Unbound: still the keyboard.
         assert_eq!(h.game().ctx().device, Device::Keyboard);
         h.pad("DpadDown DpadUp");

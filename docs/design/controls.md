@@ -66,6 +66,7 @@ needed). Key choices are Nick's; the defaults below are his.
 | Rewind (ticket 0307) | `R` | `U` | Proposed by Claude, approved by Nick: `R` was already planned; `U` is its mirror |
 | Zoom map (ticket 0439) | `Q` | `P` | Nick, 2026-10-12: see *Zoom map* below |
 | Open the dialogue log (ticket 0729) | `B` | `N` | Nick, 2026-10-14: see *Dialogue log* below. In its own group: may share a key |
+| Put away the guide (ticket 1517) | `V` | `V` | Nick, 2026-12-14: puts Vix's tip or lesson box away to one line and brings it back (`tutorial.md`, *Putting Vix's box away*). Free in both layouts. Optional |
 | Dismount / mount (ticket 1455) | none | none | Nick, 2026-11-17 (0083): "optional, not bound by default key". Does what the action menu's Dismount (Mount) line does for the selected rider; `terrain.md`, *Getting off and back on a horse*. No controller or Playdate button either |
 | Map menu | `Cancel` with nothing to cancel, or `Confirm` on an empty tile | same | Unchanged from before |
 | Debug menu *(developer)* | `F2` | `F2` | Only in builds with debug tools; not rebindable |
@@ -310,7 +311,7 @@ keys in its slots. Only one slot needs a key.
 | Cursor up, down, left, right | Select *(new, see below)* |
 | Confirm | Confirm end turn *(new, see below)* |
 | Cancel | Previous / next ready unit |
-| End turn | Unit info, danger zone, auto-end on/off, rewind, map menu, zoom map *(0439)*, open the dialogue log *(0729)*, dismount / mount *(1455, no default key)* |
+| End turn | Unit info, danger zone, auto-end on/off, rewind, map menu, zoom map *(0439)*, open the dialogue log *(0729)*, dismount / mount *(1455, no default key)*, put away the guide *(1517)* |
 
 The developer's three keys are not on the screen: Debug (`F2`), and pause
 (`F3`) and step (`F4`), which hold the game and play it one frame at a time
@@ -378,7 +379,8 @@ also named the layout; it is now in the switch row under it, see
 right, Confirm, Cancel (`+ Escape` after its name), End turn. **Optional:**
 Select, Confirm end turn, Previous ready unit, Next ready unit, Unit info,
 Danger zone, Auto-end on/off, Rewind, Zoom map (since ticket 0439), Map
-menu. Since ticket 0729 a third group, **In the dialogue log:** Open the
+menu, Dismount / mount (since 1455), Put away the guide (since 1517).
+Since ticket 0729 a third group, **In the dialogue log:** Open the
 log. Then **Restore defaults**.
 An empty slot is a small dot; `! not mapped` sits at the right of the row,
 red for a required action and dim for an optional one. Screenshots:
@@ -491,13 +493,15 @@ the PlayStation / Switch name) for each position.
 | Rewind (ticket 0307) | left trigger | `LT` | `L2` | `ZL` | |
 | Zoom map (ticket 0439) | right trigger | `RT` | `R2` | `ZR` | Nick, 2026-10-12 (*Zoom map* above) |
 | Open the dialogue log (ticket 0729) | left face | `X` | `□` | `Y` | Shared with Danger zone: another group (*Dialogue log* above) |
+| Put away the guide (ticket 1517) | right stick pressed | `RS` | `R3` | `RS` | *Claude's starting rule*: the one button no action had |
 | Map menu | *no button*: Cancel with nothing to cancel, or Confirm on an empty tile | | | | Same as the keyboard |
 | Select *(optional, 0218)* | *no button* | | | | Starts empty, as on the keyboard |
 | Confirm end turn *(optional, 0218)* | *no button* | | | | Starts empty: Start pressed again accepts |
 | Debug, pause, step *(developer)* | *no button* | | | | Keyboard only |
 
-Unused by default: right stick, pressing either stick. (The right trigger
-was unused until ticket 0439 put Zoom map on it.)
+Unused by default: the right stick's directions, pressing the left
+stick. (The right trigger was unused until ticket 0439 put Zoom map on
+it; pressing the right stick until 1517 put Put away the guide on it.)
 
 **Confirm and Cancel follow the controller (Q1 C).** On Xbox, PlayStation,
 Steam Deck and unknown pads the **bottom** button confirms and the

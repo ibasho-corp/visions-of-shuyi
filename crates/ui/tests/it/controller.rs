@@ -114,7 +114,9 @@ fn each_default_button_does_what_its_key_does() {
 #[test]
 fn unused_buttons_do_nothing() {
     let mut h = Harness::quick_battle();
-    h.pad("LeftStickPress RightStickPress");
+    // The right stick's press puts the guide's box away (1517): with none
+    // up it does nothing, but it is bound, so the left one twice.
+    h.pad("LeftStickPress LeftStickPress");
     h.pad("RightStickUp RightStickDown RightStickLeft RightStickRight");
     // The same as pressing a key bound to nothing six times (the cursor
     // pulses, so time has to pass in both).
@@ -223,8 +225,8 @@ fn a_first_launch_plays_with_a_pad_and_no_layout() {
 #[test]
 fn a_button_ends_the_titles_wait() {
     let mut h = Harness::at_prompt_with_layout(RIGHT_HANDED);
-    // Pressing the right stick in is bound to nothing: it still counts.
-    h.pad("RightStickPress");
+    // Pressing the left stick in is bound to nothing: it still counts.
+    h.pad("LeftStickPress");
     assert_eq!(h.snapshot_whole(), title().snapshot_whole());
     let mut h = Harness::at_prompt_with_layout(RIGHT_HANDED);
     h.pad("South");

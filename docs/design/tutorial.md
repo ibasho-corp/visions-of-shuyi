@@ -380,6 +380,46 @@ key; C. a key of its own), he picked **A. Modal, but safe**:
   press on the map after the last lesson (0465, 0495), so a key meant for
   the lesson never answers it.
 
+### Putting Vix's box away (1517)
+
+Nick, 2026-12-14: "we should have a keybind to minimize her text without
+outright skipping it". Shown a one-line box over the map and one in the
+side panel, he picked **V**, "and probably show her face in a small way
+in the more hidden view". So:
+
+- **Put away the guide** (V in both layouts) puts her tip's or lesson's
+  box away to **one small strip**, and the same key brings the whole box
+  back. The strip sits where the box would (at the top of the map, or at
+  its bottom when the cursor is under it), at the map's left and as
+  narrow as its text: her head small (ears to chin, at the bust's own
+  size, three rows tall), the topic's title, a lesson's "x of y done",
+  and the key that shows it again (`v show`). It has no checklist, no
+  picture and no name tab.
+- **Putting it away isn't skipping it**: a lesson put away keeps ticking
+  (its count on the strip goes up as the player does its items), and
+  nothing is marked seen or done by putting it away. Her voice goes on.
+- The help bar names the key while her box is up: `v put away`, or `v
+  show` while it is put away. It is optional, like Zoom map: the player
+  may rebind it or leave it with no key (then no hint).
+- *Claude's starting rules:*
+  - **A lesson** stays put away until the key brings it back or it is
+    done; the next lesson opens whole (new words deserve a look). One
+    taken out of play for the turn (nobody left can do it) also comes
+    back whole.
+  - **A tip** put away gives the battle its keys back (the modal rule
+    above holds only while it is shown whole); it isn't seen. Its strip
+    waits until the key shows it whole again (then Confirm or Cancel
+    closes it as before) or its moment ends (1292), and then it goes
+    unseen and comes again the next time its trigger fires. For example:
+    Mia puts *Your move* away and picks up a unit: the tip's moment has
+    passed, and since the battle's first turn is still on, it comes back
+    whole at once. Under a page of the battle's own (a unit's info, the
+    map menu) it keeps its moment, as queued tips do.
+  - Only a box drawn whole is put away: the key pressed in the frame a
+    box comes up does nothing, as Confirm doesn't close it then (0467).
+  - **On a controller**, pressing the right stick, the one button no
+    action had. **The Playdate** has none: its box is text (1058).
+
 ### Guides (in the menu)
 
 - A **Guides** entry in the battle's menu opens a list of every lesson
@@ -571,3 +611,4 @@ How the split works (0475):
 - **1304** turn 1's lessons in Nick's order, ticking what the player does.
 - **1306** round 2: arrow symbols, the keys lesson, swapping in its
   moment, short names shown and full words spoken.
+- **1517** putting her box away to one line and bringing it back.

@@ -48,6 +48,8 @@ the next ticket or ADR number free on origin/main, here and in open PRs (0144)\n
 ticket-next <block> [--pr-list <file>] the same as `next-id ticket <block>` (0131)\n  \
 id-check --main <rev> [--pr <n>] [--post-status] [--pr-list <file>]\n                                     \
 fail a PR adding a ticket or ADR number an earlier open PR or main holds (0144)\n  \
+id-check --main <rev> --local [--pr-branch <name>] [--pr-list <file>]\n                                     \
+the same for HEAD before a push, as its branch's PR or one opened now (1506)\n  \
 check-mentions <text>              find what GitHub would read as a mention of a user, in a PR title\n  \
 push-guard                         refuse a push to a merged PR's branch or on the local engine (0197)
   check-leaks                        find a tracked file that quotes the game's lines or map rows (ADR-0118)\n  \

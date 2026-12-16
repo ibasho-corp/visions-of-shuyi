@@ -54,6 +54,9 @@ pub struct TipView {
     /// staged game's screen the box shows beside the text, painted by the
     /// game's own skins; `None` if it has none or pictures aren't shown.
     pub picture: Option<GlyphBuffer>,
+    /// Put away to one line (ticket 1517): the hint that shows it whole
+    /// again (`v show`, its key in a key span). `None` shown whole.
+    pub tucked: Option<StyledText>,
 }
 
 /// A face beside the text: an expression of a portrait.
@@ -92,6 +95,7 @@ impl TipView {
             },
             close: ctx.text_styled(CLOSE_HINT, &[]),
             picture: None,
+            tucked: None,
         }
     }
 }
@@ -119,6 +123,9 @@ pub struct LessonView {
     pub clear_of: Pos,
     /// Its Guides picture's frame now, as [`TipView::picture`].
     pub picture: Option<GlyphBuffer>,
+    /// Put away to one line, as [`TipView::tucked`]: the strip shows the
+    /// heading, how much is done and this hint.
+    pub tucked: Option<StyledText>,
 }
 
 /// One item of a lesson's checklist.
@@ -240,6 +247,7 @@ impl LessonView {
             progress,
             clear_of,
             picture: None,
+            tucked: None,
         }
     }
 }

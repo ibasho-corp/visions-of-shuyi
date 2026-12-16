@@ -67,6 +67,10 @@ pub struct LessonState {
     /// The lessons finished on this screen, for "Restart with the lessons"
     /// ([`show_again`](Self::show_again), 0465).
     finished: Vec<String>,
+    /// Whether the open lesson's box is put away to one line (1517): until
+    /// the key brings it back or the lesson stops being open; the next one
+    /// opens whole.
+    tucked: bool,
 }
 
 impl LessonState {
@@ -178,9 +182,27 @@ impl LessonState {
         self.open && !self.queue.is_empty()
     }
 
-    /// Notes that the lesson in play is on screen: it is open.
+    /// Notes that the lesson in play is on screen: it is open. One that
+    /// opens just now opens whole (1517).
     pub fn mark_open(&mut self) {
+        if !self.open {
+            self.tucked = false;
+        }
         self.open = !self.queue.is_empty();
+    }
+
+    /// Whether the open lesson's box is put away to one line (1517).
+    pub fn tucked(&self) -> bool {
+        self.tucked && self.is_open()
+    }
+
+    /// Puts the open lesson's box away to one line, or shows it whole
+    /// again if it is; nothing while no lesson is open. Its items tick on
+    /// either way (1517: putting it away isn't skipping it).
+    pub fn toggle_tucked(&mut self) {
+        if self.is_open() {
+            self.tucked = !self.tucked;
+        }
     }
 
     /// Whether the open lesson keeps the turn from ending: it is open and
@@ -466,6 +488,38 @@ mod tests {
         assert!(!s.is_open() && !s.holds_turn());
         s.mark_open();
         assert!(!s.is_open());
+    }
+
+    /// Ticket 1517: only an open lesson is put away; put away, it still
+    /// ticks; done (or taken out of play), the next opens whole.
+    #[test]
+    fn a_lesson_put_away_ticks_on_and_the_next_opens_whole() {
+        let first = TipTrigger::FirstBattleStart;
+        let mut c = with(vec![
+            lesson("a", LessonLevel::Full, first, &[UP]),
+            lesson("b", LessonLevel::Full, first, &[UP]),
+        ]);
+        let mut s = start(&c);
+        s.toggle_tucked();
+        assert!(!s.tucked(), "not open yet");
+        s.mark_open();
+        s.toggle_tucked();
+        assert!(s.tucked());
+        s.toggle_tucked();
+        assert!(!s.tucked());
+        s.toggle_tucked();
+        // Shown again each frame: still put away.
+        s.mark_open();
+        assert!(s.tucked());
+        assert!(s.tick(&mut c, UP));
+        assert_eq!(s.current(), Some("b"));
+        assert!(!s.tucked());
+        s.mark_open();
+        assert!(!s.tucked(), "the next opens whole");
+        // Taken out of play put away: back whole.
+        s.toggle_tucked();
+        assert!(s.settle(1, |_| false));
+        assert!(!s.tucked());
     }
 
     /// Ticket 0465: the end of the lessons is due when every lesson the

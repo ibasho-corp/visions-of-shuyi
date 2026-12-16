@@ -6,7 +6,8 @@
 pub use shuyi_ui::frame::portrait::{dim_opacity, draw_fitted};
 use trpg_content::Portrait;
 
-use crate::glyph_buffer::GlyphBuffer;
+use crate::glyph_buffer::{GlyphBuffer, Rect};
+use shuyi_ui::frame::{Layer, Sprite};
 
 /// The space a portrait is drawn in, in cells: 256×256 console pixels
 /// (`trpg_content::portrait::FRAME_PX`).
@@ -47,6 +48,38 @@ pub fn draw_portrait_in(
     };
     let picture = (expression.image, expression.size);
     draw_fitted(buf, at, cells, picture, dim, mirror);
+    true
+}
+
+/// Draws the top of expression `expr` of `portrait` at 1× in the area of
+/// `(w, h)` cells whose top-left cell is `(x, y)`: as much of the picture
+/// as fits, from its top row down, centred across (the guide's head, ears
+/// to chin, without her shoulders: ticket 1517). One sprite under the
+/// glyphs, as [`draw_portrait`]. Returns `false`, drawing nothing, when
+/// the portrait has no such expression.
+pub fn draw_portrait_top(
+    buf: &mut GlyphBuffer,
+    (x, y): (i32, i32),
+    (w, h): (i32, i32),
+    portrait: &Portrait,
+    expr: &str,
+) -> bool {
+    let Some(expression) = portrait.get(expr) else {
+        return false;
+    };
+    let (cw, ch) = buf.spec().cell_px();
+    let (area_w, area_h) = (w.saturating_mul(cw), h.saturating_mul(ch));
+    let side = |px: u32| i32::try_from(px).unwrap_or(i32::MAX);
+    let (pic_w, pic_h) = (side(expression.size.width), side(expression.size.height));
+    let (src_w, src_h) = (pic_w.min(area_w), pic_h.min(area_h));
+    let src = Rect::new((pic_w - src_w) / 2, 0, src_w, src_h);
+    let dest = Rect::new(
+        x.saturating_mul(cw) + (area_w - src_w) / 2,
+        y.saturating_mul(ch),
+        src_w,
+        src_h,
+    );
+    buf.add_sprite(Sprite::new(expression.image, src, dest, Layer::Under));
     true
 }
 

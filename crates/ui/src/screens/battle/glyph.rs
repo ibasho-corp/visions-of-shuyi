@@ -152,10 +152,18 @@ fn end_at_bottom(ctx: &Ctx, scene: &MapScene, end: &LessonsEndView) -> bool {
 }
 
 /// Whether a box at `top` (against the map's top edge) that must not hide
-/// `tile` goes against the bottom edge instead: while `tile` is under it.
+/// `tile` goes against the bottom edge instead: while `tile` is under it
+/// ([`steps_aside`]).
 fn clear_at_bottom(ctx: &Ctx, scene: &MapScene, tile: trpg_core::Pos, top: Rect) -> bool {
     let tile = ctx.game.map_skin.tile_cells(scene, MAP_VIEW, tile);
-    tile.is_some_and(|t| under(t, top))
+    tile.is_some_and(|t| steps_aside(t, top))
+}
+
+/// Whether a box at `top` steps aside for the cells `tile`: they are in its
+/// rows and, for a box narrower than the map (one put away, 1517), left of
+/// its right edge (every box starts at the map's left edge).
+pub fn steps_aside(tile: Rect, top: Rect) -> bool {
+    under(tile, top) && tile.x < top.x + top.w
 }
 
 /// Where `view`'s lesson box, or the box at the end of the lessons, is

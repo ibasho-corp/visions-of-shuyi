@@ -1,5 +1,5 @@
 ---
-id: "1521"
+id: "1525"
 title: "The README's shots show the 16:9 game again"
 type: bug
 milestone: M3 Battle UI
@@ -11,7 +11,7 @@ nick_input: none
 completed:
 ---
 
-# 1521 — The README's shots show the 16:9 game again
+# 1525 — The README's shots show the 16:9 game again
 
 ## Context
 
