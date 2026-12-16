@@ -59,6 +59,13 @@ None.
   `crates/xtask/src/clean_targets.rs` goes (about 405 production and 613
   test lines, not 200), with its `main.rs` wrapper, and `AGENTS.md` and
   the `work-ticket` skill say `trim-targets --merged` instead.
+- The game's `scripts/git-hooks/post-checkout` seeds a new worktree's
+  `target/` after `compact`, as the engine's own hook does since engine
+  3982 (engine PR #967, the pin move of 2026-12-15): it runs the main
+  checkout's built tools (`cargo shuyi seed-target --into <worktree>`
+  from the main checkout, `GIT_*` unset), writes why it did or didn't
+  seed, and always exits 0. `work-ticket` keeps the manual seed for a
+  worktree the hook didn't seed. About 25 more hook lines.
 - Measure: a seeded worktree's first `cargo test --workspace` time
   against an unseeded one's, and the disk `trim-targets` frees on Nick's
   machine (`--dry-run` first). Both numbers in the PR.

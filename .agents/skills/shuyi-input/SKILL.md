@@ -1,6 +1,6 @@
 ---
 name: shuyi-input
-description: Use when reading input in a screen, adding or changing an action, editing `files/keymap.ron`, writing text that names a key or button, or when `lint` reports `SH2101`. Covers actions never keys, the keymap, help text, controllers, targets without a keyboard. Not for building a screen (shuyi-screen) or the other pre-commit checks (shuyi-gates).
+description: Use when reading input in a screen, adding or changing an action, editing `files/keymap.ron`, writing text that names a key or button, or when `lint` reports `SH2101`. Covers actions never keys, the keymap, help text, controllers, targets without a keyboard. Not for building a screen (shuyi-screen) or the other checks before a push (shuyi-gates).
 license: MIT OR Apache-2.0
 metadata:
   version: "1.0"
