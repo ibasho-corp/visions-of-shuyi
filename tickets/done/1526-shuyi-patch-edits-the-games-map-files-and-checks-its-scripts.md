@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-16
 ---
 
 # 1526 — `shuyi patch` edits the game's `.map` files by their value, and checks its `.dlg` files by the game's rules
@@ -68,12 +68,12 @@ Estimate: about 60 production lines, 40 test lines.
 
 ## Acceptance criteria
 
-- [ ] `cargo shuyi patch` on a game `.map` edits one value and keeps the
+- [x] `cargo shuyi patch` on a game `.map` edits one value and keeps the
   file's comments, seen in a test.
-- [ ] `patch` on a game `.dlg` either refuses or holds to the game's
+- [x] `patch` on a game `.dlg` either refuses or holds to the game's
   `.dlg` rules, seen in a test.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -82,5 +82,25 @@ Estimate: about 60 production lines, 40 test lines.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- **`.map`:** the game's tools register its map kind with
+  `Importers::kind_written_back`, not `map_kind`: the game's formats
+  (`trpg_content::formats::register`) already register the map format, and
+  `map_kind` then falls back to a kind that only reads. The writer is the
+  game's own map format, so the kind reads and writes with the same
+  terrains. `trpg_content::map` now makes `GameMap`, `FeatureDef`,
+  `LootDef` and `text_format` public for it. Summary: `14×8, 5 features`.
+- **`.dlg`: refused.** Before this ticket `patch` wrote a game script through
+  the engine's `dialogue` kind (`DialogueFile<NoDirective>`), checked by the
+  engine's rules only (tried on `assets-test/dialogue/test.dlg`: it read
+  it and answered its value). The game's tools now replace that kind's
+  format with one that reads no file, and register the game's
+  `DialogueFile<Stage>` read-only: `import` reads a script as `dialogue`
+  through the game's format, and `patch` refuses it as not RON. Refusing
+  rather than writing through the game's checks keeps the dialogue-writing
+  pause (AGENTS.md rule 3) out of reach of a tool.
+- The `content-change` skill says how to patch a `.map` and that a `.dlg`
+  is refused.
+
+GDD: no system change.
+
+Nothing for the playtest: tooling only, no change to the game.

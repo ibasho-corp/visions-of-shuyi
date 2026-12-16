@@ -63,14 +63,24 @@ pub struct MapDef {
 /// A tile feature as written in a map header: the game's features in the
 /// engine's format.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-enum FeatureDef {
-    Shop { kind: ShopKind, stock: Vec<String> },
+pub enum FeatureDef {
+    /// `Shop(kind: Vendor, stock: ["potion"])`.
+    Shop {
+        /// The kind of shop.
+        kind: ShopKind,
+        /// The item ids it sells.
+        stock: Vec<String>,
+    },
+    /// `Chest(Gold(500))`, `Chest(Item("elixir"))`.
     Chest(LootDef),
 }
 
+/// What a chest holds, as written in a map header.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-enum LootDef {
+pub enum LootDef {
+    /// This much gold.
     Gold(u32),
+    /// The item of this id.
     Item(String),
 }
 
@@ -123,8 +133,15 @@ impl MapFeature for FeatureDef {
     }
 }
 
-/// A map as the game's format reads it ([`register`]).
-type GameMap = GridMap<TerrainId, FeatureDef>;
+/// A map as the game's format reads it ([`register`]): the value `patch`
+/// edits a `.map` through (ticket 1526).
+pub type GameMap = GridMap<TerrainId, FeatureDef>;
+
+/// The game's map format, its legends' terrain ids resolved in `terrain`:
+/// what reads a `.map` and writes a changed [`GameMap`] back into its text.
+pub fn text_format(terrain: TerrainDisplayTable) -> MapText<TerrainId, FeatureDef> {
+    MapText::new(FORMAT, move |id| terrain.id_of(id))
+}
 
 /// Registers the game's map format, its legends' terrain ids resolved in
 /// `terrain`.
@@ -132,9 +149,7 @@ pub(crate) fn register(
     formats: &mut Formats,
     terrain: TerrainDisplayTable,
 ) -> Result<(), RegisterError> {
-    formats.register(MapText::<TerrainId, FeatureDef>::new(FORMAT, move |id| {
-        terrain.id_of(id)
-    }))
+    formats.register(text_format(terrain))
 }
 
 // engine-friction: engine#2233, moves (game 1186 deletes it)
