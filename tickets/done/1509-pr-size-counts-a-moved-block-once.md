@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-15
 ---
 
 # 1509 — pr-size counts a moved block once
@@ -90,17 +90,17 @@ Expected size: about 60–90 production lines and 60–100 test lines.
 
 ## Acceptance criteria
 
-- [ ] A unit test reads a colored diff in which a block moves from one
+- [x] A unit test reads a colored diff in which a block moves from one
       file to another and counts the move once.
-- [ ] A unit test reads a plain change (no move) and counts it as today.
-- [ ] A test in a temporary git repository (as the existing `pr_size`
+- [x] A unit test reads a plain change (no move) and counts it as today.
+- [x] A test in a temporary git repository (as the existing `pr_size`
       tests build them, if they do; otherwise the unit tests above are
       enough) moves a 30-line block between two files and gets about 30,
       not 60.
-- [ ] `cargo xtask pr-size` on this ticket's own branch prints the moved
+- [x] `cargo xtask pr-size` on this ticket's own branch prints the moved
       count beside the total (0 when nothing moved).
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system. (It changes none.)
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system. (It changes none.)
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -112,5 +112,30 @@ Expected size: about 60–90 production lines and 60–100 test lines.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `changed_files` runs a second, colored diff of the same paths
+  (`--color-moved=blocks --color-moved-ws=allow-indentation-change -M`),
+  with `color.diff.oldMoved` and `oldMovedAlternative` fixed to
+  `magenta ul` by `-c`. The pure `moved_removed` reads it: the file from
+  each header's `+++` path (a deleted file's `---` path, as numstat names
+  it) and the removed lines that start with that color. `count_moved_once`
+  takes them out of each file's count, never below zero; `changed_files`
+  now returns a `Changes` struct with the moved total, and `report` says
+  `N moved lines counted once` beside the total. The verdict, the hook
+  and CI all read the counted total.
+- Deviations: the file is read from the `---`/`+++` lines, not the
+  `diff --git` header (a path with spaces makes the header ambiguous), and
+  only between a header and its first hunk, so an added line `++ x` is not
+  taken for a file. `--src-prefix=a/ --dst-prefix=b/` and
+  `core.quotePath=false` also keep the user's git config
+  (`diff.mnemonicPrefix`, `diff.noprefix`) out of the parse; the
+  integration test sets `diff.mnemonicPrefix` and its own `oldMoved` color
+  to prove it.
+- Tests: four literal colored diffs (between files, within a file plus a
+  deleted file, re-indented with a header-like added line, no move), the
+  subtraction, the report's phrase, and a temporary repository where a
+  re-indented 30-line block moved between files counts 32 (30 moved once,
+  plus two new brace lines), and 60 when moved into an untracked file.
+- `cargo xtask pr-size` on this branch: `0 moved lines counted once`.
+- No follow-up tickets.
+
+GDD: no system change.
