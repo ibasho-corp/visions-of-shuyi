@@ -533,11 +533,16 @@ fn rewinding_keeps_the_ticks_and_the_lessons_done() {
 #[test]
 fn the_box_never_hides_the_cursor() {
     let mut c = lessoned();
-    // A long text, so the strip reaches over the test map's top rows and
-    // has a cursor to step aside from.
-    c.game.content.lessons.lessons[0].text = "word ".repeat(85);
     let mut s = quick();
     step(&mut s, &mut c, &[]);
+    // A text long enough that the strip reaches over the test map's top
+    // two rows and has a cursor to step aside from.
+    let top = map_top(&c, &s);
+    let mut words = 0;
+    while lesson_rect(&c, &s.view(&c)).expect("the lesson's box").h < top + 2 {
+        words += 5;
+        c.game.content.lessons.lessons[0].text = "word ".repeat(words);
+    }
     let tiles = &s.state().map().tiles;
     let (w, h) = (i32::from(tiles.width()), i32::from(tiles.height()));
     let mut places = std::collections::BTreeSet::new();
@@ -570,6 +575,16 @@ fn the_box_never_hides_the_cursor() {
     assert!(places.iter().any(|p| p.0) && places.iter().any(|p| !p.0));
 }
 
+/// The row of `s`'s map's top tiles in the map view.
+fn map_top(c: &Ctx, s: &BattleScreen) -> i32 {
+    let view = s.view(c);
+    let tile = c
+        .game
+        .map_skin
+        .tile_cells(&view.scene, MAP_VIEW, Pos::new(0, 0));
+    tile.expect("the map's corner in view").y
+}
+
 /// A tile is under a box when any of its rows is one of the box's.
 #[test]
 fn a_tile_is_under_a_box_by_any_row() {
@@ -596,6 +611,19 @@ fn the_lessons_end_box_never_hides_its_tile() {
     let mut c = lessoned();
     let mut s = quick();
     step(&mut s, &mut c, &[]);
+    // Lines enough that the box reaches over the test map's top two rows.
+    let end_box = |lines: usize| {
+        let mut view = s.view(&c);
+        view.lesson = None;
+        let mut end =
+            crate::tips::LessonsEndView::new(&c, &crate::tips::EndAnswer::ask(), Pos::new(0, 0));
+        end.lines = vec![StyledText::from("line"); lines];
+        view.lessons_end = Some(end);
+        lesson_box(&c, &view).expect("the end's box")
+    };
+    let top = map_top(&c, &s);
+    let rows = usize::try_from(MAP_VIEW.h).unwrap();
+    let tall = (1..rows).find(|&n| end_box(n).h >= top + 2).unwrap();
     let tiles = &s.state().map().tiles;
     let (w, h) = (i32::from(tiles.width()), i32::from(tiles.height()));
     let mut places = std::collections::BTreeSet::new();
@@ -608,7 +636,7 @@ fn the_lessons_end_box_never_hides_its_tile() {
             view.lesson = None;
             let mut end = crate::tips::LessonsEndView::new(&c, &crate::tips::EndAnswer::ask(), pos);
             // Tall enough to reach over the test map's top rows.
-            end.lines = vec![StyledText::from("line"); 6];
+            end.lines = vec![StyledText::from("line"); tall];
             view.lessons_end = Some(end);
             let rect = lesson_box(&c, &view).expect("the end's box");
             let cell = c.game.map_skin.tile_cells(&view.scene, MAP_VIEW, pos);

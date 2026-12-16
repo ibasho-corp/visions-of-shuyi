@@ -76,7 +76,7 @@ fn first_shown_scrolls_just_enough_to_show_the_focus() {
 fn panel_rows() {
     assert_eq!(
         (TITLE_ROW, CHARGES_ROW, LIST_ROW, PROMPT_ROW),
-        (1, 2, 4, 27)
+        (1, 2, 4, crate::screens::battle::layout::MAP_VIEW.h - 3)
     );
 }
 
@@ -123,9 +123,11 @@ fn the_picture_look_frames_the_rewind_list() {
     let top = painted_in(&c, &view(3, 0));
     assert_eq!(row(&top, TITLE_ROW + 1), "Rewind");
     assert_eq!(row(&top, CHARGES_ROW + 1), "3 of 3 charges left");
-    let buf = painted_in(&c, &view(40, 39));
     let prompt = SIDE_PANEL_FRAMED.y + SIDE_PANEL_FRAMED.h - 3;
-    assert_eq!(row(&buf, prompt - 2), "e39");
+    let fit = usize::try_from(prompt - 2 - LIST_ROW).unwrap();
+    let n = fit + 20;
+    let buf = painted_in(&c, &view(n, n - 1));
+    assert_eq!(row(&buf, prompt - 2), format!("e{}", n - 1));
     assert_eq!(row(&buf, LIST_ROW + 1), "e20", "as many as fit");
     // Nothing to rewind: said on the list's first row.
     let mut none = view(0, 0);
@@ -144,15 +146,18 @@ fn row(buf: &GlyphBuffer, y: i32) -> String {
 
 #[test]
 fn a_long_list_fills_the_rows_above_the_prompt_and_scrolls_to_the_focus() {
-    // 22 rows from LIST_ROW to the blank row above the prompt.
-    let buf = painted(&view(30, 0));
+    // The rows from LIST_ROW to the blank row above the prompt, and 8
+    // entries more.
+    let fit = usize::try_from(PROMPT_ROW - 1 - LIST_ROW).unwrap();
+    let n = fit + 8;
+    let buf = painted(&view(n, 0));
     assert_eq!(row(&buf, LIST_ROW), "e0");
-    assert_eq!(row(&buf, PROMPT_ROW - 2), "e21");
+    assert_eq!(row(&buf, PROMPT_ROW - 2), format!("e{}", fit - 1));
     assert_eq!(row(&buf, PROMPT_ROW - 1), "");
     assert_eq!(row(&buf, PROMPT_ROW), "");
-    let buf = painted(&view(30, 29));
+    let buf = painted(&view(n, n - 1));
     assert_eq!(row(&buf, LIST_ROW), "e8");
-    assert_eq!(row(&buf, PROMPT_ROW - 2), "e29");
+    assert_eq!(row(&buf, PROMPT_ROW - 2), format!("e{}", n - 1));
     assert_eq!(row(&buf, PROMPT_ROW - 1), "");
 }
 

@@ -324,7 +324,8 @@ fn text(h: &Harness, x: i32, y: i32, w: i32) -> String {
 
 /// Whether some row shows `s`.
 fn shows(h: &Harness, s: &str) -> bool {
-    (0..32).any(|y| text(h, 0, y, 100).contains(s))
+    let (cols, rows) = (crate::console::PC_COLS, crate::console::PC_ROWS);
+    (0..rows).any(|y| text(h, 0, y, cols).contains(s))
 }
 
 /// Reads through a one-line scene just pushed: reveal, then next.

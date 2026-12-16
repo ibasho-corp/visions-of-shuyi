@@ -87,7 +87,7 @@ fn stored(h: &Harness) -> BTreeSet<String> {
 fn shows(h: &Harness, text: &str) -> bool {
     h.snapshot_whole()
         .lines()
-        .take(32)
+        .take(usize::try_from(trpg_ui::console::PC_ROWS).unwrap_or(0))
         .any(|line| line.contains(text))
 }
 

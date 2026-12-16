@@ -152,8 +152,8 @@ fn stored(h: &Harness, key: &str) -> Option<String> {
 /// Whether some row of the screen contains `text`.
 fn shows(h: &Harness, text: &str) -> bool {
     let buf = h.game().buffer();
-    (0..32).any(|y| {
-        (0..100)
+    (0..trpg_ui::console::PC_ROWS).any(|y| {
+        (0..trpg_ui::console::PC_COLS)
             .map(|x| buf.get(x, y).map_or(' ', |c| c.glyph))
             .collect::<String>()
             .contains(text)
@@ -630,10 +630,10 @@ fn a_storage_that_refuses_everything_still_plays_and_says_why_it_cant_save() {
     let before = battle_text(&h);
     suspend(&mut h);
     assert_eq!(h.screens(), ["title", "game_flow", "battle"]);
-    // A warning, in a box wrapped inside the map (0445).
-    let last = REFUSED.rsplit(' ').next().unwrap_or_default();
-    assert!(shows(&h, "Save storage error:"), "{}", h.snapshot());
-    assert!(shows(&h, &format!("│ {last}")), "{}", h.snapshot());
+    // A warning, in a box inside the map (0445): the map's 84 columns
+    // hold it on one row.
+    let warning = format!("│ Save storage error: {REFUSED} │");
+    assert!(shows(&h, &warning), "{}", h.snapshot());
     assert_eq!(battle_text(&h), before);
     h.wait(2.0);
     // A save in a slot after the victory says why too, and the slots stay.

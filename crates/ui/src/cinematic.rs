@@ -33,7 +33,7 @@ use trpg_content::{ImageId, Shot, ShotAction, Side, battle_campaign};
 use trpg_core::{BattleDef, GameMode, LEAD_ID, LeadGender, LeadProfile, Pos};
 
 use crate::color::UiColor;
-use crate::console::{ConsoleSizes, ConsoleSpec};
+use crate::console::ConsoleSpec;
 use crate::glyph_buffer::{Cell, GlyphBuffer, Rect};
 use crate::map_view::{MapScene, MapSkin, UnitView};
 use crate::screen::{Ctx, IdleMotion, Shuyi};
@@ -90,15 +90,33 @@ pub fn shot_skin(ctx: &Ctx) -> MapSkin {
     skin.at_zoom(MapZoom::X1).unwrap_or_else(|| skin.clone())
 }
 
-/// A map shot's zoom (`zoom` in its file, for the PC's console) on
-/// `console`: as many times smaller as the console is narrower, rounded
-/// half up, and at least 1. So a shot shows about as much of the map on
-/// the Playdate, half as wide (3× and 4× become 2×, 2× becomes 1×;
-/// ticket 1044), and stays whole steps.
+/// The console width, in pixels, the shots' zooms were chosen for: the
+/// PC's before it became 1280 × 720 (ticket 0267).
+const SHOTS_WIDTH_PX: i32 = 800;
+
+/// The biggest zoom a map shot is drawn at: the engine draws a frame's
+/// backdrop at a whole zoom from 1 to 4.
+const MAX_PAN_ZOOM: i32 = 4;
+
+/// A map shot's zoom (`zoom` in its file, chosen for an 800-pixel console)
+/// on `console`, so the shot shows about as much of the map:
+///
+/// - on a wider console (the PC's 1280 pixels), as many times bigger as
+///   the console is wider, rounded down to an even zoom, at least 2 and at
+///   most 4 (the engine's biggest backdrop zoom), so the map's pixels are whole screen pixels at
+///   × 1.5 too (3× becomes 4×, 2× and 4× stay; ticket 0267);
+/// - on a narrower one (the Playdate's 400), as many times smaller,
+///   rounded half up, at least 1 and at most `zoom` (3× and 4× become 2×,
+///   2× becomes 1×; ticket 1044).
 pub fn console_zoom(console: ConsoleSpec, zoom: u8) -> u8 {
-    let (pc, here) = (ConsoleSpec::PC.px().0, console.px().0);
-    let scaled = (i32::from(zoom) * here + pc / 2) / pc.max(1);
-    u8::try_from(scaled.clamp(1, i32::from(zoom.max(1)))).unwrap_or(zoom)
+    let (made_for, here) = (SHOTS_WIDTH_PX, console.px().0);
+    let zoom_i = i32::from(zoom.max(1));
+    let scaled = if here > made_for {
+        (zoom_i * here / (2 * made_for) * 2).clamp(2, MAX_PAN_ZOOM)
+    } else {
+        ((zoom_i * here + made_for / 2) / made_for.max(1)).clamp(1, zoom_i)
+    };
+    u8::try_from(scaled).unwrap_or(zoom)
 }
 
 /// The whole map of battle `def` with its units where they start: the

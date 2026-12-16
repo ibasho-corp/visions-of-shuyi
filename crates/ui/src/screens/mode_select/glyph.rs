@@ -14,12 +14,14 @@ use crate::screens::{center_x, print_centered};
 use crate::widgets::menu::glyph as menu_glyph;
 use shuyi_ui::screens::print_centered_styled;
 
+/// How far down the screen's 32-row block goes to sit in the middle.
+const DOWN: i32 = crate::console::centred_down(32);
 /// Row of the heading.
-const HEADING_ROW: i32 = 8;
+const HEADING_ROW: i32 = DOWN + 8;
 /// Top row of the menu box.
-const MENU_ROW: i32 = 11;
+const MENU_ROW: i32 = DOWN + 11;
 /// Row of the first explanation line (one blank row between lines).
-const TEXT_ROW: i32 = 17;
+const TEXT_ROW: i32 = DOWN + 17;
 
 /// Paints `view` over the whole of `buf`.
 pub fn paint(ctx: &Ctx, view: &ModeSelectView, buf: &mut GlyphBuffer) {

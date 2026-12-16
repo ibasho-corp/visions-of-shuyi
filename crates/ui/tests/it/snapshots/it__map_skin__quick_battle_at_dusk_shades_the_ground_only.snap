@@ -2,560 +2,586 @@
 source: crates/ui/tests/it/map_skin.rs
 expression: lit
 ---
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
-                                                                      
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 --- overlays ---
-under sprite 160,176 16x16  tilesets/test_auto.png 144,0 16x16 shade=350:620,560,460
-under sprite 176,176 16x16  tilesets/test_auto.png 144,0 16x16 shade=350:620,560,460
-under sprite 192,176 16x16  tilesets/test_auto.png 144,0 16x16 shade=350:620,560,460
-under sprite 208,176 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
-under sprite 224,176 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
-under sprite 240,176 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 256,176 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 272,176 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
-under sprite 288,176 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
-under sprite 304,176 16x16  tilesets/test_auto.png 80,0 16x16 shade=350:620,560,460
-under sprite 320,176 16x16  tilesets/test_auto.png 80,0 16x16 shade=350:620,560,460
-under sprite 336,176 16x16  tilesets/test_auto.png 96,0 16x16 shade=350:620,560,460
-under sprite 352,176 16x16  tilesets/test_auto.png 96,0 16x16 shade=350:620,560,460
-under sprite 368,176 16x16  tilesets/test_auto.png 112,0 16x16 shade=350:620,560,460
-under sprite 160,192 16x16  tilesets/test_auto.png 144,0 16x16 shade=350:620,560,460
-under sprite 176,192 16x16  tilesets/test_auto.png 144,0 16x16 shade=350:620,560,460
-under sprite 192,192 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
-under sprite 208,192 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
-under sprite 224,192 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 240,192 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 256,192 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
-under sprite 272,192 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
-under sprite 288,192 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
-under sprite 304,192 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
-under sprite 320,192 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
-under sprite 336,192 16x16  tilesets/test_auto.png 96,0 16x16 shade=350:620,560,460
-under sprite 352,192 16x16  tilesets/test_auto.png 96,0 16x16 shade=350:620,560,460
-under sprite 368,192 16x16  tilesets/test_auto.png 96,0 16x16 shade=350:620,560,460
-under sprite 160,208 16x16  tilesets/test_auto.png 144,0 16x16 shade=350:620,560,460
-under sprite 176,208 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
-under sprite 192,208 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
-under sprite 208,208 16x16  tilesets/test_auto.png 32,0 16x16 shade=350:620,560,460
-under sprite 224,208 16x16  tilesets/test_auto.png 32,0 16x16 shade=350:620,560,460
-under sprite 240,208 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
-under sprite 256,208 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
-under sprite 272,208 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
-under sprite 288,208 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 304,208 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 320,208 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
-under sprite 336,208 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
-under sprite 352,208 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 368,208 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 160,224 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 176,224 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
-under sprite 192,224 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
-under sprite 208,224 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 224,224 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
-under sprite 240,224 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 256,224 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 272,224 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 288,224 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 304,224 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 320,224 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 336,224 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 352,224 16x16  tilesets/test_auto.png 160,0 16x16 shade=350:620,560,460
-under sprite 368,224 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 160,240 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 176,240 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 192,240 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
-under sprite 208,240 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
-under sprite 224,240 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
-under sprite 240,240 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 256,240 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 272,240 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 288,240 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 304,240 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
-under sprite 320,240 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
-under sprite 336,240 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
-under sprite 352,240 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
-under sprite 368,240 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 160,256 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 176,256 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
-under sprite 192,256 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
-under sprite 208,256 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 224,256 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 240,256 16x16  tilesets/test_auto.png 160,0 16x16 shade=350:620,560,460
-under sprite 256,256 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 272,256 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 288,256 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 304,256 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
-under sprite 320,256 16x16  tilesets/test_auto.png 48,0 16x16 shade=350:620,560,460
-under sprite 336,256 16x16  tilesets/test_auto.png 160,0 16x16 shade=350:620,560,460
-under sprite 352,256 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
-under sprite 368,256 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 160,272 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
-under sprite 176,272 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
-under sprite 192,272 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
-under sprite 208,272 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 224,272 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 240,272 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 256,272 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 272,272 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 288,272 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 304,272 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
-under sprite 320,272 16x16  tilesets/test_auto.png 48,0 16x16 shade=350:620,560,460
-under sprite 336,272 16x16  tilesets/test_auto.png 48,0 16x16 shade=350:620,560,460
-under sprite 352,272 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
-under sprite 368,272 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 160,288 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
-under sprite 176,288 16x16  tilesets/test_auto.png 80,0 16x16 shade=350:620,560,460
-under sprite 192,288 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
-under sprite 208,288 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 224,288 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 240,288 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 256,288 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 272,288 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 288,288 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 304,288 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
-under sprite 320,288 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
-under sprite 336,288 16x16  tilesets/test_auto.png 224,0 16x16 shade=350:620,560,460
-under sprite 352,288 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
-under sprite 368,288 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
-under sprite 232,168 16x16  tilesets/test_auto.png 160,32 16x16 shade=350:620,560,460 clip=232,176 8x8
-under sprite 232,168 16x16  tilesets/test_auto.png 160,32 16x16 shade=350:620,560,460 clip=240,176 8x8
-under sprite 216,184 16x16  tilesets/test_auto.png 224,32 16x16 shade=350:620,560,460
-under sprite 232,184 16x16  tilesets/test_auto.png 128,32 16x16 shade=350:620,560,460
-under sprite 216,200 16x16  tilesets/test_auto.png 176,32 16x16 shade=350:620,560,460
-under sprite 232,200 16x16  tilesets/test_auto.png 32,32 16x16 shade=350:620,560,460
-under sprite 152,216 16x16  tilesets/test_auto.png 192,32 16x16 shade=350:620,560,460 clip=160,216 8x8
-under sprite 152,216 16x16  tilesets/test_auto.png 192,32 16x16 shade=350:620,560,460 clip=160,224 8x8
-under sprite 168,216 16x16  tilesets/test_auto.png 208,32 16x16 shade=350:620,560,460
-under sprite 200,216 16x16  tilesets/test_auto.png 224,32 16x16 shade=350:620,560,460
-under sprite 216,216 16x16  tilesets/test_auto.png 192,32 16x16 shade=350:620,560,460
-under sprite 232,216 16x16  tilesets/test_auto.png 128,32 16x16 shade=350:620,560,460
-under sprite 168,232 16x16  tilesets/test_auto.png 64,32 16x16 shade=350:620,560,460
-under sprite 184,232 16x16  tilesets/test_auto.png 192,32 16x16 shade=350:620,560,460
-under sprite 200,232 16x16  tilesets/test_auto.png 128,32 16x16 shade=350:620,560,460
-under sprite 264,168 16x16  tilesets/test_auto.png 80,48 16x16 shade=350:620,560,460 clip=264,176 8x8
-under sprite 264,168 16x16  tilesets/test_auto.png 80,48 16x16 shade=350:620,560,460 clip=272,176 8x8
-under sprite 328,168 16x16  tilesets/test_auto.png 160,48 16x16 shade=350:620,560,460 clip=328,176 8x8
-under sprite 328,168 16x16  tilesets/test_auto.png 160,48 16x16 shade=350:620,560,460 clip=336,176 8x8
-under sprite 264,184 16x16  tilesets/test_auto.png 64,48 16x16 shade=350:620,560,460
-under sprite 280,184 16x16  tilesets/test_auto.png 192,48 16x16 shade=350:620,560,460
-under sprite 296,184 16x16  tilesets/test_auto.png 208,48 16x16 shade=350:620,560,460
-under sprite 328,184 16x16  tilesets/test_auto.png 160,48 16x16 shade=350:620,560,460
-under sprite 296,200 16x16  tilesets/test_auto.png 64,48 16x16 shade=350:620,560,460
-under sprite 312,200 16x16  tilesets/test_auto.png 208,48 16x16 shade=350:620,560,460
-under sprite 328,200 16x16  tilesets/test_auto.png 176,48 16x16 shade=350:620,560,460
-under sprite 344,200 16x16  tilesets/test_auto.png 32,48 16x16 shade=350:620,560,460
-under sprite 312,216 16x16  tilesets/test_auto.png 64,48 16x16 shade=350:620,560,460
-under sprite 328,216 16x16  tilesets/test_auto.png 192,48 16x16 shade=350:620,560,460
-under sprite 344,216 16x16  tilesets/test_auto.png 128,48 16x16 shade=350:620,560,460
-under sprite 168,248 16x16  tilesets/test_auto.png 16,48 16x16 shade=350:620,560,460
-under sprite 184,248 16x16  tilesets/test_auto.png 32,48 16x16 shade=350:620,560,460
-under sprite 152,264 16x16  tilesets/test_auto.png 48,48 16x16 shade=350:620,560,460 clip=160,264 8x8
-under sprite 152,264 16x16  tilesets/test_auto.png 48,48 16x16 shade=350:620,560,460 clip=160,272 8x8
-under sprite 168,264 16x16  tilesets/test_auto.png 112,48 16x16 shade=350:620,560,460
-under sprite 184,264 16x16  tilesets/test_auto.png 160,48 16x16 shade=350:620,560,460
-under sprite 184,280 16x16  tilesets/test_auto.png 160,48 16x16 shade=350:620,560,460
-under sprite 184,296 16x16  tilesets/test_auto.png 160,48 16x16 shade=350:620,560,460 clip=184,296 8x8
-under sprite 184,296 16x16  tilesets/test_auto.png 160,48 16x16 shade=350:620,560,460 clip=192,296 8x8
-under sprite 352,224 16x16  tilesets/test_auto.png 0,80 16x16 shade=350:620,560,460
-under sprite 240,256 16x16  tilesets/test_auto.png 0,80 16x16 shade=350:620,560,460
-under sprite 336,256 16x16  tilesets/test_auto.png 0,80 16x16 shade=350:620,560,460
-under sprite 208,208 16x16  tilesets/test_auto.png 16,80 16x16 shade=350:620,560,460
-under sprite 224,208 16x16  tilesets/test_auto.png 16,80 16x16 shade=350:620,560,460
-under sprite 224,176 16x16  tilesets/test_auto.png 128,0 16x16 opacity=140 solid=attack_range
-under 240,178 2x16  #360c08
-under 224,176 16x1  #eda29b
-under 239,176 1x16  #eda29b
-under 224,176 1x16  #eda29b
-under sprite 208,192 16x16  tilesets/test_auto.png 128,0 16x16 opacity=140 solid=attack_range
-under 208,192 16x1  #eda29b
-under 208,192 1x16  #eda29b
-under sprite 224,192 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 240,192 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=attack_range
-under 256,194 2x16  #360c08
-under 240,192 16x1  #eda29b
-under 255,192 1x16  #eda29b
-under sprite 160,208 16x16  tilesets/test_auto.png 144,0 16x16 opacity=140 solid=attack_range
-under 176,210 2x16  #360c08
-under 160,208 16x1  #eda29b
-under 175,208 1x16  #eda29b
-under 160,208 1x16  #eda29b
-under sprite 192,208 16x16  tilesets/test_auto.png 128,0 16x16 opacity=140 solid=attack_range
-under 192,208 16x1  #eda29b
-under 192,208 1x16  #eda29b
-under sprite 208,208 16x16  tilesets/test_auto.png 32,0 16x16 opacity=140 solid=move_range
-under sprite 224,208 16x16  tilesets/test_auto.png 32,0 16x16 opacity=140 solid=move_range
-under sprite 240,208 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
-under sprite 256,208 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=attack_range
-under 272,210 2x16  #360c08
-under 256,208 16x1  #eda29b
-under 271,208 1x16  #eda29b
-under sprite 160,224 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under 160,224 1x16  #a6beea
-under sprite 176,224 16x16  tilesets/test_auto.png 128,0 16x16 opacity=140 solid=attack_range
-under 176,224 16x1  #eda29b
-under sprite 192,224 16x16  tilesets/test_auto.png 128,0 16x16 opacity=140 solid=attack_range
-under sprite 208,224 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 224,224 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
-under sprite 240,224 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 256,224 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 272,224 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=attack_range
-under 288,226 2x16  #360c08
-under 272,224 16x1  #eda29b
-under 287,224 1x16  #eda29b
-under sprite 160,240 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under 160,240 1x16  #a6beea
-under sprite 176,240 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 192,240 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
-under sprite 208,240 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
-under sprite 224,240 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
-under sprite 240,240 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 256,240 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 272,240 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=attack_range
-under 288,242 2x16  #360c08
-under 287,240 1x16  #eda29b
-under sprite 160,256 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under 160,256 1x16  #a6beea
-under sprite 176,256 16x16  tilesets/test_auto.png 64,0 16x16 opacity=140 solid=move_range
-under sprite 192,256 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
-under sprite 208,256 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 224,256 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 240,256 16x16  tilesets/test_auto.png 160,0 16x16 opacity=140 solid=move_range
-under sprite 256,256 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 272,256 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 288,256 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=attack_range
-under 304,258 2x16  #360c08
-under 288,256 16x1  #eda29b
-under 303,256 1x16  #eda29b
-under sprite 160,272 16x16  tilesets/test_auto.png 64,0 16x16 opacity=140 solid=attack_range
-under 162,288 16x2  #360c08
-under 160,287 16x1  #eda29b
-under 160,272 1x16  #eda29b
-under sprite 176,272 16x16  tilesets/test_auto.png 64,0 16x16 opacity=140 solid=move_range
-under sprite 192,272 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
-under sprite 208,272 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 224,272 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 240,272 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 256,272 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 272,272 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under sprite 288,272 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=attack_range
-under 290,288 16x2  #360c08
-under 304,274 2x16  #360c08
-under 303,272 1x16  #eda29b
-under 288,287 16x1  #eda29b
-under sprite 176,288 16x16  tilesets/test_auto.png 80,0 16x16 opacity=140 solid=attack_range
-under 178,304 16x2  #360c08
-under 176,303 16x1  #eda29b
-under 176,288 1x16  #eda29b
-under sprite 192,288 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
-under 194,304 16x2  #0f1c34
-under 192,303 16x1  #a6beea
-under sprite 208,288 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under 210,304 16x2  #0f1c34
-under 208,303 16x1  #a6beea
-under sprite 224,288 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under 226,304 16x2  #0f1c34
-under 224,303 16x1  #a6beea
-under sprite 240,288 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under 242,304 16x2  #0f1c34
-under 240,303 16x1  #a6beea
-under sprite 256,288 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
-under 258,304 16x2  #0f1c34
-under 256,303 16x1  #a6beea
-under sprite 272,288 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=attack_range
-under 274,304 16x2  #360c08
-under 288,290 2x16  #360c08
-under 287,288 1x16  #eda29b
-under 272,303 16x1  #eda29b
-over  sprite 272,185 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
-over  sprite 272,187 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
-over  sprite 271,186 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
-over  sprite 273,186 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
-over  sprite 272,186 16x20  tilesets/test_units/raider.png 16,0 16x20
-over  sprite 288,201 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
-over  sprite 288,203 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
-over  sprite 287,202 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy clip=287,208 1x14
-over  sprite 287,202 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy clip=288,202 15x20
-over  sprite 289,202 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
-over  sprite 288,202 16x20  tilesets/test_units/brigand.png 16,0 16x20
-over  sprite 192,233 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=player_outline
-over  sprite 192,235 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=player_outline
-over  sprite 191,234 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=player_outline
-over  sprite 193,234 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=player_outline
-over  sprite 192,234 16x20  tilesets/test_units/archer.png 16,0 16x20
-over  sprite 272,233 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
-over  sprite 272,235 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
-over  sprite 271,234 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
-over  sprite 273,234 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
-over  sprite 272,234 16x20  tilesets/test_units/brigand.png 16,0 16x20
-over  sprite 208,249 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline
-over  sprite 208,251 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline
-over  sprite 207,250 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline clip=207,256 1x14
-over  sprite 207,250 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline clip=208,250 15x20
-over  sprite 209,250 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline
-over  sprite 208,250 16x20  tilesets/test_units/exile.png 16,0 16x20
-over  sprite 224,265 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=player_outline
-over  sprite 224,267 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=player_outline
-over  sprite 223,266 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=player_outline clip=223,272 1x14
-over  sprite 223,266 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=player_outline clip=224,266 15x20
-over  sprite 225,266 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=player_outline
-over  sprite 224,266 16x20  tilesets/test_units/guard.png 16,0 16x20
-over  sprite 208,265 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=208,272 16x13
-over  sprite 208,267 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=208,272 16x15
-over  sprite 207,266 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=207,272 16x14
-over  sprite 209,266 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=209,272 16x14
-over  sprite 208,266 16x20  tilesets/test_units/mage.png 16,0 16x20 clip=208,272 16x14
-over  sprite 288,281 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
-over  sprite 288,283 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
-over  sprite 287,282 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
-over  sprite 289,282 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
-over  sprite 288,282 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20
-over  209,270 14x2  hp_high
-over  225,286 14x2  hp_high
-over  193,254 14x2  hp_high
-over  289,222 14x2  hp_high
-over  273,254 14x2  hp_high
-over  273,206 14x2  hp_high
-over  289,302 14x2  hp_high
-over  209,286 14x2  hp_high
-over  sprite 139,162 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=160,176 11x18
-over  sprite 171,162 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=171,176 32x18
-over  sprite 203,162 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=203,176 32x18
-over  sprite 235,162 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=235,176 32x18
-over  sprite 267,162 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=267,176 32x18
-over  sprite 299,162 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=299,176 32x18
-over  sprite 331,162 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=331,176 32x18
-over  sprite 363,162 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=363,176 21x18
-over  sprite 139,194 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=160,194 11x32
-over  sprite 171,194 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 203,194 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 235,194 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 267,194 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 299,194 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 331,194 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 363,194 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=363,194 21x32
-over  sprite 139,226 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=160,226 11x32
-over  sprite 171,226 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 203,226 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 235,226 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 267,226 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 299,226 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 331,226 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 363,226 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=363,226 21x32
-over  sprite 139,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=160,258 11x32
-over  sprite 171,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 203,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 235,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 267,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 299,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 331,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
-over  sprite 363,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=363,258 21x32
-over  sprite 139,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=160,290 11x14
-over  sprite 171,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=171,290 32x14
-over  sprite 203,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=203,290 32x14
-over  sprite 235,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=235,290 32x14
-over  sprite 267,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=267,290 32x14
-over  sprite 299,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=299,290 32x14
-over  sprite 331,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=331,290 32x14
-over  sprite 363,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=363,290 21x14
-over  208,256 6x4  black
-over  208,256 4x6  black
-over  218,256 6x4  black
-over  220,256 4x6  black
-over  208,268 6x4  black
-over  208,266 4x6  black
-over  218,268 6x4  black
-over  220,266 4x6  black
-over  209,257 4x2  cursor
-over  209,257 2x4  cursor
-over  219,257 4x2  cursor
-over  221,257 2x4  cursor
-over  209,269 4x2  cursor
-over  209,267 2x4  cursor
-over  219,269 4x2  cursor
-over  221,267 2x4  cursor
-over  278,247 4x4  black
-over  277,246 3x4  black
-over  276,246 4x4  black
-over  275,245 3x4  black
-over  274,245 4x4  black
-over  273,244 3x4  black
-over  272,244 4x4  black
-over  271,243 3x4  black
-over  269,243 5x4  black
-over  268,243 4x4  black
-over  267,242 3x4  black
-over  265,242 5x4  black
-over  264,242 4x4  black
-over  263,241 3x4  black
-over  262,241 4x4  black
-over  260,241 5x4  black
-over  258,241 5x4  black
-over  256,241 5x4  black
-over  254,241 5x4  black
-over  252,241 5x4  black
-over  250,241 5x4  black
-over  249,241 4x4  black
-over  248,242 3x4  black
-over  246,242 5x4  black
-over  245,242 4x4  black
-over  244,243 3x4  black
-over  242,243 5x4  black
-over  241,243 4x4  black
-over  240,244 3x4  black
-over  239,244 4x4  black
-over  238,245 3x4  black
-over  237,245 4x4  black
-over  236,246 3x4  black
-over  235,246 4x4  black
-over  234,247 3x4  black
-over  233,247 4x4  black
-over  232,248 3x4  black
-over  232,248 3x4  black
-over  231,249 3x4  black
-over  231,249 3x4  black
-over  230,250 3x4  black
-over  229,251 3x4  black
-over  228,251 4x4  black
-over  227,252 3x4  black
-over  227,252 3x4  black
-over  226,253 3x4  black
-over  225,254 3x4  black
-over  224,254 4x4  black
-over  223,255 3x4  black
-over  223,255 3x4  black
-over  222,256 3x4  black
-over  221,257 3x4  black
-over  221,257 3x4  black
-over  220,258 3x4  black
-over  219,259 3x4  black
-over  219,255 3x3  black
-over  219,256 4x3  black
-over  219,257 5x3  black
-over  218,258 7x3  black
-over  218,259 8x3  black
-over  217,260 3x3  black
-over  279,248 2x2  enemy
-over  278,247 1x2  enemy
-over  277,247 2x2  enemy
-over  276,246 1x2  enemy
-over  275,246 2x2  enemy
-over  274,245 1x2  enemy
-over  273,245 2x2  enemy
-over  272,244 1x2  enemy
-over  270,244 3x2  enemy
-over  269,244 2x2  enemy
-over  268,243 1x2  enemy
-over  266,243 3x2  enemy
-over  265,243 2x2  enemy
-over  264,242 1x2  enemy
-over  263,242 2x2  enemy
-over  261,242 3x2  enemy
-over  259,242 3x2  enemy
-over  257,242 3x2  enemy
-over  255,242 3x2  enemy
-over  253,242 3x2  enemy
-over  251,242 3x2  enemy
-over  250,242 2x2  enemy
-over  249,243 1x2  enemy
-over  247,243 3x2  enemy
-over  246,243 2x2  enemy
-over  245,244 1x2  enemy
-over  243,244 3x2  enemy
-over  242,244 2x2  enemy
-over  241,245 1x2  enemy
-over  240,245 2x2  enemy
-over  239,246 1x2  enemy
-over  238,246 2x2  enemy
-over  237,247 1x2  enemy
-over  236,247 2x2  enemy
-over  235,248 1x2  enemy
-over  234,248 2x2  enemy
-over  233,249 1x2  enemy
-over  233,249 1x2  enemy
-over  232,250 1x2  enemy
-over  232,250 1x2  enemy
-over  231,251 1x2  enemy
-over  230,252 1x2  enemy
-over  229,252 2x2  enemy
-over  228,253 1x2  enemy
-over  228,253 1x2  enemy
-over  227,254 1x2  enemy
-over  226,255 1x2  enemy
-over  225,255 2x2  enemy
-over  224,256 1x2  enemy
-over  224,256 1x2  enemy
-over  223,257 1x2  enemy
-over  222,258 1x2  enemy
-over  222,258 1x2  enemy
-over  221,259 1x2  enemy
-over  220,260 1x2  enemy
-over  220,256 1x1  enemy
-over  220,257 2x1  enemy
-over  220,258 3x1  enemy
-over  219,259 5x1  enemy
-over  219,260 6x1  enemy
-over  218,261 1x1  enemy
-over  277,227 5x11  black
-over  278,228 3x6  text_highlight
-over  278,235 3x2  text_highlight
+under sprite 400,272 16x16  tilesets/test_auto.png 144,0 16x16 shade=350:620,560,460
+under sprite 416,272 16x16  tilesets/test_auto.png 144,0 16x16 shade=350:620,560,460
+under sprite 432,272 16x16  tilesets/test_auto.png 144,0 16x16 shade=350:620,560,460
+under sprite 448,272 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
+under sprite 464,272 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
+under sprite 480,272 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 496,272 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 512,272 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
+under sprite 528,272 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
+under sprite 544,272 16x16  tilesets/test_auto.png 80,0 16x16 shade=350:620,560,460
+under sprite 560,272 16x16  tilesets/test_auto.png 80,0 16x16 shade=350:620,560,460
+under sprite 576,272 16x16  tilesets/test_auto.png 96,0 16x16 shade=350:620,560,460
+under sprite 592,272 16x16  tilesets/test_auto.png 96,0 16x16 shade=350:620,560,460
+under sprite 608,272 16x16  tilesets/test_auto.png 112,0 16x16 shade=350:620,560,460
+under sprite 400,288 16x16  tilesets/test_auto.png 144,0 16x16 shade=350:620,560,460
+under sprite 416,288 16x16  tilesets/test_auto.png 144,0 16x16 shade=350:620,560,460
+under sprite 432,288 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
+under sprite 448,288 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
+under sprite 464,288 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 480,288 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 496,288 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
+under sprite 512,288 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
+under sprite 528,288 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
+under sprite 544,288 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
+under sprite 560,288 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
+under sprite 576,288 16x16  tilesets/test_auto.png 96,0 16x16 shade=350:620,560,460
+under sprite 592,288 16x16  tilesets/test_auto.png 96,0 16x16 shade=350:620,560,460
+under sprite 608,288 16x16  tilesets/test_auto.png 96,0 16x16 shade=350:620,560,460
+under sprite 400,304 16x16  tilesets/test_auto.png 144,0 16x16 shade=350:620,560,460
+under sprite 416,304 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
+under sprite 432,304 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
+under sprite 448,304 16x16  tilesets/test_auto.png 32,0 16x16 shade=350:620,560,460
+under sprite 464,304 16x16  tilesets/test_auto.png 32,0 16x16 shade=350:620,560,460
+under sprite 480,304 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
+under sprite 496,304 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
+under sprite 512,304 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
+under sprite 528,304 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 544,304 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 560,304 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
+under sprite 576,304 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
+under sprite 592,304 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 608,304 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 400,320 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 416,320 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
+under sprite 432,320 16x16  tilesets/test_auto.png 128,0 16x16 shade=350:620,560,460
+under sprite 448,320 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 464,320 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
+under sprite 480,320 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 496,320 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 512,320 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 528,320 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 544,320 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 560,320 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 576,320 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 592,320 16x16  tilesets/test_auto.png 160,0 16x16 shade=350:620,560,460
+under sprite 608,320 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 400,336 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 416,336 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 432,336 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
+under sprite 448,336 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
+under sprite 464,336 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
+under sprite 480,336 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 496,336 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 512,336 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 528,336 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 544,336 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
+under sprite 560,336 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
+under sprite 576,336 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
+under sprite 592,336 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
+under sprite 608,336 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 400,352 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 416,352 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
+under sprite 432,352 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
+under sprite 448,352 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 464,352 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 480,352 16x16  tilesets/test_auto.png 160,0 16x16 shade=350:620,560,460
+under sprite 496,352 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 512,352 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 528,352 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 544,352 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
+under sprite 560,352 16x16  tilesets/test_auto.png 48,0 16x16 shade=350:620,560,460
+under sprite 576,352 16x16  tilesets/test_auto.png 160,0 16x16 shade=350:620,560,460
+under sprite 592,352 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
+under sprite 608,352 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 400,368 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
+under sprite 416,368 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
+under sprite 432,368 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
+under sprite 448,368 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 464,368 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 480,368 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 496,368 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 512,368 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 528,368 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 544,368 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
+under sprite 560,368 16x16  tilesets/test_auto.png 48,0 16x16 shade=350:620,560,460
+under sprite 576,368 16x16  tilesets/test_auto.png 48,0 16x16 shade=350:620,560,460
+under sprite 592,368 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
+under sprite 608,368 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 400,384 16x16  tilesets/test_auto.png 64,0 16x16 shade=350:620,560,460
+under sprite 416,384 16x16  tilesets/test_auto.png 80,0 16x16 shade=350:620,560,460
+under sprite 432,384 16x16  tilesets/test_auto.png 16,0 16x16 shade=350:620,560,460
+under sprite 448,384 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 464,384 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 480,384 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 496,384 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 512,384 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 528,384 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 544,384 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
+under sprite 560,384 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
+under sprite 576,384 16x16  tilesets/test_auto.png 224,0 16x16 shade=350:620,560,460
+under sprite 592,384 16x16  tilesets/test_auto.png 32,16 16x16 shade=350:620,560,460
+under sprite 608,384 16x16  tilesets/test_auto.png 0,0 16x16 shade=350:620,560,460
+under sprite 472,264 16x16  tilesets/test_auto.png 160,32 16x16 shade=350:620,560,460 clip=472,272 8x8
+under sprite 472,264 16x16  tilesets/test_auto.png 160,32 16x16 shade=350:620,560,460 clip=480,272 8x8
+under sprite 456,280 16x16  tilesets/test_auto.png 224,32 16x16 shade=350:620,560,460
+under sprite 472,280 16x16  tilesets/test_auto.png 128,32 16x16 shade=350:620,560,460
+under sprite 456,296 16x16  tilesets/test_auto.png 176,32 16x16 shade=350:620,560,460
+under sprite 472,296 16x16  tilesets/test_auto.png 32,32 16x16 shade=350:620,560,460
+under sprite 392,312 16x16  tilesets/test_auto.png 192,32 16x16 shade=350:620,560,460 clip=400,312 8x8
+under sprite 392,312 16x16  tilesets/test_auto.png 192,32 16x16 shade=350:620,560,460 clip=400,320 8x8
+under sprite 408,312 16x16  tilesets/test_auto.png 208,32 16x16 shade=350:620,560,460
+under sprite 440,312 16x16  tilesets/test_auto.png 224,32 16x16 shade=350:620,560,460
+under sprite 456,312 16x16  tilesets/test_auto.png 192,32 16x16 shade=350:620,560,460
+under sprite 472,312 16x16  tilesets/test_auto.png 128,32 16x16 shade=350:620,560,460
+under sprite 408,328 16x16  tilesets/test_auto.png 64,32 16x16 shade=350:620,560,460
+under sprite 424,328 16x16  tilesets/test_auto.png 192,32 16x16 shade=350:620,560,460
+under sprite 440,328 16x16  tilesets/test_auto.png 128,32 16x16 shade=350:620,560,460
+under sprite 504,264 16x16  tilesets/test_auto.png 80,48 16x16 shade=350:620,560,460 clip=504,272 8x8
+under sprite 504,264 16x16  tilesets/test_auto.png 80,48 16x16 shade=350:620,560,460 clip=512,272 8x8
+under sprite 568,264 16x16  tilesets/test_auto.png 160,48 16x16 shade=350:620,560,460 clip=568,272 8x8
+under sprite 568,264 16x16  tilesets/test_auto.png 160,48 16x16 shade=350:620,560,460 clip=576,272 8x8
+under sprite 504,280 16x16  tilesets/test_auto.png 64,48 16x16 shade=350:620,560,460
+under sprite 520,280 16x16  tilesets/test_auto.png 192,48 16x16 shade=350:620,560,460
+under sprite 536,280 16x16  tilesets/test_auto.png 208,48 16x16 shade=350:620,560,460
+under sprite 568,280 16x16  tilesets/test_auto.png 160,48 16x16 shade=350:620,560,460
+under sprite 536,296 16x16  tilesets/test_auto.png 64,48 16x16 shade=350:620,560,460
+under sprite 552,296 16x16  tilesets/test_auto.png 208,48 16x16 shade=350:620,560,460
+under sprite 568,296 16x16  tilesets/test_auto.png 176,48 16x16 shade=350:620,560,460
+under sprite 584,296 16x16  tilesets/test_auto.png 32,48 16x16 shade=350:620,560,460
+under sprite 552,312 16x16  tilesets/test_auto.png 64,48 16x16 shade=350:620,560,460
+under sprite 568,312 16x16  tilesets/test_auto.png 192,48 16x16 shade=350:620,560,460
+under sprite 584,312 16x16  tilesets/test_auto.png 128,48 16x16 shade=350:620,560,460
+under sprite 408,344 16x16  tilesets/test_auto.png 16,48 16x16 shade=350:620,560,460
+under sprite 424,344 16x16  tilesets/test_auto.png 32,48 16x16 shade=350:620,560,460
+under sprite 392,360 16x16  tilesets/test_auto.png 48,48 16x16 shade=350:620,560,460 clip=400,360 8x8
+under sprite 392,360 16x16  tilesets/test_auto.png 48,48 16x16 shade=350:620,560,460 clip=400,368 8x8
+under sprite 408,360 16x16  tilesets/test_auto.png 112,48 16x16 shade=350:620,560,460
+under sprite 424,360 16x16  tilesets/test_auto.png 160,48 16x16 shade=350:620,560,460
+under sprite 424,376 16x16  tilesets/test_auto.png 160,48 16x16 shade=350:620,560,460
+under sprite 424,392 16x16  tilesets/test_auto.png 160,48 16x16 shade=350:620,560,460 clip=424,392 8x8
+under sprite 424,392 16x16  tilesets/test_auto.png 160,48 16x16 shade=350:620,560,460 clip=432,392 8x8
+under sprite 592,320 16x16  tilesets/test_auto.png 0,80 16x16 shade=350:620,560,460
+under sprite 480,352 16x16  tilesets/test_auto.png 0,80 16x16 shade=350:620,560,460
+under sprite 576,352 16x16  tilesets/test_auto.png 0,80 16x16 shade=350:620,560,460
+under sprite 448,304 16x16  tilesets/test_auto.png 16,80 16x16 shade=350:620,560,460
+under sprite 464,304 16x16  tilesets/test_auto.png 16,80 16x16 shade=350:620,560,460
+under sprite 464,272 16x16  tilesets/test_auto.png 128,0 16x16 opacity=140 solid=attack_range
+under 480,274 2x16  #360c08
+under 464,272 16x1  #eda29b
+under 479,272 1x16  #eda29b
+under 464,272 1x16  #eda29b
+under sprite 448,288 16x16  tilesets/test_auto.png 128,0 16x16 opacity=140 solid=attack_range
+under 448,288 16x1  #eda29b
+under 448,288 1x16  #eda29b
+under sprite 464,288 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 480,288 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=attack_range
+under 496,290 2x16  #360c08
+under 480,288 16x1  #eda29b
+under 495,288 1x16  #eda29b
+under sprite 400,304 16x16  tilesets/test_auto.png 144,0 16x16 opacity=140 solid=attack_range
+under 416,306 2x16  #360c08
+under 400,304 16x1  #eda29b
+under 415,304 1x16  #eda29b
+under 400,304 1x16  #eda29b
+under sprite 432,304 16x16  tilesets/test_auto.png 128,0 16x16 opacity=140 solid=attack_range
+under 432,304 16x1  #eda29b
+under 432,304 1x16  #eda29b
+under sprite 448,304 16x16  tilesets/test_auto.png 32,0 16x16 opacity=140 solid=move_range
+under sprite 464,304 16x16  tilesets/test_auto.png 32,0 16x16 opacity=140 solid=move_range
+under sprite 480,304 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
+under sprite 496,304 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=attack_range
+under 512,306 2x16  #360c08
+under 496,304 16x1  #eda29b
+under 511,304 1x16  #eda29b
+under sprite 400,320 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under 400,320 1x16  #a6beea
+under sprite 416,320 16x16  tilesets/test_auto.png 128,0 16x16 opacity=140 solid=attack_range
+under 416,320 16x1  #eda29b
+under sprite 432,320 16x16  tilesets/test_auto.png 128,0 16x16 opacity=140 solid=attack_range
+under sprite 448,320 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 464,320 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
+under sprite 480,320 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 496,320 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 512,320 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=attack_range
+under 528,322 2x16  #360c08
+under 512,320 16x1  #eda29b
+under 527,320 1x16  #eda29b
+under sprite 400,336 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under 400,336 1x16  #a6beea
+under sprite 416,336 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 432,336 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
+under sprite 448,336 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
+under sprite 464,336 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
+under sprite 480,336 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 496,336 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 512,336 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=attack_range
+under 528,338 2x16  #360c08
+under 527,336 1x16  #eda29b
+under sprite 400,352 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under 400,352 1x16  #a6beea
+under sprite 416,352 16x16  tilesets/test_auto.png 64,0 16x16 opacity=140 solid=move_range
+under sprite 432,352 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
+under sprite 448,352 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 464,352 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 480,352 16x16  tilesets/test_auto.png 160,0 16x16 opacity=140 solid=move_range
+under sprite 496,352 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 512,352 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 528,352 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=attack_range
+under 544,354 2x16  #360c08
+under 528,352 16x1  #eda29b
+under 543,352 1x16  #eda29b
+under sprite 400,368 16x16  tilesets/test_auto.png 64,0 16x16 opacity=140 solid=attack_range
+under 402,384 16x2  #360c08
+under 400,383 16x1  #eda29b
+under 400,368 1x16  #eda29b
+under sprite 416,368 16x16  tilesets/test_auto.png 64,0 16x16 opacity=140 solid=move_range
+under sprite 432,368 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
+under sprite 448,368 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 464,368 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 480,368 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 496,368 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 512,368 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under sprite 528,368 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=attack_range
+under 530,384 16x2  #360c08
+under 544,370 2x16  #360c08
+under 543,368 1x16  #eda29b
+under 528,383 16x1  #eda29b
+under sprite 416,384 16x16  tilesets/test_auto.png 80,0 16x16 opacity=140 solid=attack_range
+under 418,400 16x2  #360c08
+under 416,399 16x1  #eda29b
+under 416,384 1x16  #eda29b
+under sprite 432,384 16x16  tilesets/test_auto.png 16,0 16x16 opacity=140 solid=move_range
+under 434,400 16x2  #0f1c34
+under 432,399 16x1  #a6beea
+under sprite 448,384 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under 450,400 16x2  #0f1c34
+under 448,399 16x1  #a6beea
+under sprite 464,384 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under 466,400 16x2  #0f1c34
+under 464,399 16x1  #a6beea
+under sprite 480,384 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under 482,400 16x2  #0f1c34
+under 480,399 16x1  #a6beea
+under sprite 496,384 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=move_range
+under 498,400 16x2  #0f1c34
+under 496,399 16x1  #a6beea
+under sprite 512,384 16x16  tilesets/test_auto.png 0,0 16x16 opacity=140 solid=attack_range
+under 514,400 16x2  #360c08
+under 528,386 2x16  #360c08
+under 527,384 1x16  #eda29b
+under 512,399 16x1  #eda29b
+over  sprite 512,281 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
+over  sprite 512,283 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
+over  sprite 511,282 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
+over  sprite 513,282 16x20  tilesets/test_units/raider.png 16,0 16x20 solid=enemy
+over  sprite 512,282 16x20  tilesets/test_units/raider.png 16,0 16x20
+over  sprite 528,297 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
+over  sprite 528,299 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
+over  sprite 527,298 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy clip=527,304 1x14
+over  sprite 527,298 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy clip=528,298 15x20
+over  sprite 529,298 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
+over  sprite 528,298 16x20  tilesets/test_units/brigand.png 16,0 16x20
+over  sprite 432,329 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=player_outline
+over  sprite 432,331 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=player_outline
+over  sprite 431,330 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=player_outline
+over  sprite 433,330 16x20  tilesets/test_units/archer.png 16,0 16x20 solid=player_outline
+over  sprite 432,330 16x20  tilesets/test_units/archer.png 16,0 16x20
+over  sprite 512,329 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
+over  sprite 512,331 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
+over  sprite 511,330 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
+over  sprite 513,330 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy
+over  sprite 512,330 16x20  tilesets/test_units/brigand.png 16,0 16x20
+over  sprite 448,345 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline
+over  sprite 448,347 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline
+over  sprite 447,346 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline clip=447,352 1x14
+over  sprite 447,346 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline clip=448,346 15x20
+over  sprite 449,346 16x20  tilesets/test_units/exile.png 16,0 16x20 solid=player_outline
+over  sprite 448,346 16x20  tilesets/test_units/exile.png 16,0 16x20
+over  sprite 464,361 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=player_outline
+over  sprite 464,363 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=player_outline
+over  sprite 463,362 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=player_outline clip=463,368 1x14
+over  sprite 463,362 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=player_outline clip=464,362 15x20
+over  sprite 465,362 16x20  tilesets/test_units/guard.png 16,0 16x20 solid=player_outline
+over  sprite 464,362 16x20  tilesets/test_units/guard.png 16,0 16x20
+over  sprite 448,361 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=448,368 16x13
+over  sprite 448,363 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=448,368 16x15
+over  sprite 447,362 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=447,368 16x14
+over  sprite 449,362 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=449,368 16x14
+over  sprite 448,362 16x20  tilesets/test_units/mage.png 16,0 16x20 clip=448,368 16x14
+over  sprite 528,377 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
+over  sprite 528,379 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
+over  sprite 527,378 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
+over  sprite 529,378 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
+over  sprite 528,378 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20
+over  449,366 14x2  hp_high
+over  465,382 14x2  hp_high
+over  433,350 14x2  hp_high
+over  529,318 14x2  hp_high
+over  513,350 14x2  hp_high
+over  513,302 14x2  hp_high
+over  529,398 14x2  hp_high
+over  449,382 14x2  hp_high
+over  sprite 379,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=400,272 11x18
+over  sprite 411,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=411,272 32x18
+over  sprite 443,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=443,272 32x18
+over  sprite 475,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=475,272 32x18
+over  sprite 507,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=507,272 32x18
+over  sprite 539,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=539,272 32x18
+over  sprite 571,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=571,272 32x18
+over  sprite 603,258 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=603,272 21x18
+over  sprite 379,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=400,290 11x32
+over  sprite 411,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 443,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 475,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 507,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 539,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 571,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 603,290 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=603,290 21x32
+over  sprite 379,322 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=400,322 11x32
+over  sprite 411,322 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 443,322 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 475,322 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 507,322 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 539,322 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 571,322 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 603,322 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=603,322 21x32
+over  sprite 379,354 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=400,354 11x32
+over  sprite 411,354 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 443,354 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 475,354 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 507,354 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 539,354 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 571,354 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460
+over  sprite 603,354 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=603,354 21x32
+over  sprite 379,386 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=400,386 11x14
+over  sprite 411,386 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=411,386 32x14
+over  sprite 443,386 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=443,386 32x14
+over  sprite 475,386 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=475,386 32x14
+over  sprite 507,386 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=507,386 32x14
+over  sprite 539,386 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=539,386 32x14
+over  sprite 571,386 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=571,386 32x14
+over  sprite 603,386 32x32  effects/test_drift.png 96,0 32x32 shade=350:620,560,460 clip=603,386 21x14
+over  448,352 6x4  black
+over  448,352 4x6  black
+over  458,352 6x4  black
+over  460,352 4x6  black
+over  448,364 6x4  black
+over  448,362 4x6  black
+over  458,364 6x4  black
+over  460,362 4x6  black
+over  449,353 4x2  cursor
+over  449,353 2x4  cursor
+over  459,353 4x2  cursor
+over  461,353 2x4  cursor
+over  449,365 4x2  cursor
+over  449,363 2x4  cursor
+over  459,365 4x2  cursor
+over  461,363 2x4  cursor
+over  518,343 4x4  black
+over  517,342 3x4  black
+over  516,342 4x4  black
+over  515,341 3x4  black
+over  514,341 4x4  black
+over  513,340 3x4  black
+over  512,340 4x4  black
+over  511,339 3x4  black
+over  509,339 5x4  black
+over  508,339 4x4  black
+over  507,338 3x4  black
+over  505,338 5x4  black
+over  504,338 4x4  black
+over  503,337 3x4  black
+over  502,337 4x4  black
+over  500,337 5x4  black
+over  498,337 5x4  black
+over  496,337 5x4  black
+over  494,337 5x4  black
+over  492,337 5x4  black
+over  490,337 5x4  black
+over  489,337 4x4  black
+over  488,338 3x4  black
+over  486,338 5x4  black
+over  485,338 4x4  black
+over  484,339 3x4  black
+over  482,339 5x4  black
+over  481,339 4x4  black
+over  480,340 3x4  black
+over  479,340 4x4  black
+over  478,341 3x4  black
+over  477,341 4x4  black
+over  476,342 3x4  black
+over  475,342 4x4  black
+over  474,343 3x4  black
+over  473,343 4x4  black
+over  472,344 3x4  black
+over  472,344 3x4  black
+over  471,345 3x4  black
+over  471,345 3x4  black
+over  470,346 3x4  black
+over  469,347 3x4  black
+over  468,347 4x4  black
+over  467,348 3x4  black
+over  467,348 3x4  black
+over  466,349 3x4  black
+over  465,350 3x4  black
+over  464,350 4x4  black
+over  463,351 3x4  black
+over  463,351 3x4  black
+over  462,352 3x4  black
+over  461,353 3x4  black
+over  461,353 3x4  black
+over  460,354 3x4  black
+over  459,355 3x4  black
+over  459,351 3x3  black
+over  459,352 4x3  black
+over  459,353 5x3  black
+over  458,354 7x3  black
+over  458,355 8x3  black
+over  457,356 3x3  black
+over  519,344 2x2  enemy
+over  518,343 1x2  enemy
+over  517,343 2x2  enemy
+over  516,342 1x2  enemy
+over  515,342 2x2  enemy
+over  514,341 1x2  enemy
+over  513,341 2x2  enemy
+over  512,340 1x2  enemy
+over  510,340 3x2  enemy
+over  509,340 2x2  enemy
+over  508,339 1x2  enemy
+over  506,339 3x2  enemy
+over  505,339 2x2  enemy
+over  504,338 1x2  enemy
+over  503,338 2x2  enemy
+over  501,338 3x2  enemy
+over  499,338 3x2  enemy
+over  497,338 3x2  enemy
+over  495,338 3x2  enemy
+over  493,338 3x2  enemy
+over  491,338 3x2  enemy
+over  490,338 2x2  enemy
+over  489,339 1x2  enemy
+over  487,339 3x2  enemy
+over  486,339 2x2  enemy
+over  485,340 1x2  enemy
+over  483,340 3x2  enemy
+over  482,340 2x2  enemy
+over  481,341 1x2  enemy
+over  480,341 2x2  enemy
+over  479,342 1x2  enemy
+over  478,342 2x2  enemy
+over  477,343 1x2  enemy
+over  476,343 2x2  enemy
+over  475,344 1x2  enemy
+over  474,344 2x2  enemy
+over  473,345 1x2  enemy
+over  473,345 1x2  enemy
+over  472,346 1x2  enemy
+over  472,346 1x2  enemy
+over  471,347 1x2  enemy
+over  470,348 1x2  enemy
+over  469,348 2x2  enemy
+over  468,349 1x2  enemy
+over  468,349 1x2  enemy
+over  467,350 1x2  enemy
+over  466,351 1x2  enemy
+over  465,351 2x2  enemy
+over  464,352 1x2  enemy
+over  464,352 1x2  enemy
+over  463,353 1x2  enemy
+over  462,354 1x2  enemy
+over  462,354 1x2  enemy
+over  461,355 1x2  enemy
+over  460,356 1x2  enemy
+over  460,352 1x1  enemy
+over  460,353 2x1  enemy
+over  460,354 3x1  enemy
+over  459,355 5x1  enemy
+over  459,356 6x1  enemy
+over  458,357 1x1  enemy
+over  517,323 5x11  black
+over  518,324 3x6  text_highlight
+over  518,331 3x2  text_highlight

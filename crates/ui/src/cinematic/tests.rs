@@ -13,7 +13,7 @@ use crate::map_view::{Facing, skin_named};
 use crate::screen::tests::ctx;
 use crate::screens::title::glyph;
 
-const SCREEN: Rect = Rect::new(0, 0, 100, 32);
+const SCREEN: Rect = crate::console::PC_SCREEN;
 
 fn player(ctx: &Ctx) -> CinematicPlayer {
     CinematicPlayer::new(ctx, "test", None).unwrap()
@@ -26,6 +26,22 @@ fn draw(ctx: &Ctx, player: &CinematicPlayer, t: f32, brightness: f32) -> GlyphBu
     let mut buf = GlyphBuffer::with_spec(ConsoleSpec::PC, stale);
     player.draw(ctx, t, brightness, &mut buf);
     buf
+}
+
+/// The picture pixels the PC's screen shows at 4×, each way.
+const SHOWN_AT_4X: (i32, i32) = (SCREEN.w * 8 / 4, SCREEN.h * 16 / 4);
+
+/// The pan's origin that centres a picture `w` × `h` pixels, smaller than
+/// [`SHOWN_AT_4X`], on the PC's screen.
+fn centred(w: i32, h: i32) -> (f32, f32) {
+    let f = |n: i32| f32::from(i16::try_from(n).unwrap());
+    (f(w - SHOWN_AT_4X.0) / 2.0, f(h - SHOWN_AT_4X.1) / 2.0)
+}
+
+/// How many of the title's backdrop's pieces show on the PC's screen.
+fn backdrop_pieces(image: trpg_content::ImageId) -> usize {
+    let pieces = glyph::backdrop_sprites(image);
+    pieces.iter().filter(|s| s.dest.w > 0).count()
 }
 
 fn near(a: (f32, f32), b: (f32, f32)) -> bool {
@@ -110,12 +126,19 @@ fn a_map_picture_is_the_whole_scene_as_the_skin_paints_it() {
 fn the_pan_moves_the_middle_of_the_screen_from_one_point_to_the_other() {
     let ctx = ctx();
     let player = player(&ctx);
-    let origin = |t: f32| match player.frame(&ctx, t, SCREEN) {
+    let origin_on = |t: f32, screen: Rect| match player.frame(&ctx, t, screen) {
         Frame::MapPan { origin_px, zoom: 4 } => origin_px,
         other => panic!("{t}: {other:?}"),
     };
-    // At 4× the screen shows 200 × 128 of the 224 × 128 picture: the
-    // middle goes from x = 100 to x = 124, so the left edge from 0 to 24.
+    // The PC's screen at 4× shows more than the test map's 224 × 128,
+    // which stays centred all the shot.
+    assert!(SHOWN_AT_4X.0 > 224 && SHOWN_AT_4X.1 > 128);
+    assert!(near(origin_on(0.0, SCREEN), centred(224, 128)));
+    assert!(near(origin_on(5.999, SCREEN), centred(224, 128)));
+    // A screen of 100 columns (800 px) at 4× shows 200 × 128 of the
+    // picture: the middle goes from x = 100 to x = 124, so the left edge
+    // from 0 to 24.
+    let origin = |t: f32| origin_on(t, Rect::new(0, 0, 100, 32));
     assert!(near(origin(0.0), (0.0, 0.0)));
     assert!(near(origin(3.0), (12.0, 0.0)));
     // Eased: a quarter of the time is less than a quarter of the way.
@@ -211,7 +234,8 @@ fn the_pan_is_the_battles_picture_behind_the_whole_screen() {
     let backdrop = buf.backdrop().unwrap();
     assert_eq!(backdrop.clip(), buf.bounds());
     assert_eq!(backdrop.zoom(), 4);
-    assert!(near(backdrop.origin_px(), (12.0, 0.0)));
+    // The test map, 224 × 128 px at 4× on the console, centred.
+    assert!(near(backdrop.origin_px(), centred(224, 128)));
     // Three seconds in the lead is on its way: the picture is of the
     // battle as the action has it then.
     let start = battle_scene(&ctx, &ctx.game.content.battles["test"]);
@@ -249,8 +273,10 @@ fn the_logo_shot_is_the_titles_own_picture() {
             glyph::paint_logo(&ctx, given, embers, &mut title);
             assert_eq!(buf, title);
             assert!(buf.backdrop().is_none());
-            // The backdrop's three, the campfire and the logo.
-            assert_eq!(buf.sprites().len(), if given.is_some() { 5 } else { 2 });
+            // The backdrop's pieces on the screen, the campfire and the
+            // logo.
+            let pieces = given.map_or(0, backdrop_pieces);
+            assert_eq!(buf.sprites().len(), pieces + 2);
         }
     }
 }
@@ -260,7 +286,9 @@ fn the_same_time_draws_the_same_frame() {
     let mut ctx = ctx();
     ctx.idle_motion = IdleMotion::On;
     let player = player(&ctx);
-    for t in [0.0, 1.7, 3.0, 5.999, 6.0, 8.3, 10.0, 12.4, 16.0, 18.3] {
+    // From 0.5 s, not 0: the PC's screen shows the whole test map, so
+    // nothing moves before the lead's walk starts then.
+    for t in [0.5, 1.7, 3.0, 5.999, 6.0, 8.3, 10.0, 12.4, 16.0, 18.3] {
         let first = draw(&ctx, &player, t, 1.0);
         assert_eq!(draw(&ctx, &player, t, 1.0), first, "{t}");
         // Whatever was drawn in between, and a whole round later.
@@ -274,7 +302,8 @@ fn the_same_time_draws_the_same_frame() {
 #[test]
 fn brightness_fades_the_whole_frame_cells_and_items_alike() {
     let ctx = ctx();
-    let player = player(&ctx).with_backdrop(ctx.game.content.title.backdrops.first().copied());
+    let backdrop = ctx.game.content.title.backdrops.first().copied();
+    let player = player(&ctx).with_backdrop(backdrop);
     for t in [3.0, 8.0, 12.0, 17.0] {
         let full = draw(&ctx, &player, t, 1.0);
         let mut faded = full.clone();
@@ -291,11 +320,12 @@ fn brightness_fades_the_whole_frame_cells_and_items_alike() {
     assert_eq!(cell(&half).fg, cell(&full).fg.scale(0.5));
     assert_eq!(cell(&half).bg, cell(&full).bg.scale(0.5));
     assert_eq!(cell(&half).glyph, cell(&full).glyph);
-    // The logo: its sprites (the backdrop's three, the campfire, then the
-    // logo) are half as bright.
+    // The logo: its sprites (the backdrop's pieces on the screen, the
+    // campfire, then the logo) are half as bright.
     let half = draw(&ctx, &player, 17.0, 0.5);
     let brightness: Vec<u8> = half.sprites().iter().map(|s| s.brightness).collect();
-    assert_eq!(brightness, [128; 5]);
+    let pieces = backdrop.map_or(0, backdrop_pieces);
+    assert_eq!(brightness, vec![128; pieces + 2]);
     // Black is black.
     let black = draw(&ctx, &player, 17.0, 0.0);
     assert!(black.sprites().iter().all(|s| s.brightness == 0));
@@ -322,12 +352,18 @@ fn a_pan_over_a_sprite_map_fades_its_sprites() {
         let expected = (f32::from(full.brightness) * 0.5).round() as u8;
         assert_eq!((half.brightness, half.opacity), (expected, full.opacity));
     }
-    // 336 × 192 at 4×: room both ways, and the 24 px tiles put the
-    // points elsewhere: (150, 96) to (186, 96).
+    // 336 × 192 at 4×, more than the screen shows: room both ways, and
+    // the 24 px tiles put the points elsewhere: (150, 96) to (186, 96).
+    // The window round the first stops at the picture's edges.
+    let (shown_w, shown_h) = SHOWN_AT_4X;
+    assert!(shown_w < 336 && shown_h < 192);
+    let px = |n: i32| f32::from(i16::try_from(n).unwrap());
+    let left = (150 - shown_w / 2).clamp(0, 336 - shown_w);
+    let top = (96 - shown_h / 2).clamp(0, 192 - shown_h);
     let Frame::MapPan { origin_px, .. } = player.frame(&ctx, 0.0, SCREEN) else {
         panic!("not a pan");
     };
-    assert!(near(origin_px, (50.0, 32.0)));
+    assert!(near(origin_px, (px(left), px(top))), "{origin_px:?}");
 }
 
 /// `scene` at `clock_ms` on its clock.
@@ -730,13 +766,16 @@ fn the_titles_shots_start_on_round_threes_times() {
     );
 }
 
-/// Ticket 1044: a map shot's zoom on a console half as wide as the PC's
-/// (the Playdate's) is halved, rounded half up, and at least 1.
+/// Ticket 1044: a map shot's zoom on a console half as wide as the old
+/// PC's (the Playdate's) is halved, rounded half up, and at least 1. On
+/// the 1280-pixel PC console (ticket 0267) it grows to an even zoom.
 #[test]
 fn a_map_shot_zooms_half_as_much_on_the_playdate() {
-    for zoom in 1..=4 {
-        assert_eq!(super::console_zoom(ConsoleSpec::PC, zoom), zoom);
-    }
+    let on_pc = (1..=4).map(|z| super::console_zoom(ConsoleSpec::PC, z));
+    assert_eq!(on_pc.collect::<Vec<_>>(), [2, 2, 4, 4]);
+    // On a console as wide as the shots were chosen for, their own zooms.
+    let as_made = (1..=4).map(|z| super::console_zoom(ConsoleSpec::text(100, 32), z));
+    assert_eq!(as_made.collect::<Vec<_>>(), [1, 2, 3, 4]);
     let on_playdate = (1..=4).map(|z| super::console_zoom(ConsoleSpec::PLAYDATE, z));
     assert_eq!(on_playdate.collect::<Vec<_>>(), [1, 1, 2, 2]);
 }

@@ -2,69 +2,95 @@
 source: crates/ui/tests/it/save_files.rs
 expression: h.snapshot()
 ---
-╔═ Vix ══════════════════════════════════════════════════════════════╗                              
-║ Exporting a save                                           f close ║───────────────────────────┐  
-║ Any save on this list can go out to a file of its own:             ║                           │  
-║ a copy to keep, or to play on another computer.                    ║ Army                Time  │  
-║                                                                    ║                           │  
-║ Export the save under the cursor: e                                ║ 2 units          0:00:00  │  
-╚════════════════════════════════════════════════════════════════════╝ 2 units          0:00:00  │  
-  │  03    Empty                                                                                 │  
-  │  04    Empty                                                                                 │  
-  │  05    Empty                                                                                 │  
-  │  06    Empty                                                                                 │  
-  │  07    Empty                                                                                 │  
-  │  08    Empty                                                                                 │  
-  │  09    Empty                                                                                 │  
-  │  10    Empty                                                                                 │  
-  │  11    Empty                                                                                 │  
-  │  12    Empty                                                                                 │  
-  │  13    Empty                                                                                 │  
-  │  14    Empty                                                                                 │  
-  │  15    Empty                                                                                 │  
-  │  16    Empty                                                                                 │  
-  │  17    Empty                                                                                 │  
-  │  18    Empty                                                                                 │  
-  │  19    Empty                                                                                 │  
-  │  20    Empty                                                                                 │  
-  │                                                                                              │  
-  └───────────────────────────────────────────────────────────────────────────────── 1-20 of 30 ─┘  
-                                                                                                    
-                                                                                                    
-                   Saves are kept in C:\Users\Player\AppData\Roaming\tactical-rpg                   
-                                                                                                    
+╔═ Vix ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗                              
+║ Exporting a save                                                                                                       f close ║───────────────────────────┐  
+║ Any save on this list can go out to a file of its own:                                                                         ║                           │  
+║ a copy to keep, or to play on another computer.                                                                                ║                     Time  │  
+║                                                                                                                                ║                           │  
+║ Export the save under the cursor: e                                                                                            ║                  0:00:00  │  
+╚════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝                  0:00:00  │  
+  │  03    Empty                                                                                                                                             │  
+  │  04    Empty                                                                                                                                             │  
+  │  05    Empty                                                                                                                                             │  
+  │  06    Empty                                                                                                                                             │  
+  │  07    Empty                                                                                                                                             │  
+  │  08    Empty                                                                                                                                             │  
+  │  09    Empty                                                                                                                                             │  
+  │  10    Empty                                                                                                                                             │  
+  │  11    Empty                                                                                                                                             │  
+  │  12    Empty                                                                                                                                             │  
+  │  13    Empty                                                                                                                                             │  
+  │  14    Empty                                                                                                                                             │  
+  │  15    Empty                                                                                                                                             │  
+  │  16    Empty                                                                                                                                             │  
+  │  17    Empty                                                                                                                                             │  
+  │  18    Empty                                                                                                                                             │  
+  │  19    Empty                                                                                                                                             │  
+  │  20    Empty                                                                                                                                             │  
+  │                                                                                                                                                          │  
+  │                                                                                                                                                          │  
+  │                                                                                                                                                          │  
+  │                                                                                                                                                          │  
+  │                                                                                                                                                          │  
+  │                                                                                                                                                          │  
+  │                                                                                                                                                          │  
+  │                                                                                                                                                          │  
+  │                                                                                                                                                          │  
+  │                                                                                                                                                          │  
+  │                                                                                                                                                          │  
+  │                                                                                                                                                          │  
+  │                                                                                                                                                          │  
+  │                                                                                                                                                          │  
+  └───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1-20 of 30 ─┘  
+                                                                                                                                                                
+                                                                                                                                                                
+                                                 Saves are kept in C:\Users\Player\AppData\Roaming\tactical-rpg                                                 
+                                                                                                                                                                
 --- colours ---
-aabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccccc
-adbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddddddddddddddddeffffffdaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc
-addddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddadddddddddddddddddddddddddddacc
-addddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddadffffddddddddddddddddffffddacc
-addddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddadddddddddddddddddddddddddddacc
-adddddddddddddddddddddddddddddddddddeddddddddddddddddddddddddddddddddagggggggggggggggggggggggggggacc
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
-ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffffffaacc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
-ccccccccccccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhccccccccccccccccccc
-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccccc
+adbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeffffffdaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc
+addddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddadddddddddddddddddddddddddddacc
+addddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddadddddddddddddddddddddffffddacc
+addddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddadddddddddddddddddddddddddddacc
+adddddddddddddddddddddddddddddddddddeddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddagggggggggggggggggggggggggggacc
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddfffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddacc
+ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffffffaacc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ccccccccccccccccccccccccccccccccccccccccccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhccccccccccccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 --- legend ---
 a = fg:panel_border bg:panel_bg
 b = fg:text_highlight bg:panel_bg

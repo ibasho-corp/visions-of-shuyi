@@ -109,8 +109,8 @@ fn the_playdate_fills_an_unlit_tile_with_its_dither() {
         .lookup("map_unlit")
         .unwrap_or_else(|| c.palette.get(UiColor::Black));
     let filled = |buf: &GlyphBuffer| {
-        (0..32)
-            .flat_map(|y| (0..100).map(move |x| (x, y)))
+        (0..crate::console::PC_ROWS)
+            .flat_map(|y| (0..crate::console::PC_COLS).map(move |x| (x, y)))
             .filter(|&(x, y)| buf.get(x, y).is_some_and(|c| c.bg == unlit))
             .count()
     };
@@ -237,8 +237,8 @@ fn the_playdate_fills_a_glowing_tile_with_the_glows_lines() {
         .palette
         .lookup("map_glow")
         .unwrap_or_else(|| c.palette.get(UiColor::Enemy));
-    let filled = (0..32)
-        .flat_map(|y| (0..100).map(move |x| (x, y)))
+    let filled = (0..crate::console::PC_ROWS)
+        .flat_map(|y| (0..crate::console::PC_COLS).map(move |x| (x, y)))
         .filter(|&(x, y)| buf.get(x, y).is_some_and(|c| c.bg == glow))
         .count();
     assert_eq!(filled, 2);

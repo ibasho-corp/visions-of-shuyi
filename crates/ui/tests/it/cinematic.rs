@@ -19,7 +19,7 @@ use trpg_ui::input::RIGHT_HANDED;
 use trpg_ui::map_view::{Facing, MapScene, UnitView};
 use trpg_ui::save;
 
-const SCREEN: Rect = Rect::new(0, 0, 100, 32);
+const SCREEN: Rect = trpg_ui::console::PC_SCREEN;
 
 /// The title with the test cinematic opened from the debug menu (its last
 /// tool but three: the scene camera, the map skin and the engine's debug
@@ -66,6 +66,30 @@ fn pan_x(h: &Harness) -> f32 {
     }
 }
 
+/// The faces: the lead reaches the middle of the screen with the lord
+/// behind it, the knight still off the screen; the screen then.
+fn faces_at_the_middle(h: &mut Harness) -> String {
+    h.wait(11.0 - time(h));
+    let middle = (trpg_ui::console::PC_COLS - 34) / 2;
+    for _ in 0..600 {
+        if matches!(frame(h), Frame::Characters { x, .. } if x <= middle) {
+            break;
+        }
+        h.wait(1.0 / 240.0);
+    }
+    assert_eq!(
+        frame(h),
+        Frame::Characters {
+            x: middle,
+            step: 50
+        }
+    );
+    let faces = h.snapshot();
+    assert!(faces.contains("Ellery") && faces.contains("Test "));
+    assert!(!faces.contains("Knight"));
+    faces
+}
+
 #[test]
 fn the_test_cinematic_plays_cuts_to_the_logo_and_loops() {
     let mut h = opened();
@@ -91,12 +115,14 @@ fn the_test_cinematic_plays_cuts_to_the_logo_and_loops() {
     );
     assert_eq!(unit(&h, BRIGAND).unwrap(), brigand);
     assert_snapshot!("cinematic_mid_walk", h.snapshot());
-    // The pan's middle: half of the 24 pixels there are to move.
+    // The pan's middle: the test map, narrower than the 1280-pixel screen
+    // at the shot's 4× (0267), held centred (a moving pan: the
+    // cinematic's own tests).
     h.wait(3.0 - time(&h));
     assert!((time(&h) - 3.0).abs() < 0.02, "{}", time(&h));
-    assert!((pan_x(&h) - 12.0).abs() < 0.2, "{}", pan_x(&h));
+    assert!((pan_x(&h) + 48.0).abs() < 0.2, "{}", pan_x(&h));
     let middle = h.snapshot();
-    assert!(middle.contains("--- backdrop: clip 0,0 100x32  origin 12."));
+    assert!(middle.contains("--- backdrop: clip 0,0 160x45  origin -48."));
     assert!(middle.contains("zoom 4 ---"));
     // Mid-strike: the lead, arrived beside the brigand, leans at it, and
     // the brigand flashes with less HP.
@@ -112,10 +138,10 @@ fn the_test_cinematic_plays_cuts_to_the_logo_and_loops() {
     assert!(struck.flash > 0.2 && struck.flash < 0.8, "{}", struck.flash);
     assert_eq!((struck.pos, struck.hp.1), (brigand.pos, full.1));
     assert_snapshot!("cinematic_mid_strike", h.snapshot());
-    // Just before the cut the pan is nearly at its end, and the brigand
-    // has fallen: the others are still there.
+    // Just before the cut the map is still centred, and the brigand has
+    // fallen: the others are still there.
     h.wait(5.9 - time(&h));
-    assert!(pan_x(&h) > 23.9, "{}", pan_x(&h));
+    assert!((pan_x(&h) + 48.0).abs() < 0.2, "{}", pan_x(&h));
     assert_eq!(unit(&h, BRIGAND), None);
     assert_eq!(scene(&h).unwrap().units.len(), 2);
     assert_eq!(unit(&h, LEAD).unwrap().pos, Pos::new(7, 3));
@@ -155,19 +181,7 @@ fn the_test_cinematic_plays_cuts_to_the_logo_and_loops() {
         }
     );
     assert!(h.snapshot().contains("Ellery! You came back for us."));
-    // The faces: the lead reaches the middle of the screen while the lord
-    // is half in behind.
-    h.wait(11.0 - time(&h));
-    for _ in 0..600 {
-        if matches!(frame(&h), Frame::Characters { x, .. } if x <= 33) {
-            break;
-        }
-        h.wait(1.0 / 240.0);
-    }
-    assert_eq!(frame(&h), Frame::Characters { x: 33, step: 50 });
-    let faces = h.snapshot();
-    assert!(faces.contains("Ellery") && faces.contains("Test "));
-    assert!(!faces.contains("Knight"));
+    let faces = faces_at_the_middle(&mut h);
     assert_snapshot!("cinematic_faces", faces);
     // The logo: a hard cut again.
     h.wait(16.5 - time(&h));

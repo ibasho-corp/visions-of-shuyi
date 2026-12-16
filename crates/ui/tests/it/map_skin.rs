@@ -319,7 +319,7 @@ fn quick_battle_with_layers_between_tiles() {
 
 /// The Quick Battle at its start under the mixed skin, on the public
 /// fixture of unit sheets: the terrain, the panels and the help as glyphs
-/// (35 × 30 tiles of 16 px, as under the glyph skin), every unit a sprite
+/// (42 × 30 tiles of 16 px, as under the glyph skin), every unit a sprite
 /// with its side's outline, standing on its 14-pixel HP bar.
 #[test]
 fn quick_battle_with_sprite_units_on_glyph_terrain() {

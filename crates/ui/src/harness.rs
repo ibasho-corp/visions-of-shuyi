@@ -1049,13 +1049,14 @@ def
                 .map_or(0, |t| t.lines().count())
         };
         // The title: its help line, the bottom row.
+        let (cols, all) = (crate::console::PC_COLS, crate::console::PC_ROWS);
         let mut h = Harness::with_layout(RIGHT_HANDED);
-        assert_eq!(rows(&h.snapshot_whole()), 32);
-        assert_eq!(h.snapshot(), h.snapshot_of(Rect::new(0, 0, 100, 31)));
+        assert_eq!(rows(&h.snapshot_whole()), usize::try_from(all).unwrap());
+        assert_eq!(h.snapshot(), h.snapshot_of(Rect::new(0, 0, cols, all - 1)));
         // The battle: its message row and its keys.
         h.keys("Down f").keys("Left f");
         assert_eq!(h.top_screen(), "battle");
-        assert_eq!(h.snapshot(), h.snapshot_of(Rect::new(0, 0, 100, 30)));
+        assert_eq!(h.snapshot(), h.snapshot_of(Rect::new(0, 0, cols, all - 2)));
         assert!(h.snapshot_whole().contains("F2 debug"));
         assert!(!h.snapshot().contains("F2 debug"));
     }
@@ -1101,7 +1102,15 @@ def
         assert_eq!(scene.units.len(), 8);
         let terrains = TerrainLooks(&h.game().ctx().game.content.terrain.display);
         assert_eq!(h.map_text(), scene.to_text(&terrains));
-        assert!(h.map_text().starts_with("origin (-10,-11) size 35x30\n"));
+        // `test_small` (14 × 8) centred in the glyph skin's view.
+        let view = crate::screens::battle::layout::MAP_VIEW;
+        let (w, h_tiles) = (view.w / 2, view.h);
+        let head = format!(
+            "origin ({},{}) size {w}x{h_tiles}\n",
+            -(w - 14) / 2,
+            -(h_tiles - 8) / 2
+        );
+        assert!(h.map_text().starts_with(&head), "{}", h.map_text());
         // A battle screen on the stack itself.
         let state = quick_battle(&embedded_ctx().game.content).unwrap();
         let h = Harness::with_screen(Box::new(BattleScreen::new(state)));
@@ -1121,8 +1130,10 @@ def
         h.with_map_skin("sprite").wait(FRAME_DT);
         assert_eq!(h.game().ctx().game.map_skin.name(), "sprite");
         // The test tileset's 24 px tiles at the zoom a new player has
-        // (2×, 48 px): 11 × 10 of them.
-        assert!(h.map_text().contains(" size 11x10\n"), "{}", h.map_text());
+        // (2×, 48 px), as many as the map view's pixels hold.
+        let view = crate::map_view::grid::px_rect(crate::screens::battle::layout::MAP_VIEW);
+        let size = format!(" size {}x{}\n", view.w / 48, view.h / 48);
+        assert!(h.map_text().contains(&size), "{}", h.map_text());
         h.with_map_skin("glyph");
         assert_eq!(h.game().ctx().game.map_skin.name(), "glyph");
     }

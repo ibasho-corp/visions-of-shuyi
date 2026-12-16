@@ -261,7 +261,10 @@ pub(crate) mod tests {
 
     /// A buffer the size of the console, every cell `fill()`.
     pub(crate) fn blank() -> GlyphBuffer {
-        GlyphBuffer::new(100, 32, fill())
+        GlyphBuffer::with_spec(
+            <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
+            fill(),
+        )
     }
 
     pub(crate) fn fill() -> Cell {
@@ -604,7 +607,7 @@ pub(crate) mod tests {
             ("sprite_units", Some("test_units"))
         );
         assert_eq!(skin(&c).tileset_id(), Some("test"));
-        // The glyph skin's tiles: 16 × 16 px, 35 × 30 in the map area.
+        // The glyph skin's tiles: 16 × 16 px, 42 × 30 in the map area.
         assert_eq!(s.tile_size(), (16, 16));
         assert_eq!(
             s.view_tiles(MAP_VIEW),
