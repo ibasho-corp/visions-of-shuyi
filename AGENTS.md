@@ -190,9 +190,10 @@ verify` plays the scenarios (the `run-gates` skill).
 - Once per clone, run `git config core.hooksPath scripts/git-hooks`: its
   `post-checkout` gives every new worktree an NTFS-compressed `target/`
   (about half the disk), and its `pre-push` runs `cargo xtask gates
-  --fast` (fmt, typos, the ticket lint, mentions, and the push guard:
+  --fast` (fmt, typos, the ticket lint, the ticket and ADR number check
+  against open PRs, mentions, and the push guard:
   no push to a merged PR's branch or on the local engine checkout),
-  refusing a push that fails (tickets 0145, 0197). `cargo shuyi doctor` checks both (`git-hooks`,
+  refusing a push that fails (tickets 0145, 0197, 1506). `cargo shuyi doctor` checks both (`git-hooks`,
   `target-compression`) and prints the `compact` line for a `target/`
   made before it.
 - **Bought art** (ADR-0040): the files are never in this repository, and

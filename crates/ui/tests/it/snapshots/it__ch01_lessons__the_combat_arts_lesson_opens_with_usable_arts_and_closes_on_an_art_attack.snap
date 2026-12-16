@@ -2,32 +2,24 @@
 source: crates/ui/tests/it/ch01_lessons.rs
 expression: lesson_box(&h)
 ---
-╔═ Vix ═══════════════════════════════════════╗
-║                                             ║
-║ Combat Arts                                 ║
-║ An art is an attack, not a buff: one fight, ║
-║ every strike boosted. It costs weapon wear. ║
-║                                             ║
-║ [x] Open Arts in the unit's menu            ║
-║ [ ] Attack with an art                      ║
-║                                             ║
-║ 1 of 2 done                                 ║
-╚═════════════════════════════════════════════╝
+╔═ Vix ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║ Combat Arts                                                                                                        1 of 2 done ║
+║ An art is an attack, not a buff: one fight,                                                                                    ║
+║ every strike boosted. It costs weapon wear.                                                                                    ║
+║                                                                                                                                ║
+║ [x] Open Arts in the unit's menu  [ ] Attack with an art                                                                       ║
+╚════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
 --- colours ---
-aabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-accccccccccccccccccccccccccccccccccccccccccccca
-acbbbbbbbbbbbccccccccccccccccccccccccccccccccca
-accccccccccccccccccccccccccccccccccccccccccccca
-accccccccccccccccccccccccccccccccccccccccccccca
-accccccccccccccccccccccccccccccccccccccccccccca
-acdddceeeeeeeeeeeeeeeeeeeeeeeeeeeecccccccccccca
-accccccccccccccccccccccccccccccccccccccccccccca
-accccccccccccccccccccccccccccccccccccccccccccca
-aceeeeeeeeeeeccccccccccccccccccccccccccccccccca
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+acbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdddddddddddca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+aceeecddddddddddddddddddddddddddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:panel_border bg:panel_bg
 b = fg:text_highlight bg:panel_bg
 c = fg:text bg:panel_bg
-d = fg:hp_high bg:panel_bg
-e = fg:text_dim bg:panel_bg
+d = fg:text_dim bg:panel_bg
+e = fg:hp_high bg:panel_bg

@@ -31,6 +31,19 @@ expression: "forecast_snapshot(&mut c, state, 0)"
 ║                            ║
 ║                            ║
 ║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
 ╚════════════════════════════╝
 --- colours ---
 aaaaaaaaaabbbbbbbbbbaaaaaaaaaa
@@ -47,6 +60,19 @@ acccccccbccfccfcccccccccccccca
 acccccccccccccfcfcccccccccccca
 acaaaaaaaaaaaaaaaaaaaaaaaaaaca
 acccccccccccfffffcccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
 acccccccccccccccccccccccccccca
 acccccccccccccccccccccccccccca
 acccccccccccccccccccccccccccca

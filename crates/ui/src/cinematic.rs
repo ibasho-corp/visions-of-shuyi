@@ -14,7 +14,10 @@
 //!
 //! A map shot may have an action (ticket 0827, ADR-0061): its units walk
 //! and strike. [`CinematicPlayer::scene`] is the map scene at a time, with
-//! each unit as [`action_state`] has it; the map skin paints it.
+//! each unit as [`action_state`] has it; the map skin paints it. Its clock
+//! is the cinematic's time (ticket 0884, ADR-0144), so what the map skin
+//! moves by the clock (flowing water, swaying trees, the dark's glow)
+//! moves in every map shot as on the battle map.
 //!
 //! A combat shot (ticket 0832, ADR-0062) is the battle's own combat
 //! scene for an attack the rules work out: [`CinematicPlayer::stage`] is
@@ -30,7 +33,7 @@ use trpg_content::{ImageId, Shot, ShotAction, Side, battle_campaign};
 use trpg_core::{BattleDef, GameMode, LEAD_ID, LeadGender, LeadProfile, Pos};
 
 use crate::color::UiColor;
-use crate::console::{ConsoleSizes, ConsoleSpec};
+use crate::console::ConsoleSpec;
 use crate::glyph_buffer::{Cell, GlyphBuffer, Rect};
 use crate::map_view::{MapScene, MapSkin, UnitView};
 use crate::screen::{Ctx, IdleMotion, Shuyi};
@@ -87,15 +90,33 @@ pub fn shot_skin(ctx: &Ctx) -> MapSkin {
     skin.at_zoom(MapZoom::X1).unwrap_or_else(|| skin.clone())
 }
 
-/// A map shot's zoom (`zoom` in its file, for the PC's console) on
-/// `console`: as many times smaller as the console is narrower, rounded
-/// half up, and at least 1. So a shot shows about as much of the map on
-/// the Playdate, half as wide (3× and 4× become 2×, 2× becomes 1×;
-/// ticket 1044), and stays whole steps.
+/// The console width, in pixels, the shots' zooms were chosen for: the
+/// PC's before it became 1280 × 720 (ticket 0267).
+const SHOTS_WIDTH_PX: i32 = 800;
+
+/// The biggest zoom a map shot is drawn at: the engine draws a frame's
+/// backdrop at a whole zoom from 1 to 4.
+const MAX_PAN_ZOOM: i32 = 4;
+
+/// A map shot's zoom (`zoom` in its file, chosen for an 800-pixel console)
+/// on `console`, so the shot shows about as much of the map:
+///
+/// - on a wider console (the PC's 1280 pixels), as many times bigger as
+///   the console is wider, rounded down to an even zoom, at least 2 and at
+///   most 4 (the engine's biggest backdrop zoom), so the map's pixels are whole screen pixels at
+///   × 1.5 too (3× becomes 4×, 2× and 4× stay; ticket 0267);
+/// - on a narrower one (the Playdate's 400), as many times smaller,
+///   rounded half up, at least 1 and at most `zoom` (3× and 4× become 2×,
+///   2× becomes 1×; ticket 1044).
 pub fn console_zoom(console: ConsoleSpec, zoom: u8) -> u8 {
-    let (pc, here) = (ConsoleSpec::PC.px().0, console.px().0);
-    let scaled = (i32::from(zoom) * here + pc / 2) / pc.max(1);
-    u8::try_from(scaled.clamp(1, i32::from(zoom.max(1)))).unwrap_or(zoom)
+    let (made_for, here) = (SHOTS_WIDTH_PX, console.px().0);
+    let zoom_i = i32::from(zoom.max(1));
+    let scaled = if here > made_for {
+        (zoom_i * here / (2 * made_for) * 2).clamp(2, MAX_PAN_ZOOM)
+    } else {
+        ((zoom_i * here + made_for / 2) / made_for.max(1)).clamp(1, zoom_i)
+    };
+    u8::try_from(scaled).unwrap_or(zoom)
 }
 
 /// The whole map of battle `def` with its units where they start: the
@@ -124,7 +145,8 @@ pub fn battle_scene(ctx: &Ctx, def: &BattleDef) -> MapScene {
 struct Stage {
     /// The map with its units where they start: what is painted.
     scene: Rc<MapScene>,
-    /// That scene, painted once.
+    /// That scene, painted once: where a pan's points are, in its pixels,
+    /// and what shows if a frame can't be painted.
     picture: MapPicture,
 }
 
@@ -132,9 +154,9 @@ struct Stage {
 #[derive(Debug, Clone, PartialEq)]
 enum Built {
     /// A pan over `stage`'s picture (`None`: the battle couldn't be
-    /// painted, and the shot is blank), in the picture's pixels. With an
-    /// `action`, the units are as it has them at each moment, and the
-    /// scene is painted anew each frame.
+    /// painted, and the shot is blank), in the picture's pixels. The scene
+    /// is painted anew each frame, at its clock ([`Built::scene`]); with an
+    /// `action`, its units are as the action has them then.
     MapPan {
         stage: Option<Stage>,
         pan: Pan,
@@ -208,9 +230,12 @@ struct Cast {
 }
 
 impl Built {
-    /// The map scene of a map shot `into_ms` milliseconds after it
-    /// started ([`CinematicPlayer::scene`]); `None` for another shot.
-    fn scene(&self, into_ms: u32) -> Option<MapScene> {
+    /// The map scene of a map shot at `moment` ([`CinematicPlayer::scene`]);
+    /// `None` for another shot. The one place a shot's map gets its clock:
+    /// the time since the cinematic started, never a real clock, so the
+    /// same time is the same picture, and the water flows on across a cut
+    /// between two shots of one map.
+    fn scene(&self, moment: Moment) -> Option<MapScene> {
         let Built::MapPan {
             stage: Some(stage),
             action,
@@ -220,8 +245,9 @@ impl Built {
             return None;
         };
         let mut scene = MapScene::clone(&stage.scene);
+        scene.clock_ms = u64::from(moment.t_ms);
         if let Some(action) = action {
-            let clock_ms = u64::from(action.from_ms) + u64::from(into_ms);
+            let clock_ms = u64::from(action.from_ms) + u64::from(moment.into_ms);
             scene.units = action_state(&scene.units, &action.actions, clock_ms);
         }
         Some(scene)
@@ -284,16 +310,15 @@ impl ShotPainter for Built {
             (
                 Frame::MapPan { origin_px, zoom },
                 Built::MapPan {
-                    stage: Some(stage),
-                    action,
-                    ..
+                    stage: Some(stage), ..
                 },
             ) => {
-                // Units that stand were painted once; units that act are
-                // painted as they are now.
-                let acted = action.as_ref().and_then(|_| self.scene(moment.into_ms));
+                // The map as it is now: its clock's frame, its units as
+                // the action has them. As much as the battle paints a frame
+                // (ADR-0144).
                 let skin = shot_skin(ctx);
-                let now = acted.and_then(|scene| MapPicture::paint(ctx, &skin, &scene));
+                let scene = self.scene(moment);
+                let now = scene.and_then(|scene| MapPicture::paint(ctx, &skin, &scene));
                 let picture = now.map_or_else(|| Rc::clone(&stage.picture.scene), |p| p.0.scene);
                 paint_pan(&ctx.palette, picture, PanFrame { origin_px, zoom }, buf);
             }
@@ -333,9 +358,9 @@ impl CinematicPlayer {
     /// A player of the cinematic `id`, or `None` if the content has none
     /// of that name. Paints each battle its shots pan over once, with
     /// `ctx`'s map skin (at the art's own size, [`shot_skin`]), palette
-    /// and lead as they are now. (A shot with an action is painted again
-    /// each frame, by the skin `ctx` has then: make the player again
-    /// after a change of skin.) The logo is on
+    /// and lead as they are now, for where the pans' points are. (A map
+    /// shot is painted again each frame, by the skin `ctx` has then: make
+    /// the player again after a change of skin.) The logo is on
     /// no backdrop until [`with_backdrop`](Self::with_backdrop) gives one.
     ///
     /// `lead` is who the talk, characters and combat shots show as the
@@ -459,11 +484,12 @@ impl CinematicPlayer {
     /// length): the battle's whole map and its units, each where the
     /// shot's action has it by then ([`action_state`], on the action's
     /// clock: the shot's `action_from` plus the time since the shot
-    /// started), or where it starts in a shot with no action. `None` when
-    /// the shot isn't of a map.
+    /// started), or where it starts in a shot with no action. Its
+    /// `clock_ms` is the time since the cinematic's start, in milliseconds
+    /// (wrapped too). `None` when the shot isn't of a map.
     pub fn scene(&self, t: f32) -> Option<MapScene> {
         let (shot, moment) = self.player.at(t)?;
-        shot.scene(moment.into_ms)
+        shot.scene(moment)
     }
 
     /// The combat stage shown `t` seconds after the start (wrapped at the
@@ -515,6 +541,8 @@ impl CinematicPlayer {
     }
 }
 
+#[cfg(test)]
+mod clock_tests;
 #[cfg(test)]
 mod combat_tests;
 #[cfg(test)]

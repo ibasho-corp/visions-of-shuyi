@@ -58,6 +58,18 @@ without asking questions.
    - A ticket that draws a picture or puts something on the battle map
      says how it follows ADR-0038 (sprite items; the map scene and every
      map skin), and its tests of behaviour read the scene or the state.
+   - A ticket that changes how a **shared painter** looks or behaves (the
+     map skin, panels and frames, portraits, hints and key caps, the text
+     box) lists the other places that draw with it, found by searching its
+     callers (`grep -rn "<the function or const>" crates/`), and always
+     names these four: the title's cinematic shots
+     (`crates/ui/src/cinematic.rs`), the title, the Playdate skins and the
+     debug tools. Each is under **In** or **Out**; an **Out** that leaves
+     the player seeing something against a rule of `docs/design/` names
+     the ticket that fixes it. (1315's moving tiles, 1381's portrait
+     frames and 0257's key caps each scoped one screen, and the opening
+     cinematic, which borrows those painters, broke three ways: 0884,
+     0885, 0266.)
    - A ticket that adds, removes or reshapes a game system names, under
      **In**, the GDD part it updates (`assets-private/gdd/`, AGENTS.md
      rule 11; the part's `README.md` maps systems to parts). A tuning,
@@ -76,9 +88,9 @@ without asking questions.
    snapshots, generated or binary files. Judge it by a done ticket of the
    same kind (a chapter's script is about 1,300–1,900; a chapter's battle
    about 2,250). Split a bigger one now, by a part that works alone: the
-   first piece keeps the number, so the chains that name it still hold, and
-   the next pieces are `blocked_by` it. The other tickets that need a later
-   piece name it too (step 6).
+   first piece keeps the number and the next are `blocked_by` it; tickets
+   that need a later piece name it (step 6). Text-only fixes from one
+   audit go in one ticket and one PR (tooling changes stay separate).
 6. **Check the chain** (see below) before you finish.
 
 ## Check the dependency chain

@@ -18,6 +18,14 @@ fn draw(s: &CreditsScreen, c: &Ctx) -> GlyphBuffer {
     buf
 }
 
+/// The column of the scroll marks, as a row's text's index.
+fn mark_col() -> usize {
+    usize::try_from(TEXT_END_X + 1).unwrap()
+}
+
+/// The help line's row: the console's last.
+const HELP_ROW: i32 = crate::console::PC_ROWS - 1;
+
 fn row(buf: &GlyphBuffer, y: i32) -> String {
     (0..i32::from(buf.width()))
         .map(|x| buf.get(x, y).map_or(' ', |c| c.glyph))
@@ -44,20 +52,24 @@ fn the_panel_fits_what_the_screen_wraps_to() {
 
 #[test]
 fn long_lines_stay_inside_the_panel() {
-    let mut long = entry(CreditGroup::Music, &"word ".repeat(30));
-    long.source = format!("https://example.org/{}", "x".repeat(120));
+    // A title longer than a row holds, and a link too.
+    let words = usize::try_from(PANEL.w / 4).unwrap();
+    let mut long = entry(CreditGroup::Music, &"word ".repeat(words));
+    let xs = "x".repeat(usize::try_from(PANEL.w + 30).unwrap());
+    long.source = format!("https://example.org/{xs}");
     let c = ctx_with(vec![long]);
     let s = CreditsScreen::new(&c);
     // Nothing is drawn on or past the panel's border, or in the scroll
     // marks' column.
     let buf = draw(&s, &c);
+    let mark = mark_col();
     for y in LIST_Y..LIST_Y + 7 {
         let line = row(&buf, y);
-        assert_eq!(line.chars().nth(95), Some(' '), "{line}");
-        assert_eq!(line.chars().nth(96), Some(' '), "{line}");
-        assert_eq!(line.chars().nth(97), Some('│'), "{line}");
+        assert_eq!(line.chars().nth(mark), Some(' '), "{line}");
+        assert_eq!(line.chars().nth(mark + 1), Some(' '), "{line}");
+        assert_eq!(line.chars().nth(mark + 2), Some('│'), "{line}");
     }
-    assert_eq!(row(&buf, LIST_Y + 5).chars().nth(94), Some('x'));
+    assert_eq!(row(&buf, LIST_Y + 5).chars().nth(mark - 1), Some('x'));
 }
 
 #[test]
@@ -79,27 +91,31 @@ fn draws_the_rows_from_the_top_one_with_scroll_marks() {
     assert!(row(&buf, 3).starts_with("  │ Music "));
     assert!(row(&buf, 5).starts_with("  │   \"Track00\" by Ann "));
     assert!(row(&buf, 6).starts_with("  │     CC0-1.0 · https://example.org/Track00 "));
-    // 25 rows: the last is the eighth entry's second line, with the
-    // "more below" mark at the right.
-    assert!(row(&buf, 27).starts_with("  │     CC0-1.0 · https://example.org/Track07 "));
-    assert_eq!(row(&buf, 27).chars().nth(95), Some(MORE_BELOW));
-    assert_eq!(row(&buf, 3).chars().nth(95), Some(' '));
+    // A screenful of rows: the last second line shown is entry k's (an
+    // entry is three rows from the list's third), and the "more below"
+    // mark is on the last row, at the right.
+    let (last, mark) = (LIST_Y + ROWS - 1, mark_col());
+    let k = (last - LIST_Y - 3) / 3;
+    let detail = format!("  │     CC0-1.0 · https://example.org/Track{k:02} ");
+    assert!(row(&buf, LIST_Y + 3 + 3 * k).starts_with(&detail));
+    assert_eq!(row(&buf, last).chars().nth(mark), Some(MORE_BELOW));
+    assert_eq!(row(&buf, 3).chars().nth(mark), Some(' '));
     // The row above the bottom border stays blank.
-    assert_eq!(row(&buf, 28).replace(' ', ""), "││");
-    assert!(row(&buf, 29).starts_with("  └─"));
-    assert_eq!(row(&buf, 31).trim(), s.help(&c).plain());
+    assert_eq!(row(&buf, last + 1).replace(' ', ""), "││");
+    assert!(row(&buf, last + 2).starts_with("  └─"));
+    assert_eq!(row(&buf, HELP_ROW).trim(), s.help(&c).plain());
 
     s.update(&mut c, &input(&[Action::CursorDown; 3]));
     let buf = draw(&s, &c);
     assert!(row(&buf, 3).starts_with("  │     CC0-1.0 · https://example.org/Track00 "));
-    assert_eq!(row(&buf, 3).chars().nth(95), Some(MORE_ABOVE));
-    assert_eq!(row(&buf, 27).chars().nth(95), Some(MORE_BELOW));
+    assert_eq!(row(&buf, 3).chars().nth(mark), Some(MORE_ABOVE));
+    assert_eq!(row(&buf, last).chars().nth(mark), Some(MORE_BELOW));
 
     s.update(&mut c, &input(&[Action::CursorDown; 40]));
     let buf = draw(&s, &c);
-    assert!(row(&buf, 27).starts_with("  │     CC0-1.0 · https://example.org/Track19 "));
-    assert_eq!(row(&buf, 27).chars().nth(95), Some(' '));
-    assert_eq!(row(&buf, 3).chars().nth(95), Some(MORE_ABOVE));
+    assert!(row(&buf, last).starts_with("  │     CC0-1.0 · https://example.org/Track19 "));
+    assert_eq!(row(&buf, last).chars().nth(mark), Some(' '));
+    assert_eq!(row(&buf, 3).chars().nth(mark), Some(MORE_ABOVE));
 }
 
 #[test]
@@ -112,13 +128,13 @@ fn rows_are_coloured_by_kind() {
     assert_eq!(fg(HEADING_X, 3), p(UiColor::PanelBorderFocus));
     assert_eq!(fg(ENTRY_X, 5), p(UiColor::Text));
     assert_eq!(fg(DETAIL_X, 6), p(UiColor::TextDim));
-    assert_eq!(fg(TEXT_END_X + 1, 27), p(UiColor::TextDim));
+    assert_eq!(fg(TEXT_END_X + 1, LIST_Y + ROWS - 1), p(UiColor::TextDim));
     let row: String = (0..buf.width())
-        .filter_map(|x| buf.get(i32::from(x), 31).map(|cell| cell.glyph))
+        .filter_map(|x| buf.get(i32::from(x), HELP_ROW).map(|cell| cell.glyph))
         .collect();
     let scroll = row.find("scroll").expect("the help line");
     let at = i32::try_from(row[..scroll].chars().count()).unwrap_or(0);
-    assert_eq!(fg(at, 31), p(UiColor::TextDim));
+    assert_eq!(fg(at, HELP_ROW), p(UiColor::TextDim));
 }
 
 /// The skin needs nothing but the view: a hand-made one paints.
@@ -139,7 +155,7 @@ fn a_hand_made_view_paints() {
     paint(&c, &view, &mut buf);
     assert!(row(&buf, LIST_Y).contains("Music"));
     assert!(!row(&buf, LIST_Y + 1).contains("Track"));
-    assert_eq!(row(&buf, 31).trim(), "help");
+    assert_eq!(row(&buf, HELP_ROW).trim(), "help");
 }
 
 /// The picture look frames the panel, its title on the plate (1381).

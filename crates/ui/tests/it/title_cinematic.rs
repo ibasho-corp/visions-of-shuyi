@@ -25,14 +25,14 @@ use trpg_ui::Storage;
 use trpg_ui::audio::{AudioRequest, MusicCommand};
 use trpg_ui::cinematic::{CinematicPlayer, Frame};
 use trpg_ui::glyph_buffer::Rect;
-use trpg_ui::harness::Harness;
+use trpg_ui::harness::{Harness, with_picture_look};
 use trpg_ui::input::RIGHT_HANDED;
 use trpg_ui::map_view::MapScene;
 use trpg_ui::screens::TitleScreen;
 use trpg_ui::screens::title::glyph::MENU_ROW;
 use trpg_ui::screens::title::{TITLE_CINEMATIC, TitleView};
 
-const SCREEN: Rect = Rect::new(0, 0, 100, 32);
+const SCREEN: Rect = trpg_ui::console::PC_SCREEN;
 /// The title song's length, in seconds (`assets/audio/audio.ron`).
 const SONG: f32 = 133.743;
 /// Where the logo shot starts, in seconds.
@@ -256,10 +256,10 @@ fn left_alone_the_cinematic_joins_the_song_shows_the_logo_and_loops() {
     assert_alone_at(&h, 17.0);
     // The first shot, from where the song is; then the other shots, to
     // the logo.
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     wait_until(&mut h, 53.0);
     assert_alone_at(&h, 53.0);
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     wait_until(&mut h, LOGO - 0.1);
     assert_alone_at(&h, LOGO - 0.1);
     // The logo: the menu fades in on it over half a second.
@@ -281,7 +281,7 @@ fn left_alone_the_cinematic_joins_the_song_shows_the_logo_and_loops() {
     assert_eq!(shows(&h), Shows::FromBlack);
     wait(&mut h, 1.1);
     assert_alone_at(&h, 1.5);
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     // All by itself: one request for the song, and the sounds of the
     // fight, as its combat scene plays them in a battle (ticket 0843).
     assert_eq!(music(&h), ["title"]);
@@ -732,16 +732,16 @@ fn the_storyboard_plays_shot_by_shot() {
     assert_eq!(shows(&h), Shows::Menu(255));
     assert!((time(&h) - 125.0).abs() < 0.05, "{}", time(&h));
     // The logo over the field, without the public menu under it (1290).
-    let over_the_menu = Rect::new(0, 0, 100, MENU_ROW);
+    let over_the_menu = Rect::new(0, 0, trpg_ui::console::PC_COLS, MENU_ROW);
     assert_private_snapshot!(dir, "title_cinematic_12_logo", h.snapshot_of(over_the_menu));
     // 1 (0:00), seen from the first loop on: the party where the battle
     // starts, nobody moving, the camera drifting to them at 3×.
     wait(&mut h, SONG - 125.0 + 3.0);
     assert_alone_at(&h, song(&h));
-    let Frame::MapPan { origin_px, zoom: 3 } = frame(&h) else {
+    let Frame::MapPan { origin_px, zoom: 4 } = frame(&h) else {
         panic!("not the pan: {:?}", frame(&h));
     };
-    let standing = scene(&h);
+    let standing = scene(&h).map(|s| s.units);
     assert_eq!(tile(&h, LEAD), Some(Pos::new(4, 12)));
     assert_eq!(
         (count(&h, Faction::Player), count(&h, Faction::Enemy)),
@@ -760,7 +760,59 @@ fn the_storyboard_plays_shot_by_shot() {
         later.0 < origin_px.0 && later.1 > origin_px.1,
         "{origin_px:?} to {later:?}"
     );
-    assert_eq!(scene(&h), standing);
+    // Only the map's clock has moved (ticket 0884).
+    assert_eq!(scene(&h).map(|s| s.units), standing);
+}
+
+/// Ticket 1516: [`the_storyboard_plays_shot_by_shot`] in the picture look
+/// (the test tileset whose water flows, the bought frames' stand-ins, key
+/// caps, idle motion: [`with_picture_look`]), each shot's sprites in a
+/// private snapshot: the opening's map, the faces and the text boxes are
+/// pictures there, which the cells don't show. A moving shot at two
+/// moments: the first map shot, over the river, and the faces, crossing
+/// the right edge and then both edges.
+#[test]
+fn the_storyboard_in_the_picture_look() {
+    let Some(dir) = trpg_content::bundle::content_tests() else {
+        return;
+    };
+    let mut h = Harness::with_layout_and(RIGHT_HANDED, with_picture_look);
+    let ctx = h.game().ctx();
+    assert_eq!(ctx.game.map_skin.tileset_id(), Some("test_auto"));
+    assert!(trpg_ui::frames::pictures(ctx));
+    let sprites = |h: &mut Harness, t: f32, name: &str| {
+        wait_until(h, t);
+        let shown = h.sprite_snapshot();
+        assert!(shown.contains(" -> "), "{name}: no sprites");
+        assert_private_snapshot!(dir, name, shown);
+    };
+    sprites(&mut h, 22.0, "title_cinematic_pictures_2_intro_lines");
+    // The faces come in at the right; later the first is cut by the left
+    // edge and the last by the right.
+    sprites(&mut h, 31.3, "title_cinematic_pictures_3_faces_coming");
+    assert!(
+        matches!(frame(&h), Frame::Characters { x, .. } if x > 50 && x < trpg_ui::console::PC_COLS)
+    );
+    sprites(&mut h, 40.3, "title_cinematic_pictures_3_faces_crossing");
+    let Frame::Characters { x, step } = frame(&h) else {
+        panic!("not the faces: {:?}", frame(&h));
+    };
+    let on_screen = (0..6)
+        .map(|i| x + i * step)
+        .filter(|c| (-step..trpg_ui::console::PC_COLS).contains(c));
+    let edges: Vec<i32> = on_screen
+        .filter(|c| *c < 0 || c + step > trpg_ui::console::PC_COLS)
+        .collect();
+    assert_eq!(edges.len(), 2, "{x} {step}");
+    sprites(&mut h, 53.0, "title_cinematic_pictures_4_prebattle_line");
+    sprites(&mut h, 60.0, "title_cinematic_pictures_5_turn_one");
+    sprites(&mut h, 125.0, "title_cinematic_pictures_12_logo");
+    // 1, seen from the first loop on, alone: the river in the window, at
+    // two moments.
+    wait(&mut h, SONG - 125.0 + 3.0);
+    sprites(&mut h, 8.0, "title_cinematic_pictures_1_party");
+    assert!(h.sprite_snapshot().contains("--- backdrop"));
+    sprites(&mut h, 14.0, "title_cinematic_pictures_1_party_later");
 }
 
 /// Ticket 0833: the storyboard's battle, shots 5 to 11, played as turns,
@@ -775,7 +827,7 @@ fn the_battle_plays_as_turns_with_the_combat_scene() {
     // 5 (0:56): turn 1 at 3×. Everyone is still at the cut; then one
     // after another: the `sergeant` first, the lead next.
     wait_until(&mut h, 56.1);
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     assert_eq!(tile(&h, LEAD), Some(Pos::new(4, 12)));
     assert_eq!(tile(&h, SERGEANT), Some(Pos::new(6, 11)));
     wait_until(&mut h, 59.0);
@@ -790,7 +842,7 @@ fn the_battle_plays_as_turns_with_the_combat_scene() {
     wait_until(&mut h, 68.4);
     assert_eq!(tile(&h, ROAD_BRIGAND), Some(Pos::new(10, 10)));
     wait_until(&mut h, ROAD_FIGHT - 0.05);
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     assert_eq!(tile(&h, ROAD_BRIGAND), Some(Pos::new(9, 11)));
     let lead = scene(&h).and_then(|s| s.unit(UnitId(LEAD)).map(|u| u.hp));
     // 6 (1:09.95): the combat scene: the brigand attacks the lead, and
@@ -807,7 +859,7 @@ fn the_battle_plays_as_turns_with_the_combat_scene() {
     // back; the party moves up; the `sergeant` goes to the footbridge's
     // brigand.
     wait_until(&mut h, 75.0);
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     assert_eq!(tile(&h, ROAD_BRIGAND), None);
     assert_eq!(count(&h, Faction::Enemy), 13);
     let hurt = scene(&h).and_then(|s| s.unit(UnitId(LEAD)).map(|u| u.hp));
@@ -817,7 +869,7 @@ fn the_battle_plays_as_turns_with_the_combat_scene() {
     assert_eq!(tile(&h, LEAD), Some(Pos::new(11, 9)));
     assert_private_snapshot!(dir, "title_cinematic_7_turn_two", h.snapshot());
     wait_until(&mut h, FOOTBRIDGE_FIGHT - 0.05);
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     assert_eq!(tile(&h, SERGEANT), Some(Pos::new(5, 5)));
     assert_eq!(tile(&h, FOOTBRIDGE_BRIGAND), Some(Pos::new(5, 4)));
     // 8 (1:28.2): the combat scene: the `sergeant` attacks it, and it
@@ -843,7 +895,7 @@ fn the_battle_plays_as_turns_with_the_combat_scene() {
     assert_private_snapshot!(dir, "title_cinematic_9_footbridge", h.snapshot());
     // 10 (1:35.5): turn 3 at 3×: the party moves up to the road bridge.
     wait_until(&mut h, 102.0);
-    assert!(matches!(frame(&h), Frame::MapPan { zoom: 3, .. }));
+    assert!(matches!(frame(&h), Frame::MapPan { zoom: 4, .. }));
     assert_eq!(tile(&h, LEAD), Some(Pos::new(11, 8)));
     assert_private_snapshot!(dir, "title_cinematic_10_turn_three", h.snapshot());
     // 11 (1:44.5): the whole map at 2×, the two moving on.

@@ -16,10 +16,10 @@ use crate::input::Action;
 use crate::screen::tests::ctx;
 use crate::screen::{FrameInput, Screen};
 use crate::screens::dialogue::DialogueScreen;
-use crate::screens::dialogue::glyph::FRAME;
+use crate::screens::dialogue::glyph::{FRAME, TEXT_BOX};
 use crate::settings::TextSpeed;
 
-const SCREEN: Rect = Rect::new(0, 0, 100, 32);
+const SCREEN: Rect = crate::console::PC_SCREEN;
 
 fn player(ctx: &Ctx) -> CinematicPlayer {
     CinematicPlayer::new(ctx, "test", None).unwrap()
@@ -47,7 +47,7 @@ fn row(buf: &GlyphBuffer, y: i32) -> String {
 
 /// The first text row of `buf`'s text box, without the box's border.
 fn text_row(buf: &GlyphBuffer) -> String {
-    let row = row(buf, 27);
+    let row = row(buf, TEXT_BOX.y + 2);
     row.trim_matches(|c: char| c == '│' || c == ' ').to_owned()
 }
 
@@ -222,13 +222,14 @@ fn a_narration_box_is_drawn_as_the_dialogue_screen_draws_narration() {
     // Under the caption; one line of narration is dim, on the first row
     // of the text box from the speech column.
     assert_eq!(row(&buf, 0).trim(), "Village of Heth, dusk");
-    let typed = row(&buf, 27);
+    let typed = row(&buf, TEXT_BOX.y + 2);
     assert_eq!(typed.chars().position(|c| c == 'T'), Some(4));
     assert_eq!(text_row(&buf), "The rain had");
-    assert_eq!(buf.get(4, 27).unwrap().fg, p.get(UiColor::TextDim));
-    // Nobody is up yet.
+    let fg = buf.get(4, TEXT_BOX.y + 2).unwrap().fg;
+    assert_eq!(fg, p.get(UiColor::TextDim));
+    // Nobody is up yet: the plates' row, over the text box, is empty.
     assert_eq!(buf.sprites(), [] as [shuyi_ui::frame::Sprite; 0]);
-    assert_eq!(row(&buf, 23).trim(), "");
+    assert_eq!(row(&buf, TEXT_BOX.y - 2).trim(), "");
 }
 
 #[test]
@@ -283,8 +284,10 @@ fn a_talk_shot_looks_like_the_dialogue_screen_without_what_waits_for_a_key() {
         let got = draw(&ctx, &player, t);
         // The dialogue screen's `▼` and the key that goes on, at the
         // right of the text box's last row, are not in the shot.
-        let marker = |x: i32, y: i32| y == 30 && (80..98).contains(&x);
-        let blank = got.get(4, 30).copied();
+        let right = TEXT_BOX.x + TEXT_BOX.w;
+        let last = TEXT_BOX.y + TEXT_BOX.h - 2;
+        let marker = |x: i32, y: i32| y == last && (right - 20..right - 2).contains(&x);
+        let blank = got.get(4, last).copied();
         for y in 0..i32::from(ConsoleSpec::PC.rows) {
             for x in 0..i32::from(ConsoleSpec::PC.cols) {
                 if marker(x, y) {
@@ -294,8 +297,8 @@ fn a_talk_shot_looks_like_the_dialogue_screen_without_what_waits_for_a_key() {
                 }
             }
         }
-        assert!(row(&expected, 30).contains('▼'));
-        assert!(!row(&got, 30).contains('▼'));
+        assert!(row(&expected, last).contains('▼'));
+        assert!(!row(&got, last).contains('▼'));
         assert_eq!(got.sprites(), expected.sprites(), "{t}");
         assert!(got.backdrop().is_none());
         screen.update(&mut ctx, &confirm);
@@ -314,7 +317,7 @@ fn a_talk_shot_shows_the_lead_it_was_given() {
         let buf = draw(&ctx, &player, 9.5);
         let images: Vec<_> = buf.sprites().iter().map(|s| s.image).collect();
         let lead = player.lead().clone();
-        (text_row(&buf), row(&buf, 23), images, lead)
+        (text_row(&buf), row(&buf, TEXT_BOX.y - 2), images, lead)
     };
     // The archer who speaks has no portrait: the lead's is the only one.
     let (text, plates, images, lead) = shown(None);
@@ -423,6 +426,32 @@ fn a_face_has_the_short_name_and_the_lead_the_one_given() {
     assert_eq!(faces(&other, &knight, &mara())[0].name, "TEST KNIGHT");
 }
 
+/// The moment the characters shot has moved its faces `gone` columns, in
+/// the middle of that column's time: six seconds from 10 s for the way's
+/// columns (the screen's, two faces behind and a frame).
+fn when_gone(gone: i32) -> f32 {
+    let f = |n: i32| f32::from(i16::try_from(n).unwrap());
+    let way = SCREEN.w + 2 * FACE_SPACING + FRAME.0;
+    10.0 + 6.0 * (f(gone) + 0.5) / f(way)
+}
+
+/// The column of the lead's frame in the middle of the screen.
+const MIDDLE_X: i32 = (SCREEN.w - FRAME.0) / 2;
+
+/// When the lead's frame is in the middle of the screen.
+fn middle_s() -> f32 {
+    when_gone(SCREEN.w - MIDDLE_X)
+}
+
+/// The top row of the characters shot's frames, in the middle of the
+/// screen's height with the name's row under them.
+const FACES_Y: i32 = (SCREEN.h - FRAME.1 - 1) / 2;
+
+/// `x` as a column of a row's text.
+fn col(x: i32) -> usize {
+    usize::try_from(x).unwrap()
+}
+
 #[test]
 fn a_characters_shot_moves_its_faces_across_the_screen() {
     let ctx = ctx();
@@ -434,12 +463,15 @@ fn a_characters_shot_moves_its_faces_across_the_screen() {
         Frame::Characters { x, step } => (x, step),
         other => panic!("{t}: {other:?}"),
     };
-    // Six seconds for 234 columns: 39 a second.
-    assert_eq!(at(10.0), (100, 50));
-    assert_eq!(at(11.0), (61, 50));
-    assert_eq!(at(11.73), (33, 50));
-    assert_eq!(at(13.0), (-17, 50));
-    assert_eq!(at(15.999).0, -133);
+    // Six seconds for the screen's 160 columns, two faces behind and a
+    // frame: 294 columns, 49 a second.
+    assert_eq!(SCREEN.w + 2 * FACE_SPACING + FRAME.0, 294);
+    assert_eq!(at(10.0), (SCREEN.w, 50));
+    assert_eq!(at(11.0), (SCREEN.w - 49, 50));
+    // The lead's frame in the middle of the screen.
+    assert_eq!(at(middle_s()), (MIDDLE_X, 50));
+    assert_eq!(at(13.0), (SCREEN.w - 147, 50));
+    assert_eq!(at(15.999).0, SCREEN.w - 293);
     // On a narrower screen there is less to cross.
     let narrow = player.frame(&ctx, 13.0, Rect::new(0, 0, 60, 32));
     assert_eq!(narrow, Frame::Characters { x: -37, step: 50 });
@@ -451,51 +483,58 @@ fn a_characters_shot_draws_each_face_in_its_frame_over_its_name() {
     let player = player(&ctx);
     let image = |id: &str| ctx.game.content.portraits[id].get("neutral").unwrap().image;
     let cell_w = i32::from(ConsoleSpec::PC.cell_w);
-    // The lead in the middle of the screen, the lord half in behind.
-    let buf = draw(&ctx, &player, 11.73);
-    // A frame is 18 rows and its name the row under: rows 6 to 23, and 24.
-    let top = row(&buf, 6);
-    let frame: String = top.chars().skip(33).take(34).collect();
+    // The lead in the middle of the screen, the lord behind it.
+    let (lead, lord) = (MIDDLE_X, MIDDLE_X + FACE_SPACING);
+    let buf = draw(&ctx, &player, middle_s());
+    // A frame is 18 rows and its name the row under.
+    let y = FACES_Y;
+    let top = row(&buf, y);
+    let frame: String = top.chars().skip(col(lead)).take(34).collect();
     assert_eq!(frame, format!("╔{}╗", "═".repeat(32)));
-    assert_eq!(top.chars().nth(83), Some('╔'));
-    assert_eq!(row(&buf, 5).trim(), "");
-    assert_eq!(row(&buf, 23).chars().nth(33), Some('╚'));
-    let plates = row(&buf, 24);
+    assert_eq!(top.chars().nth(col(lord)), Some('╔'));
+    assert_eq!(row(&buf, y - 1).trim(), "");
+    assert_eq!(row(&buf, y + 17).chars().nth(col(lead)), Some('╚'));
+    let plates = row(&buf, y + 18);
     assert_eq!(plates.trim_start().find("Ellery"), Some(0));
-    assert_eq!(plates.find("Ellery"), Some(33 + (34 - 6) / 2));
-    // The lord's name is cut by the screen's edge: it starts at 95.
-    assert!(plates.ends_with("Test "), "{plates:?}");
-    assert_eq!(row(&buf, 25).trim(), "");
+    assert_eq!(plates.find("Ellery"), Some(col(lead + (34 - 6) / 2)));
+    // The lord's name is the last on the row.
+    assert_eq!(plates.find("Test Lord"), Some(col(lord + (34 - 9) / 2)));
+    assert!(plates.trim_end().ends_with("Test Lord"), "{plates:?}");
+    assert_eq!(row(&buf, y + 19).trim(), "");
     let sprites = buf.sprites();
     let shown: Vec<_> = sprites.iter().map(|s| s.image).collect();
     assert_eq!(shown, [image("lead_m"), image("test_lord")]);
     // Inside the frame's border, looking the way they go (mirrored),
-    // at full colour; the lord's is cut at the screen's edge.
-    assert_eq!(sprites[0].dest.x, 34 * cell_w);
-    assert_eq!(sprites[1].dest.x, 84 * cell_w);
+    // at full colour.
+    assert_eq!(sprites[0].dest.x, (lead + 1) * cell_w);
+    assert_eq!(sprites[1].dest.x, (lord + 1) * cell_w);
     assert!(sprites.iter().all(|s| s.flip_x && s.opacity == 255));
     assert_eq!(sprites[0].clip, sprites[0].dest);
-    assert_eq!(sprites[1].clip.x + sprites[1].clip.w, 100 * cell_w);
-    assert!(sprites[1].clip.w < sprites[1].dest.w);
     assert!(buf.backdrop().is_none());
+    // Half a second earlier the lord is half in: cut at the screen's edge.
+    let early = draw(&ctx, &player, middle_s() - 0.5);
+    let early = early.sprites();
+    let lord = &early[1];
+    assert_eq!(lord.clip.x + lord.clip.w, SCREEN.w * cell_w);
+    assert!(lord.clip.w < lord.dest.w);
     // Nothing is left of the frame before, and nothing but black beside.
     let c = |u| ctx.palette.get(u);
     let blank = Cell::new(' ', c(UiColor::Text), c(UiColor::Black));
     assert_eq!(buf.get(0, 0), Some(&blank));
-    assert_eq!(buf.get(32, 10), Some(&blank));
-    assert_eq!(buf.get(67, 10), Some(&blank));
+    assert_eq!(buf.get(lead - 1, y + 4), Some(&blank));
+    assert_eq!(buf.get(lead + 34, y + 4), Some(&blank));
     // Before anyone is in, the screen is empty; then the lead's frame
     // comes in at the right edge.
     let empty = draw(&ctx, &player, 10.0);
     assert_eq!(empty.sprites(), [] as [shuyi_ui::frame::Sprite; 0]);
-    assert_eq!(row(&empty, 6).trim(), "");
+    assert_eq!(row(&empty, y).trim(), "");
     let entering = draw(&ctx, &player, 10.1);
-    assert_eq!(row(&entering, 6).trim_start(), "╔══");
+    assert_eq!(row(&entering, y).trim_start(), "╔═══");
     // The last one out is the knight.
     let leaving = draw(&ctx, &player, 15.5);
     let shown: Vec<_> = leaving.sprites().iter().map(|s| s.image).collect();
     assert_eq!(shown, [image("test_knight")]);
-    assert!(row(&leaving, 24).contains("Knight"));
+    assert!(row(&leaving, y + 18).contains("Knight"));
 }
 
 #[test]
@@ -507,24 +546,37 @@ fn a_characters_shot_shows_the_lead_it_was_given_and_comes_from_its_side() {
     };
     *from = Side::Left;
     let player = CinematicPlayer::new(&ctx, "test", Some(mara())).unwrap();
-    // The mirror of the frame at 33 is the frame at 33: the lead is in
-    // the middle at the same moment, the lord half in on the left.
+    // The mirror of the frame in the middle is the frame in the middle:
+    // the lead is there at the same moment, the lord on its left.
     assert_eq!(
-        player.frame(&ctx, 11.73, SCREEN),
-        Frame::Characters { x: 33, step: -50 }
+        player.frame(&ctx, middle_s(), SCREEN),
+        Frame::Characters {
+            x: MIDDLE_X,
+            step: -50
+        }
     );
-    let buf = draw(&ctx, &player, 11.73);
+    let buf = draw(&ctx, &player, middle_s());
     let image = |id: &str| ctx.game.content.portraits[id].get("neutral").unwrap().image;
     let sprites = buf.sprites();
     let shown: Vec<_> = sprites.iter().map(|s| s.image).collect();
     assert_eq!(shown, [image("lead_f"), image("test_lord")]);
     // Going right, they look right: as the art is.
     assert!(sprites.iter().all(|s| !s.flip_x));
-    let plates = row(&buf, 24);
-    assert_eq!(plates.find("Mara"), Some(33 + (34 - 4) / 2));
-    // The lord's name is cut by the screen's edge: it starts at -5.
-    assert!(plates.starts_with("Lord "), "{plates:?}");
-    assert_eq!(row(&buf, 6).chars().nth(16), Some('╗'));
+    let plates = row(&buf, FACES_Y + 18);
+    assert_eq!(plates.find("Mara"), Some(col(MIDDLE_X + (34 - 4) / 2)));
+    // The lord's name is the first on the row.
+    let lord = MIDDLE_X - FACE_SPACING;
+    assert_eq!(plates.find("Test Lord"), Some(col(lord + (34 - 9) / 2)));
+    assert_eq!(plates.trim_start().find("Test Lord"), Some(0));
+    // Half a second earlier the lord is half in at the left edge.
+    let early = middle_s() - 0.5;
+    let Frame::Characters { x, step } = player.frame(&ctx, early, SCREEN) else {
+        panic!("not the characters shot");
+    };
+    let lord = x + step;
+    assert!(lord < 0 && lord + FRAME.0 > 0, "{lord}");
+    let corner = row(&draw(&ctx, &player, early), FACES_Y);
+    assert_eq!(corner.chars().nth(col(lord + FRAME.0 - 1)), Some('╗'));
 }
 
 #[test]

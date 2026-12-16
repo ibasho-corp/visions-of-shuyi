@@ -24,7 +24,7 @@ fn pictures(c: &Ctx) -> GuidePictures {
     let tip = &tip.expect("the start tip").id;
     let picture = |topic: String| {
         format!(
-            "(topic: {topic}, battle: \"quick\", show: (x: 18, y: 13, w: 4, h: 2), \
+            "(topic: {topic}, battle: \"quick\", show: (x: 48, y: 19, w: 4, h: 2), \
              steps: [Wait(0.1), Act(\"CursorUp\"), Wait(0.1)])"
         )
     };
@@ -118,6 +118,33 @@ fn a_tips_box_plays_its_picture_until_it_closes() {
     step(&mut s, &mut c, &[Action::Confirm]);
     assert_eq!(s.shown_tip(), None);
     assert!(s.guide_picture(&c).is_none());
+}
+
+/// Ticket 1517: a box put away shows no picture, and its picture stops;
+/// shown whole again, it plays from the start.
+#[test]
+fn a_box_put_away_plays_no_picture() {
+    let mut c = lessoned();
+    let mut s = quick().in_battle(QUICK_BATTLE);
+    step(&mut s, &mut c, &[]);
+    assert_eq!(s.shown_lesson(), Some(TEST_LESSON));
+    assert!(s.guide_picture(&c).is_some());
+    step(&mut s, &mut c, &[Action::GuideToggle]);
+    assert!(s.view(&c).lesson.is_some_and(|l| l.tucked.is_some()));
+    assert!(s.guide_picture(&c).is_none(), "the lesson's");
+    step(&mut s, &mut c, &[Action::GuideToggle]);
+    assert!(s.guide_picture(&c).is_some());
+    // A tip's box: the same.
+    let mut c = ctx();
+    c.game.tips_enabled = true;
+    c.game.content.guide_pictures = pictures(&c);
+    let mut s = quick();
+    step(&mut s, &mut c, &[]);
+    assert_eq!(s.shown_tip(), Some(TipTrigger::FirstBattleStart));
+    assert!(s.guide_picture(&c).is_some());
+    step(&mut s, &mut c, &[Action::GuideToggle]);
+    assert!(s.tip_view(&c).is_some_and(|t| t.tucked.is_some()));
+    assert!(s.guide_picture(&c).is_none(), "the tip's");
 }
 
 /// Below the `Full` graphics tier (the Playdate) the box has no picture

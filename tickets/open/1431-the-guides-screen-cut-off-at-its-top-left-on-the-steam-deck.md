@@ -59,6 +59,11 @@ screen, at every window size. 1460 moves the box a row down there
 that plate, this ticket may be done by 1460: reproduce it on the Deck
 first.
 
+2026-12-15 (ticket 0267): the console is now 114 × 32 cells, a 912 × 512
+picture (16:9, ADR-0145); on the Steam Deck it is drawn at × 1.40 with thin
+bars at the top and bottom, and the Guides box spans the 114 columns. Check
+the repro on the new grid before building anything.
+
 ## Nick input
 
 None. The session reproduces it with `cargo shuyi frame-png` at the Deck's

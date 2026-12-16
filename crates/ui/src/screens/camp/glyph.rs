@@ -6,6 +6,7 @@
 
 use super::view::CampView;
 use crate::color::UiColor;
+use crate::console::PC_COLS;
 use crate::frames;
 use crate::glyph_buffer::{BoxStyle, Cell, GlyphBuffer, PanelLook, Rect};
 use crate::screen::Ctx;
@@ -17,7 +18,7 @@ const HEADING_ROW: i32 = 2;
 /// Where the sections' menu box starts.
 pub(super) const SECTIONS: (i32, i32) = (4, 6);
 /// The list's panel.
-pub(super) const PANEL: Rect = Rect::new(28, 5, 68, 24);
+pub(super) const PANEL: Rect = Rect::new(28, 5, PC_COLS - 32, crate::console::rows_between(5, 3));
 
 /// Paints `view` over the whole of `buf`.
 pub fn paint(ctx: &Ctx, view: &CampView, buf: &mut GlyphBuffer) {

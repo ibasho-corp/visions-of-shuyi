@@ -53,8 +53,8 @@
     // keep it equal by hand to `DEFAULT_SCALE` in crates/ui/src/settings.rs
     // until engine#3242 compares them.
     targets: {
-        "desktop": (frame: (800, 512), scale: fit, text_px: 16),
-        "web": (frame: (800, 512), scale: fit, text_px: 16),
+        "desktop": (frame: (1280, 720), scale: fit, text_px: 16),
+        "web": (frame: (1280, 720), scale: fit, text_px: 16),
         "playdate": (frame: (400, 240), scale: integer, text_px: 16),
     },
 
@@ -139,7 +139,7 @@
 
     // `cargo shuyi frame-png --shots` (with `--features private-assets`, as
     // docs/img/README.md says): `shots/`, the README's still pictures, each
-    // `shots/<name>.png`, 1600 × 1024 (scale 2), a screenshot of the game
+    // `shots/<name>.png`, 2560 × 1440 (scale 2), a screenshot of the game
     // with the bought art (AGENTS.md, Bought art). A test fails when one is
     // stale (`crates/tools/src/game_tools/tests.rs`, with
     // `--features private-assets` only). These are

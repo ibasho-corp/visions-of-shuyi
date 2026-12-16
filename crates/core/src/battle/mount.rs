@@ -2,6 +2,33 @@
 //! built by 0334): when a rider may change, [`super::Command::SetMount`] before
 //! moving and an `Act`'s `mount` after moving. What being on foot changes
 //! is [`crate::mount`]'s.
+//!
+//! # Rules
+//!
+//! **Getting off and back on a horse** (`terrain.md`, ticket 0083; what
+//! being on foot changes is [`crate::mount`]'s): a player unit of a class
+//! with an [on-foot](crate::class::ClassDef::on_foot) movement type (every `mounted`
+//! one) gets off ([`Unit::mount`]) or back on, free, like equipping
+//! ([`Event::MountChanged`]):
+//! - **before moving**, by [`Command::SetMount`](super::Command::SetMount) (a ready unit), and its
+//!   move then uses its new Mov and costs; or
+//! - **after moving**, by an `Act`'s `mount`: the move is checked as the
+//!   unit started, the change comes right after its [`Event::UnitMoved`]
+//!   (if it still stands), and the action is checked and done as it is
+//!   then (Overwatch shots at its move came at it as it started);
+//! - **once a phase**, and **never once it has acted**: any `Act` locks
+//!   it until its next phase ([`Mount::locked`](crate::mount::Mount::locked)), even if Unbroken
+//!   Stride makes it ready again ([`CommandError::MountLocked`]);
+//! - **getting on** only where a horse can go: not in a river
+//!   ([`CommandError::NoHorseHere`], *the agent's starting rule*);
+//! - **no other side**: enemies never get off, nor does any side the AI
+//!   plays ([`CommandError::PlayerOnly`], *the agent's starting rule*
+//!   for green units), and the AI and the playtest bots never ask.
+//!
+//! Every battle starts mounted ([`Unit::prepare_for_battle`]); being on
+//! foot doesn't carry over. [`BattleState::actions_at`] offers
+//! [`ActionKind::Dismount`](super::ActionKind::Dismount) and [`ActionKind::Mount`](super::ActionKind::Mount) exactly when this
+//! is accepted.
 
 use crate::prelude::*;
 

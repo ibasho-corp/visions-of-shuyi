@@ -28,7 +28,10 @@ for that diff (0145, from engine#2054). Its closing summary names `HEAD`:
 **paste it into the PR body** after the last commit you push. The
 pre-push hook (`git config core.hooksPath scripts/git-hooks`) runs
 `--fast`: fmt, typos, `ticket-lint --pr-branch` (archive the ticket
-before pushing its branch), `check-mentions` on the last subject and
+before pushing its branch), `id-check --local` (1506: a ticket or ADR
+number an open PR or the local `origin/main` already holds fails; renumber
+with `cargo xtask next-id`; it passes with a note when `gh` is missing or
+offline), `check-mentions` on the last subject and
 `push-guard` (ticket 0197): it refuses a push to a branch whose PR has
 merged or with the local engine checkout on (`cargo xtask engine
 --off`), warns when a stacked PR's base has merged (retarget it to
@@ -169,9 +172,9 @@ cargo mutants --in-diff "$TEMP/pr.diff" --list
 For each mutant in code this change added, name the test assertion that
 fails under it (`replace f -> bool with true`: the assert that `f` is
 false for some input). One you can't name is a missed mutant in CI: add
-the assertion before pushing. A new guard, negation or comparison in
-`crates/ui/src/screens/battle/mod.rs` or `battle/glyph.rs` (9 of about 30
-misses in the 2026-11-28 retro) gets a unit test in that module's tests.
+the assertion before pushing. Check the three usual misses first: a size
+or offset term needs a fixture where it is non-zero; every new error
+variant or match arm gets a case; a flipped `&&`/`||` or `>`/`>=`.
 Push tests for misses only after `mutants (diff)` has reported every
 shard, fixing every `MISSED` line in one push (tickets 0199, 1429).
 CI runs the tests with `cargo-nextest`, which does not run doc tests: a

@@ -1,8 +1,100 @@
 //! The battle's Combat Art rules (ticket 0312): validating an art for an
 //! attack, paying for it, its stance and debuff, the strikes at other units
 //! (Line Pierce's, an area art's, Chain Strike's allies'; 0327), the boss
-//! check and the attack preview. The rules are in the parent module's
-//! docs.
+//! check and the attack preview. The rules are below.
+//!
+//! # Rules
+//!
+//! **Combat Arts** ([`crate::art`] has the art rules;
+//! `docs/design/combat-arts.md`): an option of a weapon attack
+//! ([`UnitAction::Attack`]'s `art`), never of a counter or a cast. An
+//! attack uses one art **or** one combat active
+//! ([`CommandError::ArtWithActive`]). The art must be one of the unit's
+//! [arts for](Unit::arts_for) the attacking weapon, and its cost payable
+//! from that weapon ([`CommandError::CannotPayArt`]: a broken
+//! weapon; with less left than the cost it spends the rest). Events: [`Event::ArtUsed`], the payment
+//! ([`Event::DurabilitySpent`]), a stance ([`Event::EffectApplied`], on
+//! the user until the start of its next phase; it counts in this combat,
+//! once), then the combat, with the art's bonuses on **every** attacker
+//! strike ([`ArtEffect::apply`](crate::art::ArtEffect::apply)). After the
+//! combat's spell uses:
+//! - a **debuff** on the target if one of the attacker's strikes hit and
+//!   the target still stands ([`Event::EffectApplied`], until the end of
+//!   the target's next phase; the same art refreshes it). The combat has
+//!   used it since that first hit
+//!   ([`Forecast::after_first_hit`](crate::combat::Forecast::after_first_hit)),
+//!   without changing its strike list. Mov and Spd debuffs feed movement,
+//!   the danger zone and attack speed from then on. A **disarmed** unit
+//!   (Disarm) has no weapon in any combat: it doesn't counter (from that
+//!   first hit on, so the forecast shows no counter when the first strike
+//!   is sure to hit), its weapon attacks are refused
+//!   ([`CommandError::Disarmed`]; spells are fine) and its weapons leave
+//!   its danger zone. A **marked** unit (Marked Shot) gives every strike
+//!   at it more hit and crit
+//!   ([`CombatMods::hit_taken`](crate::combat::CombatMods::hit_taken));
+//! - **Unbroken Stride**: if the target fell to the combat, the user still
+//!   stands and the battle goes on, the user is ready again instead of
+//!   done (no move after its attack): [`Event::EffectApplied`] (the art
+//!   on the user until the start of the next phase, which refuses it
+//!   again until then), then [`Event::ActsAgain`] instead of
+//!   [`Event::UnitActed`];
+//! - **Line Pierce**: if the attacker still stands and the tile one step
+//!   past the target, on the straight or diagonal line from `dest`, holds
+//!   a unit hostile to it (any other angle has no such tile), one strike at that unit, even if the
+//!   target fell: the normal formulas against that unit, no counter, no
+//!   extra strikes, rolled after the combat's strikes. It is its own
+//!   [`Event::CombatResolved`] (a second combat for unit EXP and class
+//!   points, 0601), with numbers worked out when the attack is validated.
+//! - **Chain Strike** (0327): if the target and the attacker still stand,
+//!   each ally of the attacker next to the target whose equipped weapon
+//!   reaches it, clockwise from the north, strikes it once with its own
+//!   weapon and stats ([`Event::CombatResolved`] with the ally as the
+//!   attacker): no counter, no durability, no EXP for the ally. The chain
+//!   ends when the target falls.
+//!
+//! An **area art** (0327; [`ArtArea`]: Wide Swing,
+//! Comet Lance, Arrow Rain) has **no combat**: one strike at each unit
+//! hostile to the attacker on its tiles, in the area's order, each its
+//! own [`Event::CombatResolved`] with no counter and no extra strikes. A
+//! target the area can't aim at (Comet Lance off its row or column) is
+//! [`CommandError::OutOfRange`]. The art's strikes at units after or
+//! instead of the combat (all three kinds) use the normal formulas
+//! against the unit struck and roll the 2RN hit and the crit in strike
+//! order; each needs the attacker, the striker and the unit struck still
+//! standing, and each strike of the attacker's is its own combat for unit
+//! EXP and class points.
+//!
+//! Weapon EXP then counts them all (one award; their damage, an ally's
+//! too, adds to `dealt`), with the base doubled for the art's user. A
+//! weapon the payment brought to 0 fought unbroken and breaks after
+//! ([`Event::ItemBroke`]), before anyone falls (target, the units struck,
+//! then the attacker). [`BattleState::preview_attack`] gives the UI
+//! the forecast, the durability change and the art's
+//! [notes](crate::art::ArtNote) before committing.
+//!
+//! **Stances that react** (ticket 0326; a stance's
+//! [`StanceReaction`]), read whenever a combat is
+//! worked out or fought, so a stance taken in this combat counts in it:
+//! - **Riposte** (`StrikesFirst`): attacked, the unit's first counter
+//!   comes before the attacker's first strike
+//!   ([`Reactions`]).
+//! - **Spear Wall** (`Counters`): attacked, its weapon
+//!   reaches from 1 to that distance and its counters get the hit bonus.
+//! - **Deflect** (`Deflect`): the first strike at it that would hit
+//!   misses and it strikes back (the strikes'
+//!   [`reaction`](crate::combat::Strike::reaction)); then the stance ends
+//!   ([`Event::EffectExpired`] after the combat).
+//! - **Overwatch** (`Overwatch`) is an art used as an action of its own,
+//!   [`UnitAction::UseArt`]: it equips and pays as an art, takes the
+//!   stance ([`Event::ArtUsed`], the payment, [`Event::EffectApplied`])
+//!   and ends the action like `Wait`, with no EXP. Then, whenever a unit
+//!   hostile to the user ends an `Act`'s move ([`Event::UnitMoved`]) on a
+//!   tile its equipped weapon reaches, it shoots it once
+//!   ([`Event::OverwatchShot`], an [`Event::CombatResolved`] of one strike
+//!   with no counter, the stance's [`Event::EffectExpired`], weapon EXP as
+//!   an art's, the fall, unit EXP as a combat's), before the unit's
+//!   action. A unit that falls doesn't act; one that didn't move isn't
+//!   shot. Several units on Overwatch shoot in unit order.
 
 use crate::prelude::*;
 

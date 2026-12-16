@@ -2,23 +2,29 @@
 source: crates/ui/src/snapshot.rs
 expression: snap
 ---
-                         
- ╔═ Battle ═══════════╗  
- ║                    ║  
- ║ Aldo vs Brigand    ║  
- ║ HP ■■■■            ║  
- ║ move               ║  
- ╚════════════════════╝  
-                         
+                                        
+ ╔═ Battle ═══════════╗                 
+ ║                    ║                 
+ ║ Aldo vs Brigand    ║                 
+ ║ HP ■■■■            ║                 
+ ║ move               ║                 
+ ╚════════════════════╝                 
+                                        
+                                        
+                                        
+                                        
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaa
-abbccccccccbbbbbbbbbbbbaa
-abddddddddddddddddddddbaa
-abdeeeedffdgggggggddddbaa
-abddddhhhhddddddddddddbaa
-abdiiiidddddddddddddjjbaa
-abbbbbbbbbbbbbbbbbbbbbbaa
-aaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+abbccccccccbbbbbbbbbbbbaaaaaaaaaaaaaaaaa
+abddddddddddddddddddddbaaaaaaaaaaaaaaaaa
+abdeeeedffdgggggggddddbaaaaaaaaaaaaaaaaa
+abddddhhhhddddddddddddbaaaaaaaaaaaaaaaaa
+abdiiiidddddddddddddjjbaaaaaaaaaaaaaaaaa
+abbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:panel_border_focus bg:panel_bg

@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-15
 ---
 
 # 1510 — code-lines warns when a production file passes 3,000 lines, and battle.rs's rules prose moves to its mechanics
@@ -71,13 +71,13 @@ prose move counts about 1,300 changed lines (664 out, 664 in), so
 
 ## Acceptance criteria
 
-- [ ] A test of the selection function covers: a file crossing 3,000,
+- [x] A test of the selection function covers: a file crossing 3,000,
       a file already over that grows, one that shrinks, and a test file
       (ignored).
-- [ ] `battle.rs`'s head is under 100 lines of `//!`, and every moved
+- [x] `battle.rs`'s head is under 100 lines of `//!`, and every moved
       section sits in the module named in it.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system. (No game system.)
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system. (No game system.)
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -85,4 +85,37 @@ prose move counts about 1,300 changed lines (664 out, 664 in), so
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket.)*
+- `cargo xtask code-lines` now ends with one `warning:` line per
+  production file the change grows past 3,000 lines (`code_lines::big_files`,
+  `BIG_FILE`), with its lines before (or `new`) and after. It reads the
+  working tree, as the rest of the command does, not HEAD; renames are
+  followed (`git diff --name-status -M`), so a moved file is compared with
+  its old self. Tests: `big_files_are_production_files_growing_past_the_limit`
+  (crossing, already over and growing, shrinking, test files, a new file,
+  exactly 3,000) and `changed_files_follow_renames_and_skip_deletions`.
+- `battle.rs`'s `//!` head went from 664 lines to 40: the overview, the
+  sources, *Errors change nothing* and an index naming where each section
+  now is.
+- Deviation: the ticket said each section goes to "the submodule that
+  implements it". Nine have one and moved there under a `# Rules`
+  heading (elements, marks, kegs, village, skills, arts, mount, triggers,
+  supports). The rest (phases, acting, attacks, spells, items, shops,
+  chests, EXP, falling, outcomes, reinforcements, extending, saving) are
+  carried out by code in `battle.rs` itself, and splitting code was out of
+  scope, so they moved to the doc of the type each names: `Phase`,
+  `Burning`, `Command`, `UnitAction`, `Outcome`, `Reinforcement`, `Event`,
+  `BattleState`. `battle.rs` is still 4,307 lines; a session reading one
+  submodule no longer loads the prose of the others.
+- Text moved word for word (checked by comparing the words removed and
+  added). Changed: a section moved alone into a submodule lost its bullet
+  dash; pointers that said "below", "above" or "the parent module's docs"
+  now name the new home; doc links that no longer resolve from a
+  submodule got an explicit target (and redundant ones lost theirs), so
+  `cargo doc --document-private-items` reports nothing new. Two unresolved
+  links it reports on `mount.rs`'s code docs (`Command::SetMount`) were
+  there before and are left alone.
+- Pointers elsewhere of the form "[`crate::battle`], *Marks*" still land on
+  `battle`'s docs, whose index names where *Marks* now is.
+- GDD: no system change.
+
+Nothing for the playtest: tooling and docs only.

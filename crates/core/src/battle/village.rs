@@ -1,12 +1,43 @@
 //! The battle's village rule (ticket 0313, `turn-structure.md`, *Save the
 //! village*): houses to save, `Evacuate`, raiders who burn them, the loss
-//! and the rewards. The rules are in the parent module's docs.
+//! and the rewards. The rules are below.
 //!
 //! A burned house is marked lost here ([`HouseState::Burned`]) and its
 //! tile becomes the goal's [`burnt`](VillageGoal::burnt) terrain (Nick:
 //! a burned house gives no bonus to a unit standing on it), with an
 //! [`Event::TerrainChanged`] as any terrain change has. Its state stays
 //! here whatever the tile becomes later.
+//!
+//! # Rules
+//!
+//! **Saving the village** ([`VillageGoal`], ticket 0313;
+//! `turn-structure.md`, *Save the village*): a battle may have a village
+//! goal, beside its [`Objective`](super::Objective): its houses (every `house` terrain
+//! tile, found by `content`), a minimum to save and a reward for each
+//! house past it. Each house is standing, saved or burned
+//! ([`HouseState`], in [`BattleState::village`]); saved and burned are
+//! for good.
+//! - **Evacuate** ([`UnitAction::Evacuate`](super::UnitAction::Evacuate)): a player unit on a
+//!   standing house's tile saves it ([`Event::HouseSaved`]). Refused for
+//!   other units ([`CommandError::PlayerOnly`]), off a house
+//!   ([`CommandError::NoHouse`]) and on a house saved or burned
+//!   ([`CommandError::HouseAlreadySaved`], [`CommandError::HouseLost`]).
+//! - **Burning**: at the end of the action of an enemy marked as a
+//!   [raider](Unit::raider) still on the map, every standing house on its
+//!   tile or one of the four beside it burns ([`Event::HouseBurned`],
+//!   `(y, x)` order) and its tile becomes the goal's burnt terrain,
+//!   which gives no bonus (Nick; [`Event::TerrainChanged`] after each),
+//!   right before [`Event::UnitActed`] and the outcome check. A raider offered a move after its attack burns where that
+//!   move ends instead. Diagonals don't count (*Claude's starting
+//!   rule*, as for attacks). Being pushed or arriving burns nothing.
+//! - **Loss**: the moment fewer houses than the minimum are left
+//!   unburned, the battle is lost (with the other loss conditions).
+//! - **Win**: the houses still standing count as saved
+//!   ([`Event::HouseSaved`] with no unit), then each house saved past
+//!   the minimum gives the next of the goal's rewards
+//!   ([`Event::HouseReward`]), taken as a chest's loot; after the EXP
+//!   pool's shares and the leftovers' flight, before
+//!   [`Event::BattleEnded`].
 
 use crate::prelude::*;
 

@@ -13,7 +13,7 @@ use crate::screen::tests::ctx;
 use crate::screens::battle::event_sounds;
 use crate::screens::battle::playback::{Playback, TIMINGS};
 
-const SCREEN: Rect = Rect::new(0, 0, 100, 32);
+const SCREEN: Rect = crate::console::PC_SCREEN;
 const LEAD: UnitId = UnitId(1);
 const BRIGAND: UnitId = UnitId(3);
 

@@ -116,12 +116,12 @@ fn the_frame_is_its_size_centred_on_the_region_and_stays_on_the_screen() {
     // A region as big as Vix's box is all of it.
     let (frame, screen) = at(region(40, 3, 22, 12), (22, 12));
     assert_eq!(cells(&frame), cells(&cut(&screen, (40, 3), (22, 12))));
-    // At a corner it stays on the 100 × 32 screen: from (0, 0), or from
-    // (68, 20) at the other corner.
+    // At a corner it stays on the 114 × 32 screen: from (0, 0), or from
+    // (82, 20) at the other corner.
     let (corner, screen) = at(region(0, 0, 4, 2), (32, 12));
     assert_eq!(cells(&corner), cells(&cut(&screen, (0, 0), (32, 12))));
-    let (corner, screen) = at(region(96, 30, 4, 2), (32, 12));
-    assert_eq!(cells(&corner), cells(&cut(&screen, (68, 20), (32, 12))));
+    let (corner, screen) = at(region(110, 30, 4, 2), (32, 12));
+    assert_eq!(cells(&corner), cells(&cut(&screen, (82, 20), (32, 12))));
 }
 
 /// Ticket 1459: a region that fits a box is whole in its frame,
@@ -152,7 +152,7 @@ proptest::proptest! {
         (fx, fy) in (0.0..=1.0f64, 0.0..=1.0f64),
     ) {
         let (w, h) = (w.min(cols), h.min(rows));
-        // Somewhere on the 100 × 32 screen.
+        // Somewhere on a screen of 100 cells by 32 (`frame_at` takes any).
         #[expect(clippy::cast_possible_truncation)]
         let at = |room: i32, f: f64| (f64::from(room) * f) as i32;
         let r = region(at(100 - w, fx), at(32 - h, fy), w, h);

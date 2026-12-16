@@ -144,7 +144,7 @@ Nick's pick, except the terrain rules, which wait for their decisions):
 **1311** the low-HP tip shows whenever its moment comes · **1312** Vix's
 tip steps aside while unit info or another full page is open · **1319**
 stronger move and attack range colours · **1320** the game fills a
-1280×720 window · **0882** a volume is a straight
+1280×720 window · **0267** the game's screen is 16:9 (Nick, 2026-12-15) · **0882** a volume is a straight
 percentage of full (Nick, 2026-11-26: music at 20 played at 0.4%) · **0095** how the lead stands out on the map → **1313**
 · **0098** a mode easier than Casual → **0880** the mode → **0536** a
 newcomer bot · **0096** the tileset overhaul, moving tiles and drifting
@@ -557,7 +557,8 @@ recruit joins outside battle.
   particles and touches chapter by chapter; **1322** → **1324–1331** →
   **1335–1342** (after 1332) sound beds chapter by chapter → **1344** passing calls
   asked again · **0469** → **1321**
-  pictures in Vix's tips · **1459** guide pictures framed · **1460**
+  pictures in Vix's tips · **1459** guide pictures framed · **1518**
+  Vix's box a slim strip → **1517** V puts it away · **1460**
   window frames on screen and apart. After their decisions say which battles:
   **0099** → **0336** deep water. On the Act 1 critical path (0097,
   Chapters 3–5): **0337** barricades · **0338** doors and ledges →
@@ -720,8 +721,8 @@ early so every later PR is checked by them.
   hunted against a rival column and fought as a raid. It stands on three
   battle systems that make the enemy's turn the exciting part. Design
   first (Nick's queue, row 10: 0085–0088, then 0772 with the writer).
-  Building starts after the Act 1 playtest (1064), with tickets on one
-  row able to run side by side:
+  Since #939 (11-30), 1277, 1278, 1095 and 1281 are built alongside Act 1
+  and the rest after its playtest (1064), tickets on one row side by side:
   1. **1091** element states on tiles (then **1439** marks on units ·
      **1441** innate elements and the new spells · **1477** a thrown
      flask per element, after 1439 · **1443** powder kegs; then **1440** the states and marks on screen, after

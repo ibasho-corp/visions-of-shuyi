@@ -330,6 +330,13 @@ so they aren't in this repository (ADR-0032).
     Options screen, `Map zoom` (`options.md`).
   - **Only pictures zoom.** The glyph look's tile is two font cells: with
     it the key does nothing and the help doesn't list it.
+  - **On the 1280 × 720 screen** (Nick, 2026-12-15, ticket 0267, shown
+    three options side by side): the zooms become **4×** (a 64-pixel
+    tile on 720p, 96 on 1080p, about 16 × 10 tiles on screen) and **2×**
+    to see more, a new player at 4×, so every tile pixel is whole screen
+    pixels on 720p, 1080p and 4K (built by ticket 1522). What fills the
+    view around a map smaller than it, zoomed out: "something more
+    interesting than blackness" (ticket 1523).
 - **Arrows at the map's edges** (decided 2026-10-21, ticket 0449; render
   [`0449-map-edge-arrows.png`](../screenshots/0449-map-edge-arrows.png)):
   where the map goes on past the view, a **big arrow** (a triangle 6 px
@@ -2729,15 +2736,18 @@ its places.
 - Options' title plate is cut while its panel rises to the top row to
   hold every row; the engine places that panel (engine ticket 3813, game
   ticket 1463).
-- The screen is the same 100 × 32 cells at every window size, the Steam
-  Deck's included, so these places hold there too.
+- The screen is the same 160 × 45 cells at every window size, the Steam
+  Deck's included, so these places hold there too (16:9, 1280 × 720;
+  `options.md`, *A big screen*).
 
 ### Screen layout
 
 As in ADR-0018 and the screenshots: map on the left (single-line frame), side
 panel on the right (single-line; **double-line** when a unit is selected), a
 status line on top (chapter, objective, phase and turn, rewinds), and a 2-row
-message and key-help bar at the bottom.
+message and key-help bar at the bottom. The side panel is 30 columns wide;
+the map takes the rest of the screen's width and height (130 × 43 of its
+160 × 45 cells since the screen became 16:9, ticket 0267).
 
 **The bottom bar** (ticket 0445; Nick, 2026-10-04 and 2026-11-17, from
 rendered frames of the Quick Battle):

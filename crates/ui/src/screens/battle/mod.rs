@@ -1692,8 +1692,36 @@ impl BattleScreen {
 
     /// [`help_styled`](Self::help_styled), and the cell (from the line's
     /// start, as the frame measures it) where its end-turn hint starts, if
-    /// it has one: only the browsing help does (0445).
+    /// it has one: only the browsing help does (0445). While her tip's or
+    /// lesson's box is up, the hint of the key that puts it away or
+    /// brings it back ends the line (1517).
     fn help_parts(&self, ctx: &Ctx) -> (StyledText, Option<usize>) {
+        let (line, end) = self.help_of_screen(ctx);
+        match self.guide_hint(ctx) {
+            Some(hint) => (join_hints([line, hint]), end),
+            None => (line, end),
+        }
+    }
+
+    /// The hint of the key that puts her box away (`v put away`) or brings
+    /// it back (`v show`), while her tip's or lesson's box is up and the
+    /// key has a key or button (1517).
+    fn guide_hint(&self, ctx: &Ctx) -> Option<StyledText> {
+        if !ctx.keymap.has_input(Action::GuideToggle, ctx.device) {
+            return None;
+        }
+        let tucked = self.guide.box_tucked(self.moment(), ctx)?;
+        let key = if tucked {
+            guide::GUIDE_BACK
+        } else {
+            guide::GUIDE_AWAY
+        };
+        Some(ctx.text_styled(key, &[]))
+    }
+
+    /// [`help_parts`](Self::help_parts) but her box's hint: the line of
+    /// what is over the map, or else of the mode.
+    fn help_of_screen(&self, ctx: &Ctx) -> (StyledText, Option<usize>) {
         if let Some(line) = self.overlay_help(ctx) {
             return (line, None);
         }
@@ -2810,6 +2838,25 @@ pub(crate) mod testing {
     use super::mode::Line;
     use super::skills::SkillChoice;
 
+    /// How many tiles the glyph map skin shows in the map view: a tile is
+    /// two cells across and one down.
+    pub const VIEW_TILES: (i32, i32) = (MAP_VIEW.w / 2, MAP_VIEW.h);
+
+    /// Where `test_small` (14 × 8 tiles) is centred in [`VIEW_TILES`]: the
+    /// camera's origin, its top-left tile.
+    pub const SMALL_ORIGIN: Pos = Pos::new(-(VIEW_TILES.0 - 14) / 2, -(VIEW_TILES.1 - 8) / 2);
+
+    /// A map's size bigger than [`VIEW_TILES`] by 22 tiles across and 10
+    /// down, so the camera scrolls over it whatever the console's size.
+    pub const BIG: (i32, i32) = (VIEW_TILES.0 + 22, VIEW_TILES.1 + 10);
+
+    /// A plain map [`BIG`] tiles in size.
+    pub fn big_map() -> BattleMap {
+        let side = |n: i32| u16::try_from(n).unwrap();
+        let grid = trpg_core::Grid::filled(side(BIG.0), side(BIG.1), trpg_core::TerrainId(0));
+        BattleMap::new("Big", grid)
+    }
+
     /// What a menu's items stand for, in order.
     pub trait Values<T> {
         /// The items' values.
@@ -3218,6 +3265,8 @@ mod tip_tests;
 
 #[cfg(test)]
 mod lesson_tests;
+#[cfg(test)]
+mod put_away_tests;
 
 #[cfg(test)]
 mod guide_picture_tests;

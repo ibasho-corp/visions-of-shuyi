@@ -20,8 +20,9 @@ use crate::screens::battle::layout::MAP_VIEW;
 use crate::screens::battle::units::{faction_color, paint_hp_bar};
 use crate::screens::battle::view::{GearView, InfoView, InfoWeaponView};
 
-/// The whole screen above the help bar.
-pub const INFO: Rect = Rect::new(0, 0, 100, MAP_VIEW.h);
+/// The whole screen above the help bar (its rows and columns are still
+/// laid out from its top left, ticket 1524).
+pub const INFO: Rect = Rect::new(0, 0, crate::console::PC_COLS, MAP_VIEW.h);
 
 /// The info screen in the picture look (ticket 1460): a row shorter, so
 /// its frame clears the help bar painted after it.

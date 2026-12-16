@@ -133,6 +133,10 @@ pub enum Action {
     /// (`docs/design/terrain.md`, *Getting off and back on a horse*, ticket
     /// 1455). Optional, with no default key or button anywhere (Nick).
     ToggleMount,
+    /// Put the guide's tip or lesson box away to a strip of one line, or
+    /// bring it back whole (`docs/design/tutorial.md`, *Putting Vix's box
+    /// away*, ticket 1517). Optional.
+    GuideToggle,
 }
 
 /// Which actions may share a key or button (`docs/design/controls.md`,
@@ -158,7 +162,7 @@ impl KeyGroup {
 
 impl Action {
     /// Every action, in declaration order.
-    pub const ALL: [Action; 27] = [
+    pub const ALL: [Action; 28] = [
         Self::CursorLeft,
         Self::CursorDown,
         Self::CursorUp,
@@ -186,6 +190,7 @@ impl Action {
         Self::WorldArmy,
         Self::WorldFind,
         Self::ToggleMount,
+        Self::GuideToggle,
     ];
 }
 
@@ -202,7 +207,7 @@ impl ActionSet for Action {
 
     /// The name used in keymap files (the variant name).
     fn name(self) -> &'static str {
-        const NAMES: [&str; 27] = [
+        const NAMES: [&str; 28] = [
             "CursorLeft",
             "CursorDown",
             "CursorUp",
@@ -230,6 +235,7 @@ impl ActionSet for Action {
             "WorldArmy",
             "WorldFind",
             "ToggleMount",
+            "GuideToggle",
         ];
         NAMES[self as usize]
     }
@@ -307,7 +313,8 @@ impl ActionSet for Action {
             | Self::Options
             | Self::WorldArmy
             | Self::WorldFind
-            | Self::ToggleMount => None,
+            | Self::ToggleMount
+            | Self::GuideToggle => None,
         }
     }
 
@@ -359,7 +366,7 @@ mod tests {
         use Button::{
             DpadDown, DpadLeft, DpadRight, DpadUp, East, LeftShoulder, LeftStickDown,
             LeftStickLeft, LeftStickRight, LeftStickUp, LeftTrigger, North, RightShoulder,
-            RightTrigger, Select, South, Start, West,
+            RightStickPress, RightTrigger, Select, South, Start, West,
         };
         let k = load_keymap().unwrap_or_default();
         let design: PadKeys = [
@@ -383,6 +390,8 @@ mod tests {
             // The world map's group: Unit info's and Danger zone's buttons.
             (Action::WorldArmy, vec![North]),
             (Action::WorldFind, vec![West]),
+            // A button no other action had (ticket 1517).
+            (Action::GuideToggle, vec![RightStickPress]),
             // No button: the map menu, the optional split keys, the debug
             // keys (Debug, pause, step),
             // the Playdate's crank and system menu, Toggle mount (1455).
@@ -529,6 +538,7 @@ mod tests {
         assert_eq!(get("F4"), Some(Action::DebugStep));
         assert_eq!(get("r"), Some(Action::Rewind));
         assert_eq!(get("q"), Some(Action::ZoomMap));
+        assert_eq!(get("v"), Some(Action::GuideToggle));
         let log = embedded_in(RIGHT_HANDED, KeyGroup::DialogueLog);
         assert_eq!(log("b"), Some(Action::DialogueLog));
         let world = embedded_in(RIGHT_HANDED, KeyGroup::WorldMap);
@@ -559,6 +569,8 @@ mod tests {
         assert_eq!(get("F4"), Some(Action::DebugStep));
         assert_eq!(get("u"), Some(Action::Rewind));
         assert_eq!(get("p"), Some(Action::ZoomMap));
+        // Free in this layout too (Nick, 1517).
+        assert_eq!(get("v"), Some(Action::GuideToggle));
         let log = embedded_in(LEFT_HANDED, KeyGroup::DialogueLog);
         assert_eq!(log("n"), Some(Action::DialogueLog));
         // Finger mirrors of c and x.
@@ -569,11 +581,11 @@ mod tests {
 
     #[test]
     fn embedded_keymap_has_exactly_the_design_bindings() {
-        // 18 chords per layout: nothing bound beyond the design table.
+        // 19 chords per layout: nothing bound beyond the design table.
         let k = load_keymap().unwrap_or_default();
         for layout in [RIGHT_HANDED, LEFT_HANDED] {
             let general = k.bindings(layout, KeyGroup::General);
-            assert_eq!(general.map(|b| b.len()), Some(18), "{layout}");
+            assert_eq!(general.map(|b| b.len()), Some(19), "{layout}");
             // The letter first, so help text names it; Enter second (0265).
             let letter = if layout == RIGHT_HANDED { "f" } else { "j" };
             let confirm: Vec<Chord> = [letter, "Enter"]
@@ -585,7 +597,7 @@ mod tests {
             assert_eq!(log.map(|b| b.len()), Some(1), "{layout}");
             let world = k.bindings(layout, KeyGroup::WorldMap);
             assert_eq!(world.map(|b| b.len()), Some(2), "{layout}");
-            assert_eq!(k.layouts.get(&layout).map(BTreeMap::len), Some(27));
+            assert_eq!(k.layouts.get(&layout).map(BTreeMap::len), Some(28));
             // The crank's and the system menu's actions: no key (1035);
             // Toggle mount: none by default (Nick, 1455).
             let none = [
@@ -600,6 +612,7 @@ mod tests {
             }
             assert!(!Action::DialogueLog.is_required());
             assert!(!Action::ZoomMap.is_required());
+            assert!(!Action::GuideToggle.is_required());
             // The optional split keys start with no key (controls.md).
             for split in [Action::Select, Action::ConfirmEndTurn] {
                 assert_eq!(k.chords(layout, split), [], "{layout} {split}");

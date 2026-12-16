@@ -118,8 +118,8 @@ fn relaunch(h: Harness) -> Harness {
 
 fn shows(h: &Harness, text: &str) -> bool {
     let buf = h.game().buffer();
-    (0..32).any(|y| {
-        (0..100)
+    (0..trpg_ui::console::PC_ROWS).any(|y| {
+        (0..trpg_ui::console::PC_COLS)
             .map(|x| buf.get(x, y).map_or(' ', |c| c.glyph))
             .collect::<String>()
             .contains(text)
@@ -716,7 +716,7 @@ fn the_help_line_fits_on_every_pad() {
         let help = h
             .snapshot_whole()
             .lines()
-            .nth(31)
+            .nth(usize::try_from(trpg_ui::console::PC_ROWS - 1).unwrap_or(0))
             .unwrap_or("")
             .trim()
             .to_owned();
@@ -950,7 +950,12 @@ fn the_question_on_leaving_with_changes() {
     let mut h = options();
     h.keys("Right d");
     // The question's box alone, centred over the list (1290).
-    let question = trpg_ui::glyph_buffer::Rect::new(34, 13, 31, 6);
+    let question = trpg_ui::glyph_buffer::Rect::new(
+        (trpg_ui::console::PC_COLS - 31) / 2,
+        (trpg_ui::console::PC_ROWS - 6) / 2,
+        31,
+        6,
+    );
     assert_snapshot!(h.snapshot_of(question));
 }
 
@@ -977,17 +982,19 @@ fn options_in_battle_with_pictures() -> Harness {
     h
 }
 
-/// The screen's text rows above the help line (row 31), and the help line.
+/// The screen's text rows above the help line (the last row), and the
+/// help line.
 fn screen_lines(h: &Harness) -> (Vec<String>, String) {
     let mut lines: Vec<String> = h.snapshot_whole().lines().map(str::to_owned).collect();
-    let help = lines.get(31).cloned().unwrap_or_default();
-    lines.truncate(31);
+    let last = usize::try_from(trpg_ui::console::PC_ROWS - 1).unwrap_or(0);
+    let help = lines.get(last).cloned().unwrap_or_default();
+    lines.truncate(last);
     (lines, help)
 }
 
-/// Ticket 1301: with the pictures' rows the list outgrows the screen; it
-/// scrolls, and the focused row is always on it, all the way down and
-/// round again.
+/// Ticket 1301: with the pictures' rows the focused row is always on the
+/// screen, all the way down and round again. On the 160 × 45 console
+/// (ticket 0267) the whole list fits: it never needs to scroll.
 #[test]
 fn with_pictures_the_focused_row_is_always_on_screen() {
     let mut h = options_in_battle_with_pictures();
@@ -1020,10 +1027,10 @@ fn with_pictures_the_focused_row_is_always_on_screen() {
             )
         );
         assert!(help.contains("back"), "{help}");
-        scrolled |= lines.iter().any(|l| l.contains('▲'));
+        scrolled |= lines.iter().any(|l| l.contains('▲') || l.contains('▼'));
         h.keys("Down");
     }
-    assert!(scrolled, "the list never scrolled");
+    assert!(!scrolled, "the list fits the 45 rows");
 }
 
 /// Ticket 1301: with the pictures' rows, a message still shows under the
