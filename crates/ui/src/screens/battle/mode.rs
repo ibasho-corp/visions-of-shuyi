@@ -118,12 +118,9 @@ impl Selection {
         let moves = reach.passable();
         let mut attack = TileSet::new(moves.width(), moves.height());
         for (min, max) in unit.attack_ranges(state.classes(), state.items(), state.spells()) {
-            for pos in attack_tiles(&reach, min, max).iter() {
-                if !moves.contains(pos) {
-                    attack.insert(pos);
-                }
-            }
+            attack.union_with(&attack_tiles(&reach, min, max));
         }
+        attack.difference_with(&moves);
         let path = vec![reach.origin()];
         Some(Self {
             unit: id,
