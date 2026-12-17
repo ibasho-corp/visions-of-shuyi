@@ -358,12 +358,14 @@ fn to_text_names_every_side() {
 fn a_unit_on_no_side_keeps_who_and_where_it_is() {
     let mut u = brigand(7, p(2, 3));
     u.acted = true;
+    u.mark = Some(Element::Fire);
     u.effects = UnitEffects {
         bonus: true,
         penalty: true,
     };
     let placed = u.clone().on_no_side();
     assert!(!placed.sided && !placed.acted && !placed.has_effect());
+    assert_eq!(placed.mark, None);
     assert_eq!(
         (placed.id, placed.pos, &placed.label),
         (u.id, u.pos, &u.label)
@@ -426,10 +428,15 @@ fn a_tile_cast_being_aimed_shows_the_state_it_would_leave() {
     let c = ctx();
     let (mut scene, map) = stately_map(&c);
     states::lay(&mut scene, &map);
+    scene.tint([p(3, 1)], range::MOVE);
     // Ice on the wet tile: frozen instead, its old state's layer gone.
     states::show(&mut scene, p(0, 0), Some("frozen"));
     assert_eq!(states::at(&scene, p(0, 0)), Some("frozen"));
     assert!(scene.ranges.iter().all(|l| l.kind != states::WET));
+    // Every other tile keeps its state, and the ranges stay.
+    assert_eq!(states::at(&scene, p(3, 0)), Some("steam"));
+    assert_eq!(states::at(&scene, p(1, 1)), Some("oily"));
+    assert_eq!(scene.tinted(range::MOVE), [p(3, 1)]);
     // Water on the burning tile puts it out and leaves it wet.
     states::show(&mut scene, p(1, 0), Some("wet"));
     assert_eq!(states::at(&scene, p(1, 0)), Some("wet"));
