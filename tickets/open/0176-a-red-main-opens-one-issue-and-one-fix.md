@@ -31,6 +31,17 @@ happen once.
 
 2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): two more cases. (1) The serde_json advisories RUSTSEC-2026-0649, -0650 and -0659 turned `deny` red on every PR for about 10.5 h; 4 sessions diagnosed it, one wrote a fix that was thrown away (8502dc7c, never on `main`), and the fix finally rode inside an unrelated PR (#1002, 2c23dfe5). `cargo xtask gates` stops at the first failing gate (`crates/xtask/src/gates.rs:208`), so a red `deny` also hid every later gate. (2) #965 and #962 merged 22 s apart (fa72c1f7, 7cf4225c on 12-02) and `main` was red for about 2 h 44 min: one more case for the merge-without-updating risk ADR-0042 accepts, counted by the `main-red` issue, not fixed here. Bucket siblings: 1505 (docs-only CI), 1500 (apt sources, in PR #1027; this retro's retry part waits for that merge).
 
+2026-12-17: engine 3755 (ibasho-corp/shuyi-engine#1034, passed by the
+pin move of 2026-12-17) solved the same problem in the engine's own
+xtask: a key computed from what failed (gate name plus each failed test,
+each `error` line with its place, each `Diff in <file>`, with paths,
+line numbers, times and run ids taken out), a claim as the ref
+`refs/shuyi/fixes/<key>` on `origin` (first push wins; `who`, `wait`,
+`release`, `renew`, stale after 2 h without a PR or 24 h), a failed
+gate's row naming the owner or `nobody fixes it yet: <command>`, and the
+gate run once more on `origin/main` to say `the base fails too`. The
+engine's xtask isn't published, so the game can't call it.
+
 ## Nick input
 
 None. Verified by a dry run of the workflow and by the xtask tests.
@@ -48,6 +59,14 @@ None. Verified by a dry run of the workflow and by the xtask tests.
   the first session that sees it (step 8).
 - Optional: `cargo xtask gates` runs on past a failing `deny` and
   reports it at the end, so the later gates still say something.
+- Optional, after the `main-red` issue: the game's `cargo xtask gates`
+  says, for a failed gate, whether it fails on `origin/main` too and
+  names the fix PR from the `main-red` issue, on the model of engine
+  3755's gate rows (read `crates/xtask/src/fix.rs` and `gates.rs` at the
+  pin). A claim ref per failure is not copied unless the issue proves
+  too coarse; if porting it would pass about 1,500 lines, run
+  `engine-friction` (engine feature: `cargo shuyi` could carry it; any
+  engine step waits for Nick's OK).
 
 **Out (do not do):**
 - **A merge queue or "require up to date".** ADR-0042 rejected both
@@ -123,6 +142,14 @@ None. Verified by a dry run of the workflow and by the xtask tests.
    advisory ids. Optionally, mark the `deny` gate in
    `crates/xtask/src/gates.rs` to keep going on failure (the run still
    exits non-zero), with a unit test.
+9. **Optional: gate rows that name the fix.** After steps 1–3, read the
+   engine's `crates/xtask/src/fix.rs` and `gates.rs` at the pin (engine
+   3755). Make the game's `cargo xtask gates` say, for a failed gate,
+   whether it also fails on `origin/main` (`the base fails too`) and
+   which fix PR the open `main-red` issue names (or that none does).
+   Take the design, not the code. Add a claim ref keyed from the
+   failure only if the issue proves too coarse; estimate the lines first
+   (ADR-0092) and run `engine-friction` past about 1,500.
 
 ## Acceptance criteria
 
@@ -143,6 +170,8 @@ None. Verified by a dry run of the workflow and by the xtask tests.
 
 - Unit: `ticket_lint_in` gives 0 on a clean fixture and 1 on a fixture
   with a duplicate id; the same for each wrapper from step 7.
+- Unit (if step 9 takes failure keys): a failure seen from two worktree
+  paths gives one key.
 - Workflow: one dispatch dry run on the branch (`gh workflow run
   main-health.yml --ref <branch>`); zizmor passes on the new file.
 
