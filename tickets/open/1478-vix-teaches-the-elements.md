@@ -6,7 +6,7 @@ milestone: Post–Chapter 1
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
 status: todo
-blocked_by: ["1440", "1441", "1477"]
+blocked_by: ["1440", "1441", "1477", "1537"]
 blocks: ["1064"] # the elements start in Chapter 1, and a first-time player meets them with no lesson
 nick_input: decision
 completed:
@@ -67,6 +67,9 @@ playtest (1064)`.
   triggers (the first time it matters, and only when it can be done that
   turn, as every lesson today), their tutorial levels.
 - Their Guides entries and pictures (0469's way).
+- The setting that shows characters' own elements on the map (off /
+  enemies only / all units) and its key (1537): Nick, 2026-12-17,
+  picking enemies only as the start, "with Vix tut".
 - Words in `assets/lang/` (and their translations' keys, as every tip).
 
 **Out (do not do):**

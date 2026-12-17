@@ -42,6 +42,17 @@ unit info panel or both to show element if we're doing defenses").
 panel; whether the map shows a mark too, and the picture of each
 element beside its name, is asked here.
 
+**Split (2026-12-17).** Nick's picks (seven rounds, recorded in
+`look-and-feel.md`, *Element states, marks and reactions on the map*,
+and `controls.md`, *The trigger layer*) need engine drawing features
+(a mask, an adding paint, a mask's edge), a new setting and key, and a
+controller trigger layer: far past one PR. This ticket keeps the
+decision, the scene, the glyph and Playdate looks, the flash, the
+forecast and the tile cast's aiming. The picture look moved to **1535**
+(the states) and **1536** (marks and reaction bursts); a character's own
+element on the map with its setting and key to **1537**; the trigger
+layer to **1538**.
+
 ## Nick input
 
 **Decision** (asked before building, `ask-nick`, with picture-look
@@ -61,27 +72,25 @@ and `cargo shuyi frame-png` pictures in the PR.
 ## Scope
 
 **In:**
-- The six states on the battle map in the map scene, painted by every
-  map skin (ADR-0038): picture, glyph, Playdate (its pattern map).
-- A unit's mark over its sprite in the scene and every skin.
-- A unit's own element as Nick picks it (1442): its picture beside the
-  info and side panel line, and a map mark if he wants one. If 1441
-  isn't done, leave the picture in the skin's data and a line in 1441
-  to use it.
-- A flash when a state changes, as a terrain change flashes, and a short
-  effect when a reaction fires (from Nick's pick).
+- The decision (done: the design docs above, and the GDD's controls
+  part for the trigger layer).
+- The six states on the battle map in the map scene, and each unit's
+  mark and own element in `UnitView`, with the scene's text.
+- The glyph and Playdate looks of the states and the marks (the font's
+  glyphs; the Playdate's patterns), as the agent's starting rule.
+- A flash when a state changes, as a terrain change flashes.
 - The forecast's reaction line in `ForecastView::notes` (words in
   `assets/lang/`), and aiming a tile cast showing the state a tile would
   get.
-- Credits for any new third-party picture (`assets/data/credits.ron`,
-  `THIRD_PARTY_ASSETS.md`; bought art in its credit's `private` list).
 
 **Out (do not do):**
-- The unit info and side panel line of a unit's element (1441); this
-  ticket gives it its picture, and the map mark if Nick picks one.
+- The picture look of the states (1535), of the marks and reaction
+  bursts (1536).
+- A character's own element on the map, its setting and key (1537), and
+  the controller's trigger layer (1538).
+- The unit info and side panel line of a unit's element (1441).
 - Kegs on screen (1443).
-- Changing a rule. A reaction Nick drops for its look goes back to 0085's
-  section in `magic.md` in this PR, quoted.
+- Changing a rule.
 
 ## Implementation steps
 
@@ -117,9 +126,9 @@ second).
 - [ ] A snapshot test of a forecast with a reaction line.
 - [ ] A Harness test: aiming Ice at a wet tile shows it frozen.
 - [ ] `cargo shuyi frame-png` pictures in the PR: each state and a mark
-      in the picture, glyph and Playdate looks, and the forecast.
-- [ ] Every new picture is credited; `every_bought_file_has_a_credit`
-      passes.
+      in the glyph and Playdate looks, and the forecast (the picture
+      look's are 1535's and 1536's).
+- [ ] The GDD's controls part has the trigger layer.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
