@@ -180,10 +180,11 @@ verify` plays the scenarios (the `run-gates` skill).
 - Nick's machine: Windows 11, Rust with the **GNU** host toolchain; **no MSVC**.
   Never require MSVC locally. CI builds with MSVC on GitHub runners.
 - Local builds need a full MSYS2 mingw-w64 toolchain (`winget install -e --id
-  MSYS2.MSYS2` then `pacman -S mingw-w64-x86_64-gcc`): rustup's self-contained
-  GNU linker ships without some import libraries (e.g. `imm32`, needed by
-  macroquad). `.cargo/config.toml` points the `x86_64-pc-windows-gnu` linker
-  at the MSYS2 install.
+  MSYS2.MSYS2` then `pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-lld`):
+  rustup's self-contained GNU linker ships without some import libraries
+  (e.g. `imm32`, needed by macroquad). `.cargo/config.toml` points the
+  `x86_64-pc-windows-gnu` linker at the MSYS2 install and links with its
+  lld (ticket 1539; `cargo shuyi doctor` checks it).
 - Use `cargo install --locked <tool>` (cargo-binstall fails to build here).
 - `cargo xtask clean-merged-targets [--dry-run]` deletes the `target/` build
   folder of every worktree whose PR has merged (10+ GB each).

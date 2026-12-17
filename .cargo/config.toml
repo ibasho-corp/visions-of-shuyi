@@ -18,10 +18,26 @@ shuyi = "run -q -p trpg-tools -- shuyi"
 # mingw-w64 import library set (e.g. no libimm32.a, which macroquad needs for
 # IME support). Use a full MSYS2 mingw-w64 toolchain instead. Install with:
 #   winget install -e --id MSYS2.MSYS2
-#   C:\msys64\usr\bin\pacman.exe -S mingw-w64-x86_64-gcc
+#   C:\msys64\usr\bin\pacman.exe -S mingw-w64-x86_64-gcc mingw-w64-x86_64-lld
+#
+# gcc links with LLVM's lld (MSYS2's mingw-w64-x86_64-lld), not GNU ld: a
+# link holds about a tenth of the memory and is 2 to 4 times faster (engine
+# ticket 3980, game ticket 1539). `-B` has gcc find `ld.lld` in MSYS2's
+# folder even when it isn't on PATH. `cargo shuyi doctor` checks that lld
+# is installed, and `shuyi export` keeps these flags in a release. A
+# `RUSTFLAGS` env var replaces this `rustflags` line (see below), so a
+# build with one set links with GNU ld unless it passes these flags too.
+# To link with GNU ld instead, remove the `rustflags` line and the `[env]`
+# table.
 [target.x86_64-pc-windows-gnu]
 linker = "C:/msys64/mingw64/bin/gcc.exe"
 ar = "C:/msys64/mingw64/bin/ar.exe"
+rustflags = ["-C", "link-arg=-fuse-ld=lld", "-C", "link-arg=-BC:/msys64/mingw64/bin/"]
+
+# winapi's bundled import libraries hold GNU ld scripts, which lld refuses:
+# with this set, winapi links the system's import libraries instead.
+[env]
+WINAPI_NO_BUNDLED_LIBRARIES = "1"
 
 # The wasm32 `--allow-undefined` linker flag needed for the web shell's JS
 # plugins (ticket 0207) lives in `crates/app/build.rs` instead of here: a
