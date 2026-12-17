@@ -178,7 +178,7 @@ one-line pad on the text's own line; B: a key grid and a small pad outline,
   11 cells wide, drawn with the font's line glyphs; the words sit on the
   middle row. No key or button is named in either picture.
 - Screenshot of the built screen:
-  [`0226-press-any-key-or-button.png`](../screenshots/0226-press-any-key-or-button.png).
+  [`0226-press-any-key-or-button.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0226-press-any-key-or-button.png).
 
 *Claude's starting rules (ticket 0226; Nick can veto):*
 

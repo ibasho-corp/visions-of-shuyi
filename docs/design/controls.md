@@ -385,8 +385,8 @@ Since ticket 0729 a third group, **In the dialogue log:** Open the
 log. Then **Restore defaults**.
 An empty slot is a small dot; `! not mapped` sits at the right of the row,
 red for a required action and dim for an optional one. Screenshots:
-[`0815-key-bindings.png`](../screenshots/0815-key-bindings.png),
-[`0815-key-bindings-blocked.png`](../screenshots/0815-key-bindings-blocked.png).
+[`0815-key-bindings.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0815-key-bindings.png),
+[`0815-key-bindings-blocked.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0815-key-bindings-blocked.png).
 
 **Restore defaults asks first** (Nick, 2026-09-30, on the 0815 build:
 "have a confirmation screen for restore defaults"). Confirm on Restore
@@ -434,9 +434,9 @@ Source: ticket 0032 (built by 0219 controller input, 0220 button names,
 
 A controller is one more way to play: it produces the same actions as the
 keys, and the keyboard keeps working alongside it. Mockups shown to Nick:
-[`0032-controller-defaults.png`](../screenshots/0032-controller-defaults.png)
+[`0032-controller-defaults.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0032-controller-defaults.png)
 (the chosen layout) and
-[`0032-button-names.png`](../screenshots/0032-button-names.png) (button
+[`0032-button-names.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0032-button-names.png) (button
 naming styles).
 
 ### Nick's words
@@ -644,9 +644,9 @@ Same rules as *Rebinding keys* above, on the same Key bindings screen:
 
 **The look and the names** (ticket 0816, Nick picked from rendered
 mockups, 2026-10-03). Screenshots of the built screen:
-[`0816-controller-buttons.png`](../screenshots/0816-controller-buttons.png),
-[`0816-change-or-clear.png`](../screenshots/0816-change-or-clear.png),
-[`0816-press-a-button.png`](../screenshots/0816-press-a-button.png).
+[`0816-controller-buttons.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0816-controller-buttons.png),
+[`0816-change-or-clear.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0816-change-or-clear.png),
+[`0816-press-a-button.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0816-press-a-button.png).
 
 > **How the screen shows buttons.** Options: A it shows whatever you
 > pressed last, no switch; B a `Keyboard | Controller` switch row at the
@@ -745,7 +745,7 @@ Help bars, prompts and tips now name the controller's buttons once a
 button is pressed, and keys again once a key is pressed.
 
 **The look of the PlayStation shapes.** Nick picked from four rendered
-options ([`0220-ps-glyphs.png`](../screenshots/0220-ps-glyphs.png): A thin
+options ([`0220-ps-glyphs.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0220-ps-glyphs.png): A thin
 and small, B thin and tall, C bold, D big and two cells wide), 2026-10-01:
 **"A. Thin, small"**. Each shape is one cell, as tall as a lower-case
 letter, drawn with thin lines: `✕ ○ □ △`.

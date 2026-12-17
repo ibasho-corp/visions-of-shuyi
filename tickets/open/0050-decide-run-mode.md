@@ -54,7 +54,7 @@ mode*); the `docs/design/README.md` row; the implementation tickets.
 
 1. Read `replayability.md`, 0047's answers, `playtest-bots.md`,
    `world-structure.md` and the bible.
-2. Render the mockups (`docs/screenshots/0050-*.png`).
+2. Render the mockups (`assets-private/pictures/docs/screenshots/0050-*.png`).
 3. **Ask Nick**, in this order:
    1. **Name and setting.** Options: a place from the bible (the Ashfields);
       a dream, a vision or a trial with no place in the story; no setting,
@@ -89,7 +89,7 @@ mode*); the `docs/design/README.md` row; the implementation tickets.
 ## Acceptance criteria
 
 - [ ] Every question above has Nick's answer, verbatim, in `replayability.md`.
-- [ ] The mockups are in `docs/screenshots/` and contain no bought art.
+- [ ] The mockups are in `assets-private/pictures/docs/screenshots/` (the private repository, ADR-0146), never in this one.
 - [ ] The implementation tickets exist; `cargo xtask ticket-lint` passes.
 
 ## Tests required

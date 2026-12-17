@@ -27,7 +27,6 @@ pub const FORWARDED: &[&str] = &[
     "lettering",
     "title-art",
     "voice-test-clips",
-    "readme-pictures",
     // The importers.
     "map-sprite-import",
     "battler-import",

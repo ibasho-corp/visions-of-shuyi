@@ -12,7 +12,7 @@ glyph look an option: 1480)
 
 Nick judged real renders, not descriptions. Every mockup was drawn with the
 game's own font atlas at in-game size. The final ones are in
-`docs/screenshots/0011-*.png`:
+the private repository's `pictures/docs/screenshots/0011-*.png`:
 
 | Screenshot | Shows |
 | ---------- | ----- |
@@ -325,8 +325,8 @@ so they aren't in this repository (ADR-0032).
   - **Until 1522** the zooms were 1× (a 16-pixel tile, render C) and 2×
     (render C2), on the 800 × 512 screen.
   - **A new player started at 2×** (Nick, 2026-10-12, shown Chapter 1's
-    first turn at both, [`0439-zoom-1x.png`](../screenshots/0439-zoom-1x.png)
-    and [`0439-zoom-2x.png`](../screenshots/0439-zoom-2x.png): "2x"). In
+    first turn at both, [`0439-zoom-1x.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0439-zoom-1x.png)
+    and [`0439-zoom-2x.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0439-zoom-2x.png): "2x"). In
     the 0804 playtest he had found 1× too small: "I think we can scale
     the battle map bigger. tile size / overworld unit size. rn it's quite
     small". The cost he was told: Chapter 1's map is 24×16, so at 2× it
@@ -346,7 +346,7 @@ so they aren't in this repository (ADR-0032).
     zoomed out: "something more interesting than blackness" (ticket
     1523).
 - **Arrows at the map's edges** (decided 2026-10-21, ticket 0449; render
-  [`0449-map-edge-arrows.png`](../screenshots/0449-map-edge-arrows.png)):
+  [`0449-map-edge-arrows.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0449-map-edge-arrows.png)):
   where the map goes on past the view, a **big arrow** (a triangle 6 px
   deep and 11 px across, in the cursor's colour with a 1 px dark edge;
   times the zoom on screen) on the **middle tile of that edge**, pointing out,
@@ -1887,7 +1887,7 @@ it behind the weapon).
 
 Decided 2026-10-12, ticket 0811, over four rounds of renders at the game's
 size. Screenshot of the built screen:
-[`0811-title.png`](../screenshots/0811-title.png).
+[`0811-title.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0811-title.png).
 
 Round 1 (A big block lettering on black; B thin letters from box-line
 glyphs; C the game's font at 4×; D the lettering over a glyph scene with a
@@ -1967,7 +1967,7 @@ Shown `of` pale with the bars gold, and with the bars pale too:
 Decided 2026-11-18, ticket 0922, over two rounds of moving renders of the
 real title with the bought backdrops, and 30-second recordings to listen
 to. Screenshot of the built screen:
-[`0922-title.png`](../screenshots/0922-title.png). Nick, on the 0908 sparks: "we can probably enhance the title screen
+[`0922-title.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0922-title.png). Nick, on the 0908 sparks: "we can probably enhance the title screen
 some more in general, with additional sfx (fire burn) ambience and a
 sprite of a campfire or smth which fades out when the cinematic plays
 too".
@@ -2571,9 +2571,9 @@ Gotisch) he liked Jacquard 24, Cinzel and IM Fell English best, picked
   screen is too small for Cinzel's name at this size).
 - The debug Quick Battle shows no card (it goes straight to its battle).
 
-As built: [`0812-chapter-card.png`](../screenshots/0812-chapter-card.png)
+As built: [`0812-chapter-card.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0812-chapter-card.png)
 and, on the Playdate,
-[`0812-chapter-card-playdate.png`](../screenshots/0812-chapter-card-playdate.png).
+[`0812-chapter-card-playdate.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0812-chapter-card-playdate.png).
 
 ### Windows (the picture look)
 

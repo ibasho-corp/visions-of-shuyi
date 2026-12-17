@@ -321,10 +321,10 @@ Nick can veto any of these.
 ## Chinese (Simplified)
 
 Decided: 2026-11-24. Source: ticket 0045, on the rendered screens
-[`0045-font-compare.png`](../screenshots/0045-font-compare.png),
-[`0045-info-fusion12.png`](../screenshots/0045-info-fusion12.png) and
-[`0045-info-unifont.png`](../screenshots/0045-info-unifont.png) (the
-rest are beside them, `docs/screenshots/0045-*.png`). His wife, who is
+[`0045-font-compare.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0045-font-compare.png),
+[`0045-info-fusion12.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0045-info-fusion12.png) and
+[`0045-info-unifont.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0045-info-unifont.png) (the
+rest are beside them, the private repository's `pictures/docs/screenshots/0045-*.png`). His wife, who is
 Chinese and whom the game is named after, answered some of these with
 him.
 

@@ -21,7 +21,7 @@ Nick and his wife picked the Chinese font in 0045 (2026-11-24,
 and "B in Options": a font row, shown when the language is Chinese,
 switches to **GNU Unifont 16px** with a blank row between lines of text
 so the lines don't touch. Both fonts ship. The mockups are
-`docs/screenshots/0045-font-compare.png` (B and C) and
+the private repository's `pictures/docs/screenshots/0045-font-compare.png` (B and C) and
 `0045-info-unifont.png`.
 
 Unifont's licence is checked: OFL-1.1, or GPL-2+ with the font

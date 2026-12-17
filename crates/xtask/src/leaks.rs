@@ -19,6 +19,12 @@
 //! ([`UNSEARCHED`]). What is found is named by
 //! place only, the file and line of the quote and of its source: the
 //! check's output never quotes the line itself, as CI's logs are public.
+//!
+//! It also refuses a tracked picture outside the game's own files
+//! ([`PICTURE_FOLDERS`]): a screenshot or mockup of the game is never in
+//! the public repository, so it can't be scraped to clone the game's look
+//! (ticket 1534, ADR-0146). Those go in the private repository's
+//! `pictures/`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -233,6 +239,31 @@ fn numbered_words(text: &str) -> Vec<(usize, String)> {
     out
 }
 
+/// The picture files' extensions [`pictures`] looks for.
+pub const PICTURE_EXTENSIONS: &[&str] = &["png", "gif", "jpg", "jpeg", "webp", "bmp"];
+
+/// The folders a tracked picture may be in: the files the game is built
+/// from, never a picture of the game.
+pub const PICTURE_FOLDERS: &[&str] =
+    &["assets/", "assets-test/", "assets-src/", "crates/app/icon/"];
+
+/// The tracked pictures outside [`PICTURE_FOLDERS`], in order.
+pub fn pictures(tracked: &[String]) -> Vec<&str> {
+    tracked
+        .iter()
+        .map(String::as_str)
+        .filter(|path| {
+            let ext = path
+                .rsplit_once('.')
+                .map(|(_, ext)| ext.to_ascii_lowercase());
+            ext.is_some_and(|ext| PICTURE_EXTENSIONS.contains(&ext.as_str()))
+                && !PICTURE_FOLDERS
+                    .iter()
+                    .any(|folder| path.starts_with(folder))
+        })
+        .collect()
+}
+
 /// Whether the tracked file `path` is searched: not under [`UNSEARCHED`],
 /// but a `README.md`.
 pub fn searched(path: &str) -> bool {
@@ -278,12 +309,34 @@ fn tracked(root: &Path) -> Result<Vec<String>, String> {
 }
 
 /// `cargo xtask check-leaks`: 0 when no tracked file of `root` quotes the
-/// game's lines or map rows, 1 when one does, 2 when the files can't be
-/// read.
+/// game's lines or map rows and no picture of the game is tracked, 1 when
+/// one is, 2 when the files can't be read.
 pub fn command(root: &Path, args: &[String]) -> u8 {
     if !args.is_empty() {
         eprintln!("usage: cargo xtask check-leaks");
         return 2;
+    }
+    let tracked = match tracked(root) {
+        Ok(tracked) => tracked,
+        Err(e) => {
+            eprintln!("check-leaks: {e}");
+            return 2;
+        }
+    };
+    let shown = pictures(&tracked);
+    if !shown.is_empty() {
+        eprintln!(
+            "check-leaks: {} picture(s) outside the game's files (ADR-0146)",
+            shown.len()
+        );
+        for path in &shown {
+            eprintln!("  {path}");
+        }
+        eprintln!(
+            "a picture of the game is never in the public repository: put it in the private \
+             repository's pictures/ (assets-private/pictures/README.md), or show it outside git"
+        );
+        return 1;
     }
     let sources = match Sources::read(root) {
         Ok(sources) => sources,
@@ -296,13 +349,6 @@ pub fn command(root: &Path, args: &[String]) -> u8 {
         println!("check-leaks: no content here to look for (cargo shuyi private-assets)");
         return 0;
     }
-    let tracked = match tracked(root) {
-        Ok(tracked) => tracked,
-        Err(e) => {
-            eprintln!("check-leaks: {e}");
-            return 2;
-        }
-    };
     let found = leaks(root, &tracked, &sources);
     if found.is_empty() {
         println!(
@@ -491,8 +537,55 @@ miller[sad] (quietly): Grind it fine, {n:baker}, the way your mother ground it e
     #[test]
     fn without_any_content_there_is_nothing_to_look_for() {
         let root = repo("leaks-none", &[("docs/notes.md", "anything")]);
+        // The pictures are looked for first, in git's list of the files.
+        let init = Command::new("git")
+            .arg("-C")
+            .arg(&root)
+            .args(["init", "-q"])
+            .status();
+        assert!(init.unwrap().success());
         assert!(Sources::read(&root).unwrap().is_empty());
         assert_eq!(command(&root, &[]), 0);
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn a_picture_outside_the_games_files_is_found() {
+        let tracked: Vec<String> = [
+            "assets/portraits/lead.png",
+            "assets-test/tilesets/a.PNG",
+            "assets-src/icon/icon.png",
+            "crates/app/icon/16.png",
+            "docs/img/0495-tip.png",
+            "shots/title.PNG",
+            "README.md",
+            "docs/intro.gif",
+            "notes.webp",
+            "crates/ui/src/png.rs",
+        ]
+        .map(str::to_owned)
+        .to_vec();
+        assert_eq!(
+            pictures(&tracked),
+            [
+                "docs/img/0495-tip.png",
+                "shots/title.PNG",
+                "docs/intro.gif",
+                "notes.webp"
+            ]
+        );
+    }
+
+    #[test]
+    fn the_command_refuses_a_tracked_picture_of_the_game() {
+        let root = repo("leaks-picture", &[("docs/shot.png", "not a real picture")]);
+        let git = |args: &[&str]| {
+            let status = Command::new("git").arg("-C").arg(&root).args(args).status();
+            assert!(status.unwrap().success());
+        };
+        git(&["init", "-q"]);
+        git(&["add", "docs/shot.png"]);
+        assert_eq!(command(&root, &[]), 1);
         fs::remove_dir_all(&root).unwrap();
     }
 

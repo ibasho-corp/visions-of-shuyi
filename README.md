@@ -13,10 +13,6 @@
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=ibasho-corp_visions-of-shuyi&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=ibasho-corp_visions-of-shuyi)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=ibasho-corp_visions-of-shuyi&metric=coverage)](https://sonarcloud.io/summary/new_code?id=ibasho-corp_visions-of-shuyi)
 
-<img src="docs/img/intro.gif" alt="The title screen's intro cinematic: the party marches east along the road on the Chapter 1 map, a brigand comes down to meet the lead, the close-up combat scene plays the exchange, and the Visions of Shuyi logo lands with the title menu." width="100%">
-
-<sub>The opening intro: the title screen plays a cinematic cut to the title song, made from the game's own Chapter 1 battle.</sub>
-
 </div>
 
 ## What it is
@@ -44,36 +40,6 @@ and one hand acting. Every key and button can be rebound.
   Advance's tactics games: portraits, map tiles, unit sprites that walk,
   a close-up combat scene. The colored glyphs of Dwarf Fortress or Rogue,
   where the game began, stay as an option in Options.
-
-<table>
-<tr>
-<td width="50%"><img src="shots/battle-forecast.png" alt="Chapter 1's battle map in pixel art: a river with two bridges, forest and a road. The lead stands next to a brigand; the forecast panel shows hit, crit and damage for both sides, and that the lead strikes twice." width="100%"></td>
-<td width="50%"><img src="shots/combat-scene.png" alt="The close-up combat scene: the lead, a young swordsman, lunges at an archer on a meadow; the panels below show both sides' HP, hit and crit." width="100%"></td>
-</tr>
-<tr>
-<td align="center"><sub>The forecast before an attack</sub></td>
-<td align="center"><sub>The close-up combat scene</sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="shots/battle-ranges.png" alt="The lead selected at the start of Chapter 1: shaded tiles show where they can move, and the tiles they could attack from there." width="100%"></td>
-<td width="50%"><img src="shots/spell-menu.png" alt="A mage's spell menu on the battle map: Cinder Oath and Fire, each with uses left, might, hit, crit and range." width="100%"></td>
-</tr>
-<tr>
-<td align="center"><sub>Move and attack ranges</sub></td>
-<td align="center"><sub>Spells</sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="shots/dialogue.png" alt="A dialogue scene before the battle: two portraits face each other above a text box." width="100%"></td>
-<td width="50%"><img src="shots/battle-glyphs.png" alt="The same battle and forecast as the first picture, with the map drawn in colored glyphs: two letters for each unit." width="100%"></td>
-</tr>
-<tr>
-<td align="center"><sub>Dialogue scenes</sub></td>
-<td align="center"><sub>The glyph look: the same moment as the first picture</sub></td>
-</tr>
-</table>
-
-<sub>The pictures are screenshots of Chapter 1 in the game. The pixel art
-was bought and its files are not part of this repository.</sub>
 
 ## What you can play today
 
@@ -120,20 +86,7 @@ saves; saving and loading (with a suspend save in the middle of a battle);
 an options menu with color themes, the tutorial's level and voices on or
 off; rebinding for keys and controller buttons; a credits screen; music
 and sound throughout. Leave the title screen alone for 15 seconds and it
-plays the intro cinematic above, in time with the title music.
-
-<table>
-<tr>
-<td width="33%"><img src="shots/title.png" alt="The title screen: the Visions of Shuyi logo over a forest meadow, with the title menu." width="100%"></td>
-<td width="33%"><img src="shots/lead-select.png" alt="Choosing your lead: two portraits, a young man and a young woman, with the lead's name under them." width="100%"></td>
-<td width="33%"><img src="shots/key-bindings.png" alt="The key bindings screen: each action with up to three keys, a tab for the keyboard layout and one for the controller." width="100%"></td>
-</tr>
-<tr>
-<td align="center"><sub>The title screen</sub></td>
-<td align="center"><sub>Choosing your lead</sub></td>
-<td align="center"><sub>Rebinding keys and buttons</sub></td>
-</tr>
-</table>
+plays an intro cinematic, in time with the title music.
 
 **Not in yet:**
 
@@ -236,11 +189,6 @@ one-bit portraits, a simple combat picture and the title cinematic are all
 in ([`playdate.md`](docs/design/playdate.md)). Next it gets the world map,
 the camp and the new cast, and loads one chapter at a time so all eight
 fit. It will be sold on itch.io first, then on Playdate's Catalog.
-
-<img src="docs/design/playdate/q3r2-e-grey.png" alt="A one-bit mockup of Chapter 1's map on the Playdate's 400 by 240 screen: glyph terrain in black on white, the party in black tiles, the enemies on grey tiles, and the move range as dots." width="400">
-
-<sub>The mockup Nick chose for the Playdate screen, at its real size
-(400 × 240).</sub>
 
 It shares the game's code, and nothing in the Windows or browser game
 waits for it.

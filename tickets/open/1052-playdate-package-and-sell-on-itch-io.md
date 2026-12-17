@@ -51,7 +51,7 @@ its name to the release secrets as 0901 did.
   the launch image as 0062 decided (`playdate.md`, *One-bit pictures*:
   the card is the Bayer-dithered title backdrop Fields B at dusk with the
   logo in white; the icon the block S of `SHUYI`,
-  `docs/design/playdate/0062-icon.png`; the launch image the card's look
+  the private repository's `pictures/docs/design/playdate/0062-icon.png`; the launch image the card's look
   at 400 × 240; no animation, no wrapping paper), in the `.pdx`'s `launcher/` folder
   (`pdxinfo`'s `imagePath`); made from public art only (or kept in the
   private repository if made from bought art, ADR-0040).

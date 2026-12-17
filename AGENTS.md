@@ -198,9 +198,11 @@ verify` plays the scenarios (the `run-gates` skill).
   made before it.
 - **Bought art** (ADR-0040): the files are never in this repository, and
   neither is a picture that hands the art out (a sheet, a cut-out sprite, a
-  mockup pasted together from the files). A screenshot of the running game
-  that shows the art may be committed (Nick, 2026-10-05: the README and the
-  store pages need them; "we just don't distribute the raw files").
+  mockup pasted together from the files). No picture of the game is
+  committed either, not even a screenshot: the repository is public and
+  pictures can be scraped to clone the look (Nick, 2026-12-16; ADR-0146).
+  They go in the private repository's `pictures/`; `check-leaks` refuses
+  one here. Store pages get theirs uploaded, never from this repository.
   `cargo shuyi private-assets` checks the private repository out into
   `assets-private/` (`game/`, `test/`, `voice/`, `content/`, `story/`; add
   `--library` for the bought packs in `assets-private/library/`). Gates

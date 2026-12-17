@@ -29,7 +29,7 @@ of the screen away from the cursor, 24 cells wide and the screen's full
 height, the guide's face at 1× (64 × 64) in its top corner with the
 title beside it, the text under the face wrapped at 22 letters, and a
 lesson's checklist under its text, all at once as on the PC. The chosen
-mockups are `docs/design/playdate/0066-lesson.png` and `0066-tip.png`.
+mockups are the private repository's `pictures/docs/design/playdate/0066-lesson.png` and `0066-tip.png`.
 
 The view is already split from the look (ADR-0054): `TipView` and
 `LessonView` (`crates/ui/src/tips/view.rs`) say what the guide says, the

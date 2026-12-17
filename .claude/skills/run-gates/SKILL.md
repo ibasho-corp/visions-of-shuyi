@@ -123,14 +123,12 @@ the result in a build:
 
 ```bash
 cargo test -p trpg-content --features private-assets --test it private_assets::
-cargo test -p trpg-tools --features private-assets the_readme_s_shots
 cargo run -p trpg-app --features private-assets
 ```
 
-The second checks the README's stills, `shuyi.ron`'s shots (ticket
-1389): run it too after a change they show (the title, the lead select,
-Chapter 1's battle and scene, Options, Key bindings), and when it fails
-remake them as `docs/img/README.md` says.
+The README has no pictures of the game (ADR-0146), so no test checks
+them. `check-leaks`, in the tickets' checks, refuses a tracked picture
+outside `assets/`, `assets-test/`, `assets-src/` and `crates/app/icon/`.
 
 ## Snapshots (insta)
 

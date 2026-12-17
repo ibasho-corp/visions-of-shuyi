@@ -26,7 +26,6 @@ mod playdate_audio;
 mod playdate_images;
 mod playtest;
 mod portrait_import;
-mod readme_pictures;
 mod sfx;
 mod skill_pack;
 mod skirmish;
@@ -70,8 +69,6 @@ story-import <n> [--dry-run]       take a mirror pull request Nick approved into
 voice <status|generate|script|audit> the voice clips of the dialogue lines (voice --help)\n  \
 voice-test-clips                   make the tone clips that test voice playback (needs ffmpeg)\n  \
 playdate [--release] [--bench] [--private-assets] [--device|--simulator|--both]\n                                     build the Playdate game into target/playdate/VisionsOfShuyi.pdx\n                                     (--bench: the build that times the renderer, its own .pdx;\n                                     --private-assets: with the bought art)
-  readme-pictures                    draw the README's intro animation again, docs/img/intro.gif
-                                     (with --features private-assets; readme-pictures --help)
   playdate-images                    write the Playdate's one-bit pictures to look at, into
                                      target/playdate/images/ (and the bought ones' into assets-private/)
 
@@ -116,7 +113,6 @@ fn dispatch(mut args: impl Iterator<Item = String>) -> u8 {
             story_import::command(&repo_root(), &args.collect::<Vec<_>>(), &story_import::gh)
         }
         Some("voice") => voice(&args.collect::<Vec<_>>()),
-        Some("readme-pictures") => readme_pictures(&args.collect::<Vec<_>>()),
         Some("voice-test-clips") => voice_test_clips(&args.collect::<Vec<_>>()),
         Some(command) => {
             eprintln!("unknown command: {command}");
@@ -177,22 +173,6 @@ fn report(outcome: Result<String, String>) -> u8 {
             1
         }
     }
-}
-
-/// `readme-pictures` (ticket 1264): the README's intro animation, drawn by
-/// `frame-png` with the bought art.
-fn readme_pictures(args: &[String]) -> u8 {
-    // `not` in the cfg, not a `!`: without the art no test may draw the
-    // picture, and a mutant that deletes a `!` would draw it for minutes.
-    if cfg!(not(feature = "private-assets")) {
-        eprintln!("readme-pictures: the picture shows the bought art; build with --features private-assets
-");
-        eprintln!("{}", readme_pictures::USAGE);
-        return 2;
-    }
-    readme_pictures::command(&repo_root(), args, |args| {
-        shuyi("frame-png", args.iter().cloned())
-    })
 }
 
 // engine-friction: engine#2578, moves (game 1224 deletes it)
@@ -748,13 +728,6 @@ mod tests {
         assert_eq!(dispatch(args(&blocked).into_iter()), 1);
         assert!(history.join("quick-casual.jsonl").is_file());
         std::fs::remove_dir_all(&history).unwrap();
-    }
-
-    /// Without the bought art the README's intro can't be drawn (1264).
-    #[cfg(not(feature = "private-assets"))]
-    #[test]
-    fn readme_pictures_needs_the_bought_art() {
-        assert_eq!(dispatch(args(&["readme-pictures"]).into_iter()), 2);
     }
 
     #[test]

@@ -52,7 +52,7 @@ id-check --main <rev> --local [--pr-branch <name>] [--pr-list <file>]\n         
 the same for HEAD before a push, as its branch's PR or one opened now (1506)\n  \
 check-mentions <text>              find what GitHub would read as a mention of a user, in a PR title\n  \
 push-guard                         refuse a push to a merged PR's branch or on the local engine (0197)
-  check-leaks                        find a tracked file that quotes the game's lines or map rows (ADR-0118)\n  \
+  check-leaks                        find a tracked file that quotes the game's lines or map rows, or a picture of the game (ADR-0118, ADR-0146)\n  \
 friction-check                     fail when an engine-friction sweep is due and no sweep ticket is filed (1174)\n  \
 engine [--off]                    build the game on Shuyi Engine checked out in shuyi-engine/\n  \
 engine-pin [<commit> | --check [--offline]] move the engine's pinned commit, or check it and its ledger (ADR-0063 §8)\n  \
@@ -69,7 +69,7 @@ still runs each, and `cargo run -p trpg-tools -- --help` lists them):\n  \
 skill-pack, sfx, test-tileset, lettering, title-art,\n  \
 map-sprite-import, battler-import, tileset-import, ui-import, playtest, bot-wins, skirmish, portrait-import,\n  \
 lines, act1-coverage, voices, check-script, story-import, voice, voice-test-clips, icon, playdate, playdate-images,\n  \
-readme-pictures, and Shuyi's tools: shuyi (`cargo shuyi`), check-keys, check-text,\n  \
+and Shuyi's tools: shuyi (`cargo shuyi`), check-keys, check-text,\n  \
 lang-status, font-atlas, frame-png, web, private-assets (ADR-0129)";
 
 fn main() -> ExitCode {
