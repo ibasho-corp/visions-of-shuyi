@@ -28,6 +28,7 @@ fn unit(id: UnitId, pos: Pos, hp: (StatValue, StatValue)) -> UnitView {
         fight: crate::map_view::scene::Fight::In,
         hp,
         effects: UnitEffects::default(),
+        mark: None,
         fade: 0.0,
         highlight: false,
         facing: Facing::Down,

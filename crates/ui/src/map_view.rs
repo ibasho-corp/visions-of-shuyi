@@ -26,6 +26,7 @@ mod range_contrast_tests;
 pub mod scene;
 pub mod skin;
 pub mod sprite;
+pub mod states;
 
 /// Where a scene's tiles go in pixels (ticket 1115:
 /// `shuyi_ui::grid::layout`).

@@ -98,6 +98,7 @@
 
 use crate::prelude::*;
 
+use super::elements::TileReactionPreview;
 use super::{
     BattleState, CommandError, Event, Fight, Phase, Pos, ReactionPreview, Step, UnitAction,
 };
@@ -241,6 +242,10 @@ pub struct AttackPreview {
     /// *An element left on a unit*). An art's strikes at other units show
     /// none.
     pub reactions: Vec<ReactionPreview>,
+    /// The tiles the combat's elemental hits would react with, if they hit
+    /// (1440): the attacker's on its target's tile, then the counter's on
+    /// the attacker's (`magic.md`, *An element meeting a tile*).
+    pub tiles: Vec<TileReactionPreview>,
 }
 
 /// Refuses a unit that may not use arts and active skills
@@ -822,16 +827,20 @@ impl BattleState {
             })
             .collect();
         let mut reactions = Vec::new();
+        let mut tiles = Vec::new();
         if let (true, Some(a), Some(d)) = (step.fights(), self.unit(unit), self.unit(step.target)) {
             let moved = (unit, planned.dest);
             let [by_a, by_d] = step.arms.elements;
             reactions.extend(self.preview_reaction(a, d, moved, by_a, step.forecast.attacker));
+            tiles.extend(self.preview_tile_reaction(a.id, by_a, d.pos));
             if let Some(counter) = step.forecast.defender {
                 reactions.extend(self.preview_reaction(d, a, moved, by_d, counter));
+                tiles.extend(self.preview_tile_reaction(d.id, by_d, planned.dest));
             }
         }
         Ok(AttackPreview {
             reactions,
+            tiles,
             plan,
             forecast: step.forecast,
             art: step.art.as_ref().map(|a| a.art.clone()),

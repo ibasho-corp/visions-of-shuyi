@@ -1,0 +1,101 @@
+---
+source: crates/ui/src/screens/battle/magic_tests.rs
+expression: "snap(&render(&s, &c), &c, SIDE_PANEL)"
+---
+╔═════════ Forecast ═════════╗
+║                            ║
+║ Test Mage     Frost Element║
+║ Fire 10       Frost 10     ║
+║ HP 16 → 13    HP 30 → 5    ║
+║ ██████████▒▒  ██▒▒▒▒▒▒▒▒▒▒ ║
+║ Hit  90       Hit  93      ║
+║ Crit 1        Crit 1       ║
+║                            ║
+║ ────────────────────────── ║
+║ 25 dmg!  →  1              ║
+║             2 ←  3 dmg     ║
+║ ────────────────────────── ║
+║ 25 ×1     Total  3 ×1      ║
+║                            ║
+║ Vaporize ×1.5              ║
+║ · wet ground steams        ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+║                            ║
+╚════════════════════════════╝
+--- colours ---
+aaaaaaaaaabbbbbbbbbbaaaaaaaaaa
+acccccccccccccccccccccccccccca
+acdddddddddccccceeeeeeeeeeeeea
+acffffccccccccccfffffcccccccca
+acffccccfcggccccffccccfchcccca
+acgggggggggghhcchhhhhhhhhhhhca
+acfffcccccccccccfffcccccccccca
+acffffccccccccccffffccccccccca
+acccccccccccccccccccccccccccca
+acaaaaaaaaaaaaaaaaaaaaaaaaaaca
+acccccccbccfccfcccccccccccccca
+acccccccccccccfcfcccccccccccca
+acaaaaaaaaaaaaaaaaaaaaaaaaaaca
+acccccccccccfffffcccccccccccca
+acccccccccccccccccccccccccccca
+aciiiiiiiiiiiiicccccccccccccca
+aciiiiiiiiiiiiiiiiiiicccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+acccccccccccccccccccccccccccca
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+--- legend ---
+a = fg:panel_border bg:panel_bg
+b = fg:text_highlight bg:panel_bg
+c = fg:text bg:panel_bg
+d = fg:player bg:panel_bg
+e = fg:enemy bg:panel_bg
+f = fg:text_dim bg:panel_bg
+g = fg:hp_high bg:panel_bg
+h = fg:hp_low bg:panel_bg
+i = fg:effect bg:panel_bg

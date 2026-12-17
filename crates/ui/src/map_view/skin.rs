@@ -13,9 +13,10 @@ use trpg_core::{Grid, TerrainId};
 use super::darkness::{InTheDark, Look, Night};
 use super::glyph::{GLYPH, GlyphUnits};
 use super::playdate::{ONE_BIT, OneBitUnits};
-use super::scene::{MapScene, TerrainLooks, UnitView, dark};
+use super::scene::{MapScene, TerrainLooks, UnitView, dark, states};
 use super::sprite::SpriteUnits;
 use super::sprite::drift::Drift;
+use super::states::{Grounds, OnTheGround};
 use crate::glyph_buffer::{GlyphBuffer, Rect};
 use crate::screen::Ctx;
 use crate::settings::{MapZoom, RangeStyle, ThreatArrows};
@@ -228,15 +229,17 @@ impl MapSkin {
             None => self.grid.as_ref(),
         };
         // engine-friction: engine#3286
-        // A dark floor's layers are this game's to paint (1278).
+        // A dark floor's layers (1278) and the element states (1440) are
+        // this game's to paint.
         let mut lit = None;
-        let night = if scene.ranges.iter().any(|l| dark::is_dark(l.kind)) {
+        let ours = |k| dark::is_dark(k) || states::is_state(k);
+        let (night, grounds) = if scene.ranges.iter().any(|l| ours(l.kind)) {
             let mut rest = scene.clone();
-            let night = Night::take(&mut rest);
+            let taken = (Night::take(&mut rest), Grounds::take(&mut rest));
             lit = Some(rest);
-            night
+            taken
         } else {
-            None
+            (None, None)
         };
         let scene = lit.as_ref().unwrap_or(scene);
         let look = match &self.units {
@@ -246,17 +249,29 @@ impl MapSkin {
             Units::Sprite(_) => Look::Pictures { ground_from },
         };
         with_looks(ctx, |looks| {
-            let mut paint = |units: &dyn UnitPainter<UnitView>| match &night {
-                Some(night) => {
-                    let dark = InTheDark {
-                        units,
-                        night,
-                        look,
-                        ctx,
-                    };
-                    grid.paint(looks, scene, area, &dark, buf);
+            let mut paint = |units: &dyn UnitPainter<UnitView>| {
+                let on_ground = grounds.as_ref().map(|grounds| OnTheGround {
+                    units,
+                    grounds,
+                    look,
+                    palette: &ctx.palette,
+                });
+                let units: &dyn UnitPainter<UnitView> = match &on_ground {
+                    Some(g) => g,
+                    None => units,
+                };
+                match &night {
+                    Some(night) => {
+                        let dark = InTheDark {
+                            units,
+                            night,
+                            look,
+                            ctx,
+                        };
+                        grid.paint(looks, scene, area, &dark, buf);
+                    }
+                    None => grid.paint(looks, scene, area, units, buf),
                 }
-                None => grid.paint(looks, scene, area, units, buf),
             };
             match &self.units {
                 Units::Glyph => paint(&GlyphUnits {

@@ -4295,6 +4295,7 @@ mod village;
 pub use actions::ActionKind;
 use arts::{ArtStrike, ArtUse, check_arts_allowed};
 pub use arts::{AttackPreview, PlannedMove, StrikePreview};
+pub use elements::{TileAfter, TileReactionPreview};
 pub use marks::ReactionPreview;
 pub use sight::{Amount, Compass, HINT_REACH, Hint, Nearness, SIGHT_RADIUS, centre, in_sight};
 pub use skills::StatCard;

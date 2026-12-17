@@ -18,6 +18,7 @@ fn brigand(id: u32, pos: Pos) -> UnitView {
         fight: crate::map_view::scene::Fight::In,
         hp: (20, 30),
         effects: UnitEffects::default(),
+        mark: None,
         fade: 0.0,
         highlight: false,
         facing: Facing::Down,
@@ -357,14 +358,105 @@ fn to_text_names_every_side() {
 fn a_unit_on_no_side_keeps_who_and_where_it_is() {
     let mut u = brigand(7, p(2, 3));
     u.acted = true;
+    u.mark = Some(Element::Fire);
     u.effects = UnitEffects {
         bonus: true,
         penalty: true,
     };
     let placed = u.clone().on_no_side();
     assert!(!placed.sided && !placed.acted && !placed.has_effect());
+    assert_eq!(placed.mark, None);
     assert_eq!(
         (placed.id, placed.pos, &placed.label),
         (u.id, u.pos, &u.label)
+    );
+}
+
+/// A 4 × 2 map of plains from (0, 0), its first six tiles each in a state,
+/// and a seventh state past the 4 × 2 view (1440).
+fn stately_map(c: &crate::screen::Ctx) -> (MapScene, trpg_core::BattleMap) {
+    use trpg_core::{BattleMap, Grid, Phase, StateId, TileState};
+    let display = &c.game.content.terrain.display;
+    let plain = display.id_of("plain").unwrap();
+    let mut map = BattleMap::new("Plain", Grid::filled(6, 6, plain));
+    let tiles = [
+        (p(0, 0), "wet"),
+        (p(1, 0), "burning"),
+        (p(2, 0), "frozen"),
+        (p(3, 0), "steam"),
+        (p(0, 1), "charged"),
+        (p(1, 1), "oily"),
+        (p(5, 5), "wet"),
+    ];
+    for (pos, id) in tiles {
+        let state = TileState {
+            state: StateId::new(id),
+            side: Phase::Player,
+            rounds_left: Some(2),
+        };
+        map.states.states.insert(pos, state);
+    }
+    let mut scene = MapScene::new(p(0, 0), (4, 2));
+    for tile in &mut scene.tiles {
+        tile.terrain = Some(plain);
+    }
+    (scene, map)
+}
+
+#[test]
+fn the_six_states_and_a_marked_unit_are_in_the_scenes_text() {
+    let c = ctx();
+    let (mut scene, map) = stately_map(&c);
+    states::lay(&mut scene, &map);
+    scene.tint([p(0, 0), p(3, 1)], range::MOVE);
+    let mut marked = brigand(4, p(2, 1));
+    marked.mark = Some(Element::Fire);
+    scene.push_unit(marked);
+    let text = scene.to_text(&TerrainLooks(&c.game.content.terrain.display));
+    insta::assert_snapshot!("six_states_and_a_mark", text);
+    assert!(text.contains("#4 Br enemy brigand (2,1) hp 20/30 mark=fire"));
+    for (pos, id) in [(p(0, 0), "wet"), (p(3, 0), "steam"), (p(1, 1), "oily")] {
+        assert_eq!(states::at(&scene, pos), Some(id));
+    }
+    // Past the view: not laid.
+    assert!(scene.ranges.iter().all(|l| !l.tiles.contains(&p(5, 5))));
+    assert_eq!(states::at(&scene, p(3, 1)), None);
+}
+
+#[test]
+fn a_tile_cast_being_aimed_shows_the_state_it_would_leave() {
+    let c = ctx();
+    let (mut scene, map) = stately_map(&c);
+    states::lay(&mut scene, &map);
+    scene.tint([p(3, 1)], range::MOVE);
+    // Ice on the wet tile: frozen instead, its old state's layer gone.
+    states::show(&mut scene, p(0, 0), Some("frozen"));
+    assert_eq!(states::at(&scene, p(0, 0)), Some("frozen"));
+    assert!(scene.ranges.iter().all(|l| l.kind != states::WET));
+    // Every other tile keeps its state, and the ranges stay.
+    assert_eq!(states::at(&scene, p(3, 0)), Some("steam"));
+    assert_eq!(states::at(&scene, p(1, 1)), Some("oily"));
+    assert_eq!(scene.tinted(range::MOVE), [p(3, 1)]);
+    // Water on the burning tile puts it out and leaves it wet.
+    states::show(&mut scene, p(1, 0), Some("wet"));
+    assert_eq!(states::at(&scene, p(1, 0)), Some("wet"));
+    // A cast that clears the state.
+    states::show(&mut scene, p(3, 0), None);
+    assert_eq!(states::at(&scene, p(3, 0)), None);
+    assert!(scene.ranges.iter().all(|l| l.kind != states::STEAM));
+    // A state the game doesn't draw (none such today) shows nothing.
+    states::show(&mut scene, p(3, 1), Some("mud"));
+    assert_eq!(states::at(&scene, p(3, 1)), None);
+}
+
+#[test]
+fn a_mark_is_in_a_units_line_after_its_effects() {
+    let mut u = brigand(4, p(0, 2));
+    u.effects.penalty = true;
+    u.mark = Some(Element::Lightning);
+    u.fade = 0.5;
+    assert_eq!(
+        unit_text(&u),
+        "#4 Br enemy brigand (0,2) hp 20/30 penalty mark=lightning fade=0.50"
     );
 }

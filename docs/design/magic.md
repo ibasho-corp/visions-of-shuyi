@@ -908,7 +908,8 @@ floors (1278).
   decided by 1442 (*Who carries which element*), with its own open
   questions there.
 - The pictures of the states, the marks on units and the reactions in
-  the picture look (1440, with Nick, from bought art).
+  the picture look: decided by 1440 (`look-and-feel.md`, *Element
+  states, marks and reactions on the map*).
 - Forged weapons' traits (1434).
 
 ## White magic (healing)

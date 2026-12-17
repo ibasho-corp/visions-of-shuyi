@@ -1,0 +1,11 @@
+---
+source: crates/ui/src/map_view/scene/tests.rs
+expression: text
+---
+origin (0,0) size 4x2
+   0: plain+~m plain+^ plain+= plain+%
+   1: plain+# plain+& plain plain+m
+units 1
+  #4 Br enemy brigand (2,1) hp 20/30 mark=fire
+cursor -
+path -

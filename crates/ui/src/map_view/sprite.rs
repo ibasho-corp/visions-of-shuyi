@@ -284,6 +284,7 @@ pub(crate) mod tests {
             fight: crate::map_view::scene::Fight::In,
             hp: (30, 30),
             effects: UnitEffects::default(),
+            mark: None,
             fade: 0.0,
             highlight: false,
             facing: Facing::Down,
@@ -478,6 +479,7 @@ pub(crate) mod tests {
                     bonus: _,
                     penalty: _,
                 },
+            mark: _, // the picture of a mark is 1536's
             fade: _,
             highlight: _,
             facing: _,

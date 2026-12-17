@@ -1188,3 +1188,100 @@ fn a_counter_that_freezes_the_attackers_tile_doesnt_root_it() {
         "{events:?}"
     );
 }
+
+// ---- Previews (1440) -----------------------------------------------------
+
+#[test]
+fn a_tile_casts_preview_is_what_casting_it_leaves_and_changes_nothing() {
+    let s = field(with(emap(&FIELD), &[(T, "wet")]), caster());
+    let at = s.unit(UnitId(1)).unwrap().pos;
+    let frost = UnitAction::Cast {
+        spell: SpellId::new("frost"),
+        target: CastTarget::Tile(T),
+        active: None,
+    };
+    let cmd = Command::act(UnitId(1), at, frost);
+    let preview = s.preview_tiles(&cmd);
+    assert_eq!(
+        preview,
+        [TileAfter {
+            pos: T,
+            terrain: PLAIN,
+            state: Some(sid("frozen")),
+        }]
+    );
+    // Nothing changed.
+    assert_eq!(state(&s, T), Some(sid("wet")));
+    // Cast for real: the map is what the preview said.
+    let mut real = s.clone();
+    real.apply(&cmd).unwrap();
+    assert_eq!(
+        (tile(&real, T), state(&real, T)),
+        (PLAIN, Some(sid("frozen")))
+    );
+    // A command it would refuse (out of range), or no `Act`: no tiles.
+    let far = UnitAction::Cast {
+        spell: SpellId::new("frost"),
+        target: CastTarget::Tile(p(7, 0)),
+        active: None,
+    };
+    assert_eq!(s.preview_tiles(&Command::act(UnitId(1), at, far)), []);
+    assert_eq!(s.preview_tiles(&Command::EndPhase), []);
+}
+
+#[test]
+fn a_blaze_previews_every_oily_tile_it_would_set_burning() {
+    let oil = [(T, "oily"), (p(3, 2), "oily"), (p(4, 2), "oily")];
+    let s = field(with(emap(&FIELD), &oil), caster());
+    let at = s.unit(UnitId(1)).unwrap().pos;
+    let fire = UnitAction::Cast {
+        spell: SpellId::new("fire"),
+        target: CastTarget::Tile(T),
+        active: None,
+    };
+    let tiles: Vec<Pos> = s
+        .preview_tiles(&Command::act(UnitId(1), at, fire))
+        .into_iter()
+        .map(|t| t.pos)
+        .collect();
+    assert_eq!(tiles, [T, p(3, 2), p(4, 2)]);
+}
+
+#[test]
+fn an_attacks_preview_names_the_tile_its_hit_would_react_with() {
+    let units = vec![
+        mage(1, Faction::Player, p(0, 2)),
+        unit(2, Faction::Enemy, T),
+    ];
+    let s = field(with(emap(&FIELD), &[(T, "wet")]), units);
+    let fire = UnitAction::Cast {
+        spell: SpellId::new("fire"),
+        target: CastTarget::Unit(UnitId(2)),
+        active: None,
+    };
+    let preview = super::art::preview(&s, 1, p(0, 2), &fire);
+    assert_eq!(
+        preview.tiles,
+        [TileReactionPreview {
+            by: UnitId(1),
+            pos: T,
+            element: Element::Fire,
+            state: Some(sid("wet")),
+            terrain: PLAIN,
+            effects: vec![crate::element::ReactionEffect::Set(sid("steam"))],
+        }]
+    );
+    // A plain sword hit has no element: no tile reacts.
+    let sword = UnitAction::Attack {
+        target: UnitId(2),
+        slot: 0,
+        active: None,
+        art: None,
+    };
+    let units = vec![
+        unit(1, Faction::Player, p(1, 2)),
+        unit(2, Faction::Enemy, T),
+    ];
+    let s = field(with(emap(&FIELD), &[(T, "wet")]), units);
+    assert_eq!(super::art::preview(&s, 1, p(1, 2), &sword).tiles, []);
+}

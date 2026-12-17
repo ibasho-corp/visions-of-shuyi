@@ -92,7 +92,7 @@ pub fn tag_names(words: Words<'_>, tags: UnitTags) -> Vec<&str> {
 }
 
 /// The name of an element (`Fire`).
-fn element_name(words: Words<'_>, element: Element) -> &str {
+pub fn element_name(words: Words<'_>, element: Element) -> &str {
     words.text(match element {
         Element::Fire => "battle.element.fire",
         Element::Ice => "battle.element.ice",

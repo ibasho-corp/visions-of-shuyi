@@ -44,8 +44,39 @@ use crate::magic::Element;
 use crate::prelude::*;
 use crate::skill::{EffectSource, TimedEffect, TimedMods};
 use crate::stats::StatValue;
-use crate::terrain::TerrainTable;
+use crate::terrain::{TerrainId, TerrainTable};
 use crate::unit::UnitId;
+
+/// A tile an elemental hit would react with, for the forecast (1440): who
+/// strikes, the tile, what it would meet there and what the row would do,
+/// if the strike hits ([`BattleState::preview_attack`]'s `tiles`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TileReactionPreview {
+    /// Who strikes.
+    pub by: UnitId,
+    /// The tile of the unit it hits.
+    pub pos: Pos,
+    /// The strike's element.
+    pub element: Element,
+    /// The state it meets there (`None`: a terrain, or open ground).
+    pub state: Option<StateId>,
+    /// The tile's terrain.
+    pub terrain: TerrainId,
+    /// What the row does, in order.
+    pub effects: Vec<ReactionEffect>,
+}
+
+/// A tile's terrain and stored state after a command previewed by
+/// [`BattleState::preview_tiles`] (1440).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TileAfter {
+    /// The tile.
+    pub pos: Pos,
+    /// Its terrain after.
+    pub terrain: TerrainId,
+    /// Its stored state after (`None`: none of its own).
+    pub state: Option<StateId>,
+}
 
 /// An element meeting a tile: what it is, whose it is and where from.
 #[derive(Debug, Clone, Copy)]
@@ -98,6 +129,67 @@ impl BattleState {
 
     fn elements(&self) -> &ElementRules {
         &self.tables.terrain.elements
+    }
+
+    /// The tiles `cmd` would change, without doing it: each tile whose
+    /// terrain or stored element state it would change, in map order, with
+    /// both after it; empty for a command [`Self::apply`] would refuse or
+    /// that isn't an `Act`. For a tile cast being aimed (1440): a dry run
+    /// on a copy of the battle, which a tile cast's rolls never reach.
+    pub fn preview_tiles(&self, cmd: &super::Command) -> Vec<TileAfter> {
+        if !matches!(cmd, super::Command::Act { .. }) {
+            return Vec::new();
+        }
+        let mut copy = self.clone();
+        if copy.apply(cmd).is_err() {
+            return Vec::new();
+        }
+        let (before, after) = (&self.map, &copy.map);
+        let stored = |m: &'_ crate::map::BattleMap, pos| {
+            m.states
+                .states
+                .get(&pos)
+                .map(|s: &TileState| s.state.clone())
+        };
+        before
+            .tiles
+            .positions()
+            .filter_map(|pos| {
+                let terrain = *after.tiles.get(pos)?;
+                let state = stored(after, pos);
+                let same = before.tiles.get(pos) == Some(&terrain) && stored(before, pos) == state;
+                (!same).then_some(TileAfter {
+                    pos,
+                    terrain,
+                    state,
+                })
+            })
+            .collect()
+    }
+
+    /// What `by`'s hit of `element` on the unit standing on `pos` would do
+    /// to that tile, if it hit: the row it would meet there, for the
+    /// forecast (1440). `None` with no element or no row.
+    pub(super) fn preview_tile_reaction(
+        &self,
+        by: UnitId,
+        element: Element,
+        pos: Pos,
+    ) -> Option<TileReactionPreview> {
+        if element == Element::None {
+            return None;
+        }
+        let (state, effects) =
+            self.elements()
+                .reaction(element, &self.map, &self.tables.terrain, pos)?;
+        Some(TileReactionPreview {
+            by,
+            pos,
+            element,
+            state: state.cloned(),
+            terrain: *self.map.tiles.get(pos)?,
+            effects: effects.to_vec(),
+        })
     }
 
     /// Whether `element` has a reaction with tile `pos`.

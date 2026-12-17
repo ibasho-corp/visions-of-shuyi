@@ -92,7 +92,8 @@ pick) goes in the Completion notes under `### For the Act 1 playtest
 - A class list for the new vows (the writer's).
 - Putting elements into Act 1's battles and rebalancing them (1444).
 - Forged weapons' traits (1434).
-- The element's mark on the battle map and its picture (1440).
+- The element's mark on the battle map and beside this line (1537; the
+  pictures 1440 picked, drawn by 1536).
 
 ## Implementation steps
 
