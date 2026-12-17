@@ -141,6 +141,7 @@ pub(crate) fn unit(faction: Faction, pos: Pos) -> UnitView {
         fight: crate::map_view::scene::Fight::In,
         hp: (30, 30),
         effects: UnitEffects::default(),
+        mark: None,
         fade: 0.0,
         highlight: false,
         facing: Facing::Down,

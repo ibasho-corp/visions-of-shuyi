@@ -78,6 +78,7 @@ fn cast_unit(ctx: &Ctx, member: &CastMember, lead: &LeadProfile) -> UnitView {
         fight: crate::map_view::scene::Fight::In,
         hp: (1, 1),
         effects: UnitEffects::default(),
+        mark: None,
         fade: 0.0,
         highlight: false,
         facing: facing_of(member.facing),

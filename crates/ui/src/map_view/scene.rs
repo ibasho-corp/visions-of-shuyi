@@ -12,7 +12,9 @@ use shuyi_ui::grid::scene::MapUnit;
 use shuyi_ui::grid::skin::{TerrainGlyphs, Terrains};
 use trpg_content::terrain::TerrainDisplayTable;
 use trpg_core::skill::TimedMods;
-use trpg_core::{CharacterId, ClassId, Defeat, Faction, Pos, StatValue, TerrainId, Unit, UnitId};
+use trpg_core::{
+    CharacterId, ClassId, Defeat, Element, Faction, Pos, StatValue, TerrainId, Unit, UnitId,
+};
 
 pub use shuyi_ui::grid::scene::{
     CursorStyle, CursorView, RangeLayer, RangeName, ThreatView, TileView,
@@ -136,6 +138,109 @@ pub mod dark {
     }
 }
 
+// engine-friction: engine#3286
+/// The element states the battle map's tiles hold (ticket 1091; `magic.md`,
+/// *Element states on tiles*; how they look: `look-and-feel.md`, *Element
+/// states, marks and reactions on the map*), as layers of the scene beside
+/// the [`range`]s and [`dark`]'s. Not ranges: this game's skins paint them
+/// ([`MapSkin`](super::MapSkin) takes them off the scene before the kit's
+/// skin paints the rest). Only a state a tile holds of its own: the one its
+/// terrain always holds (water is wet, ice frozen, a burning tile burns) is
+/// the terrain's picture. The scene's text marks them `~` wet, `^`
+/// burning, `=` frozen, `%` steam, `#` charged and `&` oily.
+pub mod states {
+    use crate::prelude::*;
+
+    use shuyi_ui::grid::scene::{MapScene, RangeLayer, RangeName};
+    use trpg_core::{BattleMap, Pos};
+
+    /// Wet ground.
+    pub const WET: RangeName = RangeName("~wet");
+    /// A tile that burns longer than its fire (Oil on a fire).
+    pub const BURNING: RangeName = RangeName("^burning");
+    /// Frozen wet ground.
+    pub const FROZEN: RangeName = RangeName("=frozen");
+    /// Steam.
+    pub const STEAM: RangeName = RangeName("%steam");
+    /// Charged wet ground.
+    pub const CHARGED: RangeName = RangeName("#charged");
+    /// Oily ground.
+    pub const OILY: RangeName = RangeName("&oily");
+
+    /// Every state's layer, by the state's id in `elements.ron`.
+    pub const ALL: [(&str, RangeName); 6] = [
+        ("wet", WET),
+        ("burning", BURNING),
+        ("frozen", FROZEN),
+        ("steam", STEAM),
+        ("charged", CHARGED),
+        ("oily", OILY),
+    ];
+
+    /// The layer of state `id`, if it is one of the six.
+    pub fn kind(id: &str) -> Option<RangeName> {
+        ALL.iter().find(|(s, _)| *s == id).map(|&(_, k)| k)
+    }
+
+    /// The state id of layer `kind`, if it is a state's.
+    pub fn id(kind: RangeName) -> Option<&'static str> {
+        ALL.iter().find(|&&(_, k)| k == kind).map(|&(s, _)| s)
+    }
+
+    /// Whether `kind` is a state's layer.
+    pub fn is_state(kind: RangeName) -> bool {
+        id(kind).is_some()
+    }
+
+    /// Lays the states stored on `map`'s tiles on `scene`, under the
+    /// ranges laid after it.
+    pub fn lay(scene: &mut MapScene<super::UnitView>, map: &BattleMap) {
+        for (state, kind) in ALL {
+            let tiles = map.states.states.iter();
+            let on = tiles.filter(|(_, s)| s.state.0 == state).map(|(&p, _)| p);
+            let shown: Vec<Pos> = on.filter(|&p| scene.contains(p)).collect();
+            if !shown.is_empty() {
+                scene.tint(shown, kind);
+            }
+        }
+    }
+
+    /// Shows tile `pos` holding state `id` instead (`None`: none): what a
+    /// tile cast being aimed would leave there.
+    pub fn show(scene: &mut MapScene<super::UnitView>, pos: Pos, id: Option<&str>) {
+        for layer in scene.ranges.iter_mut().filter(|l| is_state(l.kind)) {
+            layer.tiles.retain(|&p| p != pos);
+        }
+        scene
+            .ranges
+            .retain(|l| !is_state(l.kind) || !l.tiles.is_empty());
+        if let Some(kind) = id.and_then(kind) {
+            match scene.ranges.iter_mut().find(|l| l.kind == kind) {
+                Some(layer) => layer.tiles.push(pos),
+                None => scene.ranges.insert(0, RangeLayer::new(kind, vec![pos])),
+            }
+        }
+    }
+
+    /// The state shown on `pos`, by its id.
+    pub fn at<U>(scene: &MapScene<U>, pos: Pos) -> Option<&'static str> {
+        let layer = scene
+            .ranges
+            .iter()
+            .find(|l| is_state(l.kind) && l.tiles.contains(&pos));
+        layer.and_then(|l| id(l.kind))
+    }
+
+    /// `scene`'s state layers, taken off it.
+    pub fn take<U>(scene: &mut MapScene<U>) -> Vec<RangeLayer> {
+        let (states, rest) = core::mem::take(&mut scene.ranges)
+            .into_iter()
+            .partition(|l| is_state(l.kind));
+        scene.ranges = rest;
+        states
+    }
+}
+
 /// This game's terrains, as the kit's skins and the scene's text look them
 /// up: their string ids, glyphs and colour names.
 #[derive(Debug, Clone, Copy)]
@@ -213,6 +318,8 @@ pub struct UnitView {
     pub hp: (StatValue, StatValue),
     /// The kinds of timed effect (0412) it is under.
     pub effects: UnitEffects,
+    /// The element a hit left on it (1439), if any: its mark.
+    pub mark: Option<Element>,
     /// How far it has fallen (0404): `0` = standing … `1` = gone.
     pub fade: f32,
     /// Whether it is picked out right now: a battle note on screen is
@@ -274,6 +381,7 @@ impl UnitView {
                 bonus: unit.effects.iter().any(|e| !hinders(&e.mods)),
                 penalty: unit.effects.iter().any(|e| hinders(&e.mods)),
             },
+            mark: unit.mark.map(|m| m.element),
             fade: 0.0,
             highlight: false,
             facing: Facing::Down,
@@ -292,6 +400,7 @@ impl UnitView {
             sided: false,
             acted: false,
             effects: UnitEffects::default(),
+            mark: None,
             ..self
         }
     }
@@ -354,7 +463,7 @@ pub fn hinders(mods: &TimedMods) -> bool {
 }
 
 /// A unit's line in [`MapScene::to_text`](shuyi_ui::grid::MapScene::to_text):
-/// `#4 Br enemy brigand (7,3) hp 20/30 acted bonus penalty fade=0.25`
+/// `#4 Br enemy brigand (7,3) hp 20/30 acted bonus penalty mark=fire fade=0.25`
 /// (`down` after `acted` for a unit that is down).
 /// A unit of a named character has it in brackets after its class,
 /// `bonus` or `penalty` (or both) if it is under a timed effect, and
@@ -389,6 +498,9 @@ fn unit_text(u: &UnitView) -> String {
     if u.effects.penalty {
         text.push_str(" penalty");
     }
+    if let Some(e) = u.mark {
+        let _ = write!(text, " mark={}", element_name(e));
+    }
     if u.fade > 0.0 {
         let _ = write!(text, " fade={:.2}", u.fade);
     }
@@ -412,6 +524,20 @@ fn unit_text(u: &UnitView) -> String {
         text.push_str(" no-side");
     }
     text
+}
+
+/// `element`'s name in the scene's text.
+// check-text: not player text (the scene as text, for tests)
+pub const fn element_name(element: Element) -> &'static str {
+    match element {
+        Element::Fire => "fire",
+        Element::Ice => "ice",
+        Element::Water => "water",
+        Element::Lightning => "lightning",
+        Element::Wind => "wind",
+        Element::Oil => "oil",
+        Element::None => "none",
+    }
 }
 
 #[cfg(test)]

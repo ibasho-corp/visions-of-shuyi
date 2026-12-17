@@ -8,7 +8,9 @@
 //! the target's affinity (0410) is marked: as effective on the strikes for
 //! Weak (as any effective attack), `(resist)` or `heals N` for the
 //! striker. A strike effective by its weapon kind's trait gets a note that
-//! says why (`Spear ×2 vs Mounted`, ticket 0489). All numbers come from [`AttackPreview`]; nothing is computed
+//! says why (`Spear ×2 vs Mounted`, ticket 0489). The reactions it would
+//! set off come first among the notes, one line a side
+//! ([`reactions`], ticket 1440). All numbers come from [`AttackPreview`]; nothing is computed
 //! here. [`view`] says what it shows; the battle skin paints it
 //! (ADR-0054).
 
@@ -111,7 +113,9 @@ pub fn view((state, words): (&BattleState, Words<'_>), t: &Targeting) -> Option<
         .defender
         .is_none()
         .then(|| words.text("battle.forecast.no_counter").to_owned());
-    let mut notes = notes(words, p);
+    // The reactions first: they change what the numbers mean (1440).
+    let mut notes = reactions::reaction_notes((state, words), p, attacker.id);
+    notes.extend(self::notes(words, p));
     for effect in kind_effects(state, t) {
         let note = effect_note((state, words), effect);
         if !notes.contains(&note) {
@@ -365,5 +369,8 @@ pub fn strike_text(words: Words<'_>, s: &PlannedStrike) -> String {
     }
 }
 
+mod reactions;
 #[cfg(test)]
 pub(crate) mod tests;
+
+pub use reactions::reaction_name;

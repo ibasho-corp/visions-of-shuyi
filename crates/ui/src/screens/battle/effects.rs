@@ -18,7 +18,8 @@ use crate::settings::AnimSpeed;
 /// How long a tile flashes when its terrain changes, in seconds. *Tunable.*
 pub const TERRAIN_FLASH_S: f32 = 0.4;
 
-/// A tile whose terrain just changed (a tile cast, a fire burning out): it
+/// A tile whose terrain or element state just changed (a tile cast, a fire
+/// burning out, a reaction, a state ending: 1440): it
 /// flashes for [`TERRAIN_FLASH_S`] seconds.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TerrainFlash {
@@ -145,10 +146,18 @@ impl Effects {
             }),
             _ => None,
         }));
-        self.flashes.extend(events.iter().filter_map(|e| match *e {
-            Event::TerrainChanged { pos, .. } => Some(TerrainFlash { pos, t: 0.0 }),
-            _ => None,
-        }));
+        // A tile flashes once when its terrain or its element state (1440)
+        // changes, once however many of them change together.
+        let mut changed: Vec<Pos> = Vec::new();
+        for e in events {
+            if let Event::TerrainChanged { pos, .. } | Event::TileStateChanged { pos, .. } = *e
+                && !changed.contains(&pos)
+            {
+                changed.push(pos);
+            }
+        }
+        let flashes = changed.into_iter().map(|pos| TerrainFlash { pos, t: 0.0 });
+        self.flashes.extend(flashes);
     }
 
     /// Ages the heal and burn numbers and the terrain flashes by `dt`

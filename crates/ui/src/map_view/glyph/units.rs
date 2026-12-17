@@ -1,7 +1,9 @@
 //! How the glyph skin draws a unit (ADR-0018, `docs/design/look-and-feel.md`):
 //! its two-letter map label in its faction colour on the terrain background,
 //! dimmed once it has acted (the label keeps its case), and a 2-px HP bar
-//! along the bottom of its tile, one pixel in from each side. A unit on no
+//! along the bottom of its tile, one pixel in from each side; a unit an
+//! element marks (1440) has a square of its colour in the tile's top-left
+//! corner ([`mark_rect`]). A unit on no
 //! side ([`sided`](UnitView::sided) false, someone on a conversation's
 //! place) has its label in the text colour and no HP bar.
 
@@ -12,6 +14,7 @@ use crate::color::{Palette, UiColor};
 use crate::glyph_buffer::{Cell, GlyphBuffer, Layer, Overlay, Rect};
 use crate::map_view::grid::CELL_PX;
 use crate::map_view::scene::UnitView;
+use crate::map_view::states::{mark_color, mark_rect};
 use crate::screens::battle::units::{faction_color, hp_fill};
 
 /// How far the HP bar stops short of each side of its tile, in pixels, so
@@ -116,6 +119,16 @@ pub fn draw_unit(buf: &mut GlyphBuffer, palette: &Palette, unit: &UnitView, x: i
     // An empty part (full or zero HP) is dropped by `add_overlay`.
     buf.add_overlay(bar(px, width, color));
     buf.add_overlay(bar(px + width, HP_BAR_W - width, UiColor::Black));
+    // The element a hit left on it (1440): a square of its colour in the
+    // tile's top-left corner.
+    let mark = unit
+        .mark
+        .and_then(mark_color)
+        .and_then(|c| palette.lookup(c));
+    if let Some(color) = mark {
+        let color = color.lerp(tile_bg, k);
+        buf.add_overlay(Overlay::new(mark_rect((x, y)), color, Layer::Over));
+    }
 }
 
 /// How strongly `unit` flashes, in `0..=1` (`0` if not a number).

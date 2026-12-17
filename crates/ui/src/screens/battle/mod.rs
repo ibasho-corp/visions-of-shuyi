@@ -111,7 +111,7 @@ use crate::audio::{MenuSound, SoundId};
 use crate::frames;
 use crate::glyph_buffer::GlyphBuffer;
 use crate::input::Action;
-use crate::map_view::scene::keg;
+use crate::map_view::scene::{keg, states};
 use crate::map_view::sprite::drift::Drift;
 use crate::map_view::{CursorView, MapScene, MapSkin, Place, UnitView, range};
 use crate::screen::{
@@ -1993,6 +1993,7 @@ impl BattleScreen {
         scene.clock_ms = clock_ms(ctx);
         scene.look.clone_from(&self.look);
         keg::lay(&mut scene, &self.state);
+        states::lay(&mut scene, self.state.map());
         for flash in &self.effects.flashes {
             if let Some(tile) = scene.tile_mut(flash.pos) {
                 tile.flashes.push(flash.strength());
@@ -2090,6 +2091,18 @@ impl BattleScreen {
                 for (pos, becomes) in t.tile_changes(&self.state) {
                     if let Some(tile) = scene.tile_mut(pos) {
                         tile.becomes = Some(becomes);
+                    }
+                }
+                // The tile under the cursor: what the cast would really
+                // leave, reactions too, its element state among it (1440).
+                for after in t.after() {
+                    if !scene.contains(after.pos) {
+                        continue;
+                    }
+                    states::show(scene, after.pos, after.state.as_ref().map(|s| s.0.as_str()));
+                    let now = self.state.map().tiles.get(after.pos).copied();
+                    if let Some(tile) = scene.tile_mut(after.pos) {
+                        tile.becomes = (now != Some(after.terrain)).then_some(after.terrain);
                     }
                 }
             }

@@ -57,7 +57,8 @@ pub use battle::{
     ActionKind, Amount, AttackPreview, BattleNote, BattleSetup, BattleState, Burning, CastTarget,
     Command, CommandError, Destination, Event, GameMode, HouseState, Leftovers, Objective, Outcome,
     PendingMove, Phase, PlannedMove, ReactionPreview, Reinforcement, SellFrom, ShopTxn, StatCard,
-    StrikePreview, TileRect, Trigger, TriggerWhen, Turn, UnitAction, Village, VillageGoal, Who,
+    StrikePreview, TileAfter, TileReactionPreview, TileRect, Trigger, TriggerWhen, Turn,
+    UnitAction, Village, VillageGoal, Who,
 };
 pub use battle::{Compass, HINT_REACH, Hint, Nearness, SIGHT_RADIUS, in_sight};
 pub use camp::CampEvent;

@@ -1526,8 +1526,9 @@ fn harness_fire_on_a_frozen_tile_melts_it() {
     assert_eq!(h.cursor_tile(), Some(p(1, 6)));
     h.keys("Down");
     assert_eq!(h.cursor_tile(), Some(p(5, 6)));
-    // A reaction isn't drawn ahead (1440 shows it): the ice looks itself.
-    assert_eq!(shown_tile(&h, 5, 6), "ice");
+    // Aimed, the tile shows what the cast would leave (1440): it melts.
+    assert_eq!(shown_tile(&h, 5, 6), "water");
+    assert!(shows(h.game().buffer(), "Ice → Water"));
     h.keys("f");
     h.wait(3.0);
     // The ice melts back to the water a map's own ice lies over.
@@ -1535,6 +1536,47 @@ fn harness_fire_on_a_frozen_tile_melts_it() {
     let state = h.battle().unwrap().state();
     assert_eq!(state.tile_state(p(5, 6)).map(|s| s.0.as_str()), Some("wet"));
     assert_eq!(state.unit(MAGE).unwrap().spells.uses_left(&sid("fire")), 9);
+}
+
+/// Ticket 1440: aiming Frost at wet ground shows it frozen, ahead, and
+/// the preview line says so; casting makes it so.
+#[test]
+fn harness_aiming_ice_at_a_wet_tile_shows_it_frozen() {
+    use crate::map_view::scene::states;
+    // The Quick Battle with wet ground at (5, 6), two tiles right of the mage.
+    let c = ctx();
+    let (mut map, units) = quick_units(&c);
+    let wet = trpg_core::TileState {
+        state: trpg_core::StateId::new("wet"),
+        side: Phase::Player,
+        rounds_left: None,
+    };
+    map.states.states.insert(p(5, 6), wet);
+    let state = battle_with(&c, map, units, Objective::Rout { turn_limit: None });
+    let mut h = Harness::with_screen(Box::new(BattleScreen::new(state)));
+    // The mage, Magic, Frost (below Fire and Fire + Overcast); then on to
+    // the wet tile.
+    h.keys("Down f f Up Up f Down Down f");
+    let mut presses = 0;
+    while h.cursor_tile() != Some(p(5, 6)) {
+        h.keys("Down");
+        presses += 1;
+        assert!(presses < 20, "Frost can't reach (5, 6)");
+    }
+    let shown = |h: &Harness| states::at(&h.map_scene().unwrap(), p(5, 6));
+    assert_eq!(shown(&h), Some("frozen"));
+    assert!(shows(h.game().buffer(), "Wet ground → Frozen ground"));
+    // Still wet until it is cast.
+    let state = h.battle().unwrap().state();
+    assert_eq!(state.tile_state(p(5, 6)).map(|s| s.0.as_str()), Some("wet"));
+    h.keys("f");
+    h.wait(3.0);
+    assert_eq!(shown(&h), Some("frozen"));
+    let state = h.battle().unwrap().state();
+    assert_eq!(
+        state.tile_state(p(5, 6)).map(|s| s.0.as_str()),
+        Some("frozen")
+    );
 }
 
 #[test]
@@ -2041,4 +2083,50 @@ fn a_wide_spell_name_keeps_the_spell_and_equip_columns_in_line() {
     let equip = texts(&equip_menu(&s, words, MAGE, &equip_choices(&s, MAGE)));
     assert!(equip[0].starts_with("* 姝怡"), "{equip:?}");
     assert_eq!(column(&equip, "Mt"), [9, 9], "{equip:?}");
+}
+
+// ---- Reactions in the forecast and the aim (1440) ---------------------------------
+
+/// [`field`], with `states` on its tiles from the start.
+fn field_with(c: &Ctx, states: &[(Pos, &str)]) -> BattleState {
+    let (mut map, mut units) = quick_units(c);
+    for &(pos, id) in states {
+        let state = trpg_core::TileState {
+            state: trpg_core::StateId::new(id),
+            side: Phase::Player,
+            rounds_left: None,
+        };
+        map.states.states.insert(pos, state);
+    }
+    units[7].pos = p(0, 4);
+    units[6].pos = p(1, 4);
+    units[3].pos = p(2, 4);
+    units[1].pos = p(0, 5);
+    units[2].pos = p(4, 6);
+    battle_with(c, map, units, Objective::Rout { turn_limit: None })
+}
+
+/// Fire on the frost elemental standing on wet ground: it counts as marked
+/// with Water, so Fire vaporizes it, and the wet ground steams; the
+/// forecast says so first.
+#[test]
+fn forecast_of_fire_on_a_unit_on_wet_ground_shows_the_reaction_snapshot() {
+    let mut c = ctx();
+    let state = field_with(&c, &[(p(1, 4), "wet")]);
+    let s = casting(&mut c, state, 0);
+    assert_eq!(targeting(&s).target(), on_unit(7));
+    let notes = forecast_of(&s, &c).notes;
+    assert_eq!(notes[..2], ["Vaporize ×1.5", "· wet ground steams"]);
+    assert_snapshot!(snap(&render(&s, &c), &c, SIDE_PANEL));
+}
+
+/// No state, no mark: no reaction line.
+#[test]
+fn a_forecast_with_no_reaction_has_no_reaction_line() {
+    let mut c = ctx();
+    let state = field(&c, 0);
+    let s = casting(&mut c, state, 0);
+    let notes = forecast_of(&s, &c).notes;
+    let reaction = |n: &String| n.starts_with('·') || n.starts_with("Counter");
+    assert!(!notes.iter().any(reaction), "{notes:?}");
 }
