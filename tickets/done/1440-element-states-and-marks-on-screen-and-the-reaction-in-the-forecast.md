@@ -197,8 +197,8 @@ toggle; 1441 points at 1537 and 1536.
 under 2×. One workaround, the engine's known one (engine#3286, noted in
 1458).
 
-**PR size:** about 2,250 changed lines: the decision docs and four
-follow-up tickets are a fifth of it. Would split cleanly into the
+**PR size:** about 2,570 changed lines: the decision docs and four
+follow-up tickets are a fifth of it, the tests a third. Would split cleanly into the
 decision with its tickets, then the code.
 
 GDD: Part 5 (status), Part 7 (*Element states, marks and reactions*),
