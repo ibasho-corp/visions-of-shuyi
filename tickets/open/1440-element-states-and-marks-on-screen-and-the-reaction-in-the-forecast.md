@@ -5,7 +5,7 @@ type: feature
 milestone: Post–Chapter 1
 model: opus-5.5 / gpt-6.1-sol
 effort: high
-status: todo
+status: in-progress
 blocked_by: ["1091", "1439"]
 nick_input: decision
 completed:
