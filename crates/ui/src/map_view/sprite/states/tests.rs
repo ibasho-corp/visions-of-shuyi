@@ -146,6 +146,34 @@ fn a_ripple_is_light_inside_the_water_with_an_echo_a_bounce_and_a_lap() {
 }
 
 #[test]
+fn a_ring_bounces_off_a_shore_tiles_away_above_and_left() {
+    let water: BTreeSet<Pos> = [p(1, 2), p(2, 2), p(2, 0), p(2, 1)].into();
+    let origin = Spot {
+        tile: p(2, 2),
+        at: (8, 11),
+    };
+    let [left, _, up, _] = mirrors(&water, origin, Rect::new(0, 0, 16, 16));
+    let (ix, iy) = SHORE_INSET;
+    // One tile left, two above.
+    assert_eq!(left.at, (2 * (-16 + ix) - 8, 11));
+    assert_eq!(up.at, (8, 2 * (-32 + iy) - 11));
+}
+
+#[test]
+fn a_rows_runs_are_its_tiles_side_by_side() {
+    let tiles: BTreeSet<Pos> = [p(0, 1), p(1, 1), p(3, 1), p(4, 1), p(5, 2)].into();
+    let counted: Vec<u64> = runs(&tiles).into_iter().map(|(_, n)| n).collect();
+    // A gap starts a run again, and so does the next row.
+    assert_eq!(counted, [0, 1, 0, 1, 0]);
+}
+
+#[test]
+fn the_games_content_has_every_states_sheet() {
+    let states = &ctx().game.content.effects.states;
+    assert_eq!(states.sheets.len(), SHEETS.len());
+}
+
+#[test]
 fn a_ring_bounces_off_the_nearest_shore_each_way() {
     let water: BTreeSet<Pos> = [p(1, 1), p(2, 1), p(3, 1), p(2, 2)].into();
     let art = Rect::new(0, 0, 16, 16);

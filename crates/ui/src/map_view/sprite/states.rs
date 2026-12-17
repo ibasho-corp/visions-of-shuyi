@@ -521,14 +521,8 @@ fn paint_mist(
     buf: &mut GlyphBuffer,
 ) {
     let (every, tile_ms, fade_ms) = MIST_MS;
-    let mut run = 0;
-    let mut last: Option<Pos> = None;
-    // `frozen` is ordered by row, then left to right.
-    for &tile in frozen {
-        let next_to = last.is_some_and(|l| l.y == tile.y && l.x + 1 == tile.x);
-        run = if next_to { run + 1 } else { 0 };
-        last = Some(tile);
-        let start = hash(&[tile.y.into()]) % every;
+    for (tile, run) in runs(frozen) {
+        let start = hash(&[tile.y.into()]);
         let ph = (t_ms + start + every * 64 - run * tile_ms) % every;
         if ph > tile_ms {
             continue;
@@ -546,6 +540,23 @@ fn paint_mist(
     }
 }
 
+/// Each tile of `tiles` and how many tiles of its row's run come before
+/// it: the run is the tiles side by side, left to right.
+pub fn runs(tiles: &BTreeSet<Pos>) -> Vec<(Pos, u64)> {
+    let mut run = 0;
+    let mut last: Option<Pos> = None;
+    // A set of `Pos` is ordered by row, then left to right.
+    tiles
+        .iter()
+        .map(|&tile| {
+            let next_to = last.is_some_and(|l| l.y == tile.y && l.x + 1 == tile.x);
+            run = if next_to { run + 1 } else { 0 };
+            last = Some(tile);
+            (tile, run)
+        })
+        .collect()
+}
+
 /// One black slick on `oily`: every pool's rim, then one flat inside over
 /// every rim, then the moving sheen at each tile's middle.
 fn paint_oil(lay: &Laid<'_>, oily: &BTreeSet<Pos>, art: PxRect, t_ms: u64, buf: &mut GlyphBuffer) {
@@ -559,7 +570,7 @@ fn paint_oil(lay: &Laid<'_>, oily: &BTreeSet<Pos>, art: PxRect, t_ms: u64, buf: 
     }
     for &tile in oily {
         let h = hash(&[tile.x.into(), tile.y.into()]);
-        let frame = lay.frame_at(2, t_ms + h % 1200);
+        let frame = lay.frame_at(2, t_ms + h);
         lay.lay(
             Spot {
                 tile,
@@ -605,7 +616,7 @@ pub fn paint_steam(
             u8::MAX
         };
         for (delay, dx, dy) in [(0, 0, 0), (450, -4, -3), (900, 4, -1)] {
-            let since = (t_ms % length + h + 2 * length - delay % length) % length;
+            let since = (t_ms % length + h + length - delay % length) % length;
             let frame = lay.frame_at(0, since);
             let at = (art.w / 2 + dx, 11 + dy);
             lay.lay(Spot { tile, at }, Frame::of(0, frame).faded(opacity), buf);
