@@ -344,6 +344,7 @@ fn without_the_sheets_no_state_is_drawn() {
 /// mist along a row, the clouds' takes and the slick's rims.
 #[test]
 fn every_state_painted_over_time() {
+    use core::fmt::Write as _;
     let c = states_ctx(GraphicsTier::Full);
     let wet = [p(0, 0), p(1, 0), p(2, 0), p(1, 1)];
     let staged = [
@@ -367,7 +368,7 @@ fn every_state_painted_over_time() {
         let ours = snapshot
             .lines()
             .filter(|l| l.contains(TEST_SHEET) || l.contains("marks=3") || l.contains("edge=3"));
-        text.push_str(&format!("--- {clock_ms} ms\n"));
+        let _ = writeln!(text, "--- {clock_ms} ms");
         for line in ours {
             text.push_str(line);
             text.push('\n');
