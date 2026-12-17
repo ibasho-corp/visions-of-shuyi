@@ -9,7 +9,7 @@ macroquad, files, the clock and the keyboard.
 | `core` | `trpg-core` | The rules: state changes only by `Command` → `Event`s |
 | `content` | `trpg-content` | The content's schemas, parsers and validation, over the embedded files (ADR-0005) |
 | `ui` | `trpg-ui` | The screens, their skins and input handling, without macroquad (its `README.md`) |
-| `app` | `trpg-app` | The game's entry point and what the engine's platform shell (`shuyi-app`) needs. Its binary, `visions-of-shuyi`, is its only one, and the one `cargo shuyi export` picks |
+| `app` | `trpg-app` | The game's entry point and what the engine's platform shell (`shuyi-app`) needs. Its binary, `visions-of-shuyi`, is its only one, and the one `cargo shuyi export` picks. Its library, `trpg_app`, holds `run`, the engine's loop named once for the game and the story preview, so a debug rebuild after an edit of `main.rs` skips it (ticket 1540) |
 | `playdate` | `trpg-playdate` | The Playdate front end (ADR-0070, its `README.md`) |
 | `story-preview` | `trpg-story-preview` | The writer's script preview, a package of its own (ADR-0125) |
 | `bots` | `trpg-bots` | The playtest bots. Dev tooling, never in the game |

@@ -34,6 +34,9 @@ trpg-ui = { path = "../ui" }
 # What `crates/app/src/app_info.rs` names `AppInfo` through.
 shuyi.workspace = true
 shuyi-app.workspace = true
+# `trpg_app::run`, the engine's loop compiled once for both programs
+# (ticket 1540).
+trpg-app = { path = "../app" }
 
 [dev-dependencies]
 tempfile = "3"

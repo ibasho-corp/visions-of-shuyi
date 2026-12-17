@@ -153,5 +153,5 @@ fn main() {
     // The game's name in white on black while it loads, as on the
     // Playdate (ticket 1036).
     let start = trpg_ui::start::start(WINDOW.title, startup());
-    shuyi_app::run_app(config(), start);
+    trpg_app::run(config(), start);
 }
