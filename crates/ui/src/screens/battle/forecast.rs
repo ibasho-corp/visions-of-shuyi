@@ -9,8 +9,8 @@
 //! Weak (as any effective attack), `(resist)` or `heals N` for the
 //! striker. A strike effective by its weapon kind's trait gets a note that
 //! says why (`Spear ×2 vs Mounted`, ticket 0489). The reactions it would
-//! set off come first among the notes, one line a side
-//! ([`reactions`], ticket 1440). All numbers come from [`AttackPreview`]; nothing is computed
+//! set off come first among the notes, a row per part
+//! (`forecast/reactions.rs`, ticket 1440). All numbers come from [`AttackPreview`]; nothing is computed
 //! here. [`view`] says what it shows; the battle skin paints it
 //! (ADR-0054).
 
