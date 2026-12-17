@@ -5,10 +5,10 @@ type: feature
 milestone: Post–Chapter 1
 model: opus-5.5 / gpt-6.1-sol
 effort: high
-status: in-progress
+status: done
 blocked_by: ["1091", "1439"]
 nick_input: decision
-completed:
+completed: 2026-12-17
 ---
 
 # 1440 — Element states and marks on screen, and the reaction in the forecast
@@ -121,15 +121,15 @@ second).
 
 ## Acceptance criteria
 
-- [ ] Snapshot tests of the map scene's text with each of the six
+- [x] Snapshot tests of the map scene's text with each of the six
       states and a marked unit.
-- [ ] A snapshot test of a forecast with a reaction line.
-- [ ] A Harness test: aiming Ice at a wet tile shows it frozen.
-- [ ] `cargo shuyi frame-png` pictures in the PR: each state and a mark
+- [x] A snapshot test of a forecast with a reaction line.
+- [x] A Harness test: aiming Ice at a wet tile shows it frozen.
+- [x] `cargo shuyi frame-png` pictures in the PR: each state and a mark
       in the glyph and Playdate looks, and the forecast (the picture
       look's are 1535's and 1536's).
-- [ ] The GDD's controls part has the trigger layer.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The GDD's controls part has the trigger layer.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -140,5 +140,93 @@ second).
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+**The decision** took seven rounds of moving mockups with Nick
+(2026-12-12 to 12-17), on Chapter 1's grass, with ByteWright's drawn
+effects. Every pick and his words are in `look-and-feel.md`, *Element
+states, marks and reactions on the map*, and `controls.md` (*Bindings*,
+*Default buttons*, *The trigger layer*), with the README's row and
+`magic.md`'s open question closed. Nick also said: "we can always make
+engine changes as needed" (the ripples' final pick needs some).
+
+**Split before coding** (ADR-0101): the picks need engine drawing
+features (a picture drawn only over another's pixels, an adding paint, a
+mask's edge), a new setting and key, and a controller trigger layer. This
+PR keeps the decision and the parts that need none of them:
+
+- **The scene:** each tile's stored state as a game-painted layer
+  (`map_view::scene::states`, marks `~ ^ = % # &` in its text) and each
+  unit's mark (`UnitView::mark`, `mark=fire`).
+- **The glyph and Playdate looks** (`map_view::states`,
+  `glyph/units.rs`, `playdate/units.rs`), the agent's starting rule.
+- **The flash:** a tile flashes once when its terrain or state changes.
+- **The forecast:** core's `AttackPreview::tiles` (what an elemental
+  hit does to the tile under its target, `TileReactionPreview`) and the
+  pair reactions become rows among the notes
+  (`screens/battle/forecast/reactions.rs`, words in `ui.ron`).
+- **The aim:** core's `BattleState::preview_tiles`, a dry run of the
+  cast on a copy of the battle, shows the tile under the cursor as the
+  cast would really leave it (state and terrain), with a preview line
+  (`Wet ground → Frozen ground`).
+
+Follow-ups filed: **1535** the states' pictures (with the engine
+features, asked before its engine ticket), **1536** marks and reaction
+bursts with their names, **1537** characters' own elements on the map
+with the setting and the `2` / `9` key, **1538** the controller's
+trigger layer and its guide. 1478 is now blocked by 1537 and teaches the
+toggle; 1441 points at 1537 and 1536.
+
+**Deviations.**
+- The states are not a field of the engine's `TileView`: they are layers
+  of the scene this game's skins take off and paint, as 1278's dark
+  floors (`// engine-friction: engine#3286`, a dated line in 1458).
+- The reaction is a row per part, every row after a side's first
+  starting `· `, not one ` · `-joined line: a note is one row of 26 cells
+  and the joined line was cut off.
+- Only the tile under the cursor shows the dry run; the other target
+  tiles still show the spell's own terrain change (one copy of the battle
+  per target change, not per target).
+- 1091's Harness test of Fire on a frozen tile now sees the melt while
+  aiming (it asserted the reverse, as 1440's to show).
+- The picture look shows no state or mark until 1535 and 1536 (as
+  before this ticket).
+- PR pictures: the glyph and Playdate looks; the Playdate's mark is its
+  look test only (driving a cast on the Playdate's buttons wasn't worth
+  the picture).
+
+**Engine friction:** estimate 700 production lines, measured 615 (0.9×),
+under 2×. One workaround, the engine's known one (engine#3286, noted in
+1458).
+
+**PR size:** about 2,250 changed lines: the decision docs and four
+follow-up tickets are a fifth of it. Would split cleanly into the
+decision with its tickets, then the code.
+
+GDD: Part 5 (status), Part 7 (*Element states, marks and reactions*),
+Part 8 (keys, buttons and the trigger layer) updated, private branch
+`t1440-element-states-and-marks-on-screen`.
+
+### For the Act 1 playtest (1064)
+
+*The agent's starting rules*, where the design is silent:
+
+- **The glyph look's states**, a glyph on both cells of the tile in a
+  colour, its ground washed towards it so the state shows under a unit:
+  wet `~` blue, burning `^` fire, frozen `▒` as ice, steam `░` white,
+  charged `*` gold, oily `•` dim. The Playdate changes only the glyph.
+- **A mark in the glyph look** is a 3 × 3 pixel square in the tile's
+  top-left corner, in the element's colour (Fire red, Ice and Water
+  blue, Lightning gold, Wind green, Oil brown); on the Playdate, in the
+  letters' ink.
+- Only a state a tile holds of its own is drawn; water's wetness and
+  ice's frost are the terrain's own pictures.
+- A unit on wet ground counts as marked with Water but shows no mark:
+  the wet ground shows it.
+- **The forecast's words:** `Vaporize ×1.5` / `· wet ground steams`;
+  the counter's first row starts `Counter:`; a bump reads `off if it
+  can't stand: 5`; a tile is named by its own state (`wet ground`), else
+  its terrain (`forest`).
+- A tile flashes once when its terrain or its state changes, a state
+  running out included.
+- To judge: whether the reaction rows, under the totals, are noticed when
+  a fight has several notes, and whether the glyph look's oil and steam are told
+  apart at a glance.
