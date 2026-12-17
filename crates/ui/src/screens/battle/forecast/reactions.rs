@@ -138,8 +138,7 @@ fn pair_parts((state, words): (&BattleState, Words<'_>), r: &ReactionPreview) ->
     let rules = &state.terrain().elements.marks;
     let effects = rules
         .pair(r.pair.0, r.pair.1)
-        .map(|pair| pair.effects.clone())
-        .unwrap_or_default();
+        .map_or_else(Vec::new, |pair| pair.effects.clone());
     let mut head = name;
     let mut rest = Vec::new();
     let others = r.others.len().to_string();
@@ -181,7 +180,7 @@ fn pair_parts((state, words): (&BattleState, Words<'_>), r: &ReactionPreview) ->
                 &[("n", &first), ("count", &others)],
             )),
             MarkEffect::PushAround => {
-                rest.push(words.text("battle.forecast.pushed_away").to_owned())
+                rest.push(words.text("battle.forecast.pushed_away").to_owned());
             }
             MarkEffect::Spread(element) => rest.push(words.text_with(
                 "battle.forecast.spread",
