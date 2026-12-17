@@ -26,8 +26,11 @@ known over, 1248). Nick chose to merge the pin with the sweep in CI's
 `KNOWN_OVER` (`.github/workflows/ci.yml`, a warning, not a failure) and
 fix it after (2026-12-04), as 1285 did for engine 3219.
 
-Engine ticket 3292 (ibasho-corp/shuyi-engine#836) adds an item without
-the walk when it ranks no lower than its layer's last.
+Engine ticket 3292 (filed in ibasho-corp/shuyi-engine#836, done in
+#1009) adds an item without the walk when it ranks no lower than its
+layer's last, and keyed `Over` items after gizmos no longer compare each
+gizmo (its callgrind: -7 to -8 % on interleaved frames, -57.6 % with
+gizmos).
 
 ## Nick input
 
@@ -38,9 +41,10 @@ None (his choice is recorded above).
 **In:**
 - ~~Move the pin past engine 3292 (`engine-change` §7, with the
   `engine-pin` skill's review and ledger section), unless an
-  `engine-pin` PR already did.~~ Done by the pin move of 2026-12-11
-  (`0839c3e5` → `670e4f93`): its PR's `bench` job has the first Playdate
-  sweep number after engine 3292.
+  `engine-pin` PR already did.~~ Done by the pin move of 2026-12-17
+  (`4122957e` → `c53056cb`), which passed engine #1009, 3292's fix (the
+  2026-12-11 move passed only #836, its ticket): its PR's `bench` job
+  has the first Playdate sweep number after engine 3292.
 - If the bench's Playdate cursor sweep is under 2,000,000 with no
   warning, take `playdate/frame-instructions/battle-cursor-sweep` and
   its comment out of `KNOWN_OVER`, and turn `docs/targets.md`'s *Over
@@ -54,7 +58,7 @@ None (his choice is recorded above).
 
 ## Implementation steps
 
-1. ~~The pin move (or check the pin is past engine 3292).~~ (done by the pin move of 2026-12-11)
+1. ~~The pin move (or check the pin is past engine 3292).~~ (done by the pin move of 2026-12-17; the one of 2026-12-11 passed only the ticket)
 2. Read the PR's `bench` job: the Playdate sweep's costliest frame.
 3. The `ci.yml` and `docs/targets.md` changes; run the gates.
 

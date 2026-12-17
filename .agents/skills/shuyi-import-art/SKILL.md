@@ -1,6 +1,6 @@
 ---
 name: shuyi-import-art
-description: Use when adding a picture, a tileset, a map or a font to a game, or when a file's errors need reading. Covers what the engine reads today (PNG pictures, palettes, font atlases, `.map` grids) and how `cargo shuyi import` checks a file. Not for drawing a screen (shuyi-screen) or animating sprites (shuyi-animate).
+description: Use when adding a picture, a tileset, a map, a font or a Blender model to a game, or when a file's errors need reading. Covers what the engine reads today (PNG pictures, palettes, font atlases, `.map` grids), `cargo shuyi import` and `cargo shuyi blender run`. Not for drawing a screen (shuyi-screen) or animating sprites (shuyi-animate).
 license: MIT OR Apache-2.0
 metadata:
   version: "1.0"

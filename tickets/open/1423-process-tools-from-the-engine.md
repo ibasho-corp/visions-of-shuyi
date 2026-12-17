@@ -37,16 +37,21 @@ tickets' Out lines named that as the engine step that needs Nick's OK.
 
 Since the pin move of 2026-12-04, the engine's `next-id` reserves each
 number it gives with a ref on `origin` (`refs/shuyi/ids/<kind>/<n>`,
-made by compare-and-swap through `shuyi_cli::refs`), and its ticket lint
+made by compare-and-swap through the engine's `refs`, which engine PR
+#1011 (3963, pin move of 2026-12-17) moved out of `shuyi-cli` into the
+engine's own `crates/xtask/src/refs.rs`, never shipped again), and its
+ticket lint
 fails a new ticket or ADR whose number isn't reserved for the PR
 (engine PR #781, ticket 3564). The game's `next-id` still only reads
 `origin/main` and the open PRs (0144), so two sessions can take one
 number between them. When the game's `next-id` and lint come from
 `shuyi-process`, take the reservation and its guard with them (CI's
-`tickets` job passes `--pr-head-repo`); if engine#3448's crate leaves
-`refs` in `shuyi-cli`, the game's `next-id` calls `shuyi_cli::refs`
-itself, and the skills that run it (`write-ticket`, `write-adr`,
-`work-ticket`) say a number is reserved.
+`tickets` job passes `--pr-head-repo`); if engine#3448's crate doesn't
+carry the reservation, the game takes it from Shuyi Crew's `id` (engine
+3973, the Shuyi Crew 1483 installs) or keeps a copy of the engine's
+`refs.rs`, as engine PR #1011's `Breaking:` line says; either way the
+skills that run it (`write-ticket`, `write-adr`, `work-ticket`) say a
+number is reserved.
 
 ## Nick input
 
