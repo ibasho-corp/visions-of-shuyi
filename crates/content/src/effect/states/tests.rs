@@ -56,6 +56,17 @@ fn the_games_table_names_every_sheet_the_map_draws() {
 }
 
 #[test]
+fn the_stills_check_reads_every_sheet() {
+    let states = from_source("states.ron", table(), &images()).expect("loads");
+    let named: Vec<String> = moving_rows(&states).into_iter().map(|(n, _)| n).collect();
+    assert_eq!(named.len(), SHEETS.len());
+    assert!(
+        named.contains(&"state sheet \"ripple\"".to_owned()),
+        "{named:?}"
+    );
+}
+
+#[test]
 fn without_its_pictures_the_table_loads_and_draws_nothing() {
     let states = from_source("states.ron", table(), &ImageTable::default()).expect("loads");
     assert_eq!(states.sheets.len(), SHEETS.len());

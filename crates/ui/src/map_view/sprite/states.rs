@@ -609,7 +609,7 @@ pub fn paint_steam(
     let art = grid.art_tile();
     let standing: BTreeSet<Pos> = scene.units.iter().map(|u| u.pos).collect();
     for &tile in &steam {
-        let h = hash(&[tile.x.into(), tile.y.into()]) % length;
+        let h = hash(&[tile.x.into(), tile.y.into()]);
         let opacity = if standing.contains(&tile) {
             STEAM_OVER_UNIT
         } else {
