@@ -68,7 +68,7 @@ fn the_glyph_look_draws_a_state_on_both_cells_its_ground_washed_towards_it() {
     let oily = cells(&wet, 1, 0)[0];
     assert_eq!(
         (oily.glyph, oily.fg),
-        ('·', c.palette.lookup("text_dim").unwrap())
+        ('•', c.palette.lookup("text_dim").unwrap())
     );
     assert_eq!(cells(&wet, 2, 1)[1].glyph, '░');
     // A tile with no state is as it was.

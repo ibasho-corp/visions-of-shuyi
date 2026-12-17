@@ -256,6 +256,7 @@ fn tile_parts((state, words): (&BattleState, Words<'_>), t: &TileReactionPreview
                 }
                 ReactionEffect::Swirl(s) => {
                     let what = state_word(words, s)?;
+                    // check-text: not player text (a placeholder's name)
                     with("battle.forecast.tile.swirl", &[("state", what)])
                 }
                 ReactionEffect::Onward => with("battle.forecast.tile.onward", &[]),

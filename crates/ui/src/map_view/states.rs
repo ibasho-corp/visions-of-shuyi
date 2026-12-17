@@ -47,6 +47,7 @@ pub struct StateInk {
 }
 
 /// How state `id` is drawn in the glyph looks, if it is one of the six.
+// check-text: not player text (the palette's colour names)
 pub fn ink(id: &str) -> Option<StateInk> {
     let (glyph, color) = match id {
         "wet" => ('~', "water"),
@@ -67,6 +68,7 @@ pub const MARK_PX: i32 = 3;
 /// The colour of a mark of `element` in the glyph look, by the palette's
 /// name (*the agent's starting rule*: the colour of the terrain it acts
 /// on most); `None` for no element.
+// check-text: not player text (the palette's colour names)
 pub const fn mark_color(element: Element) -> Option<&'static str> {
     Some(match element {
         Element::Fire => "fire",
