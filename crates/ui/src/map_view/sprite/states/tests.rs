@@ -160,6 +160,28 @@ fn a_ring_bounces_off_a_shore_tiles_away_above_and_left() {
 }
 
 #[test]
+fn a_ripple_starts_as_soon_as_the_clock_runs() {
+    let c = states_ctx(GraphicsTier::Full);
+    let wet = [p(1, 1), p(2, 1)];
+    let at = |t| sheet_sprites(&c, &items(&c, &scene(&c, t, &[(state::WET, &wet)])));
+    assert!(at(0).iter().all(|s| s.dest.w != 64));
+    let first = at(1);
+    let ring = first
+        .iter()
+        .find(|s| s.dest.w == 64)
+        .expect("a ring at 1 ms");
+    assert_eq!(ring.src.x, 0);
+}
+
+#[test]
+fn wrapping_counts_back_into_its_span() {
+    assert_eq!(wrapped(10, 3, 4), 3);
+    assert_eq!(wrapped(3, 10, 4), 1);
+    assert_eq!(wrapped(8, 0, 4), 0);
+    assert_eq!(wrapped(5, 2, 0), 0);
+}
+
+#[test]
 fn a_rows_runs_are_its_tiles_side_by_side() {
     let tiles: BTreeSet<Pos> = [p(0, 1), p(1, 1), p(3, 1), p(4, 1), p(5, 2)].into();
     let counted: Vec<u64> = runs(&tiles).into_iter().map(|(_, n)| n).collect();

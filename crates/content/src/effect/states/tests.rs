@@ -56,6 +56,12 @@ fn the_games_table_names_every_sheet_the_map_draws() {
 }
 
 #[test]
+fn the_bundles_table_loads() {
+    let states = load(&crate::image::load().unwrap_or_default()).expect("the bundle's table");
+    assert_eq!(states.sheets.len(), SHEETS.len());
+}
+
+#[test]
 fn the_stills_check_reads_every_sheet() {
     let states = from_source("states.ron", table(), &images()).expect("loads");
     let named: Vec<String> = moving_rows(&states).into_iter().map(|(n, _)| n).collect();

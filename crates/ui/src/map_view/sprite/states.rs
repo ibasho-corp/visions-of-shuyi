@@ -370,7 +370,7 @@ fn paint_ripple(
     let step = book.length_ms(0) / frames.max(1);
     let art = grid.art_tile();
     let k = t_ms / RIPPLE_EVERY_MS;
-    if k == 0 && t_ms < step {
+    if t_ms == 0 {
         // The first frame: no ripple has started.
         return;
     }
@@ -421,6 +421,12 @@ fn paint_ripple(
     }
 }
 
+/// `from − back`, wrapped into `0..every`.
+fn wrapped(from: u64, back: u64, every: u64) -> u64 {
+    let (from, back) = (i128::from(from), i128::from(back));
+    u64::try_from((from - back).rem_euclid(i128::from(every.max(1)))).unwrap_or(0)
+}
+
 /// `value` × `percent` / 100.
 fn percent(value: u8, percent: u32) -> u8 {
     u8::try_from(u32::from(value) * percent / 100).unwrap_or(u8::MAX)
@@ -431,12 +437,11 @@ fn percent(value: u8, percent: u32) -> u8 {
 /// (each [`SHORE_INSET`] in from the last water tile's side).
 pub fn mirrors(water: &BTreeSet<Pos>, origin: Spot, art: PxRect) -> [Spot; 4] {
     let o = origin.tile;
+    // How many water tiles follow `o` that way, before the shore.
     let run = |dx: i32, dy: i32| {
-        let mut n = 0;
-        while water.contains(&Pos::new(o.x + dx * (n + 1), o.y + dy * (n + 1))) {
-            n += 1;
-        }
-        n
+        let ahead = (1..).map(|n| Pos::new(o.x + dx * n, o.y + dy * n));
+        let n = ahead.take_while(|p| water.contains(p)).count();
+        i32::try_from(n).unwrap_or(0)
     };
     let (ox, oy) = origin.at;
     let (ix, iy) = SHORE_INSET;
@@ -523,12 +528,14 @@ fn paint_mist(
     let (every, tile_ms, fade_ms) = MIST_MS;
     for (tile, run) in runs(frozen) {
         let start = hash(&[tile.y.into()]);
-        let ph = (t_ms + start + every * 64 - run * tile_ms) % every;
-        if ph > tile_ms {
+        // Where this tile is in the crossing: each tile `tile_ms` after
+        // the one left of it.
+        let ph = wrapped(t_ms + start, run * tile_ms, every);
+        let rise = tile_ms.saturating_sub(ph).min(ph).min(fade_ms);
+        let opacity = u64::from(MIST_OPACITY) * rise / fade_ms;
+        if opacity == 0 {
             continue;
         }
-        let rise = ph.min(tile_ms - ph).min(fade_ms);
-        let opacity = u64::from(MIST_OPACITY) * rise / fade_ms;
         let drift = i64::from(MIST_DRIFT) * i64::try_from(ph).unwrap_or(0)
             / i64::try_from(tile_ms).unwrap_or(1);
         let at = (art.w / 2 + i32::try_from(drift).unwrap_or(0), 9);
@@ -616,8 +623,7 @@ pub fn paint_steam(
             u8::MAX
         };
         for (delay, dx, dy) in [(0, 0, 0), (450, -4, -3), (900, 4, -1)] {
-            let since = (t_ms % length + h + length - delay % length) % length;
-            let frame = lay.frame_at(0, since);
+            let frame = lay.frame_at(0, wrapped(t_ms + h, delay, length));
             let at = (art.w / 2 + dx, 11 + dy);
             lay.lay(Spot { tile, at }, Frame::of(0, frame).faded(opacity), buf);
         }
