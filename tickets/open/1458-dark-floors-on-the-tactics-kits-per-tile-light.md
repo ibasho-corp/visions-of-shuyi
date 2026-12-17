@@ -33,6 +33,13 @@ assumptions, both marked `// engine-friction: engine#3286`:
   (`InTheDark::paint_pictures`): about twice the ground's sprites on a
   dark floor.
 
+*2026-12-17 (1440):* the element states on tiles ride the first
+workaround too: `map_view::scene::states`'s layers (`~wet`, `=frozen`,
+`%steam`, `#charged`, `&oily`, `^burning`) are taken off the scene in
+`MapSkin::paint_drifting` beside the dark floor's, and painted by a
+second wrapper of the units' painter (`map_view::states::OnTheGround`).
+engine#3286's tile marks cover them; moving to them deletes both.
+
 The generic shape (the leak test passes: no class, unit or faction): a
 **light per tile** in the kit's scene (`TileView`, say a named light,
 `None` = the map's), which its glyph skin dims a tile's cells by and its

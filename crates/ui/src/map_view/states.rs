@@ -14,10 +14,10 @@
 //! | ----- | ----- | ------ |
 //! | wet | `~` | the water's |
 //! | burning | `^` | the fire's |
-//! | frozen | `=` | the ice's |
+//! | frozen | `▒` (as ice) | the ice's |
 //! | steam | `░` | the text's |
 //! | charged | `*` | the highlight's |
-//! | oily | `·` | the dim text's, on a darker ground |
+//! | oily | `•` | the dim text's |
 //!
 //! The Playdate's one bit keeps the cell's inks and changes only its glyph.
 
@@ -51,10 +51,10 @@ pub fn ink(id: &str) -> Option<StateInk> {
     let (glyph, color) = match id {
         "wet" => ('~', "water"),
         "burning" => ('^', "fire"),
-        "frozen" => ('=', "ice"),
+        "frozen" => ('▒', "ice"),
         "steam" => ('░', "text"),
         "charged" => ('*', "text_highlight"),
-        "oily" => ('·', "text_dim"),
+        "oily" => ('•', "text_dim"),
         _ => return None,
     };
     Some(StateInk { glyph, color })
