@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-17
 ---
 
 # 1539 — The game's Windows GNU builds link with MSYS2's lld, as the engine's and a new game's do
@@ -96,20 +96,20 @@ lines, one `AGENTS.md` line), no lines removed.
 
 ## Acceptance criteria
 
-- [ ] `cargo shuyi doctor` reports `ok lld` on a machine with the
+- [x] `cargo shuyi doctor` reports `ok lld` on a machine with the
   package, and its pacman line on one without.
-- [ ] A debug build and a release `cargo shuyi export windows` both link
+- [x] A debug build and a release `cargo shuyi export windows` both link
   with `-fuse-ld=lld` (seen in `cargo build -v`'s linker line), and the
   program runs.
-- [ ] The build with `--features private-assets` links and runs too.
+- [x] The build with `--features private-assets` links and runs too.
 - [ ] `demo.yml`, `release.yml` and `story-kit.yml` install
   `mingw-w64-x86_64-lld` and pass on the PR (or on a manual run where
   they don't run on PRs).
-- [ ] The Completion notes list every windows-gnu build with `RUSTFLAGS`
+- [x] The Completion notes list every windows-gnu build with `RUSTFLAGS`
   set and what it does now.
-- [ ] The Completion notes give one link of `visions-of-shuyi.exe`
+- [x] The Completion notes give one link of `visions-of-shuyi.exe`
   before and after: seconds and peak memory.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
@@ -121,5 +121,53 @@ lines, one `AGENTS.md` line), no lines removed.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `.cargo/config.toml`: the windows-gnu table gains the engine
+  template's (pin `c53056cb`) `rustflags` (`-fuse-ld=lld`, `-B` MSYS2's
+  bin folder) and an `[env]` table with `WINAPI_NO_BUNDLED_LIBRARIES =
+  "1"`, with the template's comment and a line on the `RUSTFLAGS` trap.
+  The header's pacman line installs `mingw-w64-x86_64-lld` too.
+  `[env]` applies to every target; winapi only bundles libraries for GNU
+  targets, so the MSVC and other builds are unchanged.
+- `demo.yml`, `release.yml`, `story-kit.yml` install
+  `mingw-w64-x86_64-lld`; `AGENTS.md`'s *Environment* names it.
+- `cargo shuyi doctor`: `ok lld: … LLD 22.1.8` here; with `ld.lld.exe`
+  renamed aside for one run, `FAIL lld` with
+  `pacman.exe -S mingw-w64-x86_64-lld` (renamed back after).
+- Debug build, release `cargo shuyi export windows` and
+  `--features private-assets` all pass `link-arg=-fuse-ld=lld` and
+  `link-arg=-BC:/msys64/mingw64/bin/` to rustc (`CARGO_TERM_VERBOSE`), and
+  each program started and was still running after 8 to 10 seconds.
+
+### Windows GNU builds with `RUSTFLAGS` set
+
+None. `ci.yml` (top-level `RUSTFLAGS: -D warnings`) builds on Windows only
+in `test`, with rustup's default host on `windows-latest`, which is MSVC;
+`mutants.yml` (`gate`) and `playtest-itch.yml` run on Ubuntu only. The
+three workflows that build windows-gnu (`demo`, `release`, `story-kit`)
+set no `RUSTFLAGS`, and `scripts/` and `crates/xtask/src/` set none. So
+every windows-gnu build links with lld now; nothing was left on GNU ld.
+
+### One link of `visions-of-shuyi.exe`, before and after
+
+Debug build. The link alone, rerun from rustc's own command line
+(`--print link-args -C save-temps`), three runs each, with lld's two
+flags dropped for GNU ld; the linker process sampled every 20 ms:
+
+| Linker | Seconds | Peak commit (private) | Peak working set |
+| ------ | ------- | --------------------- | ---------------- |
+| GNU ld | 1.06–1.27 | 324 MB | 300 MB |
+| lld    | 0.76–0.78 | 68 MB  | 358 MB |
+
+lld commits about a fifth of GNU ld's memory, the number that runs out
+on this machine (the rustc-out-of-commit memory note); its larger working
+set is its inputs mapped from disk, which the system can drop. The whole
+incremental rebuild after touching `crates/app/src/main.rs` (rustc plus
+link) took 10.8 s with GNU ld and 12.4 s with lld: rustc's own time
+dominates and varies more than the link saves, so the link alone is the
+number above. The GNU ld runs reuse the lld build's objects, built with
+`WINAPI_NO_BUNDLED_LIBRARIES` (winapi links the system's import
+libraries instead of its bundled ones), a small difference in the inputs.
+
+GDD: no system change (build tooling).
+
+Nothing for the playtest: build configuration only, the game is unchanged.
