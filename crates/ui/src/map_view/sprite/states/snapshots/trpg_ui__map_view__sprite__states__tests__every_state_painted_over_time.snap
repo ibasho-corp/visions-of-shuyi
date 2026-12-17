@@ -1,0 +1,741 @@
+---
+source: crates/ui/src/map_view/sprite/states/tests.rs
+expression: text
+---
+--- 0 ms
+under sprite -8,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 24x16
+under sprite 8,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x16
+under sprite 8,0 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 24,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=24,0 32x16
+under sprite 40,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x16
+under sprite 40,0 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 0,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 32x16
+under sprite 16,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=16,0 32x16
+under sprite 8,-8 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x24
+under sprite 32,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=32,0 32x16
+under sprite 40,-8 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x24
+under sprite -8,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 24x19
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x19
+under sprite 8,3 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 24,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=24,0 32x19
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x19
+under sprite 40,3 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 0,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 32x19
+under sprite 16,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=16,0 32x19
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x27
+under sprite 32,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=32,0 32x19
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x27
+under sprite -8,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x16
+under sprite -8,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x11
+under sprite 8,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x16
+under sprite 8,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x11
+under sprite 8,0 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x27
+under sprite 24,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x16
+under sprite 24,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x11
+under sprite 40,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x16
+under sprite 40,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x11
+under sprite 40,0 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x27
+under sprite 0,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x16
+under sprite 0,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x11
+under sprite 16,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x16
+under sprite 16,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x11
+under sprite 8,-8 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x24
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x19
+under sprite 32,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x16
+under sprite 32,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x11
+under sprite 40,-8 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x24
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x19
+under sprite -8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x19
+under sprite -8,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x14
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x19
+under sprite 8,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x14
+under sprite 8,3 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 8,-2 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x30
+under sprite 24,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x19
+under sprite 24,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x14
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x19
+under sprite 40,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x14
+under sprite 40,3 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 40,-2 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x30
+under sprite 0,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x19
+under sprite 0,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x14
+under sprite 16,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x19
+under sprite 16,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x14
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x27
+under sprite 8,-10 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x22
+under sprite 32,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x19
+under sprite 32,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x14
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x27
+under sprite 40,-10 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x22
+under sprite 44,-7 24x24  effects/test_states.png 144,48 24x24 inside=2 clip=44,0 24x17
+under sprite 44,9 24x24  effects/test_states.png 72,24 24x24 inside=2
+under sprite 44,-1 24x24  effects/test_states.png 72,0 24x24 opacity=150 inside=2 clip=44,0 24x23
+under sprite 44,15 24x24  effects/test_states.png 24,0 24x24 opacity=150 inside=2
+under sprite -8,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=0,34 24x30
+under sprite 8,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=8,34 32x30
+under sprite 24,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=24,34 32x30
+under sprite 0,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=0,34 32x30
+under sprite 16,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=16,34 32x30
+under sprite -8,34 32x32  effects/test_states.png 32,0 32x32 clip=0,34 24x30
+under sprite 8,34 32x32  effects/test_states.png 32,0 32x32 clip=8,34 32x30
+under sprite 24,34 32x32  effects/test_states.png 32,0 32x32 clip=24,34 32x30
+under sprite 13,45 24x24  effects/test_states.png 0,0 24x24 opacity=59 inside=1 clip=13,45 24x19
+under sprite 24,14 32x32  effects/test_states.png 0,0 32x32
+under sprite 40,14 32x32  effects/test_states.png 96,0 32x32
+under sprite 32,14 32x32  effects/test_states.png 224,0 32x32
+under sprite 24,20 32x32  effects/test_states.png 352,0 32x32
+under sprite 40,20 32x32  effects/test_states.png 64,0 32x32
+under sprite 32,20 32x32  effects/test_states.png 192,0 32x32
+under sprite 24,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 40,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 32,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 24,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 40,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 32,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 24,17 32x32  effects/test_states.png 128,64 32x32
+under sprite 40,17 32x32  effects/test_states.png 32,64 32x32
+over  sprite -8,27 32x32  effects/test_states.png 0,0 32x32 clip=0,27 24x32
+over  sprite -12,24 32x32  effects/test_states.png 320,0 32x32 clip=0,24 20x32
+over  sprite -4,26 32x32  effects/test_states.png 160,0 32x32 clip=0,26 28x32
+over  sprite 8,27 32x32  effects/test_states.png 416,0 32x32 opacity=153
+over  sprite 4,24 32x32  effects/test_states.png 256,0 32x32 opacity=153
+over  sprite 12,26 32x32  effects/test_states.png 96,0 32x32 opacity=153
+over  sprite 56,27 32x32  effects/test_states.png 384,0 32x32 opacity=153 clip=56,27 24x32
+over  sprite 52,24 32x32  effects/test_states.png 224,0 32x32 opacity=153 clip=52,24 28x32
+over  sprite 60,26 32x32  effects/test_states.png 64,0 32x32 opacity=153 clip=60,26 20x32
+over  sprite 16,25 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,27 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 15,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 17,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,25 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 16,27 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 15,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 17,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+--- 450 ms
+under sprite -8,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 24x16
+under sprite 8,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x16
+under sprite 8,0 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 24,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=24,0 32x16
+under sprite 40,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x16
+under sprite 40,0 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 0,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 32x16
+under sprite 16,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=16,0 32x16
+under sprite 8,-8 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x24
+under sprite 32,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=32,0 32x16
+under sprite 40,-8 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x24
+under sprite -8,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 24x19
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x19
+under sprite 8,3 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 24,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=24,0 32x19
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x19
+under sprite 40,3 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 0,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 32x19
+under sprite 16,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=16,0 32x19
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x27
+under sprite 32,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=32,0 32x19
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x27
+under sprite 22,-21 64x64  effects/test_states.png 192,0 64x64 opacity=221 bright=90 blend=add inside=0 clip=22,0 58x43
+under sprite 22,-21 64x64  effects/test_states.png 192,0 64x64 opacity=163 solid=#c4e6fa edge=0/1 clip=22,0 58x43
+under sprite 40,-21 64x64  effects/test_states.png 192,0 64x64 opacity=121 bright=90 blend=add inside=0 clip=40,0 40x43
+under sprite 40,-21 64x64  effects/test_states.png 192,0 64x64 opacity=89 solid=#c4e6fa edge=0/1 clip=40,0 40x43
+under sprite 22,-39 64x64  effects/test_states.png 192,0 64x64 opacity=121 bright=90 blend=add inside=0 clip=22,0 58x25
+under sprite 22,-39 64x64  effects/test_states.png 192,0 64x64 opacity=89 solid=#c4e6fa edge=0/1 clip=22,0 58x25
+under sprite 22,17 64x64  effects/test_states.png 192,0 64x64 opacity=121 bright=90 blend=add inside=0 clip=22,17 58x47
+under sprite 22,17 64x64  effects/test_states.png 192,0 64x64 opacity=89 solid=#c4e6fa edge=0/1 clip=22,17 58x47
+under sprite 22,-21 64x64  effects/test_states.png 0,0 64x64 opacity=160 bright=90 blend=add inside=0 clip=22,0 58x43
+under sprite 22,-21 64x64  effects/test_states.png 0,0 64x64 opacity=118 solid=#c4e6fa edge=0/1 clip=22,0 58x43
+under sprite 40,-21 64x64  effects/test_states.png 0,0 64x64 opacity=88 bright=90 blend=add inside=0 clip=40,0 40x43
+under sprite 40,-21 64x64  effects/test_states.png 0,0 64x64 opacity=65 solid=#c4e6fa edge=0/1 clip=40,0 40x43
+under sprite 22,-39 64x64  effects/test_states.png 0,0 64x64 opacity=88 bright=90 blend=add inside=0 clip=22,0 58x25
+under sprite 22,-39 64x64  effects/test_states.png 0,0 64x64 opacity=65 solid=#c4e6fa edge=0/1 clip=22,0 58x25
+under sprite 22,17 64x64  effects/test_states.png 0,0 64x64 opacity=88 bright=90 blend=add inside=0 clip=22,17 58x47
+under sprite 22,17 64x64  effects/test_states.png 0,0 64x64 opacity=65 solid=#c4e6fa edge=0/1 clip=22,17 58x47
+under sprite -8,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x16
+under sprite -8,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x11
+under sprite 8,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x16
+under sprite 8,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x11
+under sprite 8,0 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x27
+under sprite 24,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x16
+under sprite 24,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x11
+under sprite 40,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x16
+under sprite 40,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x11
+under sprite 40,0 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x27
+under sprite 0,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x16
+under sprite 0,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x11
+under sprite 16,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x16
+under sprite 16,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x11
+under sprite 8,-8 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x24
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x19
+under sprite 32,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x16
+under sprite 32,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x11
+under sprite 40,-8 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x24
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x19
+under sprite -8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x19
+under sprite -8,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x14
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x19
+under sprite 8,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x14
+under sprite 8,3 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 8,-2 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x30
+under sprite 24,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x19
+under sprite 24,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x14
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x19
+under sprite 40,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x14
+under sprite 40,3 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 40,-2 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x30
+under sprite 0,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x19
+under sprite 0,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x14
+under sprite 16,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x19
+under sprite 16,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x14
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x27
+under sprite 8,-10 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x22
+under sprite 32,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x19
+under sprite 32,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x14
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x27
+under sprite 40,-10 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x22
+under sprite 44,-7 24x24  effects/test_states.png 144,48 24x24 inside=2 clip=44,0 24x17
+under sprite 44,9 24x24  effects/test_states.png 72,24 24x24 inside=2
+under sprite 44,-1 24x24  effects/test_states.png 72,0 24x24 opacity=150 inside=2 clip=44,0 24x23
+under sprite 44,15 24x24  effects/test_states.png 24,0 24x24 opacity=150 inside=2
+under sprite -8,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=0,34 24x30
+under sprite 8,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=8,34 32x30
+under sprite 24,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=24,34 32x30
+under sprite 0,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=0,34 32x30
+under sprite 16,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=16,34 32x30
+under sprite -8,34 32x32  effects/test_states.png 32,0 32x32 clip=0,34 24x30
+under sprite 8,34 32x32  effects/test_states.png 32,0 32x32 clip=8,34 32x30
+under sprite 24,34 32x32  effects/test_states.png 32,0 32x32 clip=24,34 32x30
+under sprite 15,45 24x24  effects/test_states.png 120,0 24x24 opacity=64 inside=1 clip=15,45 24x19
+under sprite 24,14 32x32  effects/test_states.png 128,0 32x32
+under sprite 40,14 32x32  effects/test_states.png 256,0 32x32
+under sprite 32,14 32x32  effects/test_states.png 352,0 32x32
+under sprite 24,20 32x32  effects/test_states.png 96,0 32x32
+under sprite 40,20 32x32  effects/test_states.png 224,0 32x32
+under sprite 32,20 32x32  effects/test_states.png 352,0 32x32
+under sprite 24,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 40,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 32,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 24,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 40,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 32,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 24,17 32x32  effects/test_states.png 288,64 32x32
+under sprite 40,17 32x32  effects/test_states.png 192,64 32x32
+over  sprite -8,27 32x32  effects/test_states.png 160,0 32x32 clip=0,27 24x32
+over  sprite -12,24 32x32  effects/test_states.png 0,0 32x32 clip=0,24 20x32
+over  sprite -4,26 32x32  effects/test_states.png 320,0 32x32 clip=0,26 28x32
+over  sprite 8,27 32x32  effects/test_states.png 96,0 32x32 opacity=153
+over  sprite 4,24 32x32  effects/test_states.png 416,0 32x32 opacity=153
+over  sprite 12,26 32x32  effects/test_states.png 256,0 32x32 opacity=153
+over  sprite 56,27 32x32  effects/test_states.png 64,0 32x32 opacity=153 clip=56,27 24x32
+over  sprite 52,24 32x32  effects/test_states.png 384,0 32x32 opacity=153 clip=52,24 28x32
+over  sprite 60,26 32x32  effects/test_states.png 224,0 32x32 opacity=153 clip=60,26 20x32
+over  sprite 16,25 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,27 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 15,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 17,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,25 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 16,27 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 15,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 17,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+--- 1300 ms
+under sprite -8,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 24x16
+under sprite 8,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x16
+under sprite 8,0 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 24,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=24,0 32x16
+under sprite 40,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x16
+under sprite 40,0 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 0,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 32x16
+under sprite 16,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=16,0 32x16
+under sprite 8,-8 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x24
+under sprite 32,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=32,0 32x16
+under sprite 40,-8 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x24
+under sprite -8,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 24x19
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x19
+under sprite 8,3 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 24,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=24,0 32x19
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x19
+under sprite 40,3 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 0,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 32x19
+under sprite 16,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=16,0 32x19
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x27
+under sprite 32,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=32,0 32x19
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x27
+under sprite 22,-21 64x64  effects/test_states.png 640,0 64x64 opacity=144 bright=90 blend=add inside=0 clip=22,0 58x43
+under sprite 22,-21 64x64  effects/test_states.png 640,0 64x64 opacity=106 solid=#c4e6fa edge=0/1 clip=22,0 58x43
+under sprite 40,-21 64x64  effects/test_states.png 640,0 64x64 opacity=79 bright=90 blend=add inside=0 clip=40,0 40x43
+under sprite 40,-21 64x64  effects/test_states.png 640,0 64x64 opacity=58 solid=#c4e6fa edge=0/1 clip=40,0 40x43
+under sprite 22,-39 64x64  effects/test_states.png 640,0 64x64 opacity=79 bright=90 blend=add inside=0 clip=22,0 58x25
+under sprite 22,-39 64x64  effects/test_states.png 640,0 64x64 opacity=58 solid=#c4e6fa edge=0/1 clip=22,0 58x25
+under sprite 22,17 64x64  effects/test_states.png 640,0 64x64 opacity=79 bright=90 blend=add inside=0 clip=22,17 58x47
+under sprite 22,17 64x64  effects/test_states.png 640,0 64x64 opacity=58 solid=#c4e6fa edge=0/1 clip=22,17 58x47
+under sprite 22,-21 64x64  effects/test_states.png 448,0 64x64 opacity=111 bright=90 blend=add inside=0 clip=22,0 58x43
+under sprite 22,-21 64x64  effects/test_states.png 448,0 64x64 opacity=82 solid=#c4e6fa edge=0/1 clip=22,0 58x43
+under sprite 40,-21 64x64  effects/test_states.png 448,0 64x64 opacity=61 bright=90 blend=add inside=0 clip=40,0 40x43
+under sprite 40,-21 64x64  effects/test_states.png 448,0 64x64 opacity=45 solid=#c4e6fa edge=0/1 clip=40,0 40x43
+under sprite 22,-39 64x64  effects/test_states.png 448,0 64x64 opacity=61 bright=90 blend=add inside=0 clip=22,0 58x25
+under sprite 22,-39 64x64  effects/test_states.png 448,0 64x64 opacity=45 solid=#c4e6fa edge=0/1 clip=22,0 58x25
+under sprite 22,17 64x64  effects/test_states.png 448,0 64x64 opacity=61 bright=90 blend=add inside=0 clip=22,17 58x47
+under sprite 22,17 64x64  effects/test_states.png 448,0 64x64 opacity=45 solid=#c4e6fa edge=0/1 clip=22,17 58x47
+under sprite -8,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x16
+under sprite -8,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x11
+under sprite 8,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x16
+under sprite 8,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x11
+under sprite 8,0 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x27
+under sprite 24,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x16
+under sprite 24,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x11
+under sprite 40,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x16
+under sprite 40,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x11
+under sprite 40,0 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x27
+under sprite 0,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x16
+under sprite 0,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x11
+under sprite 16,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x16
+under sprite 16,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x11
+under sprite 8,-8 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x24
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x19
+under sprite 32,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x16
+under sprite 32,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x11
+under sprite 40,-8 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x24
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x19
+under sprite -8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x19
+under sprite -8,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x14
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x19
+under sprite 8,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x14
+under sprite 8,3 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 8,-2 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x30
+under sprite 24,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x19
+under sprite 24,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x14
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x19
+under sprite 40,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x14
+under sprite 40,3 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 40,-2 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x30
+under sprite 0,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x19
+under sprite 0,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x14
+under sprite 16,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x19
+under sprite 16,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x14
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x27
+under sprite 8,-10 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x22
+under sprite 32,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x19
+under sprite 32,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x14
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x27
+under sprite 40,-10 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x22
+under sprite 44,-7 24x24  effects/test_states.png 96,48 24x24 inside=2 clip=44,0 24x17
+under sprite 44,9 24x24  effects/test_states.png 24,24 24x24 inside=2
+under sprite 44,-1 24x24  effects/test_states.png 24,0 24x24 opacity=150 inside=2 clip=44,0 24x23
+under sprite 44,15 24x24  effects/test_states.png 168,0 24x24 opacity=150 inside=2
+under sprite -8,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=0,34 24x30
+under sprite 8,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=8,34 32x30
+under sprite 24,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=24,34 32x30
+under sprite 0,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=0,34 32x30
+under sprite 16,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=16,34 32x30
+under sprite -8,34 32x32  effects/test_states.png 32,0 32x32 clip=0,34 24x30
+under sprite 8,34 32x32  effects/test_states.png 32,0 32x32 clip=8,34 32x30
+under sprite 24,34 32x32  effects/test_states.png 32,0 32x32 clip=24,34 32x30
+under sprite 28,45 24x24  effects/test_states.png 336,0 24x24 opacity=11 inside=1 clip=28,45 24x19
+under sprite 24,14 32x32  effects/test_states.png 32,0 32x32
+under sprite 40,14 32x32  effects/test_states.png 128,0 32x32
+under sprite 32,14 32x32  effects/test_states.png 256,0 32x32
+under sprite 24,20 32x32  effects/test_states.png 0,0 32x32
+under sprite 40,20 32x32  effects/test_states.png 96,0 32x32
+under sprite 32,20 32x32  effects/test_states.png 224,0 32x32
+under sprite 24,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 40,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 32,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 24,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 40,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 32,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 24,17 32x32  effects/test_states.png 160,64 32x32
+under sprite 40,17 32x32  effects/test_states.png 64,64 32x32
+over  sprite -8,27 32x32  effects/test_states.png 448,0 32x32 clip=0,27 24x32
+over  sprite -12,24 32x32  effects/test_states.png 288,0 32x32 clip=0,24 20x32
+over  sprite -4,26 32x32  effects/test_states.png 128,0 32x32 clip=0,26 28x32
+over  sprite 8,27 32x32  effects/test_states.png 384,0 32x32 opacity=153
+over  sprite 4,24 32x32  effects/test_states.png 224,0 32x32 opacity=153
+over  sprite 12,26 32x32  effects/test_states.png 64,0 32x32 opacity=153
+over  sprite 56,27 32x32  effects/test_states.png 352,0 32x32 opacity=153 clip=56,27 24x32
+over  sprite 52,24 32x32  effects/test_states.png 192,0 32x32 opacity=153 clip=52,24 28x32
+over  sprite 60,26 32x32  effects/test_states.png 32,0 32x32 opacity=153 clip=60,26 20x32
+over  sprite 16,25 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,27 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 15,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 17,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,25 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 16,27 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 15,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 17,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+--- 2700 ms
+under sprite -8,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 24x16
+under sprite 8,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x16
+under sprite 8,0 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 24,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=24,0 32x16
+under sprite 40,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x16
+under sprite 40,0 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 0,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 32x16
+under sprite 16,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=16,0 32x16
+under sprite 8,-8 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x24
+under sprite 32,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=32,0 32x16
+under sprite 40,-8 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x24
+under sprite -8,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 24x19
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x19
+under sprite 8,3 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 24,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=24,0 32x19
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x19
+under sprite 40,3 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 0,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 32x19
+under sprite 16,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=16,0 32x19
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x27
+under sprite 32,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=32,0 32x19
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x27
+under sprite 22,-21 64x64  effects/test_states.png 1152,0 64x64 opacity=34 bright=90 blend=add inside=0 clip=22,0 58x43
+under sprite 22,-21 64x64  effects/test_states.png 1152,0 64x64 opacity=25 solid=#c4e6fa edge=0/1 clip=22,0 58x43
+under sprite 40,-21 64x64  effects/test_states.png 1152,0 64x64 opacity=18 bright=90 blend=add inside=0 clip=40,0 40x43
+under sprite 40,-21 64x64  effects/test_states.png 1152,0 64x64 opacity=13 solid=#c4e6fa edge=0/1 clip=40,0 40x43
+under sprite 22,-39 64x64  effects/test_states.png 1152,0 64x64 opacity=18 bright=90 blend=add inside=0 clip=22,0 58x25
+under sprite 22,-39 64x64  effects/test_states.png 1152,0 64x64 opacity=13 solid=#c4e6fa edge=0/1 clip=22,0 58x25
+under sprite 22,17 64x64  effects/test_states.png 1152,0 64x64 opacity=18 bright=90 blend=add inside=0 clip=22,17 58x47
+under sprite 22,17 64x64  effects/test_states.png 1152,0 64x64 opacity=13 solid=#c4e6fa edge=0/1 clip=22,17 58x47
+under sprite -8,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x16
+under sprite -8,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x11
+under sprite 8,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x16
+under sprite 8,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x11
+under sprite 8,0 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x27
+under sprite 24,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x16
+under sprite 24,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x11
+under sprite 40,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x16
+under sprite 40,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x11
+under sprite 40,0 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x27
+under sprite 0,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x16
+under sprite 0,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x11
+under sprite 16,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x16
+under sprite 16,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x11
+under sprite 8,-8 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x24
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x19
+under sprite 32,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x16
+under sprite 32,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x11
+under sprite 40,-8 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x24
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x19
+under sprite -8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x19
+under sprite -8,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x14
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x19
+under sprite 8,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x14
+under sprite 8,3 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 8,-2 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x30
+under sprite 24,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x19
+under sprite 24,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x14
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x19
+under sprite 40,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x14
+under sprite 40,3 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 40,-2 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x30
+under sprite 0,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x19
+under sprite 0,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x14
+under sprite 16,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x19
+under sprite 16,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x14
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x27
+under sprite 8,-10 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x22
+under sprite 32,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x19
+under sprite 32,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x14
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x27
+under sprite 40,-10 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x22
+under sprite 44,-7 24x24  effects/test_states.png 72,48 24x24 inside=2 clip=44,0 24x17
+under sprite 44,9 24x24  effects/test_states.png 0,24 24x24 inside=2
+under sprite 44,-1 24x24  effects/test_states.png 0,0 24x24 opacity=150 inside=2 clip=44,0 24x23
+under sprite 44,15 24x24  effects/test_states.png 144,0 24x24 opacity=150 inside=2
+under sprite -8,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=0,34 24x30
+under sprite 8,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=8,34 32x30
+under sprite 24,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=24,34 32x30
+under sprite 0,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=0,34 32x30
+under sprite 16,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=16,34 32x30
+under sprite -8,34 32x32  effects/test_states.png 32,0 32x32 clip=0,34 24x30
+under sprite 8,34 32x32  effects/test_states.png 32,0 32x32 clip=8,34 32x30
+under sprite 24,34 32x32  effects/test_states.png 32,0 32x32 clip=24,34 32x30
+under sprite -2,45 24x24  effects/test_states.png 336,0 24x24 opacity=64 inside=1 clip=0,45 22x19
+under sprite 33,45 24x24  effects/test_states.png 336,0 24x24 opacity=20 inside=1 clip=33,45 24x19
+under sprite 24,14 32x32  effects/test_states.png 96,0 32x32
+under sprite 40,14 32x32  effects/test_states.png 192,0 32x32
+under sprite 32,14 32x32  effects/test_states.png 320,0 32x32
+under sprite 24,20 32x32  effects/test_states.png 64,0 32x32
+under sprite 40,20 32x32  effects/test_states.png 160,0 32x32
+under sprite 32,20 32x32  effects/test_states.png 288,0 32x32
+under sprite 24,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 40,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 32,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 24,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 40,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 32,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 24,17 32x32  effects/test_states.png 224,64 32x32
+under sprite 40,17 32x32  effects/test_states.png 128,64 32x32
+over  sprite -8,27 32x32  effects/test_states.png 0,0 32x32 clip=0,27 24x32
+over  sprite -12,24 32x32  effects/test_states.png 320,0 32x32 clip=0,24 20x32
+over  sprite -4,26 32x32  effects/test_states.png 160,0 32x32 clip=0,26 28x32
+over  sprite 8,27 32x32  effects/test_states.png 416,0 32x32 opacity=153
+over  sprite 4,24 32x32  effects/test_states.png 256,0 32x32 opacity=153
+over  sprite 12,26 32x32  effects/test_states.png 96,0 32x32 opacity=153
+over  sprite 56,27 32x32  effects/test_states.png 384,0 32x32 opacity=153 clip=56,27 24x32
+over  sprite 52,24 32x32  effects/test_states.png 224,0 32x32 opacity=153 clip=52,24 28x32
+over  sprite 60,26 32x32  effects/test_states.png 64,0 32x32 opacity=153 clip=60,26 20x32
+over  sprite 16,25 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,27 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 15,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 17,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,25 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 16,27 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 15,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 17,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+--- 3900 ms
+under sprite -8,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 24x16
+under sprite 8,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x16
+under sprite 8,0 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 24,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=24,0 32x16
+under sprite 40,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x16
+under sprite 40,0 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 0,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 32x16
+under sprite 16,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=16,0 32x16
+under sprite 8,-8 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x24
+under sprite 32,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=32,0 32x16
+under sprite 40,-8 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x24
+under sprite -8,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 24x19
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x19
+under sprite 8,3 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 24,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=24,0 32x19
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x19
+under sprite 40,3 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 0,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 32x19
+under sprite 16,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=16,0 32x19
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x27
+under sprite 32,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=32,0 32x19
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x27
+under sprite 6,-21 64x64  effects/test_states.png 128,0 64x64 opacity=232 bright=90 blend=add inside=0 clip=6,0 64x43
+under sprite 6,-21 64x64  effects/test_states.png 128,0 64x64 opacity=171 solid=#c4e6fa edge=0/1 clip=6,0 64x43
+under sprite 56,-21 64x64  effects/test_states.png 128,0 64x64 opacity=127 bright=90 blend=add inside=0 clip=56,0 24x43
+under sprite 56,-21 64x64  effects/test_states.png 128,0 64x64 opacity=93 solid=#c4e6fa edge=0/1 clip=56,0 24x43
+under sprite 6,-39 64x64  effects/test_states.png 128,0 64x64 opacity=127 bright=90 blend=add inside=0 clip=6,0 64x25
+under sprite 6,-39 64x64  effects/test_states.png 128,0 64x64 opacity=93 solid=#c4e6fa edge=0/1 clip=6,0 64x25
+under sprite 6,-15 64x64  effects/test_states.png 128,0 64x64 opacity=127 bright=90 blend=add inside=0 clip=6,0 64x49
+under sprite 6,-15 64x64  effects/test_states.png 128,0 64x64 opacity=93 solid=#c4e6fa edge=0/1 clip=6,0 64x49
+under sprite -8,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x16
+under sprite -8,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x11
+under sprite 8,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x16
+under sprite 8,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x11
+under sprite 8,0 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x27
+under sprite 24,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x16
+under sprite 24,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x11
+under sprite 40,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x16
+under sprite 40,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x11
+under sprite 40,0 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x27
+under sprite 0,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x16
+under sprite 0,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x11
+under sprite 16,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x16
+under sprite 16,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x11
+under sprite 8,-8 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x24
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x19
+under sprite 32,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x16
+under sprite 32,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x11
+under sprite 40,-8 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x24
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x19
+under sprite -8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x19
+under sprite -8,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x14
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x19
+under sprite 8,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x14
+under sprite 8,3 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 8,-2 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x30
+under sprite 24,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x19
+under sprite 24,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x14
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x19
+under sprite 40,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x14
+under sprite 40,3 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 40,-2 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x30
+under sprite 0,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x19
+under sprite 0,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x14
+under sprite 16,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x19
+under sprite 16,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x14
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x27
+under sprite 8,-10 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x22
+under sprite 32,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x19
+under sprite 32,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x14
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x27
+under sprite 40,-10 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x22
+under sprite 44,-7 24x24  effects/test_states.png 168,48 24x24 inside=2 clip=44,0 24x17
+under sprite 44,9 24x24  effects/test_states.png 96,24 24x24 inside=2
+under sprite 44,-1 24x24  effects/test_states.png 96,0 24x24 opacity=150 inside=2 clip=44,0 24x23
+under sprite 44,15 24x24  effects/test_states.png 48,0 24x24 opacity=150 inside=2
+under sprite -8,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=0,34 24x30
+under sprite 8,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=8,34 32x30
+under sprite 24,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=24,34 32x30
+under sprite 0,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=0,34 32x30
+under sprite 16,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=16,34 32x30
+under sprite -8,34 32x32  effects/test_states.png 32,0 32x32 clip=0,34 24x30
+under sprite 8,34 32x32  effects/test_states.png 32,0 32x32 clip=8,34 32x30
+under sprite 24,34 32x32  effects/test_states.png 32,0 32x32 clip=24,34 32x30
+under sprite 13,45 24x24  effects/test_states.png 264,0 24x24 opacity=43 inside=1 clip=13,45 24x19
+under sprite 24,14 32x32  effects/test_states.png 96,0 32x32
+under sprite 40,14 32x32  effects/test_states.png 192,0 32x32
+under sprite 32,14 32x32  effects/test_states.png 320,0 32x32
+under sprite 24,20 32x32  effects/test_states.png 64,0 32x32
+under sprite 40,20 32x32  effects/test_states.png 160,0 32x32
+under sprite 32,20 32x32  effects/test_states.png 288,0 32x32
+under sprite 24,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 40,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 32,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 24,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 40,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 32,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 24,17 32x32  effects/test_states.png 224,64 32x32
+under sprite 40,17 32x32  effects/test_states.png 128,64 32x32
+over  sprite -8,27 32x32  effects/test_states.png 416,0 32x32 clip=0,27 24x32
+over  sprite -12,24 32x32  effects/test_states.png 256,0 32x32 clip=0,24 20x32
+over  sprite -4,26 32x32  effects/test_states.png 96,0 32x32 clip=0,26 28x32
+over  sprite 8,27 32x32  effects/test_states.png 352,0 32x32 opacity=153
+over  sprite 4,24 32x32  effects/test_states.png 192,0 32x32 opacity=153
+over  sprite 12,26 32x32  effects/test_states.png 32,0 32x32 opacity=153
+over  sprite 56,27 32x32  effects/test_states.png 320,0 32x32 opacity=153 clip=56,27 24x32
+over  sprite 52,24 32x32  effects/test_states.png 160,0 32x32 opacity=153 clip=52,24 28x32
+over  sprite 60,26 32x32  effects/test_states.png 0,0 32x32 opacity=153 clip=60,26 20x32
+over  sprite 16,25 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,27 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 15,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 17,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,25 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 16,27 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 15,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 17,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+--- 4400 ms
+under sprite -8,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 24x16
+under sprite 8,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x16
+under sprite 8,0 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 24,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=24,0 32x16
+under sprite 40,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x16
+under sprite 40,0 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 0,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 32x16
+under sprite 16,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=16,0 32x16
+under sprite 8,-8 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x24
+under sprite 32,-16 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=32,0 32x16
+under sprite 40,-8 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x24
+under sprite -8,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 24x19
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x19
+under sprite 8,3 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 24,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=24,0 32x19
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x19
+under sprite 40,3 32x32  effects/test_states.png 0,0 32x32 marks=0
+under sprite 0,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=0,0 32x19
+under sprite 16,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=16,0 32x19
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=8,0 32x27
+under sprite 32,-13 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=32,0 32x19
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 marks=0 clip=40,0 32x27
+under sprite 6,-21 64x64  effects/test_states.png 384,0 64x64 opacity=188 bright=90 blend=add inside=0 clip=6,0 64x43
+under sprite 6,-21 64x64  effects/test_states.png 384,0 64x64 opacity=139 solid=#c4e6fa edge=0/1 clip=6,0 64x43
+under sprite 56,-21 64x64  effects/test_states.png 384,0 64x64 opacity=103 bright=90 blend=add inside=0 clip=56,0 24x43
+under sprite 56,-21 64x64  effects/test_states.png 384,0 64x64 opacity=76 solid=#c4e6fa edge=0/1 clip=56,0 24x43
+under sprite 6,-39 64x64  effects/test_states.png 384,0 64x64 opacity=103 bright=90 blend=add inside=0 clip=6,0 64x25
+under sprite 6,-39 64x64  effects/test_states.png 384,0 64x64 opacity=76 solid=#c4e6fa edge=0/1 clip=6,0 64x25
+under sprite 6,-15 64x64  effects/test_states.png 384,0 64x64 opacity=103 bright=90 blend=add inside=0 clip=6,0 64x49
+under sprite 6,-15 64x64  effects/test_states.png 384,0 64x64 opacity=76 solid=#c4e6fa edge=0/1 clip=6,0 64x49
+under sprite 6,-21 64x64  effects/test_states.png 128,0 64x64 opacity=146 bright=90 blend=add inside=0 clip=6,0 64x43
+under sprite 6,-21 64x64  effects/test_states.png 128,0 64x64 opacity=108 solid=#c4e6fa edge=0/1 clip=6,0 64x43
+under sprite 56,-21 64x64  effects/test_states.png 128,0 64x64 opacity=80 bright=90 blend=add inside=0 clip=56,0 24x43
+under sprite 56,-21 64x64  effects/test_states.png 128,0 64x64 opacity=59 solid=#c4e6fa edge=0/1 clip=56,0 24x43
+under sprite 6,-39 64x64  effects/test_states.png 128,0 64x64 opacity=80 bright=90 blend=add inside=0 clip=6,0 64x25
+under sprite 6,-39 64x64  effects/test_states.png 128,0 64x64 opacity=59 solid=#c4e6fa edge=0/1 clip=6,0 64x25
+under sprite 6,-15 64x64  effects/test_states.png 128,0 64x64 opacity=80 bright=90 blend=add inside=0 clip=6,0 64x49
+under sprite 6,-15 64x64  effects/test_states.png 128,0 64x64 opacity=59 solid=#c4e6fa edge=0/1 clip=6,0 64x49
+under sprite -8,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x16
+under sprite -8,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x11
+under sprite 8,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x16
+under sprite 8,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x11
+under sprite 8,0 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x27
+under sprite 24,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x16
+under sprite 24,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x11
+under sprite 40,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x16
+under sprite 40,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x11
+under sprite 40,0 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x27
+under sprite 0,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x16
+under sprite 0,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x11
+under sprite 16,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x16
+under sprite 16,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x11
+under sprite 8,-8 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x24
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x19
+under sprite 32,-16 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x16
+under sprite 32,-21 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x11
+under sprite 40,-8 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x24
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x19
+under sprite -8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x19
+under sprite -8,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 24x14
+under sprite 8,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x19
+under sprite 8,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x14
+under sprite 8,3 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 8,-2 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x30
+under sprite 24,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x19
+under sprite 24,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=24,0 32x14
+under sprite 40,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x19
+under sprite 40,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x14
+under sprite 40,3 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2
+under sprite 40,-2 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x30
+under sprite 0,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x19
+under sprite 0,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=0,0 32x14
+under sprite 16,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x19
+under sprite 16,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=16,0 32x14
+under sprite 8,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x27
+under sprite 8,-10 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=8,0 32x22
+under sprite 32,-13 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x19
+under sprite 32,-18 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=32,0 32x14
+under sprite 40,-5 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x27
+under sprite 40,-10 32x32  effects/test_states.png 0,0 32x32 opacity=0 marks=2 clip=40,0 32x22
+under sprite 44,-7 24x24  effects/test_states.png 168,48 24x24 inside=2 clip=44,0 24x17
+under sprite 44,9 24x24  effects/test_states.png 96,24 24x24 inside=2
+under sprite 44,-1 24x24  effects/test_states.png 120,0 24x24 opacity=150 inside=2 clip=44,0 24x23
+under sprite 44,15 24x24  effects/test_states.png 72,0 24x24 opacity=150 inside=2
+under sprite -8,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=0,34 24x30
+under sprite 8,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=8,34 32x30
+under sprite 24,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=24,34 32x30
+under sprite 0,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=0,34 32x30
+under sprite 16,34 32x32  effects/test_states.png 0,0 32x32 marks=1 clip=16,34 32x30
+under sprite -8,34 32x32  effects/test_states.png 32,0 32x32 clip=0,34 24x30
+under sprite 8,34 32x32  effects/test_states.png 32,0 32x32 clip=8,34 32x30
+under sprite 24,34 32x32  effects/test_states.png 32,0 32x32 clip=24,34 32x30
+under sprite 14,45 24x24  effects/test_states.png 0,0 24x24 opacity=64 inside=1 clip=14,45 24x19
+under sprite 24,14 32x32  effects/test_states.png 256,0 32x32
+under sprite 40,14 32x32  effects/test_states.png 352,0 32x32
+under sprite 32,14 32x32  effects/test_states.png 96,0 32x32
+under sprite 24,20 32x32  effects/test_states.png 224,0 32x32
+under sprite 40,20 32x32  effects/test_states.png 320,0 32x32
+under sprite 32,20 32x32  effects/test_states.png 64,0 32x32
+under sprite 24,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 40,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 32,14 32x32  effects/test_states.png 0,32 32x32
+under sprite 24,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 40,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 32,20 32x32  effects/test_states.png 0,32 32x32
+under sprite 24,17 32x32  effects/test_states.png 0,64 32x32
+under sprite 40,17 32x32  effects/test_states.png 288,64 32x32
+over  sprite -8,27 32x32  effects/test_states.png 128,0 32x32 clip=0,27 24x32
+over  sprite -12,24 32x32  effects/test_states.png 448,0 32x32 clip=0,24 20x32
+over  sprite -4,26 32x32  effects/test_states.png 288,0 32x32 clip=0,26 28x32
+over  sprite 8,27 32x32  effects/test_states.png 64,0 32x32 opacity=153
+over  sprite 4,24 32x32  effects/test_states.png 384,0 32x32 opacity=153
+over  sprite 12,26 32x32  effects/test_states.png 224,0 32x32 opacity=153
+over  sprite 56,27 32x32  effects/test_states.png 32,0 32x32 opacity=153 clip=56,27 24x32
+over  sprite 52,24 32x32  effects/test_states.png 352,0 32x32 opacity=153 clip=52,24 28x32
+over  sprite 60,26 32x32  effects/test_states.png 192,0 32x32 opacity=153 clip=60,26 20x32
+over  sprite 16,25 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,27 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 15,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 17,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 opacity=0 solid=enemy marks=3
+over  sprite 16,25 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 16,27 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 15,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1
+over  sprite 17,26 16x20  tilesets/test_units/brigand.png 16,0 16x20 solid=enemy edge=3/1

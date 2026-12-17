@@ -336,3 +336,42 @@ fn without_the_sheets_no_state_is_drawn() {
         |i| !matches!(i, Item::Sprite(s) if s.masking != Masking::Free || s.blend != Blend::Alpha)
     ));
 }
+
+/// Every state at once, a unit on a side and one on none in the steam,
+/// at six moments: the states' sprites and the outline pass over the
+/// steam, as the snapshot's lines (where, which frame, how strong, which
+/// mask). Each moment is a step of a ripple, its echo, its bounces, the
+/// mist along a row, the clouds' takes and the slick's rims.
+#[test]
+fn every_state_painted_over_time() {
+    let c = states_ctx(GraphicsTier::Full);
+    let wet = [p(0, 0), p(1, 0), p(2, 0), p(1, 1)];
+    let staged = [
+        (state::WET, &wet[..]),
+        (state::CHARGED, &[p(3, 0), p(3, 1)][..]),
+        (state::FROZEN, &[p(0, 3), p(1, 3), p(2, 3)][..]),
+        (state::OILY, &[p(2, 2), p(3, 2)][..]),
+        (state::STEAM, &[p(0, 2), p(1, 2), p(4, 2)][..]),
+    ];
+    let mut text = String::new();
+    for clock_ms in [0, 450, 1300, 2700, 3900, 4400] {
+        let mut s = scene(&c, clock_ms, &staged);
+        s.push_unit(brigand(p(1, 2)));
+        let mut nobody = brigand(p(4, 2));
+        nobody.sided = false;
+        s.push_unit(nobody);
+        let mut buf = blank();
+        let (w, h) = s.size;
+        skin(&c).paint(&c, &s, Rect::new(0, 0, w * 2, h), &mut buf);
+        let snapshot = buf.to_snapshot(&c.palette);
+        let ours = snapshot
+            .lines()
+            .filter(|l| l.contains(TEST_SHEET) || l.contains("marks=3") || l.contains("edge=3"));
+        text.push_str(&format!("--- {clock_ms} ms\n"));
+        for line in ours {
+            text.push_str(line);
+            text.push('\n');
+        }
+    }
+    insta::assert_snapshot!(text);
+}
