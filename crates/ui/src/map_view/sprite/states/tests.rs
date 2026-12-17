@@ -286,17 +286,17 @@ fn steam_is_over_a_unit_thinner_with_its_outline_and_bar_on_top() {
         .collect();
     // Its shape (outline and picture) marks a mask unseen; its outline is
     // drawn on that mask's edge alone, then comes its HP bar.
-    let in_steam = mask(IN_STEAM);
+    let outline_mask = mask(IN_STEAM);
     assert_eq!(outline.len(), 5 + 4);
     assert!(
         outline[..5]
             .iter()
-            .all(|s| s.opacity == 0 && s.masking == Masking::Marks(in_steam))
+            .all(|s| s.opacity == 0 && s.masking == Masking::Marks(outline_mask))
     );
     assert!(
         outline[5..]
             .iter()
-            .all(|s| matches!(s.masking, Masking::Edge(m, w) if m == in_steam && w >= 1))
+            .all(|s| matches!(s.masking, Masking::Edge(m, w) if m == outline_mask && w >= 1))
     );
     assert!(matches!(after[outline.len()], Item::Rect(Overlay { .. })));
 }

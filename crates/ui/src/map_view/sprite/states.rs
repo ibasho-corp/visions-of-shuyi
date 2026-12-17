@@ -28,6 +28,7 @@ use crate::prelude::*;
 
 use alloc::collections::BTreeSet;
 
+use shuyi_ui::grid::scene::RangeName;
 use trpg_content::effect::states::{Sheet, StatePictures};
 use trpg_content::motion::{Drawn, Motion, Show};
 use trpg_core::Pos;
@@ -37,7 +38,7 @@ use crate::glyph_buffer::{
     Blend, GlyphBuffer, Layer, MaskId, Masking, Paint, PxRect, Rect, Sprite,
 };
 use crate::map_view::grid::Grid;
-use crate::map_view::scene::MapScene;
+use crate::map_view::scene::{MapScene, states as state};
 use crate::map_view::states::Grounds;
 use crate::screen::{Ctx, IdleMotion};
 
@@ -79,13 +80,13 @@ pub const CHARGE_RISE: i32 = 5;
 /// *Tunable.*
 pub const CRACKLE_OPACITY: u8 = 150;
 
-/// The masks the states make: the water, the ice, the water with a band
-/// above its top edge for the charged field, and the shapes of the units
-/// in steam, whose outlines are drawn on its edge.
+/// The masks the states make: the water, the ice, and the water with a
+/// band above its top edge for the charged field.
 const WATER: u8 = 0;
 const ICE: u8 = 1;
 const CHARGE: u8 = 2;
-/// See [`WATER`].
+/// The mask the shapes of the units in steam make, their outlines drawn
+/// on its edge ([`super::units::paint_outlines`]).
 pub const IN_STEAM: u8 = 3;
 
 /// Mask `n` of the buffer.
@@ -132,8 +133,9 @@ pub fn laying(tiles: &BTreeSet<Pos>, art: PxRect, dy: i32) -> Vec<Spot> {
     spots
 }
 
-/// The tiles of `grounds` holding any of `ids`.
-fn tiles_of(grounds: &Grounds, ids: &[&str]) -> BTreeSet<Pos> {
+/// The tiles of `grounds` holding any of the states of `kinds`.
+fn tiles_of(grounds: &Grounds, kinds: &[RangeName]) -> BTreeSet<Pos> {
+    let ids: Vec<&str> = kinds.iter().filter_map(|&k| state::id(k)).collect();
     let holding = grounds.0.iter().filter(|(_, id)| ids.contains(id));
     holding.map(|&(pos, _)| pos).collect()
 }
@@ -253,7 +255,7 @@ pub fn paint_ground(
         return;
     };
     let art = grid.art_tile();
-    let water = tiles_of(grounds, &["wet", "charged"]);
+    let water = tiles_of(grounds, &[state::WET, state::CHARGED]);
     if !water.is_empty() {
         let lay = Laid {
             grid,
@@ -270,7 +272,7 @@ pub fn paint_ground(
             );
         }
         paint_ripple(sheets, grid, &water, t, buf);
-        let charged = tiles_of(grounds, &["charged"]);
+        let charged = tiles_of(grounds, &[state::CHARGED]);
         if !charged.is_empty() {
             // The same water, unseen, and again a little higher: where the
             // field may be.
@@ -289,7 +291,7 @@ pub fn paint_ground(
             paint_charge(sheets, grid, &charged, t, buf);
         }
     }
-    let frozen = tiles_of(grounds, &["frozen"]);
+    let frozen = tiles_of(grounds, &[state::FROZEN]);
     if let (Some(ice), false) = (sheets.get("ice"), frozen.is_empty()) {
         let lay = Laid {
             grid,
@@ -324,7 +326,7 @@ pub fn paint_ground(
             );
         }
     }
-    let oily = tiles_of(grounds, &["oily"]);
+    let oily = tiles_of(grounds, &[state::OILY]);
     if let (Some(oil), false) = (sheets.get("oil"), oily.is_empty()) {
         paint_oil(
             &Laid {
@@ -579,7 +581,7 @@ pub fn paint_steam(
     grid: &Grid,
     buf: &mut GlyphBuffer,
 ) -> BTreeSet<Pos> {
-    let steam = tiles_of(grounds, &["steam"]);
+    let steam = tiles_of(grounds, &[state::STEAM]);
     let sheets = &ctx.game.content.effects.states;
     let Some(sheet) = sheets.get("steam") else {
         return BTreeSet::new();
