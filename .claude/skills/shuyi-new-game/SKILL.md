@@ -80,7 +80,7 @@ game one part at a time.
    offers; with the GNU one (`rustup set default-host
    x86_64-pc-windows-gnu`, so that a game's pinned Rust is GNU too, then
    `rustup default stable-x86_64-pc-windows-gnu`), MSYS2's GCC (`winget install -e --id MSYS2.MSYS2`, then
-   `C:\msys64\usr\bin\pacman.exe -S mingw-w64-x86_64-gcc`, with
+   `C:\msys64\usr\bin\pacman.exe -S mingw-w64-x86_64-gcc mingw-w64-x86_64-lld`, with
    `C:\msys64\mingw64\bin` on `PATH`).
 
    **On Linux, in a dev container or in a cloud agent's container,** a
@@ -214,7 +214,9 @@ A new game names only what the engine can't read from its files:
   `BasicGame::with_own`): who the game is (`app_info::APP`), its
   `files/` folder, its stages' own part and its first screen, with
   `.screens(...)` (every screen it can show) and
-  `.modules(shuyi::enabled_modules)`.
+  `.modules(|_| shuyi::enabled_modules())`. `run()` calls `run_game(game())`:
+  naming the engine's loop with the game's types in the library compiles
+  it there, so a debug rebuild of `main.rs` reuses it. Keep it.
 - `shuyi.ron`'s `app`: the game's name, its reverse-DNS id and its
   version. `cargo shuyi app-info` writes them into
   `crates/game/src/app_info.rs`; never edit that file. The id names the

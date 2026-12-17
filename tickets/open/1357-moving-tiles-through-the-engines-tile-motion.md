@@ -6,7 +6,7 @@ milestone: M3 Battle UI
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
 status: todo
-blocked_by: ["engine#2359"]
+blocked_by: []
 nick_input: none
 completed:
 ---
@@ -27,10 +27,16 @@ cell's picture swapped for its frame then (`frame_skin`), and
 Engine ticket 2359 gives the grid kit exactly this: `TileMotion` (a
 still picture's rectangle to a clip and a phase), `SpriteSkin::
 with_motion`, and the ground painting each rectangle through it at
-`MapScene::clock_ms`, with per-tile phases. It is parked behind 2231
-(animation clips); this ticket is the game asking for it, which
-unparks both (Nick's call: the `engine-change` skill, his OK before an
-engine PR).
+`MapScene::clock_ms`, with per-tile phases. It shipped in engine PR
+#1029, which the pin move of 2026-12-17 passes:
+`shuyi_ui::grid::motion::{TileMotion, TilePhase}` (`TileMotion::new`,
+`insert(still, clip, phase)`, `from_set`, `picture`), and
+`SpriteSkin::with_motion`, which sends every ground rectangle (terrain
+pictures and their tint wash, corner layers, tile layers, placed
+pictures such as the lamps) through the motion at its tile and
+`MapScene::clock_ms`. `SpriteSkin::new` is unchanged. The engine knows
+no graphics tier and leaves the clock to the screen (its `clock_ms`
+doc: a screen holds it while idle motion is off).
 
 **2026-11-27, from 1378:** a look's props (Chapter 1's lamps) move too:
 `TileFrames::look_at` (`trpg_content::tileset::frames`) swaps
@@ -48,21 +54,35 @@ None.
 ## Scope
 
 **In:**
-- Move the pin past engine#2359 (`engine-pin` skill).
+- ~~Move the pin past engine#2359 (`engine-pin` skill).~~ (done by the
+  pin move of 2026-12-17)
 - Build the kit's `TileMotion` from the tileset's `frames`
   (`trpg_content::tileset::TileFrames`) and give it to the sprite skin
-  with `with_motion`; delete `moving.rs`, `MapSkin`'s `sprite_glyph`
-  and the swap in `MapSkin::paint`.
+  with `with_motion`: for each `MovingTile` of `tileset.frames` that
+  moves on `ctx.platform.graphics`, `TileMotion::insert(tile.still, <an
+  AnimationClip of its frames and ms>, TilePhase::Together)` (`Together`
+  keeps 1315's rule: every water tile shows one frame at a time). Delete
+  `moving.rs`'s `frame_skin`, `MapSkin::sprite_glyph` and
+  `with_sprite_glyph`, and the swap in `MapSkin::paint_drifting` (not
+  `paint`, which only calls it).
 - Keep the game's rules: a cell's first frame on a tier below its
   `motion.lowest` (`ctx.platform.graphics`) and while idle motion is off.
-  If 2359's skin can't see the tier, the game hands it a motion with only
-  the cells that move on this tier.
+  2359's skin doesn't see the tier or idle motion: the game hands it a
+  motion with only the cells that move on this tier, and paints at
+  clock 0 (or with an empty motion) while idle motion is off.
 
-**Out (do not do):** new moving tiles; trees (1356).
+**Out (do not do):**
+- New moving tiles; trees (1356).
+- Units' idle and walk clips as data (`UnitClips`, also in engine PR
+  #1029): the game's units use `walk::idle_frame` and `gait`, which
+  `UnitClips::default()` equals; a unit sheet with its own timing gets
+  its own ticket.
+- `TilePhase::ByTile` (tiles out of step): a look change, Nick's call.
 
 ## Implementation steps
 
-1. Check engine#2359 is done and the pin passes it.
+1. ~~Check engine#2359 is done and the pin passes it.~~ (done by the
+   pin move of 2026-12-17, engine PR #1029)
 2. Replace the workaround; keep `moving.rs`'s tests (moved where the new
    code is) passing unchanged.
 3. Run the gates and `cargo shuyi bench`.
