@@ -837,7 +837,7 @@ Nothing for the game: 7 PRs (#944, #945, #948, #953, #956, #957, #965). They are
 
 Nothing for the game: 22 PRs (#963, #964, #960, #968, #959, #665, #878, #778, #977, #954, #972, #976, #984, #975, #980, #985, #955, #990, #978, #989, #996, #979). They are the engine's decisions, tickets and agent docs (#963, #964, #960, #954, #976, #984, #955, #977), its CI and its own tests (#968, #972, #980, #978, #979, #959), its agent eval (#975, #990, #996), its sound gates on its own backend (#985, #989) and dependency bumps (#665, #878, #778).
 
-## 2026-12-17: 4122957e → c53056cb (40 engine PRs), #PR
+## 2026-12-17: 4122957e → c53056cb (40 engine PRs), #1071
 
 | Engine PR | Ticket | What | Decision |
 | --- | --- | --- | --- |
