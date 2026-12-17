@@ -15,6 +15,9 @@
 //! none is under a neighbour's head.
 
 use crate::prelude::*;
+
+use alloc::collections::BTreeSet;
+
 use trpg_content::image::EFFECT_MARKS_PATH;
 use trpg_content::{Picture, Tileset};
 use trpg_core::{CharacterId, Faction, Pos};
@@ -24,7 +27,9 @@ use super::super::grid::Grid;
 use super::super::scene::{Facing, MapScene, UnitView};
 use super::{side, src_rect};
 use crate::color::{UiColor, to_channel};
-use crate::glyph_buffer::{GlyphBuffer, Layer, Overlay, Paint, PxRect, Rect, Sprite};
+use crate::glyph_buffer::{
+    GlyphBuffer, Layer, MaskId, Masking, Overlay, Paint, PxRect, Rect, Sprite,
+};
 use crate::screen::Ctx;
 use crate::screens::battle::units::{faction_color, hp_fill};
 
@@ -369,8 +374,44 @@ pub fn paint_pictures(
     grid: &Grid,
     buf: &mut GlyphBuffer,
 ) {
+    paint_units(ctx, tileset, (scene, grid), None, buf);
+}
+
+/// Paints again only the outlines of the units of `scene` standing on
+/// `tiles`, as [`paint_pictures`] drew them: over what was drawn on them
+/// since (steam, ticket 1535), so the party sees who is there. Each unit's
+/// shape (its picture and outline) marks `mask`, unseen, and its outline
+/// is drawn on that mask's edge alone, an art pixel wide: the ring round
+/// the unit, not its silhouette.
+pub fn paint_outlines(
+    ctx: &Ctx,
+    tileset: &Tileset,
+    (scene, grid): (&MapScene, &Grid),
+    (tiles, mask): (&BTreeSet<Pos>, MaskId),
+    buf: &mut GlyphBuffer,
+) {
+    if !tiles.is_empty() {
+        paint_units(ctx, tileset, (scene, grid), Some((tiles, mask)), buf);
+    }
+}
+
+/// [`paint_pictures`], or with `only` the outlines of the units on those
+/// tiles alone, by that mask.
+fn paint_units(
+    ctx: &Ctx,
+    tileset: &Tileset,
+    (scene, grid): (&MapScene, &Grid),
+    only: Option<(&BTreeSet<Pos>, MaskId)>,
+    buf: &mut GlyphBuffer,
+) {
     let placed = |unit| Some((unit, place(scene, grid, unit)?));
-    let mut units: Vec<(&UnitView, Place)> = scene.units.iter().filter_map(placed).collect();
+    let chosen = |unit: &&UnitView| only.is_none_or(|(tiles, _)| tiles.contains(&unit.pos));
+    let mut units: Vec<(&UnitView, Place)> = scene
+        .units
+        .iter()
+        .filter(chosen)
+        .filter_map(placed)
+        .collect();
     units.sort_by_key(|(unit, place)| (place.row, unit.between_tiles()));
     for (unit, place) in units {
         let tile = place.tile;
@@ -387,12 +428,14 @@ pub fn paint_pictures(
         } else {
             (faction, Paint::Image)
         };
-        let mut add = |dest: PxRect, paint: Paint, opacity: u8| {
-            let mut sprite = Sprite::new(picture.image, src_rect(picture.rect), dest, Layer::Over);
+        let mut add_as = |dest: PxRect, paint: Paint, opacity: u8, masking: Masking| {
+            let mut sprite = Sprite::new(picture.image, src_rect(picture.rect), dest, Layer::Over)
+                .masked(masking);
             sprite.paint = paint;
             sprite.opacity = opacity;
             sprite.base = Some(tile);
-            if opacity == 0 {
+            // Unseen, it only marks its mask.
+            if opacity == 0 && !matches!(masking, Masking::Marks(_)) {
                 return;
             }
             // Two parts while it glides half under a unit above.
@@ -403,6 +446,26 @@ pub fn paint_pictures(
                 }
             }
         };
+        if let Some((_, mask)) = only {
+            if !unit.sided {
+                continue;
+            }
+            let shape = outline_dests(art).into_iter().map(zoomed).chain([dest]);
+            for part in shape {
+                add_as(part, Paint::Solid(color), 0, Masking::Marks(mask));
+            }
+            let edge = Masking::Edge(mask, u8::try_from(grid.zoom()).unwrap_or(1));
+            for outline in outline_dests(art) {
+                add_as(
+                    zoomed(outline),
+                    Paint::Solid(color),
+                    outline_opacity(unit),
+                    edge,
+                );
+            }
+            continue;
+        }
+        let mut add = |dest, paint, opacity| add_as(dest, paint, opacity, Masking::Free);
         if unit.sided {
             for outline in outline_dests(art) {
                 add(zoomed(outline), Paint::Solid(color), outline_opacity(unit));

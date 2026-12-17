@@ -5,8 +5,8 @@
 //! then painted on the ground by [`OnTheGround`], round the skin's own
 //! painter of units.
 //!
-//! *The agent's starting rule* for the glyph looks (the picture look is
-//! 1535's): each state is a glyph of the font on both cells of its tile,
+//! *The agent's starting rule* for the glyph looks (the picture look's
+//! pictures are the sprite skin's, `sprite::states`): each state is a glyph of the font on both cells of its tile,
 //! in a colour of the palette, its background washed towards that colour
 //! so the state still shows under a unit's letters:
 //!
@@ -154,7 +154,8 @@ impl UnitPainter<UnitView> for OnTheGround<'_> {
         match self.look {
             Look::Glyph => self.paint_cells(grid, buf, false),
             Look::OneBit => self.paint_cells(grid, buf, true),
-            // The picture look's states are 1535's.
+            // The sprite skin's own painter lays the picture look's
+            // (`sprite::states`, ticket 1535).
             Look::Pictures { .. } => {}
         }
         self.units.paint_under(scene, grid, buf);

@@ -5,11 +5,11 @@ type: feature
 milestone: Post–Chapter 1
 model: opus-5.5 / gpt-6.1-sol
 effort: high
-status: todo
+status: done
 blocked_by: ["1440"]
 blocks: ["1064"] # the elements start in Chapter 1 and Nick plays the picture look
 nick_input: none
-completed:
+completed: 2026-12-17
 ---
 
 # 1535 — The element states' pictures on the battle map
@@ -92,14 +92,16 @@ the pin (`engine-change` §7).
 
 ## Acceptance criteria
 
-- [ ] The engine's PR has merged and the pin is past it.
-- [ ] Look tests: each state's sprites on a patch of tiles (the joined
+- [ ] The engine's PR has merged and the pin is past it (ibasho-corp/shuyi-engine#1033;
+      the pin moves in its own session once Nick has merged it).
+- [x] Look tests: each state's sprites on a patch of tiles (the joined
       laying, steam over a unit thinner with its outline, the oil's
       layers in order).
-- [ ] `cargo shuyi frame-png` pictures of each state in the PR.
-- [ ] `every_bought_file_has_a_credit` passes.
-- [ ] The GDD part this changes is updated, or none changes (a look).
-- [ ] All gates in the `run-gates` skill pass.
+- [x] `cargo shuyi frame-png` pictures of each state in the PR.
+- [x] `every_bought_file_has_a_credit` passes.
+- [x] The GDD part this changes is updated, or none changes (a look).
+- [x] All gates in the `run-gates` skill pass (on the engine's branch
+      through `cargo xtask engine`; again on the pin in the pin's session).
 
 ## Tests required
 
@@ -108,4 +110,52 @@ the pin (`engine-change` §7).
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket.)*
+- **Engine** (engine#4127, ibasho-corp/shuyi-engine#1033, Nick's OK of
+  2026-12-16 to file and work it in one PR): `Blend::Add`, and a buffer's
+  four masks (`Masking::Marks`, `Inside`, `Edge`), in the raster,
+  `shuyi-app`'s materials and the one-bit renderers. The ticket's three
+  features are these: "a mask layer" is `Marks`/`Inside`, "an adding
+  paint" is `Blend::Add` (a blend, as engine 2337 had planned, not a
+  `Paint`), "the mask's edge" is `Edge`.
+- **The sheets**: `tools/effects/states.py` cuts and recolours them from
+  the pack into `assets-private/game/effects/states/` (private PR
+  ibasho-corp/visions-of-shuyi-assets, pin file
+  `assets-private.d/t1535-element-state-pictures.rev`); their table is
+  `assets/data/states.ron`, loaded by `trpg_content::effect::states`
+  into `Content::effects.states`; *Element states* in
+  `assets/effects/README.md`. Credits: the Mega Pack's row gains
+  `effects/states/`.
+- **The painter**: `crates/ui/src/map_view/sprite/states.rs`, called by
+  the sprite skin's own unit painter (`SpriteUnits`, which now carries
+  the scene's `Grounds`): the ground's states under the trees and units,
+  the steam between the unit pictures and their HP bars and marks.
+- **Deviation**: the unit's outline over steam couldn't be its four solid
+  copies drawn again (they hide the whole unit): each unit in steam marks
+  a fourth mask with its shape, unseen, and its outline is drawn on that
+  mask's edge. `units.rs`'s `paint_pictures` gained that pass
+  (`paint_outlines`); 1411's Context has its dated line.
+- **Deviation**: charged ground's field may rise above the water through
+  a third mask, the water laid again unseen 5 px higher, rather than a
+  box per tile.
+- Estimate: about 650 production lines for the game (the ticket's 900
+  less the engine's 250); measured 649 added (`cargo xtask code-lines`):
+  1.0×. PR size about 1,550.
+- Pictures: the private repository's `pictures/pr/1535/` (all the states
+  at once, moving; the reduced tier; the ripple every 0.4 s), staged on
+  `test_small` by a throwaway battle not committed.
+
+GDD: no system change (a look).
+
+### For the Act 1 playtest (1064)
+
+- *The agent's starting rule*: wet and charged ground next to each other
+  are one water (one patch, one ripple); the field shows on the charged
+  tiles only.
+- *The agent's starting rule*: a ripple's ring bounces off the shore
+  found along its row and column, the shore taken 1 px in from a water
+  tile's side and 2 px from its top and bottom (`SHORE_INSET`), not
+  from the puddle's own pixels.
+- *Tunable*, worth a look while playing: how strong a ripple's light is
+  (`RIPPLE_LIGHT`), the lap's colour and strength (`LAP`), the steam
+  over a unit (60%), the mist (a quarter), the charged field's rise
+  (5 px) and how busy the static field reads on a big charged patch.

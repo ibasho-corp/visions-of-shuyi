@@ -22,6 +22,7 @@
 
 pub mod drift;
 pub mod moving;
+pub mod states;
 pub mod trees;
 pub mod units;
 
@@ -39,6 +40,7 @@ use super::glyph::{GLYPH, GlyphUnits, cell_of};
 use super::grid::Grid;
 use super::scene::{MapScene, UnitView};
 use super::skin::{MapSkin, Units};
+use super::states::Grounds;
 use crate::color::{UiColor, to_channel};
 use crate::glyph_buffer::{GlyphBuffer, Layer, Overlay, PxRect, Rect, Sprite};
 use crate::screen::Ctx;
@@ -83,11 +85,16 @@ pub struct SpriteUnits<'a> {
     pub ground_from: usize,
     /// The effect drifting over the map, if any (ticket 1316).
     pub drift: Option<&'a drift::Drift>,
+    /// The element states on the map's tiles, if any (ticket 1535).
+    pub grounds: Option<&'a Grounds>,
 }
 
 impl UnitPainter<UnitView> for SpriteUnits<'_> {
     fn paint_under(&self, scene: &MapScene, grid: &Grid, buf: &mut GlyphBuffer) {
         if self.tileset.terrain.is_some() {
+            if let Some(grounds) = self.grounds {
+                states::paint_ground(self.ctx, grounds, scene, grid, buf);
+            }
             trees::TreePainter {
                 ctx: self.ctx,
                 tileset: self.tileset,
@@ -118,6 +125,12 @@ impl UnitPainter<UnitView> for SpriteUnits<'_> {
 
     fn paint(&self, scene: &MapScene, grid: &Grid, buf: &mut GlyphBuffer) {
         units::paint_pictures(self.ctx, self.tileset, scene, grid, buf);
+        // Steam over the units, their outlines over it, then their bars.
+        if let (Some(grounds), Some(_)) = (self.grounds, &self.tileset.terrain) {
+            let steam = states::paint_steam(self.ctx, grounds, scene, grid, buf);
+            let in_steam = (&steam, states::mask(states::IN_STEAM));
+            units::paint_outlines(self.ctx, self.tileset, (scene, grid), in_steam, buf);
+        }
         units::paint_marks(self.ctx, scene, grid, buf);
     }
 

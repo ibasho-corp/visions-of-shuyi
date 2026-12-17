@@ -139,11 +139,13 @@
 
         // ByteWright's Pixel VFX & SFX Mega Pack (1333): the sparks, the
         // arrow, the stars, the dust, the explosions and the heal each
-        // strike throws on the combat stage, as drawn.
+        // strike throws on the combat stage, as drawn; and the element
+        // states' puddle, ice, ripples, mist, steam, static and oil on the
+        // battle map (1535), cut and some recoloured.
         (id: "bytewright_pixel_vfx", group: Art,
          title: "Pixel VFX & SFX Mega Pack", author: "ByteWright",
          source: "https://itch.io/s/216178/everything-so-far-", license: "Custom (ByteWright)",
-         private: ["effects/bursts/"]),
+         private: ["effects/bursts/", "effects/states/"]),
 
         // The battle map's house, throne and burning wood (0460, chosen in
         // 0471), packed into the same image. edermunizz and ArMM1998 ask no
