@@ -379,6 +379,52 @@ pub fn demo_layers() -> Vec<Layer> {
 /// again. The tools bake with it and a packed build opens the pack with it.
 pub const PACK_STAMP: &str = concat!("visions-of-shuyi ", env!("CARGO_PKG_VERSION"));
 
+/// The pack the game ships its files in, beside the program and on the
+/// web page (ADR-0120): `trpg-app`'s, named after its package.
+pub const PACK_FILE: &str = "trpg-app.pack";
+
+/// What a player is told when the pack `file` is damaged or of another
+/// version (ticket 0929): the start's error, shown in place of the title.
+/// A constant of the program, not a line of the UI text: the text tables
+/// are in the pack. `trpg-app`'s `pack_error` and [`refused_error`] say it.
+pub fn damaged_pack(file: &str) -> String {
+    format!(
+        // check-text: not a data name (the start's error, before the text tables)
+        "The game's files ({file}) are damaged or from another version. Download the game again."
+    )
+}
+
+/// The files of the game's bundle its pack refused when they were read
+/// (engine `Layer::problems`): changed since the bake, on a damaged
+/// download or disk. Every layer's, so the pack beside the program
+/// (`use_pack`) and the one the web page streams in alike; empty for
+/// embedded files.
+#[cfg(feature = "std")]
+pub fn refused() -> Vec<shuyi_assets::pack::Problem> {
+    install()
+        .layers()
+        .iter()
+        .flat_map(Layer::problems)
+        .collect()
+}
+
+/// The start's error when its load failed over files the pack refused
+/// (ticket 1541): [`damaged_pack`]'s sentence naming [`PACK_FILE`], then
+/// one detail line per refused file, in place of the load's own error (a
+/// developer's list of missing files). `None` when nothing was refused.
+#[cfg(feature = "std")]
+pub fn refused_error(problems: &[shuyi_assets::pack::Problem]) -> Option<String> {
+    use core::fmt::Write as _;
+    if problems.is_empty() {
+        return None;
+    }
+    let mut text = damaged_pack(PACK_FILE);
+    for problem in problems {
+        let _ = write!(text, "\n{problem}");
+    }
+    Some(text)
+}
+
 /// What a release export bakes into the pack beside the program (ADR-0120):
 /// the files this build reads from `assets/` with the content laid over
 /// them, or in the demo edition the demo's table. The bought art stays in
@@ -775,6 +821,45 @@ mod tests {
             assert_eq!(bytes("a.txt").as_deref(), Some(&b"a"[..]));
             assert_eq!(lent_bytes("a.txt"), None);
         });
+    }
+
+    /// Ticket 1541: a pack with a file changed since the bake lists it once
+    /// read, and the start's error is 0929's sentence naming the pack, then
+    /// a line per refused file; nothing refused, no such error.
+    #[test]
+    fn a_refused_file_makes_the_damaged_pack_error() {
+        use shuyi_assets::pack::{self, Content, InMemory, Index, Pack, PackInfo};
+        assert_eq!(refused_error(&[]), None);
+        assert!(refused().is_empty(), "embedded files refuse none");
+        let info = PackInfo::new("t", None, shuyi_core::ContentHash::default());
+        let files = BTreeMap::from([
+            ("a.txt".to_owned(), Content::Raw(b"aaaa".to_vec())),
+            ("b.txt".to_owned(), Content::Raw(b"bbbb".to_vec())),
+        ]);
+        let mut packed = pack::write(&info, &files);
+        let at = packed.windows(4).position(|w| w == b"aaaa").unwrap();
+        packed[at] = b'z';
+        let packed: &'static [u8] = packed.leak();
+        // The desktop's pack opened by its index, and the web's streamed in.
+        let lazy = Pack::open_lazy(packed, "t").unwrap_or_else(|e| panic!("{e}"));
+        let index = Index::read(packed, "t").unwrap_or_else(|e| panic!("{e}"));
+        let source: &'static InMemory = Box::leak(Box::new(InMemory::new(packed)));
+        let streamed = index.into_layer(DISPLAY_ROOT, source);
+        let the_start_error_names_a_txt = || {
+            assert_eq!(bytes("a.txt"), None);
+            assert_eq!(bytes("b.txt").as_deref(), Some(&b"bbbb"[..]));
+            let problems = refused();
+            assert_eq!(problems.len(), 1, "{problems:?}");
+            let text = refused_error(&problems).unwrap();
+            let mut lines = text.lines();
+            assert_eq!(lines.next(), Some(damaged_pack(PACK_FILE).as_str()));
+            assert_eq!(lines.next(), Some(problems[0].to_string().as_str()));
+            assert!(problems[0].to_string().starts_with("a.txt: "));
+            assert_eq!(lines.next(), None);
+        };
+        for layer in [lazy.into_layer(DISPLAY_ROOT), streamed] {
+            reading(leaked(vec![layer]), the_start_error_names_a_txt);
+        }
     }
 
     /// Engine #509: on the web the page streams the pack in after the game

@@ -66,7 +66,12 @@ missing.
 5. **The program** (`crates/app/src/main.rs`) reads the pack with
    `pack_beside_program(CARGO_PKG_NAME, PACK_STAMP)` before the start. A
    pack that is missing, of another version or broken is the start's error,
-   which the game shows in place of its title.
+   which the game shows in place of its title. A pack of the right version
+   with a stored file changed since the bake (a damaged download or disk)
+   opens, since files are checked when first read (`Pack::open_lazy`), and
+   the start's load reads every file: when it fails over a file the pack
+   refused, its error is 0929's damaged-pack sentence naming the pack, then
+   each refused file (ticket 1541; the web's streamed pack alike).
 6. **The name** is the engine's, the package's: `trpg-app.pack`, beside
    `visions-of-shuyi.exe` (in `Contents/Resources` in the `.app`, beside
    `index.html` on the web).
