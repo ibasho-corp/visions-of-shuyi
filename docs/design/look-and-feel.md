@@ -12,7 +12,7 @@ glyph look an option: 1480)
 
 Nick judged real renders, not descriptions. Every mockup was drawn with the
 game's own font atlas at in-game size. The final ones are in
-`docs/screenshots/0011-*.png`:
+the private repository's `pictures/docs/screenshots/0011-*.png`:
 
 | Screenshot | Shows |
 | ---------- | ----- |
@@ -310,16 +310,23 @@ so they aren't in this repository (ADR-0032).
   either; the glyph map looks the same in every light. Which map is in
   which light: every map is at noon until Nick says otherwise (Chapter 1's
   battle is in the morning; the story doesn't call it low light).
-- **Zoom:** a key and a controller button switch the map between **1×**
-  (a 16-pixel tile, 35×30 tiles on screen, render C) and **2×** (a
-  32-pixel tile, 17×15 tiles, render C2). Tiles, unit sprites, HP bars,
-  effect arrows, the cursor's marks and the path all grow together; the
-  side panel, menus and text don't. The game **remembers** the choice:
-  the next battle, and the next launch, open at the same zoom. Built by
-  ticket 0439.
-  - **A new player starts at 2×** (Nick, 2026-10-12, shown Chapter 1's
-    first turn at both, [`0439-zoom-1x.png`](../screenshots/0439-zoom-1x.png)
-    and [`0439-zoom-2x.png`](../screenshots/0439-zoom-2x.png): "2x"). In
+- **Zoom:** a key and a controller button switch the map between **4×**
+  (a 64-pixel tile on the 1280 × 720 screen, about 16 × 10 tiles in the
+  map view) and **2×** (a 32-pixel tile, about 32 × 21 tiles), to see
+  more. Tiles, unit sprites, HP bars, effect arrows, the cursor's marks,
+  the path, the ranges, the arrows at the map's edges and what drifts
+  over the map all grow together; the side panel, menus and text don't.
+  The game **remembers** the choice: the next battle, and the next
+  launch, open at the same zoom. **A new player starts at 4×.** Both are
+  even zooms, so every pixel of the art is a whole number of screen
+  pixels on 720p, 1080p and 4K (built by tickets 0439 and 1522; the
+  history below). A profile saved before 1522 keeps the step it had:
+  zoomed in (the old 2×) is 4×, zoomed out (the old 1×) is 2×.
+  - **Until 1522** the zooms were 1× (a 16-pixel tile, render C) and 2×
+    (render C2), on the 800 × 512 screen.
+  - **A new player started at 2×** (Nick, 2026-10-12, shown Chapter 1's
+    first turn at both, [`0439-zoom-1x.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0439-zoom-1x.png)
+    and [`0439-zoom-2x.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0439-zoom-2x.png): "2x"). In
     the 0804 playtest he had found 1× too small: "I think we can scale
     the battle map bigger. tile size / overworld unit size. rn it's quite
     small". The cost he was told: Chapter 1's map is 24×16, so at 2× it
@@ -330,11 +337,19 @@ so they aren't in this repository (ADR-0032).
     Options screen, `Map zoom` (`options.md`).
   - **Only pictures zoom.** The glyph look's tile is two font cells: with
     it the key does nothing and the help doesn't list it.
+  - **On the 1280 × 720 screen** (Nick, 2026-12-15, ticket 0267, shown
+    three options side by side): the zooms became **4×** (a 64-pixel
+    tile on 720p, 96 on 1080p, 192 on 4K, close to a Game Boy Advance
+    Fire Emblem's view) and **2×** to see more, a new player at 4×, so
+    every tile pixel is whole screen pixels on 720p, 1080p and 4K (built
+    by ticket 1522). What fills the view around a map smaller than it,
+    zoomed out: "something more interesting than blackness" (ticket
+    1523).
 - **Arrows at the map's edges** (decided 2026-10-21, ticket 0449; render
-  [`0449-map-edge-arrows.png`](../screenshots/0449-map-edge-arrows.png)):
+  [`0449-map-edge-arrows.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0449-map-edge-arrows.png)):
   where the map goes on past the view, a **big arrow** (a triangle 6 px
   deep and 11 px across, in the cursor's colour with a 1 px dark edge;
-  twice that at 2×) on the **middle tile of that edge**, pointing out,
+  times the zoom on screen) on the **middle tile of that edge**, pointing out,
   1 px in from the edge and above the HP bar. It **fades smoothly** from
   full to 35% and back once a second *(both tunable)*.
   - **Only while browsing:** shown while the cursor moves freely (browsing,
@@ -767,13 +782,13 @@ life even if its not a direct 1:1 copy".
 Everything the combat stage does today stays (the white flash, the shake,
 the crit's stage flash, `HIT -8` and `CRITICAL! -27`); the bursts go on
 top, starting at the strike's impact, at the target's near edge where the
-blow lands, drawn at the stage's 2×.
+blow lands, drawn at the stage's zoom (2× until ticket 1522, 4× since).
 
 - **C: a burst for every blow, and a crit gets its own.** Nick: "C looks
   best but some of the vfx look weird", and on how busy: "many bursts but
   crit gets the star". No blood.
 - **By kind of strike** (the pack's effect, variant, colourway and size in
-  pixels before the 2×):
+  pixels before the stage's zoom):
 
   | Strike | What flies off | Effect |
   | ------ | -------------- | ------ |
@@ -808,7 +823,7 @@ blow lands, drawn at the stage's 2×.
 #### A heal and a level up
 
 On the unit's tile on the map (where a heal's `+6` already shows), drawn
-at the map's 2×. Nick: "B crosses + D rays".
+at the map's zoom. Nick: "B crosses + D rays".
 
 - **A heal:** green crosses rise out of a glowing ring (`heal` `small`
   `heal` 48), as the `+6` shows.
@@ -924,11 +939,11 @@ these are that option's rules.*
   edge, both together and a frame round the tile, he picked: "can we use C
   style [thick marks with a dark edge] for 1x and B style [thin marks with
   a dark edge] for 2x?"
-  - **Map at 1× zoom:** corner marks **2 px thick and 4 px long**, with a
-    1 px near-black edge round them.
-  - **Map at 2× zoom:** marks 1 px of the art thick and 3 long, with an
-    edge of 1 px of the art (so 2 px thick, 6 long and a 2 px edge on
-    screen).
+  - **Map at 1× zoom** (until ticket 1522): corner marks **2 px thick and
+    4 px long**, with a 1 px near-black edge round them.
+  - **Map at 2× and 4× zoom:** marks 1 px of the art thick and 3 long,
+    with an edge of 1 px of the art (so at 2× 2 px thick, 6 long and a
+    2 px edge on screen; at 4× 4, 12 and 4).
   - The marks and their edge stay inside the tile. The marks pulse as
     above; the edge doesn't, so the cursor never fades into the ground.
   - **Large corners:** the same, one pixel longer.
@@ -1515,10 +1530,13 @@ sprites.
   useless in the fight scene... it has the same information... we can
   just stretch the whole fight scene over" it. So:
   - While a fight plays, the map **and the side panel** make way for the
-    two fighters at **double size** in front of a bought **backdrop**;
-    the help bar stays. There is always a backdrop. (The backdrop is
-    narrower than the screen at that size: its two edges are drawn again,
-    mirrored, to fill the width.) Nick allowed keeping the side panel for
+    two fighters at **the map's 4×** (double size until ticket 1522, on
+    the smaller screen) in front of a bought **backdrop**; the help bar
+    stays. There is always a backdrop. The stage is the map view's whole
+    height; the backdrop shows its middle 320 of 336 columns and the rows
+    round where the fighters stand (a backdrop narrower than the screen
+    at its zoom has its two edges drawn again, mirrored, to fill the
+    width). Nick allowed keeping the side panel for
     the glyph look; the stage is drawn the same whichever map look is on,
     so it never shows it *(Claude's reading; say if the glyph look should
     get the old box back)*.
@@ -1869,7 +1887,7 @@ it behind the weapon).
 
 Decided 2026-10-12, ticket 0811, over four rounds of renders at the game's
 size. Screenshot of the built screen:
-[`0811-title.png`](../screenshots/0811-title.png).
+[`0811-title.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0811-title.png).
 
 Round 1 (A big block lettering on black; B thin letters from box-line
 glyphs; C the game's font at 4×; D the lettering over a glyph scene with a
@@ -1949,7 +1967,7 @@ Shown `of` pale with the bars gold, and with the bars pale too:
 Decided 2026-11-18, ticket 0922, over two rounds of moving renders of the
 real title with the bought backdrops, and 30-second recordings to listen
 to. Screenshot of the built screen:
-[`0922-title.png`](../screenshots/0922-title.png). Nick, on the 0908 sparks: "we can probably enhance the title screen
+[`0922-title.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0922-title.png). Nick, on the 0908 sparks: "we can probably enhance the title screen
 some more in general, with additional sfx (fire burn) ambience and a
 sprite of a campfire or smth which fades out when the cinematic plays
 too".
@@ -2553,9 +2571,9 @@ Gotisch) he liked Jacquard 24, Cinzel and IM Fell English best, picked
   screen is too small for Cinzel's name at this size).
 - The debug Quick Battle shows no card (it goes straight to its battle).
 
-As built: [`0812-chapter-card.png`](../screenshots/0812-chapter-card.png)
+As built: [`0812-chapter-card.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0812-chapter-card.png)
 and, on the Playdate,
-[`0812-chapter-card-playdate.png`](../screenshots/0812-chapter-card-playdate.png).
+[`0812-chapter-card-playdate.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0812-chapter-card-playdate.png).
 
 ### Windows (the picture look)
 
@@ -2729,15 +2747,18 @@ its places.
 - Options' title plate is cut while its panel rises to the top row to
   hold every row; the engine places that panel (engine ticket 3813, game
   ticket 1463).
-- The screen is the same 100 × 32 cells at every window size, the Steam
-  Deck's included, so these places hold there too.
+- The screen is the same 160 × 45 cells at every window size, the Steam
+  Deck's included, so these places hold there too (16:9, 1280 × 720;
+  `options.md`, *A big screen*).
 
 ### Screen layout
 
 As in ADR-0018 and the screenshots: map on the left (single-line frame), side
 panel on the right (single-line; **double-line** when a unit is selected), a
 status line on top (chapter, objective, phase and turn, rewinds), and a 2-row
-message and key-help bar at the bottom.
+message and key-help bar at the bottom. The side panel is 30 columns wide;
+the map takes the rest of the screen's width and height (130 × 43 of its
+160 × 45 cells since the screen became 16:9, ticket 0267).
 
 **The bottom bar** (ticket 0445; Nick, 2026-10-04 and 2026-11-17, from
 rendered frames of the Quick Battle):
@@ -2749,7 +2770,7 @@ rendered frames of the Quick Battle):
 
 - The toggles' row: the danger-zone hint from the left edge, where the key
   help starts ("left align the w danger zone hint"); in the picture look
-  the zoom hint goes first, before it (`q zoom: 2× · w danger zone: OFF`).
+  the zoom hint goes first, before it (`q zoom: 4× · w danger zone: OFF`).
 - While browsing, `end turn` is always in one column, padded out to the
   longest of the browsing help lines, and the auto-end hint sits right
   above it ("align shift+space auto-end to a column with space end

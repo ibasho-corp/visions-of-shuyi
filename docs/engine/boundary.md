@@ -303,7 +303,7 @@ repository's process checks.
 | `sfx` | G | No: the game's own sounds and their synth. engine#2225 (integer `.sfx.ron` sounds) is a different design and says this game doesn't need it. |
 | `icon` | M | Moves with 1229 (the exe's icon and version from the engine). |
 | `playtest` | G on K | Moves with 1207 (the engine's playtest command, history and workflow); the personas and battles stay. |
-| `test-units`, `effect-marks` (deleted, 0191), `title-art`, `map-sprite-import`, `battler-import`, `portrait-import`, `ui-import`, `lettering`, `bot-wins`, `skirmish`, `story-import`, `voice`, `playdate`, `readme-pictures`, `playdate-images`, `skill-pack` | G | — |
+| `test-units`, `effect-marks` (deleted, 0191), `title-art`, `map-sprite-import`, `battler-import`, `portrait-import`, `ui-import`, `lettering`, `bot-wins`, `skirmish`, `story-import`, `voice`, `playdate`, `playdate-images`, `skill-pack` | G | — |
 
 ## `bots`
 

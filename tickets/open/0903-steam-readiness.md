@@ -46,6 +46,15 @@ store page or any of its footage goes public, run 1268's reveal kit
 (`cargo shuyi reveal prepare`) on the approved captures, with the store
 URL in `shuyi.ron`'s `reveal` part.
 
+**Added 2026-12-16 (ticket 1527):** what a finished game has (a title,
+menus into play, a pause, settings that rebind the keys, the HUD, a win,
+a loss and a restart, the levels, audio cues, credits, no placeholder
+text, a web build) is `play.ron`'s ship bar, which `cargo shuyi verify
+--complete` checks and the release workflow's `ship-bar` job runs; don't
+check those by hand here. Read the job's summary of the build that goes
+to Steam: a FAIL there is a ticket (1529–1533 hold today's), not a step
+of this one.
+
 ## Nick input
 
 **Setup (when Nick decides to go for Steam):** register at

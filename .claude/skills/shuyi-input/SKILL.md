@@ -1,6 +1,6 @@
 ---
 name: shuyi-input
-description: Input on Shuyi Engine — a game's code reacts to actions, never keys, and every key and button is the player's to rebind. Covers the keymap file, actions of the game's own, help text that names the player's keys, controllers, targets without a keyboard, and the checks that catch a hard-coded key. Use when reading input in a screen, adding or changing an action, editing `files/keymap.ron`, writing text that names a key or button, or when `lint` reports `SH2101`. Not for building a screen itself (shuyi-screen) or for the rest of the checks before a commit (shuyi-gates).
+description: Use when reading input in a screen, adding or changing an action, editing `files/keymap.ron`, writing text that names a key or button, or when `lint` reports `SH2101`. Covers actions never keys, the keymap, help text, controllers, targets without a keyboard. Not for building a screen (shuyi-screen) or the other checks before a push (shuyi-gates).
 license: MIT OR Apache-2.0
 metadata:
   version: "1.0"
@@ -139,6 +139,14 @@ the player's keymap.
    grid screen turns a click on a tile (`GridSkin::tile_at`) into what
    Confirm does there. Nothing binds the pointer, and it never enters a
    command: the command sent is the one a key would send.
+10. **The other mouse buttons and the modifiers are keys.** A keymap
+    binds `MouseRight`, `MouseMiddle`, `MouseBack`, `MouseForward`,
+    `Shift`, `Ctrl` and `Alt` like any key, never shifted
+    (`Shift+MouseRight` is refused). A shift-click is a click whose
+    `PointerInput::held` has the game's own Shift-like action, never
+    a check of the Shift key. `MouseBack` and `MouseForward` go down
+    only on the web and on Windows: an action bound to one has another
+    key too.
 
 ## The short path's actions, and leaving them
 
@@ -180,7 +188,9 @@ three key slots per action in each layout, three button slots, saved for
 the player. It refuses to close while a required action has no key or
 no button. A keymap file with several `layouts` lets the player pick one
 on the layout picker; `layout_picker` names the keys that work before
-one is picked.
+one is picked. A game with no picker returns its layout from
+`GameData::default_layout`: every profile that never picked one plays
+with it (a game on the short path gets its keymap file's first).
 
 ## Targets without a keyboard
 
@@ -202,15 +212,23 @@ folds actions onto fewer buttons to make a game fit.
   words; `h.point(x, y)` and `h.click(x, y)` take console pixels.
 - A test of rebinding rebinds in the test, then presses the new key.
 
-## Before you commit input work
+## Before you push input work
+
+`cargo shuyi lint`, among the checks before a push (`shuyi-gates`),
+fails the common ways code and text name a key or button (`SH2101`: a
+`Key::` in the game's code outside its tests; "press F", "[F]",
+`Shift+` or `WASD` in player text). It is a partial check: a key type
+used under another name (`use … Key as InputKey;`, then
+`InputKey::Space`) and prose such as "Space to end your turn" pass it.
+What no gate fails:
 
 - [ ] No key or button is named in the game's code outside its tests.
 - [ ] No key name in player text; `{Action}` placeholders name them.
+- [ ] Every new or changed screen declares its actions: `cargo shuyi
+      check --target all` only warns on a screen that declares none, so
+      read its warnings.
 - [ ] It works with a rebound key, and with no key for an optional action.
-- [ ] Every new or changed screen declares its actions, and `cargo shuyi
-      check --target all` passes.
 - [ ] Text that names a key reads right on a controller.
-- [ ] `cargo shuyi lint` passes.
 
 ## When it fails
 

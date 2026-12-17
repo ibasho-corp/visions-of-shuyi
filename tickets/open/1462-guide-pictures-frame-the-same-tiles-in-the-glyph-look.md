@@ -34,6 +34,11 @@ by cells that, in the glyph look, hold another part of the map. 1459's
 dumps of both looks (its completion notes) found the attacking lesson's
 sergeant just outside Vix's box in the glyph look.
 
+2026-12-16 (ticket 1522): the player's map zoom is now 4× by default,
+but a picture's map is staged at 2× whatever it is (`PICTURE_ZOOM`,
+`crates/ui/src/screens/battle/guides/picture.rs`), so "the map at its 2×
+zoom, a tile 4 × 2 cells" still holds for the pictures.
+
 ## Nick input
 
 None. Verified by `frame-png` pictures in both looks on the public Quick

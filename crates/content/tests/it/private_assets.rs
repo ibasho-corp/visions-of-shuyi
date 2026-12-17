@@ -214,6 +214,8 @@ fn the_road_runs_full_width_onto_a_bridge() {
             let joined = look.layers.iter().any(|layer| match layer {
                 Layer::Corners(c) => c.of.contains(&road),
                 Layer::Tiles(_) => false,
+                // A layer of a kind this test doesn't know doesn't join the road.
+                _ => false,
             });
             assert!(!joined, "look {name}: the road doesn't join a bridge");
             continue;

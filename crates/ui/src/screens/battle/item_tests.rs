@@ -7,10 +7,10 @@ use insta::assert_snapshot;
 use trpg_core::{BattlePack, BattleState, Equipped, ItemId, Objective, Pos, StatValue, UnitId};
 
 use super::items::{ItemTargeting, item_targets, pack_groups};
-use super::layout::{MAP_VIEW, snap};
+use super::layout::{HELP_BAR, MAP_VIEW, snap};
 use super::mode::{MenuEntry, Mode};
+use super::testing::{SMALL_ORIGIN, p, render, step};
 use super::testing::{battle_packed, quick_units};
-use super::testing::{p, render, step};
 use super::{BattleScreen, HealPopup, PopupKind, TIMINGS};
 use crate::FrameInput;
 use crate::color::UiColor;
@@ -341,7 +341,9 @@ fn pack_menu_snapshot() {
     };
     step(&mut s, &mut c, &ITEM);
     let buf = render(&s, &c);
-    assert!(text(&buf, 30, 15, 40).contains("Pack 4/6"));
+    // The menu's top border, beside the lord at (3, 5).
+    let (x, y) = (2 * (3 - SMALL_ORIGIN.x) - 4, 4 - SMALL_ORIGIN.y);
+    assert!(text(&buf, x, y, 40).contains("Pack 4/6"));
     assert_snapshot!(snap(&buf, &c, MAP_VIEW));
 }
 
@@ -356,7 +358,7 @@ fn item_target_snapshot() {
     step(&mut s, &mut c, &ITEM);
     step(&mut s, &mut c, &[Action::Confirm, Action::CursorRight]);
     let buf = render(&s, &c);
-    let message = text(&buf, 1, 30, 60);
+    let message = text(&buf, 1, HELP_BAR.y, 60);
     assert!(message.contains(": HP "), "{message}");
     assert_snapshot!(snap(&buf, &c, MAP_VIEW));
 }
@@ -465,28 +467,26 @@ fn a_heal_of_nothing_shows_no_popup_and_popups_last_their_time() {
     let mut c = ctx();
     let mut s = BattleScreen::new(placed(&c, p(3, 5), p(4, 5), 0));
     // An item used on an unhurt unit (the core allows it) heals 0.
-    let use_on_full = trpg_core::Command::Act {
-        unit: UnitId(1),
-        dest: p(3, 5),
-        action: trpg_core::UnitAction::UseItem {
+    let use_on_full = trpg_core::Command::act(
+        UnitId(1),
+        p(3, 5),
+        trpg_core::UnitAction::UseItem {
             pack_index: 0,
             target: UnitId(2),
         },
-        mount: None,
-    };
+    );
     s.apply(&use_on_full);
     assert_eq!(s.popups(), []);
     // A real heal: the popup stays for exactly its time.
     let mut s = BattleScreen::new(placed(&c, p(3, 5), p(4, 5), 5));
-    s.apply(&trpg_core::Command::Act {
-        unit: UnitId(1),
-        dest: p(3, 5),
-        action: trpg_core::UnitAction::UseItem {
+    s.apply(&trpg_core::Command::act(
+        UnitId(1),
+        p(3, 5),
+        trpg_core::UnitAction::UseItem {
             pack_index: 0,
             target: UnitId(2),
         },
-        mount: None,
-    });
+    ));
     assert_eq!(s.popups().len(), 1);
     assert_eq!(s.popups()[0].amount, 5, "capped at what was missing");
     wait(&mut s, &mut c, 0.0);
@@ -501,15 +501,14 @@ fn a_heal_of_nothing_shows_no_popup_and_popups_last_their_time() {
 fn the_popup_is_drawn_on_the_row_above_the_healed_unit() {
     let c = ctx();
     let mut s = BattleScreen::new(placed(&c, p(3, 5), p(4, 5), 25));
-    s.apply(&trpg_core::Command::Act {
-        unit: UnitId(1),
-        dest: p(3, 5),
-        action: trpg_core::UnitAction::UseItem {
+    s.apply(&trpg_core::Command::act(
+        UnitId(1),
+        p(3, 5),
+        trpg_core::UnitAction::UseItem {
             pack_index: 0,
             target: UnitId(2),
         },
-        mount: None,
-    });
+    ));
     let (x, y) = super::testing::tile_cell(&s, &c, p(4, 5)).expect("in view");
     let buf = render(&s, &c);
     assert_eq!(text(&buf, x, y - 1, 3), "+20");

@@ -628,16 +628,15 @@ fn an_active_chosen_in_the_list_is_cast_with_the_spell() {
     let cmd = targeting(&s).command();
     assert_eq!(
         cmd,
-        Command::Act {
-            unit: MAGE,
-            dest: p(0, 4),
-            action: UnitAction::Cast {
+        Command::act(
+            MAGE,
+            p(0, 4),
+            UnitAction::Cast {
                 spell: sid("fire"),
                 target: on_unit(7),
                 active: Some(SkillId::new("overcast")),
-            },
-            mount: None,
-        }
+            }
+        )
     );
     // With an active the spell is cast at enemies only: no tiles to step
     // onto, and the active stays on the next enemy.
@@ -726,12 +725,7 @@ fn each_spell_active_is_a_line_after_its_attack_spell() {
     };
     assert_eq!(
         targeting(&s).command(),
-        Command::Act {
-            unit: MAGE,
-            dest: p(0, 4),
-            action: with_siphon,
-            mount: None,
-        }
+        Command::act(MAGE, p(0, 4), with_siphon)
     );
 }
 
@@ -883,7 +877,10 @@ fn a_tile_shows_what_it_becomes_and_is_picked_on_the_map() {
     // A pick on the map: the Select key's, once it has a key.
     assert!(s.mode().picks_on_map());
     let buf = render(&s, &c);
-    assert_eq!(text(&buf, 1, 30, 40), "Forest → Burning (1 round)");
+    assert_eq!(
+        text(&buf, 1, MESSAGE_ROW.y, 40),
+        "Forest → Burning (1 round)"
+    );
     // The side panel is the hover panel again, on the tile.
     assert!(shows(&buf, "Forest"));
     assert!(s.view(&c).forecast.is_none());
@@ -1010,12 +1007,7 @@ fn burning_burnt_and_ice_tiles_snapshot() {
     let c = ctx();
     let mut state = field(&c, 0);
     let mut cast_on = |spell: &str, x, y| {
-        let cmd = Command::Act {
-            unit: MAGE,
-            dest: p(0, 4),
-            action: cast(&sid(spell), on_tile(x, y)),
-            mount: None,
-        };
+        let cmd = Command::act(MAGE, p(0, 4), cast(&sid(spell), on_tile(x, y)));
         state.apply(&cmd).unwrap();
         next_turn(&mut state);
     };
@@ -1023,12 +1015,7 @@ fn burning_burnt_and_ice_tiles_snapshot() {
     // freezes, for good. Turn 3: the other forest burns.
     cast_on("fire", 1, 5);
     cast_on("frost", 1, 3);
-    let burn = Command::Act {
-        unit: MAGE,
-        dest: p(0, 4),
-        action: cast(&sid("fire"), on_tile(0, 6)),
-        mount: None,
-    };
+    let burn = Command::act(MAGE, p(0, 4), cast(&sid("fire"), on_tile(0, 6)));
     state.apply(&burn).unwrap();
     assert_eq!(
         [(1, 5), (1, 3), (0, 6)].map(|(x, y)| terrain(&c, &state, x, y)),
@@ -1080,12 +1067,7 @@ fn burning_arrival(c: &Ctx, hp: StatValue) -> BattleState {
         }],
         ..setup(c, map, units, Objective::Rout { turn_limit: None })
     });
-    let burn = Command::Act {
-        unit: MAGE,
-        dest: p(0, 4),
-        action: cast(&sid("fire"), on_tile(1, 5)),
-        mount: None,
-    };
+    let burn = Command::act(MAGE, p(0, 4), cast(&sid("fire"), on_tile(1, 5)));
     state.apply(&burn).unwrap();
     // It arrives on the fire anyway.
     state.apply(&Command::EndPhase).unwrap();
@@ -1174,7 +1156,10 @@ fn heal_previews_the_hp_and_restores_it_with_a_popup() {
     assert_eq!(s.help(&c), "arrows next target · f cast · d back");
     assert!(s.mode().picks_on_map());
     let buf = render(&s, &c);
-    assert_eq!(text(&buf, 1, 30, 40), "Heal on Test Knight: HP 2 → 18");
+    assert_eq!(
+        text(&buf, 1, MESSAGE_ROW.y, 40),
+        "Heal on Test Knight: HP 2 → 18"
+    );
     // The ally is tinted as a heal target.
     let plain = BattleScreen::new(s.state().clone()).scene(&c);
     assert_eq!(
@@ -1420,12 +1405,7 @@ fn the_equip_menu_pads_names_and_dims_a_spell_out_of_uses() {
         .uses = 1;
     let mut state = field(&c, 0);
     assert!(can_equip(&equip_choices(&state, MAGE)));
-    let burn = Command::Act {
-        unit: MAGE,
-        dest: p(0, 4),
-        action: cast(&sid("fire"), on_tile(1, 5)),
-        mount: None,
-    };
+    let burn = Command::act(MAGE, p(0, 4), cast(&sid("fire"), on_tile(1, 5)));
     state.apply(&burn).unwrap();
     next_turn(&mut state);
     assert_eq!(uses(&state, "fire"), 0);
@@ -1751,12 +1731,7 @@ fn the_pointed_forecast_opens_with_what_is_equipped_and_swaps_through_sword_and_
     t.swap(true, &s);
     assert_eq!((&t.with, &t.targets), (&all[0], &vec![ELEMENTAL]));
     assert_eq!(t.options, all);
-    let cmd = |action| Command::Act {
-        unit: MAGE,
-        dest: p(0, 4),
-        action,
-        mount: None,
-    };
+    let cmd = |action| Command::act(MAGE, p(0, 4), action);
     let stab = UnitAction::Attack {
         target: ELEMENTAL,
         slot: 0,
@@ -2007,7 +1982,10 @@ fn a_spell_aimed_at_a_tile_tops_the_side_panel_with_its_preview() {
     );
     assert_eq!(panel.terrain.map(|t| t.name).as_deref(), Some("Forest"));
     let buf = render(&s, &c);
-    assert_eq!(text(&buf, 1, 30, 40), "Forest → Burning (1 round)");
+    assert_eq!(
+        text(&buf, 1, MESSAGE_ROW.y, 40),
+        "Forest → Burning (1 round)"
+    );
 }
 
 #[test]
@@ -2022,7 +2000,10 @@ fn a_heal_aimed_at_an_ally_shows_on_its_hp_line_in_the_side_panel() {
     assert_eq!((knight.hp, knight.hp_then), (2, Some(18)));
     let buf = render(&s, &c);
     assert!(shows(&buf, "HP 2 → 18/20"));
-    assert_eq!(text(&buf, 1, 30, 40), "Heal on Test Knight: HP 2 → 18");
+    assert_eq!(
+        text(&buf, 1, MESSAGE_ROW.y, 40),
+        "Heal on Test Knight: HP 2 → 18"
+    );
 }
 
 /// A wide spell name (two cells a character) pads the spell and equip

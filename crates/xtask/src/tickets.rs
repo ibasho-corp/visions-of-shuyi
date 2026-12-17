@@ -62,8 +62,11 @@ const VALID_MODELS: &[&str] = &[
     "haiku-4.5 / gpt-6-luna",
     "sonnet-5 / gpt-6.1-terra",
     "opus-5.5 / gpt-6.1-sol",
-    "fable-5.1 / gpt-6-astra",
+    "fable-5.2 / gpt-6-astra",
 ];
+/// Pairs a newer model replaced: still valid in `done/`, where they record
+/// what a ticket was routed to, refused in `open/` (ticket 1484).
+const RETIRED_MODELS: &[&str] = &["fable-5.1 / gpt-6-astra"];
 const VALID_EFFORTS: &[&str] = &["low", "medium", "high", "xhigh", "max"];
 const VALID_STATUSES: &[&str] = &["todo", "in-progress", "blocked", "done"];
 const VALID_NICK_INPUTS: &[&str] = &["none", "decision", "answer-first", "setup", "sign-off"];
@@ -326,7 +329,11 @@ fn parse_ticket(display_path: String, folder: Folder, filename: &str, content: &
                 }
 
                 check_enum(map, "type", VALID_TYPES, &mut errors);
-                check_enum(map, "model", VALID_MODELS, &mut errors);
+                let models: Vec<&str> = match folder {
+                    Folder::Done => VALID_MODELS.iter().chain(RETIRED_MODELS).copied().collect(),
+                    Folder::Open => VALID_MODELS.to_vec(),
+                };
+                check_enum(map, "model", &models, &mut errors);
                 check_enum(map, "effort", VALID_EFFORTS, &mut errors);
                 check_enum(map, "status", VALID_STATUSES, &mut errors);
                 check_enum(map, "nick_input", VALID_NICK_INPUTS, &mut errors);
@@ -864,7 +871,7 @@ completed:
             "haiku-4.5 / gpt-6-luna",
             "sonnet-5 / gpt-6.1-terra",
             "opus-5.5 / gpt-6.1-sol",
-            "fable-5.1 / gpt-6-astra",
+            "fable-5.2 / gpt-6-astra",
         ] {
             let fm = VALID_FRONTMATTER.replace(
                 "model: sonnet-5 / gpt-6.1-terra",
@@ -882,7 +889,8 @@ completed:
             "gpt-6.1-sol",
             "opus-5.5 / gpt-6-astra",
             "sonnet-5 / gpt-6.1-sol",
-            "fable-5.1 / gpt-6.1-sol",
+            "fable-5.2 / gpt-6.1-sol",
+            "fable-5.1 / gpt-6-astra",
             "haiku-4.5 / gpt-6.1-terra",
             "unknown",
         ] {
@@ -988,6 +996,19 @@ completed:
     fn done_ticket_with_a_mention_in_its_title_is_not_an_error() {
         let fm = VALID_FRONTMATTER
             .replace("Test ticket", "The music: @music")
+            .replace("status: todo", "status: done")
+            .replace("completed:", "completed: 2026-11-01");
+        let t = parse_ticket("p".to_string(), Folder::Done, "0106-x.md", &fm);
+        assert_eq!(t.errors, Vec::<String>::new());
+    }
+
+    #[test]
+    fn done_ticket_may_keep_a_retired_model_pair() {
+        let fm = VALID_FRONTMATTER
+            .replace(
+                "model: sonnet-5 / gpt-6.1-terra",
+                "model: fable-5.1 / gpt-6-astra",
+            )
             .replace("status: todo", "status: done")
             .replace("completed:", "completed: 2026-11-01");
         let t = parse_ticket("p".to_string(), Folder::Done, "0106-x.md", &fm);

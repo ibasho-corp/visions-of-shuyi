@@ -59,6 +59,29 @@ fn a_picture_plays_its_steps_at_their_times_and_starts_over() {
     assert!(!p.at_end());
 }
 
+/// Ticket 1522: the staged map is drawn at 2× whatever the player's zoom,
+/// by the player's skin, and the player's own zoom is left as it was.
+#[test]
+fn a_picture_is_staged_at_two_times_whatever_the_players_zoom() {
+    let mut ctx = crate::screen::tests::ctx();
+    let sprite = crate::map_view::skin_named(&ctx.game.content, "sprite").unwrap();
+    crate::screen::ShuyiCtx::set_map_skin(&mut ctx, sprite);
+    for zoom in MapZoom::ALL {
+        ctx.change_settings(|s| s.game.map_zoom = zoom).unwrap();
+        let p = Picture::new(&ctx, &def()).unwrap();
+        let staged = p.game().unwrap().ctx();
+        assert_eq!(staged.game.map_skin.zoom(), Some(PICTURE_ZOOM), "{zoom:?}");
+        assert_eq!(staged.settings().game.map_zoom, PICTURE_ZOOM);
+        assert_eq!(staged.game.map_skin.tileset_id(), Some("test"));
+        assert_eq!(ctx.settings().game.map_zoom, zoom);
+        assert_eq!(ctx.game.map_skin.zoom(), Some(zoom));
+    }
+    // A skin that can't zoom is the player's as it is.
+    let glyphs = crate::screen::tests::ctx();
+    let p = Picture::new(&glyphs, &def()).unwrap();
+    assert_eq!(p.game().unwrap().ctx().game.map_skin.name(), "glyph");
+}
+
 #[test]
 fn no_picture_below_the_full_graphics_tier_or_in_the_playdates_skins() {
     let mut ctx = crate::screen::tests::ctx();
@@ -116,12 +139,12 @@ fn the_frame_is_its_size_centred_on_the_region_and_stays_on_the_screen() {
     // A region as big as Vix's box is all of it.
     let (frame, screen) = at(region(40, 3, 22, 12), (22, 12));
     assert_eq!(cells(&frame), cells(&cut(&screen, (40, 3), (22, 12))));
-    // At a corner it stays on the 100 × 32 screen: from (0, 0), or from
-    // (68, 20) at the other corner.
+    // At a corner it stays on the 114 × 32 screen: from (0, 0), or from
+    // (82, 20) at the other corner.
     let (corner, screen) = at(region(0, 0, 4, 2), (32, 12));
     assert_eq!(cells(&corner), cells(&cut(&screen, (0, 0), (32, 12))));
-    let (corner, screen) = at(region(96, 30, 4, 2), (32, 12));
-    assert_eq!(cells(&corner), cells(&cut(&screen, (68, 20), (32, 12))));
+    let (corner, screen) = at(region(110, 30, 4, 2), (32, 12));
+    assert_eq!(cells(&corner), cells(&cut(&screen, (82, 20), (32, 12))));
 }
 
 /// Ticket 1459: a region that fits a box is whole in its frame,
@@ -152,7 +175,7 @@ proptest::proptest! {
         (fx, fy) in (0.0..=1.0f64, 0.0..=1.0f64),
     ) {
         let (w, h) = (w.min(cols), h.min(rows));
-        // Somewhere on the 100 × 32 screen.
+        // Somewhere on a screen of 100 cells by 32 (`frame_at` takes any).
         #[expect(clippy::cast_possible_truncation)]
         let at = |room: i32, f: f64| (f64::from(room) * f) as i32;
         let r = region(at(100 - w, fx), at(32 - h, fy), w, h);

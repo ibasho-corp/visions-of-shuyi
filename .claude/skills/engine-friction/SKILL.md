@@ -1,6 +1,6 @@
 ---
 name: engine-friction
-description: Judge whether game code is far bigger than the job, and if so whether the fix is an engine feature, engine ergonomics, a game-side structure, or nothing (ADR-0092). Use when a ticket's measured production lines reach 3× its estimate, when you write a workaround for an engine assumption, when the same boilerplate appears a third time, when a performance budget is missed because of the engine, when `cargo xtask friction-check` reports a sweep is due, or to run a sweep of the whole game (after a roadmap milestone closes, or three counting rows on one area of the friction log). Not for making the engine change it decides on (engine-change).
+description: Use when a ticket's production lines reach 3× its estimate, you work around an engine assumption, boilerplate appears a third time, a budget is missed because of the engine, `cargo xtask friction-check` says a sweep is due, or to sweep the whole game. Covers judging the fix (ADR-0092). Not for making the engine change it decides on (engine-change).
 metadata:
   version: "1.0"
 ---
@@ -65,9 +65,7 @@ cargo xtask code-lines
 It compares the working tree with its merge base with `origin/main`
 (`--base <ref>` for another). The measure is the **added** column of
 `total (game)`: a changed line counts as one removed and one added. Its
-`net` column is added − removed. If you changed the engine in the same
-PR (fix first, before 1131), its lines are in `total (engine)` and are
-not part of the game's ratio. Add the non-Rust code you counted by hand
+`net` column is added − removed. Add the non-Rust code you counted by hand
 (step 1).
 
 Ratio = measured ÷ estimate.
@@ -162,8 +160,9 @@ generic).
 Never wait. For each outcome 1–3 finding, exactly one of:
 
 - **Fix first**: the fix is one PR's worth or less and cuts the game
-  change sharply. Do it now, in this session, then finish the game
-  ticket on it.
+  change sharply. For an engine change, with Nick's OK
+  (`engine-change` §2), do it now, in this session, then finish the
+  game ticket on it. A game-side structure (outcome 3) needs no OK.
   - The engine has its own repository (since ticket 1131): the engine
     change is an engine PR first, then this ticket's PR moves the pin.
     Follow the [`engine-change`](../engine-change/SKILL.md) skill.
@@ -339,7 +338,7 @@ ticket written later for that block adds itself to the sweep's
 - **Decision**: the builder is one PR; the tween helper changes the
   scene's update loop that a dozen screens use, so it is several PRs'
   worth. That is the "why not" for the tween at 23×. The builder is
-  **fixed first** (in this PR, before 1131). The walks **ship and follow
+  **fixed first** (an engine PR, then this PR moves the pin). The walks **ship and follow
   up**: each frame-by-frame walk marked `// engine-friction: MMMM`, an
   engine ticket MMMM for the tween helper, and a game ticket that
   rewrites the walks on it, blocked by MMMM.

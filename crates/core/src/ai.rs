@@ -533,12 +533,7 @@ impl<'a> Planner<'a> {
             rank: Rank::Other(distance),
             command,
         };
-        let wait_at = |dest| Command::Act {
-            unit: unit.id,
-            dest,
-            action: UnitAction::Wait,
-            mount: None,
-        };
+        let wait_at = |dest| Command::act(unit.id, dest, UnitAction::Wait);
         if let Some(area) = escape_area(state, unit) {
             let exit = dests
                 .iter()
@@ -546,23 +541,13 @@ impl<'a> Planner<'a> {
                 .filter(|&d| area.contains(d))
                 .min_by_key(|d| (d.y, d.x));
             let command = match exit {
-                Some(dest) => Command::Act {
-                    unit: unit.id,
-                    dest,
-                    action: UnitAction::Escape,
-                    mount: None,
-                },
+                Some(dest) => Command::act(unit.id, dest, UnitAction::Escape),
                 None => wait_at(approach(&reach, &dests, &walk).unwrap_or(unit.pos)),
             };
             return Some(other(command));
         }
         if let Some(dest) = evacuation(state, unit, &dests) {
-            return Some(other(Command::Act {
-                unit: unit.id,
-                dest,
-                action: UnitAction::Evacuate,
-                mount: None,
-            }));
+            return Some(other(Command::act(unit.id, dest, UnitAction::Evacuate)));
         }
         if let Some(decision) = self.raid(unit, &reach, &dests) {
             return Some(decision);
@@ -632,12 +617,7 @@ impl<'a> Planner<'a> {
                 for arm in &arms {
                     let mut offer = |score: Score, action: UnitAction| {
                         if best.as_ref().is_none_or(|(top, _)| score > *top) {
-                            let command = Command::Act {
-                                unit: unit.id,
-                                dest,
-                                action,
-                                mount: None,
-                            };
+                            let command = Command::act(unit.id, dest, action);
                             best = Some((score, command));
                         }
                     };
@@ -689,12 +669,7 @@ impl<'a> Planner<'a> {
                     .check_action(unit, unit.pos, &[unit.pos], action)
                     .is_ok()
             })
-            .map(|action| Command::Act {
-                unit: unit.id,
-                dest: unit.pos,
-                action,
-                mount: None,
-            })
+            .map(|action| Command::act(unit.id, unit.pos, action))
     }
 
     /// What an art's strikes at units other than the target (`others`:
@@ -784,12 +759,7 @@ impl<'a> Planner<'a> {
                     .check_action(unit, unit.pos, &[unit.pos], action)
                     .is_ok()
             })?;
-        Some(Command::Act {
-            unit: unit.id,
-            dest: unit.pos,
-            action,
-            mount: None,
-        })
+        Some(Command::act(unit.id, unit.pos, action))
     }
 
     /// An attack's score (see the module docs), from a tile with this terrain
@@ -844,16 +814,15 @@ impl<'a> Planner<'a> {
                         .map(move |def| (dest, &def.id))
                 })
                 .min_by_key(key)?;
-            Some(Command::Act {
-                unit: unit.id,
+            Some(Command::act(
+                unit.id,
                 dest,
-                action: UnitAction::Cast {
+                UnitAction::Cast {
                     spell: spell.clone(),
                     target: CastTarget::Unit(ally.id),
                     active: None,
                 },
-                mount: None,
-            })
+            ))
         })
     }
 
@@ -897,12 +866,7 @@ impl<'a> Planner<'a> {
         let wait_at = |dest| Decision {
             unit: unit.id,
             rank: Rank::Other(distance),
-            command: Command::Act {
-                unit: unit.id,
-                dest,
-                action: UnitAction::Wait,
-                mount: None,
-            },
+            command: Command::act(unit.id, dest, UnitAction::Wait),
         };
         let attack = |dests: &[Pos]| {
             let (attack, _) = self.best_attack(unit, reach, dests);

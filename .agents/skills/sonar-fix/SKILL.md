@@ -1,6 +1,6 @@
 ---
 name: sonar-fix
-description: Fix one batch of SonarQube findings filed as a GitHub issue labelled sonar. Use when pointed at a sonar(...) issue, asked to fix Sonar code smells, clear a sonar batch, or work the sonar debt queue. Not for filing or refreshing the sonar issues (sonar-triage).
+description: Use when pointed at a sonar(...) GitHub issue, asked to fix Sonar code smells, clear a sonar batch, or work the sonar debt queue. Covers fixing one batch of SonarQube findings filed as an issue labelled sonar. Not for filing or refreshing the sonar issues (sonar-triage).
 metadata:
   version: "1.0"
 ---

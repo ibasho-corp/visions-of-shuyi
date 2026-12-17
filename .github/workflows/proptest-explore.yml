@@ -58,7 +58,9 @@ jobs:
           key: proptest-explore
       - name: Install macroquad system libraries
         if: matrix.os == 'ubuntu-latest'
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
       # 45 random bits, enough that no two runs share a seed.
       - name: Pick a random proptest seed
         run: |

@@ -10,5 +10,8 @@
 - [ ] `run-gates` passed locally
 - [ ] Ticket moved to `tickets/done/` with Completion notes
 
+## Harness problems
+Only when there is one, else delete this section (AGENTS.md rule 12: what failed, the command, what you did instead; no secrets)
+
 ## Nick input
 None / Sign-off: …

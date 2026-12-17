@@ -47,6 +47,11 @@ resource tools); Codex doesn't, so there read the hit's `path` in the
 engine at the pin (`cargo xtask engine`) or the copied skill. The
 `shuyi-*` skills stay copied into `.claude/skills/` (ADR-0097's status).
 
+`cargo shuyi verify --guide` prints the game's controls by screen, read
+from the keymap, and `play.ron`'s scenarios: read it before playing the
+game headlessly (`cargo shuyi run`, the MCP session). `cargo shuyi
+verify` plays the scenarios (the `run-gates` skill).
+
 ## Who decides what
 
 - **Nick (owner)** decides *game design*: stats, combat, magic, progression,
@@ -55,6 +60,11 @@ engine at the pin (`cargo xtask engine`) or the copied skill. The
   `ask-nick` skill (options drawn from real games + "describe your own").
 - **The coding agent** decides everything technical and records significant choices as
   ADRs in `docs/adr/`.
+- **Nick merges every pull request**, in this repository and the engine's.
+  An agent opens the PR, gets its checks green and tells him it is ready;
+  it never runs `gh pr merge` or turns on auto-merge. Every engine step
+  (an engine ticket, an engine PR, a change to an open engine ticket)
+  waits for his OK first.
 
 ## Hard rules
 
@@ -92,8 +102,9 @@ engine at the pin (`cargo xtask engine`) or the copied skill. The
 7. **Never hard-code a key.** Game code reacts to `Action`s and text names
    keys through the player's keymap; players rebind everything. Follow the
    `keyboard-input` skill whenever input or key names are involved.
-8. **Graphics are a skin** (ADR-0038): glyphs today, sprites from image
-   files later, and swapping them must stay a small job. `core`, the bots
+8. **Graphics are a skin** (ADR-0038): the picture look (sprites from
+   image files) and the glyph look are both skins, and swapping them must
+   stay a small job. `core`, the bots
    and play records know nothing about the look. A picture is a sprite
    item from an asset file, never per-pixel rectangles or cells. Anything
    shown on the battle map goes in the map scene and is painted by the map
@@ -129,6 +140,15 @@ engine at the pin (`cargo xtask engine`) or the copied skill. The
     `assets-private/gdd/README.md` says which part covers what and how to
     write it. It summarizes and never decides: `docs/design/` stays the
     source of truth (rule 3).
+12. **Report a harness problem; don't loop on it.** When the
+    environment or tooling is broken (missing access, a tool, hook or MCP
+    server that fails or hangs, an instruction that contradicts the
+    code), work around it if that is safe, add it to a `Harness
+    problems:` line in the PR body (what failed, the command, what you
+    did instead; never a secret or a file's contents), and carry on with
+    the work that doesn't depend on it. If it will recur, or a `Harness
+    problems:` line of an earlier PR already names it, file a ticket
+    (`write-ticket`).
 
 ## Map of the repo
 
@@ -140,20 +160,20 @@ engine at the pin (`cargo xtask engine`) or the copied skill. The
 | `LICENSE`, `THIRD_PARTY_ASSETS.md` | Proprietary source-available license; registry of shipped third-party assets |
 | `docs/design/` | Nick's game-design decisions (filled by `00xx` tickets) |
 | `docs/story/` | A stub: the story's documents are in the private repository, `assets-private/story/` (below) |
-| `.claude/skills/` | `work-ticket`, `write-ticket`, `write-adr`, `ask-nick`, `story-writing`, `ascii-art`, `run-gates`, `keyboard-input`, `sonar-triage`, `sonar-fix`, `engine-friction`, `engine-change`, `engine-pin`, `content-change`, `story-import`, `retro`; and Shuyi Engine's skill pack, `shuyi-*` (`shuyi-input`, `shuyi-gates`, `shuyi-test`, …), copied at the pin by `cargo xtask skill-pack`, never edited here (ADR-0097). `keyboard-input`, `run-gates` and `content-change` hold only this game's rules on top of `shuyi-input`, `shuyi-gates` and `shuyi-private-files` |
-| `crates/` | `core` (`trpg-core`), `content` (`trpg-content`), `ui` (`trpg-ui`), `app` (`trpg-app`, binary `visions-of-shuyi`, its only one: `cargo shuyi export` picks it), `story-preview` (`trpg-story-preview`, the writer's script preview: ADR-0125), `bots` (`trpg-bots`, playtest bots: dev tooling, never in the game), `engine-watch` (`trpg-engine-watch`, the watcher on the engine's `main` and the pin ledger's check: dev tooling, ADR-0096), `writer` (`trpg-writer`, the writer's `story-check`, built for the mirror: ADR-0122), `xtask` (the repository's process tool: ticket lint, `pr-size`, `engine-pin`, `check-leaks`; it builds without the game, and runs the game's tool program's commands by their old names: ADR-0129), `tools` (`trpg-tools`, the game's tool program `cargo shuyi` runs, with the bots' `playtest`, `voice`, the importers and the generators) |
-| `shuyi.ron` | The project file of Shuyi's tools (`cargo shuyi <command>`: `frame-png`, `font-atlas`, `check-keys`, `check-text`, `lang-status`, `web`, `private-assets`; ADR-0089): the paths each check scans, the targets, the rules crate, the web build, the private repository. `cargo shuyi` is `cargo run -p trpg-tools -- shuyi`: the game's tool program runs the engine's `shuyi-cli` at the pin, with the game's `frame-png` and `lang-status` (`cargo xtask <command>` still works too; ADR-0129) |
-| `crates/playdate` | `trpg-playdate`, the Playdate front end (ADR-0070): a second platform crate beside `app`, a `staticlib` linked with `shim/shim.c` by `cargo xtask playdate` into `target/playdate/VisionsOfShuyi.pdx`. Needs the Playdate SDK and MSYS2's ARM compiler (its `README.md`) |
-| `assets/` | The public files embedded in the game: fonts, sounds, palettes, terrain, keymap, UI text, credits, the placeholder pictures, each format's `README.md`, and the public stand-ins of the data tables (ADR-0121). The game's own chapters, battles, maps, scripts and data are in `assets-private/content/` (below), laid over it; a build without it starts the test chapter |
-| `bench/` | `cargo shuyi bench`'s scenarios (`*.bench.ron`, ticket 1244): the biggest battle, an attack, the fullest menu and a dialogue line, gated in CI against each target's budgets; and `act-loop.long.ron`, the weekly long run's loop of the game (`cargo shuyi bench --long`, `long-run.yml`, ticket 1355); the targets, budgets and numbers are in `docs/targets.md` |
-| `assets-test/` | The **test files**: test characters, the test chapter, the debug Quick Battle, test tilesets, the `test` language pack. Laid out like `assets/`, embedded only in debug builds and builds with the debug tools, never in a build that ships (ADR-0057) |
-| `tools/story-mirror/` | The writer's private mirror, [`ibasho-corp/visions-of-shuyi-story`](https://github.com/ibasho-corp/visions-of-shuyi-story) (ADR-0122): `files.txt` lists what it holds (the scripts and story documents at the pin, the format, a few design notes), `check.yml` its own check, `README.md` its start page. Synced by `story-mirror.yml`, its `story-check` built by `story-kit.yml` from `crates/writer` (`trpg-writer`); never edit the mirror. A pull request there that Nick approved comes in with `cargo xtask story-import` |
+| `.claude/skills/` | Skills; the engine's `shuyi-*` are copied at the pin, never edited here (ADR-0097). `keyboard-input`, `run-gates`, `content-change` add to `shuyi-input`, `shuyi-gates`, `shuyi-private-files` |
+| `crates/` | The crates (`README.md`): binary `visions-of-shuyi` is `app`'s only one; `bots` and `engine-watch` are dev tooling, never in the game; `xtask` builds without the game |
+| `shuyi.ron` | Project file of `cargo shuyi <command>`, the game's tool program (`crates/README.md`): what each check scans, the targets, the web build, the private repository (ADR-0089) |
+| `crates/playdate` | `trpg-playdate`, the Playdate front end (ADR-0070): `cargo xtask playdate` builds the `.pdx`; needs the Playdate SDK and MSYS2's ARM compiler (`README.md`) |
+| `assets/` | Public files embedded in the game, a `README.md` per format, and public stand-ins of the data tables (ADR-0121); `assets-private/content/` is laid over them |
+| `bench/` | `cargo shuyi bench`'s scenarios, gated in CI against each target's budgets, and the weekly long run's loop (`--long`); targets, budgets and numbers: `docs/targets.md` |
+| `assets-test/` | The **test files**, laid out like `assets/`: embedded only in debug builds and builds with the debug tools, never in a build that ships (ADR-0057, `README.md`) |
+| `tools/story-mirror/` | Files of the writer's private mirror, `ibasho-corp/visions-of-shuyi-story` (ADR-0122); never edit the mirror. A PR there Nick approved comes in by the `story-import` skill |
 | `tools/sonar-triage/` | Files SonarCloud's backlog as batched `sonar` GitHub issues, weekly (ADR-0071); `policy.jsonc` is where a finding is accepted |
 | `assets-src/` | Inputs to asset tools (e.g. the font BDF for `cargo shuyi font-atlas`); not embedded |
-| `assets-private/` | **Git-ignored**: the checkout of the private repository (ADR-0040). `content/` is the game's own content kept private, embedded over `assets/` whenever it is checked out, with nothing to turn on (but `content/tests/`, the tests' own data, ADR-0118), and `story/` the story's documents (ADR-0117): beats, bible, characters, outline, ledger (ADR-0011), and in `story/design/` the story parts of `docs/design/` (ticket 0159). `gdd/` is the game design document (rule 11, ADR-0142). Change all three with the `content-change` skill; `game/` is the bought art, embedded over `assets/` and `content/` by the `private-assets` feature; `library/tiny-tales/` is the bought bundle, sorted. `assets-private.rev` (tracked) names the base commit to build with, and `assets-private.d/<branch>.rev` each open change's own (ADR-0135) |
-| `shuyi-engine.rev` | The commit of Shuyi Engine the game builds with ([`ibasho-corp/shuyi-engine`](https://github.com/ibasho-corp/shuyi-engine), public, MIT OR Apache-2.0: the engine's code, carved out of the game by tickets 1102–1118 and 1154 and moved there by 1131, with its ADRs, tickets and plans). The game's crates depend on it by git URL and this revision; `cargo xtask engine-pin` moves it (ADR-0063 §8) |
-| `shuyi-engine/` | **Git-ignored**: a checkout of the engine, made by `cargo xtask engine`, which also points the build at it (`.cargo/engine-patch.toml`) so one working copy edits both; `cargo xtask engine --off` before committing the game (`docs/engine/README.md`) |
-| `voice/` | **Git-ignored**: voice clips by dialogue line id, shipped beside the game, never embedded (ADR-0046, `docs/voice.md`). Copied from the private repository's `voice/` by `cargo shuyi private-assets`. Test clips: `crates/app/tests/voice/` |
+| `assets-private/` | **Git-ignored**: the private repository (ADR-0040, ADR-0117). Change `content/`, `story/`, `gdd/` with `content-change`; pins `assets-private.rev` plus `assets-private.d/<branch>.rev` (ADR-0135) |
+| `shuyi-engine.rev` | The engine commit the game builds with ([`ibasho-corp/shuyi-engine`](https://github.com/ibasho-corp/shuyi-engine)); `cargo xtask engine-pin` moves it (ADR-0063 §8) |
+| `shuyi-engine/` | **Git-ignored**: the engine checkout `cargo xtask engine` makes and points the build at; `cargo xtask engine --off` before committing the game (`docs/engine/README.md`) |
+| `voice/` | **Git-ignored**: voice clips by dialogue line id, shipped beside the game, never embedded; `cargo shuyi private-assets` copies them (ADR-0046, `docs/voice.md`) |
 
 ## Environment
 
@@ -170,16 +190,19 @@ engine at the pin (`cargo xtask engine`) or the copied skill. The
 - Once per clone, run `git config core.hooksPath scripts/git-hooks`: its
   `post-checkout` gives every new worktree an NTFS-compressed `target/`
   (about half the disk), and its `pre-push` runs `cargo xtask gates
-  --fast` (fmt, typos, the ticket lint, mentions, and the push guard:
+  --fast` (fmt, typos, the ticket lint, the ticket and ADR number check
+  against open PRs, mentions, and the push guard:
   no push to a merged PR's branch or on the local engine checkout),
-  refusing a push that fails (tickets 0145, 0197). `cargo shuyi doctor` checks both (`git-hooks`,
+  refusing a push that fails (tickets 0145, 0197, 1506). `cargo shuyi doctor` checks both (`git-hooks`,
   `target-compression`) and prints the `compact` line for a `target/`
   made before it.
 - **Bought art** (ADR-0040): the files are never in this repository, and
   neither is a picture that hands the art out (a sheet, a cut-out sprite, a
-  mockup pasted together from the files). A screenshot of the running game
-  that shows the art may be committed (Nick, 2026-10-05: the README and the
-  store pages need them; "we just don't distribute the raw files").
+  mockup pasted together from the files). No picture of the game is
+  committed either, not even a screenshot: the repository is public and
+  pictures can be scraped to clone the look (Nick, 2026-12-16; ADR-0146).
+  They go in the private repository's `pictures/`; `check-leaks` refuses
+  one here. Store pages get theirs uploaded, never from this repository.
   `cargo shuyi private-assets` checks the private repository out into
   `assets-private/` (`game/`, `test/`, `voice/`, `content/`, `story/`; add
   `--library` for the bought packs in `assets-private/library/`). Gates

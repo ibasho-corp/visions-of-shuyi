@@ -515,7 +515,10 @@ fn the_first_frame_shows_the_names_the_menu_and_the_help() {
         view.help.as_ref().map(StyledText::plain).as_deref(),
         Some("arrows move · f select · d back")
     );
-    assert_eq!(view.debug_hint.as_deref(), Some("F2 debug"));
+    assert_eq!(
+        view.debug_hint.as_ref().map(StyledText::plain).as_deref(),
+        Some("F2 debug")
+    );
     assert_eq!(
         shown(&view),
         [
@@ -596,7 +599,10 @@ fn the_prompt_stands_in_for_the_menu_until_a_key_is_pressed() {
         (&view.menu, &view.help, &view.notice),
         (&None, &None, &None)
     );
-    assert_eq!(view.debug_hint.as_deref(), Some("F2 debug"));
+    assert_eq!(
+        view.debug_hint.as_ref().map(StyledText::plain).as_deref(),
+        Some("F2 debug")
+    );
     // A key ends the wait: the menu, the help and no prompt.
     c.key_prompt = KeyPrompt::Pressed;
     t.update(&mut c, &input(&[]));
@@ -640,6 +646,40 @@ fn a_click_does_not_end_the_prompt() {
         c.key_prompt = KeyPrompt::Pressed;
         t.update(&mut c, &press);
         assert_eq!(t.view(&c).prompt, None, "{with}");
+    }
+}
+
+/// The mouse's other buttons and a bare Shift, Ctrl or Alt are keys a
+/// keymap binds (engine PR 902), and the engine ends its wait on them, but
+/// none ends the title's: a click doesn't (`docs/design/title-screen.md`),
+/// and neither does a modifier alone. A key pressed with one still does.
+#[test]
+fn a_mouse_button_or_a_modifier_alone_does_not_end_the_prompt() {
+    use shuyi_ui::input::{Chord, Key};
+    let mut c = ctx();
+    for key in [
+        Key::MouseRight,
+        Key::MouseMiddle,
+        Key::MouseBack,
+        Key::MouseForward,
+        Key::Shift,
+        Key::Ctrl,
+        Key::Alt,
+    ] {
+        let press = input(&[]).with_typing(vec![Chord::plain(key)], vec![]);
+        assert!(!pressed(&press), "{key:?}");
+        let mut t = TitleScreen::new(&c);
+        c.key_prompt = KeyPrompt::Pressed;
+        t.update(&mut c, &press);
+        assert_eq!(c.key_prompt, KeyPrompt::Waiting, "{key:?}");
+        assert!(t.view(&c).prompt.is_some(), "{key:?}");
+        // With a key it ends.
+        let both = input(&[]).with_typing(vec![Chord::plain(key), Chord::plain(Key::Z)], vec![]);
+        assert!(pressed(&both), "{key:?}");
+        let mut t = TitleScreen::new(&c);
+        c.key_prompt = KeyPrompt::Pressed;
+        t.update(&mut c, &both);
+        assert_eq!(t.view(&c).prompt, None, "{key:?}");
     }
 }
 

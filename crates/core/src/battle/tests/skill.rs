@@ -1065,12 +1065,7 @@ fn rewinding_past_a_use_gives_it_back() {
         unit(3, Faction::Enemy, p(7, 0)),
     ]));
     let mut h = BattleHistory::new(s.clone());
-    let brace = Command::Act {
-        unit: UnitId(1),
-        dest: p(0, 0),
-        action: use_skill("brace", None),
-        mount: None,
-    };
+    let brace = Command::act(UnitId(1), p(0, 0), use_skill("brace", None));
     for left in [2, 1] {
         s.apply(&brace).unwrap();
         h.push(brace.clone());

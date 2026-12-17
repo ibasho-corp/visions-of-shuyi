@@ -57,12 +57,13 @@
 
 use crate::prelude::*;
 
-use alloc::collections::{BTreeMap, BTreeSet, VecDeque};
+use alloc::collections::{BTreeMap, BTreeSet};
 
 mod skirmish;
 pub use skirmish::{RandomSkirmish, SkirmishRules};
 
 use serde::{Deserialize, Serialize};
+use shuyi_core::path;
 
 use crate::campaign::Campaign;
 use crate::item::{ItemId, ItemTable};
@@ -454,6 +455,8 @@ impl WorldMap {
     /// The fewest-roads route from `from` to `to` over open roads, both
     /// ends included; `through` says which places on the way may be passed
     /// through (`to` always may be reached). `None` if there is none.
+    /// Among routes of equal length it takes the one through the places
+    /// whose ids sort first (the engine's tie rule).
     fn search(
         &self,
         from: &str,
@@ -461,30 +464,18 @@ impl WorldMap {
         campaign: &Campaign,
         through: impl Fn(&str) -> bool,
     ) -> Option<Vec<String>> {
-        let mut came_from: Vec<(String, Option<String>)> = vec![(from.to_owned(), None)];
-        let mut queue = VecDeque::from([from.to_owned()]);
-        while let Some(here) = queue.pop_front() {
-            if here == to {
-                let mut route = vec![here.clone()];
-                let mut at = here;
-                while let Some((_, Some(prev))) = came_from.iter().find(|(n, _)| *n == at) {
-                    route.push(prev.clone());
-                    at = prev.clone();
-                }
-                route.reverse();
-                return Some(route);
-            }
-            if here != from && !through(&here) {
-                continue;
-            }
-            for next in self.neighbours(&here, campaign) {
-                if !came_from.iter().any(|(n, _)| n == next) {
-                    came_from.push((next.to_owned(), Some(here.clone())));
-                    queue.push_back(next.to_owned());
-                }
-            }
-        }
-        None
+        let found = path::search(
+            from,
+            to,
+            |here, _| {
+                let open = here == from || through(here);
+                self.neighbours(here, campaign)
+                    .filter(move |_| open)
+                    .map(|next| (next, 1u32))
+            },
+            |_| 0,
+        );
+        Some(found.path_to(to)?.into_iter().map(str::to_owned).collect())
     }
 
     /// The route the army takes from where it is to `to` (see the module

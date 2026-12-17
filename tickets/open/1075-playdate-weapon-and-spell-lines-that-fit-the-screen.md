@@ -32,7 +32,7 @@ frame. The PC's lists of weapons and spells are wider than that:
 1038's skin cuts a line too long for its window with `…`, so on the
 Playdate the **uses left** (`20/20`) are cut off the end of the Equip
 line, the one number the player most needs there
-(`docs/design/playdate/1038-*.png`; the PR of 1038 shows the Equip
+(the private repository's `pictures/docs/design/playdate/1038-*.png`; the PR of 1038 shows the Equip
 list). What the Playdate's line keeps is a look-and-feel question, so
 it is Nick's (`docs/design/playdate.md`).
 

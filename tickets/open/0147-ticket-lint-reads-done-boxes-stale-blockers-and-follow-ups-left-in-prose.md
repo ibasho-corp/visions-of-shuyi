@@ -75,6 +75,8 @@ port goes wherever the file is).
 with every blocker done" error next: today it would have caught 0610 and
 1317 (both fixed by hand in the retro's PR).
 
+2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): the stale-blocked error (already in *In*) would flag 10 open tickets today: 1363–1366 (blocked on 0096 and 1323, both done), 1385 (1383, 1335), 1334 (1323, 1314, 1333), and also 0533 (0527), 1004 (1003), 1005 (1002) and 1006, all with every game blocker done. Set each to `todo` in this PR; 1006 waits on Nick by its own text ("Nick unblocks it by asking"), so it keeps `blocked` with its done ids moved out of `blocked_by` (an empty list passes, as above).
+
 ## Nick input
 
 None.
@@ -127,6 +129,9 @@ ships its crate (engine#3448 and #3449, if Nick says yes).
 
 - [ ] A done ticket with `- [ ]` and no miss form fails, naming the line.
 - [ ] A `blocked` ticket whose engine blocker is done and pinned fails.
+- [ ] A `blocked` ticket whose game blockers are all in `done/` fails
+      (the 1363–1366 case), and `ticket-lint` passes on `tickets/open`
+      after the PR fixes the ten found on 2026-12-14.
 - [ ] A done ticket's "not done here" with no id warns.
 - [ ] `cargo xtask ticket-lint` passes on `tickets/done` after the
       fixes.

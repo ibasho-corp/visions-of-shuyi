@@ -112,7 +112,10 @@ fn the_level_knobs_move_levels_within_the_cap() {
         .apply(&up, -4)
         .unwrap_or_else(|| panic!("no apply"));
     assert_eq!(levels(&back), before);
-    assert_eq!(back.text.text(), quick.text.text());
+    assert_eq!(
+        back.text.text().unwrap_or_else(|e| panic!("{e}")),
+        quick.text.text().unwrap_or_else(|e| panic!("{e}"))
+    );
 
     let one = knob(&knobs, "Brigand at 7,4: level");
     let up = one.apply(&quick, 2).unwrap_or_else(|| panic!("no apply"));
@@ -131,7 +134,13 @@ fn the_count_knob_removes_or_copies_until_no_tile_is_free() {
         .apply(&quick, -1)
         .unwrap_or_else(|| panic!("no apply"));
     assert_eq!(fewer.text.foes.len(), 3);
-    assert!(!fewer.text.text().contains("pos: (7, 4)"));
+    assert!(
+        !fewer
+            .text
+            .text()
+            .unwrap_or_else(|e| panic!("{e}"))
+            .contains("pos: (7, 4)")
+    );
     assert_eq!(count.describe(-1), "removed Brigand at 7,4");
     assert_eq!(count.describe(1), "one more beside Brigand at 7,4");
 
@@ -180,7 +189,13 @@ fn the_weapon_knob_moves_a_tier_in_the_same_kind() {
         loadout.map(|l| l.weapons),
         Some(vec![ItemId::new("steel_axe")])
     );
-    assert!(steel.text.text().contains("weapons: [\"steel_axe\"]"));
+    assert!(
+        steel
+            .text
+            .text()
+            .unwrap_or_else(|e| panic!("{e}"))
+            .contains("weapons: [\"steel_axe\"]")
+    );
     // The iron axe is the lowest axe and the steel axe the highest.
     assert!(weapon.apply(&quick, -1).is_none());
     assert!(weapon.apply(&steel, 1).is_none());
@@ -328,7 +343,10 @@ fn removing_the_only_enemy_or_one_already_gone_doesn_t_apply() {
 
     // At 0 a count knob changes nothing.
     let same = count.apply(&two, 0).unwrap_or_else(|| panic!("no apply"));
-    assert_eq!(same.text.text(), two.text.text());
+    assert_eq!(
+        same.text.text().unwrap_or_else(|e| panic!("{e}")),
+        two.text.text().unwrap_or_else(|e| panic!("{e}"))
+    );
     assert_eq!(count.describe(0), "Brigand at 6,4 as authored");
 }
 

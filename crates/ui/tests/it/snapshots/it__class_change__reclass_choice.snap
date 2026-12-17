@@ -2,69 +2,95 @@
 source: crates/ui/tests/it/class_change.rs
 expression: h.snapshot()
 ---
-                                                                                                    
-  Class change                                                                                      
-  Test Knight  Guard  Lv 12                                                        Reclass Seal ×1  
-                                                                                            more →  
-  ╔══════════════════════╗┌──────────────────────┐┌──────────────────────┐┌──────────────────────┐  
-  ║ Archer               ║│ Brawler              ││ Cleric               ││ Mage                 │  
-  ║ Tier 1   new         ║│ Tier 1   new         ││ Tier 1   new         ││ Tier 1   new         │  
-  ║                      ║│                      ││                      ││                      │  
-  ║ Mov   4 → 5 foot     ║│ Mov   4 → 5 foot     ││ Mov   4 → 5 foot     ││ Mov   4 → 5 foot     │  
-  ║                      ║│                      ││                      ││                      │  
-  ║                      ║│                      ││                      ││                      │  
-  ║ Weapons              ║│ Weapons              ││ Weapons              ││ Weapons              │  
-  ║ Bow      E → D       ║│ Gauntlet E → D       ││ Gauntlet E           ││ Sword    E           │  
-  ║                      ║│                      ││                      ││                      │  
-  ║                      ║│                      ││                      ││                      │  
-  ║                      ║│                      ││                      ││                      │  
-  ║ Active               ║│ Active               ││ Active               ││ Active               │  
-  ║ Vault                ║│ Flurry               ││ Sanctuary            ││ Overcast             │  
-  ║                      ║│                      ││                      ││                      │  
-  ║ HP   28              ║│ HP   28              ││ HP   28              ││ HP   28              │  
-  ║ Str  11              ║│ Str  11              ││ Str  11              ││ Str  11              │  
-  ║ Mag   0              ║│ Mag   0              ││ Mag   0              ││ Mag   0              │  
-  ║ Dex   7              ║│ Dex   7              ││ Dex   7              ││ Dex   7              │  
-  ║ Spd   5              ║│ Spd   5              ││ Spd   5              ││ Spd   5              │  
-  ║ Def  99              ║│ Def  99              ││ Def  99              ││ Def  99              │  
-  ║ Res   0              ║│ Res   0              ││ Res   0              ││ Res   0              │  
-  ║                      ║│                      ││                      ││                      │  
-  ║                      ║│                      ││                      ││                      │  
-  ╚══════════════════════╝└──────────────────────┘└──────────────────────┘└──────────────────────┘  
-                                                                                                    
-                                                                                                    
+                                                                                                                                                                
+                                Class change                                                                                                                    
+                                Test Knight  Guard  Lv 12                                                        Reclass Seal ×1                                
+                                                                                                                          more →                                
+                                ╔══════════════════════╗┌──────────────────────┐┌──────────────────────┐┌──────────────────────┐                                
+                                ║ Archer               ║│ Brawler              ││ Cleric               ││ Mage                 │                                
+                                ║ Tier 1   new         ║│ Tier 1   new         ││ Tier 1   new         ││ Tier 1   new         │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║ Mov   4 → 5 foot     ║│ Mov   4 → 5 foot     ││ Mov   4 → 5 foot     ││ Mov   4 → 5 foot     │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║ Weapons              ║│ Weapons              ││ Weapons              ││ Weapons              │                                
+                                ║ Bow      E → D       ║│ Gauntlet E → D       ││ Gauntlet E           ││ Sword    E           │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║ Active               ║│ Active               ││ Active               ││ Active               │                                
+                                ║ Vault                ║│ Flurry               ││ Sanctuary            ││ Overcast             │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║ HP   28              ║│ HP   28              ││ HP   28              ││ HP   28              │                                
+                                ║ Str  11              ║│ Str  11              ││ Str  11              ││ Str  11              │                                
+                                ║ Mag   0              ║│ Mag   0              ││ Mag   0              ││ Mag   0              │                                
+                                ║ Dex   7              ║│ Dex   7              ││ Dex   7              ││ Dex   7              │                                
+                                ║ Spd   5              ║│ Spd   5              ││ Spd   5              ││ Spd   5              │                                
+                                ║ Def  99              ║│ Def  99              ││ Def  99              ││ Def  99              │                                
+                                ║ Res   0              ║│ Res   0              ││ Res   0              ││ Res   0              │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ║                      ║│                      ││                      ││                      │                                
+                                ╚══════════════════════╝└──────────────────────┘└──────────────────────┘└──────────────────────┘                                
+                                                                                                                                                                
+                                                                                                                                                                
 --- colours ---
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aabbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aacccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddddddaa
-aaeeeeeeeeeeeeeeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaa
-aaeghhhhhhgggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaegiiiiiiiiiiiigggggggggefgiiiiiiiiiiiigggggggggffgiiiiiiiiiiiigggggggggffgiiiiiiiiiiiigggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeghhhhhhhggggggggggggggefghhhhhhhggggggggggggggffghhhhhhhggggggggggggggffghhhhhhhggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeghhhhhhgggggggggggggggefghhhhhhgggggggggggggggffghhhhhhgggggggggggggggffghhhhhhgggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaa
-aaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaa
-aaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaa
-aaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaa
-aaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaa
-aaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaa
-aaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaa
-aaeeeeeeeeeeeeeeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeghhhhhhgggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaegiiiiiiiiiiiigggggggggefgiiiiiiiiiiiigggggggggffgiiiiiiiiiiiigggggggggffgiiiiiiiiiiiigggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeghhhhhhhggggggggggggggefghhhhhhhggggggggggggggffghhhhhhhggggggggggggggffghhhhhhhggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeghhhhhhgggggggggggggggefghhhhhhgggggggggggggggffghhhhhhgggggggggggggggffghhhhhhgggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaegiiiiiiiggggggggggggggefgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggffgiiiiiiiggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeggggggggggggggggggggggefggggggggggggggggggggggffggggggggggggggggggggggffggggggggggggggggggggggfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:text_highlight bg:black

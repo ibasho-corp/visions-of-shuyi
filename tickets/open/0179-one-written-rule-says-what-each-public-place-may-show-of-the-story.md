@@ -65,7 +65,8 @@ after merge.
 **In:**
 - Amend ADR-0118 with the threat model (step 2). No new ADR number.
 - A names check, only if Nick picks B or C (step 3).
-- Settle the 0495 pictures (step 4).
+- ~~Settle the 0495 pictures~~: ticket 1534 moved every picture of the
+  game to the private repository, so they are no longer public.
 - One line in `write-ticket` and `content-change` pointing at the table.
 
 **Out (do not do):**
@@ -110,10 +111,8 @@ after merge.
      the title through `env`, as `PR_TITLE` is passed now.
    - Expected size: about 120 production lines, close to `leaks()` and
      `command()`.
-4. Open the six `docs/img/0495-*.png` and compare them with a
-   `cargo shuyi frame-png` of the test chapter. If they show a real map,
-   replace them with test-chapter frames cropped to the panel. Then
-   fix the paths in `tickets/done/0495-*.md` lines 179–181.
+4. (Dropped: ticket 1534 moved the 0495 pictures, with every other
+   picture of the game, to the private repository.)
 5. Add one line to `.claude/skills/write-ticket/SKILL.md` and
    `.claude/skills/content-change/SKILL.md`: "What a ticket or PR title
    may name: ADR-0118 §5". Then run
@@ -127,7 +126,6 @@ after merge.
       only the place. With C, a test shows that the ticket and title
       findings are warnings (exit 0).
 - [ ] A: no check is added, and §5 says why.
-- [ ] No `docs/img/0495-*.png` shows a real map.
 - [ ] `write-ticket` and `content-change` point at §5, and
       `sync-agent-skills.ps1 -Check` passes.
 - [ ] All gates in the `run-gates` skill pass.

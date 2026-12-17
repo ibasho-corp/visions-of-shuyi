@@ -27,6 +27,10 @@ jobs:
     if: github.event_name == 'pull_request'
     name: changes
     uses: ./.github/workflows/changes.yml
+    permissions:
+      contents: read
+      # The previous head's check runs (ticket 1505).
+      checks: read
     # By name, not `secrets: inherit` (zizmor's secrets-inherit): only for
     # comparing a pin move's trees (ticket 0174).
     secrets:
@@ -74,7 +78,7 @@ jobs:
           content: "true"
           required: "true"
       - run: rustup show
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-mutants
       - name: Compute diff against base
@@ -186,8 +190,10 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-targets: false
       - name: Install macroquad system libraries
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-nextest
       - name: Name the proptest seed
@@ -232,7 +238,9 @@ jobs:
           cache-targets: false
       - run: cargo fmt --all --check
       - name: Install macroquad system libraries
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
   # Each shard starts only once `gate` and `baseline` pass (ticket 0150):
@@ -272,8 +280,10 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-targets: false
       - name: Install macroquad system libraries
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-mutants,cargo-nextest
       - name: Compute diff against base
@@ -489,8 +499,10 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-targets: false
       - name: Install macroquad system libraries
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-mutants
       - name: Run baseline once
@@ -527,8 +539,10 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-targets: false
       - name: Install macroquad system libraries
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-mutants
       - name: Run cargo mutants shard

@@ -9,659 +9,35 @@
 //! turn limits) and `docs/design/death-and-difficulty.md` (falling units,
 //! loss conditions).
 //!
-//! - **Phases.** Each turn runs `Player → Enemy → Beast → Other`
-//!   ([`Phase::ALL`]; `Beast` is the [`Faction::Beast`] of a legendary
-//!   beast, ticket 0087; `Other` is the `Ally` and `Neutral` factions),
-//!   then `turn += 1`. The battle starts at turn 1, Player phase.
-//!   [`Command::EndPhase`] moves to the next phase that has living units or
-//!   reinforcements arriving; a phase without either is skipped (no event),
-//!   so a battle with no beast never has a Beast phase. The turn still
-//!   advances after the last phase's slot (Other), whether or not it ran.
-//! - **Beasts** (`docs/design/beasts.md`, *A third army*): a beast is
-//!   hostile to every other faction, Neutral included, and every other
-//!   faction to it ([`Faction::is_hostile_to`]), so the AI's enemies and
-//!   the beast fight each other as they fight the player. *Claude's
-//!   starting rules* (ticket 1095), for example a lair with the player's
-//!   army, a rival column of brigands and a frost wyrm:
-//!   - the wyrm gains no EXP, and may use arts like an enemy boss;
-//!   - a **rout** counts only the brigands: killing them all wins, the
-//!     wyrm still standing. A beast fight is won by defeating the wyrm
-//!     ([`Objective::DefeatUnit`]);
-//!   - when such a fight is won with fleeing leftovers, the brigands flee
-//!     and the wyrm never does (it has no retreat).
-//! - **Phase start**, in this order: every unit of the phase becomes ready
-//!   (`acted = false`); the phase's reinforcements that are due arrive,
-//!   already done ([`Event::UnitsArrived`]); then [`Event::PhaseStarted`]
-//!   (before all that, tiles the phase's side set burning burn out, then
-//!   the element states it made whose rounds are up end, see *Terrain*
-//!   below)
-//!   (the banner). Units of other phases keep their `acted` flag (drawn
-//!   dimmed until their own phase).
-//! - **Auto-end is not here.** Ending the player phase when every unit has
-//!   acted is a player setting handled by the battle screen, which issues
-//!   `EndPhase` itself; AI phases end when the AI issues `EndPhase`.
-//! - **Acting.** [`Command::Act`] commits a move and one action together
-//!   (and a rider's change of mount between them, below), so the UI can let
-//!   the player cancel a move freely before choosing the action. The unit must be on the map, belong to the current phase, not
-//!   have acted, and `dest` must be a tile it can stop on
-//!   ([`reachable`]). After the action it is done. No
-//!   Canto: a unit never moves after its action (but see *Extending* below).
-//! - **Attacking** names a loadout slot. The weapon there must be one the
-//!   unit can wield, and the target a hostile unit on the map within its
-//!   range *from `dest`*. Attacking equips that weapon ([`Event::Equipped`]
-//!   if it changed). The defender counters with its equipped attack (a weapon
-//!   it can wield, or an attack spell with uses left), if the attacker is in
-//!   range. The combat uses [`forecast`]
-//!   and [`resolve`] with the battle's [`SimRng`] and the item table's
-//!   [`combat_rules`](ItemTable::combat_rules); each side's stats are
-//!   gear-adjusted ([`Unit::combat_input`]); terrain comes from each unit's
-//!   tile. Normal attacks cost no durability.
-//! - **Spells** ([`UnitAction::Cast`], rules in [`crate::spell`]): the unit
-//!   must have learned the spell and have a use left. At battle start every
-//!   unit gets full uses (of its spells and its non-attack actives) and, if
-//!   it has nothing equipped, its
-//!   [default equip](Unit::default_equip) ([`Unit::prepare_for_battle`]).
-//!   - An **attack spell** targets a hostile unit in the spell's range from
-//!     `dest`, equips the spell ([`Event::Equipped`] if it changed) and fights
-//!     exactly like a weapon attack ([`Event::SpellCast`], then
-//!     [`Event::CombatResolved`]). Each side that struck with a spell spends 1
-//!     use, however many strikes it made ([`Event::SpellUsesChanged`],
-//!     attacker first, right after the combat); a defender that fell before
-//!     striking spends nothing. Spells give no weapon EXP.
-//!   - A **heal spell** targets an ally ([`Faction::is_allied_to`]) other than
-//!     the caster, in range from `dest`, below max HP. It restores
-//!     `min(heal_power + Mag, max HP − HP)` (gear-adjusted Mag), with no roll
-//!     and no counter ([`Event::SpellCast`], [`Event::Healed`],
-//!     [`Event::SpellUsesChanged`]).
-//!   - A **tile cast** ([`CastTarget::Tile`], `magic.md` "Terrain magic")
-//!     needs a spell with a [`terrain_effect`](SpellDef::terrain_effect) or
-//!     an element the [element table](crate::element) reacts with. The
-//!     tile must be on the map and in the spell's range from `dest`. An
-//!     attack spell is equipped, as for an attack ([`Event::Equipped`] if
-//!     it changed; Nick). On an empty tile (the caster at `dest` counts)
-//!     of a terrain in the effect's `from` with no stored state, the tile
-//!     becomes `to` at once ([`Event::SpellCast`],
-//!     [`Event::TerrainChanged`], [`Event::SpellUsesChanged`]). Otherwise,
-//!     on any tile its element reacts with, occupied or not, it reacts
-//!     ([`Event::SpellCast`], the reaction's events, see *Element states*
-//!     below, [`Event::SpellUsesChanged`]); its power, for a shock, is the
-//!     spell's might. No damage to a unit on the tile, no counter.
-//!     Refused otherwise: [`CommandError::NoTerrainEffect`] (neither),
-//!     [`CommandError::TileOccupied`], [`CommandError::WrongTerrain`].
-//! - **Terrain** lives in the battle's own copy of the map
-//!   ([`BattleState::map`]), which movement and combat read, so a changed
-//!   tile counts at once. It changes only with an [`Event::TerrainChanged`].
-//!   A tile whose effect lasts
-//!   [until the caster's next phase](EffectDuration::UntilCastersNextPhase)
-//!   (a burning forest) is [`Burning`]: when the caster's side's phase next
-//!   comes round, first thing, a unit standing on it takes its `damage`
-//!   ([`Event::BurnDamage`]; never below 1 HP, not reduced by Def or Res),
-//!   then it becomes its `then` terrain; only then do reinforcements arrive
-//!   (Nick). A unit can be on a burning tile only if it arrived there as a
-//!   reinforcement or the fire started under it (a reaction). A fire Oil
-//!   fed ([`ReactionEffect::Longer`](crate::element::ReactionEffect::Longer))
-//!   skips that many burn-outs first. This happens even if that phase is
-//!   then skipped for having no units (*Claude's starting rule*: otherwise
-//!   a fire cast by a side that was wiped out would burn for ever). Then
-//!   the element states the phase's side made count a round down, and
-//!   those at 0 end, in `(y, x)` order ([`Event::TileStateChanged`]),
-//!   leaving their `then` state; a battle file's states last for good.
-//! - **Element states** (`magic.md` *Element states on tiles*; data and
-//!   lookups in [`crate::element`], carried out here): a tile's state is
-//!   the one stored on the map ([`BattleMap::states`]) or its terrain's
-//!   own ([`BattleState::tile_state`]).
-//!   - **A reaction** happens when a tile cast's element meets a tile, or
-//!     after a combat: each side whose attack has an element and hit at
-//!     least once (counters too) reacts with the tile of the unit it hit,
-//!     once per combat however many strikes hit, the defender's tile first
-//!     (right after [`Event::CombatResolved`]); its power is its first
-//!     hit's damage. Physical attacks have no element and never react. The
-//!     row's events: [`Event::ElementReacted`], then in the row's order
-//!     [`Event::TerrainChanged`] and [`Event::TileStateChanged`] (a state
-//!     set or ended; frozen water becomes `ice`, and back), a fire started
-//!     (into the burning list, made by the striker's side) or put out
-//!     (its `then` terrain at once, nobody burnt), [`Event::ElementDamage`]
-//!     (blaze, shock, a hurt; it may fell the unit), [`Event::Pushed`]
-//!     (bumped off a tile it can't stand on: to the nearest free tile it
-//!     can, breadth-first in [`Dir::ALL`] order; Wind's push, Shove's
-//!     rule, onward from the attacker), [`Event::EffectApplied`] (rooted:
-//!     Mov 0 until the end of its next phase). Units a reaction fells,
-//!     other than the two fighters, leave the map at once
-//!     ([`Event::UnitFell`]); the fighters fall with their combat.
-//!   - **Steam** stops an attack between two tiles 2 or more apart when
-//!     either is in it ([`CommandError::AttackBlocked`], and no Overwatch
-//!     shot); a tile cast isn't an attack.
-//!   - **Oily** ground costs more to move onto ([`crate::movement`]).
-//!   - **Charged**: a unit that ends a move on it takes its shock
-//!     ([`Event::ElementDamage`] right after [`Event::UnitMoved`]); one it
-//!     fells doesn't act.
-//! - **Marks** (`magic.md`, *An element left on a unit*, ticket 1439; the
-//!   pair table is `elements.ron`'s, [`MarkRules`](crate::element::MarkRules);
-//!   *the agent's starting rules* where `magic.md` is silent are marked
-//!   (agent)). A unit holds at most one mark ([`Unit::mark`]); a unit
-//!   without one standing on a wet tile counts as marked with Water
-//!   ([`BattleState::mark_on`]).
-//!   - **Once per combat** (agent, as a tile reaction is): each side
-//!     whose attack has an element reacts with the mark of the unit it
-//!     hit through its first hit that lands. Before the combat, a pair's
-//!     damage change goes in the forecast
-//!     ([`Reactions::boosts`](crate::combat::Reactions::boosts)): it
-//!     applies to that first hit only (agent), after mitigation (Weak's
-//!     ×3 might under it) and before a crit, rounded down. Previews and
-//!     the AI read the same forecast.
-//!   - **After the combat**, for the defender's hits then the attacker's:
-//!     the unit reaction, then the tile's (above). With a pair: its
-//!     [`Event::MarkReacted`], the mark used up, and the hit leaves no
-//!     mark of its own (agent, like Genshin's), then what the pair does:
-//!     overload's [`Event::ElementDamage`] to each unit on the 4 tiles
-//!     around and [`Event::Pushed`] of each a tile away from the target
-//!     (Shove's rule, no damage if it hits something; agent), in
-//!     [`Dir::ALL`] order; ignite's fire under a forest or oily target (a
-//!     Fire tile reaction there); frozen's root (as Ice on wet);
-//!     charged's half of the hit to every other unit marked with Water
-//!     within 2 (any side, its mark kept; agent); brittle's Def −3
-//!     ([`Event::EffectApplied`], until the end of its next phase; not on
-//!     a unit of the phase being played, as a root; agent); swirl's
-//!     [`Event::Marked`] of the units on the 4 tiles around with the
-//!     pair's other element, unless they hold another mark (agent: a
-//!     swirl never sets off a second reaction). Without a pair the hit
-//!     marks the unit ([`Event::Marked`]): a new element replaces the old
-//!     one (Ice or Lightning on Oil; agent), the same one renews it. An
-//!     absorbed hit (an Absorb affinity) neither marks nor reacts with the
-//!     mark (agent; the tile still reacts). Damage a reaction does never
-//!     marks; it may fell a unit, which leaves the map as above.
-//!   - **How long:** until the end of the marked unit's next phase
-//!     (`phases`): at the end of each phase, before anything else, the
-//!     marks of that phase's side count down and those at 0 end, in unit
-//!     order ([`Event::MarkExpired`]). A mark put on in the unit's own
-//!     phase (a counter's) lasts through its next one too (agent).
-//!   - **Oil**: an Oil mark takes 1 Mov away ([`Unit::move_points`]).
-//! - **Powder kegs** (`magic.md`, *Powder kegs*, ticket 1443; the numbers
-//!   are `elements.ron`'s, [`KegRules`](crate::element::KegRules)): a keg
-//!   ([`BattleMap::kegs`], placed by the battle file) blocks its tile as a
-//!   downed unit does ([`BattleMap::blocks`]). It isn't a unit: nobody
-//!   attacks it. *The agent's starting rules* where `magic.md` is silent
-//!   are marked (agent).
-//!   - **The fuse** is lit ([`Event::KegLit`], `fuse` actions) by a tile
-//!     cast at the keg's tile of any element but Fire, or a kick, and
-//!     stays lit. Each `Act` of an **Enemy**-phase unit burns one of every
-//!     fuse lit before it began ([`Event::KegFuse`]), after its action;
-//!     the player's, beasts' and green units' don't (agent), nor one whose
-//!     unit fell before acting (an Overwatch shot, a charged tile).
-//!   - **Fire sets it off at once**: a Fire tile cast at its tile, its
-//!     tile set burning (a forest, a blaze through oil), another keg's
-//!     blast reaching it.
-//!   - **The blast** comes at the end of the action that set it off or
-//!     burnt its fuse to 0, before the unit's [`Event::UnitActed`] and the
-//!     outcome check: [`Event::KegBlew`] with its tiles
-//!     ([`BattleState::blast_tiles`]): its own, then up to `reach` each
-//!     way in [`Dir::ALL`] order, an arm ending before a wall (a tile no
-//!     movement type can enter, but a fire; agent) or the map's edge, and
-//!     on another keg, which goes off next. Every living unit there takes
-//!     `damage` ([`Event::ElementDamage`]), then Fire reacts with each
-//!     tile, then Oil does, by the table (forests burn, ice cracks, water
-//!     steams, oil spills on open ground, a fire burns longer), made by
-//!     the acting side. Units it felled leave the map; an acting unit that
-//!     fell has no `UnitActed`.
-//!   - **Kicking** ([`UnitAction::Kick`], [`ActionKind::Kick`]): any unit
-//!     next to a keg after its move; refused with no keg there
-//!     ([`CommandError::NoKeg`]) or none next to `dest`
-//!     ([`CommandError::KegTooFar`]). The keg slides straight away from
-//!     the kicker ([`BattleState::kick_end`]) until the next tile is off
-//!     the map, holds a unit or a keg, is blocked, or is no keg ground (a
-//!     ground unit can stand there and its terrain holds no state but the
-//!     slick one: not water); rough ground (a ground unit's move cost of
-//!     2 or more) stops it on it unless it is frozen (agent), so on ice it
-//!     slides the whole lane ([`Event::KegKicked`]). Then its fuse is lit.
-//!     The AI never kicks, and keeps out of a lit keg's blast
-//!     ([`crate::ai`]).
-//! - **Weapon EXP.** After a combat, each side still on the map that struck
-//!   gains weapon EXP in its weapon's kind ([`Event::WeaponExpGained`], then
-//!   [`Event::WeaponRankUp`] if its rank rose; attacker first), before
-//!   anyone falls. See [`crate::item`] for the formula; a Combat Art
-//!   doubles its user's base.
-//! - **Items** ([`UnitAction::UseItem`]): a player unit uses a consumable
-//!   from the shared [`BattlePack`]. The target is the unit itself or a non-hostile
-//!   unit adjacent to `dest`. The item is used up ([`Event::ItemUsed`]),
-//!   heals ([`Event::Healed`], never above max HP) and ends the action.
-//!   A **green unit** uses its own items instead ([`UnitAction::UseOwnItem`],
-//!   ticket 0513: [`Unit::carried`], never the pack), the same way and with
-//!   the same events. The battle's [`Event::ItemUsed`] doesn't say whose
-//!   item it was: only green units carry items and only player units use
-//!   the pack, so its `unit` says it. A new action rather than a source on
-//!   `UseItem`: every `UseItem` already written (the menus, the bots, the
-//!   play records) stays as it is. Carried items can't be traded or taken,
-//!   and nothing carries over after the battle (green units aren't in the
-//!   roster).
-//!   **Seals can't be used in battle** (Nick, ticket 0603): promotion and
-//!   reclass happen between battles ([`crate::progression`]); a seal found
-//!   in a chest goes to the stock.
-//! - **Shops** ([`UnitAction::Shop`]): a player unit on a shop tile applies
-//!   one or more [`ShopTxn`]s in order, with the party's
-//!   [`gold`](BattleState::gold) (rules in [`crate::shop`]). An empty list is
-//!   refused (leaving a shop without doing anything is not an action).
-//!   Bought weapons, armour and accessories go to the unit's free loadout
-//!   slot (armour only if its class wears it), else the
-//!   [`stock`](BattleState::stock); a bought weapon is equipped if the unit
-//!   had none equipped and can wield it. Bought consumables go into the
-//!   battle pack, past its cap if need be. Selling the equipped weapon equips
-//!   the first other weapon the unit can wield (if any). Each transaction
-//!   emits [`Event::Bought`], [`Event::Sold`] or [`Event::Repaired`] (then
-//!   [`Event::Equipped`] if that changed), then [`Event::GoldChanged`]. If
-//!   any transaction fails, none is applied.
-//! - **Chests** ([`UnitAction::Open`]): a player unit on an unopened chest
-//!   opens it ([`Event::ChestOpened`]): gold goes to the party (then
-//!   [`Event::GoldChanged`]), a consumable into the pack, equipment into the
-//!   stock. A chest opens once. There are no gift villages (0069): houses
-//!   are only for a village goal (below).
-//! - **Saving the village** ([`VillageGoal`], ticket 0313;
-//!   `turn-structure.md`, *Save the village*): a battle may have a village
-//!   goal, beside its [`Objective`]: its houses (every `house` terrain
-//!   tile, found by `content`), a minimum to save and a reward for each
-//!   house past it. Each house is standing, saved or burned
-//!   ([`HouseState`], in [`BattleState::village`]); saved and burned are
-//!   for good.
-//!   - **Evacuate** ([`UnitAction::Evacuate`]): a player unit on a
-//!     standing house's tile saves it ([`Event::HouseSaved`]). Refused for
-//!     other units ([`CommandError::PlayerOnly`]), off a house
-//!     ([`CommandError::NoHouse`]) and on a house saved or burned
-//!     ([`CommandError::HouseAlreadySaved`], [`CommandError::HouseLost`]).
-//!   - **Burning**: at the end of the action of an enemy marked as a
-//!     [raider](Unit::raider) still on the map, every standing house on its
-//!     tile or one of the four beside it burns ([`Event::HouseBurned`],
-//!     `(y, x)` order) and its tile becomes the goal's burnt terrain,
-//!     which gives no bonus (Nick; [`Event::TerrainChanged`] after each),
-//!     right before [`Event::UnitActed`] and the outcome check. A raider offered a move after its attack burns where that
-//!     move ends instead. Diagonals don't count (*Claude's starting
-//!     rule*, as for attacks). Being pushed or arriving burns nothing.
-//!   - **Loss**: the moment fewer houses than the minimum are left
-//!     unburned, the battle is lost (with the other loss conditions).
-//!   - **Win**: the houses still standing count as saved
-//!     ([`Event::HouseSaved`] with no unit), then each house saved past
-//!     the minimum gives the next of the goal's rewards
-//!     ([`Event::HouseReward`]), taken as a chest's loot; after the EXP
-//!     pool's shares and the leftovers' flight, before
-//!     [`Event::BattleEnded`].
-//! - **Skills** ([`crate::skill`] has the skill rules):
-//!   - **Passives** of both sides, the **timed effects** on them, and the
-//!     **ally auras** of other allied units (green ones too) in reach feed
-//!     each combat: [`CombatMods`](crate::combat::CombatMods) and stat
-//!     bonuses on its [`CombatantInput`], so the forecast shows them. Stat
-//!     bonuses from skills count in combat only and may pass the hard ceilings. "Moved"
-//!     conditions count the tiles of the attacker's path; a unit attacked
-//!     has moved 0.
-//!   - **Combat actives** are an option of an attack
-//!     ([`UnitAction::Attack`]'s `active`, paid from the attacking weapon)
-//!     or of an attack spell's cast ([`UnitAction::Cast`]'s `active`: spell
-//!     actives, paid with 1 extra use). The unit must be able to
-//!     [use](Unit::usable_active) it, the attack must suit it
-//!     ([`WeaponReq`](crate::skill::WeaponReq)) and the cost must be payable
-//!     ([`check_cost`](crate::skill::check_cost)). Events:
-//!     [`Event::SkillUsed`], then the payment ([`Event::DurabilitySpent`] or
-//!     [`Event::SpellUsesChanged`]), then the combat. Its bonuses count in
-//!     this combat; a stance rider counts in it too if its
-//!     [`this_combat`](crate::skill::Stance::this_combat) says so (once), and
-//!     is then applied ([`Event::EffectApplied`]) if the user still stands; a drain
-//!     heals the user after the combat ([`Event::Healed`]). A weapon the
-//!     payment brought to 0 breaks after the combat ([`Event::ItemBroke`],
-//!     before anyone falls).
-//!   - **Other actives** ([`UnitAction::UseSkill`]) spend one of their own
-//!     **uses per battle** ([`SkillCost::Uses`](crate::skill::SkillCost::Uses),
-//!     [`Event::SkillUsesChanged`]): no weapon is needed and no durability
-//!     is spent, and with no use left they are refused
-//!     ([`CostError::NoUsesLeft`]). Every unit's uses are filled at battle
-//!     start ([`Unit::prepare_for_battle`]). One whose data still costs
-//!     durability is paid from the **equipped** weapon (so a unit with a
-//!     spell or nothing equipped can't use it). They end the action: a buff
-//!     on the user or on the other
-//!     allied units in reach of `dest` ([`Event::EffectApplied`] each; none
-//!     in reach: refused), a heal of the wounded other allied units in reach
-//!     by `Mag + power` + [`heal_bonus`] (none wounded: refused), or
-//!     **Shove**. Area actives
-//!     never include the user (*Claude's starting rule*).
-//!   - **Shove** pushes a hostile unit adjacent to `dest` 1 tile straight
-//!     away from it ([`Event::Pushed`]). If that tile is off the map, holds
-//!     a unit or can't be entered by the target, the target **stays** and
-//!     takes the skill's collision damage (Nick). Pushed into a burning tile
-//!     (`magic.md`), it takes the collision damage and lands on the nearest
-//!     free tile it can stand on: the first free neighbour of the burning
-//!     tile in [`Dir::ALL`](crate::geom::Dir::ALL) order (its own tile is
-//!     one, so it never lands further away). A unit it is pushed into takes
-//!     the same damage ([`Event::CollisionDamage`]). Collisions can make
-//!     either unit fall ([`Event::UnitFell`], pushed unit first; Nick).
-//!   - **Moving after an attack** (`turn-structure.md`): after an attack
-//!     with a post-action move (Vault, Swoop), if the unit still stands
-//!     and has somewhere to go, it is offered the move
-//!     ([`Event::MoveAfterOffered`], instead of `UnitActed`) and chooses it
-//!     after seeing the combat (Nick): [`Command::MoveAfter`] to a tile within
-//!     that many steps through empty tiles it can enter
-//!     ([`BattleState::move_after_tiles`]), or to stay. Until then every
-//!     other command is refused ([`CommandError::MoveAfterPending`]). The
-//!     move ends its action ([`Event::UnitMoved`], [`Event::UnitActed`]).
-//!   - **Timed effects** end at the start of their
-//!     [`until`](crate::skill::TimedEffect::until) phase, right after its
-//!     burn-outs, even if that phase is then skipped
-//!     ([`Event::EffectExpired`]).
-//!   - **Heal spells** and Sanctuary restore the caster's passives'
-//!     [`heal_bonus`] more (White Magic; Nick).
-//!   - **Who uses them**: player units, enemy [bosses](crate::unit::Role::Boss) and
-//!     green units that aren't [non-combat](crate::unit::Role::Noncombatant) ones; any
-//!     other unit is refused actives and arts
-//!     ([`CommandError::ArtsNotAllowed`]; `combat-arts.md`).
-//! - **Combat Arts** ([`crate::art`] has the art rules;
-//!   `docs/design/combat-arts.md`): an option of a weapon attack
-//!   ([`UnitAction::Attack`]'s `art`), never of a counter or a cast. An
-//!   attack uses one art **or** one combat active
-//!   ([`CommandError::ArtWithActive`]). The art must be one of the unit's
-//!   [arts for](Unit::arts_for) the attacking weapon, and its cost payable
-//!   from that weapon ([`CommandError::CannotPayArt`]: a broken
-//!   weapon; with less left than the cost it spends the rest). Events: [`Event::ArtUsed`], the payment
-//!   ([`Event::DurabilitySpent`]), a stance ([`Event::EffectApplied`], on
-//!   the user until the start of its next phase; it counts in this combat,
-//!   once), then the combat, with the art's bonuses on **every** attacker
-//!   strike ([`ArtEffect::apply`](crate::art::ArtEffect::apply)). After the
-//!   combat's spell uses:
-//!   - a **debuff** on the target if one of the attacker's strikes hit and
-//!     the target still stands ([`Event::EffectApplied`], until the end of
-//!     the target's next phase; the same art refreshes it). The combat has
-//!     used it since that first hit
-//!     ([`Forecast::after_first_hit`](crate::combat::Forecast::after_first_hit)),
-//!     without changing its strike list. Mov and Spd debuffs feed movement,
-//!     the danger zone and attack speed from then on. A **disarmed** unit
-//!     (Disarm) has no weapon in any combat: it doesn't counter (from that
-//!     first hit on, so the forecast shows no counter when the first strike
-//!     is sure to hit), its weapon attacks are refused
-//!     ([`CommandError::Disarmed`]; spells are fine) and its weapons leave
-//!     its danger zone. A **marked** unit (Marked Shot) gives every strike
-//!     at it more hit and crit
-//!     ([`CombatMods::hit_taken`](crate::combat::CombatMods::hit_taken));
-//!   - **Unbroken Stride**: if the target fell to the combat, the user still
-//!     stands and the battle goes on, the user is ready again instead of
-//!     done (no move after its attack): [`Event::EffectApplied`] (the art
-//!     on the user until the start of the next phase, which refuses it
-//!     again until then), then [`Event::ActsAgain`] instead of
-//!     [`Event::UnitActed`];
-//!   - **Line Pierce**: if the attacker still stands and the tile one step
-//!     past the target, on the straight or diagonal line from `dest`, holds
-//!     a unit hostile to it (any other angle has no such tile), one strike at that unit, even if the
-//!     target fell: the normal formulas against that unit, no counter, no
-//!     extra strikes, rolled after the combat's strikes. It is its own
-//!     [`Event::CombatResolved`] (a second combat for unit EXP and class
-//!     points, 0601), with numbers worked out when the attack is validated.
-//!   - **Chain Strike** (0327): if the target and the attacker still stand,
-//!     each ally of the attacker next to the target whose equipped weapon
-//!     reaches it, clockwise from the north, strikes it once with its own
-//!     weapon and stats ([`Event::CombatResolved`] with the ally as the
-//!     attacker): no counter, no durability, no EXP for the ally. The chain
-//!     ends when the target falls.
-//!
-//!   An **area art** (0327; [`ArtArea`](crate::art::ArtArea): Wide Swing,
-//!   Comet Lance, Arrow Rain) has **no combat**: one strike at each unit
-//!   hostile to the attacker on its tiles, in the area's order, each its
-//!   own [`Event::CombatResolved`] with no counter and no extra strikes. A
-//!   target the area can't aim at (Comet Lance off its row or column) is
-//!   [`CommandError::OutOfRange`]. The art's strikes at units after or
-//!   instead of the combat (all three kinds) use the normal formulas
-//!   against the unit struck and roll the 2RN hit and the crit in strike
-//!   order; each needs the attacker, the striker and the unit struck still
-//!   standing, and each strike of the attacker's is its own combat for unit
-//!   EXP and class points.
-//!
-//!   Weapon EXP then counts them all (one award; their damage, an ally's
-//!   too, adds to `dealt`), with the base doubled for the art's user. A
-//!   weapon the payment brought to 0 fought unbroken and breaks after
-//!   ([`Event::ItemBroke`]), before anyone falls (target, the units struck,
-//!   then the attacker). [`BattleState::preview_attack`] gives the UI
-//!   the forecast, the durability change and the art's
-//!   [notes](crate::art::ArtNote) before committing.
-//!
-//!   **Stances that react** (ticket 0326; a stance's
-//!   [`StanceReaction`](crate::skill::StanceReaction)), read whenever a combat is
-//!   worked out or fought, so a stance taken in this combat counts in it:
-//!   - **Riposte** (`StrikesFirst`): attacked, the unit's first counter
-//!     comes before the attacker's first strike
-//!     ([`Reactions`](crate::combat::Reactions)).
-//!   - **Spear Wall** (`Counters`): attacked, its weapon
-//!     reaches from 1 to that distance and its counters get the hit bonus.
-//!   - **Deflect** (`Deflect`): the first strike at it that would hit
-//!     misses and it strikes back (the strikes'
-//!     [`reaction`](crate::combat::Strike::reaction)); then the stance ends
-//!     ([`Event::EffectExpired`] after the combat).
-//!   - **Overwatch** (`Overwatch`) is an art used as an action of its own,
-//!     [`UnitAction::UseArt`]: it equips and pays as an art, takes the
-//!     stance ([`Event::ArtUsed`], the payment, [`Event::EffectApplied`])
-//!     and ends the action like `Wait`, with no EXP. Then, whenever a unit
-//!     hostile to the user ends an `Act`'s move ([`Event::UnitMoved`]) on a
-//!     tile its equipped weapon reaches, it shoots it once
-//!     ([`Event::OverwatchShot`], an [`Event::CombatResolved`] of one strike
-//!     with no counter, the stance's [`Event::EffectExpired`], weapon EXP as
-//!     an art's, the fall, unit EXP as a combat's), before the unit's
-//!     action. A unit that falls doesn't act; one that didn't move isn't
-//!     shot. Several units on Overwatch shoot in unit order.
-//! - **Unit EXP and class points** ([`crate::progression`] has the rules;
-//!   `docs/design/progression.md`), for **player units** only, each an
-//!   award of EXP ([`Event::ExpGained`], then [`Event::LeveledUp`] and any
-//!   [`Event::SpellLearned`]) then class points ([`Event::ClassPointsGained`],
-//!   then [`Event::ClassLeveledUp`], [`Event::SpellLearned`],
-//!   [`Event::ClassMastered`] and [`Event::SkillLearned`] as they come):
-//!   - after an attack, once the fallen are gone: for each combat (a Line
-//!     Pierce strike is its own), each side that struck and still stands,
-//!     attacker first, gets the combat award (kill, damage or no damage,
-//!     against the other unit's character level; a boss kill +40). A
-//!     defender that couldn't counter took no part and gets nothing;
-//!   - after a heal spell, a tile cast or a non-combat active, the user gets
-//!     its award. A non-combat active gives the higher of its own award, a
-//!     heal's if it healed (Sanctuary) and a kill's for each hostile unit
-//!     it felled (Shove), with the kill's extra CP if it felled one (Nick).
-//!
-//!   A player unit's award is scaled by the EXP pace at its level
-//!   ([`progression::paced_exp`]) before it is given.
-//!
-//!   **Ally**-faction units' EXP goes into the battle's
-//!   [EXP pool](BattleState::exp_pool) instead. On a **victory**, just before
-//!   [`Event::BattleEnded`], the pool is shared: each player unit on the map
-//!   below the level cap (fallen units and reinforcements still to come
-//!   don't count) gets `pool / their number` EXP, scaled by the EXP pace
-//!   at its own level, in unit order; the remainder is lost. On a defeat the pool is lost. Enemies, neutrals
-//!   and beasts never gain.
-//!
-//!   **RNG order:** level ups roll on the battle's [`SimRng`] right where
-//!   their [`Event::LeveledUp`] is, after the combat's strikes (and Line
-//!   Pierce's): 7 [`roll_percent`](crate::rng::RandomSource::roll_percent)
-//!   calls each, then a [`roll_below`](crate::rng::RandomSource::roll_below)
-//!   per safety-net pick.
-//! - **Equipping** ([`Command::Equip`]) is free: any weapon of the loadout
-//!   the unit can wield, or any learned attack spell (even one with no uses
-//!   left: it just can't counter), by a ready unit of the current phase. It
-//!   doesn't end the action. No trading: loadouts are fixed for the battle.
-//! - **Getting off and back on a horse** (`terrain.md`, ticket 0083; what
-//!   being on foot changes is [`crate::mount`]'s): a player unit of a class
-//!   with an [on-foot](ClassDef::on_foot) movement type (every `mounted`
-//!   one) gets off ([`Unit::mount`]) or back on, free, like equipping
-//!   ([`Event::MountChanged`]):
-//!   - **before moving**, by [`Command::SetMount`] (a ready unit), and its
-//!     move then uses its new Mov and costs; or
-//!   - **after moving**, by an `Act`'s `mount`: the move is checked as the
-//!     unit started, the change comes right after its [`Event::UnitMoved`]
-//!     (if it still stands), and the action is checked and done as it is
-//!     then (Overwatch shots at its move came at it as it started);
-//!   - **once a phase**, and **never once it has acted**: any `Act` locks
-//!     it until its next phase ([`Mount::locked`](crate::mount::Mount::locked)), even if Unbroken
-//!     Stride makes it ready again ([`CommandError::MountLocked`]);
-//!   - **getting on** only where a horse can go: not in a river
-//!     ([`CommandError::NoHorseHere`], *the agent's starting rule*);
-//!   - **no other side**: enemies never get off, nor does any side the AI
-//!     plays ([`CommandError::PlayerOnly`], *the agent's starting rule*
-//!     for green units), and the AI and the playtest bots never ask.
-//!
-//!   Every battle starts mounted ([`Unit::prepare_for_battle`]); being on
-//!   foot doesn't carry over. [`BattleState::actions_at`] offers
-//!   [`ActionKind::Dismount`] and [`ActionKind::Mount`] exactly when this
-//!   is accepted.
-//! - **Falling.** A unit at 0 HP falls ([`Event::UnitFell`]): it leaves the
-//!   map, can't act, can't be targeted and doesn't block tiles. It moves to
-//!   [`BattleState::fallen`]. Classic vs Casual only matters when the
-//!   campaign applies the result (0801). What a unit does at 0 HP is its
-//!   [`Defeat`] (`turn-structure.md`, *Act 1's battle rules*, 0069):
-//!   - one that **retreats instead of falling** ([`Defeat::Retreats`], a
-//!     boss who gets away) falls exactly so: it leaves the map (alive, as
-//!     the story has it) and is among the fallen, so it counts as defeated
-//!     for the objective, for EXP (the striker gets a kill's) and for the
-//!     results;
-//!   - one that **can't be killed** ([`Defeat::GoesDown`]) goes **down**
-//!     instead ([`Event::UnitDowned`]): it stays on its tile, done, and
-//!     moves to [`BattleState::down`]. It never acts again, nobody (either
-//!     side) can target it, attack, heal, push or talk to it, and its tile
-//!     is [blocked](BattleMap::blocked): no unit passes or stops there, no
-//!     reinforcement arrives there, no tile cast changes it. It counts as
-//!     defeated: for the objective ([`Objective::DefeatUnit`], a rout), EXP
-//!     (a kill's) and the results. Its passives and auras no longer count
-//!     (*Claude's starting rule*: it is out of the fight). Scenes still see
-//!     it on the map.
-//!
-//!   Its fall triggers ([`TriggerWhen::UnitFell`]) play before either event
-//!   (its defeated line); a downed unit is never recruited.
-//! - **Escaping** ([`Objective::Escape`], 0069): a player unit that ends its
-//!   move in the exit area may choose [`UnitAction::Escape`]
-//!   ([`BattleState::can_escape`]). It leaves the map
-//!   ([`Event::UnitEscaped`], instead of [`Event::UnitActed`]) and is safe
-//!   from then on, in [`BattleState::escaped`]: it can't act, be targeted
-//!   or block tiles and never falls. Escaping gives no EXP. Green and enemy
-//!   units never escape. An escaped unit counts as standing: it gets its
-//!   share of the EXP pool and the campaign keeps it as a unit that stood.
-//! - **Outcome.** Defeat, in both modes, when a player lord falls, no player
-//!   unit is left on the map and none escaped, or a village goal can no
-//!   longer be met. Victory per [`Objective`]. Both are checked
-//!   after every command and when a turn ends; nothing else changes them
-//!   (arrivals can't create a victory or a defeat). Loss is checked first.
-//!   Once decided ([`Event::BattleEnded`]) every command fails with
-//!   [`CommandError::BattleOver`] and the outcome never changes.
-//! - **Defeat one unit** with [`Leftovers::Flee`] (ticket 0845): as it
-//!   is won, the enemies still on the map run ([`Event::Fled`], just
-//!   before [`Event::BattleEnded`]): they leave it, into
-//!   [`BattleState::fled`], neither defeated nor standing. They give no
-//!   EXP and drop nothing. Green units and units that are down stay.
-//! - **Escape** wins when no player unit is left on the map and at least
-//!   one escaped: every unit still standing is out (a lead who escaped
-//!   can't fall, so it can't lose the battle after that). It has no turn
-//!   limit (Nick).
-//! - **Survive `N`** wins, and a `turn_limit` of `N` loses, when turn `N`'s
-//!   last phase ends: the moment `turn` would become `N + 1`.
-//! - **The hole down** ([`Objective::WayDown`], a delve's floor, ticket
-//!   1277; `delves.md`, *The hole down and the count*): its hole is an
-//!   exit area, walked into as an escape map's ([`UnitAction::Escape`]).
-//!   The floor is won the moment every player unit still standing has
-//!   walked in, or every enemy is dead. When turn `count`'s last phase
-//!   ends the hole caves in and the floor ends all the same, as a victory
-//!   with units still on it ([`Event::CaveIn`], just before
-//!   [`Event::BattleEnded`]; [`BattleState::caved_in`]): the delve
-//!   ([`crate::delve`]) carries them down. It is lost as any battle is.
-//! - **Reinforcements** ([`Reinforcement`]) for turn `N` arrive at the start
-//!   of their faction's phase on turn `N`, never acting on arrival. One whose
-//!   tile is occupied waits and tries again at the same point next turn;
-//!   the others of its wave still arrive. Earlier entries go first. A
-//!   reinforcement arrives on a burning tile anyway, and takes the fire's
-//!   damage when it burns out (Nick).
-//! - **Dialogue triggers** ([`Trigger`], ticket 0705,
-//!   `docs/design/battle-scenes-and-recruitment.md`): a battle's story
-//!   moments. Each names a scene (a script) and a moment ([`TriggerWhen`]),
-//!   and plays only the first time if `once` (fired-once state is part of
-//!   the battle, so saves, rewinds and replays keep it). The battle inserts
-//!   an [`Event::SceneTriggered`] at the moment, in trigger-list order when
-//!   several fire together. The event names the characters whose units are
-//!   on the map at that moment (any side), so a script can leave out the
-//!   lines of someone who has fallen; a unit about to fall is still there
-//!   for the scenes before its [`Event::UnitFell`], and one that arrives
-//!   later in the same command isn't there yet:
-//!   - **Turn start**: right after that phase's [`Event::PhaseStarted`]
-//!     (the battle's first phase included).
-//!   - **Entering an area**: right after an [`Event::UnitMoved`] (an `Act`'s
-//!     move or a move after an attack) that ends inside the area, for a
-//!     unit that matches. Pushes and arrivals don't count (Nick).
-//!   - **Combat start**: right before an [`Event::CombatResolved`], **one
-//!     scene at most** (Nick: a fight plays one script, not lines strung
-//!     together). If the two fighters' characters have a scene written for
-//!     the pair (a trigger `against` the other, either way round), only
-//!     that pair's scenes can play, whoever attacks (Nick); else the first
-//!     unplayed trigger, in list order, of either fighter. A Line Pierce
-//!     strike is a combat too.
-//!   - **Half HP**: right after a combat that leaves the character standing
-//!     at half its max HP or less (a boss's "halfway" line; not if the
-//!     combat felled it).
-//!   - **Falling**: right before the character's [`Event::UnitFell`] (a
-//!     death quote plays before the unit leaves the map), if the trigger's
-//!     `mode` is none or the battle's [`GameMode`] (Classic death quote,
-//!     Casual retreat line; `death-and-difficulty.md`). A trigger that
-//!     recruits ("joins you if defeated") adds the fallen unit to
-//!     [`BattleState::recruited`] ([`Event::UnitRecruited`], right after
-//!     the fall): it joins the army after a won battle (0801). Nobody
-//!     changes sides in a battle (Nick).
-//!   - **Talk** ([`Command::Talk`]): the units of a trigger's two
-//!     characters, either one starting it from a tile it can move to next
-//!     to the other, while the trigger hasn't fired
-//!     ([`BattleState::talk_targets`]). Only [`Event::SceneTriggered`]:
-//!     talking is free, like equipping (Nick): the unit doesn't move, stays
-//!     ready and still chooses its move and action. Talking never
-//!     recruits (Nick).
-//! - **Supports** ([`crate::support`] has the support rules;
-//!   `docs/design/supports.md`): two **player units** on the map whose
-//!   characters are a listed pair gain support points
-//!   ([`Event::SupportPoints`], with the points really gained: none while a
-//!   conversation waits to be viewed, so no event then):
-//!   - when the **player phase ends** with the two adjacent, each pair
-//!     once: on [`Command::EndPhase`] (before the next phase starts), or
-//!     when an action in the player phase wins the battle (Nick; right
-//!     after its [`Event::UnitActed`], before the EXP pool's shares);
-//!   - after an **attack**, once the fallen are gone and unit EXP is given:
-//!     for each unit that fought and still stands (the attacker, the
-//!     target, then a Line Pierce's victim), each partner adjacent to it
-//!     (a unit that fell in the fight gains nothing: *Claude's starting
-//!     rule*). One attack gives a pair its points once, however many
-//!     strikes, and even if both fought (*Claude's starting rule*);
-//!   - after a **heal spell**, a healing active (each ally it healed) or a
-//!     **buff** active (each other ally it buffed), with the user;
-//!   - after an **item** used on a partner (never for using it on itself).
-//!
-//!   In a combat, each player unit gets the Hit and Avoid of its
-//!   **best-ranked** partner within the rules' range of where it stands
-//!   (the attacker: its `dest`), attacking or countering; bonuses never
-//!   combine. A rank counts once its conversation was viewed (at camp), so
-//!   ranks never change during a battle. The support state is part of the
-//!   battle ([`BattleState::supports`]), so rewinds and replays keep it;
-//!   the campaign takes it back after a victory (0801).
 //! - **Errors change nothing.** [`BattleState::apply`] validates the whole
 //!   command before touching the state, so on `Err` the state is unchanged.
 //!
-//! # Extending
+//! # Where each rule is
 //!
-//! Every [`Event`] sequence of an `Act` ends with [`Event::UnitActed`] (unless
-//! the unit fell, acts again ([`Event::ActsAgain`], Unbroken Stride) or is
-//! offered a move after its attack:
-//! [`Event::MoveAfterOffered`], then `UnitActed` comes with the
-//! [`Command::MoveAfter`]), optionally followed by [`Event::BattleEnded`]
-//! (after the EXP pool's shares, on a victory).
-//! Combat Arts pay their costs with [`pay_cost`](crate::skill::pay_cost),
-//! as actives do.
+//! Each mechanic's rules sit with the code that carries them out: in a
+//! submodule of this one (`battle/<name>.rs`) or, for the turn's own flow
+//! that this file runs, in the docs of the type they name.
 //!
-//! # Saving
-//!
-//! `BattleState` is serde-serialisable (RON via `content`/`app`, ADR-0019):
-//! the map (with its current terrain, blocked tiles, element states and
-//! powder kegs), burning tiles, units (with their
-//! learned skills, timed effects, role, EXP and class records, and whether
-//! a rider is on foot and may still change), fallen, down
-//! and escaped units,
-//! the EXP pool,
-//! pending reinforcements, objective, turn, triggers and which have fired,
-//! recruits, the game mode,
-//! phase, RNG position, battle pack, gold, stock, opened chests, the
-//! village's houses, supports
-//! and outcome are all saved (spell uses left live on the units). The
-//! **terrain, class, item, spell, skill, art and support tables are not**: they are shared content, held by `Arc` and skipped. A
-//! deserialised state has empty tables (every `Act` fails with
-//! [`CommandError::UnknownClass`]) until [`BattleState::restore_tables`] is
-//! called with the game's tables, as loaded from the same content. The map is
-//! saved because it is battle state (terrain magic changes tiles).
+//! - **Phases**, **Beasts**, **Phase start**, **Auto-end is not here**:
+//!   [`Phase`].
+//! - **Terrain** (burning tiles): [`Burning`].
+//! - **Acting**, **Equipping**: [`Command`].
+//! - **Attacking**, **Spells**, **Weapon EXP**, **Items**, **Shops**,
+//!   **Chests**, **Unit EXP and class points**: [`UnitAction`].
+//! - **Falling**, **Escaping**, **Outcome**, **Defeat one unit**,
+//!   **Escape**, **Survive `N`**, **The hole down**: [`Outcome`].
+//! - **Reinforcements**: [`Reinforcement`].
+//! - **Element states**: `battle/elements.rs`.
+//! - **Marks**: `battle/marks.rs`.
+//! - **Powder kegs**: `battle/kegs.rs`.
+//! - **Saving the village**: `battle/village.rs`.
+//! - **Skills**: `battle/skills.rs`.
+//! - **Combat Arts**: `battle/arts.rs`.
+//! - **Getting off and back on a horse**: `battle/mount.rs`.
+//! - **Dialogue triggers**: `battle/triggers.rs`.
+//! - **Supports**: `battle/supports.rs`.
+//! - **Extending** (the order of an `Act`'s events): [`Event`].
+//! - **Saving**: [`BattleState`].
 
 use crate::prelude::*;
 
@@ -701,6 +77,40 @@ use self::triggers::FiredSet;
 pub type Turn = u32;
 
 /// A phase of a turn: which factions act.
+///
+/// # Rules
+///
+/// - **Phases.** Each turn runs `Player → Enemy → Beast → Other`
+///   ([`Phase::ALL`]; `Beast` is the [`Faction::Beast`] of a legendary
+///   beast, ticket 0087; `Other` is the `Ally` and `Neutral` factions),
+///   then `turn += 1`. The battle starts at turn 1, Player phase.
+///   [`Command::EndPhase`] moves to the next phase that has living units or
+///   reinforcements arriving; a phase without either is skipped (no event),
+///   so a battle with no beast never has a Beast phase. The turn still
+///   advances after the last phase's slot (Other), whether or not it ran.
+/// - **Beasts** (`docs/design/beasts.md`, *A third army*): a beast is
+///   hostile to every other faction, Neutral included, and every other
+///   faction to it ([`Faction::is_hostile_to`]), so the AI's enemies and
+///   the beast fight each other as they fight the player. *Claude's
+///   starting rules* (ticket 1095), for example a lair with the player's
+///   army, a rival column of brigands and a frost wyrm:
+///   - the wyrm gains no EXP, and may use arts like an enemy boss;
+///   - a **rout** counts only the brigands: killing them all wins, the
+///     wyrm still standing. A beast fight is won by defeating the wyrm
+///     ([`Objective::DefeatUnit`]);
+///   - when such a fight is won with fleeing leftovers, the brigands flee
+///     and the wyrm never does (it has no retreat).
+/// - **Phase start**, in this order: every unit of the phase becomes ready
+///   (`acted = false`); the phase's reinforcements that are due arrive,
+///   already done ([`Event::UnitsArrived`]); then [`Event::PhaseStarted`]
+///   (before all that, tiles the phase's side set burning burn out, then
+///   the element states it made whose rounds are up end, see *Terrain*
+///   on [`Burning`])
+///   (the banner). Units of other phases keep their `acted` flag (drawn
+///   dimmed until their own phase).
+/// - **Auto-end is not here.** Ending the player phase when every unit has
+///   acted is a player setting handled by the battle screen, which issues
+///   `EndPhase` itself; AI phases end when the AI issues `EndPhase`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Phase {
     /// The `Player` faction; controlled by the player.
@@ -742,6 +152,67 @@ impl Phase {
 }
 
 /// How a battle ended.
+///
+/// # Rules
+///
+/// - **Falling.** A unit at 0 HP falls ([`Event::UnitFell`]): it leaves the
+///   map, can't act, can't be targeted and doesn't block tiles. It moves to
+///   [`BattleState::fallen`]. Classic vs Casual only matters when the
+///   campaign applies the result (0801). What a unit does at 0 HP is its
+///   [`Defeat`] (`turn-structure.md`, *Act 1's battle rules*, 0069):
+///   - one that **retreats instead of falling** ([`Defeat::Retreats`], a
+///     boss who gets away) falls exactly so: it leaves the map (alive, as
+///     the story has it) and is among the fallen, so it counts as defeated
+///     for the objective, for EXP (the striker gets a kill's) and for the
+///     results;
+///   - one that **can't be killed** ([`Defeat::GoesDown`]) goes **down**
+///     instead ([`Event::UnitDowned`]): it stays on its tile, done, and
+///     moves to [`BattleState::down`]. It never acts again, nobody (either
+///     side) can target it, attack, heal, push or talk to it, and its tile
+///     is [blocked](BattleMap::blocked): no unit passes or stops there, no
+///     reinforcement arrives there, no tile cast changes it. It counts as
+///     defeated: for the objective ([`Objective::DefeatUnit`], a rout), EXP
+///     (a kill's) and the results. Its passives and auras no longer count
+///     (*Claude's starting rule*: it is out of the fight). Scenes still see
+///     it on the map.
+///
+///   Its fall triggers ([`TriggerWhen::UnitFell`]) play before either event
+///   (its defeated line); a downed unit is never recruited.
+/// - **Escaping** ([`Objective::Escape`], 0069): a player unit that ends its
+///   move in the exit area may choose [`UnitAction::Escape`]
+///   ([`BattleState::can_escape`]). It leaves the map
+///   ([`Event::UnitEscaped`], instead of [`Event::UnitActed`]) and is safe
+///   from then on, in [`BattleState::escaped`]: it can't act, be targeted
+///   or block tiles and never falls. Escaping gives no EXP. Green and enemy
+///   units never escape. An escaped unit counts as standing: it gets its
+///   share of the EXP pool and the campaign keeps it as a unit that stood.
+/// - **Outcome.** Defeat, in both modes, when a player lord falls, no player
+///   unit is left on the map and none escaped, or a village goal can no
+///   longer be met. Victory per [`Objective`]. Both are checked
+///   after every command and when a turn ends; nothing else changes them
+///   (arrivals can't create a victory or a defeat). Loss is checked first.
+///   Once decided ([`Event::BattleEnded`]) every command fails with
+///   [`CommandError::BattleOver`] and the outcome never changes.
+/// - **Defeat one unit** with [`Leftovers::Flee`] (ticket 0845): as it
+///   is won, the enemies still on the map run ([`Event::Fled`], just
+///   before [`Event::BattleEnded`]): they leave it, into
+///   [`BattleState::fled`], neither defeated nor standing. They give no
+///   EXP and drop nothing. Green units and units that are down stay.
+/// - **Escape** wins when no player unit is left on the map and at least
+///   one escaped: every unit still standing is out (a lead who escaped
+///   can't fall, so it can't lose the battle after that). It has no turn
+///   limit (Nick).
+/// - **Survive `N`** wins, and a `turn_limit` of `N` loses, when turn `N`'s
+///   last phase ends: the moment `turn` would become `N + 1`.
+/// - **The hole down** ([`Objective::WayDown`], a delve's floor, ticket
+///   1277; `delves.md`, *The hole down and the count*): its hole is an
+///   exit area, walked into as an escape map's ([`UnitAction::Escape`]).
+///   The floor is won the moment every player unit still standing has
+///   walked in, or every enemy is dead. When turn `count`'s last phase
+///   ends the hole caves in and the floor ends all the same, as a victory
+///   with units still on it ([`Event::CaveIn`], just before
+///   [`Event::BattleEnded`]; [`BattleState::caved_in`]): the delve
+///   ([`crate::delve`]) carries them down. It is lost as any battle is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Outcome {
     /// The objective was met.
@@ -759,7 +230,7 @@ pub enum Outcome {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Objective {
     /// Defeat every enemy on the map (the `Enemy` faction only: a beast
-    /// still standing doesn't stop it, see the module docs).
+    /// still standing doesn't stop it, see [`Phase`]'s *Beasts*).
     Rout {
         /// Last turn to do it in.
         turn_limit: Option<Turn>,
@@ -796,7 +267,7 @@ pub enum Objective {
     },
     /// A delve floor: every player unit still standing through the hole
     /// down ([`UnitAction::Escape`]), or every enemy dead; the hole caves in
-    /// when turn `count` ends (see the module docs).
+    /// when turn `count` ends (see [`Outcome`]'s *The hole down*).
     WayDown {
         /// The hole.
         area: TileRect,
@@ -841,6 +312,15 @@ impl Objective {
 }
 
 /// A unit that joins the battle later. Its faction decides its phase.
+///
+/// # Rules
+///
+/// - **Reinforcements** ([`Reinforcement`]) for turn `N` arrive at the start
+///   of their faction's phase on turn `N`, never acting on arrival. One whose
+///   tile is occupied waits and tries again at the same point next turn;
+///   the others of its wave still arrive. Earlier entries go first. A
+///   reinforcement arrives on a burning tile anyway, and takes the fire's
+///   damage when it burns out (Nick).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Reinforcement {
     /// The turn it arrives on (at the start of its faction's phase).
@@ -913,6 +393,122 @@ pub struct BattleSetup {
 }
 
 /// What a unit does after moving. Ends its action.
+///
+/// # Rules
+///
+/// - **Attacking** names a loadout slot. The weapon there must be one the
+///   unit can wield, and the target a hostile unit on the map within its
+///   range *from `dest`*. Attacking equips that weapon ([`Event::Equipped`]
+///   if it changed). The defender counters with its equipped attack (a weapon
+///   it can wield, or an attack spell with uses left), if the attacker is in
+///   range. The combat uses [`forecast`]
+///   and [`resolve`] with the battle's [`SimRng`] and the item table's
+///   [`combat_rules`](ItemTable::combat_rules); each side's stats are
+///   gear-adjusted ([`Unit::combat_input`]); terrain comes from each unit's
+///   tile. Normal attacks cost no durability.
+/// - **Spells** ([`UnitAction::Cast`], rules in [`crate::spell`]): the unit
+///   must have learned the spell and have a use left. At battle start every
+///   unit gets full uses (of its spells and its non-attack actives) and, if
+///   it has nothing equipped, its
+///   [default equip](Unit::default_equip) ([`Unit::prepare_for_battle`]).
+///   - An **attack spell** targets a hostile unit in the spell's range from
+///     `dest`, equips the spell ([`Event::Equipped`] if it changed) and fights
+///     exactly like a weapon attack ([`Event::SpellCast`], then
+///     [`Event::CombatResolved`]). Each side that struck with a spell spends 1
+///     use, however many strikes it made ([`Event::SpellUsesChanged`],
+///     attacker first, right after the combat); a defender that fell before
+///     striking spends nothing. Spells give no weapon EXP.
+///   - A **heal spell** targets an ally ([`Faction::is_allied_to`]) other than
+///     the caster, in range from `dest`, below max HP. It restores
+///     `min(heal_power + Mag, max HP − HP)` (gear-adjusted Mag), with no roll
+///     and no counter ([`Event::SpellCast`], [`Event::Healed`],
+///     [`Event::SpellUsesChanged`]).
+///   - A **tile cast** ([`CastTarget::Tile`], `magic.md` "Terrain magic")
+///     needs a spell with a [`terrain_effect`](SpellDef::terrain_effect) or
+///     an element the [element table](crate::element) reacts with. The
+///     tile must be on the map and in the spell's range from `dest`. An
+///     attack spell is equipped, as for an attack ([`Event::Equipped`] if
+///     it changed; Nick). On an empty tile (the caster at `dest` counts)
+///     of a terrain in the effect's `from` with no stored state, the tile
+///     becomes `to` at once ([`Event::SpellCast`],
+///     [`Event::TerrainChanged`], [`Event::SpellUsesChanged`]). Otherwise,
+///     on any tile its element reacts with, occupied or not, it reacts
+///     ([`Event::SpellCast`], the reaction's events, see *Element states*
+///     in `battle/elements.rs`, [`Event::SpellUsesChanged`]); its power, for a shock, is the
+///     spell's might. No damage to a unit on the tile, no counter.
+///     Refused otherwise: [`CommandError::NoTerrainEffect`] (neither),
+///     [`CommandError::TileOccupied`], [`CommandError::WrongTerrain`].
+/// - **Weapon EXP.** After a combat, each side still on the map that struck
+///   gains weapon EXP in its weapon's kind ([`Event::WeaponExpGained`], then
+///   [`Event::WeaponRankUp`] if its rank rose; attacker first), before
+///   anyone falls. See [`crate::item`] for the formula; a Combat Art
+///   doubles its user's base.
+/// - **Items** ([`UnitAction::UseItem`]): a player unit uses a consumable
+///   from the shared [`BattlePack`]. The target is the unit itself or a non-hostile
+///   unit adjacent to `dest`. The item is used up ([`Event::ItemUsed`]),
+///   heals ([`Event::Healed`], never above max HP) and ends the action.
+///   A **green unit** uses its own items instead ([`UnitAction::UseOwnItem`],
+///   ticket 0513: [`Unit::carried`], never the pack), the same way and with
+///   the same events. The battle's [`Event::ItemUsed`] doesn't say whose
+///   item it was: only green units carry items and only player units use
+///   the pack, so its `unit` says it. A new action rather than a source on
+///   `UseItem`: every `UseItem` already written (the menus, the bots, the
+///   play records) stays as it is. Carried items can't be traded or taken,
+///   and nothing carries over after the battle (green units aren't in the
+///   roster).
+///   **Seals can't be used in battle** (Nick, ticket 0603): promotion and
+///   reclass happen between battles ([`crate::progression`]); a seal found
+///   in a chest goes to the stock.
+/// - **Shops** ([`UnitAction::Shop`]): a player unit on a shop tile applies
+///   one or more [`ShopTxn`]s in order, with the party's
+///   [`gold`](BattleState::gold) (rules in [`crate::shop`]). An empty list is
+///   refused (leaving a shop without doing anything is not an action).
+///   Bought weapons, armour and accessories go to the unit's free loadout
+///   slot (armour only if its class wears it), else the
+///   [`stock`](BattleState::stock); a bought weapon is equipped if the unit
+///   had none equipped and can wield it. Bought consumables go into the
+///   battle pack, past its cap if need be. Selling the equipped weapon equips
+///   the first other weapon the unit can wield (if any). Each transaction
+///   emits [`Event::Bought`], [`Event::Sold`] or [`Event::Repaired`] (then
+///   [`Event::Equipped`] if that changed), then [`Event::GoldChanged`]. If
+///   any transaction fails, none is applied.
+/// - **Chests** ([`UnitAction::Open`]): a player unit on an unopened chest
+///   opens it ([`Event::ChestOpened`]): gold goes to the party (then
+///   [`Event::GoldChanged`]), a consumable into the pack, equipment into the
+///   stock. A chest opens once. There are no gift villages (0069): houses
+///   are only for a village goal (`battle/village.rs`).
+/// - **Unit EXP and class points** ([`crate::progression`] has the rules;
+///   `docs/design/progression.md`), for **player units** only, each an
+///   award of EXP ([`Event::ExpGained`], then [`Event::LeveledUp`] and any
+///   [`Event::SpellLearned`]) then class points ([`Event::ClassPointsGained`],
+///   then [`Event::ClassLeveledUp`], [`Event::SpellLearned`],
+///   [`Event::ClassMastered`] and [`Event::SkillLearned`] as they come):
+///   - after an attack, once the fallen are gone: for each combat (a Line
+///     Pierce strike is its own), each side that struck and still stands,
+///     attacker first, gets the combat award (kill, damage or no damage,
+///     against the other unit's character level; a boss kill +40). A
+///     defender that couldn't counter took no part and gets nothing;
+///   - after a heal spell, a tile cast or a non-combat active, the user gets
+///     its award. A non-combat active gives the higher of its own award, a
+///     heal's if it healed (Sanctuary) and a kill's for each hostile unit
+///     it felled (Shove), with the kill's extra CP if it felled one (Nick).
+///
+///   A player unit's award is scaled by the EXP pace at its level
+///   ([`progression::paced_exp`]) before it is given.
+///
+///   **Ally**-faction units' EXP goes into the battle's
+///   [EXP pool](BattleState::exp_pool) instead. On a **victory**, just before
+///   [`Event::BattleEnded`], the pool is shared: each player unit on the map
+///   below the level cap (fallen units and reinforcements still to come
+///   don't count) gets `pool / their number` EXP, scaled by the EXP pace
+///   at its own level, in unit order; the remainder is lost. On a defeat the pool is lost. Enemies, neutrals
+///   and beasts never gain.
+///
+///   **RNG order:** level ups roll on the battle's [`SimRng`] right where
+///   their [`Event::LeveledUp`] is, after the combat's strikes (and Line
+///   Pierce's): 7 [`roll_percent`](crate::rng::RandomSource::roll_percent)
+///   calls each, then a [`roll_below`](crate::rng::RandomSource::roll_below)
+///   per safety-net pick.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum UnitAction {
     /// Nothing.
@@ -984,7 +580,7 @@ pub enum UnitAction {
         slot: usize,
     },
     /// Kick the powder keg on `keg`, next to `dest`: it slides away (see
-    /// the module docs, *Powder kegs*).
+    /// `battle/kegs.rs`, *Powder kegs*).
     Kick {
         /// The keg's tile.
         keg: Pos,
@@ -1001,6 +597,27 @@ pub enum CastTarget {
 }
 
 /// A tile set burning by a tile cast, waiting to burn out.
+///
+/// # Rules
+///
+/// - **Terrain** lives in the battle's own copy of the map
+///   ([`BattleState::map`]), which movement and combat read, so a changed
+///   tile counts at once. It changes only with an [`Event::TerrainChanged`].
+///   A tile whose effect lasts
+///   [until the caster's next phase](EffectDuration::UntilCastersNextPhase)
+///   (a burning forest) is [`Burning`]: when the caster's side's phase next
+///   comes round, first thing, a unit standing on it takes its `damage`
+///   ([`Event::BurnDamage`]; never below 1 HP, not reduced by Def or Res),
+///   then it becomes its `then` terrain; only then do reinforcements arrive
+///   (Nick). A unit can be on a burning tile only if it arrived there as a
+///   reinforcement or the fire started under it (a reaction). A fire Oil
+///   fed ([`ReactionEffect::Longer`](crate::element::ReactionEffect::Longer))
+///   skips that many burn-outs first. This happens even if that phase is
+///   then skipped for having no units (*Claude's starting rule*: otherwise
+///   a fire cast by a side that was wiped out would burn for ever). Then
+///   the element states the phase's side made count a round down, and
+///   those at 0 end, in `(y, x)` order ([`Event::TileStateChanged`]),
+///   leaving their `then` state; a battle file's states last for good.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Burning {
     /// The tile.
@@ -1062,9 +679,23 @@ pub enum Destination {
 }
 
 /// A request to change the battle.
+///
+/// # Rules
+///
+/// - **Acting.** [`Command::Act`] commits a move and one action together
+///   (and a rider's change of mount between them, see `battle/mount.rs`), so the UI can let
+///   the player cancel a move freely before choosing the action. The unit must be on the map, belong to the current phase, not
+///   have acted, and `dest` must be a tile it can stop on
+///   ([`reachable`]). After the action it is done. No
+///   Canto: a unit never moves after its action (but see [`Event`]'s *Extending*).
+/// - **Equipping** ([`Command::Equip`]) is free: any weapon of the loadout
+///   the unit can wield, or any learned attack spell (even one with no uses
+///   left: it just can't counter), by a ready unit of the current phase. It
+///   doesn't end the action. No trading: loadouts are fixed for the battle.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Command {
-    /// Move `unit` to `dest` (its own tile to stay) and do `action`.
+    /// Move `unit` to `dest` (its own tile to stay) and do `action`. Built
+    /// with [`Command::act`] (and [`Command::mount`]), never by literal.
     Act {
         /// The unit acting.
         unit: UnitId,
@@ -1107,8 +738,8 @@ pub enum Command {
         target: UnitId,
     },
     /// A rider gets off its horse (`on_foot`) or back on, before moving.
-    /// Free: doesn't end the action (see the module docs, *Getting off and
-    /// back on a horse*).
+    /// Free: doesn't end the action (see `battle/mount.rs`, *Getting off
+    /// and back on a horse*).
     SetMount {
         /// The unit.
         unit: UnitId,
@@ -1117,6 +748,34 @@ pub enum Command {
     },
     /// End the current phase.
     EndPhase,
+}
+
+impl Command {
+    /// [`Command::Act`]: `unit` moves to `dest` and does `action`, with
+    /// every other field at its default (`mount: None`, no getting off or
+    /// on). Build acts with this, never by literal (ticket 1503): a field
+    /// added to `Act` later gets its default here and a setter of its own
+    /// below, so the sites that don't use it don't change.
+    #[must_use]
+    pub fn act(unit: UnitId, dest: Pos, action: UnitAction) -> Self {
+        Self::Act {
+            unit,
+            dest,
+            action,
+            mount: None,
+        }
+    }
+
+    /// This act with the rider getting off (`Some(true)`) or back on
+    /// (`Some(false)`) at its `dest`, or neither (`None`): its `mount`. Any
+    /// other command is returned unchanged.
+    #[must_use]
+    pub fn mount(mut self, value: Option<bool>) -> Self {
+        if let Self::Act { mount, .. } = &mut self {
+            *mount = value;
+        }
+        self
+    }
 }
 
 /// A unit that may still move after its attack, waiting for
@@ -1129,8 +788,19 @@ pub struct PendingMove {
     pub tiles: u32,
 }
 
-/// Something that happened, for the UI to show. See the module docs for the
-/// order of events.
+/// Something that happened, for the UI to show. See *Extending* below for
+/// the order of events.
+///
+/// # Extending
+///
+/// Every [`Event`] sequence of an `Act` ends with [`Event::UnitActed`] (unless
+/// the unit fell, acts again ([`Event::ActsAgain`], Unbroken Stride) or is
+/// offered a move after its attack:
+/// [`Event::MoveAfterOffered`], then `UnitActed` comes with the
+/// [`Command::MoveAfter`]), optionally followed by [`Event::BattleEnded`]
+/// (after the EXP pool's shares, on a victory).
+/// Combat Arts pay their costs with [`pay_cost`](crate::skill::pay_cost),
+/// as actives do.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Event {
     /// A phase began (the banner).
@@ -2069,7 +1739,7 @@ impl CommandError {
 
 impl core::error::Error for CommandError {}
 
-/// The shared content tables a battle reads. Not saved (see the module docs).
+/// The shared content tables a battle reads. Not saved (see [`BattleState`]'s *Saving*).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 struct Tables {
     terrain: Arc<TerrainTable>,
@@ -2082,6 +1752,26 @@ struct Tables {
 }
 
 /// A running battle. Changed only by [`BattleState::apply`].
+///
+/// # Saving
+///
+/// `BattleState` is serde-serialisable (RON via `content`/`app`, ADR-0019):
+/// the map (with its current terrain, blocked tiles, element states and
+/// powder kegs), burning tiles, units (with their
+/// learned skills, timed effects, role, EXP and class records, and whether
+/// a rider is on foot and may still change), fallen, down
+/// and escaped units,
+/// the EXP pool,
+/// pending reinforcements, objective, turn, triggers and which have fired,
+/// recruits, the game mode,
+/// phase, RNG position, battle pack, gold, stock, opened chests, the
+/// village's houses, supports
+/// and outcome are all saved (spell uses left live on the units). The
+/// **terrain, class, item, spell, skill, art and support tables are not**: they are shared content, held by `Arc` and skipped. A
+/// deserialised state has empty tables (every `Act` fails with
+/// [`CommandError::UnknownClass`]) until [`BattleState::restore_tables`] is
+/// called with the game's tables, as loaded from the same content. The map is
+/// saved because it is battle state (terrain magic changes tiles).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BattleState {
     #[serde(skip)]
@@ -3705,8 +3395,8 @@ impl BattleState {
         events.extend(till.events);
     }
 
-    /// Carries out unit `id`'s validated combat (see the module docs for the
-    /// order of events). Returns how far it may move after it, and
+    /// Carries out unit `id`'s validated combat (see [`UnitAction`]'s *Rules* for
+    /// the order of events). Returns how far it may move after it, and
     /// Unbroken Stride's art if the unit acts again instead.
     fn attack(
         &mut self,
@@ -4205,7 +3895,7 @@ impl BattleState {
         }
     }
 
-    /// Starts the current phase (see the module docs). Returns `false` if it
+    /// Starts the current phase (see [`Phase`]'s *Phase start*). Returns `false` if it
     /// is skipped: no units of its factions, even after arrivals. A skipped
     /// phase still burns out its tiles (their only events).
     fn start_phase(&mut self, events: &mut Vec<Event>) -> bool {

@@ -42,6 +42,18 @@ pub fn shown_in(ctx: &crate::screen::Ctx) -> bool {
 /// (`shuyi_ui::tips`, ticket 1112).
 pub use shuyi_ui::tips::{TIPS_SEEN_KEY, TipsSeen, reset_tips};
 
+/// Forgets that the tip `id` was shown (ticket 1517: a tip put away before
+/// it was closed has not been seen), saving the list without it, one id a
+/// line as [`TIPS_SEEN_KEY`] says the list is kept. Returns the tips seen
+/// as saved now. A list that can't be read or saved stays as it was.
+pub fn forget_seen(id: &str, storage: &mut dyn crate::storage::Storage) -> TipsSeen {
+    if let Ok(Some(saved)) = storage.read(TIPS_SEEN_KEY) {
+        let kept: Vec<&str> = saved.lines().filter(|l| l.trim() != id).collect();
+        storage.write(TIPS_SEEN_KEY, &kept.join("\n")).ok();
+    }
+    TipsSeen::load(storage)
+}
+
 /// `text` with each `{Action}` replaced by the key `keys` binds to that
 /// action (its primary key, or on a controller its button), `{Cursor}` by
 /// the cursor keys, `{Select}` by the key that picks on the map

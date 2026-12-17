@@ -17,7 +17,7 @@ pub struct GuidesScreenView {
     /// The help line: what the keys do, each key in a key span.
     pub help: StyledText,
     /// The debug tools' key, when they are on.
-    pub debug_hint: Option<String>,
+    pub debug_hint: Option<StyledText>,
 }
 
 /// The Guides list.

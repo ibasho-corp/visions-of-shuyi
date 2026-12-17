@@ -1,9 +1,9 @@
 ---
 name: shuyi-test
-description: Test a Shuyi Engine game at every layer, with unit and property tests of its rules, its screens played through the engine's headless Harness, the tool contract in tests, text snapshots of a look, and pictures of frames to review. Use when adding or changing rules, a screen or a stage, when a change needs a test that proves it, or when you want to see a frame without a window. Not for running the checks before a commit (shuyi-gates), for a bug only a record reproduces (shuyi-debug-replay), or for measuring how hard a stage is (shuyi-balance-bots).
+description: Use when adding or changing rules, a screen or a stage, when a change needs a test, or to see a frame without a window. Covers unit and property tests, the headless Harness, the contract in tests, snapshots and frame pictures. Not for pre-commit checks (shuyi-gates), a bug a record shows (shuyi-debug-replay) or difficulty (shuyi-balance-bots).
 license: MIT OR Apache-2.0
 metadata:
-  version: "1.6"
+  version: "1.7"
 ---
 
 # Test a game
@@ -54,6 +54,14 @@ colours or the frame's text.
    nothing changes. The same seed and the same commands always give the
    same state, so a test never flakes.
 
+   Rules that step in time (a `TickSim`, `shuyi-stage-field`) are tested
+   the same way, with a `TickInput` a step in place of a command: a
+   `TickRecord` played with `tick::replay` gives the same hash at every
+   step, and a Harness test steps the stage at 30 and at 60 frames a
+   second and checks it moved as far. The engine's Snake example
+   (`examples/snake`, its `tests/it/frames.rs` and `tests/golden.rs`)
+   does both.
+
 2. **Properties.** Add `proptest = "1"` under `[dev-dependencies]` of the
    crate it tests (never `[dependencies]`: the rules may hold no outside
    luck). A property holds for any input: any seed and any steps give the
@@ -92,13 +100,47 @@ colours or the frame's text.
    `ok`, `result` and `limits`. `crates/game/tests/` in a new game shows
    them.
 
-5. **A look as text.** `h.snapshot()` is the frame as text. Compare it
+5. **The game's scenarios: `play.ron`.** Read `cargo shuyi verify
+   --guide` first: what the game is, its controls by screen from its
+   keymap, how it is won and lost, and its scenarios. Then add a scenario
+   to `play.ron` (at the game's root) for each thing the game must do: a
+   name, the start options, the steps as a script writes them
+   (`act("Confirm")`, `keys("Enter Up")`, `wait(0.5)`), and what must
+   hold after them, each at a pointer into `run`'s answer:
+
+   ```ron
+   (name: "starts at three cells", steps: [act("Confirm")],
+    expect: [Is("/scene/data/length", "3"), Is("/top_screen", "stage")]),
+   ```
+
+   `Is` compares a value, `Has` wants one, `Exists` wants the pointer
+   there, `Holds` finds an item in a list or a word on the `/frame`.
+   `cargo shuyi verify` plays each in a fresh game and must pass: the
+   verdict is the engine's, never "it works" on your word. A game made
+   before its template ran `verify` in CI has no such step: add `cargo
+   shuyi verify` to its CI's steps after the tests. A failure names the expectation, the value found and the
+   frame. Never write the controls in `play.ron`: the guide reads them
+   from the keymap.
+
+   **Done means the ship bar holds.** `cargo shuyi verify --complete`
+   plays the scenarios, then checks `play.ron`'s `ship:` part by part
+   through the game's tools: title, menus by Confirm (`ship.play`),
+   pause, settings with rebinding, the HUD's values in the scene
+   (`ship.hud`), a scenario won and one lost, restart, enough levels
+   (`ship.levels: (at: "/scene/data/levels", min: 3)`), music and sounds
+   in `audio.ron`, credits, no `{{` or `TODO` left, a web export that
+   builds. Each part missing has its code (`SH2201`–`SH2213`): run
+   `cargo shuyi explain <code>`, fix the game, run it again. Fix the
+   game, never the bar: lower it (a `min`, a screen's name) only when the
+   game truly differs.
+
+6. **A look as text.** `h.snapshot()` is the frame as text. Compare it
    with a file kept in the repository, written only when asked (an
    environment variable the test reads), and read the new file before
    keeping it. A changed word or layout fails it; write it again only if
    the change was meant.
 
-6. **A look as a picture.** Render a frame with no window, and look at
+7. **A look as a picture.** Render a frame with no window, and look at
    it:
 
    ```bash
@@ -135,7 +177,21 @@ colours or the frame's text.
 
    Show the GIF to whoever decides; don't read pictures in a test.
 
-7. **Play it live, headless.** The engine's MCP server keeps one game
+   Then change the data file with `patch`, the way an agent changes one:
+   never by rewriting the file. First `cargo shuyi patch tuning.ron`
+   with no ops answers its `hash`; send that as `--base` with RFC 6902
+   ops whose values are RON text:
+
+   ```bash
+   cargo shuyi patch tuning.ron --base <hash> --ops '[{"op": "replace", "path": "/first_period", "value": "6"}]'
+   ```
+
+   It keeps the file's comments, refuses a file changed since (`SH3021`:
+   read it again) or a value the game's formats don't read, and answers
+   `inverse`, the ops that undo it, to send back with `base` set to its
+   `hash`.
+
+8. **Play it live, headless.** The engine's MCP server keeps one game
    running between calls: `start` (with the game's options), `step` (a
    script, then idle frames), `scene` (the scene and the log; `path`
    reads one value of its data by JSON Pointer, `shape` its shape),
@@ -145,9 +201,12 @@ colours or the frame's text.
    `cargo shuyi run --script "Enter Right" --frames 30` gives the same
    answer once, for a script.
 
-   Step with `answer: "new"` and `expect`, the last answer's `run` and
-   `frames`: `{ "script": …, "answer": "new", "expect": { "run": 1,
-   "frame": 14 } }`. The answer then holds only what is new since the
+   Step with `answer: "new"` and `expect`, the last answer's `run`,
+   `frames` and `unframed`: `{ "script": …, "answer": "new", "expect":
+   { "run": 1, "frame": 14, "unframed": 0 } }`. `unframed` rises at a
+   `debug` step, which changes the game with no frame, and at a step
+   that stopped part way (`SH0001`, its answer what played: plan on
+   from it). The answer then holds only what is new since the
    last (the events, sounds and log lines after it; the scene whole only
    when it went to another screen or kind, else `scene_unchanged`, or
    `scene_patch`: apply each patch, in order, to the scene's data you
@@ -158,7 +217,15 @@ colours or the frame's text.
    again, then plan. `new_problems` above 0 means the log gained a warning
    or an error: the limits name the first.
 
-8. **A running build, in its window.** The headless runs above test a
+   To wait for the game rather than guess a `wait`, step `until` a value
+   of the scene: `{ "script": …, "until": { "path": "/hero/landed",
+   "equals": true }, "max_frames": 600 }` runs frames after the script
+   until the scene's data there equals the value, and answers `until`:
+   `met` and the `frame` it stopped at (`met: false` once `max_frames`
+   ran). One call, not a `step` and a `scene` a guess; a path that names
+   nothing answers `SH0005`.
+
+9. **A running build, in its window.** The headless runs above test a
    change. To look at what only the window shows (the real renderer, its
    size, a stutter), attach to a debug build that is running:
 
@@ -189,7 +256,7 @@ colours or the frame's text.
    scene, events or sounds, `reset` is refused, and `stop` leaves the
    build running.
 
-9. **Run them:** `cargo test --workspace`, or one file with `cargo test
+10. **Run them:** `cargo test --workspace`, or one file with `cargo test
    -p <crate> --test <name>`. A game's CI runs every test on every pull
    request.
 
@@ -231,6 +298,17 @@ refused): return it as the tool's error, not as a `ContentError`. The
 search plays luck as the state holds it, so a line is a line for that
 seed. A `grid` game's `check` does this already (`prove_stage`, in its
 stage's `tools.rs`).
+
+A level won along one line can still trap the player beside it.
+`shuyi::core::prelude::check_no_dead_ends(&start, goal, limits)` (and
+`check_no_dead_ends_keyed`, with a key) makes every reachable state and
+answers `Liveness::Live` (no state the game hasn't ended has lost the
+way to `goal`), `Liveness::DeadEnd { commands, dead, cut, .. }` (a
+shortest line into a proven dead end: a `ContentError` naming it), or
+`Liveness::LimitReached` (no proof: a warning). An ending is never a dead
+end; `|_| true` as the goal checks for softlocks. A state whose luck or
+turn changes every step never repeats, so such a game only reaches
+`LimitReached`: check puzzles with a key and no luck.
 
 ## When it fails
 

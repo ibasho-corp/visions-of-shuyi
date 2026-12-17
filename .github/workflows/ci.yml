@@ -32,6 +32,10 @@ jobs:
   changes:
     name: changes
     uses: ./.github/workflows/changes.yml
+    permissions:
+      contents: read
+      # The previous head's check runs (ticket 1505).
+      checks: read
     # By name, not `secrets: inherit` (zizmor's secrets-inherit): only for
     # comparing a pin move's trees (ticket 0174).
     secrets:
@@ -82,7 +86,9 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-targets: false
       - name: Install macroquad system libraries
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
       # The JSON report is the one SonarCloud imports (the `sonar` job, ticket
       # 0174); the rendered messages are the log's. A warning still fails it.
       - name: Clippy
@@ -139,7 +145,9 @@ jobs:
           save-if: false
       - name: Install macroquad system libraries
         if: matrix.os == 'ubuntu-latest'
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
       - name: Add the coverage tools
         if: matrix.os == 'ubuntu-latest'
         run: rustup component add llvm-tools-preview
@@ -147,7 +155,7 @@ jobs:
       # many fail (`.config/nextest.toml`'s `ci` profile, ticket 0174), and
       # the Ubuntu leg collects the coverage SonarCloud reads, so the suite
       # runs once instead of again under llvm-cov.
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: ${{ matrix.os == 'ubuntu-latest' && 'cargo-nextest,cargo-llvm-cov' || 'cargo-nextest' }}
       - name: Name the proptest seed
@@ -221,8 +229,10 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Install macroquad system libraries
         if: steps.cache.outputs.cache-hit != 'true' && matrix.os == 'ubuntu-latest'
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         if: steps.cache.outputs.cache-hit != 'true' && matrix.deps == 'test'
         with:
           tool: ${{ matrix.os == 'ubuntu-latest' && 'cargo-nextest,cargo-llvm-cov' || 'cargo-nextest' }}
@@ -285,7 +295,9 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-targets: false
       - name: Install macroquad system libraries
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
       - name: Test the crates that read the changed docs
         run: |
           args=()
@@ -432,7 +444,7 @@ jobs:
                 -o Acquire::Retries=3 -o Dir::Cache::archives="$debs" \
                 gcc-arm-none-eabi libnewlib-arm-none-eabi
             }
-            sudo apt-get update
+            sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
             if ! fetch; then
               echo "::warning::The ARM compiler's download failed or stalled; trying once more."
               fetch
@@ -443,7 +455,7 @@ jobs:
           ls -l "$debs"
           # A newer runner image may lack a dependency: let apt finish.
           if ! sudo dpkg -i "$debs"/*.deb; then
-            sudo apt-get update
+            sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
             sudo apt-get install -y --no-install-recommends -f
           fi
           arm-none-eabi-gcc --version
@@ -508,7 +520,9 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-targets: false
       - name: Install macroquad system libraries
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
+        run: |
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
+          sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
       - run: cargo doc --workspace --no-deps --locked
 
   # SonarCloud reads the reports `clippy` and `test`'s Ubuntu leg made
@@ -534,7 +548,7 @@ jobs:
           name: coverage-report
       - name: SonarCloud scan
         if: ${{ env.SONAR_TOKEN != '' }}
-        uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8.5.0
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -694,6 +708,25 @@ jobs:
       # No new screen text written as a string literal (ADR-0045).
       - name: Check for screen text written as literals
         run: cargo shuyi check-text
+      # play.ron's scenarios, each in a fresh headless game (ticket 1493).
+      # A failure's found value and frame carry the private content this
+      # job checked out (ADR-0117), and this log is public: the step prints
+      # only the lines play.ron's own text makes (each scenario's verdict
+      # and the expectation that failed). `cargo shuyi verify` locally shows
+      # the rest. Until engine 3784 keeps a private-files run's text out of
+      # the log itself.
+      - name: Play the scenarios
+        run: |
+          set +e
+          cargo shuyi verify > "$RUNNER_TEMP/verify.txt" 2>&1
+          code=$?
+          grep -E '^(pass|FAIL)  |^      expected |scenario\(s\) passed|^verify: error' \
+            "$RUNNER_TEMP/verify.txt"
+          if [ "$code" -ne 0 ]; then
+            echo "::error::cargo shuyi verify failed (exit $code); run it locally for the value found and the frame"
+          fi
+          rm -f "$RUNNER_TEMP/verify.txt"
+          exit "$code"
       # The game fits every target shuyi.ron lists (ticket 0138).
       - name: Check the targets
         run: cargo shuyi check --target all
@@ -726,7 +759,7 @@ jobs:
           # main's, past the 10 GB cap (ticket 0174).
           save-if: ${{ github.ref == 'refs/heads/main' }}
           key: export
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-about
       - run: |
@@ -774,7 +807,7 @@ jobs:
       - uses: ./.github/actions/rust-toolchain
       - name: Install macroquad system libraries and Valgrind
         run: |
-          sudo apt-get update
+          sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
           sudo apt-get install -y --no-install-recommends libasound2-dev libx11-dev libxi-dev \
             libgl1-mesa-dev libudev-dev valgrind
           valgrind --version
@@ -798,11 +831,15 @@ jobs:
           # battle-cursor-sweep only until ticket 1472 (engine#3292's
           # constant-time draw order) brings it back under and takes it out
           # (Nick, 2026-12-04, at the pin move of PR #986).
+          # battle-danger-zone (ticket 1504) was over from its first run: a
+          # showing's frame is the danger zone's work on top of the one-bit
+          # drawing, 1248's to bring under (Nick, 2026-12-14, PR #1039).
           KNOWN_OVER: >-
             playdate/frame-instructions/battle-attack
             playdate/frame-instructions/battle-enemy-turn
             playdate/frame-instructions/dialogue-portrait
             playdate/frame-instructions/battle-cursor-sweep
+            playdate/frame-instructions/battle-danger-zone
         run: |
           set +e
           cargo shuyi bench --out dist/bench 2>&1 | tee bench.log

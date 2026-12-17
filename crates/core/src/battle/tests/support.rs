@@ -590,12 +590,7 @@ fn rewinding_undoes_support_points_and_a_replay_gives_them_again() {
     let first = battle(units);
     let mut s = first.clone();
     let mut history = BattleHistory::new(first.clone());
-    let heal = Command::Act {
-        unit: UnitId(1),
-        dest: p(0, 0),
-        action: cast_heal(2),
-        mount: None,
-    };
+    let heal = Command::act(UnitId(1), p(0, 0), cast_heal(2));
     let mut seen = Vec::new();
     for cmd in [heal, Command::EndPhase] {
         seen.push(s.apply(&cmd).unwrap());

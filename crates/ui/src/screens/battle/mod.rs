@@ -73,7 +73,6 @@ pub mod walk;
 
 use crate::prelude::*;
 use alloc::collections::VecDeque;
-use shuyi_assets::lang::text_width;
 use trpg_content::{Content, DoneWhen, MapLook, Present, TipTrigger, battle_campaign};
 
 use trpg_core::lead::DEFAULT_NAME;
@@ -748,13 +747,13 @@ impl BattleScreen {
     /// `Command`: the zoom isn't game state.
     /// Notes which way it went, for the zoom lesson (1304).
     fn toggle_zoom(&mut self, ctx: &mut Ctx) {
-        if !self.mode.shows_map() || ctx.game.map_skin.zoom().is_none() {
+        if !self.mode.shows_map() || !ctx.game.map_skin.can_zoom() {
             return;
         }
         // If saving fails it still holds for this session.
         let _ = ctx.change_settings(|s| s.game.map_zoom = s.game.map_zoom.toggled());
         self.guide
-            .notice(if ctx.settings().game.map_zoom == MapZoom::X1 {
+            .notice(if ctx.settings().game.map_zoom == MapZoom::X2 {
                 DoneWhen::ZoomedOut
             } else {
                 DoneWhen::ZoomedIn
@@ -1693,8 +1692,36 @@ impl BattleScreen {
 
     /// [`help_styled`](Self::help_styled), and the cell (from the line's
     /// start, as the frame measures it) where its end-turn hint starts, if
-    /// it has one: only the browsing help does (0445).
+    /// it has one: only the browsing help does (0445). While her tip's or
+    /// lesson's box is up, the hint of the key that puts it away or
+    /// brings it back ends the line (1517).
     fn help_parts(&self, ctx: &Ctx) -> (StyledText, Option<usize>) {
+        let (line, end) = self.help_of_screen(ctx);
+        match self.guide_hint(ctx) {
+            Some(hint) => (join_hints([line, hint]), end),
+            None => (line, end),
+        }
+    }
+
+    /// The hint of the key that puts her box away (`v put away`) or brings
+    /// it back (`v show`), while her tip's or lesson's box is up and the
+    /// key has a key or button (1517).
+    fn guide_hint(&self, ctx: &Ctx) -> Option<StyledText> {
+        if !ctx.keymap.has_input(Action::GuideToggle, ctx.device) {
+            return None;
+        }
+        let tucked = self.guide.box_tucked(self.moment(), ctx)?;
+        let key = if tucked {
+            guide::GUIDE_BACK
+        } else {
+            guide::GUIDE_AWAY
+        };
+        Some(ctx.text_styled(key, &[]))
+    }
+
+    /// [`help_parts`](Self::help_parts) but her box's hint: the line of
+    /// what is over the map, or else of the mode.
+    fn help_of_screen(&self, ctx: &Ctx) -> (StyledText, Option<usize>) {
         if let Some(line) = self.overlay_help(ctx) {
             return (line, None);
         }
@@ -1809,7 +1836,7 @@ impl BattleScreen {
         let name = ctx.words().unit(unit).to_owned();
         let named = ctx.text_styled("battle.hint.info_of", &[("name", &name)]);
         let named = join_hints([line.clone(), named]);
-        let debug = super::debug_hint(ctx).map_or(0, |h| text_width(&h, ctx.widths()) + 1);
+        let debug = super::debug_hint(ctx).map_or(0, |h| h.width(&frame_widths(ctx)) + 1);
         let room = usize::try_from(HELP_BAR.w - 1).unwrap_or(0);
         if named.width(&frame_widths(ctx)) <= room.saturating_sub(debug) {
             return named;
@@ -1895,13 +1922,13 @@ impl BattleScreen {
     }
 
     /// The toggles' hints at the left of the message row: the Zoom map
-    /// key and `zoom: 2×` (only under a map skin that can zoom), then the
+    /// key and `zoom: 4×` (only under a map skin that can zoom), then the
     /// Danger zone key and `danger zone: OFF`, each key named from the
     /// active keymap.
     fn danger_hint(&self, ctx: &Ctx) -> StyledText {
         let zoom = ctx.game.map_skin.zoom().map(|zoom| match zoom {
-            MapZoom::X1 => "battle.status.zoom_x1",
             MapZoom::X2 => "battle.status.zoom_x2",
+            MapZoom::X4 => "battle.status.zoom_x4",
         });
         let danger = if self.threat.danger().is_some() {
             "battle.status.danger_on"
@@ -2697,7 +2724,7 @@ impl BattleScreen {
         self.guide.tick_lessons(ctx);
         // On screen as this frame ends, if it can still be done: open
         // from now on.
-        let can_zoom = ctx.game.map_skin.zoom().is_some();
+        let can_zoom = ctx.game.map_skin.can_zoom();
         self.guide.settle_lessons(&self.state, &self.mode, can_zoom);
         self.guide.mark_shown(self.moment());
         Transition::None
@@ -2810,6 +2837,25 @@ pub(crate) mod testing {
     use super::magic::SpellChoice;
     use super::mode::Line;
     use super::skills::SkillChoice;
+
+    /// How many tiles the glyph map skin shows in the map view: a tile is
+    /// two cells across and one down.
+    pub const VIEW_TILES: (i32, i32) = (MAP_VIEW.w / 2, MAP_VIEW.h);
+
+    /// Where `test_small` (14 × 8 tiles) is centred in [`VIEW_TILES`]: the
+    /// camera's origin, its top-left tile.
+    pub const SMALL_ORIGIN: Pos = Pos::new(-(VIEW_TILES.0 - 14) / 2, -(VIEW_TILES.1 - 8) / 2);
+
+    /// A map's size bigger than [`VIEW_TILES`] by 22 tiles across and 10
+    /// down, so the camera scrolls over it whatever the console's size.
+    pub const BIG: (i32, i32) = (VIEW_TILES.0 + 22, VIEW_TILES.1 + 10);
+
+    /// A plain map [`BIG`] tiles in size.
+    pub fn big_map() -> BattleMap {
+        let side = |n: i32| u16::try_from(n).unwrap();
+        let grid = trpg_core::Grid::filled(side(BIG.0), side(BIG.1), trpg_core::TerrainId(0));
+        BattleMap::new("Big", grid)
+    }
 
     /// What a menu's items stand for, in order.
     pub trait Values<T> {
@@ -3075,17 +3121,16 @@ pub(crate) mod testing {
         assert!(units[2].learn_skill(&SkillId::new("vault"), &c.game.content.skills));
         let rout = Objective::Rout { turn_limit: None };
         let mut s = battle_with(c, quick.map().clone(), units, rout);
-        let attack = Command::Act {
-            unit: UnitId(3),
-            dest: Pos::new(8, 4),
-            action: UnitAction::Attack {
+        let attack = Command::act(
+            UnitId(3),
+            Pos::new(8, 4),
+            UnitAction::Attack {
                 target: UnitId(4),
                 slot: 0,
                 active: Some(SkillId::new("vault")),
                 art: None,
             },
-            mount: None,
-        };
+        );
         if let Err(e) = s.apply(&attack) {
             panic!("{e}");
         }
@@ -3116,12 +3161,7 @@ pub(crate) mod testing {
     /// `unit` of `state` waiting where it stands.
     pub fn wait(state: &mut BattleState, unit: usize) {
         let u = &state.units()[unit];
-        let cmd = Command::Act {
-            unit: u.id,
-            dest: u.pos,
-            action: UnitAction::Wait,
-            mount: None,
-        };
+        let cmd = Command::act(u.id, u.pos, UnitAction::Wait);
         if let Err(e) = state.apply(&cmd) {
             panic!("{e}");
         }
@@ -3225,6 +3265,8 @@ mod tip_tests;
 
 #[cfg(test)]
 mod lesson_tests;
+#[cfg(test)]
+mod put_away_tests;
 
 #[cfg(test)]
 mod guide_picture_tests;

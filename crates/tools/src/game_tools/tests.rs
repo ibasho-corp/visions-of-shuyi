@@ -6,11 +6,12 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use shuyi_cli::contract::{check, clip, lint, playtest, replay, target};
+use shuyi_cli::contract::patch::{self, PatchInput, PatchOutput};
+use shuyi_cli::contract::{Answer, check, clip, lint, playtest, replay, target};
 use shuyi_cli::font_atlas::{ATLAS_RANGES, AtlasChars, ONE_BIT_FILE, read_font};
 use shuyi_cli::frame_png::{self, Options};
 use shuyi_cli::lang_status::{self, Part};
-use shuyi_cli::prelude::{Project, decode_png};
+use shuyi_cli::prelude::{ImportInput, Project, decode_png, import};
 use shuyi_platform::prelude::text::{CellWidths, FontAtlasDef};
 use trpg_core::{Loot, RandomSkirmish};
 use trpg_ui::screens::{CampScreen, TownScreen, WorldMapScreen};
@@ -362,31 +363,6 @@ fn the_help_names_the_games_options_and_the_bought_art() {
     assert!(usage.ends_with("(CLAUDE.md, Bought art)."), "{usage}");
 }
 
-/// Ticket 1389: the README's stills are `shuyi.ron`'s shots, each still
-/// what its arguments draw. They show the bought art, so only with
-/// `--features private-assets`, which the gates never turn on (ADR-0040):
-/// `cargo test -p trpg-tools --features private-assets the_readme_s_shots`.
-#[cfg(feature = "private-assets")]
-#[test]
-fn the_readme_s_shots_are_what_the_game_draws() {
-    let project = project();
-    assert_eq!(
-        project.config.shots.keys().collect::<Vec<_>>(),
-        [
-            "battle-forecast",
-            "battle-glyphs",
-            "battle-ranges",
-            "combat-scene",
-            "dialogue",
-            "key-bindings",
-            "lead-select",
-            "spell-menu",
-            "title"
-        ]
-    );
-    frame_png::kept::check_shots(&project, &Trpg).unwrap_or_else(|e| panic!("{e}"));
-}
-
 #[test]
 fn writes_the_title_screen_and_the_same_bytes_twice() {
     let dir = temp_dir("title");
@@ -395,11 +371,11 @@ fn writes_the_title_screen_and_the_same_bytes_twice() {
     assert!(summary.starts_with("frame-png: title → "), "{summary}");
     let first = fs::read(dir.join("out/title.png")).unwrap();
     let (w, h, rgba) = decode_png(&first).unwrap();
-    assert_eq!((w, h), (800, 512));
-    // The console background, opaque, in the bottom corner (the help
-    // line's row: the title's backdrop ends above it).
-    let corner = 511 * 800 * 4;
-    assert_eq!(&rgba[corner..corner + 4], &[0, 0, 0, 255]);
+    assert_eq!((w, h), (1280, 720));
+    // Opaque in the bottom corner: the title's backdrop, at 4×, covers
+    // the whole console (ticket 0267).
+    let corner = 719 * 1280 * 4;
+    assert_eq!(rgba[corner + 3], 255);
     // Something is drawn.
     assert!(rgba.chunks(4).any(|p| p[..3] != [0, 0, 0]));
     run(&dir, &options).unwrap();
@@ -561,7 +537,7 @@ fn the_map_alone_fills_the_screen() {
     assert_ne!(screen, rgba);
     // The PC's map alone: the glyph skin over the whole console.
     let (w, h, _) = picture(&["--scale", "1"]);
-    assert_eq!((w, h), (800, 512));
+    assert_eq!((w, h), (1280, 720));
     let options = parse(&["t.png", "--map"]).unwrap();
     let error = run(&dir, &options).unwrap_err();
     assert_eq!(error, "--map: no battle on screen (title)");
@@ -1282,7 +1258,7 @@ fn the_session_reads_the_battles_scene_and_paints_its_frame() {
     let error = session.scene().unwrap_err();
     assert!(error.contains("`title`"), "{error}");
     let script = Script::new(vec![frame_png::Step::Keys("Down f Left f".into())]);
-    session.play(&script);
+    session.play(&script).unwrap();
     let scene = session.scene().unwrap();
     assert_eq!(
         (scene.screen.as_str(), scene.kind.as_str()),
@@ -1296,13 +1272,55 @@ fn the_session_reads_the_battles_scene_and_paints_its_frame() {
     assert!(units.is_some_and(|u| !u.is_empty()), "{}", scene.data);
     let picture = session.picture(Some(1)).unwrap();
     let shot = frame(&Start::of(&[]).unwrap(), &script, Some(1)).unwrap();
-    assert_eq!((picture.width, picture.height), (800, 512));
+    assert_eq!((picture.width, picture.height), (1280, 720));
     assert_eq!(picture, shot.image);
+}
+
+/// Ticket 1530: the battle's scene lists the battles of the game's story
+/// (the ship bar's `levels`): one a chapter of the content's, and none of
+/// the test chapters', the Quick Battle it plays among them.
+#[test]
+fn the_battle_s_scene_lists_the_story_battles_and_no_test_one() {
+    let mut h = harness(&Start::of(&[]).unwrap()).unwrap();
+    Script::new(vec![frame_png::Step::Keys("Down f Left f".into())]).play(&mut h);
+    let scene = super::scene::scene(&h).unwrap();
+    let listed: Vec<&str> = scene.data["story_battles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(serde_json::Value::as_str)
+        .collect();
+    let stems = |dir: &str| -> Vec<String> {
+        fs::read_dir(repo_root().join(dir)).map_or_else(
+            |_| Vec::new(),
+            |files| {
+                let names = files.filter_map(|f| f.ok()?.file_name().into_string().ok());
+                names
+                    .filter_map(|n| Some(n.strip_suffix(".ron")?.to_owned()))
+                    .collect()
+            },
+        )
+    };
+    let chapters = &h.ctx().game.content.chapters;
+    let tests = stems("assets-test/chapters");
+    assert!(tests.contains(&"quick".to_owned()), "{tests:?}");
+    for test in &tests {
+        let battle = chapters[test].battle.as_str();
+        assert!(!listed.contains(&battle), "{battle} in {listed:?}");
+    }
+    let story = stems("assets-private/content/chapters");
+    let mut want: Vec<_> = story.iter().map(|c| chapters[c].battle.as_str()).collect();
+    let mut got = listed.clone();
+    want.sort_unstable();
+    got.sort_unstable();
+    assert_eq!(got, want);
 }
 
 /// Keys pressed in `session`, one frame each.
 fn press(session: &mut dyn Session, keys: &str) {
-    session.play(&Script::new(vec![frame_png::Step::Keys(keys.into())]));
+    session
+        .play(&Script::new(vec![frame_png::Step::Keys(keys.into())]))
+        .unwrap();
 }
 
 /// The debug menu's "Test world map" (1007): its chapter's title card,
@@ -1862,7 +1880,7 @@ fn bench_played(scenario: &str, playdate: bool) -> Box<dyn Session> {
     } else {
         Trpg.session(&bench.start).unwrap()
     };
-    session.play(&bench.script);
+    session.play(&bench.script).unwrap();
     session.idle(bench.frames);
     session
 }
@@ -1885,7 +1903,7 @@ fn bench_parses(scenario: &str, playdate: bool) -> (usize, usize) {
     };
     session.idle(1);
     let load = parse_count::take();
-    session.play(&bench.script);
+    session.play(&bench.script).unwrap();
     session.idle(bench.frames);
     (load, parse_count::take())
 }
@@ -1972,6 +1990,9 @@ fn the_bench_scenarios_play_what_they_say() {
             session.scene().unwrap().text.contains("cursor (9,12)"),
             "{on}"
         );
+        // The danger zone shown (1504): its tiles marked `d` in the map.
+        let session = bench_played("battle-danger-zone", playdate);
+        assert!(session.scene().unwrap().text.contains("+d"), "{on}");
         let options = bench_played("options-menu", playdate);
         assert_eq!(
             options.screens().last().map(String::as_str),
@@ -2225,5 +2246,299 @@ fn every_export_without_a_bin_can_pick_its_program() {
             r#"export: `trpg-app` has programs ["visions-of-shuyi", "story-preview"]"#,
             r#"demo: `trpg-app` has programs ["visions-of-shuyi", "story-preview"]"#,
         ]
+    );
+}
+
+/// A fresh folder holding the test battle (`assets-test/battles/test.ron`)
+/// at `battles/test.ron`, as `import` and `patch` read it (ticket 1497).
+fn battle_folder(name: &str) -> (PathBuf, String) {
+    let dir = temp_dir(&format!("importers-{name}"));
+    fs::create_dir_all(dir.join("battles")).unwrap();
+    let source = fs::read_to_string(repo_root().join("assets-test/battles/test.ron")).unwrap();
+    fs::write(dir.join("battles/test.ron"), &source).unwrap();
+    (dir, source)
+}
+
+/// `patch`'s answer on `battles/test.ron` under `dir`: its ops `ops`
+/// (JSON), from the hash it answers with none.
+fn patch_battle(dir: &Path, ops: serde_json::Value) -> Answer<PatchOutput> {
+    let importers = Trpg.importers();
+    let file = "battles/test.ron";
+    let read = patch::patch(&importers, dir, &PatchInput::new(file, Vec::new()));
+    let mut input = PatchInput::new(file, serde_json::from_value(ops).unwrap());
+    input.base = Some(read.result.unwrap().hash);
+    patch::patch(&importers, dir, &input)
+}
+
+/// Ticket 1497: `import` reads a battle file as the game's battle kind, and
+/// only as that.
+#[test]
+fn import_reads_a_battle_as_the_games_battle_kind() {
+    let (dir, _) = battle_folder("import");
+    let answer = import(
+        &Trpg.importers(),
+        &dir,
+        &ImportInput::new("battles/test.ron"),
+    );
+    let read = answer.result.unwrap();
+    let kinds: Vec<&str> = read.read_as.iter().map(|r| r.kind.as_str()).collect();
+    assert_eq!(kinds, ["battle"], "{:?}", read.errors);
+    assert!(
+        read.read_as[0].summary.starts_with("battle: test on "),
+        "{}",
+        read.read_as[0].summary
+    );
+}
+
+/// Ticket 1497: a patch that leaves the battle unreadable (an enemy off
+/// its map) is refused with the line, and the file keeps its bytes.
+#[test]
+fn a_patch_that_breaks_a_battle_is_refused_with_its_line() {
+    let (dir, source) = battle_folder("refused");
+    let answer = patch_battle(
+        &dir,
+        serde_json::json!([{ "op": "replace", "path": "/enemies/0/pos", "value": "(99, 99)" }]),
+    );
+    assert!(!answer.ok);
+    let out = answer.result.unwrap();
+    assert!(!out.written);
+    assert_eq!(out.kinds, ["battle"]);
+    assert_ne!(out.errors, []);
+    assert!(
+        out.errors.iter().all(|e| e.line.is_some()),
+        "{:?}",
+        out.errors
+    );
+    assert_eq!(
+        fs::read_to_string(dir.join("battles/test.ron")).unwrap(),
+        source
+    );
+}
+
+/// Ticket 1497: a good patch is written, and its inverse brings the
+/// file's bytes back.
+#[test]
+fn the_inverse_of_a_good_patch_restores_the_battle() {
+    let (dir, source) = battle_folder("inverse");
+    let answer = patch_battle(
+        &dir,
+        serde_json::json!([{ "op": "replace", "path": "/clear_gold", "value": "600" }]),
+    );
+    let out = answer.result.unwrap();
+    assert!(out.written, "{:?} {:?}", out.errors, answer.limits);
+    assert_ne!(
+        fs::read_to_string(dir.join("battles/test.ron")).unwrap(),
+        source
+    );
+    let undo = serde_json::to_value(&out.inverse).unwrap();
+    let back = patch_battle(&dir, undo).result.unwrap();
+    assert!(back.written);
+    assert_eq!(
+        fs::read_to_string(dir.join("battles/test.ron")).unwrap(),
+        source
+    );
+}
+
+/// Ticket 1497: a loader's problem with no line is answered at the line
+/// of the piece its message quotes.
+#[test]
+fn a_problem_with_no_line_is_placed_at_what_it_quotes() {
+    use super::importers::quoted;
+    assert_eq!(
+        quoted(r#"enemy 1: (99, 99) is outside, near "brigand""#),
+        ["(99, 99)", "\"brigand\""]
+    );
+    assert_eq!(quoted("no quotes (unclosed"), Vec::<&str>::new());
+}
+
+/// Ticket 1497: each content file reads as its kind, in its own folder
+/// only: a battle elsewhere isn't one.
+#[test]
+fn each_content_file_reads_as_its_kind_in_its_folder() {
+    let dir = temp_dir("importers-kinds");
+    let root = repo_root();
+    let files = [
+        (
+            "assets-test/worldmaps/test_world.ron",
+            "worldmaps/test_world.ron",
+            "world map",
+        ),
+        (
+            "assets-test/skirmishes/test_world.ron",
+            "skirmishes/test_world.ron",
+            "skirmish pool",
+        ),
+        ("assets/data/classes.ron", "data/classes.ron", "class table"),
+        ("assets/data/items.ron", "data/items.ron", "item table"),
+    ];
+    let importers = Trpg.importers();
+    for (from, to, kind) in files {
+        let path = dir.join(to);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::copy(root.join(from), &path).unwrap();
+        let read = import(&importers, &dir, &ImportInput::new(to))
+            .result
+            .unwrap();
+        let kinds: Vec<&str> = read.read_as.iter().map(|r| r.kind.as_str()).collect();
+        assert_eq!(kinds, [kind], "{to}: {:?}", read.errors);
+        assert!(read.read_as[0].summary.starts_with(&format!("{kind}: ")));
+    }
+    fs::create_dir_all(dir.join("elsewhere")).unwrap();
+    fs::copy(
+        root.join("assets-test/battles/test.ron"),
+        dir.join("elsewhere/test.ron"),
+    )
+    .unwrap();
+    let mut input = ImportInput::new("elsewhere/test.ron");
+    input.kind = Some("battle".into());
+    let read = import(&importers, &dir, &input).result.unwrap();
+    assert_eq!(read.read_as, []);
+    assert!(
+        read.errors
+            .iter()
+            .any(|e| e.message.contains("not a battle")),
+        "{:?}",
+        read.errors
+    );
+}
+
+/// Ticket 1497: a problem keeps the line it has, and one quoting nothing
+/// in the file stays without one.
+#[test]
+fn a_problem_keeps_its_line_or_stays_without_one() {
+    use super::importers::placed;
+    let source = "(\n    pos: (99, 99),\n)";
+    let at = placed(ContentError::new("f", "x (99, 99)").at(7, None), source);
+    assert_eq!(at.line, Some(7));
+    let found = placed(ContentError::new("f", "x (99, 99)"), source);
+    assert_eq!(found.line, Some(2));
+    let none = placed(ContentError::new("f", "x \"nowhere\""), source);
+    assert_eq!(none.line, None);
+}
+
+/// Ticket 1497: the content kinds' formats are the game's RON, and the
+/// class table is `data/classes.ron` itself: the file elsewhere isn't it.
+#[test]
+fn the_class_table_is_data_classes_ron_in_the_ron_format() {
+    use super::importers::{Battle, Classes, Pool, WorldMap};
+    let importers = Trpg.importers();
+    assert_eq!(importers.formats.ids::<Battle>(), ["ron"]);
+    assert_eq!(importers.formats.ids::<WorldMap>(), ["ron"]);
+    assert_eq!(importers.formats.ids::<Pool>(), ["ron"]);
+    assert_eq!(importers.formats.ids::<Classes>(), ["ron"]);
+    let dir = temp_dir("importers-classes");
+    fs::create_dir_all(dir.join("elsewhere")).unwrap();
+    fs::copy(
+        repo_root().join("assets/data/classes.ron"),
+        dir.join("elsewhere/classes.ron"),
+    )
+    .unwrap();
+    let mut input = ImportInput::new("elsewhere/classes.ron");
+    input.kind = Some("class table".into());
+    let read = import(&importers, &dir, &input).result.unwrap();
+    assert_eq!(read.read_as, []);
+    assert!(
+        read.errors
+            .iter()
+            .any(|e| e.message.contains("not a class table")),
+        "{:?}",
+        read.errors
+    );
+}
+
+/// A fresh folder holding the test file `from` at `to`, and its text.
+fn content_folder(name: &str, from: &str, to: &str) -> (PathBuf, String) {
+    let dir = temp_dir(&format!("importers-{name}"));
+    let path = dir.join(to);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let source = fs::read_to_string(repo_root().join(from)).unwrap();
+    fs::write(&path, &source).unwrap();
+    (dir, source)
+}
+
+/// `patch`'s answer on `file` under `dir`: its ops `ops` (JSON), from the
+/// hash it answers with none.
+fn patch_file(dir: &Path, file: &str, ops: serde_json::Value) -> Answer<PatchOutput> {
+    let importers = Trpg.importers();
+    let read = patch::patch(&importers, dir, &PatchInput::new(file, Vec::new()));
+    let mut input = PatchInput::new(file, serde_json::from_value(ops).unwrap());
+    input.base = Some(read.result.unwrap().hash);
+    patch::patch(&importers, dir, &input)
+}
+
+/// Ticket 1526: `patch` edits a map through the value the game's map
+/// format reads, and writes back only that value, keeping the comments.
+#[test]
+fn a_map_patch_edits_one_value_and_keeps_the_comments() {
+    let file = "maps/test_small.map";
+    let (dir, source) = content_folder("map", "assets-test/maps/test_small.map", file);
+    let answer = patch_file(
+        &dir,
+        file,
+        serde_json::json!([{
+            "op": "replace",
+            "path": "/features/(x:8,y:3)",
+            "value": "Chest(Gold(750))",
+        }]),
+    );
+    let out = answer.result.unwrap();
+    assert!(out.written, "{:?} {:?}", out.errors, answer.limits);
+    assert_eq!(out.kinds, ["map"]);
+    let after = fs::read_to_string(dir.join(file)).unwrap();
+    assert!(after.contains("(8, 3): Chest(Gold(750)),"), "{after}");
+    assert_eq!(
+        after.replace("Gold(750)", "Gold(500)"),
+        source,
+        "only the chest changed"
+    );
+    assert!(after.contains("// One of each tile feature"));
+    let read = import(&Trpg.importers(), &dir, &ImportInput::new(file))
+        .result
+        .unwrap();
+    assert_eq!(read.read_as[0].summary, "map: 14×8, 5 features");
+}
+
+/// Ticket 1526: a script is read as the game's dialogue, and `patch`
+/// refuses to write one (dialogue writing is paused, AGENTS.md rule 3):
+/// the file keeps its bytes.
+#[test]
+fn a_script_patch_is_refused_and_writes_nothing() {
+    let file = "dialogue/test.dlg";
+    let (dir, source) = content_folder("dlg", "assets-test/dialogue/test.dlg", file);
+    let read = import(&Trpg.importers(), &dir, &ImportInput::new(file))
+        .result
+        .unwrap();
+    let kinds: Vec<&str> = read.read_as.iter().map(|r| r.kind.as_str()).collect();
+    assert_eq!(kinds, ["dialogue"], "{:?}", read.errors);
+    let answer = patch_file(
+        &dir,
+        file,
+        serde_json::json!([{
+            "op": "replace",
+            "path": "/scenes/0/scene/id",
+            "value": "\"renamed\"",
+        }]),
+    );
+    assert!(!answer.ok);
+    assert!(answer.result.is_none_or(|out| !out.written));
+    assert_eq!(fs::read_to_string(dir.join(file)).unwrap(), source);
+}
+
+/// Ticket 1526: the format that reads no script claims what the engine's
+/// dialogue format does (its id, its extension, its size), so it takes
+/// that format's place, and the engine's dialogue kind has only it.
+#[test]
+fn no_script_edits_takes_the_engine_dialogue_formats_place() {
+    use super::importers::NoScriptEdits;
+    use shuyi_assets::dialogue::{DialogueFile, Dlg, NoDirective};
+    use shuyi_assets::format::Format;
+    let engine = Dlg::<NoDirective>::new();
+    assert_eq!(NoScriptEdits.id(), engine.id());
+    assert_eq!(NoScriptEdits.extensions(), engine.extensions());
+    assert_eq!(NoScriptEdits.max_bytes(), engine.max_bytes());
+    let importers = Trpg.importers();
+    assert_eq!(
+        importers.formats.ids::<DialogueFile<NoDirective>>(),
+        ["dlg"]
     );
 }

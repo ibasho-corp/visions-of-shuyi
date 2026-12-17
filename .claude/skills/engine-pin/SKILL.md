@@ -1,6 +1,6 @@
 ---
 name: engine-pin
-description: Move the game's Shuyi Engine pin to the engine's main and review what the engine PRs it passes give the game, for a GitHub issue labelled engine-pin (filed by the engine watcher), or for the engine PRs a game ticket's own pin move passes. Use when pointed at an engine-pin issue, asked to move or bump the engine pin, or when a ticket moves the pin itself (engine-change §3.6 and §7). Not for making an engine change (engine-change).
+description: Use when pointed at a GitHub issue labelled engine-pin, asked to move or bump the engine pin, or when a ticket moves the pin itself (engine-change §3.6 and §7). Covers moving the game's Shuyi Engine pin to the engine's main and reviewing what the engine PRs it passes give the game. Not for making an engine change (engine-change).
 metadata:
   version: "1.0"
 ---
@@ -64,6 +64,31 @@ engine commit (ticket 1426), and an engine release waits for a green one
    game holds its `find` strings (ticket 1446). An entry marked
    `Partial` straddles the old pin, so some of it is already in.
 
+   The feed is published after the engine's `main` moves, so it can end
+   a few commits before the `main` the report pins (the move of
+   2026-12-14, `c9b95f1a → 5307ffc5`: the feed ended two PRs short).
+   Three answers say so, each with nothing listed:
+
+   - **`SH3022`**: `main`'s commit is past the feed's end (its message
+     names the feed's newest commit and date). Run both `changes`
+     commands again **without `--to`**: they read to the feed's end,
+     which the answer's first limit names (`the feed ends at <12
+     digits>, <day>`). Keep that answer. The engine PRs between the
+     feed's end and `main` have no entry: read them from the report's
+     rows and each PR's body (`gh pr view <n> --repo
+     ibasho-corp/shuyi-engine`), and their `Breaking:` and `Behaviour:`
+     lines there. The PR body names the feed's end and those PRs. Still
+     pin `main`: never wait for the feed, never pin the feed's end.
+   - **`SH3023`**: GitHub didn't answer, so the commit couldn't be
+     placed. Its help says which failure: a 404 is a wrong sha (copy
+     all 40 digits from the report again); a 403, 429 or no network is
+     the harness (AGENTS.md rule 12): run it once more with
+     `GITHUB_TOKEN` set (`gh auth token`), then read without `--to` as
+     for `SH3022` and put a `Harness problems:` line in the PR body.
+   - **`SH0001`** (`no commit of the feed`, after GitHub placed it):
+     the commit isn't on the engine's `main`. Pin only `main`'s commit
+     from the report; re-run step 2.
+
 3. **Branch, pin, build.** With `<8 hex>` the first eight of that
    commit:
 
@@ -86,14 +111,14 @@ engine commit (ticket 1426), and an engine release waits for a green one
    moved onto `new`, a field added). Start from step 2's `changes`
    answer: each migration's call sites, its code before and after. They
    are a start, not the list: a `find` string matches text, so it names
-   unrelated code (2503's `Plan {` found `AttackPlan` and the xtask's
-   `Plan`) and misses a site written another way (2140's
-   `Step::Directive(_) =>` found 2 of the 6 walks that needed an
-   `IfTest` arm), and a migration with no `find` says "Call sites: none
-   in this game" whatever the game holds (3520's kit features, which the
-   root `Cargo.toml` needed). So run the gates (`run-gates`) too: the
-   compiler and the tests find the rest. A row's `Behaviour:`
-   lines (engine ADR-0108) are changes the game sees without a break: a
+   unrelated code (2503's `Plan {` found `AttackPlan`) and misses a site
+   written another way (2140's `Step::Directive(_) =>` found 2 of the 6
+   walks that needed an `IfTest` arm), and a migration with no `find`
+   says "Call sites: none in this game" whatever the game holds (3520).
+   So run the gates (`run-gates`) and, before the pin PR opens, a build
+   with `--all-features` (at least `-p trpg-content --features
+   private-assets --tests`): the compiler and tests find the rest. A row's
+   `Behaviour:` lines (engine ADR-0108) are changes the game sees without a break: a
    loosened or tightened check, a default, an error text, a label, an
    order or a timing. Take them from the `changes` answer, which lists
    them by entry with their ticket and crate. For each, search the game's
@@ -204,7 +229,9 @@ engine commit (ticket 1426), and an engine release waits for a green one
    is titled `Engine pin: <old 8> → <new 8> (N engine PRs)`, and its body
    has `Closes #<issue>`, the ledger section, the tickets written or
    changed, and an `Engine friction:` line ("none: no game code" when the
-   fixes are only call sites). No bare `@word` (`AGENTS.md`): engine PR
+   fixes are only call sites), and a `Harness problems:` line when there
+   is one (`AGENTS.md` rule 12; step 3's `mcp --ready` failing is one).
+   No bare `@word` (`AGENTS.md`): engine PR
    titles can have them, so put them in backticks. Then stop.
 
 ## Rules that trip agents up here

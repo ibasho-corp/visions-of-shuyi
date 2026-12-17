@@ -209,6 +209,8 @@ fn the_motions_are_the_pcs_in_pixels() {
     let mut view = stage(&c);
     // Hand to hand the lord runs up until the two overlap by 24 pixels:
     // 176 apart, less half of 96 + 160, plus 24.
+    // The PC's distances at double size, as before the PC's fights grew.
+    assert_eq!((OVERLAP_PX, STEP_PX), (24, 32));
     assert_eq!(reach_px(&view, 0), 176 - 128 + OVERLAP_PX);
     view.fighters[0].pose.lunge = 1.0;
     let lord = fighter_sprite(&view, 0, SCENE_PX, ink("panel_bg")).unwrap();

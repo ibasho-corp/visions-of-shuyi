@@ -2,10 +2,12 @@
 # Runs the fast local gates before a push (ticket 0145, from Shuyi Engine's
 # hook, engine ticket 2054): `cargo xtask gates --fast`, which runs, in
 # seconds, `cargo fmt --all --check` (when code changed), `typos`, `cargo
-# xtask ticket-lint --pr-branch <current branch>` and `cargo xtask
-# check-mentions` on the last commit's subject, and `cargo xtask push-guard`
-# (ticket 0197: no push to a merged PR's branch or on the local engine
-# checkout). A failure refuses the push.
+# xtask ticket-lint --pr-branch <current branch>`, `cargo xtask id-check
+# --local` (ticket 1506: no ticket or ADR number an open PR or `origin/main`
+# already holds; it passes offline), `cargo xtask check-mentions` on the
+# last commit's subject, and `cargo xtask push-guard` (ticket 0197: no push
+# to a merged PR's branch or on the local engine checkout). A failure
+# refuses the push.
 # Git runs it, so it works whatever harness or terminal pushes (Git Bash on
 # Windows).
 #

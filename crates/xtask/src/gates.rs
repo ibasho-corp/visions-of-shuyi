@@ -218,6 +218,13 @@ pub const GATES: &[Gate] = &[
     gate("ticket-lint", "tickets", Filter::Always)
         .fast()
         .steps(&["cargo xtask ticket-lint {pr-branch}"]),
+    // CI's `id-check` judges the PR; this, HEAD before the push, against
+    // the local `origin/main` (not fetched: the hook stays fast) and the
+    // open PRs from `gh`. Offline it passes with a note (ticket 1506).
+    gate("id-check", "tickets", Filter::Always)
+        .fast()
+        .hint("take a free number with `cargo xtask next-id ticket <block>` (or `next-id adr`) and renumber")
+        .steps(&["cargo xtask id-check --main origin/main --local {pr-branch}"]),
     // CI checks the PR's title: here, the last commit's subject.
     gate("check-mentions", "tickets", Filter::Always)
         .fast()
@@ -262,6 +269,9 @@ pub const GATES: &[Gate] = &[
         "cargo xtask skill-pack --check",
         "cargo shuyi check-skills .claude/skills",
         "cargo shuyi check-text",
+        // play.ron's scenarios (ticket 1493). CI's step prints only the
+        // lines naming them, never the value found or the frame (ADR-0117).
+        "cargo shuyi verify",
         "cargo shuyi check --target all",
         "cargo shuyi app-info --check",
         "cargo shuyi lint",

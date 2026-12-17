@@ -48,9 +48,11 @@ the next ticket or ADR number free on origin/main, here and in open PRs (0144)\n
 ticket-next <block> [--pr-list <file>] the same as `next-id ticket <block>` (0131)\n  \
 id-check --main <rev> [--pr <n>] [--post-status] [--pr-list <file>]\n                                     \
 fail a PR adding a ticket or ADR number an earlier open PR or main holds (0144)\n  \
+id-check --main <rev> --local [--pr-branch <name>] [--pr-list <file>]\n                                     \
+the same for HEAD before a push, as its branch's PR or one opened now (1506)\n  \
 check-mentions <text>              find what GitHub would read as a mention of a user, in a PR title\n  \
 push-guard                         refuse a push to a merged PR's branch or on the local engine (0197)
-  check-leaks                        find a tracked file that quotes the game's lines or map rows (ADR-0118)\n  \
+  check-leaks                        find a tracked file that quotes the game's lines or map rows, or a picture of the game (ADR-0118, ADR-0146)\n  \
 friction-check                     fail when an engine-friction sweep is due and no sweep ticket is filed (1174)\n  \
 engine [--off]                    build the game on Shuyi Engine checked out in shuyi-engine/\n  \
 engine-pin [<commit> | --check [--offline]] move the engine's pinned commit, or check it and its ledger (ADR-0063 §8)\n  \
@@ -67,7 +69,7 @@ still runs each, and `cargo run -p trpg-tools -- --help` lists them):\n  \
 skill-pack, sfx, test-tileset, lettering, title-art,\n  \
 map-sprite-import, battler-import, tileset-import, ui-import, playtest, bot-wins, skirmish, portrait-import,\n  \
 lines, act1-coverage, voices, check-script, story-import, voice, voice-test-clips, icon, playdate, playdate-images,\n  \
-readme-pictures, and Shuyi's tools: shuyi (`cargo shuyi`), check-keys, check-text,\n  \
+and Shuyi's tools: shuyi (`cargo shuyi`), check-keys, check-text,\n  \
 lang-status, font-atlas, frame-png, web, private-assets (ADR-0129)";
 
 fn main() -> ExitCode {
@@ -549,12 +551,12 @@ fn pr_size(args: &[String], hook_stdin: impl FnOnce() -> String) -> u8 {
         print!("{answer}");
         return 0;
     }
-    let measured = pr_size::changed_files(&root, &base).and_then(|(files, from)| {
+    let measured = pr_size::changed_files(&root, &base).and_then(|changes| {
         let branch = branch.map_or_else(|| pr_size::current_branch(&root), Ok)?;
         let moved = pr_size::moved_markers(&root, &base)?;
-        Ok((files, from, branch, moved))
+        Ok((changes, branch, moved))
     });
-    let (files, from, branch, moved) = match measured {
+    let (changes, branch, moved) = match measured {
         Ok(measured) => measured,
         Err(e) => {
             eprintln!("pr-size: {e}");
@@ -564,9 +566,10 @@ fn pr_size(args: &[String], hook_stdin: impl FnOnce() -> String) -> u8 {
     print!(
         "{}",
         pr_size::output(
-            &files,
+            &changes.files,
+            changes.moved_once,
             &branch,
-            &format!("{base} (from {from})"),
+            &format!("{base} (from {})", changes.from),
             false,
             env::var("GITHUB_ACTIONS").ok().as_deref(),
             &moved,
@@ -765,6 +768,10 @@ mod tests {
         let mut read: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         for krate in std::fs::read_dir(root.join("crates")).unwrap() {
             let krate = krate.unwrap().path();
+            // `crates/README.md` sits beside the crates.
+            if !krate.is_dir() {
+                continue;
+            }
             let manifest = std::fs::read_to_string(krate.join("Cargo.toml")).unwrap();
             let package = manifest
                 .lines()
@@ -907,6 +914,43 @@ mod tests {
             problems.extend(ci_rules::caches_saving_off_main(&name, &text));
         }
         assert!(steps >= 20, "{steps}");
+        assert!(problems.is_empty(), "{}", problems.join("\n"));
+    }
+
+    /// A third-party apt source that fails stops no CI step: every
+    /// `apt-get update` in `.github/` and `scripts/` has a `||` after it
+    /// (ticket 1500).
+    #[test]
+    fn every_apt_update_in_ci_lets_the_install_run() {
+        fn walk(dir: &std::path::Path, out: &mut Vec<PathBuf>) {
+            for entry in std::fs::read_dir(dir).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    walk(&path, out);
+                } else {
+                    out.push(path);
+                }
+            }
+        }
+        let root = repo_root();
+        let mut files = Vec::new();
+        walk(&root.join(".github"), &mut files);
+        walk(&root.join("scripts"), &mut files);
+        let mut problems = Vec::new();
+        let mut updates = 0;
+        for file in files {
+            let Ok(text) = std::fs::read_to_string(&file) else {
+                continue;
+            };
+            let name = file
+                .strip_prefix(&root)
+                .unwrap()
+                .to_string_lossy()
+                .replace('\\', "/");
+            updates += text.matches("apt-get update").count();
+            problems.extend(ci_rules::apt_updates_without_fallback(&name, &text));
+        }
+        assert!(updates >= 18, "{updates}");
         assert!(problems.is_empty(), "{}", problems.join("\n"));
     }
 

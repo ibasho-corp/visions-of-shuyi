@@ -10,7 +10,7 @@ use trpg_ui::harness::{FRAME_DT, Harness};
 use trpg_ui::input::RIGHT_HANDED;
 use trpg_ui::map_view::range;
 use trpg_ui::screens::BattleScreen;
-use trpg_ui::screens::battle::layout::MAP_VIEW;
+use trpg_ui::screens::battle::layout::{MAP_VIEW, SIDE_PANEL};
 
 /// At the title with the right-handed layout, then Quick Battle, still
 /// under its objective's banner (0481).
@@ -106,7 +106,8 @@ fn quick_battle_in_every_theme() {
         let bg = |x, y| buf.get(x, y).map(|c| c.bg.to_hex());
         let grass = trpg_ui::color::Rgb::from(def.get("grass_bg").unwrap()).to_hex();
         assert!(
-            (0..32).any(|y| (0..100).any(|x| bg(x, y) == Some(grass.clone()))),
+            (0..trpg_ui::console::PC_ROWS)
+                .any(|y| (0..trpg_ui::console::PC_COLS).any(|x| bg(x, y) == Some(grass.clone()))),
             "{theme:?} shows no grass_bg"
         );
         // The whole screen but its help bar: a theme colours all of it (1290).
@@ -166,7 +167,7 @@ fn back_opens_the_map_menu() {
 /// The text of row `y`, trimmed.
 fn row(h: &Harness, y: i32) -> String {
     let buf = h.game().buffer();
-    (0..100)
+    (0..trpg_ui::console::PC_COLS)
         .map(|x| buf.get(x, y).map_or(' ', |c| c.glyph))
         .collect::<String>()
         .trim()
@@ -175,7 +176,7 @@ fn row(h: &Harness, y: i32) -> String {
 
 /// Whether some row of the screen contains `text`.
 fn shows(h: &Harness, text: &str) -> bool {
-    (0..32).any(|y| row(h, y).contains(text))
+    (0..trpg_ui::console::PC_ROWS).any(|y| row(h, y).contains(text))
 }
 
 /// The banner on screen, read from the battle's view: its big line, the
@@ -226,7 +227,9 @@ fn a_full_turn_of_waits_ends_with_auto_end_and_starts_turn_two() {
     let mut h = Harness::quick_battle();
     // Auto-end on (off by default): a note over the map says so.
     h.keys("Shift+Space");
-    assert!(row(&h, 29).starts_with("Auto-end: ON"), "{}", row(&h, 29));
+    // On the map's last row, over the help bar.
+    let note = row(&h, trpg_ui::console::PC_ROWS - 3);
+    assert!(note.starts_with("Auto-end: ON"), "{note}");
     wait_all(&mut h, 4);
     // The enemy phase's banner, then the enemies act, then the player's
     // turn 2.
@@ -255,7 +258,8 @@ fn a_full_turn_of_waits_ends_with_auto_end_and_starts_turn_two() {
 fn a_full_turn_of_waits_then_space_ends_the_turn() {
     let mut h = Harness::quick_battle();
     // Auto-end is off by default (ticket 0420).
-    assert!(row(&h, 30).ends_with("Shift+Space auto-end: OFF"));
+    let toggles = row(&h, trpg_ui::console::PC_ROWS - 2);
+    assert!(toggles.ends_with("Shift+Space auto-end: OFF"), "{toggles}");
     wait_all(&mut h, 4);
     assert!(!banner(&h).contains("PHASE"));
     // Nobody ready: Space ends the turn without asking.
@@ -304,7 +308,7 @@ fn info_and_danger_zone_keys() {
     assert!(h.battle_shows("Test Mage"));
     h.keys("d");
     assert!(!h.battle_shows("Weapon ranks"));
-    let toggles = |h: &Harness| crate::unpadded(&row(h, 30));
+    let toggles = |h: &Harness| crate::unpadded(&row(h, trpg_ui::console::PC_ROWS - 2));
     assert_eq!(
         toggles(&h),
         "w danger zone: OFF · Shift+Space auto-end: OFF"
@@ -406,7 +410,7 @@ fn panel(h: &Harness) -> Vec<String> {
     let buf = h.game().buffer();
     (1..9)
         .map(|y| {
-            (71..99)
+            (SIDE_PANEL.x + 1..SIDE_PANEL.x + SIDE_PANEL.w - 1)
                 .map(|x| buf.get(x, y).map_or(' ', |c| c.glyph))
                 .collect::<String>()
                 .trim()
@@ -789,7 +793,7 @@ fn tips_show_when_switched_on() {
     assert!(!h.battle_shows("Your move"));
     h.keys("f");
     assert!(h.battle_shows("Your move"));
-    assert_eq!(help(&h), "f close");
+    assert_eq!(help(&h), "f close · v put away");
     h.keys("f");
     assert!(!h.battle_shows("Your move"));
 }

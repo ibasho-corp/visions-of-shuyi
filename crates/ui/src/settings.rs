@@ -38,12 +38,15 @@ pub type Settings = shuyi_ui::settings::Settings<ShuyiSettings>;
 /// save keep their numbers: a volume is that percent of full (ticket 0882,
 /// `volume_curve: Linear` in the audio manifest), as it was when they were
 /// written. 4 since the language picked (ticket 0825): a save from before
-/// it has none, so it shows English until the player picks one.
-pub const SETTINGS_VERSION: u32 = 4;
+/// it has none, so it shows English until the player picks one. 5 since
+/// the map's zooms are 2× and 4× (ticket 1522): an older save's zoom is
+/// the step the player picked, 1 (zoomed out) or 2 (in), read as 2× or 4×
+/// ([`MapZoom::from_step`]).
+pub const SETTINGS_VERSION: u32 = 5;
 
 /// The versions [`Settings::from_ron`] reads: each one's missing fields take
 /// their defaults.
-pub(crate) const READ_VERSIONS: [u32; 4] = [1, 2, 3, SETTINGS_VERSION];
+pub(crate) const READ_VERSIONS: [u32; 5] = [1, 2, 3, 4, SETTINGS_VERSION];
 
 /// The volume every group had by default in a version 1 or 2 save: such a
 /// save always wrote its volumes, so one at this is the default the player
@@ -191,28 +194,30 @@ impl WindowLook {
     }
 }
 
-/// How big the battle map's pictures are drawn (ticket 0439,
+/// How big the battle map's pictures are drawn (tickets 0439 and 1522,
 /// `docs/design/look-and-feel.md`, *Zoom*). The Zoom map key in battle
 /// flips it. Only a skin that paints the whole map from pictures zooms.
+/// Both are even, so on the 1280 × 720 console (ticket 0267) a pixel of
+/// the art is a whole number of screen pixels at 720p, 1080p and 4K.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MapZoom {
-    /// The art's own size: a 16-pixel tile.
-    X1,
-    /// Twice that: a 32-pixel tile. What a new player starts at (Nick,
-    /// 2026-10-12).
-    #[default]
+    /// Twice the art's size: a 32-pixel tile, to see more of the map.
     X2,
+    /// Four times: a 64-pixel tile, about 16 × 10 tiles in the map view.
+    /// What a new player starts at (Nick, 2026-12-15, ticket 0267).
+    #[default]
+    X4,
 }
 
 impl MapZoom {
     /// Every zoom, smallest first.
-    pub const ALL: [Self; 2] = [Self::X1, Self::X2];
+    pub const ALL: [Self; 2] = [Self::X2, Self::X4];
 
     /// Console pixels per pixel of the art.
     pub const fn factor(self) -> i32 {
         match self {
-            Self::X1 => 1,
             Self::X2 => 2,
+            Self::X4 => 4,
         }
     }
 
@@ -222,12 +227,21 @@ impl MapZoom {
         Self::ALL.into_iter().find(|zoom| zoom.factor() == factor)
     }
 
+    /// The zoom of a settings file from before version 5, which saved the
+    /// step the player picked as the old zoom's factor: 1 (zoomed out) is
+    /// 2×, 2 (zoomed in) is 4×, anything else none.
+    pub fn from_step(step: i32) -> Option<Self> {
+        Self::ALL
+            .into_iter()
+            .find(|zoom| zoom.factor() == step.saturating_mul(2))
+    }
+
     /// The other zoom.
     #[must_use]
     pub const fn toggled(self) -> Self {
         match self {
-            Self::X1 => Self::X2,
-            Self::X2 => Self::X1,
+            Self::X2 => Self::X4,
+            Self::X4 => Self::X2,
         }
     }
 
@@ -235,8 +249,8 @@ impl MapZoom {
     /// ([`Ctx::text`](shuyi_ui::Ctx::text)).
     pub const fn key(self) -> &'static str {
         match self {
-            Self::X1 => "options.map_zoom.x1",
             Self::X2 => "options.map_zoom.x2",
+            Self::X4 => "options.map_zoom.x4",
         }
     }
 }
@@ -665,7 +679,7 @@ impl GameSettings for ShuyiSettings {
     }
 
     /// Reads the saved form. Text that can't be read, or of a version
-    /// other than 1 to 4, gives `Err` with why (the caller then uses the
+    /// other than 1 to 5, gives `Err` with why (the caller then uses the
     /// defaults); a missing field takes its default, an unknown layout
     /// counts as none picked, a volume over [`MAX_VOLUME`] is brought
     /// down to it and an old volume keeps its number.
@@ -705,7 +719,12 @@ impl GameSettings for ShuyiSettings {
             window_look: file
                 .window_look
                 .unwrap_or(WindowLook::starting(file.map_look)),
-            map_zoom: MapZoom::from_factor(file.map_zoom).unwrap_or_default(),
+            map_zoom: if file.version < 5 {
+                MapZoom::from_step(file.map_zoom)
+            } else {
+                MapZoom::from_factor(file.map_zoom)
+            }
+            .unwrap_or_default(),
             intro: file.intro.unwrap_or(true),
             towns: if file.towns_on_arrival == Some(false) {
                 TownsOpen::OnConfirm
@@ -757,7 +776,8 @@ mod tests {
             map_look: MapLook::Glyphs,
             // The starting rule for glyphs, as a save from before 1380.
             window_look: WindowLook::Glyphs,
-            map_zoom: MapZoom::X1,
+            // Saved as 1 before version 5: the step zoomed out.
+            map_zoom: MapZoom::X2,
             // On, so the saved form below is the one before ticket 0844.
             intro: true,
             // On arrival too, as before ticket 1007.
@@ -796,7 +816,7 @@ mod tests {
         off.volumes.set(VOICE, 0);
         off.game.log_voice = LogVoice::Off;
         let text = off.to_ron();
-        assert!(text.contains("version: 4,"), "{text}");
+        assert!(text.contains("version: 5,"), "{text}");
         assert!(text.contains("voices: Some(false),"), "{text}");
         assert!(text.contains("log_voice: Some(false),"), "{text}");
         assert_eq!(Settings::from_ron(&text), Ok(off));
@@ -824,7 +844,7 @@ mod tests {
         assert_eq!(read, [Some(1), Some(20)]);
         let text = s.to_ron();
         assert!(!text.contains("_volume"), "{text}");
-        assert!(text.contains("version: 4,"), "{text}");
+        assert!(text.contains("version: 5,"), "{text}");
         assert_eq!(Settings::from_ron(&text), Ok(s));
         let loud = r#"Settings(version: 3, volumes: {"music": 250})"#;
         let loud = Settings::from_ron(loud).unwrap();
@@ -1008,9 +1028,12 @@ mod tests {
 
     #[test]
     fn settings_saved_before_the_split_load_unchanged() {
-        // The form written now: version 4, with `volumes` last.
+        // The form written now: version 5, its zoom the same step at 2× and
+        // 4× (1522), with `volumes` last.
         let as_now = |text: &str, volumes: &str| {
-            let text = text.replace("version: 1,", "version: 4,");
+            let text = text.replace("version: 1,", "version: 5,");
+            let text = text.replace("map_zoom: 2,", "map_zoom: 4,");
+            let text = text.replace("map_zoom: 1,", "map_zoom: 2,");
             let kept: Vec<&str> = (text.lines())
                 .filter(|line| !line.contains("_volume:"))
                 .collect();
@@ -1040,8 +1063,9 @@ mod tests {
         assert_eq!(game.cursor_style, CursorStyle::Corners);
         assert_eq!(game.map_look, MapLook::Pictures);
         assert_eq!(game.window_look, WindowLook::Pictures);
-        // But the map zoom: a new player starts at 2× (Nick, ticket 0439).
-        assert_eq!(game.map_zoom, MapZoom::X2);
+        // But the map zoom: a new player starts at 4× (Nick, tickets 0267
+        // and 1522).
+        assert_eq!(game.map_zoom, MapZoom::X4);
         assert_eq!(s.theme, Theme::Earthy);
         // Every sound group at its default: the old 80 (engine #318).
         assert!(s.volumes.is_empty());
@@ -1057,28 +1081,56 @@ mod tests {
         assert!(text.starts_with("Settings("), "{text}");
         assert!(text.contains("layout: Some(\"LeftHanded\")"), "{text}");
         // The zoom is saved as its number, either one.
-        assert!(text.contains("map_zoom: 1,"), "{text}");
+        assert!(text.contains("map_zoom: 2,"), "{text}");
         let mut big = Settings::default();
-        big.game.map_zoom = MapZoom::X2;
-        assert!(big.to_ron().contains("map_zoom: 2,"));
+        big.game.map_zoom = MapZoom::X4;
+        assert!(big.to_ron().contains("map_zoom: 4,"));
         assert_eq!(Settings::from_ron(&big.to_ron()), Ok(big));
     }
 
     #[test]
-    fn the_two_zooms_are_one_and_two_pixels_a_pixel() {
-        assert_eq!(MapZoom::ALL, [MapZoom::X1, MapZoom::X2]);
-        assert_eq!(MapZoom::ALL.map(MapZoom::factor), [1, 2]);
+    fn the_two_zooms_are_two_and_four_pixels_a_pixel() {
+        assert_eq!(MapZoom::ALL, [MapZoom::X2, MapZoom::X4]);
+        assert_eq!(MapZoom::ALL.map(MapZoom::factor), [2, 4]);
         assert_eq!(
             MapZoom::ALL.map(MapZoom::toggled),
-            [MapZoom::X2, MapZoom::X1]
+            [MapZoom::X4, MapZoom::X2]
         );
-        let keys = ["options.map_zoom.x1", "options.map_zoom.x2"];
+        let keys = ["options.map_zoom.x2", "options.map_zoom.x4"];
         assert_eq!(MapZoom::ALL.map(MapZoom::key), keys);
         for zoom in MapZoom::ALL {
             assert_eq!(MapZoom::from_factor(zoom.factor()), Some(zoom));
         }
-        for other in [0, 3, 4, -1, i32::MAX] {
+        for other in [0, 1, 3, 8, -1, i32::MAX] {
             assert_eq!(MapZoom::from_factor(other), None, "{other}");
+        }
+        // The old saves' steps: 1 and 2 were zoomed out and in.
+        assert_eq!(MapZoom::from_step(1), Some(MapZoom::X2));
+        assert_eq!(MapZoom::from_step(2), Some(MapZoom::X4));
+        for other in [0, 3, 4, -1, i32::MAX, i32::MIN] {
+            assert_eq!(MapZoom::from_step(other), None, "{other}");
+        }
+    }
+
+    /// Ticket 1522: a save from before version 5 kept the step the player
+    /// picked, 1× or 2×; it loads as the same step, 2× or 4×, and saves
+    /// as that. A version 5 save keeps its zoom.
+    #[test]
+    fn an_old_saves_zoom_loads_as_the_step_it_was() {
+        for version in 1..5 {
+            for (saved, zoom) in [(1, MapZoom::X2), (2, MapZoom::X4)] {
+                let text = format!("Settings(version: {version}, map_zoom: {saved})");
+                let s = Settings::from_ron(&text).unwrap();
+                assert_eq!(s.game.map_zoom, zoom, "version {version}, {saved}");
+                let again = s.to_ron();
+                assert!(again.contains("version: 5,"), "{again}");
+                assert_eq!(Settings::from_ron(&again), Ok(s));
+            }
+        }
+        for (saved, zoom) in [(2, MapZoom::X2), (4, MapZoom::X4)] {
+            let text = format!("Settings(version: 5, map_zoom: {saved})");
+            let s = Settings::from_ron(&text).unwrap();
+            assert_eq!(s.game.map_zoom, zoom, "{saved}");
         }
     }
 
@@ -1092,11 +1144,17 @@ mod tests {
             expected.volumes.set(SFX, 3);
             assert_eq!(Settings::from_ron(&text), Ok(expected), "{saved}");
         }
+        for saved in ["0", "1", "3", "8", "-2"] {
+            let text = format!("Settings(version: 5, map_zoom: {saved}, fullscreen: true)");
+            let mut expected = Settings::default();
+            expected.fullscreen = true;
+            assert_eq!(Settings::from_ron(&text), Ok(expected), "{saved}");
+        }
         let kept = Settings::from_ron("Settings(version: 1, map_zoom: 1)").unwrap();
-        assert_eq!(kept.game.map_zoom, MapZoom::X1);
+        assert_eq!(kept.game.map_zoom, MapZoom::X2);
         // Without one (a save from before the zoom): the default.
         let old = Settings::from_ron("Settings(version: 1)").unwrap();
-        assert_eq!(old.game.map_zoom, MapZoom::X2);
+        assert_eq!(old.game.map_zoom, MapZoom::X4);
         // Not a number at all: unreadable, so every default (the rule for
         // any unreadable settings), never a crash.
         assert!(Settings::from_ron("Settings(version: 1, map_zoom: \"big\")").is_err());
@@ -1126,10 +1184,10 @@ mod tests {
     fn bad_text_and_other_versions_are_refused() {
         let unreadable = Settings::from_ron("nonsense").unwrap_err();
         assert!(unreadable.starts_with("unreadable: "), "{unreadable}");
-        for version in [0, 5] {
+        for version in [0, 6] {
             assert_eq!(
                 Settings::from_ron(&format!("Settings(version: {version})")),
-                Err(format!("version {version} isn't 4"))
+                Err(format!("version {version} isn't 5"))
             );
         }
     }
@@ -1204,12 +1262,12 @@ mod tests {
         picked.language = Some(LangCode::parse("zh-Hans").unwrap());
         let text = picked.to_ron();
         assert!(text.contains(r#"language: Some("zh-Hans"),"#), "{text}");
-        assert!(text.contains("version: 4,"), "{text}");
+        assert!(text.contains("version: 5,"), "{text}");
         assert_eq!(Settings::from_ron(&text), Ok(picked));
         let old = Settings::from_ron("Settings(version: 3, fullscreen: true)").unwrap();
         assert_eq!(old.language, None);
         assert!(old.fullscreen);
-        let bad = Settings::from_ron(r#"Settings(version: 4, language: Some("!"))"#);
+        let bad = Settings::from_ron(r#"Settings(version: 5, language: Some("!"))"#);
         assert_eq!(bad.map(|s| s.language), Ok(None));
     }
 

@@ -548,7 +548,7 @@ pub fn shown_rows(ctx: &Ctx) -> Vec<Row> {
         .frames
         .frame(crate::frames::PANEL)
         .is_some();
-    let zooms = pictures || ctx.game.map_skin.zoom().is_some();
+    let zooms = pictures || ctx.game.map_skin.can_zoom();
     let keyboard = ctx.platform.keyboard == Keyboard::Present;
     let pc = ctx.game.skin_set == SkinSet::Glyph;
     Row::ALL
@@ -778,9 +778,10 @@ const CURSOR_STYLES: [CursorStyle; 3] = [
 /// pictures paint the whole map, where a cursor never glows (Nick,
 /// 2026-10-13, ticket 0444).
 fn cursor_styles(ctx: &Ctx) -> &'static [CursorStyle] {
-    match ctx.game.map_skin.zoom() {
-        Some(_) => &[CursorStyle::Corners, CursorStyle::LargeCorners],
-        None => &CURSOR_STYLES,
+    if ctx.game.map_skin.can_zoom() {
+        &[CursorStyle::Corners, CursorStyle::LargeCorners]
+    } else {
+        &CURSOR_STYLES
     }
 }
 

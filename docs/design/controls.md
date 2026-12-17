@@ -66,6 +66,7 @@ needed). Key choices are Nick's; the defaults below are his.
 | Rewind (ticket 0307) | `R` | `U` | Proposed by Claude, approved by Nick: `R` was already planned; `U` is its mirror |
 | Zoom map (ticket 0439) | `Q` | `P` | Nick, 2026-10-12: see *Zoom map* below |
 | Open the dialogue log (ticket 0729) | `B` | `N` | Nick, 2026-10-14: see *Dialogue log* below. In its own group: may share a key |
+| Put away the guide (ticket 1517) | `V` | `V` | Nick, 2026-12-14: puts Vix's tip or lesson box away to one line and brings it back (`tutorial.md`, *Putting Vix's box away*). Free in both layouts. Optional |
 | Dismount / mount (ticket 1455) | none | none | Nick, 2026-11-17 (0083): "optional, not bound by default key". Does what the action menu's Dismount (Mount) line does for the selected rider; `terrain.md`, *Getting off and back on a horse*. No controller or Playdate button either |
 | Map menu | `Cancel` with nothing to cancel, or `Confirm` on an empty tile | same | Unchanged from before |
 | Debug menu *(developer)* | `F2` | `F2` | Only in builds with debug tools; not rebindable |
@@ -151,7 +152,8 @@ four things:
 > and Rewind; required. "Optional"
 
 - **`Q`** (right-handed) and **`P`** (left-handed) switch the battle map
-  between 1× and 2×. On a controller: the **right trigger**.
+  between 4× and 2× (1× and 2× until ticket 1522; `look-and-feel.md`,
+  *Zoom*). On a controller: the **right trigger**.
 - It is **optional**: it may be left `! not mapped`; the zoom can also be
   set in Options (`Map zoom`, `options.md`).
 - It only does something where the map is drawn with pictures. With the
@@ -168,7 +170,7 @@ four things:
 - **After a switch the cursor's tile is in the middle of the view**, or as
   near it as the map's edges allow.
 - **The hint** is first on the toggles line above the key help: `q zoom:
-  2× · w danger zone: OFF · Shift+Space auto-end: OFF` (ticket 0445
+  4× · w danger zone: OFF · Shift+Space auto-end: OFF` (ticket 0445
   decides where that line's hints sit). No sound and no message: the map
   changing is the answer.
 - **On the Key bindings screen** `Zoom map` is the row before `Map menu`.
@@ -310,7 +312,7 @@ keys in its slots. Only one slot needs a key.
 | Cursor up, down, left, right | Select *(new, see below)* |
 | Confirm | Confirm end turn *(new, see below)* |
 | Cancel | Previous / next ready unit |
-| End turn | Unit info, danger zone, auto-end on/off, rewind, map menu, zoom map *(0439)*, open the dialogue log *(0729)*, dismount / mount *(1455, no default key)* |
+| End turn | Unit info, danger zone, auto-end on/off, rewind, map menu, zoom map *(0439)*, open the dialogue log *(0729)*, dismount / mount *(1455, no default key)*, put away the guide *(1517)* |
 
 The developer's three keys are not on the screen: Debug (`F2`), and pause
 (`F3`) and step (`F4`), which hold the game and play it one frame at a time
@@ -378,12 +380,13 @@ also named the layout; it is now in the switch row under it, see
 right, Confirm, Cancel (`+ Escape` after its name), End turn. **Optional:**
 Select, Confirm end turn, Previous ready unit, Next ready unit, Unit info,
 Danger zone, Auto-end on/off, Rewind, Zoom map (since ticket 0439), Map
-menu. Since ticket 0729 a third group, **In the dialogue log:** Open the
+menu, Dismount / mount (since 1455), Put away the guide (since 1517).
+Since ticket 0729 a third group, **In the dialogue log:** Open the
 log. Then **Restore defaults**.
 An empty slot is a small dot; `! not mapped` sits at the right of the row,
 red for a required action and dim for an optional one. Screenshots:
-[`0815-key-bindings.png`](../screenshots/0815-key-bindings.png),
-[`0815-key-bindings-blocked.png`](../screenshots/0815-key-bindings-blocked.png).
+[`0815-key-bindings.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0815-key-bindings.png),
+[`0815-key-bindings-blocked.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0815-key-bindings-blocked.png).
 
 **Restore defaults asks first** (Nick, 2026-09-30, on the 0815 build:
 "have a confirmation screen for restore defaults"). Confirm on Restore
@@ -431,9 +434,9 @@ Source: ticket 0032 (built by 0219 controller input, 0220 button names,
 
 A controller is one more way to play: it produces the same actions as the
 keys, and the keyboard keeps working alongside it. Mockups shown to Nick:
-[`0032-controller-defaults.png`](../screenshots/0032-controller-defaults.png)
+[`0032-controller-defaults.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0032-controller-defaults.png)
 (the chosen layout) and
-[`0032-button-names.png`](../screenshots/0032-button-names.png) (button
+[`0032-button-names.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0032-button-names.png) (button
 naming styles).
 
 ### Nick's words
@@ -491,13 +494,15 @@ the PlayStation / Switch name) for each position.
 | Rewind (ticket 0307) | left trigger | `LT` | `L2` | `ZL` | |
 | Zoom map (ticket 0439) | right trigger | `RT` | `R2` | `ZR` | Nick, 2026-10-12 (*Zoom map* above) |
 | Open the dialogue log (ticket 0729) | left face | `X` | `□` | `Y` | Shared with Danger zone: another group (*Dialogue log* above) |
+| Put away the guide (ticket 1517) | right stick pressed | `RS` | `R3` | `RS` | *Claude's starting rule*: the one button no action had |
 | Map menu | *no button*: Cancel with nothing to cancel, or Confirm on an empty tile | | | | Same as the keyboard |
 | Select *(optional, 0218)* | *no button* | | | | Starts empty, as on the keyboard |
 | Confirm end turn *(optional, 0218)* | *no button* | | | | Starts empty: Start pressed again accepts |
 | Debug, pause, step *(developer)* | *no button* | | | | Keyboard only |
 
-Unused by default: right stick, pressing either stick. (The right trigger
-was unused until ticket 0439 put Zoom map on it.)
+Unused by default: the right stick's directions, pressing the left
+stick. (The right trigger was unused until ticket 0439 put Zoom map on
+it; pressing the right stick until 1517 put Put away the guide on it.)
 
 **Confirm and Cancel follow the controller (Q1 C).** On Xbox, PlayStation,
 Steam Deck and unknown pads the **bottom** button confirms and the
@@ -639,9 +644,9 @@ Same rules as *Rebinding keys* above, on the same Key bindings screen:
 
 **The look and the names** (ticket 0816, Nick picked from rendered
 mockups, 2026-10-03). Screenshots of the built screen:
-[`0816-controller-buttons.png`](../screenshots/0816-controller-buttons.png),
-[`0816-change-or-clear.png`](../screenshots/0816-change-or-clear.png),
-[`0816-press-a-button.png`](../screenshots/0816-press-a-button.png).
+[`0816-controller-buttons.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0816-controller-buttons.png),
+[`0816-change-or-clear.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0816-change-or-clear.png),
+[`0816-press-a-button.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0816-press-a-button.png).
 
 > **How the screen shows buttons.** Options: A it shows whatever you
 > pressed last, no switch; B a `Keyboard | Controller` switch row at the
@@ -740,7 +745,7 @@ Help bars, prompts and tips now name the controller's buttons once a
 button is pressed, and keys again once a key is pressed.
 
 **The look of the PlayStation shapes.** Nick picked from four rendered
-options ([`0220-ps-glyphs.png`](../screenshots/0220-ps-glyphs.png): A thin
+options ([`0220-ps-glyphs.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0220-ps-glyphs.png): A thin
 and small, B thin and tall, C bold, D big and two cells wide), 2026-10-01:
 **"A. Thin, small"**. Each shape is one cell, as tall as a lower-case
 letter, drawn with thin lines: `✕ ○ □ △`.

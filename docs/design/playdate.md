@@ -135,7 +135,7 @@ Like Fire Emblem on the GBA.
     the sign tells them apart (`+10`, `-3`).
 - *Claude's starting rules from building the forecast, Unit info, the
   fight box, the EXP and level-up pages and the rewind screen (1039, Nick
-  can veto; pictures `playdate/1039-*.png`):*
+  can veto; pictures in the private repository's `pictures/docs/design/playdate/1039-*.png`):*
   - **The forecast** is a window **half the screen wide** (25 cells)
     down the half away from the two units, from the top, as tall as its
     rows. With one unit in each half it goes on the attacker's half, so
@@ -347,16 +347,16 @@ for ally. This gives more contrast for readability".
 ### New Game, Options, Key bindings and Profile (1045)
 
 As built by ticket 1045 (`cargo shuyi frame-png --playdate`, shown at ×2):
-[`1045-mode.png`](playdate/1045-mode.png),
-[`1045-familiarity.png`](playdate/1045-familiarity.png),
-[`1045-lead.png`](playdate/1045-lead.png),
-[`1045-letter-grid.png`](playdate/1045-letter-grid.png),
-[`1045-options.png`](playdate/1045-options.png),
-[`1045-key-bindings.png`](playdate/1045-key-bindings.png) (and
-[`-crank`](playdate/1045-key-bindings-crank.png),
-[`-capture`](playdate/1045-key-bindings-capture.png),
-[`-chord`](playdate/1045-key-bindings-chord.png)),
-[`1045-profile.png`](playdate/1045-profile.png). The portraits in them are
+[`1045-mode.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1045-mode.png),
+[`1045-familiarity.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1045-familiarity.png),
+[`1045-lead.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1045-lead.png),
+[`1045-letter-grid.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1045-letter-grid.png),
+[`1045-options.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1045-options.png),
+[`1045-key-bindings.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1045-key-bindings.png) (and
+[`-crank`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1045-key-bindings-crank.png),
+[`-capture`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1045-key-bindings-capture.png),
+[`-chord`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1045-key-bindings-chord.png)),
+[`1045-profile.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1045-profile.png). The portraits in them are
 the game's own placeholder faces (a build without the bought art).
 
 *Claude's starting rules (Nick signs off in 1045, and can veto):*
@@ -404,15 +404,15 @@ the game's own placeholder faces (a build without the bought art).
 ### The world map, towns and the shop (1066)
 
 As built by ticket 1066 (`cargo shuyi frame-png --playdate`, shown at ×2):
-[`1066-world-map-start.png`](playdate/1066-world-map-start.png),
-[`1066-world-map-every-kind.png`](playdate/1066-world-map-every-kind.png)
+[`1066-world-map-start.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1066-world-map-start.png),
+[`1066-world-map-every-kind.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1066-world-map-every-kind.png)
 (drawn from a view edited to hold every kind at once: the test map shows
 no random skirmish or won battle at its start),
-[`1066-town.png`](playdate/1066-town.png),
-[`1066-menu.png`](playdate/1066-menu.png),
-[`1066-find.png`](playdate/1066-find.png),
-[`1066-shop-buy.png`](playdate/1066-shop-buy.png),
-[`1066-shop-sell.png`](playdate/1066-shop-sell.png).
+[`1066-town.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1066-town.png),
+[`1066-menu.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1066-menu.png),
+[`1066-find.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1066-find.png),
+[`1066-shop-buy.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1066-shop-buy.png),
+[`1066-shop-sell.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1066-shop-sell.png).
 
 *Claude's starting rules (Nick can veto; judged in the Act 1 playtest,
 1064):*
@@ -498,8 +498,8 @@ ones use only the game's own logo:
 
 | Picture | Shows |
 | ------- | ----- |
-| [`playdate/0062-icon.png`](playdate/0062-icon.png), [`×4`](playdate/0062-icon-x4.png) | **The launcher icon** (32 × 32): the block S of `SHUYI` |
-| [`playdate/0062-card-logo.png`](playdate/0062-card-logo.png) | **The logo as on the launcher card**: white letters, a black shadow and rim. The checker here stands in for the dithered backdrop |
+| [`playdate/0062-icon.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/0062-icon.png), [`×4`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/0062-icon-x4.png) | **The launcher icon** (32 × 32): the block S of `SHUYI` |
+| [`playdate/0062-card-logo.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/0062-card-logo.png) | **The logo as on the launcher card**: white letters, a black shadow and rim. The checker here stands in for the dithered backdrop |
 
 ### Nick's words
 
@@ -584,7 +584,8 @@ line styles are there for players who want the expressions.
 
 #### The combat picture (Q2)
 
-- **The fighters are dithered in style A**, at the PC's double size
+- **The fighters are dithered in style A**, at double size (the PC's
+  until ticket 1522 drew them at 4×)
   (`look-and-feel.md`, *Combat screen*), facing each other as on the PC.
   The portrait style setting does not change them: Nick saw the line
   styles on the Brigand and called his face "totally fucked up"
@@ -665,14 +666,14 @@ Nick saw the card, not the cinematic. Since 2026-10-21 that check is on the Act 
 
 As built by ticket 1044 (`cargo shuyi frame-png --playdate`, shown at ×2,
 the public placeholder backdrop and fighters):
-[`1044-title.png`](playdate/1044-title.png) (the menu, a debug build's
-with Quick Battle), [`1044-prompt.png`](playdate/1044-prompt.png),
+[`1044-title.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1044-title.png) (the menu, a debug build's
+with Quick Battle), [`1044-prompt.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1044-prompt.png),
 [`1044-map.png`](../../assets-private/story/design/playdate/1044-map.png) (turn 1's march),
-[`1044-fight.png`](playdate/1044-fight.png),
+[`1044-fight.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1044-fight.png),
 [`1044-field.png`](../../assets-private/story/design/playdate/1044-field.png) (the whole field). In the
 Simulator with the bought art (screenshots of the running game):
-[`1044-simulator-title.png`](playdate/1044-simulator-title.png) (the
-logo shot, the menu back), [`1044-simulator-fight.png`](playdate/1044-simulator-fight.png).
+[`1044-simulator-title.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1044-simulator-title.png) (the
+logo shot, the menu back), [`1044-simulator-fight.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1044-simulator-fight.png).
 
 *Claude's starting rules (ticket 1044, Nick can veto):*
 
@@ -707,7 +708,7 @@ As built by ticket 1043 (`cargo shuyi frame-png --playdate`, shown at
 [`1043-choice.png`](../../assets-private/story/design/playdate/1043-choice.png),
 [`1043-log.png`](../../assets-private/story/design/playdate/1043-log.png); the title cinematic's
 [`1043-cinematic-talk.png`](../../assets-private/story/design/playdate/1043-cinematic-talk.png) and
-[`1043-cinematic-faces.png`](playdate/1043-cinematic-faces.png).
+[`1043-cinematic-faces.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/design/playdate/1043-cinematic-faces.png).
 
 *Claude's starting rules (ticket 1043, Nick can veto; on the Act 1
 playtest's list, 1064):*

@@ -7,8 +7,8 @@
 //! (`trpg_content::playdate_images`). Their plates sit along the bottom,
 //! the striker's double edged, and the result pops up over the target in
 //! a white box with a black edge. The motions are the PC's
-//! ([`offset_px`]), at the same size: a fighter is as many pixels big
-//! here as on the PC's console.
+//! ([`offset_at`]) at this stage's double size, as they were on the PC
+//! until its fights grew to 4× (ticket 1522).
 
 use crate::prelude::*;
 use shuyi_assets::lang::text_width;
@@ -25,7 +25,7 @@ use crate::map_view::grid::px_rect;
 use crate::portrait::dim_opacity;
 use crate::screen::Ctx;
 use crate::screens::battle::info::stat_name;
-use crate::screens::battle::stage::glyph::{OVERLAP_PX, STEP_PX, offset_px};
+use crate::screens::battle::stage::glyph::{art, offset_at};
 use crate::screens::battle::stage::view::{FighterView, StageView};
 use crate::screens::playdate::{self as pd, cells, cut, inks, to_usize};
 
@@ -82,6 +82,12 @@ pub(crate) fn enlarged(v: u32, (num, den): (u32, u32)) -> i32 {
     int((v * num + den / 2) / den)
 }
 
+/// How far a striker's picture overlaps its target's when it arrives: the
+/// PC's, in pixels of the pictures, at double size.
+pub const OVERLAP_PX: i32 = art::OVERLAP * 2;
+/// How far a striker steps forward when it doesn't fight hand to hand.
+pub const STEP_PX: i32 = art::STEP * 2;
+
 /// A fighter's picture's size on the screen: twice its sidecar's scale,
 /// as its one-bit picture was made.
 pub fn size_px(picture: &Battler) -> (i32, i32) {
@@ -123,7 +129,7 @@ pub fn fighter_sprite(view: &StageView, i: usize, scene: PxRect, flash: Rgb) -> 
     let picture = fighter.picture.as_ref()?;
     let on_left = view.left == i;
     let (w, h) = size_px(picture);
-    let (toward, down) = offset_px(&fighter.pose, reach_px(view, i));
+    let (toward, down) = offset_at(&fighter.pose, reach_px(view, i), 2.0);
     let middle = middles(scene)[usize::from(!on_left)];
     let dx = if on_left { toward } else { -toward };
     let top = scene.y + feet_y(scene) - h + down;

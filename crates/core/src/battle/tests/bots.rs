@@ -160,12 +160,7 @@ fn brute_force(s: &BattleState) -> BTreeSet<String> {
         .filter(|c| s.check(c).is_ok())
         .map(|c| format!("{c:?}"))
         .collect();
-    let wait_here = |u: &Unit| Command::Act {
-        unit: u.id,
-        dest: u.pos,
-        action: UnitAction::Wait,
-        mount: None,
-    };
+    let wait_here = |u: &Unit| Command::act(u.id, u.pos, UnitAction::Wait);
     for u in s.units().iter().filter(|u| s.check(&wait_here(u)).is_ok()) {
         let reach = reachable(s.map(), s.terrain(), s.classes(), s.units(), u.id).unwrap();
         let actions = every_action(s, u);
@@ -173,12 +168,7 @@ fn brute_force(s: &BattleState) -> BTreeSet<String> {
             let path = reach.path_to(dest).unwrap();
             for action in &actions {
                 if s.check_action(u, dest, &path, action).is_ok() {
-                    let cmd = Command::Act {
-                        unit: u.id,
-                        dest,
-                        action: action.clone(),
-                        mount: None,
-                    };
+                    let cmd = Command::act(u.id, dest, action.clone());
                     accepted.insert(format!("{cmd:?}"));
                 }
             }
@@ -265,11 +255,7 @@ proptest! {
                 && let [ShopTxn::Buy { item }] = txns.as_slice()
                 && s.map().shop(*dest).and_then(|shop| shop.stock.first()) == Some(item)
             {
-                let two = Command::Act {
-                    unit: *unit,
-                    dest: *dest,
-                    action: UnitAction::Shop { txns: vec![txns[0].clone(); 2] }, mount: None,
-                };
+                let two = Command::act(*unit, *dest, UnitAction::Shop { txns: vec![txns[0].clone(); 2] });
                 prop_assert_eq!(legal.contains(&two), s.check(&two).is_ok(), "{:?}", two);
             }
         }
@@ -385,12 +371,7 @@ fn coin_flip() -> BattleState {
 }
 
 fn attack_3() -> Command {
-    Command::Act {
-        unit: UnitId(1),
-        dest: p(0, 0),
-        action: attack(3),
-        mount: None,
-    }
+    Command::act(UnitId(1), p(0, 0), attack(3))
 }
 
 /// Whether unit 1's first strike hit, in `events`.
@@ -446,12 +427,7 @@ fn check_agrees_with_apply_and_changes_nothing() {
     let before = s.clone();
     assert_eq!(s.check(&attack_3()), Ok(()));
     assert_eq!(s.check(&Command::EndPhase), Ok(()));
-    let far = Command::Act {
-        unit: UnitId(1),
-        dest: p(7, 4),
-        action: UnitAction::Wait,
-        mount: None,
-    };
+    let far = Command::act(UnitId(1), p(7, 4), UnitAction::Wait);
     assert_eq!(s.check(&far), Err(CommandError::CannotStop(p(7, 4))));
     assert_eq!(s, before);
 }

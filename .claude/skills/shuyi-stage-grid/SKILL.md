@@ -1,6 +1,6 @@
 ---
 name: shuyi-stage-grid
-description: Build a turn-based grid stage on Shuyi Engine, with its rules in a pure crate over TurnRules, its map in the engine's `.map` format, and its screen painted by the grid kit's glyph skin from a MapScene. Use when writing or changing a grid game's rules, commands, terrain, map or stage screen, or the scene data its tools show. Not for a real-time stage (shuyi-stage-field), for bots and balance (shuyi-balance-bots), or for a bug a record reproduces (shuyi-debug-replay).
+description: Use when writing or changing a turn-based grid game's rules, commands, terrain, map or stage screen, or the scene data its tools show. Covers rules in a pure crate over TurnRules, the `.map` format, and the glyph skin painting a MapScene. Not for real time (shuyi-stage-field), bots (shuyi-balance-bots) or a bug a record shows (shuyi-debug-replay).
 license: MIT OR Apache-2.0
 metadata:
   version: "1.0"
@@ -117,6 +117,8 @@ All in `shuyi_core` (the game crate names it through `shuyi`):
 | `TileSet` | a set of tiles of one grid |
 | `reachable(w, h, start, budget, cost)` | where a walker can go on a budget, as a `Reach`: `cost`, `contains`, `tiles`, `path_to` |
 | `flow_field(w, h, goals, cost)` | how far every tile is from the nearest goal |
+| `find_path(w, h, from, to, options, cost)` | the cheapest path from one tile to another, an A\* that stops at the goal, as a `TilePath` (`tiles`, `cost`, `reached`); `PathOptions::default()` is four-way, `.with_partial(true)` gives the path to the nearest tile when the goal is out of reach |
+| `Dir8`, `Topology`, `Diagonals`, `Corners` | eight-way moves: `Pos::step8`, `Grid::neighbors8`; `Topology::Square8(Diagonals::OCTILE)` (10 and 14) or `Diagonals::KING` (1 and 1), no cutting corners by default; pass it to `reachable_on`, `flow_field_on` or `PathOptions::with_topology`, and check one move with `topology.step_weight(from, to, open)`. Four-way (`Topology::Square4`) is the default |
 | `strike_area(stops, ranges)`, `strike_area_from(w, h, at, ranges)` | the tiles a piece can strike from where it can stop, or from where it stands; `ranges` are inclusive Manhattan `(min, max)` pairs |
 | `Threats<P>` | each piece's `Threat` (its id, its area): `reaches(tile)`, `safe(tile)`, `zone()`, and `danger(tile, forecast)` |
 | `GoalDistance<K>` | how far a piece walks from a tile to the nearest goal, one `flow_field` per movement kind, a goal's tile free to enter |
@@ -124,7 +126,7 @@ All in `shuyi_core` (the game crate names it through `shuyi`):
 | `History<R>` | the first state and every command since: `push`, `state_at(n)`, `replay`, `rewind_to(n)` |
 
 A cost function answers what entering a tile costs, or `None` when it
-can't be entered. Both searches break ties the same way every time.
+can't be entered. Every search breaks ties the same way every time.
 
 ## Luck
 
@@ -260,3 +262,8 @@ line and column; a second goal makes `check` fail; then a new rule, no
 step straight back, goes into the rules with its unit test, `scene`
 shows the step refused, the bots still play, and `lint`, `fmt`, clippy
 and the tests pass.
+
+A whole turn-based grid game is the engine's Hello, Grid example
+(`examples/hello-grid` in the engine's repository; `cargo shuyi docs
+hello grid --kind example` finds its files): its rules over `TurnRules`
+in `src/rules.rs`, its stage screen in `src/screens/stage.rs`.

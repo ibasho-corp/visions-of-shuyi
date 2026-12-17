@@ -1,6 +1,6 @@
 ---
 name: sonar-fix
-description: Fix one batch of SonarQube findings filed as a GitHub issue labelled sonar. Use when pointed at a sonar(...) issue, asked to fix Sonar code smells, clear a sonar batch, or work the sonar debt queue. Not for filing or refreshing the sonar issues (sonar-triage).
+description: Use when pointed at a sonar(...) GitHub issue, asked to fix Sonar code smells, clear a sonar batch, or work the sonar debt queue. Covers fixing one batch of SonarQube findings filed as an issue labelled sonar. Not for filing or refreshing the sonar issues (sonar-triage).
 metadata:
   version: "1.0"
 ---
@@ -81,7 +81,7 @@ crate boundaries, gates, never weakening a gate, one PR, then stop.
 - **Don't edit the issue body.** The next triage run overwrites it. Say it in
   the PR.
 - **Don't re-run the triage script** to refresh the issue mid-fix. The next
-  run closes the issue once Sonar has analysed `main` after your merge.
+  run closes the issue once Sonar has analysed `main` after the PR merges.
 - A Sonar finding never justifies crossing a crate boundary (ADR-0004) or
   putting the look into `core` (ADR-0038). If a fix would change what the
   player sees or how a rule plays, it isn't a cleanup: stop and write a

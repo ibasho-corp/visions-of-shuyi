@@ -13,6 +13,7 @@
 use std::sync::{Arc, OnceLock};
 
 use trpg_content::Content;
+use trpg_core::testing::act;
 use trpg_core::{
     BattleMap, BattlePack, BattleSetup, BattleState, CastTarget, ClassId, ClassRecord, Command,
     CommandError, CostError, Event, Faction, Forecast, Grid, ItemId, LoadoutDef, Objective, Phase,
@@ -131,28 +132,13 @@ fn battle(units: Vec<Unit>) -> BattleState {
     battle_with(units, &[])
 }
 
-fn act(s: &mut BattleState, id: u32, dest: Pos, action: UnitAction) -> Vec<Event> {
-    s.apply(&Command::Act {
-        unit: UnitId(id),
-        dest,
-        action,
-        mount: None,
-    })
-    .unwrap_or_else(|e| panic!("{e}"))
-}
-
 fn try_act(
     s: &BattleState,
     id: u32,
     dest: Pos,
     action: UnitAction,
 ) -> Result<Vec<Event>, CommandError> {
-    s.clone().apply(&Command::Act {
-        unit: UnitId(id),
-        dest,
-        action,
-        mount: None,
-    })
+    s.clone().apply(&Command::act(UnitId(id), dest, action))
 }
 
 fn attack(target: u32, active: Option<&str>) -> UnitAction {

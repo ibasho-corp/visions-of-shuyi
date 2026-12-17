@@ -1,6 +1,6 @@
 ---
 name: shuyi-balance-bots
-description: Bots that play a Shuyi Engine game and report on it (turn bots, or pilots for a game that steps in time), from a plain bot run (`shuyi playtest` with no checks) to named bots judged by bands in a data file (`shuyi playtest`) and the autobalance search whose knobs change a stage until each bot lands in its band (`shuyi autobalance`). Use when a game needs to know how hard a stage is, whether it can be won, whether a change made it easier, or which setting of a stage puts the bots where the designer wants. Not for writing a game's rules (shuyi-stage-grid), for tests of exact outcomes (shuyi-test), or for a record that replays differently (shuyi-debug-replay).
+description: Use when a game needs to know how hard a stage is, whether it can be won, whether a change made it easier, or which setting puts the bots in a designer's band. Covers bots, pilots, `shuyi playtest` and `shuyi autobalance`. Not for writing rules (shuyi-stage-grid), exact outcomes (shuyi-test) or a record that replays wrong (shuyi-debug-replay).
 license: MIT OR Apache-2.0
 metadata:
   version: "1.0"
@@ -124,15 +124,17 @@ same report on every machine and every thread count.
    ```
 
    `--stage <id>` picks a stage (needed when the game has several),
-   `--entrant` picks entrants or a group, and `--threads` the cores to
-   play on. The tries run on every core, and the report never depends on
-   how many. The answer's `result` holds one report per stage: each
+   `--entrant` picks entrants or a group, `--threads` the cores to
+   play on, and `--time <seconds>` stops with the seeds every entrant
+   finished (the report that many `--tries` give; `tries_played` says
+   how many). The tries run on every core, and the report never depends
+   on how many. The answer's `result` holds one report per stage: each
    entrant's tries with their measures, each check with what it found
    (`found.Rate.verdict` is `Within`, `Below`, `Above`, `MaybeBelow` or
    `MaybeAbove`, and `found.Rate.interval` its 95% interval, `[lo, hi]`;
    `found.Gap.verdict` is `Within` or `Over`), `blocked`,
-   and each entrant's seconds per try, the one number that changes with
-   the machine, and its `summary` lines.
+   each entrant's seconds per try and the stage's `seconds`, the numbers
+   that change with the machine, and each entrant's `summary` lines.
 
    Every run is kept in a history, one JSON line per run in
    `target/playtest-history/<stage>-<entrants>[-<options>].jsonl`

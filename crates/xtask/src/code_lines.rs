@@ -1,8 +1,10 @@
 //! `cargo xtask code-lines [--base <ref>]`: production Rust lines added and
 //! removed per crate since a base, the measure of the engine-friction rule
-//! (ADR-0092). It informs; it never fails a build.
+//! (ADR-0092), and a warning for each production file the change grows
+//! past 3,000 lines (ticket 1510). It informs; it never fails a build.
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
@@ -15,6 +17,8 @@ A changed line counts once as removed and once as added, so \"added\" is\n\
 the measure the engine-friction rule compares with its estimate (ADR-0092);\n\
 \"net\" is added - removed, and at zero or below the change is a refactor\n\
 whose ratio triggers nothing (ticket 1174).\n\
+Then a warning line for each production file the change grows past\n\
+3000 lines, with its size before and after (ticket 1510; never a failure).\n\
 --base 4b825dc642cb6eb9a060e54bf8d69288fbee4904 (git's empty tree) counts\n\
 the whole working tree.";
 
@@ -291,6 +295,70 @@ fn net(added: usize, removed: usize) -> String {
     }
 }
 
+/// The size, in lines, past which a production file growing gets a warning
+/// (ticket 1510): never a failure, ADR-0101's rule for process checks.
+pub const BIG_FILE: usize = 3_000;
+
+/// A production file the change grows past [`BIG_FILE`] lines.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BigFile {
+    pub path: String,
+    /// Its lines on the base (`None`: it is new there).
+    pub before: Option<usize>,
+    pub after: usize,
+}
+
+/// The production files of `sizes` (path, lines on the base if it was
+/// there, lines now) that are over [`BIG_FILE`] lines now and larger than
+/// on the base, in the order given.
+pub fn big_files(sizes: &[(String, Option<usize>, usize)]) -> Vec<BigFile> {
+    sizes
+        .iter()
+        .filter(|(path, before, after)| {
+            is_production_file(path) && *after > BIG_FILE && *after > before.unwrap_or(0)
+        })
+        .map(|(path, before, after)| BigFile {
+            path: path.clone(),
+            before: *before,
+            after: *after,
+        })
+        .collect()
+}
+
+/// One warning line per file of [`big_files`].
+fn big_file_warnings(files: &[BigFile]) -> String {
+    let mut out = String::new();
+    for f in files {
+        let before = f.before.map_or_else(|| "new".to_owned(), |n| n.to_string());
+        let _ = writeln!(
+            out,
+            "warning: {} grows past {BIG_FILE} lines: {before} -> {} \
+             (a warning, never a failure; ticket 1510)",
+            f.path, f.after
+        );
+    }
+    out
+}
+
+/// Each changed Rust file's (path now, path on the base) from `git diff
+/// --name-status -M` output; a deleted file is left out.
+fn changed_files(name_status: &str) -> Vec<(String, Option<String>)> {
+    name_status
+        .lines()
+        .filter_map(|line| {
+            let mut parts = line.split('\t');
+            let status = parts.next()?;
+            let first = parts.next()?.to_owned();
+            match (status.chars().next()?, parts.next()) {
+                ('D', _) => None,
+                ('A', _) => Some((first, None)),
+                ('R' | 'C', Some(new)) => Some((new.to_owned(), Some(first))),
+                _ => Some((first.clone(), Some(first))),
+            }
+        })
+        .collect()
+}
+
 /// A diff of `path`, untracked, as all added lines.
 fn untracked_diff(path: &str, source: &str) -> String {
     let lines = source.lines().count();
@@ -347,14 +415,33 @@ pub fn run(repo_root: &Path, base: &str) -> Result<String, String> {
             diff += &untracked_diff(path, &source);
         }
     }
+    let old_text = |path: &str| git(repo_root, &["show", &format!("{from}:{path}")]).ok();
+    let new_text = |path: &str| std::fs::read_to_string(repo_root.join(path)).ok();
     let rows = count(&diff, |side, path| match side {
-        Side::Old => git(repo_root, &["show", &format!("{from}:{path}")]).ok(),
-        Side::New => std::fs::read_to_string(repo_root.join(path)).ok(),
+        Side::Old => old_text(path),
+        Side::New => new_text(path),
     });
+    let name_status = git(
+        repo_root,
+        &["diff", "--name-status", "-M", &from, "--", "*.rs"],
+    )?;
+    let changed = changed_files(&name_status)
+        .into_iter()
+        .chain(untracked.lines().map(|path| (path.to_owned(), None)));
+    let sizes: Vec<_> = changed
+        .filter_map(|(path, old)| {
+            let after = new_text(&path)?.lines().count();
+            let before = old
+                .and_then(|old| old_text(&old))
+                .map(|s| s.lines().count());
+            Some((path, before, after))
+        })
+        .collect();
     let short: String = from.chars().take(10).collect();
     Ok(format!(
-        "code-lines: production Rust lines, {base} (from {short}) to the working tree\n{}",
-        table(&rows)
+        "code-lines: production Rust lines, {base} (from {short}) to the working tree\n{}{}",
+        table(&rows),
+        big_file_warnings(&big_files(&sizes))
     ))
 }
 
@@ -560,6 +647,60 @@ mod tests {
              crates/ui             9       14       -5\n\
              crates/core           2        2        0\n\
              total (game)         11       16       -5\n"
+        );
+    }
+
+    /// Ticket 1510: a file crossing 3,000, one already over that grows,
+    /// one that shrinks, one that stays the same, a test file, and a new big
+    /// file.
+    #[test]
+    fn big_files_are_production_files_growing_past_the_limit() {
+        let size = |path: &str, before: Option<usize>, after| (path.to_owned(), before, after);
+        let sizes = [
+            size("crates/core/src/battle.rs", Some(2_990), 3_010),
+            size("crates/ui/src/screens/battle/mod.rs", Some(3_272), 3_300),
+            size("crates/ui/src/screens/battle/mode.rs", Some(3_107), 3_050),
+            size("crates/core/src/battle/tests.rs", Some(3_600), 3_700),
+            size("crates/ui/tests/it/battle.rs", Some(3_100), 3_200),
+            size("crates/core/src/new.rs", None, 3_001),
+            size("crates/core/src/small.rs", Some(10), 3_000),
+            size("crates/core/src/same.rs", Some(3_500), 3_500),
+        ];
+        let big = |path: &str, before, after| BigFile {
+            path: path.to_owned(),
+            before,
+            after,
+        };
+        let found = big_files(&sizes);
+        assert_eq!(
+            found,
+            [
+                big("crates/core/src/battle.rs", Some(2_990), 3_010),
+                big("crates/ui/src/screens/battle/mod.rs", Some(3_272), 3_300),
+                big("crates/core/src/new.rs", None, 3_001),
+            ]
+        );
+        assert_eq!(
+            big_file_warnings(&found[..1]),
+            "warning: crates/core/src/battle.rs grows past 3000 lines: 2990 -> 3010 \
+             (a warning, never a failure; ticket 1510)\n"
+        );
+        assert!(big_file_warnings(&found[2..]).contains(": new -> 3001 "));
+        assert_eq!(big_file_warnings(&[]), "");
+    }
+
+    #[test]
+    fn changed_files_follow_renames_and_skip_deletions() {
+        let status = "M\tcrates/a.rs\nA\tcrates/b.rs\nD\tcrates/c.rs\n\
+                      R087\tcrates/old.rs\tcrates/new.rs\n";
+        let some = |s: &str| Some(s.to_owned());
+        assert_eq!(
+            changed_files(status),
+            [
+                ("crates/a.rs".to_owned(), some("crates/a.rs")),
+                ("crates/b.rs".to_owned(), None),
+                ("crates/new.rs".to_owned(), some("crates/old.rs")),
+            ]
         );
     }
 

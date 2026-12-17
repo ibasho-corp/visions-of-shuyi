@@ -56,13 +56,16 @@ Nick's.
 
 ### Map zoom
 
-- **Map zoom: 1× / 2×** (ticket 0439; `look-and-feel.md`, *Zoom*): how big
-  the battle map's pictures are drawn. It starts at **2×** (Nick,
-  2026-10-12). The Zoom map key in battle (`controls.md`, *Zoom map*)
+- **Map zoom: 2× / 4×** (tickets 0439 and 1522; `look-and-feel.md`,
+  *Zoom*): how big the battle map's pictures are drawn. It starts at
+  **4×** (Nick, 2026-12-15, with the 1280 × 720 screen; 1× / 2× starting
+  at 2× before). The Zoom map key in battle (`controls.md`, *Zoom map*)
   changes the same setting, so the row always shows what the map is at.
+  A profile saved before the change keeps its step: 2× becomes 4×, 1×
+  becomes 2×.
 - The row is under `Map look`, and shows only when the game has pictures
   to zoom (*Claude's starting rule*). `Restore defaults` puts it back to
-  2×.
+  4×.
 
 ### Threat arrows
 
@@ -316,33 +319,53 @@ Options), Nick picked **"Pause and mute"**.
 
 ## A big screen
 
-Decided: 2026-11-29
-Source: ticket 0935 (Nick on the Steam Deck); built by ticket 1320
+Decided: 2026-11-29; the screen's shape 2026-12-15
+Source: ticket 0935 (Nick on the Steam Deck), built by ticket 1320; the
+shape, ticket 0267
 
 ### Nick's words
 
 Playing on a Steam Deck in Game Mode, the intro's dialogue drawn small in
 wide borders: "It should be fullscreen to steam deck size."
 
+On the screen's shape (0267): "we should target either 16:9 or 16:10 rn
+the current aspect ratio doesn't fit any popular aspect ratio. so yes it's
+a bigger change but it's the right one". He picked 16:9. Shown a screen
+drawn × 1.40 on 720p: "I want 720 and 1080 and 4K to be pixel sharp no in
+between scaling", and "I am specifically talking about spritesheet
+tileset stuff ... I am fine with the glyph look looking like shit on
+whatever scaling we choose, I want the sprites to look best". Shown three
+ways side by side, he picked the 1280 × 720 screen with the map at 4×,
+"but we should fill the void in the zoom out toggle with something more
+interesting than blackness" (ticket 1523).
+
 ### Rules
 
-- The game's picture is 800 × 512. On a bigger screen or window it grows
-  to the **largest size that fits**, kept in shape, with bars only on the
-  sides that are left over. It may grow by a fraction (× 1.5625), not
-  only by whole steps (× 1, × 2), and stays sharp.
-- When whole steps already fill nine tenths of the screen, it uses whole
-  steps, which look crispest: a 1920 × 1080 screen shows it at × 2.
+- The screen is **160 × 45 cells**, a **1280 × 720** picture: exactly
+  16:9, and exactly 1, 1½, 2 and 3 times smaller than 720p, 1080p, 1440p
+  and 4K, so it fills each of them with no bars.
+- **Sprites are pixel-sharp on every one of them.** Every picture is
+  drawn at an even zoom (the battle map at 4× or 2×, the title's
+  backdrop at 4×), so each of its pixels is a whole number of screen
+  pixels (at 1080p, × 1.5: 6 or 3). Menu text and window frames are drawn
+  at the font's size and are slightly soft at 1080p.
+- On other screens the picture grows to the **largest size that fits**,
+  kept in shape, with bars only on the sides that are left over; when
+  whole steps already fill nine tenths of the screen, it uses whole
+  steps.
 
 | Screen | Picture |
 | ------ | ------- |
-| Steam Deck, 1280 × 800 | × 1.5625: 1250 × 800, thin bars at the sides |
-| 1280 × 720 | × 1.41: 1125 × 720 |
-| 1920 × 1080 | × 2: 1600 × 1024 |
-| 2560 × 1440 | × 2.81: 2250 × 1440 |
-| An 800 × 512 window | × 1 |
+| 1280 × 720 | × 1, fills it |
+| 1920 × 1080 | × 1.5, fills it |
+| 2560 × 1440 | × 2, fills it |
+| 3840 × 2160 | × 3, fills it |
+| Steam Deck, 1280 × 800 | × 1, thin bars top and bottom |
+| 1600 × 900 | × 1.25, fills it (sprites slightly soft) |
 
-- Why: whole steps only, the Deck's 1280 × 800 fits × 1, a third of the
-  screen. The fraction softens edges by at most one screen pixel.
+- Why: the old screen's shape (25 : 16) fit no common screen. Most
+  screens, TVs, itch.io's 1280 × 720 player, trailers and store pictures
+  are 16:9; 720p, 1080p and 4K are the sizes players have.
 - The same for every player: **no Options row** yet (a player's own
   pick of whole steps is engine ticket 3240's setting).
 - Not on the Playdate, which shows its own screen 1:1.

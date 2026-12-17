@@ -78,7 +78,8 @@ page goes public, tell Nick to send it (his itch.io profile,
 5. Tell the session the project URL (e.g. `https://<user>.itch.io/<game>`).
 6. After the first push: on the project's edit page, tick **"This file will be
    played in the browser"** for the `web` upload, set the embed size to
-   1600×1024 (or "click to launch in fullscreen"), and save.
+   1280×720, the game's 16:9 shape (ticket 0267), or "click to launch in
+   fullscreen", and save.
 
 ## Implementation steps
 

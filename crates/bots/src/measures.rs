@@ -380,12 +380,7 @@ mod tests {
         ]));
         let events = battle
             .state
-            .apply(&Command::Act {
-                unit: UnitId(1),
-                dest: crate::testkit::tile(5),
-                action: attack(3),
-                mount: None,
-            })
+            .apply(&Command::act(UnitId(1), crate::testkit::tile(5), attack(3)))
             .unwrap();
         battle.measures.observe(&battle.state, &events);
         let exp = events.iter().find_map(|e| match e {

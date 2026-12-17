@@ -1,6 +1,6 @@
 ---
 name: run-gates
-description: This game's local quality gates before pushing — `cargo xtask gates`, which runs the gates the diff needs as CI's own filter decides (`--full` every one, to reproduce a CI failure), its summary naming HEAD for the PR body, the pre-push hook, what each gate means here (content, the WASM, Playdate and no-std builds, the pins, the skill pack), hermetic tests and the private-assets tests — and its CI's mutation testing. Use before every commit you intend to push, and whenever CI fails and you need to reproduce it. Not for what the gates every Shuyi game runs mean, lint's findings or snapshots in general (shuyi-gates), or for writing tests (shuyi-test).
+description: Use when about to push a commit, or when CI fails and you need to reproduce it. Covers `cargo xtask gates` (`--full` for every gate), the pre-push hook, what each gate means in this game, the private-assets tests and CI's mutation testing. Not for what every Shuyi game's gates, lint or snapshots mean (shuyi-gates) or writing tests (shuyi-test).
 metadata:
   version: "2.0"
 ---
@@ -28,7 +28,10 @@ for that diff (0145, from engine#2054). Its closing summary names `HEAD`:
 **paste it into the PR body** after the last commit you push. The
 pre-push hook (`git config core.hooksPath scripts/git-hooks`) runs
 `--fast`: fmt, typos, `ticket-lint --pr-branch` (archive the ticket
-before pushing its branch), `check-mentions` on the last subject and
+before pushing its branch), `id-check --local` (1506: a ticket or ADR
+number an open PR or the local `origin/main` already holds fails; renumber
+with `cargo xtask next-id`; it passes with a note when `gh` is missing or
+offline), `check-mentions` on the last subject and
 `push-guard` (ticket 0197): it refuses a push to a branch whose PR has
 merged or with the local engine checkout on (`cargo xtask engine
 --off`), warns when a stacked PR's base has merged (retarget it to
@@ -49,8 +52,12 @@ merged or with the local engine checkout on (`cargo xtask engine
   trips it, the `engine-friction` skill's *Sweep*); `pr-size` warns past
   ~3,000 (ADR-0101).
 - **shuyi-checks**: no hard-coded key (keyboard-input skill) or literal
-  screen text (ADR-0045); the skill pack is the pin's (ADR-0097); every
-  target fits (0138, 0140); `app-info` (1199); the rules crate's fence.
+  screen text (ADR-0045); the skill pack is the pin's (ADR-0097);
+  `play.ron`'s scenarios pass (`cargo shuyi verify`, 1493: a failure
+  names the scenario, the value found and the frame; CI's log shows only
+  the scenario and the expectation, ADR-0117, so run it here for the
+  rest); every target fits (0138, 0140); `app-info` (1199); the rules
+  crate's fence.
 - **no-std, playdate, wasm**: the Playdate builds (ADR-0070, 1031, 1055)
   and the web build; CI also packs the device game and the web package.
 - **CI only** (`--list` says why): export, bench, SonarCloud, zizmor, and
@@ -116,14 +123,12 @@ the result in a build:
 
 ```bash
 cargo test -p trpg-content --features private-assets --test it private_assets::
-cargo test -p trpg-tools --features private-assets the_readme_s_shots
 cargo run -p trpg-app --features private-assets
 ```
 
-The second checks the README's stills, `shuyi.ron`'s shots (ticket
-1389): run it too after a change they show (the title, the lead select,
-Chapter 1's battle and scene, Options, Key bindings), and when it fails
-remake them as `docs/img/README.md` says.
+The README has no pictures of the game (ADR-0146), so no test checks
+them. `check-leaks`, in the tickets' checks, refuses a tracked picture
+outside `assets/`, `assets-test/`, `assets-src/` and `crates/app/icon/`.
 
 ## Snapshots (insta)
 
@@ -165,9 +170,9 @@ cargo mutants --in-diff "$TEMP/pr.diff" --list
 For each mutant in code this change added, name the test assertion that
 fails under it (`replace f -> bool with true`: the assert that `f` is
 false for some input). One you can't name is a missed mutant in CI: add
-the assertion before pushing. A new guard, negation or comparison in
-`crates/ui/src/screens/battle/mod.rs` or `battle/glyph.rs` (9 of about 30
-misses in the 2026-11-28 retro) gets a unit test in that module's tests.
+the assertion before pushing. Check the three usual misses first: a size
+or offset term needs a fixture where it is non-zero; every new error
+variant or match arm gets a case; a flipped `&&`/`||` or `>`/`>=`.
 Push tests for misses only after `mutants (diff)` has reported every
 shard, fixing every `MISSED` line in one push (tickets 0199, 1429).
 CI runs the tests with `cargo-nextest`, which does not run doc tests: a

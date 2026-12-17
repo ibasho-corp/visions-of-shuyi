@@ -41,8 +41,14 @@ fn long_line() -> String {
 #[test]
 fn the_picture_look_keeps_the_side_panel_off_the_help_bar() {
     let c = framed_ctx();
-    assert_eq!(SIDE_PANEL_FRAMED, Rect::new(70, 1, 30, 28));
-    assert_eq!(MAP_BOXES_FRAMED, Rect::new(1, 1, 67, 28));
+    assert_eq!(
+        SIDE_PANEL_FRAMED,
+        Rect::new(MAP_VIEW.w, 1, 30, MAP_VIEW.h - 2)
+    );
+    assert_eq!(
+        MAP_BOXES_FRAMED,
+        Rect::new(1, 1, MAP_VIEW.w - 3, MAP_VIEW.h - 2)
+    );
     assert_eq!(side_panel(&c), SIDE_PANEL_FRAMED);
     assert_eq!(map_boxes(&c), MAP_BOXES_FRAMED);
     let glyphs = crate::screen::tests::ctx();
@@ -180,6 +186,7 @@ fn the_tip_and_lesson_boxes_keep_apart() {
             how: Vec::new(),
             close: "x".into(),
             picture: None,
+            tucked: None,
         });
     });
     assert_apart(&tip, &[]);
@@ -197,6 +204,7 @@ fn the_tip_and_lesson_boxes_keep_apart() {
                 progress: "0 of 1 done".into(),
                 clear_of,
                 picture: None,
+                tucked: None,
             });
         });
         assert_apart(&lesson, &[]);

@@ -1,0 +1,463 @@
+---
+source: crates/ui/tests/it/map_zoom.rs
+expression: h.snapshot_of(MAP_VIEW)
+---
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                      ┌────────┐                                                                  
+                                                      │ Attack │                                                                  
+                                                      │ Arts   │                                                                  
+                                                      │ Skill  │                                                                  
+                                                      │ Item   │                                                                  
+                                                      │ Equip  │                                                                  
+                                                      │ Wait   │                                                                  
+                                                      └────────┘                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+--- colours ---
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabeeeeeeeebaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+--- legend ---
+a = fg:text bg:black
+b = fg:panel_border bg:panel_bg
+c = fg:text_dim bg:panel_bg
+d = fg:text bg:panel_bg
+e = fg:panel_bg bg:panel_border_focus
+--- overlays ---
+under sprite 40,8 96x96  tilesets/test.png 24,24 24x24
+under sprite 136,8 96x96  tilesets/test.png 24,24 24x24
+under sprite 232,8 96x96  tilesets/test.png 0,24 24x24
+under sprite 328,8 96x96  tilesets/test.png 0,24 24x24
+under sprite 424,8 96x96  tilesets/test.png 0,0 24x24
+under sprite 520,8 96x96  tilesets/test.png 0,0 24x24
+under sprite 616,8 96x96  tilesets/test.png 24,0 24x24
+under sprite 712,8 96x96  tilesets/test.png 24,0 24x24
+under sprite 808,8 96x96  tilesets/test.png 24,0 24x24
+under sprite 904,8 96x96  tilesets/test.png 96,0 24x24
+under sprite 40,104 96x96  tilesets/test.png 24,24 24x24
+under sprite 136,104 96x96  tilesets/test.png 0,24 24x24
+under sprite 232,104 96x96  tilesets/test.png 0,24 24x24
+under sprite 328,104 96x96  tilesets/test.png 48,0 24x24
+under sprite 424,104 96x96  tilesets/test.png 48,0 24x24
+under sprite 520,104 96x96  tilesets/test.png 24,0 24x24
+under sprite 616,104 96x96  tilesets/test.png 24,0 24x24
+under sprite 712,104 96x96  tilesets/test.png 24,0 24x24
+under sprite 808,104 96x96  tilesets/test.png 0,0 24x24
+under sprite 904,104 96x96  tilesets/test.png 0,0 24x24
+under sprite 40,200 96x96  tilesets/test.png 0,0 24x24
+under sprite 136,200 96x96  tilesets/test.png 0,24 24x24
+under sprite 232,200 96x96  tilesets/test.png 0,24 24x24
+under sprite 328,200 96x96  tilesets/test.png 0,0 24x24
+under sprite 424,200 96x96  tilesets/test.png 24,0 24x24
+under sprite 520,200 96x96  tilesets/test.png 0,0 24x24
+under sprite 616,200 96x96  tilesets/test.png 0,0 24x24
+under sprite 712,200 96x96  tilesets/test.png 0,0 24x24
+under sprite 808,200 96x96  tilesets/test.png 0,0 24x24
+under sprite 904,200 96x96  tilesets/test.png 0,0 24x24
+under sprite 40,296 96x96  tilesets/test.png 0,0 24x24
+under sprite 136,296 96x96  tilesets/test.png 0,0 24x24
+under sprite 232,296 96x96  tilesets/test.png 24,0 24x24
+under sprite 328,296 96x96  tilesets/test.png 24,0 24x24
+under sprite 424,296 96x96  tilesets/test.png 24,0 24x24 clip=424,296 96x72
+under sprite 424,296 96x96  tilesets/test.png 24,0 24x24 clip=424,368 8x24
+under sprite 424,296 96x96  tilesets/test.png 24,0 24x24 clip=512,368 8x24
+under sprite 520,296 96x96  tilesets/test.png 0,0 24x24
+under sprite 616,296 96x96  tilesets/test.png 0,0 24x24
+under sprite 712,296 96x96  tilesets/test.png 0,0 24x24
+under sprite 808,296 96x96  tilesets/test.png 0,0 24x24
+under sprite 904,296 96x96  tilesets/test.png 48,48 24x24
+under sprite 40,392 96x96  tilesets/test.png 0,0 24x24
+under sprite 136,392 96x96  tilesets/test.png 96,0 24x24
+under sprite 232,392 96x96  tilesets/test.png 24,0 24x24
+under sprite 328,392 96x96  tilesets/test.png 0,0 24x24
+under sprite 424,392 96x96  tilesets/test.png 0,0 24x24 clip=424,392 8x96
+under sprite 424,392 96x96  tilesets/test.png 0,0 24x24 clip=512,392 8x96
+under sprite 520,392 96x96  tilesets/test.png 48,24 24x24
+under sprite 616,392 96x96  tilesets/test.png 0,0 24x24
+under sprite 712,392 96x96  tilesets/test.png 0,0 24x24
+under sprite 808,392 96x96  tilesets/test.png 0,0 24x24
+under sprite 904,392 96x96  tilesets/test.png 48,48 24x24
+under sprite 40,488 96x96  tilesets/test.png 96,0 24x24
+under sprite 136,488 96x96  tilesets/test.png 96,0 24x24
+under sprite 232,488 96x96  tilesets/test.png 24,0 24x24
+under sprite 328,488 96x96  tilesets/test.png 0,0 24x24
+under sprite 424,488 96x96  tilesets/test.png 0,0 24x24 clip=424,496 96x88
+under sprite 424,488 96x96  tilesets/test.png 0,0 24x24 clip=424,488 8x8
+under sprite 424,488 96x96  tilesets/test.png 0,0 24x24 clip=512,488 8x8
+under sprite 520,488 96x96  tilesets/test.png 0,0 24x24
+under sprite 616,488 96x96  tilesets/test.png 0,0 24x24
+under sprite 712,488 96x96  tilesets/test.png 0,0 24x24
+under sprite 808,488 96x96  tilesets/test.png 0,0 24x24
+under sprite 904,488 96x96  tilesets/test.png 48,48 24x24
+under sprite 40,584 96x96  tilesets/test.png 96,0 24x24
+under sprite 136,584 96x96  tilesets/test.png 120,0 24x24
+under sprite 232,584 96x96  tilesets/test.png 24,0 24x24
+under sprite 328,584 96x96  tilesets/test.png 0,0 24x24
+under sprite 424,584 96x96  tilesets/test.png 0,0 24x24
+under sprite 520,584 96x96  tilesets/test.png 0,0 24x24
+under sprite 616,584 96x96  tilesets/test.png 0,0 24x24
+under sprite 712,584 96x96  tilesets/test.png 0,0 24x24
+under sprite 808,584 96x96  tilesets/test.png 0,0 24x24
+under sprite 904,584 96x96  tilesets/test.png 48,48 24x24
+over  sprite 712,-4 96x96  tilesets/test.png 24,192 24x24 solid=enemy clip=712,8 96x84
+over  sprite 712,4 96x96  tilesets/test.png 24,192 24x24 solid=enemy clip=712,8 96x92
+over  sprite 708,0 96x96  tilesets/test.png 24,192 24x24 solid=enemy clip=708,8 96x88
+over  sprite 716,0 96x96  tilesets/test.png 24,192 24x24 solid=enemy clip=716,8 96x88
+over  sprite 712,0 96x96  tilesets/test.png 24,192 24x24 clip=712,8 96x88
+over  sprite 808,92 96x96  tilesets/test.png 0,120 24x24 solid=enemy
+over  sprite 808,100 96x96  tilesets/test.png 0,120 24x24 solid=enemy
+over  sprite 804,96 96x96  tilesets/test.png 0,120 24x24 solid=enemy clip=804,104 4x88
+over  sprite 804,96 96x96  tilesets/test.png 0,120 24x24 solid=enemy clip=808,96 92x96
+over  sprite 812,96 96x96  tilesets/test.png 0,120 24x24 solid=enemy
+over  sprite 808,96 96x96  tilesets/test.png 0,120 24x24
+over  sprite 232,284 96x96  tilesets/test.png 24,96 24x24 solid=player_outline
+over  sprite 232,292 96x96  tilesets/test.png 24,96 24x24 solid=player_outline
+over  sprite 228,288 96x96  tilesets/test.png 24,96 24x24 solid=player_outline
+over  sprite 236,288 96x96  tilesets/test.png 24,96 24x24 solid=player_outline
+over  sprite 232,288 96x96  tilesets/test.png 24,96 24x24
+over  sprite 712,284 96x96  tilesets/test.png 0,120 24x24 solid=enemy
+over  sprite 712,292 96x96  tilesets/test.png 0,120 24x24 solid=enemy
+over  sprite 708,288 96x96  tilesets/test.png 0,120 24x24 solid=enemy
+over  sprite 716,288 96x96  tilesets/test.png 0,120 24x24 solid=enemy
+over  sprite 712,288 96x96  tilesets/test.png 0,120 24x24
+over  sprite 328,380 96x96  tilesets/test.png 168,120 24x24 solid=player_outline
+over  sprite 328,388 96x96  tilesets/test.png 168,120 24x24 solid=player_outline
+over  sprite 324,384 96x96  tilesets/test.png 168,120 24x24 solid=player_outline clip=324,392 4x88
+over  sprite 324,384 96x96  tilesets/test.png 168,120 24x24 solid=player_outline clip=328,384 92x96
+over  sprite 332,384 96x96  tilesets/test.png 168,120 24x24 solid=player_outline
+over  sprite 328,384 96x96  tilesets/test.png 168,120 24x24
+over  sprite 424,476 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=424,496 96x76
+over  sprite 424,476 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=424,476 8x20
+over  sprite 424,476 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=512,476 8x20
+over  sprite 424,484 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=424,496 96x84
+over  sprite 424,484 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=424,484 8x12
+over  sprite 424,484 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=512,484 8x12
+over  sprite 420,480 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=420,488 4x88
+over  sprite 420,480 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=424,496 92x80
+over  sprite 420,480 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=424,480 8x16
+over  sprite 420,480 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=512,480 4x16
+over  sprite 428,480 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=428,496 96x80
+over  sprite 428,480 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=428,480 4x16
+over  sprite 428,480 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=512,480 12x16
+over  sprite 424,480 96x96  tilesets/test.png 120,144 24x24 clip=424,496 96x80
+over  sprite 424,480 96x96  tilesets/test.png 120,144 24x24 clip=424,480 8x16
+over  sprite 424,480 96x96  tilesets/test.png 120,144 24x24 clip=512,480 8x16
+over  sprite 328,476 96x96  tilesets/test.png 48,168 24x24 solid=player_outline clip=328,488 96x84
+over  sprite 328,484 96x96  tilesets/test.png 48,168 24x24 solid=player_outline clip=328,488 96x92
+over  sprite 324,480 96x96  tilesets/test.png 48,168 24x24 solid=player_outline clip=324,488 96x88
+over  sprite 332,480 96x96  tilesets/test.png 48,168 24x24 solid=player_outline clip=332,488 96x88
+over  sprite 328,480 96x96  tilesets/test.png 48,168 24x24 clip=328,488 96x88
+over  sprite 808,572 96x96  tilesets/test.png 48,144 24x24 solid=enemy
+over  sprite 808,580 96x96  tilesets/test.png 48,144 24x24 solid=enemy
+over  sprite 804,576 96x96  tilesets/test.png 48,144 24x24 solid=enemy
+over  sprite 812,576 96x96  tilesets/test.png 48,144 24x24 solid=enemy
+over  sprite 808,576 96x96  tilesets/test.png 48,144 24x24
+over  332,480 88x8  hp_high
+over  428,576 88x8  hp_high
+over  236,384 88x8  hp_high
+over  812,192 88x8  hp_high
+over  716,384 88x8  hp_high
+over  716,96 88x8  hp_high
+over  812,672 88x8  hp_high
+over  332,576 88x8  hp_high
+over  sprite -44,-16 128x128  effects/test_drift.png 96,0 32x32 clip=40,8 44x104
+over  sprite 84,-16 128x128  effects/test_drift.png 96,0 32x32 clip=84,8 128x104
+over  sprite 212,-16 128x128  effects/test_drift.png 96,0 32x32 clip=212,8 128x104
+over  sprite 340,-16 128x128  effects/test_drift.png 96,0 32x32 clip=340,8 128x104
+over  sprite 468,-16 128x128  effects/test_drift.png 96,0 32x32 clip=468,8 128x104
+over  sprite 596,-16 128x128  effects/test_drift.png 96,0 32x32 clip=596,8 128x104
+over  sprite 724,-16 128x128  effects/test_drift.png 96,0 32x32 clip=724,8 128x104
+over  sprite 852,-16 128x128  effects/test_drift.png 96,0 32x32 clip=852,8 128x104
+over  sprite 980,-16 128x128  effects/test_drift.png 96,0 32x32 clip=980,8 20x104
+over  sprite -44,112 128x128  effects/test_drift.png 96,0 32x32 clip=40,112 44x128
+over  sprite 84,112 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 212,112 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 340,112 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 468,112 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 596,112 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 724,112 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 852,112 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 980,112 128x128  effects/test_drift.png 96,0 32x32 clip=980,112 20x128
+over  sprite -44,240 128x128  effects/test_drift.png 96,0 32x32 clip=40,240 44x128
+over  sprite 84,240 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 212,240 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 340,240 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 468,240 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 596,240 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 724,240 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 852,240 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 980,240 128x128  effects/test_drift.png 96,0 32x32 clip=980,240 20x128
+over  sprite -44,368 128x128  effects/test_drift.png 96,0 32x32 clip=40,368 44x128
+over  sprite 84,368 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 212,368 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 340,368 128x128  effects/test_drift.png 96,0 32x32 clip=340,368 92x128
+over  sprite 468,368 128x128  effects/test_drift.png 96,0 32x32 clip=512,368 84x128
+over  sprite 596,368 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 724,368 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 852,368 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 980,368 128x128  effects/test_drift.png 96,0 32x32 clip=980,368 20x128
+over  sprite -44,496 128x128  effects/test_drift.png 96,0 32x32 clip=40,496 44x128
+over  sprite 84,496 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 212,496 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 340,496 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 468,496 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 596,496 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 724,496 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 852,496 128x128  effects/test_drift.png 96,0 32x32
+over  sprite 980,496 128x128  effects/test_drift.png 96,0 32x32 clip=980,496 20x128
+over  sprite -44,624 128x128  effects/test_drift.png 96,0 32x32 clip=40,624 44x56
+over  sprite 84,624 128x128  effects/test_drift.png 96,0 32x32 clip=84,624 128x56
+over  sprite 212,624 128x128  effects/test_drift.png 96,0 32x32 clip=212,624 128x56
+over  sprite 340,624 128x128  effects/test_drift.png 96,0 32x32 clip=340,624 128x56
+over  sprite 468,624 128x128  effects/test_drift.png 96,0 32x32 clip=468,624 128x56
+over  sprite 596,624 128x128  effects/test_drift.png 96,0 32x32 clip=596,624 128x56
+over  sprite 724,624 128x128  effects/test_drift.png 96,0 32x32 clip=724,624 128x56
+over  sprite 852,624 128x128  effects/test_drift.png 96,0 32x32 clip=852,624 128x56
+over  sprite 980,624 128x128  effects/test_drift.png 96,0 32x32 clip=980,624 20x56
+over  752,340 16x16  black
+over  748,336 12x16  black
+over  744,336 16x16  black
+over  740,332 12x16  black
+over  736,332 16x16  black
+over  732,328 12x16  black
+over  728,328 16x16  black
+over  724,324 12x16  black
+over  720,324 16x16  black
+over  716,320 12x16  black
+over  708,320 20x16  black
+over  708,320 12x16  black
+over  704,316 12x16  black
+over  700,316 16x16  black
+over  696,312 12x16  black
+over  688,312 20x16  black
+over  684,312 16x16  black
+over  680,308 12x16  black
+over  672,308 20x16  black
+over  668,308 16x16  black
+over  664,304 12x16  black
+over  656,304 20x16  black
+over  648,304 20x16  black
+over  640,304 20x16  black
+over  636,304 16x16  black
+over  632,300 12x16  black
+over  624,300 20x16  black
+over  616,300 20x16  black
+over  612,300 16x16  black
+over  608,300 16x16  black
+over  604,304 12x16  black
+over  596,304 20x16  black
+over  588,304 20x16  black
+over  580,304 20x16  black
+over  576,304 16x16  black
+over  572,308 12x16  black
+over  564,308 20x16  black
+over  560,308 16x16  black
+over  556,312 12x16  black
+over  548,312 20x16  black
+over  544,312 16x16  black
+over  540,316 12x16  black
+over  536,316 16x16  black
+over  532,320 12x16  black
+over  524,320 20x16  black
+over  520,320 16x16  black
+over  516,324 12x16  black
+over  516,324 12x16  black
+over  512,328 12x16  black
+over  508,328 16x16  black
+over  504,332 12x16  black
+over  500,332 16x16  black
+over  496,336 12x16  black
+over  492,336 16x16  black
+over  488,340 12x16  black
+over  484,340 16x16  black
+over  480,344 12x16  black
+over  480,344 12x16  black
+over  476,348 12x16  black
+over  472,352 12x16  black
+over  468,352 16x16  black
+over  464,356 12x12  black
+over  460,356 16x12  black
+over  456,360 12x8  black
+over  456,360 12x8  black
+over  452,364 12x4  black
+over  428,380 4x16  black
+over  424,384 8x16  black
+over  424,384 8x16  black
+over  420,392 12x16  black
+over  416,392 16x16  black
+over  412,396 12x16  black
+over  412,396 12x16  black
+over  408,400 12x16  black
+over  404,404 12x16  black
+over  404,404 12x16  black
+over  400,408 12x16  black
+over  396,412 12x16  black
+over  396,412 12x16  black
+over  392,416 12x16  black
+over  388,420 12x16  black
+over  388,404 12x12  black
+over  388,408 16x12  black
+over  388,412 20x12  black
+over  384,416 28x12  black
+over  384,420 32x12  black
+over  380,424 12x12  black
+over  756,344 8x8  enemy
+over  752,340 4x8  enemy
+over  748,340 8x8  enemy
+over  744,336 4x8  enemy
+over  740,336 8x8  enemy
+over  736,332 4x8  enemy
+over  732,332 8x8  enemy
+over  728,328 4x8  enemy
+over  724,328 8x8  enemy
+over  720,324 4x8  enemy
+over  712,324 12x8  enemy
+over  712,324 4x8  enemy
+over  708,320 4x8  enemy
+over  704,320 8x8  enemy
+over  700,316 4x8  enemy
+over  692,316 12x8  enemy
+over  688,316 8x8  enemy
+over  684,312 4x8  enemy
+over  676,312 12x8  enemy
+over  672,312 8x8  enemy
+over  668,308 4x8  enemy
+over  660,308 12x8  enemy
+over  652,308 12x8  enemy
+over  644,308 12x8  enemy
+over  640,308 8x8  enemy
+over  636,304 4x8  enemy
+over  628,304 12x8  enemy
+over  620,304 12x8  enemy
+over  616,304 8x8  enemy
+over  612,304 8x8  enemy
+over  608,308 4x8  enemy
+over  600,308 12x8  enemy
+over  592,308 12x8  enemy
+over  584,308 12x8  enemy
+over  580,308 8x8  enemy
+over  576,312 4x8  enemy
+over  568,312 12x8  enemy
+over  564,312 8x8  enemy
+over  560,316 4x8  enemy
+over  552,316 12x8  enemy
+over  548,316 8x8  enemy
+over  544,320 4x8  enemy
+over  540,320 8x8  enemy
+over  536,324 4x8  enemy
+over  528,324 12x8  enemy
+over  524,324 8x8  enemy
+over  520,328 4x8  enemy
+over  520,328 4x8  enemy
+over  516,332 4x8  enemy
+over  512,332 8x8  enemy
+over  508,336 4x8  enemy
+over  504,336 8x8  enemy
+over  500,340 4x8  enemy
+over  496,340 8x8  enemy
+over  492,344 4x8  enemy
+over  488,344 8x8  enemy
+over  484,348 4x8  enemy
+over  484,348 4x8  enemy
+over  480,352 4x8  enemy
+over  476,356 4x8  enemy
+over  472,356 8x8  enemy
+over  468,360 4x8  enemy
+over  464,360 8x8  enemy
+over  460,364 4x4  enemy
+over  460,364 4x4  enemy
+over  428,388 4x8  enemy
+over  428,388 4x8  enemy
+over  424,396 4x8  enemy
+over  420,396 8x8  enemy
+over  416,400 4x8  enemy
+over  416,400 4x8  enemy
+over  412,404 4x8  enemy
+over  408,408 4x8  enemy
+over  408,408 4x8  enemy
+over  404,412 4x8  enemy
+over  400,416 4x8  enemy
+over  400,416 4x8  enemy
+over  396,420 4x8  enemy
+over  392,424 4x8  enemy
+over  392,408 4x4  enemy
+over  392,412 8x4  enemy
+over  392,416 12x4  enemy
+over  388,420 20x4  enemy
+over  388,424 24x4  enemy
+over  384,428 4x4  enemy
+over  748,244 20x44  black
+over  752,248 12x24  text_highlight
+over  752,276 12x8  text_highlight

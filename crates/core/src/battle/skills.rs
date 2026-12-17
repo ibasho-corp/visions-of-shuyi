@@ -1,6 +1,75 @@
 //! The battle's skill rules (ticket 0311): combat actives, non-combat
 //! actives, skill bonuses in combat, moves after an attack and timed-effect
-//! expiry. The rules are in the parent module's docs.
+//! expiry. The rules are below.
+//!
+//! # Rules
+//!
+//! **Skills** ([`crate::skill`] has the skill rules):
+//! - **Passives** of both sides, the **timed effects** on them, and the
+//!   **ally auras** of other allied units (green ones too) in reach feed
+//!   each combat: [`CombatMods`] and stat
+//!   bonuses on its [`CombatantInput`], so the forecast shows them. Stat
+//!   bonuses from skills count in combat only and may pass the hard ceilings. "Moved"
+//!   conditions count the tiles of the attacker's path; a unit attacked
+//!   has moved 0.
+//! - **Combat actives** are an option of an attack
+//!   ([`UnitAction::Attack`](super::UnitAction::Attack)'s `active`, paid from the attacking weapon)
+//!   or of an attack spell's cast ([`UnitAction::Cast`](super::UnitAction::Cast)'s `active`: spell
+//!   actives, paid with 1 extra use). The unit must be able to
+//!   [use](Unit::usable_active) it, the attack must suit it
+//!   ([`WeaponReq`](crate::skill::WeaponReq)) and the cost must be payable
+//!   ([`check_cost`]). Events:
+//!   [`Event::SkillUsed`], then the payment ([`Event::DurabilitySpent`] or
+//!   [`Event::SpellUsesChanged`]), then the combat. Its bonuses count in
+//!   this combat; a stance rider counts in it too if its
+//!   [`this_combat`](crate::skill::Stance::this_combat) says so (once), and
+//!   is then applied ([`Event::EffectApplied`]) if the user still stands; a drain
+//!   heals the user after the combat ([`Event::Healed`]). A weapon the
+//!   payment brought to 0 breaks after the combat ([`Event::ItemBroke`],
+//!   before anyone falls).
+//! - **Other actives** ([`UnitAction::UseSkill`](super::UnitAction::UseSkill)) spend one of their own
+//!   **uses per battle** ([`SkillCost::Uses`],
+//!   [`Event::SkillUsesChanged`]): no weapon is needed and no durability
+//!   is spent, and with no use left they are refused
+//!   ([`CostError::NoUsesLeft`]). Every unit's uses are filled at battle
+//!   start ([`Unit::prepare_for_battle`]). One whose data still costs
+//!   durability is paid from the **equipped** weapon (so a unit with a
+//!   spell or nothing equipped can't use it). They end the action: a buff
+//!   on the user or on the other
+//!   allied units in reach of `dest` ([`Event::EffectApplied`] each; none
+//!   in reach: refused), a heal of the wounded other allied units in reach
+//!   by `Mag + power` + [`heal_bonus`] (none wounded: refused), or
+//!   **Shove**. Area actives
+//!   never include the user (*Claude's starting rule*).
+//! - **Shove** pushes a hostile unit adjacent to `dest` 1 tile straight
+//!   away from it ([`Event::Pushed`]). If that tile is off the map, holds
+//!   a unit or can't be entered by the target, the target **stays** and
+//!   takes the skill's collision damage (Nick). Pushed into a burning tile
+//!   (`magic.md`), it takes the collision damage and lands on the nearest
+//!   free tile it can stand on: the first free neighbour of the burning
+//!   tile in [`Dir::ALL`](crate::geom::Dir::ALL) order (its own tile is
+//!   one, so it never lands further away). A unit it is pushed into takes
+//!   the same damage ([`Event::CollisionDamage`]). Collisions can make
+//!   either unit fall ([`Event::UnitFell`], pushed unit first; Nick).
+//! - **Moving after an attack** (`turn-structure.md`): after an attack
+//!   with a post-action move (Vault, Swoop), if the unit still stands
+//!   and has somewhere to go, it is offered the move
+//!   ([`Event::MoveAfterOffered`], instead of `UnitActed`) and chooses it
+//!   after seeing the combat (Nick): [`Command::MoveAfter`](super::Command::MoveAfter) to a tile within
+//!   that many steps through empty tiles it can enter
+//!   ([`BattleState::move_after_tiles`]), or to stay. Until then every
+//!   other command is refused ([`CommandError::MoveAfterPending`]). The
+//!   move ends its action ([`Event::UnitMoved`], [`Event::UnitActed`]).
+//! - **Timed effects** end at the start of their
+//!   [`until`](crate::skill::TimedEffect::until) phase, right after its
+//!   burn-outs, even if that phase is then skipped
+//!   ([`Event::EffectExpired`]).
+//! - **Heal spells** and Sanctuary restore the caster's passives'
+//!   [`heal_bonus`] more (White Magic; Nick).
+//! - **Who uses them**: player units, enemy [bosses](crate::unit::Role::Boss) and
+//!   green units that aren't [non-combat](crate::unit::Role::Noncombatant) ones; any
+//!   other unit is refused actives and arts
+//!   ([`CommandError::ArtsNotAllowed`]; `combat-arts.md`).
 
 use crate::prelude::*;
 

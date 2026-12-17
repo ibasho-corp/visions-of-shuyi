@@ -1,6 +1,6 @@
 ---
 name: shuyi-import-art
-description: Bring art and maps made in other tools into a game on Shuyi Engine and check what they read as. Tiled and LDtk maps and Aseprite sheets aren't read by the engine yet. This skill says what is read today (PNG pictures, palettes, font atlases, the `.map` grid format) and how `cargo shuyi import` checks a file. Use when adding a picture, a tileset, a map or a font to a game, or when a file's errors need reading. Not for drawing a screen (shuyi-screen) or animating sprites (shuyi-animate).
+description: Use when adding a picture, a tileset, a map or a font to a game, or when a file's errors need reading. Covers what the engine reads today (PNG pictures, palettes, font atlases, `.map` grids) and how `cargo shuyi import` checks a file. Not for drawing a screen (shuyi-screen) or animating sprites (shuyi-animate).
 license: MIT OR Apache-2.0
 metadata:
   version: "1.0"
@@ -41,6 +41,7 @@ unless the person who asked for the game wants one.
 | a language's own picture | a copy at the same path in the language's folder, `lang/<tag>/files/<path>` (`lang/ja/files/title/end.png`), for a picture with words in it; a screen draws `ctx.localized("lang", path, …)` each frame |
 | a palette | the palette file, `files/palette.ron`: colours by name |
 | a font atlas | `files/font/atlas.ron` and its `.png`, made from BDF fonts by `cargo shuyi font-atlas` (a TTF or OTF too, drawn at `--px <n>` pixels per em, its cell its widest advance unless `--cell <w>x<h>` pins it), with every character the game's text uses that the font has; `--wide <font.bdf>` adds Japanese or Chinese ones, two cells wide, from a font twice as wide, and `--wide <set>=<font.bdf>` a named set a pack's `lang.ron` draws from (`wide_font`), one a language; `cargo shuyi check` names one the atlas lacks |
+| a proportional font | for text runs off the grid (`GlyphBuffer::add_text`): a BMFont `.fnt` in its text form and its pages, or the RON form `cargo shuyi text-font --px <n>` bakes from a TTF or OTF (`fonts/ui.ron` and `fonts/ui_0.png`); named by id, its path without the extension (`fonts/ui`), its pages in the image table beside it; loaded with `FontTable::load` and handed to screens by `GameData::fonts`; the font atlas joins it with `FontTable::insert_cells` |
 | a grid map | the `.map` text format: a RON header, a `---` line, one character a tile (a stage's own format, registered by its tools) |
 | sounds and music | `.wav` and `.ogg`, and the audio manifest |
 | text and talk | the language files, `.dlg` scenes (`shuyi-dialogue`) |

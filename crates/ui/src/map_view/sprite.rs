@@ -261,7 +261,10 @@ pub(crate) mod tests {
 
     /// A buffer the size of the console, every cell `fill()`.
     pub(crate) fn blank() -> GlyphBuffer {
-        GlyphBuffer::new(100, 32, fill())
+        GlyphBuffer::with_spec(
+            <crate::console::ConsoleSpec as crate::console::ConsoleSizes>::PC,
+            fill(),
+        )
     }
 
     pub(crate) fn fill() -> Cell {
@@ -604,7 +607,7 @@ pub(crate) mod tests {
             ("sprite_units", Some("test_units"))
         );
         assert_eq!(skin(&c).tileset_id(), Some("test"));
-        // The glyph skin's tiles: 16 × 16 px, 35 × 30 in the map area.
+        // The glyph skin's tiles: 16 × 16 px, 42 × 30 in the map area.
         assert_eq!(s.tile_size(), (16, 16));
         assert_eq!(
             s.view_tiles(MAP_VIEW),
@@ -750,6 +753,29 @@ pub(crate) mod tests {
             for item in buf.items() {
                 let seen = item.visible();
                 prop_assert_eq!(seen.intersect(&px), Some(seen), "{:?} in {:?}", item, area);
+            }
+        }
+
+        /// Ticket 1522: whatever the scene, at either zoom every picture
+        /// the skin paints (ground, trees, units, their marks, the edge
+        /// arrows) is its art times the zoom, so a pixel of the art is a
+        /// whole number of screen pixels on a 1920 × 1080 screen, where the
+        /// console is drawn 1.5 times: six at 4×, three at 2×.
+        #[test]
+        fn every_picture_is_its_art_times_the_zoom(
+            scene in any_scene(),
+            zoom in prop::sample::select(MapZoom::ALL.to_vec()),
+        ) {
+            let c = ctx();
+            let mut buf = blank();
+            let skin = zoomed(with_walking_brigand(&c, &with_lord(&skin(&c))), zoom);
+            skin.paint(&c, &scene, MAP_VIEW, &mut buf);
+            let f = zoom.factor();
+            // An even zoom: 1.5 times it is whole.
+            prop_assert_eq!(f % 2, 0);
+            for sprite in buf.sprites() {
+                let (w, h) = (sprite.dest.w, sprite.dest.h);
+                prop_assert_eq!((w, h), (sprite.src.w * f, sprite.src.h * f), "{:?}", sprite);
             }
         }
 

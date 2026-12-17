@@ -11,8 +11,9 @@ use crate::color::UiColor;
 use crate::glyph_buffer::{Cell, GlyphBuffer};
 use crate::input::Action;
 use crate::screen::{Ctx, FrameInput, Screen, Shuyi, Transition};
-use crate::screens::print_centered;
-use crate::widgets::help::{help_line, key_name};
+use crate::screens::print_centered_styled;
+use crate::widgets::help::{help_line_styled, key_name};
+use shuyi_ui::text::StyledText;
 
 /// The cinematic played: `assets-test/cinematics/test.ron`.
 pub const TEST_CINEMATIC: &str = "test";
@@ -52,6 +53,12 @@ impl CinematicScreen {
     }
 }
 
+/// The help line, `d back`, its key in a key span (ticket 0266).
+fn help(ctx: &Ctx) -> StyledText {
+    let keys = ctx.help_keys();
+    help_line_styled(keys, &[(Some(key_name(keys, Action::Cancel)), "back")])
+}
+
 impl Screen<Shuyi> for CinematicScreen {
     fn name(&self) -> &'static str {
         Self::NAME
@@ -85,8 +92,8 @@ impl Screen<Shuyi> for CinematicScreen {
             let missing = format!("No {}", test_display_path(&path));
             buf.print(2, 2, &missing, text, black);
         }
-        let help = help_line(&[(Some(key_name(ctx.help_keys(), Action::Cancel)), "back")]);
-        print_centered(buf, i32::from(buf.height()) - 1, &help, dim, black);
+        let colors = ctx.palette.text_colors_on(dim, black);
+        print_centered_styled(buf, i32::from(buf.height()) - 1, &help(ctx), colors);
     }
 
     fn as_any(&self) -> Option<&dyn core::any::Any> {
@@ -99,7 +106,6 @@ mod tests {
     use super::*;
     use crate::cinematic::Frame;
     use crate::console::{ConsoleSizes, ConsoleSpec};
-    use crate::glyph_buffer::Rect;
     use crate::screen::tests::ctx;
 
     fn frame(pressed: &[Action], dt: f32) -> FrameInput {
@@ -131,7 +137,7 @@ mod tests {
         assert_eq!(screen.time().to_bits(), 0.0_f32.to_bits());
         let player = screen.player().unwrap().clone();
         let shown =
-            |ctx: &Ctx, s: &CinematicScreen| player.frame(ctx, s.time(), Rect::new(0, 0, 100, 32));
+            |ctx: &Ctx, s: &CinematicScreen| player.frame(ctx, s.time(), crate::console::PC_SCREEN);
         assert!(matches!(shown(&ctx, &screen), Frame::MapPan { .. }));
         // Keys other than Cancel do nothing; time goes on.
         let stay = screen.update(&mut ctx, &frame(&[Action::Confirm], 2.5));
@@ -179,7 +185,11 @@ mod tests {
         }
         assert_eq!(buf.backdrop(), expected.backdrop());
         assert!(bottom(&buf).ends_with(" back"), "{}", bottom(&buf));
-        assert!(!buf.get(50, last).unwrap().see_through);
+        assert!(
+            !buf.get(crate::console::PC_COLS / 2, last)
+                .unwrap()
+                .see_through
+        );
         // The logo is over the title's first backdrop.
         let first = ctx.game.content.title.backdrops[0];
         screen.update(&mut ctx, &frame(&[], 14.0));
@@ -213,6 +223,16 @@ mod tests {
         assert_eq!(row.trim(), "No assets-test/cinematics/test.ron");
         assert!(bottom(&buf).ends_with(" back"));
         assert_eq!(buf.get(0, 0).unwrap().glyph, ' ');
+    }
+
+    /// Ticket 0266: the help line's key is a key span.
+    #[test]
+    fn the_help_names_its_key_in_a_key_span() {
+        use crate::widgets::help::{key_spans, spans_of};
+        let ctx = ctx();
+        let help = help(&ctx);
+        assert_eq!(key_spans(&help), spans_of(ctx.help_keys(), &["Cancel"]));
+        assert!(help.plain().ends_with(" back"), "{}", help.plain());
     }
 
     #[test]

@@ -25,6 +25,13 @@ use crate::tips::voice::GuideVoice;
 use crate::tips::{LessonView, LessonsEndView, TipView};
 use crate::widgets::Ask;
 
+/// Text key of the help bar's hint to put her box away to one line
+/// (1517).
+pub(super) const GUIDE_AWAY: &str = "battle.hint.guide_away";
+/// Text key of the hint to show it whole again, in the help bar and on
+/// the strip.
+pub(super) const GUIDE_BACK: &str = "battle.hint.guide_back";
+
 /// What is over the battle's map this frame, besides the guide's boxes.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Over {
@@ -197,14 +204,50 @@ impl Guide {
         self.doable = Doable::default();
     }
 
-    /// The tip on screen, if any: the first queued whose moment has come
-    /// (`due_tip`), unless an open lesson is on screen, or the next lesson
-    /// after one just done: tips wait for it (0456).
+    /// The tip shown whole, if any ([`tip_up`](Self::tip_up), not put
+    /// away): it takes the keys until it is closed.
     pub(super) fn shown_tip(&self, m: Moment) -> Option<TipTrigger> {
+        self.tip_up(m).filter(|&t| !self.tips.tucked(t))
+    }
+
+    /// The tip whose box is up, whole or put away to one line (1517), if
+    /// any: the first queued whose moment has come (`due_tip`), unless an
+    /// open lesson is on screen, or the next lesson after one just done:
+    /// tips wait for it (0456).
+    fn tip_up(&self, m: Moment) -> Option<TipTrigger> {
         if self.lesson_first() && self.lesson_moment(m) {
             return self.jumping_tip(m);
         }
         self.due_tip(m)
+    }
+
+    /// Whether her tip's or lesson's box is up, and if so whether it is
+    /// put away to one line (1517): what the help bar's hint for the key
+    /// that puts it away or brings it back says.
+    pub(super) fn box_tucked(&self, m: Moment, ctx: &Ctx) -> Option<bool> {
+        if let Some(tip) = self.tip_up(m) {
+            return crate::tips::shown_in(ctx).then(|| self.tips.tucked(tip));
+        }
+        let lesson = ctx.game.content.lessons.get(self.shown_lesson(m)?)?;
+        LessonState::shows(ctx, lesson.level).then(|| self.lessons.tucked())
+    }
+
+    /// The key that puts her box away or brings it back (1517), pressed:
+    /// toggles the tip's box (once it has been drawn whole, as a key that
+    /// closes it, 0495), else the open lesson's. Returns whether a box of
+    /// hers was up to take it.
+    fn toggle_box(&mut self, m: Moment, ctx: &mut Ctx) -> bool {
+        if let Some(tip) = self.tip_up(m) {
+            if self.tips.tucked(tip) || self.tips.on_screen(tip) {
+                self.tips.toggle_tucked(tip, ctx);
+            }
+            return true;
+        }
+        if self.shown_lesson(m).is_some() {
+            self.lessons.toggle_tucked();
+            return true;
+        }
+        false
     }
 
     /// The tip that goes before the next lesson (1311), if one is due:
@@ -267,7 +310,8 @@ impl Guide {
     /// else the lesson's: its `text`, never its items or `how` (0476).
     fn guide_line(&self, m: Moment, ctx: &Ctx) -> Option<LineId> {
         let content = &ctx.game.content;
-        let text = match self.shown_tip(m) {
+        // Put away, her box keeps her voice (1517): what she says goes on.
+        let text = match self.tip_up(m) {
             Some(trigger) => &content.tips.for_trigger(trigger)?.text,
             None => &content.lessons.get(self.shown_lesson(m)?)?.text,
         };
@@ -346,6 +390,12 @@ impl Guide {
     ) {
         self.tips
             .show(stays.then(|| self.shown_tip(m)).flatten(), ctx);
+        // A tip put away whose strip has left the screen: its moment has
+        // passed, and it goes unseen (1517, 1292). Under a page of the
+        // battle's own it keeps its moment, as the tips queued do (1312).
+        if !m.paged && self.tip_up(m).is_none_or(|t| !self.tips.tucked(t)) {
+            self.tips.drop_tucked();
+        }
         let line = stays.then(|| self.guide_line(m, ctx)).flatten();
         let pushed = core::mem::take(&mut self.pushed_lines);
         let coming = scenes.map(|scenes| {
@@ -380,28 +430,38 @@ impl Guide {
         self.voice.leave(ctx);
     }
 
-    /// The box of the tip on screen ([`Self::shown_tip`]), if any.
+    /// The box of the tip on screen, whole ([`Self::shown_tip`]) or put
+    /// away to one line (1517), if any.
     pub(super) fn tip_view(&self, m: Moment, ctx: &Ctx) -> Option<TipView> {
         if !crate::tips::shown_in(ctx) {
             return None;
         }
-        let tip = ctx.game.content.tips.for_trigger(self.shown_tip(m)?)?;
+        let trigger = self.tip_up(m)?;
+        let tip = ctx.game.content.tips.for_trigger(trigger)?;
         let mut view = TipView::new(ctx, tip);
-        view.picture = self.picture.frame(&Topic::Tip(tip.id.clone()));
+        if self.tips.tucked(trigger) {
+            view.tucked = Some(ctx.text_styled(GUIDE_BACK, &[]));
+        } else {
+            view.picture = self.picture.frame(&Topic::Tip(tip.id.clone()));
+        }
         Some(view)
     }
 
-    /// The topic of the tip's or lesson's box on screen, if any: what
-    /// its picture is listed as.
+    /// The topic of the tip's or lesson's box on screen whole, if any:
+    /// what its picture is listed as. Put away, it shows none (1517).
     fn shown_topic(&self, m: Moment, ctx: &Ctx) -> Option<Topic> {
-        if let Some(trigger) = self.shown_tip(m) {
+        if let Some(trigger) = self.tip_up(m) {
+            if self.tips.tucked(trigger) {
+                return None;
+            }
             let tip = ctx.game.content.tips.for_trigger(trigger);
             return tip
                 .filter(|_| crate::tips::shown_in(ctx))
                 .map(|t| Topic::Tip(t.id.clone()));
         }
         let lesson = ctx.game.content.lessons.get(self.shown_lesson(m)?)?;
-        LessonState::shows(ctx, lesson.level).then(|| Topic::Lesson(lesson.id.clone()))
+        let whole = LessonState::shows(ctx, lesson.level) && !self.lessons.tucked();
+        whole.then(|| Topic::Lesson(lesson.id.clone()))
     }
 
     /// The frame's end, after [`end_frame`](Self::end_frame) (1321): the
@@ -456,7 +516,11 @@ impl Guide {
         }
         let ticked = self.lessons.ticked();
         let mut view = LessonView::new(ctx, lesson, ticked, clear_of);
-        view.picture = self.picture.frame(&Topic::Lesson(lesson.id.clone()));
+        if self.lessons.tucked() {
+            view.tucked = Some(ctx.text_styled(GUIDE_BACK, &[]));
+        } else {
+            view.picture = self.picture.frame(&Topic::Lesson(lesson.id.clone()));
+        }
         Some(view)
     }
 
@@ -498,10 +562,11 @@ impl Guide {
             .then(|| LessonsEndView::new(ctx, &self.end.0, clear_of))
     }
 
-    /// Gives `action` to her box on screen, if any: a tip takes the keys
-    /// until it is closed (by Confirm or Cancel, once it has been drawn,
-    /// 0467), and the box at the end of the lessons every key while it is
-    /// up.
+    /// Gives `action` to her box on screen, if any: the key that puts
+    /// her tip's or lesson's box away brings it back (1517); a tip shown
+    /// whole takes the keys until it is closed (by Confirm or Cancel,
+    /// once it has been drawn, 0467), and the box at the end of the
+    /// lessons every key while it is up.
     pub(super) fn take_key(
         &mut self,
         m: Moment,
@@ -509,6 +574,9 @@ impl Guide {
         action: Action,
         battle: Option<&str>,
     ) -> Took {
+        if action == Action::GuideToggle && self.toggle_box(m, ctx) {
+            return Took::Yes;
+        }
         if let Some(tip) = self.shown_tip(m) {
             if matches!(action, Action::Confirm | Action::Cancel) && self.tips.on_screen(tip) {
                 self.tips.dismiss(tip);
@@ -560,7 +628,7 @@ impl Guide {
         mode: &Mode,
     ) {
         self.lessons.absorb(ctx, battle, state.turn());
-        self.settle_lessons(state, mode, ctx.game.map_skin.zoom().is_some());
+        self.settle_lessons(state, mode, ctx.game.map_skin.can_zoom());
     }
 
     /// In the player's phase of a battle still on, takes out of play the

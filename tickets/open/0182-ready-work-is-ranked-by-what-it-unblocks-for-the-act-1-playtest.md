@@ -62,6 +62,8 @@ Act 1 chapter still lacks (art, voices, seals, supports and the rest).
 When this ticket's ranking output is built, add one line to it naming
 that command, beside the ranked list.
 
+2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): priority raised to high. Fourth window with the same idle battles: 0852, 0853, 0854, 1065 and 1090 had no commit since #985 (12-04) or earlier. The interim rule 1429 put in `work-ticket` §1 (`.claude/skills/work-ticket/SKILL.md:22–25`) applies only when no ticket is named, so a session started on a named ticket never meets it. 44 tickets in 1064's `blocked_by` are ready; 18 of them are `nick_input: none`. Do the interim first (step 0), then the rest. 0852 hides Nick work, a parts-list face for Oriel (its line 145); building with a placeholder face is fine. Siblings: 1508 asks Nick for the intended Act 1 share, which step 0 then reports against.
+
 ## Nick input
 
 None to build it. The tool surfaces one open ranking question (step 10):
@@ -71,6 +73,11 @@ Nick with his other questions (0184), and this ticket doesn't answer it.
 ## Scope
 
 **In:**
+- The interim (step 0), done before the rest: every
+  "what's next" answer leads with the oldest ready `nick_input: none`
+  1064 blockers and states the Act 1 share of the last 20 merged PRs,
+  and the `work-ticket` rule also reaches a session started on a named
+  ticket.
 - `cargo xtask ready-tickets`: the ready tickets in 1064's transitive
   `blocked_by`, ranked (steps 2–3). Named so it is not confused with
   0131's `ticket-next` (the next free number).
@@ -99,6 +106,20 @@ Nick with his other questions (0184), and this ticket doesn't answer it.
 
 ## Implementation steps
 
+0. **Interim, done first** (2026-12-14 retro). If steps 1–10 won't
+   land in the same session, split them into a new ticket
+   (`write-ticket`) so this step merges now on its own. In
+   `work-ticket` §1 (lines 21–25):
+   - Any answer to "what's next" lists first the oldest ready
+     `nick_input: none` tickets in 1064's `blocked_by` (the retro
+     named 0852, 0853, 0854, 1065, 1090), then anything else, and gives the
+     Act 1 share of the last 20 merged PRs (how many closed a ticket on
+     1064's chain).
+   - When the user names a ticket off the chain, say in one line which
+     ready chain ticket it passes over, then work the named one.
+   Mirror it in `tickets/README.md` and run
+   `pwsh -File scripts/sync-agent-skills.ps1`. Step 7 later replaces
+   the hand-picked list with `ready-tickets`' top row.
 1. In `crates/xtask/src/tickets.rs`, add `title` and `nick_input`
    reads to `TicketFields` (filled in `parse_ticket`; `completed` is
    read already), and a `pub(crate) fn load(repo_root: &Path) ->
@@ -179,6 +200,9 @@ lint about 50) and 200 lines of tests, plus about 120 production and
 
 ## Acceptance criteria
 
+- [ ] Step 0's interim lands first (alone, if the rest is split), and `work-ticket` §1
+      says what a named-ticket session does and asks for the Act 1
+      share of the last 20 PRs.
 - [ ] `cargo xtask ready-tickets` on `main` lists only tickets that are
       ready and in 1064's transitive `blocked_by`. The PR body shows
       the output.

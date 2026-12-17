@@ -38,6 +38,13 @@ ticket deletes is marked
 well as `cache-targets: false`, and no longer passes the
 `cache-workspace-crates`/`cache-all-crates` "false" pair; `ci.yml`'s
 `test` and `bench` restore `deps-cache`'s `target/` that way.
+
+2026-12-16 (game 1534, ADR-0146): `check-leaks` also refuses a tracked
+picture outside `assets/`, `assets-test/`, `assets-src/` and
+`crates/app/icon/` (`leaks::pictures` and its two tests). engine#3443
+doesn't cover it: when this ticket deletes `leaks.rs`, keep that check
+in the game (a small `cargo xtask` check in the tickets' checks) unless
+`shuyi check-leaks` has gained a setting for it by then.
 engine#3443's Scope failed any step without `cache-targets: false`;
 its amendment (shuyi-engine PR 692, Nick's OK) passes the literal
 `save-if: false` and fails the pair, as here. Check that it merged

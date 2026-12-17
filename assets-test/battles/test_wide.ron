@@ -1,0 +1,13 @@
+// TEST FILE: a map wider than the map view at 4× (tickets 0267, 1522): the
+// arrows at the map's edges show as the cursor scrolls across it
+// (crates/ui/tests/it/map_zoom.rs).
+(
+    id: "test_wide",
+    map: "test_wide",
+    player_slots: [(character: "test_lord", pos: (2, 2))],
+    enemies: [(template: "test_brigand", pos: (17, 3))],
+    objective: Rout(),
+    difficulty: Normal,
+    music: Pool("skirmish"),
+    seed: 1,
+)

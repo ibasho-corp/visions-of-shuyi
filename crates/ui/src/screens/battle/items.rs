@@ -189,15 +189,15 @@ impl ItemTargeting {
 
     /// The command that uses the item.
     pub fn command(&self) -> Command {
-        Command::Act {
-            unit: self.sel.unit,
-            dest: self.sel.dest(),
-            action: UnitAction::UseItem {
+        Command::act(
+            self.sel.unit,
+            self.sel.dest(),
+            UnitAction::UseItem {
                 pack_index: self.used().index,
                 target: self.target(),
             },
-            mount: self.sel.mount_flag(),
-        }
+        )
+        .mount(self.sel.mount_flag())
     }
 
     /// The name of the item being used (`Potion`).

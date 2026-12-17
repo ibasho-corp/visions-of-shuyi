@@ -339,12 +339,7 @@ fn action_art(art: &ArtId, slot: usize) -> UnitAction {
 /// in `slot`, for `sel`'s unit moved to its path's end (with its change of
 /// mount there, 1455).
 pub fn action_art_command(sel: &Selection, art: &ArtId, slot: usize) -> Command {
-    Command::Act {
-        unit: sel.unit,
-        dest: sel.dest(),
-        action: action_art(art, slot),
-        mount: sel.mount_flag(),
-    }
+    Command::act(sel.unit, sel.dest(), action_art(art, slot)).mount(sel.mount_flag())
 }
 
 /// How `technique` with `with` fits an attack from where `attacks` says
@@ -929,11 +924,8 @@ mod tests {
 
     #[test]
     fn only_an_attack_with_an_art_or_an_active_is_an_art_attack() {
-        let act = |t: &Technique, with: &Equipped| Command::Act {
-            unit: UnitId(1),
-            dest: Pos::new(0, 0),
-            action: t.action(UnitId(4), with),
-            mount: None,
+        let act = |t: &Technique, with: &Equipped| {
+            Command::act(UnitId(1), Pos::new(0, 0), t.action(UnitId(4), with))
         };
         let sword = Equipped::Weapon(0);
         let art = Technique::Art(ArtId::new("guard_break"));
@@ -947,12 +939,9 @@ mod tests {
         let overwatch = ArtId::new("overwatch");
         let cmd = act(&Technique::Art(overwatch), &sword);
         let cmd = match cmd {
-            Command::Act { unit, dest, .. } => Command::Act {
-                unit,
-                dest,
-                action: action_art(&ArtId::new("overwatch"), 0),
-                mount: None,
-            },
+            Command::Act { unit, dest, .. } => {
+                Command::act(unit, dest, action_art(&ArtId::new("overwatch"), 0))
+            }
             other => other,
         };
         assert!(!attacks_with_art(&cmd));

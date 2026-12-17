@@ -237,8 +237,8 @@ fn a_battle_has_the_look_its_maps_file_names() {
 /// Whether some row of the screen contains `text`.
 fn shows(h: &Harness, text: &str) -> bool {
     let buf = h.game().buffer();
-    (0..32).any(|y| {
-        (0..100)
+    (0..crate::console::PC_ROWS).any(|y| {
+        (0..crate::console::PC_COLS)
             .map(|x| buf.get(x, y).map_or(' ', |c| c.glyph))
             .collect::<String>()
             .contains(text)
@@ -263,12 +263,7 @@ fn a_level_up_from_the_rewind_bonus_shows_the_level_up_screen() {
     // objective's banner and turn 1's; the lead seizes the fort.
     h.keys("f d f f f f");
     assert_eq!(h.top_screen(), "battle");
-    let seize = Command::Act {
-        unit: UnitId(1),
-        dest: Pos::new(5, 5),
-        action: UnitAction::Seize,
-        mount: None,
-    };
+    let seize = Command::act(UnitId(1), Pos::new(5, 5), UnitAction::Seize);
     let battle = h.battle_mut();
     battle.unwrap_or_else(|| panic!("no battle")).send(&seize);
     h.keys("f");
@@ -333,12 +328,7 @@ fn victory_line_after_the_knight_fell(mode: GameMode) -> (Option<String>, bool) 
     let act = |h: &mut Harness, unit, dest, action| {
         let battle = h.battle_mut();
         let battle = battle.unwrap_or_else(|| panic!("no battle"));
-        battle.send(&Command::Act {
-            unit,
-            dest,
-            action,
-            mount: None,
-        });
+        battle.send(&Command::act(unit, dest, action));
     };
     // The knight strikes the brigand and falls to its counter.
     let attack = UnitAction::Attack {
@@ -448,12 +438,7 @@ fn lost_flow(c: &mut Ctx, charges: u8) -> ScreenStack {
     );
     let mut battle = BattleScreen::new(state).with_music(Some("battle_easy".to_owned()));
     let lord = battle.state().units()[0].clone();
-    battle.send(&Command::Act {
-        unit: lord.id,
-        dest: lord.pos,
-        action: UnitAction::Wait,
-        mount: None,
-    });
+    battle.send(&Command::act(lord.id, lord.pos, UnitAction::Wait));
     battle.send(&Command::EndPhase);
     let mut flow = FlowScreen::new_game(c);
     flow.show(Stage::Battle, Box::new(battle));
@@ -862,12 +847,7 @@ fn story_won_with_training() -> (Ctx, FlowScreen, trpg_core::WorldMap) {
     let fight = flow.fight.as_ref().expect("story fight");
     let (mut state, _) = BattleState::new(fight.prep.setup.clone());
     state
-        .apply(&Command::Act {
-            unit: UnitId(1),
-            dest: Pos::new(5, 5),
-            action: UnitAction::Seize,
-            mount: None,
-        })
+        .apply(&Command::act(UnitId(1), Pos::new(5, 5), UnitAction::Seize))
         .expect("story win");
     flow.won(&mut c, &state, 3);
     assert_eq!(flow.stage, Stage::Results);

@@ -19,6 +19,7 @@ use crate::input::Action;
 use crate::map_view::{UnitView, range};
 use crate::screen::tests::ctx;
 use crate::screen::{Ctx, Screen};
+use crate::screens::battle::glyph::info::INFO;
 
 fn wait(s: &mut BattleScreen, c: &mut Ctx, seconds: f32) {
     s.update(c, &FrameInput::new(vec![], seconds, vec![]));
@@ -31,6 +32,11 @@ fn text(buf: &GlyphBuffer, x: i32, y: i32, w: i32) -> String {
         .collect::<String>()
         .trim_end()
         .to_owned()
+}
+
+/// [`text`] from the info box's cell `(x, y)` ([`INFO`]'s own).
+fn info_text(buf: &GlyphBuffer, x: i32, y: i32, w: i32) -> String {
+    text(buf, INFO.x + x, INFO.y + y, w)
 }
 
 /// The Quick Battle's units on a rout battle, `edit` applied to them first.
@@ -132,15 +138,14 @@ fn knight_menu(c: &mut Ctx, durability: u32) -> BattleScreen {
 /// `state` after the knight braced `times` times, one turn each: the
 /// start of the player's next phase.
 fn braced(mut state: BattleState, times: usize) -> BattleState {
-    let brace = Command::Act {
-        unit: UnitId(2),
-        dest: state.unit(UnitId(2)).unwrap().pos,
-        action: UnitAction::UseSkill {
+    let brace = Command::act(
+        UnitId(2),
+        state.unit(UnitId(2)).unwrap().pos,
+        UnitAction::UseSkill {
             skill: SkillId::new("brace"),
             target: None,
         },
-        mount: None,
-    };
+    );
     for _ in 0..times {
         state.apply(&brace).unwrap();
         state.apply(&Command::EndPhase).unwrap();
@@ -190,7 +195,7 @@ fn shown_def(c: &mut Ctx, state: &BattleState, id: UnitId) -> i32 {
     assert!(matches!(s.mode(), Mode::Info { .. }), "{:?}", s.mode());
     let buf = render(&s, c);
     // The Def row: stats are listed from row 7 (Str, Mag, Dex, Spd, Def...).
-    let row = text(&buf, 29, 11, 8);
+    let row = info_text(&buf, 29, 11, 8);
     assert!(row.starts_with("Def"), "{row}");
     row[3..].trim().parse().expect("a number")
 }
@@ -212,8 +217,8 @@ fn brace_from_the_menu_raises_def_on_the_info_screen_until_the_next_own_phase() 
     );
     assert_eq!(menu.items().len(), 1);
     let buf = render(&s, &c);
-    let line = (0..30)
-        .map(|y| text(&buf, 0, y, 70))
+    let line = (0..MAP_VIEW.h)
+        .map(|y| text(&buf, 0, y, MAP_VIEW.w))
         .find(|l| l.contains("Brace"));
     let line = line.expect("the list shows Brace");
     assert!(line.contains("Brace     3/3"), "{line}");
@@ -307,14 +312,14 @@ fn the_info_screen_lists_skills_with_markers_costs_and_timed_effects() {
     info.cursor.jump(p(4, 6));
     step(&mut info, &mut c, &[Action::Info]);
     let buf = render(&info, &c);
-    let rows: Vec<String> = (0..30).map(|y| text(&buf, 29, y, 26)).collect();
+    let rows: Vec<String> = (0..INFO.h).map(|y| info_text(&buf, 29, y, 26)).collect();
     let find = |needle: &str| rows.iter().any(|r| r.contains(needle));
     assert!(find("A Brace"), "{rows:?}");
     // One of its 3 uses is spent.
     assert!(find("2/3"), "{rows:?}");
     assert!(!find("dur"), "{rows:?}");
     assert!(find("self: Def +5 Res +5"), "{rows:?}");
-    let effects: Vec<String> = (0..30).map(|y| text(&buf, 37, y, 18)).collect();
+    let effects: Vec<String> = (0..INFO.h).map(|y| info_text(&buf, 37, y, 18)).collect();
     assert!(effects.iter().any(|r| r == "Effects"), "{effects:?}");
     assert!(effects.iter().any(|r| r == "Def +5 Res +5"), "{effects:?}");
     assert!(
@@ -332,7 +337,7 @@ fn a_learned_passive_is_marked_p_with_its_effect() {
     // The lord is under the cursor at the start.
     step(&mut s, &mut c, &[Action::Info]);
     let buf = render(&s, &c);
-    let rows: Vec<String> = (0..30).map(|y| text(&buf, 29, y, 26)).collect();
+    let rows: Vec<String> = (0..INFO.h).map(|y| info_text(&buf, 29, y, 26)).collect();
     let find = |needle: &str| rows.iter().any(|r| r.contains(needle));
     assert!(find("P Sword Focus 1"), "{rows:?}");
     assert!(find("+10 crit with Sword"), "{rows:?}");
@@ -439,8 +444,8 @@ fn a_skill_with_no_uses_left_is_dimmed_with_the_reason() {
     assert_eq!(enabled, [false, true]);
     let buf = render(&s, &c);
     let row = |name: &str| {
-        (0..30)
-            .map(|y| text(&buf, 0, y, 70))
+        (0..MAP_VIEW.h)
+            .map(|y| text(&buf, 0, y, MAP_VIEW.w))
             .find(|l| l.contains(name))
             .unwrap_or_else(|| panic!("the list shows {name}"))
     };
@@ -486,8 +491,8 @@ fn a_skill_that_only_lacks_someone_to_use_it_on_is_dimmed_without_a_reason() {
     );
     assert!(!menu.items()[shove].enabled);
     let buf = render(&s, &c);
-    let line = (0..30)
-        .map(|y| text(&buf, 0, y, 70))
+    let line = (0..MAP_VIEW.h)
+        .map(|y| text(&buf, 0, y, MAP_VIEW.w))
         .find(|l| l.contains("Shove"))
         .expect("the list shows Shove");
     // The lord's own Inspire makes the names 7 wide.
@@ -540,7 +545,7 @@ fn shove_picks_an_adjacent_enemy_and_pushes_it() {
     assert_eq!(t.target(), UnitId(4));
     step(&mut s, &mut c, &[Action::CursorRight]);
     let buf = render(&s, &c);
-    let message = text(&buf, 1, 30, 60);
+    let message = text(&buf, 1, super::layout::MESSAGE_ROW.y, 60);
     // The message says what it costs: one of the 8 uses.
     assert!(
         message.starts_with("Shove on Raider (8 → 7 uses)"),
@@ -569,15 +574,14 @@ fn shove_picks_an_adjacent_enemy_and_pushes_it() {
     assert_eq!(lord.skill_uses.uses_left(&SkillId::new("shove")), 7);
     // Exactly what the core does with the same command.
     let mut expected = before;
-    let cmd = Command::Act {
-        unit: UnitId(1),
-        dest: p(7, 2),
-        action: UnitAction::UseSkill {
+    let cmd = Command::act(
+        UnitId(1),
+        p(7, 2),
+        UnitAction::UseSkill {
             skill: SkillId::new("shove"),
             target: Some(UnitId(4)),
         },
-        mount: None,
-    };
+    );
     expected.apply(&cmd).unwrap();
     assert_eq!(s.state(), &expected);
 }
@@ -609,12 +613,12 @@ fn the_info_screen_lists_at_most_two_effects_and_six_skills() {
     step(&mut s, &mut c, &[Action::Info]);
     let buf = render(&s, &c);
     // Effects: three rows each from row 7; the third isn't listed.
-    let name = |y| text(&buf, 37, y, 18);
+    let name = |y| info_text(&buf, 37, y, 18);
     assert_eq!(name(7), "Brace");
     assert_eq!(name(10), "Fortify");
     assert_eq!(name(13), "");
     // Skills: two rows each from row 16; the seventh isn't listed.
-    let rows: Vec<String> = (16..29).map(|y| text(&buf, 29, y, 26)).collect();
+    let rows: Vec<String> = (16..29).map(|y| info_text(&buf, 29, y, 26)).collect();
     let listed = rows
         .iter()
         .filter(|r| r.starts_with("P ") || r.starts_with("A "))

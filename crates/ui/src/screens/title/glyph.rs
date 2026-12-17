@@ -34,11 +34,10 @@ use shuyi_ui::screens::print_centered_styled;
 pub const LOGO_SCALE: i32 = 8;
 /// Console pixels above the logo.
 pub const LOGO_TOP_PX: i32 = 16;
-/// Console pixels per backdrop pixel.
-pub const BACKDROP_ZOOM: i32 = 2;
-/// The strip of the backdrop that is drawn again, mirrored, beside each of
-/// its edges to fill the console's width, in backdrop pixels.
-pub const EDGE_PX: i32 = 32;
+/// Console pixels per backdrop pixel: 4, so the 336 × 248 picture covers
+/// the 1280 × 720 console (its edges cut), each of its pixels whole
+/// screen pixels at × 1, × 1.5 and × 3 (ticket 0267).
+pub const BACKDROP_ZOOM: i32 = 4;
 /// Top row of the menu box.
 pub const MENU_ROW: i32 = 18;
 /// Row of the "press any key or button" line.
@@ -75,7 +74,7 @@ const FIRE_FLAMES: f32 = 0.62;
 /// How many embers rise from the fire (*tunable*).
 pub const EMBERS: u64 = 26;
 /// The rows embers cross: every row above the help line.
-pub const EMBER_ROWS: i32 = 31;
+pub const EMBER_ROWS: i32 = crate::console::PC_ROWS - 1;
 /// How fast an ember rises, in rows a second, slowest to fastest
 /// (*tunable*).
 pub const EMBER_SPEED: (f32, f32) = (6.0, 11.0);
@@ -253,32 +252,16 @@ pub fn embers(ctx: &Ctx, millis: u32) -> impl Iterator<Item = Ember> {
 
 /// The backdrop `image` across the console: the whole picture in the
 /// middle at [`BACKDROP_ZOOM`], and the strip at each of its edges again,
-/// mirrored, outside it (as behind a fight, ADR-0056).
+/// mirrored, out to the console's edges where the picture doesn't reach
+/// them (as behind a fight, ADR-0056).
 pub fn backdrop_sprites(image: ImageId) -> [Sprite; 3] {
     let (w, h) = trpg_content::battler::BACKDROP_PX;
     let (w, h) = (i32::try_from(w).unwrap_or(0), i32::try_from(h).unwrap_or(0));
     let zoom = BACKDROP_ZOOM;
-    let edge = EDGE_PX * zoom;
-    let strip = |src_x: i32, dest_x: i32| {
-        let mut s = Sprite::new(
-            image,
-            PxRect::new(src_x, 0, EDGE_PX, h),
-            PxRect::new(dest_x, 0, edge, h * zoom),
-            Layer::Under,
-        );
-        s.flip_x = true;
-        s
-    };
-    [
-        Sprite::new(
-            image,
-            PxRect::new(0, 0, w, h),
-            PxRect::new(edge, 0, w * zoom, h * zoom),
-            Layer::Under,
-        ),
-        strip(0, 0),
-        strip(w - EDGE_PX, edge + w * zoom),
-    ]
+    // Centred on the console both ways; wider than it, no strips show.
+    let (console_w, console_h) = ConsoleSpec::PC.px();
+    let area = PxRect::new(0, (console_h - h * zoom) / 2, console_w, h * zoom);
+    crate::screens::backdrop::mirrored(image, PxRect::new(0, 0, w, h), area, zoom)
 }
 
 /// The logo `image`, `size` pixels big: centred, [`LOGO_TOP_PX`] down,
@@ -562,6 +545,29 @@ mod tests {
         PxRect::new(x, y, w, h)
     }
 
+    /// `sprites` as the console shows them: each cut to the screen, and a
+    /// strip of none of it (one the picture leaves no room for) left out.
+    fn on_screen(sprites: impl IntoIterator<Item = Sprite>) -> Vec<Sprite> {
+        let (w, h) = ConsoleSpec::PC.px();
+        let screen = px(0, 0, w, h);
+        sprites
+            .into_iter()
+            .filter_map(|mut s| {
+                s.clip = s.clip.intersect(&screen)?;
+                Some(s)
+            })
+            .collect()
+    }
+
+    /// An ember with its row counted up from the help line's (the
+    /// campfire stands on it): how high it has risen.
+    fn risen(e: Ember) -> Ember {
+        Ember {
+            y: EMBER_ROWS - e.y,
+            ..e
+        }
+    }
+
     #[test]
     fn the_logo_is_a_centred_picture_drawn_in_blocks_over_everything() {
         let c = ctx();
@@ -569,13 +575,16 @@ mod tests {
         assert_eq!(size, (52, 31), "the shipped logo");
         let logo = logo_sprite(image, size);
         assert_eq!(logo.src, px(0, 0, 52, 31));
-        assert_eq!(logo.dest, px(192, 16, 416, 248));
+        // Centred on the console.
+        let console_w = ConsoleSpec::PC.px().0;
+        assert_eq!(logo.dest, px((console_w - 416) / 2, 16, 416, 248));
         assert_eq!(
             (logo.layer, logo.flip_x, logo.opacity),
             (Layer::Over, false, 255)
         );
         // Another size is centred too, and as far down.
-        assert_eq!(logo_sprite(image, (10, 4)).dest, px(360, 16, 80, 32));
+        let small = px((console_w - 80) / 2, 16, 80, 32);
+        assert_eq!(logo_sprite(image, (10, 4)).dest, small);
         // With no backdrop, only the campfire is under it, standing still.
         let fire = c.game.content.title.campfire.unwrap();
         assert_eq!(
@@ -588,22 +597,24 @@ mod tests {
     }
 
     #[test]
-    fn the_backdrop_fills_the_width_with_its_edges_mirrored_under_the_logo() {
+    fn the_backdrop_covers_the_console_centred_under_the_logo() {
         let c = ctx();
         let image = c.game.content.title.backdrops[0];
         let [middle, left, right] = backdrop_sprites(image);
+        // The picture at 4× in the middle both ways, wider and taller than
+        // the console: no room for a mirrored strip either side.
+        let (console_w, console_h) = ConsoleSpec::PC.px();
+        let (pw, ph) = (336 * 4, 248 * 4);
+        let (left_x, top) = ((console_w - pw) / 2, (console_h - ph) / 2);
+        assert!(left_x < 0 && top < 0, "({left_x}, {top})");
         assert_eq!(
             (middle.src, middle.dest),
-            (px(0, 0, 336, 248), px(64, 0, 672, 496))
+            (px(0, 0, 336, 248), px(left_x, top, pw, ph))
         );
-        assert_eq!(
-            (left.src, left.dest),
-            (px(0, 0, 32, 248), px(0, 0, 64, 496))
-        );
-        assert_eq!(
-            (right.src, right.dest),
-            (px(304, 0, 32, 248), px(736, 0, 64, 496))
-        );
+        let left_strip = (px(0, 0, 0, 248), px(left_x, top, 0, ph));
+        assert_eq!((left.src, left.dest), left_strip);
+        let right_strip = (px(336, 0, 0, 248), px(left_x + pw, top, 0, ph));
+        assert_eq!((right.src, right.dest), right_strip);
         assert_eq!(
             [middle.flip_x, left.flip_x, right.flip_x],
             [false, true, true]
@@ -613,15 +624,17 @@ mod tests {
         }
         let (logo, size) = c.game.content.title.logo.unwrap();
         let fire = fire_sprite(&c.game.content.title.campfire.unwrap(), Some(0));
+        let shown = on_screen([middle, left, right]);
+        assert_eq!(shown.len(), 1, "the picture alone");
         assert_eq!(
             logo_painted(&c, Some(image), Some(0)).sprites(),
-            [middle, left, right, fire, logo_sprite(logo, size)]
+            [shown.clone(), vec![fire, logo_sprite(logo, size)]].concat()
         );
         // The view's backdrop is the one painted.
         let mut v = view();
         v.menu = None;
         v.backdrop = Some(image);
-        assert_eq!(painted(&c, &v).sprites()[..3], [middle, left, right]);
+        assert_eq!(painted(&c, &v).sprites()[..shown.len()], shown);
     }
 
     /// The game's fire's frames.
@@ -632,7 +645,9 @@ mod tests {
         let c = ctx();
         let fire = c.game.content.title.campfire.unwrap();
         // 4× in the bottom-left corner, its foot on the help line's top.
-        assert_eq!(fire_dest(fire.frame), px(40, 288, 104, 208));
+        let help_line = (crate::console::PC_ROWS - 1) * 16;
+        let dest = px(40, help_line - 208, 104, 208);
+        assert_eq!(fire_dest(fire.frame), dest);
         let still = fire_sprite(&fire, None);
         assert_eq!(
             (still.src, still.dest),
@@ -676,18 +691,19 @@ mod tests {
             ember(7, 60_150, FIRE),
             ember(25, 3_600_000, FIRE),
         ];
-        assert_eq!(now, EMBER_PINS);
+        assert_eq!(now.map(|e| e.map(risen)), EMBER_PINS);
     }
 
     /// Three embers' paths through two seconds, a tenth of a second
-    /// apart, as (column, row), pinned from the first run: their sway is
+    /// apart, as (column, rows up from the help line), pinned from the
+    /// first run: their sway is
     /// less than a cell, so only whole paths show it.
     #[test]
     fn embers_sway_on_their_way_up() {
         let paths: Vec<Vec<(i32, i32)>> = [2, 9, 17]
             .map(|i| {
                 (0..20)
-                    .filter_map(|k| ember(i, k * 100, FIRE).map(|e| (e.x, e.y)))
+                    .filter_map(|k| ember(i, k * 100, FIRE).map(|e| (e.x, risen(e).y)))
                     .collect()
             })
             .to_vec();
@@ -911,6 +927,10 @@ mod tests {
         let buf = GlyphBuffer::with_spec(ConsoleSpec::PC, stale(&c));
         let menu = Rect::new(40, MENU_ROW, 11, 4);
         let left = 53;
+        // The cells to the screen's last column: the text has 4 fewer, or
+        // 14 beside the face.
+        let total = crate::console::PC_COLS - left - 1;
+        let room = |less: i32| usize::try_from(total - less).unwrap();
         let size = |n: &NoteView| {
             let (rect, rows) = note_layout(n, menu, &buf);
             assert_eq!((rect.x, rect.y), (left, MENU_ROW));
@@ -928,10 +948,10 @@ mod tests {
             size(&note(true, "Vix", &["a"])),
             (2 + 8 + 2 + 1 + 2, 4 + 2, rows)
         );
-        // 46 cells to the screen's last column: 42 for the text, or 32
-        // beside the face; one-letter words fill all but one of them.
-        let long = ["a"; 30].join(" ");
-        for (face, room) in [(false, 42), (true, 32)] {
+        // One-letter words, more than a row holds, fill all but one of
+        // its cells.
+        let long = vec!["a"; room(0) / 2].join(" ");
+        for (face, room) in [(false, room(4)), (true, room(14))] {
             let (w, h, rows) = size(&note(face, "Vix", &[&long]));
             assert_eq!(rows[1].chars().count(), room - 1, "{face}");
             let face_w = if face { 10 } else { 0 };
@@ -1058,7 +1078,7 @@ mod tests {
     fn the_debug_hint_is_on_the_bottom_row_at_the_right() {
         let c = ctx();
         let mut v = view();
-        v.debug_hint = Some("F2 debug".to_owned());
+        v.debug_hint = Some(crate::screens::test_debug_hint());
         let buf = painted(&c, &v);
         let bottom = text(&buf, i32::from(ConsoleSpec::PC.rows) - 1);
         assert!(bottom.ends_with("F2 debug "), "{bottom:?}");
@@ -1153,10 +1173,10 @@ mod tests {
         let under = drawn(&c, &playing, 3.0, 64.0 / 255.0);
         assert_eq!(buf.backdrop(), under.backdrop());
         assert_ne!(buf.backdrop(), drawn(&c, &playing, 3.0, 1.0).backdrop());
-        // The title's five pictures, three quarters solid, as they are
-        // placed on the title itself.
+        // The title's pictures, three quarters solid, as they are placed
+        // on the title itself.
         let fire = c.game.content.title.campfire.unwrap();
-        let mut want = backdrop_sprites(image).to_vec();
+        let mut want = on_screen(backdrop_sprites(image));
         want.push(fire_sprite(&fire, Some(0)));
         want.push(logo_sprite(logo, size));
         for sprite in &mut want {
@@ -1186,7 +1206,7 @@ mod tests {
         let buf = painted(&c, &v);
         let mut still = fire_sprite(&fire, None);
         still.opacity = 191;
-        assert_eq!(buf.sprites(), [still, want[4]]);
+        assert_eq!(buf.sprites(), [still, *want.last().unwrap()]);
         assert_eq!(buf.get(35, 15), under.get(35, 15));
         // Fully bright, nothing of the title is.
         v.embers = Some(0);
@@ -1337,63 +1357,63 @@ mod tests {
 
     const EMBER_PATHS: [&[(i32, i32)]; 3] = [
         &[
-            (11, 24),
-            (11, 23),
-            (11, 23),
-            (11, 22),
-            (10, 21),
-            (10, 20),
-            (9, 20),
-            (9, 19),
-            (13, 25),
-            (13, 25),
-            (12, 24),
-            (12, 23),
-            (12, 22),
-            (12, 21),
-            (12, 21),
-            (12, 20),
-            (12, 19),
-            (11, 18),
+            (11, 7),
+            (11, 8),
+            (11, 8),
+            (11, 9),
+            (10, 10),
+            (10, 11),
+            (9, 11),
+            (9, 12),
+            (13, 6),
+            (13, 6),
+            (12, 7),
+            (12, 8),
+            (12, 9),
+            (12, 10),
+            (12, 10),
+            (12, 11),
+            (12, 12),
+            (11, 13),
         ],
         &[
-            (11, 22),
-            (11, 21),
-            (11, 20),
-            (11, 19),
-            (11, 19),
-            (12, 18),
-            (12, 17),
-            (12, 16),
-            (11, 15),
-            (11, 15),
-            (10, 26),
-            (11, 25),
-            (11, 24),
-            (11, 23),
-            (11, 22),
-            (11, 22),
-            (11, 21),
-            (11, 20),
+            (11, 9),
+            (11, 10),
+            (11, 11),
+            (11, 12),
+            (11, 12),
+            (12, 13),
+            (12, 14),
+            (12, 15),
+            (11, 16),
+            (11, 16),
+            (10, 5),
+            (11, 6),
+            (11, 7),
+            (11, 8),
+            (11, 9),
+            (11, 9),
+            (11, 10),
+            (11, 11),
         ],
         &[
-            (11, 22),
-            (11, 21),
-            (11, 20),
-            (10, 19),
-            (10, 18),
-            (12, 25),
-            (12, 24),
-            (12, 24),
-            (13, 23),
-            (12, 22),
-            (12, 21),
-            (12, 20),
-            (13, 20),
-            (13, 19),
-            (13, 18),
-            (10, 25),
-            (10, 25),
+            (11, 9),
+            (11, 10),
+            (11, 11),
+            (10, 12),
+            (10, 13),
+            (12, 6),
+            (12, 7),
+            (12, 7),
+            (13, 8),
+            (12, 9),
+            (12, 10),
+            (12, 11),
+            (13, 11),
+            (13, 12),
+            (13, 13),
+            (10, 6),
+            (10, 6),
         ],
     ];
 
@@ -1402,28 +1422,28 @@ mod tests {
     const EMBER_PINS: [Option<Ember>; 4] = [
         Some(Ember {
             x: 11,
-            y: 19,
+            y: 12,
             glyph: '•',
             color: UiColor::TextHighlight,
             brightness: 0.718_502_16,
         }),
         Some(Ember {
             x: 13,
-            y: 26,
+            y: 5,
             glyph: '*',
             color: UiColor::Enemy,
             brightness: 1.0,
         }),
         Some(Ember {
             x: 11,
-            y: 26,
+            y: 5,
             glyph: '*',
             color: UiColor::Enemy,
             brightness: 1.0,
         }),
         Some(Ember {
             x: 14,
-            y: 19,
+            y: 12,
             glyph: '•',
             color: UiColor::TextHighlight,
             brightness: 0.981_680_9,

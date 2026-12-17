@@ -26,7 +26,7 @@ Why Terminus:
 ## Chinese (Simplified): Fusion Pixel 12px, the wide set `zhhans`
 
 Nick picked these by eye in ticket 0045 (`docs/design/voices-languages-and-script.md`,
-*Chinese (Simplified)*; mockups `docs/screenshots/0045-*.png`). Ticket
+*Chinese (Simplified)*; mockups the private repository's `pictures/docs/screenshots/0045-*.png`). Ticket
 0236 put the default, Fusion Pixel 12px, in the atlas as its first wide
 font; 0261 adds the second one with the Options row. The full list of
 fonts checked is in the design doc.
@@ -91,7 +91,7 @@ produces, and another if `atlas_1bit.bin` doesn't have exactly the pixels of
 Terminus has no `□`, `△` or `✕`, and its `○` is only 4 px wide, so the
 PlayStation face buttons' shapes are glyphs we drew ourselves (ticket 0220,
 ADR-0036; Nick picked the look from
-[`docs/screenshots/0220-ps-glyphs.png`](../../docs/screenshots/0220-ps-glyphs.png)):
+[the private repository's `pictures/docs/screenshots/0220-ps-glyphs.png`](https://github.com/ibasho-corp/visions-of-shuyi-assets/blob/main/pictures/docs/screenshots/0220-ps-glyphs.png)):
 
 | Glyph | Code point | Used for |
 | ----- | ---------- | -------- |

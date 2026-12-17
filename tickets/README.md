@@ -28,7 +28,7 @@ tickets/
 | `08xx` | M7 Chapter 1 & game flow | Flow, save/load, Chapter 1 map, playtest, options |
 | `09xx` | M8 Release | itch.io, Windows polish, Steam |
 | `10xx` | Post–Chapter 1 | Created as needed |
-| `11xx` | **The engine** | Shuyi Engine, the open-source engine split from the game ([ADR-0063](../docs/adr/0063-an-engine-and-a-game-one-boundary-now-two-repositories-later.md), [`docs/engine/`](../docs/engine/README.md)). Here: 1101 (the study), 1102–1118 and 1154 (the carve), 1131 (the code moves), 1151–1153 and 1157 (living with two repositories: engine friction, the engine-change skill, the first sweep, moving the engine parts of open game tickets), 1158–1172 (what the first sweep filed), 1180 (the game's playtesting on the engine's, from the sweep of 0506's playtest area), 1181 (the engine's MCP server on the game), 1192 (the engine's skill pack in the game, from 1189) → 1194 (`check-skills` as a gate, after engine#2559), 1193 (the MCP server's `check`, `bots` and `replay` on the game), 1183–1187 (from the retro of the last 50 PRs, 2026-10-22: the game's halves of engine#2541, #2371 and #2233, the first sweep's leftovers, and friction estimates against a reference). 1119–1129, 1132–1135 and 1140–1150 moved to the [engine's repository](https://github.com/ibasho-corp/shuyi-engine/tree/main/tickets) with their numbers. Not on the Act 1 critical path, except 1177 (the pin move 0449 and 0740 wait for) |
+| `11xx` | **The engine** | The game's side of Shuyi Engine, the open-source engine split from the game ([ADR-0063](../docs/adr/0063-an-engine-and-a-game-one-boundary-now-two-repositories-later.md), [`docs/engine/`](../docs/engine/README.md)): engine friction, the pin, the skill pack, the MCP server on the game. Engine work itself is ticketed in the [engine's repository](https://github.com/ibasho-corp/shuyi-engine/tree/main/tickets); some 11xx numbers moved there and are not reused here. Not on the Act 1 critical path |
 | `12xx`+ | Later | Created as needed |
 
 The `00xx` block is full (0099, 2026-11-23): a new design decision takes
@@ -48,7 +48,11 @@ and OpenAI second. Choose the model for your current harness; do not run both.
 | `haiku-4.5 / gpt-6-luna` | Mechanical renames, file moves, small data edits |
 | `sonnet-5 / gpt-6.1-terra` | Specified changes, existing patterns, clear bug fixes |
 | `opus-5.5 / gpt-6.1-sol` | Architecture, tricky invariants, work across crates, design facilitation |
-| `fable-5.1 / gpt-6-astra` | Story, dialogue, character voice, art direction |
+| `fable-5.2 / gpt-6-astra` | Story, dialogue, character voice, art direction |
+
+A pair a newer model replaced (`fable-5.1 / gpt-6-astra`) stays valid in
+`done/`, as the record of what a ticket was routed to; `ticket-lint`
+refuses it in `open/`.
 
 These are Nick's paired routing preferences, not benchmark equivalence or
 guaranteed availability. They are recommendations, not a requirement to switch
@@ -57,13 +61,7 @@ The `model` field is a human-readable pair, not a single API model id.
 
 `effort` is separate: high effort on an Opus/Sol ticket still recommends
 Opus/Sol. Complexity alone never changes that recommendation to Fable/Astra.
-Use the closest supported effort setting in the current harness. In particular,
-game ticket 1008 recommends `opus-5.5 / gpt-6.1-sol`, effort `high`.
-
-The mapping applies to open, parked and done tickets. Scope, blockers, status,
-effort and completion dates stay unchanged. Historical model comparisons,
-quotations, URLs and real harness configuration paths retain their meaning.
-Shared `AGENTS.md` instructions and skills remain usable by either harness.
+Use the closest supported effort setting in the current harness.
 
 ## Frontmatter
 
@@ -173,5 +171,6 @@ What Nick still answers: design questions, which are `decision`
 building, with mockups when he judges pictures: a node-glyph mockup,
 a pick from bought art, a listening page), `answer-first` and
 `setup` (an account, a purchase, sideloading a build to measure it
-on his Playdate). Story: the agent writes every script; only story
-decisions (a beat, a new named character) go to him.
+on his Playdate). Story: until a human writer is hired (0766), no agent
+writes or rewords script lines (AGENTS.md rule 3); story decisions (a
+beat, a new named character) go to him.

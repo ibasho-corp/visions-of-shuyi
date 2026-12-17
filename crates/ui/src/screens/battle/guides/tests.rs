@@ -117,7 +117,15 @@ fn up_and_down_move_through_the_topics_and_wrap() {
 /// inside it (1238): Up from the last topic does not scroll.
 #[test]
 fn up_from_the_last_topic_keeps_the_first_row_shown() {
-    let c = ctx();
+    let mut c = ctx();
+    // The game's topics fit the 45-row screen's box (ticket 0267): more
+    // tips, copies of the first, make the list longer than it.
+    let first_tip = c.game.content.tips.tips[0].clone();
+    for i in 0..=ROWS {
+        let mut extra = first_tip.clone();
+        extra.title = format!("Extra {i}");
+        c.game.content.tips.tips.push(extra);
+    }
     let n = titles(&c).len();
     assert!(n > ROWS, "the list must be longer than its box");
     let mut g = GuidesScreen::new(&c.game.content);

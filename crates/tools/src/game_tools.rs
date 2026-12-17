@@ -25,8 +25,8 @@ use shuyi_assets::target::GraphicsTier;
 use shuyi_cli::frame_png::one_bit_picture;
 use shuyi_cli::prelude::{
     AutobalanceInput, AutobalancePlan, GameArg, GameBake, GameLang, GameOption, GameTools,
-    Headless, Image, OneBitSkin, Painter, PlaytestInput, PlaytestPlan, Record, ReplayRun, Script,
-    Session, Shot,
+    Headless, Image, Importers, OneBitSkin, Painter, PlaytestInput, PlaytestPlan, Record,
+    ReplayRun, Script, Session, Shot,
 };
 use shuyi_platform::prelude::ContentError;
 use shuyi_platform::prelude::test::{SessionRecord, Stamps, Tries};
@@ -114,7 +114,7 @@ const OPTIONS: [GameOption; 10] = [
 
 /// What `frame-png --help` adds about the game's pictures.
 const NOTES: &str = "\
-The picture is 800×512 times the scale (2 by default), or 400×240 times
+The picture is 1280×720 times the scale (2 by default), or 400×240 times
 it with --playdate (1 by default).
 
 With the private-assets feature the picture shows the bought art: commit
@@ -351,6 +351,13 @@ impl GameTools for Trpg {
         input: &AutobalanceInput,
     ) -> Result<AutobalancePlan, String> {
         balance::plan(&crate::repo_root(), stage, input)
+    }
+
+    /// The engine's kinds and the game's content files' ([`importers`],
+    /// ticket 1497): what `import` reads a file as and `patch` checks it
+    /// with.
+    fn importers(&self) -> Importers {
+        importers::importers()
     }
 
     /// The keymap file's buttons and every screen's actions.
@@ -646,6 +653,7 @@ fn shown(errors: &[trpg_content::ContentError]) -> String {
 }
 
 pub mod balance;
+mod importers;
 mod one_bit;
 mod plays;
 mod scene;

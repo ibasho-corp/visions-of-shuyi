@@ -70,6 +70,8 @@ preview following the demo's settings) is decided by an ADR instead
 missing). Nick, 2026-11-24: ask the waiting ones "later", in a session of
 their own, not right after the retro.
 
+2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): priority raised to high. Fifth report. The retro counted 5 decisions in the window, none from the queue's head. 26 of the 44 ready tickets in 1064's `blocked_by` wait on Nick (32 of 50 counting 6 whose status is stale). `ask-nick` has no step that picks what to ask, and this ticket is itself `nick_input: decision`, which may be why it has waited 26 days. Add an interim step to `ask-nick` now (step 0), before the rest of this ticket.
+
 ## Nick input
 
 **Decision** (`ask-nick`), one short message at the end: the reordered
@@ -195,6 +197,8 @@ message and the queue, it doesn't rank them again.
 ## Scope
 
 **In:**
+- The interim `ask-nick` step (step 0): unless Nick names the topic,
+  offer 0079, 0082, 0084, 1398, 0095 and 0098 first.
 - Rank the open questions on the 1064 chain and rewrite *Nick's queue*.
 - A cost line for each option of 0079, 0080, 0081, 0082 and 0084.
 - The first bundle above (2026-11-17), ahead of 0079–0084 in the first
@@ -217,6 +221,13 @@ message and the queue, it doesn't rank them again.
 
 ## Implementation steps
 
+0. **Interim** (2026-12-14 retro; needs no answer from Nick, so do it
+   first). Add a short first section to `ask-nick`, before *Format for
+   each question*: unless Nick names the topic, offer the queue's head
+   first, today 0079, 0082, 0084, 1398, 0095 and 0098 (re-check each
+   is still open on the day). Run `pwsh -File
+   scripts/sync-agent-skills.ps1`. Step 5's *Pick what to ask* later
+   replaces the fixed list with the ranking.
 1. **Rank.** For each open ticket with `nick_input: decision` (00xx and
    questions inside other tickets, such as 0870), count the open tickets
    in 1064's `blocked_by` closure that wait on it, directly or through
@@ -276,6 +287,8 @@ Expected size: about 250–350 changed lines plus this ticket's own file.
       estimate.
 - [ ] Each option of 0079, 0080, 0081, 0082 and 0084 has a *What it
       takes* line.
+- [ ] `ask-nick` offers the queue's head first unless Nick names the
+      topic (step 0), landed before the message in step 7.
 - [ ] `ask-nick` has the four rules, and `sync-agent-skills.ps1 -Check`
       passes.
 - [ ] `git grep -n "5 → 7" docs/design tickets/open` finds no Tamsin Spd

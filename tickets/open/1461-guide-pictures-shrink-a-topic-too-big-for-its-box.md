@@ -36,6 +36,14 @@ in full, as its ticket wrote it: "where the region fits the box at
 shown **scaled down** so the whole region fits, at the largest
 whole-or-half scale that fits (1, 1/2), never below 1/2."
 
+2026-12-16 (ticket 1522): a fight is drawn at 4× now, on a stage the map
+view's whole height: a fighter is up to 48 × 24 cells (the sergeant on
+its horse), the two 120 columns apart. 1522 re-cut the fight regions to
+the part of the target where the blow lands; at half size a region of 44
+× 24 holds about one fighter, never both. The map in a picture stays at
+2× whatever the player's zoom (`PICTURE_ZOOM`), so the map regions are
+as 1459 left them.
+
 ## Nick input
 
 None. Verified by `frame-png` pictures of the topics 1459 cut, before
@@ -67,6 +75,12 @@ to judge by playing goes on 1064's checklist.
 - Other scales (a third, smooth zoom): engine#3287's Out.
 - The box's size and text (1459's 22 × 12 stands; it may shrink back
   only by an `ask-nick` question, not here).
+- Vix's box's size: 1518 (Nick, 2026-12-14) makes it a slim strip
+  whose picture is always at half size, 11 × 6 cells showing a 22 × 12
+  region. **Either order with 1518:** if 1518 is done, only Guides'
+  picture needs the half path here, and a region over 22 × 12 shows its
+  middle in Vix's box (whole in Guides); if not, build both and 1518
+  reuses the half frame.
 - The glyph look's regions: 1462. **Either order with 1462:** if 1462
   is done first, write the grown regions in its format (tiles where
   they are on the map); if not, nothing to do (1462 rewrites them).

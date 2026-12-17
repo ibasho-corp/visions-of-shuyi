@@ -16,6 +16,18 @@ Releases are cut by pushing a tag ([ADR-0009](adr/0009-distribution.md)):
    no GitHub Release (ticket 0920, ADR-0127): each package's reports and
    `SHA256SUMS` stay as the run's artifacts, and the packages themselves
    leave nothing behind (below).
+4. Beside the packages, its `ship-bar` job runs `cargo shuyi verify
+   --complete` (ticket 1527): `play.ron`'s scenarios, then the ship bar,
+   its `ship:` part, each part checked through the game's tools (title,
+   menus, pause, settings with rebinding, the HUD, win, lose, restart, the
+   levels, audio cues, credits, no placeholder text, the web export;
+   `SH2201`–`SH2213`, `cargo shuyi explain` says how to fix one). Its
+   summary lists every part. No package waits on it, so read it before
+   shipping a build: a part that fails is a ticket, not a hand check.
+   On 2026-12-16 six of thirteen held; tickets 1529–1533 hold the rest.
+   Locally, `cargo shuyi verify --complete` needs
+   `dist/licenses/THIRD_PARTY_LICENSES.html` first (the `licenses` job's
+   `cargo about generate` line), or the web part fails on it.
 
 ## Where each build goes
 
@@ -339,7 +351,9 @@ upload key is the secret `BUTLER_API_KEY`.
 - **Once, after the first push:** on the web project's **Edit game** page,
   tick **This file will be played in the browser** for the `web` upload, set
   the embed size to 1280×720 and tick **Fullscreen button** (Nick's
-  setting, 2026-11-12), **Save**. On the Windows project's, tick **Windows** for the `windows`
+  setting, 2026-11-12), **Save**. 1280×720 is the game's own 16:9 shape
+  (1280 × 720, ticket 0267), so the windowed web game fills it with no
+  bars. On the Windows project's, tick **Windows** for the `windows`
   upload, **Save**.
 - **Change the web demo's password:** **Edit game → Visibility & access →
   Restricted → Password**, type the new one, **Save**. The old one stops
@@ -384,7 +398,8 @@ view page** (a password of its own, not the demo's).
   publish, and stays green.
 - **Once, after the first push:** on the project's **Edit game** page, tick
   **This file will be played in the browser** for the `web` upload, set the
-  embed size to 1280×720 and tick **Fullscreen button**, **Save**. Put the
+  embed size to 1280×720 (the game's 16:9 shape, so no bars) and tick
+  **Fullscreen button**, **Save**. Put the
   page's link and password in the trial packet (0766) next to the Windows
   zip.
 - The password and the `html-classic.itch.zone` address behave as the web

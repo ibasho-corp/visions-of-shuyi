@@ -142,15 +142,14 @@ fn using_an_item_names_the_target_unless_it_is_the_user() {
     let before = skirmish(&ctx(), 20);
     let used = |target| Replayed {
         before: before.clone(),
-        command: Command::Act {
-            unit: UnitId(1),
-            dest: Pos::new(6, 2),
-            action: UnitAction::UseItem {
+        command: Command::act(
+            UnitId(1),
+            Pos::new(6, 2),
+            UnitAction::UseItem {
                 pack_index: 0,
                 target: UnitId(target),
             },
-            mount: None,
-        },
+        ),
         events: vec![],
     };
     assert_eq!(
@@ -174,12 +173,7 @@ fn an_item_is_named_from_the_pack_or_the_green_units_own() {
     let before = battle_packed(&c, map, units, rout, 0, pack);
     let used = |unit, action| Replayed {
         before: before.clone(),
-        command: Command::Act {
-            unit: UnitId(unit),
-            dest: Pos::new(0, 0),
-            action,
-            mount: None,
-        },
+        command: Command::act(UnitId(unit), Pos::new(0, 0), action),
         events: vec![],
     };
     let from_pack = UnitAction::UseItem {
@@ -205,15 +199,14 @@ fn an_art_used_as_an_action_is_named() {
     let before = skirmish(&ctx(), 20);
     let used = |art: &str| Replayed {
         before: before.clone(),
-        command: Command::Act {
-            unit: UnitId(3),
-            dest: Pos::new(8, 4),
-            action: UnitAction::UseArt {
+        command: Command::act(
+            UnitId(3),
+            Pos::new(8, 4),
+            UnitAction::UseArt {
                 art: trpg_core::ArtId::new(art),
                 slot: 0,
             },
-            mount: None,
-        },
+        ),
         events: vec![],
     };
     assert_eq!(

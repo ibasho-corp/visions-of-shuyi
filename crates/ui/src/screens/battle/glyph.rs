@@ -133,17 +133,37 @@ pub fn paint(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
 }
 
 /// Whether `lesson`'s box goes against the bottom edge of the map view:
-/// while the tile it must not hide is in the map view's top half, as the
-/// map skin draws `scene` (0456). Else (or with that tile out of view)
+/// while the tile it must not hide is under its strip at the top, as the
+/// map skin draws `scene` (0456; 1518 made the box a slim strip, so only
+/// a tile under it sends it down). Else (or with that tile out of view)
 /// against the top edge.
 pub fn lesson_at_bottom(ctx: &Ctx, scene: &MapScene, lesson: &LessonView) -> bool {
-    clear_at_bottom(ctx, scene, lesson.clear_of)
+    let widths = crate::widgets::help::frame_widths(ctx);
+    let top = tip_box::glyph::lesson_rect_in(map_boxes(ctx), lesson, false, &widths);
+    clear_at_bottom(ctx, scene, lesson.clear_of, top)
 }
 
-/// Whether a box that must not hide `tile` goes against the bottom edge.
-fn clear_at_bottom(ctx: &Ctx, scene: &MapScene, tile: trpg_core::Pos) -> bool {
+/// Whether the box at the end of the lessons goes against the bottom edge,
+/// as [`lesson_at_bottom`].
+fn end_at_bottom(ctx: &Ctx, scene: &MapScene, end: &LessonsEndView) -> bool {
+    let widths = crate::widgets::help::frame_widths(ctx);
+    let top = tip_box::glyph::lessons_end_rect_in(map_boxes(ctx), end, false, &widths);
+    clear_at_bottom(ctx, scene, end.clear_of, top)
+}
+
+/// Whether a box at `top` (against the map's top edge) that must not hide
+/// `tile` goes against the bottom edge instead: while `tile` is under it
+/// ([`steps_aside`]).
+fn clear_at_bottom(ctx: &Ctx, scene: &MapScene, tile: trpg_core::Pos, top: Rect) -> bool {
     let tile = ctx.game.map_skin.tile_cells(scene, MAP_VIEW, tile);
-    tile.is_some_and(in_top_half)
+    tile.is_some_and(|t| steps_aside(t, top))
+}
+
+/// Whether a box at `top` steps aside for the cells `tile`: they are in its
+/// rows and, for a box narrower than the map (one put away, 1517), left of
+/// its right edge (every box starts at the map's left edge).
+pub fn steps_aside(tile: Rect, top: Rect) -> bool {
+    under(tile, top) && tile.x < top.x + top.w
 }
 
 /// Where `view`'s lesson box, or the box at the end of the lessons, is
@@ -159,7 +179,7 @@ pub fn lesson_box(ctx: &Ctx, view: &BattleView) -> Option<Rect> {
         ));
     }
     let end = view.lessons_end.as_ref()?;
-    let at_bottom = clear_at_bottom(ctx, scene, end.clear_of);
+    let at_bottom = end_at_bottom(ctx, scene, end);
     let area = map_boxes(ctx);
     Some(tip_box::glyph::lessons_end_rect_in(
         area, end, at_bottom, &widths,
@@ -169,7 +189,7 @@ pub fn lesson_box(ctx: &Ctx, view: &BattleView) -> Option<Rect> {
 /// Paints the box at the end of the lessons over the map that shows `scene`,
 /// clear of the cursor's tile.
 pub fn paint_lessons_end(ctx: &Ctx, scene: &MapScene, end: &LessonsEndView, buf: &mut GlyphBuffer) {
-    let at_bottom = clear_at_bottom(ctx, scene, end.clear_of);
+    let at_bottom = end_at_bottom(ctx, scene, end);
     tip_box::glyph::paint_lessons_end(ctx, end, at_bottom, buf);
 }
 
@@ -191,15 +211,15 @@ pub fn lesson_rect(ctx: &Ctx, view: &BattleView) -> Option<Rect> {
     ))
 }
 
-/// Whether the cells `tile` are in the map view's top half: their middle
-/// row is.
-pub fn in_top_half(tile: Rect) -> bool {
-    tile.y + tile.h / 2 < MAP_VIEW.y + MAP_VIEW.h / 2
+/// Whether the cells `tile` are under the box at `rect`: any row of
+/// theirs is one of its rows.
+pub fn under(tile: Rect, rect: Rect) -> bool {
+    tile.y < rect.y + rect.h && rect.y < tile.y + tile.h
 }
 
 /// Paints the help line `help`, its keys as key caps, and the debug hint
 /// `hint`, if any, at the right of the help row.
-fn paint_help(ctx: &Ctx, help: &StyledText, hint: Option<&String>, buf: &mut GlyphBuffer) {
+fn paint_help(ctx: &Ctx, help: &StyledText, hint: Option<&StyledText>, buf: &mut GlyphBuffer) {
     let c = |u| ctx.palette.get(u);
     let colors = ctx
         .palette

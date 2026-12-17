@@ -122,12 +122,7 @@ fn set_mount(id: UnitId, on_foot: bool) -> Command {
 }
 
 fn act_mount(id: UnitId, dest: Pos, action: UnitAction, on_foot: bool) -> Command {
-    Command::Act {
-        unit: id,
-        dest,
-        action,
-        mount: Some(on_foot),
-    }
+    Command::act(id, dest, action).mount(Some(on_foot))
 }
 
 fn the(s: &BattleState, id: UnitId) -> &Unit {
@@ -243,12 +238,7 @@ fn the_move_is_checked_as_she_started_and_the_action_as_she_ends() {
     // On foot she can't reach (6,0), even to get back on there.
     refused(
         &mut s,
-        &Command::Act {
-            unit: TAMSIN,
-            dest: p(6, 0),
-            action: UnitAction::Wait,
-            mount: None,
-        },
+        &Command::act(TAMSIN, p(6, 0), UnitAction::Wait),
         CommandError::CannotStop(p(6, 0)),
     );
 }
@@ -586,19 +576,9 @@ fn the_commands_and_event_round_trip_and_older_acts_still_load() {
     let old = "Act(unit:(1),dest:(x:1,y:0),action:Wait)";
     assert_eq!(
         ron::from_str::<Command>(old).unwrap(),
-        Command::Act {
-            unit: TAMSIN,
-            dest: p(1, 0),
-            action: UnitAction::Wait,
-            mount: None,
-        }
+        Command::act(TAMSIN, p(1, 0), UnitAction::Wait)
     );
-    let plain = Command::Act {
-        unit: TAMSIN,
-        dest: p(1, 0),
-        action: UnitAction::Wait,
-        mount: None,
-    };
+    let plain = Command::act(TAMSIN, p(1, 0), UnitAction::Wait);
     assert!(!ron::to_string(&plain).unwrap().contains("mount"));
 }
 

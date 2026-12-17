@@ -1,6 +1,6 @@
 ---
 name: write-ticket
-description: Create a new ticket file in tickets/open/ using the repo template — for follow-ups found while working, bugs or feedback Nick reports after playing, or new features. Use whenever work is discovered that is outside the current ticket's scope, or when Nick reports a bug/concern. Not for working a ticket (work-ticket) or for an engine ticket (engine-change).
+description: Use when work turns up outside the current ticket's scope, when Nick reports a bug, concern or feedback after playing, or for a new feature. Covers creating a ticket file in tickets/open/ from the repo template. Not for working a ticket (work-ticket) or for an engine ticket (engine-change).
 metadata:
   version: "1.0"
 ---
@@ -44,8 +44,10 @@ without asking questions.
      playtest's checklist (1064), under `### For the Act 1 playtest
      (1064)` in the Completion notes. `sign-off` is for playtests only.
    - **Scope — in / out:** be explicit about what NOT to do.
-   - **Implementation steps:** numbered, concrete, naming files, types and
-     functions. Assume the reader knows Rust but not this codebase.
+   - **Implementation steps:** the plan as you see it now: the files,
+     types and functions the work likely touches, numbered where the order
+     matters (a pin move first, a migration before its users). Assume the
+     reader knows Rust but not this codebase.
      A ticket that adds a screen or a scene states its **expected size**
      there: production lines, and the comparable code it is judged by
      ("about 80 lines: one list view and its skin"). The session's
@@ -56,6 +58,18 @@ without asking questions.
    - A ticket that draws a picture or puts something on the battle map
      says how it follows ADR-0038 (sprite items; the map scene and every
      map skin), and its tests of behaviour read the scene or the state.
+   - A ticket that changes how a **shared painter** looks or behaves (the
+     map skin, panels and frames, portraits, hints and key caps, the text
+     box) lists the other places that draw with it, found by searching its
+     callers (`grep -rn "<the function or const>" crates/`), and always
+     names these four: the title's cinematic shots
+     (`crates/ui/src/cinematic.rs`), the title, the Playdate skins and the
+     debug tools. Each is under **In** or **Out**; an **Out** that leaves
+     the player seeing something against a rule of `docs/design/` names
+     the ticket that fixes it. (1315's moving tiles, 1381's portrait
+     frames and 0257's key caps each scoped one screen, and the opening
+     cinematic, which borrows those painters, broke three ways: 0884,
+     0885, 0266.)
    - A ticket that adds, removes or reshapes a game system names, under
      **In**, the GDD part it updates (`assets-private/gdd/`, AGENTS.md
      rule 11; the part's `README.md` maps systems to parts). A tuning,
@@ -74,9 +88,9 @@ without asking questions.
    snapshots, generated or binary files. Judge it by a done ticket of the
    same kind (a chapter's script is about 1,300–1,900; a chapter's battle
    about 2,250). Split a bigger one now, by a part that works alone: the
-   first piece keeps the number, so the chains that name it still hold, and
-   the next pieces are `blocked_by` it. The other tickets that need a later
-   piece name it too (step 6).
+   first piece keeps the number and the next are `blocked_by` it; tickets
+   that need a later piece name it (step 6). Text-only fixes from one
+   audit go in one ticket and one PR (tooling changes stay separate).
 6. **Check the chain** (see below) before you finish.
 
 ## Check the dependency chain
@@ -134,7 +148,8 @@ Nick reports bugs and concerns in plain language after playing. For each item:
 - **Feel/balance** ("cursor feels slow", "enemies too strong"): `type: tuning`.
   Name the data values to change and propose new values. For a value
   judged by eye, the work offers Nick a live session with `cargo shuyi
-  run --watch` (`work-ticket` §4b, which lists the files it reloads).
+  run --watch` (`work-ticket`'s `references/live-tuning.md`, which lists
+  the files it reloads).
 - **Design change** ("I want magic to work differently"): write a `00xx`
   decision ticket first, then implementation tickets blocked by it.
 

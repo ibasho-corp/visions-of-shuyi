@@ -33,6 +33,11 @@ given an image id and its size. This ticket points the debug menu at it
 and deletes the game's copy, as `debug/scene_camera.rs` does for the
 camera.
 
+2026-12-15 (game 0266): the game's sprite test now draws its help line
+with Cancel's key in a key span (`help_line_styled`, printed with
+`print_styled`). engine#3202's step 3 was amended in engine#3299's PR to
+build its help the same way, so the engine's screen keeps the cap.
+
 ## Nick input
 
 None. A debug tool; nothing a player sees changes.

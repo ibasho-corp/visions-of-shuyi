@@ -32,14 +32,14 @@ insta = "1"
 # output (engine ADR-0075, its default since 3084; ticket 1241): CPAL on
 # Windows, Linux and macOS, a Web Audio worklet in the browser. It needs the
 # root's `quad-alsa-sys` patch below.
-shuyi-core = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5", default-features = false, features = ["bots"] }
-shuyi-assets = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5", default-features = false }
-shuyi-ui = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5", default-features = false, features = ["grid", "dialogue", "cinematic"] }
-shuyi-platform = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5", default-features = false, features = ["grid", "dialogue", "bots"] }
-shuyi = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5", default-features = false, features = ["std", "app", "system-languages", "grid", "dialogue", "cinematic", "bots", "in-house-sound"] }
-shuyi-app = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5", default-features = false, features = ["system-languages", "dialogue", "in-house-sound"] }
-shuyi-cli = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5" }
-shuyi-embed = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5" }
+shuyi-core = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "4122957eab5b2049aae8b69d44f8904fc66db12a", default-features = false, features = ["bots"] }
+shuyi-assets = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "4122957eab5b2049aae8b69d44f8904fc66db12a", default-features = false }
+shuyi-ui = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "4122957eab5b2049aae8b69d44f8904fc66db12a", default-features = false, features = ["grid", "dialogue", "cinematic"] }
+shuyi-platform = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "4122957eab5b2049aae8b69d44f8904fc66db12a", default-features = false, features = ["grid", "dialogue", "bots"] }
+shuyi = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "4122957eab5b2049aae8b69d44f8904fc66db12a", default-features = false, features = ["std", "app", "system-languages", "grid", "dialogue", "cinematic", "bots", "in-house-sound"] }
+shuyi-app = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "4122957eab5b2049aae8b69d44f8904fc66db12a", default-features = false, features = ["system-languages", "dialogue", "in-house-sound"] }
+shuyi-cli = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "4122957eab5b2049aae8b69d44f8904fc66db12a" }
+shuyi-embed = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "4122957eab5b2049aae8b69d44f8904fc66db12a" }
 
 # quad-snd (macroquad's `audio`) and CPAL each bring a crate that says
 # `links = "alsa"`, which Cargo allows once in a build, on every system. The
@@ -47,7 +47,7 @@ shuyi-embed = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e
 # ADR-0203), from its `tools/sound-parity/quad-alsa-sys-held`. At the engine's
 # pin: `cargo xtask engine-pin` moves it with the crates above.
 [patch.crates-io]
-quad-alsa-sys = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "670e4f93ee87a85ad379f5b9a7269bb49eba16b5" }
+quad-alsa-sys = { git = "https://github.com/ibasho-corp/shuyi-engine", rev = "4122957eab5b2049aae8b69d44f8904fc66db12a" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

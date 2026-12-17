@@ -9,6 +9,8 @@ name: Changes
 # `LICENSE` (nothing in crates/ reads it). A pull request diffs its merge
 # commit against the base; a push diffs its own commits, `before` to `sha`
 # (ticket 0174: 13 docs-only merges ran the whole matrix on main). A push
+# to a pull request on top of a green head diffs only that push, when it
+# is docs-only (below). A push
 # with no earlier commit to compare with, `schedule` and `workflow_dispatch`
 # always count as code.
 #
@@ -33,6 +35,21 @@ name: Changes
 # (ticket 1464; `.github/actions/private-assets/same-tree.sh`). Telling
 # needs the private repository's deploy key: without it (a fork) the change
 # is code.
+#
+# A push to a pull request (`synchronize`) whose previous head had a green
+# `ci-result` is judged by what it changed, `before..after` (the PR's own
+# heads), when that is docs-only (ticket 1505, ADR-0143: a ticket's Completion notes
+# or its move to done/ reran every code job). The green run must have
+# tested the code: every job of its run passed or was skipped (ci-result
+# also passes a run a newer push cancelled), the new head descends from it
+# (no force-push), and no code changed on main between the base that run
+# tested and the base now. A run can't tell from GitHub's API which base
+# an earlier run merged with (a check run's `pull_requests[].base.sha` is
+# the PR's base now, and the merge commit is gone), so each pull-request
+# run records its own, HEAD^1, as a notice titled `Tested base` on its
+# `detect` job (not a draft's, which skips the heavy jobs), and the next
+# push reads it from the newest green ci-result's run. Anything missing or
+# failing on the way classifies the whole pull request, as before.
 
 on:
   workflow_call:
@@ -53,6 +70,8 @@ on:
 
 permissions:
   contents: read
+  # The earlier head's check runs and the base its run recorded (ticket 1505).
+  checks: read
 
 jobs:
   detect:
@@ -74,7 +93,11 @@ jobs:
         id: classify
         env:
           EVENT_NAME: ${{ github.event_name }}
+          # On a pull request's `synchronize`, `before` is its previous head.
+          ACTION: ${{ github.event.action }}
           BEFORE: ${{ github.event.before }}
+          REPO: ${{ github.repository }}
+          DRAFT: ${{ github.event.pull_request.draft }}
           SHA: ${{ github.sha }}
           KEY: ${{ secrets.PRIVATE_ASSETS_KEY }}
           # For the host keys from GitHub's API (ticket 0196).
@@ -87,8 +110,114 @@ jobs:
             echo "workflows=true" >> "$GITHUB_OUTPUT"
             exit 0
           }
+          # Sets code, workflows, doc_crates and code_paths from the paths
+          # `git diff $1 $2` lists.
+          classify() {
+            code=false
+            workflows=false
+            doc_crates=""
+            code_paths=""
+            while IFS= read -r path; do
+              [ -z "$path" ] && continue
+              case "$path" in
+                .github/*) workflows=true ;;
+              esac
+              case "$path" in
+                THIRD_PARTY_ASSETS.md|assets/dialogue/README.md|assets/maps/README.md|docs/design/audio.md) echo "read by trpg-content: $path"; doc_crates="$doc_crates trpg-content" ;;
+                docs/engine/pins.md) echo "read by trpg-engine-watch: $path"; doc_crates="$doc_crates trpg-engine-watch" ;;
+                docs/ROADMAP.md|docs/engine/friction.md|tickets/README.md) echo "read by xtask: $path"; doc_crates="$doc_crates xtask" ;;
+                tools/story-mirror/README.md) echo "read by trpg-tools: $path"; doc_crates="$doc_crates trpg-tools" ;;
+                .github/workflows/release.yml|.github/workflows/story-kit.yml|.github/workflows/story-mirror.yml|.github/workflows/playtest-itch.yml|.github/workflows/engine-watch.yml|.github/workflows/sonar-triage.yml|.github/workflows/scorecard.yml|.github/dependabot.yml) echo "workflow, tested by xtask: $path"; doc_crates="$doc_crates xtask" ;;
+                *.md|docs/*|tickets/*|.claude/*|LICENSE) echo "docs: $path" ;;
+                *) echo "code: $path"; code=true; code_paths="$code_paths $path" ;;
+              esac
+            done < <(git diff --name-only --no-renames "$1" "$2")
+          }
+          # Fetches the commit $1 unless the checkout already has it.
+          have() {
+            git cat-file -e "$1^{commit}" 2> /dev/null ||
+              git fetch -q --depth=1 --no-tags origin "$1" 2> /dev/null
+          }
+          # Whether the previous head, $BEFORE, had a green run that tested
+          # the code `after` still has; sets green_base to the base it
+          # tested, or why_not to why it didn't.
+          green_head() {
+            local suite runs detect id conclusion name
+            if [ -z "${BEFORE//0/}" ]; then
+              why_not="No previous head."
+              return 1
+            fi
+            if [ "$(gh api "repos/$REPO/compare/$BEFORE...$after" --jq .status 2> /dev/null)" != ahead ]; then
+              why_not="$after doesn't descend from the previous head $BEFORE (a force-push), or they couldn't be compared."
+              return 1
+            fi
+            suite=$(gh api "repos/$REPO/commits/$BEFORE/check-runs?check_name=ci-result" \
+              --jq '[.check_runs[] | select(.status == "completed" and .conclusion == "success")] | sort_by(.completed_at) | last | .check_suite.id // empty' 2> /dev/null || true)
+            if [ -z "$suite" ]; then
+              why_not="No green ci-result on the previous head $BEFORE."
+              return 1
+            fi
+            # ci-result also passes a run a newer push cancelled: every job
+            # must have passed or been skipped.
+            runs=$(gh api --paginate "repos/$REPO/check-suites/$suite/check-runs" \
+              --jq '.check_runs[] | "\(.id) \(.conclusion) \(.name)"' 2> /dev/null || true)
+            detect=""
+            while read -r id conclusion name; do
+              [ -z "$id" ] && continue
+              case "$conclusion" in
+                success|skipped|neutral) ;;
+                *)
+                  why_not="The previous head's run has a job that didn't pass: $name ($conclusion)."
+                  return 1
+                  ;;
+              esac
+              case "$name" in
+                detect|*" / detect") detect=$id ;;
+              esac
+            done <<< "$runs"
+            if [ -z "$detect" ]; then
+              why_not="The previous head's run has no detect job."
+              return 1
+            fi
+            green_base=$(gh api "repos/$REPO/check-runs/$detect/annotations" \
+              --jq '[.[] | select(.title == "Tested base") | .message][0] // empty' 2> /dev/null || true)
+            if ! [[ "$green_base" =~ ^[0-9a-f]{40}$ ]]; then
+              why_not="The previous head's run recorded no tested base."
+              return 1
+            fi
+          }
+
           case "$EVENT_NAME" in
-            pull_request) base=HEAD^1; head=HEAD ;;
+            pull_request)
+              base=HEAD^1; head=HEAD
+              why="the whole pull request, its merge commit against the base tip"
+              # The next push reads which base this run tested (see above).
+              # A draft's run skips the heavy jobs: it tests nothing a later
+              # push could lean on (ticket 0174).
+              if [ "${DRAFT:-}" != true ]; then
+                echo "::notice title=Tested base::$(git rev-parse HEAD^1)"
+              fi
+              if [ "${ACTION:-}" = synchronize ]; then
+                after=$(git rev-parse HEAD^2)
+                now=$(git rev-parse HEAD^1)
+                if ! green_head; then
+                  echo "Not judging the push alone: $why_not"
+                else
+                  if [ "$green_base" != "$now" ] && ! have "$green_base"; then
+                    echo "Not judging the push alone: the tested base $green_base can't be fetched."
+                  elif classify "$green_base" "$now" > /dev/null && [ "$code" = true ]; then
+                    echo "Not judging the push alone: code changed on main since the tested base $green_base:$code_paths"
+                  elif ! have "$BEFORE"; then
+                    echo "Not judging the push alone: the previous head $BEFORE can't be fetched."
+                  elif classify "$BEFORE" "$after" > /dev/null && [ "$code" = true ]; then
+                    echo "Not judging the push alone: it changes code:$code_paths"
+                  else
+                    base=$BEFORE; head=$after
+                    why="the push alone, from the green head $BEFORE (base tested $green_base, now $now)"
+                  fi
+                fi
+              fi
+              ;;
             push)
               # A new branch, or an old tip the fetch can't find (a force-push).
               if [ -z "${BEFORE//0/}" ]; then
@@ -97,29 +226,13 @@ jobs:
               if ! git fetch --depth=1 --no-tags origin "$BEFORE"; then
                 everything "Push whose earlier commit $BEFORE can't be fetched"
               fi
-              echo "Push: diffing $BEFORE..$SHA"
-              base=$BEFORE; head=$SHA ;;
+              base=$BEFORE; head=$SHA
+              why="the push's own commits"
+              ;;
             *) everything "Event $EVENT_NAME" ;;
           esac
-          code=false
-          workflows=false
-          doc_crates=""
-          code_paths=""
-          while IFS= read -r path; do
-            [ -z "$path" ] && continue
-            case "$path" in
-              .github/*) workflows=true ;;
-            esac
-            case "$path" in
-              THIRD_PARTY_ASSETS.md|assets/dialogue/README.md|assets/maps/README.md|docs/design/audio.md) echo "read by trpg-content: $path"; doc_crates="$doc_crates trpg-content" ;;
-              docs/engine/pins.md) echo "read by trpg-engine-watch: $path"; doc_crates="$doc_crates trpg-engine-watch" ;;
-              docs/ROADMAP.md|docs/engine/friction.md|tickets/README.md) echo "read by xtask: $path"; doc_crates="$doc_crates xtask" ;;
-              tools/story-mirror/README.md) echo "read by trpg-tools: $path"; doc_crates="$doc_crates trpg-tools" ;;
-              .github/workflows/release.yml|.github/workflows/story-kit.yml|.github/workflows/story-mirror.yml|.github/workflows/playtest-itch.yml|.github/workflows/engine-watch.yml|.github/workflows/sonar-triage.yml|.github/workflows/scorecard.yml|.github/dependabot.yml) echo "workflow, tested by xtask: $path"; doc_crates="$doc_crates xtask" ;;
-              *.md|docs/*|tickets/*|.claude/*|LICENSE) echo "docs: $path" ;;
-              *) echo "code: $path"; code=true; code_paths="$code_paths $path" ;;
-            esac
-          done < <(git diff --name-only --no-renames "$base" "$head")
+          echo "Classifying $base..$head: $why."
+          classify "$base" "$head"
 
           # A change to the pins alone (assets-private.rev and the pin files in
           # assets-private.d/, ADR-0135): an equal root tree of the effective

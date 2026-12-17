@@ -1,7 +1,9 @@
 //! `cargo xtask pr-size [--base <ref>] [--branch <name>] [--hook]`: the
 //! PR's changed lines as GitHub counts them, without the generated and
 //! binary files, against the size a session can finish well (ADR-0101).
-//! It warns; it never fails a build.
+//! A block moved between files, or within one, counts once: git's own
+//! move detection finds it, and its removed side is left out (ticket
+//! 1509). It warns; it never fails a build.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -15,7 +17,9 @@ counts the lines added plus removed between the base (default origin/main;\n\
 its merge base with HEAD) and the working tree, untracked files included,\n\
 leaving out binary files and files marked linguist-generated in\n\
 .gitattributes (snapshots, Cargo.lock, generated assets, font sources, the\n\
-engine's skill pack). Past 2,000 lines it says to plan the split, past 3,000 to make it\n\
+engine's skill pack). A block of lines moved (git diff --color-moved=blocks,
+re-indented or not) counts once: its removed side is left out; a block moved
+into an untracked file is not seen as moved and counts in full. Past 2,000 lines it says to plan the split, past 3,000 to make it\n\
 (ADR-0101). It never fails: the exit code is 0 unless git or the arguments\n\
 are wrong. An engine-pin/ or sonar/ branch is reported with no warning.\n\
 --branch names the branch (default: the current one; CI passes the PR's).\n\
@@ -32,6 +36,12 @@ pub const LIMIT: usize = 3_000;
 /// Leaves out every file `.gitattributes` marks `linguist-generated`.
 const NOT_GENERATED: &str = ":(exclude,attr:linguist-generated)";
 
+/// The color `changed_files` has git give a moved block's removed lines,
+/// fixed with `-c` so the user's git config doesn't change the parse.
+const OLD_MOVED: &str = "magenta ul";
+/// How git starts a line painted [`OLD_MOVED`].
+const OLD_MOVED_SGR: &str = "\x1b[4;35m";
+
 /// How a PR's size reads against [`PLAN`] and [`LIMIT`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Verdict {
@@ -45,7 +55,7 @@ pub enum Verdict {
 
 impl Verdict {
     pub fn of(lines: usize, branch: &str) -> Self {
-        if branch.starts_with("engine-pin/") || branch.starts_with("sonar/") {
+        if exempt(branch) {
             Verdict::Exempt
         } else if lines > LIMIT {
             Verdict::OverTheLimit
@@ -99,6 +109,71 @@ pub fn numstat(output: &str) -> Vec<(String, usize)> {
     files
 }
 
+/// `line` without its color codes (`ESC [ … m`).
+fn without_color(line: &str) -> String {
+    let mut plain = String::with_capacity(line.len());
+    let mut rest = line;
+    while let Some(start) = rest.find('\x1b') {
+        plain.push_str(&rest[..start]);
+        rest = rest[start..].split_once('m').map_or("", |(_, after)| after);
+    }
+    plain.push_str(rest);
+    plain
+}
+
+/// Each file's removed lines that git paints as part of a moved block, from
+/// `git diff --color=always --color-moved=blocks` output with the old-moved
+/// colors set to [`OLD_MOVED`]. A file is named as [`numstat`] names it:
+/// its new path, or a deleted file's old one. Files with none are left out.
+pub fn moved_removed(diff: &str) -> Vec<(String, usize)> {
+    let mut files: Vec<(String, usize)> = Vec::new();
+    // Between a `diff --git` line and its first hunk; `old` is the `---` path.
+    let mut header = false;
+    let mut old = String::new();
+    for line in diff.lines() {
+        if header {
+            let plain = without_color(line);
+            let path = |side: &str, prefix: &str| {
+                side.strip_prefix(prefix)
+                    .map(|path| path.trim_end_matches('\t').to_owned())
+            };
+            if let Some(side) = plain.strip_prefix("--- ") {
+                old = path(side, "a/").unwrap_or_default();
+            } else if let Some(side) = plain.strip_prefix("+++ ") {
+                files.push((path(side, "b/").unwrap_or_else(|| old.clone()), 0));
+            } else if plain.starts_with("@@") {
+                header = false;
+            }
+        } else if line
+            .strip_prefix(OLD_MOVED_SGR)
+            .is_some_and(|rest| rest.starts_with('-'))
+        {
+            if let Some((_, lines)) = files.last_mut() {
+                *lines += 1;
+            }
+        } else if without_color(line).starts_with("diff --git ") {
+            header = true;
+            old.clear();
+        }
+    }
+    files.retain(|&(_, lines)| lines > 0);
+    files
+}
+
+/// Takes each file's moved removed lines out of its count (never below
+/// zero), so a moved line counts once; the lines taken out.
+pub fn count_moved_once(files: &mut [(String, usize)], moved: &[(String, usize)]) -> usize {
+    let mut taken = 0;
+    for (path, lines) in files.iter_mut() {
+        if let Some(&(_, removed)) = moved.iter().find(|(p, _)| p == path) {
+            let removed = removed.min(*lines);
+            *lines -= removed;
+            taken += removed;
+        }
+    }
+    taken
+}
+
 /// The lines of an untracked file, or `None` for a binary one (a NUL byte,
 /// as git judges it).
 pub fn untracked_lines(bytes: &[u8]) -> Option<usize> {
@@ -122,13 +197,21 @@ fn thousands(n: usize) -> String {
     out
 }
 
-/// The report: the total, the five largest files and the verdict.
-fn report(files: &[(String, usize)], branch: &str, from: &str) -> (usize, String) {
+/// The report: the total, the moved lines it counted once, the five
+/// largest files and the verdict.
+fn report(
+    files: &[(String, usize)],
+    moved_once: usize,
+    branch: &str,
+    from: &str,
+) -> (usize, String) {
     let total: usize = files.iter().map(|(_, lines)| lines).sum();
     let verdict = Verdict::of(total, branch);
     let mut out = format!(
-        "pr-size: {} changed lines (added + removed, generated and binary files left out), {from} to the working tree\n",
-        thousands(total)
+        "pr-size: {} changed lines (added + removed, generated and binary files left out), \
+         {} moved lines counted once, {from} to the working tree\n",
+        thousands(total),
+        thousands(moved_once)
     );
     let mut largest: Vec<_> = files.iter().collect();
     largest.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
@@ -162,18 +245,20 @@ fn hook_json(message: &str) -> String {
 /// What the command prints: the hook's answer if there is a warning with
 /// `hook`, else the report, with a warning annotation on the pull request
 /// past the limit when `github_actions` (the variable of that name) says
-/// this is CI. `moved` are the warnings for marked code the branch edits
+/// this is CI. `files` are counted with a moved line once, and
+/// `moved_once` says how many were (ticket 1509). `moved` are the warnings for marked code the branch edits
 /// ([`moved_markers`]): each is a line of the hook's answer, of the report
 /// and an annotation of its own. The job stays green (ADR-0101).
 pub fn output(
     files: &[(String, usize)],
+    moved_once: usize,
     branch: &str,
     from: &str,
     hook: bool,
     github_actions: Option<&str>,
     moved: &[String],
 ) -> String {
-    let (total, mut report) = report(files, branch, from);
+    let (total, mut report) = report(files, moved_once, branch, from);
     let verdict = Verdict::of(total, branch);
     let warning = verdict.warning(total);
     if hook {
@@ -203,12 +288,20 @@ pub fn output(
     report
 }
 
+/// What [`changed_files`] measured.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Changes {
+    /// Each file's changed lines, a moved line counted once.
+    pub files: Vec<(String, usize)>,
+    /// The removed lines of moved blocks, left out of `files`.
+    pub moved_once: usize,
+    /// The short hash it counted from.
+    pub from: String,
+}
+
 /// The changed files of `repo_root`'s working tree against `base`'s merge
-/// base with `HEAD`, and the short hash it counted from.
-pub fn changed_files(
-    repo_root: &Path,
-    base: &str,
-) -> Result<(Vec<(String, usize)>, String), String> {
+/// base with `HEAD`.
+pub fn changed_files(repo_root: &Path, base: &str) -> Result<Changes, String> {
     let from = git(repo_root, &["merge-base", base, "HEAD"])?
         .trim()
         .to_owned();
@@ -227,6 +320,32 @@ pub fn changed_files(
         ],
     )?;
     let mut files = numstat(&diff);
+    let old_moved = format!("color.diff.oldMoved={OLD_MOVED}");
+    let old_moved_alternative = format!("color.diff.oldMovedAlternative={OLD_MOVED}");
+    let colored = git(
+        repo_root,
+        &[
+            "-c",
+            &old_moved,
+            "-c",
+            &old_moved_alternative,
+            "-c",
+            "core.quotePath=false",
+            "diff",
+            "--color=always",
+            "--color-moved=blocks",
+            "--color-moved-ws=allow-indentation-change",
+            "--src-prefix=a/",
+            "--dst-prefix=b/",
+            "-M",
+            "--no-ext-diff",
+            &from,
+            "--",
+            ".",
+            NOT_GENERATED,
+        ],
+    )?;
+    let moved_once = count_moved_once(&mut files, &moved_removed(&colored));
     let untracked = git(
         repo_root,
         &[
@@ -247,7 +366,11 @@ pub fn changed_files(
             files.push((path.to_owned(), lines));
         }
     }
-    Ok((files, from.chars().take(10).collect()))
+    Ok(Changes {
+        files,
+        moved_once,
+        from: from.chars().take(10).collect(),
+    })
 }
 
 /// The lines a hunk of `git diff -U0` gives the new side: `count` lines
@@ -389,19 +512,40 @@ pub fn hook_input(json: &str) -> HookInput {
 }
 
 /// Whether a shell command runs `git commit`, `git push` or `gh pr
-/// create`. The hooks' `if` rules also fire on commands Claude Code can't
-/// analyze (a `$VAR`, a `$(...)`), so the hook checks for itself.
+/// create`: true means the hook measures the branch, false that it stays
+/// silent. git's global options before the subcommand are skipped
+/// (`git -C <worktree> commit`, `git -c k=v --no-pager push`: ticket
+/// 1488). The hook's `if` rules are wider than these three steps and also
+/// fire on commands Claude Code can't analyze (a `$VAR`, a `$(...)`), so
+/// the hook checks for itself.
 pub fn runs_a_pr_step(command: &str) -> bool {
     let words: Vec<&str> = command
         .split(|c: char| c.is_whitespace() || ";&|(){}".contains(c))
         .filter(|word| !word.is_empty())
         .collect();
-    words
-        .windows(2)
-        .any(|pair| matches!(pair, ["git", "commit" | "push"]))
-        || words
-            .windows(3)
-            .any(|three| three == ["gh", "pr", "create"])
+    words.iter().enumerate().any(|(i, word)| {
+        *word == "git" && matches!(git_subcommand(&words[i + 1..]), Some("commit" | "push"))
+    }) || words
+        .windows(3)
+        .any(|three| three == ["gh", "pr", "create"])
+}
+
+/// The subcommand of the words after `git`, past its global options: `-C`,
+/// `-c`, `--git-dir`, `--work-tree` and `--namespace` take the next word
+/// as their value, any other option (`--no-pager`, `--git-dir=<dir>`)
+/// stands alone.
+fn git_subcommand<'a>(rest: &[&'a str]) -> Option<&'a str> {
+    let mut words = rest.iter();
+    while let Some(word) = words.next() {
+        match *word {
+            "-C" | "-c" | "--git-dir" | "--work-tree" | "--namespace" => {
+                words.next();
+            }
+            option if option.starts_with('-') => {}
+            subcommand => return Some(subcommand),
+        }
+    }
+    None
 }
 
 /// The top of the git working tree that holds `dir`.
@@ -411,30 +555,63 @@ pub fn repo_of(dir: &Path) -> Result<PathBuf, String> {
     ))
 }
 
-/// The hook's answer for its input `stdin`: nothing unless the command is a
-/// PR step, else the warning for the repository and branch of the session's
-/// `cwd` (ticket 0161: the hook process itself runs in the main checkout).
-/// `fallback` is measured when the input names no directory. Any git error
-/// is silence: the hook never gets in the way.
+/// The hook's answer for its input `stdin`, for the repository and branch
+/// of the session's `cwd` (ticket 0161: the hook process itself runs in the
+/// main checkout); `fallback` is measured when the input names no
+/// directory. Each answer means one thing (ticket 1488):
+///
+/// - nothing: the command is not a PR step, the `cwd` is outside any
+///   repository, or the branch was measured and is within the plan (an
+///   exempt branch, `engine-pin/` or `sonar/`, is never warned about its
+///   size, measured or not);
+/// - a warning: the branch was measured past [`PLAN`] or [`LIMIT`], or
+///   edits code an engine ticket is moving;
+/// - "could not measure": git failed inside a repository (an unknown base,
+///   a fetch that never ran), so the size was not checked.
+///
+/// Every answer lets the command run: the hook never blocks.
 pub fn hook_answer(stdin: &str, fallback: &Path, base: &str, branch: Option<&str>) -> String {
     let input = hook_input(stdin);
     if !input.command.is_empty() && !runs_a_pr_step(&input.command) {
         return String::new();
     }
-    let measured = input
+    let Ok(root) = input
         .cwd
         .as_deref()
         .map_or_else(|| Ok(fallback.to_path_buf()), repo_of)
-        .and_then(|root| {
-            let (files, from) = changed_files(&root, base)?;
-            let branch = branch.map_or_else(|| current_branch(&root), |b| Ok(b.to_owned()))?;
-            let moved = moved_markers(&root, base)?;
-            Ok((files, from, branch, moved))
-        });
-    measured.map_or_else(
-        |_| String::new(),
-        |(files, from, branch, moved)| output(&files, &branch, &from, true, None, &moved),
-    )
+    else {
+        return String::new();
+    };
+    let branch = branch.map_or_else(|| current_branch(&root), |b| Ok(b.to_owned()));
+    let measured = branch.clone().and_then(|branch| {
+        let changes = changed_files(&root, base)?;
+        let moved = moved_markers(&root, base)?;
+        Ok(output(
+            &changes.files,
+            changes.moved_once,
+            &branch,
+            &changes.from,
+            true,
+            None,
+            &moved,
+        ))
+    });
+    match measured {
+        Ok(answer) => answer,
+        Err(_) if branch.as_deref().is_ok_and(exempt) => String::new(),
+        Err(error) => {
+            let error = error.lines().next().unwrap_or_default().trim();
+            hook_json(&format!(
+                "could not measure this branch against {base} ({error}), so its size was not \
+                 checked; CI's `tickets` job measures it on the PR"
+            )) + "\n"
+        }
+    }
+}
+
+/// Whether `branch`'s PRs have no size limit (ADR-0101).
+fn exempt(branch: &str) -> bool {
+    branch.starts_with("engine-pin/") || branch.starts_with("sonar/")
 }
 
 /// The current branch's name (`HEAD` when detached).
@@ -511,11 +688,12 @@ mod tests {
             .iter()
             .map(|&(p, n)| (p.to_owned(), n))
             .collect();
-        let (total, out) = report(&files, "t0135-x", "abc");
+        let (total, out) = report(&files, 0, "t0135-x", "abc");
         assert_eq!(total, 19);
         assert_eq!(
             out,
-            "pr-size: 19 changed lines (added + removed, generated and binary files left out), abc to the working tree\n\
+            "pr-size: 19 changed lines (added + removed, generated and binary files left out), \
+             0 moved lines counted once, abc to the working tree\n\
              \x20     5  b\n\
              \x20     4  e\n\
              \x20     4  f\n\
@@ -525,14 +703,139 @@ mod tests {
         );
         let big = [("x".to_owned(), 3_500)];
         assert!(
-            report(&big, "t1", "abc")
+            report(&big, 0, "t1", "abc")
                 .1
                 .ends_with("(work-ticket §3, ADR-0101)\n")
         );
         assert!(
-            report(&big, "sonar/a", "abc")
+            report(&big, 0, "sonar/a", "abc")
                 .1
                 .ends_with("sonar/a: reported only, no limit (ADR-0101)\n")
+        );
+    }
+
+    /// A line of a colored diff as git paints it: `sgr` around `text`.
+    fn painted(sgr: &str, text: &str) -> String {
+        format!("{sgr}{text}\x1b[m\n")
+    }
+
+    /// A file's header as git paints it (bold), `old` and `new` sides.
+    fn header(old: &str, new: &str) -> String {
+        let a = old.trim_start_matches("a/");
+        let b = new.trim_start_matches("b/");
+        [
+            format!("diff --git a/{a} b/{b}"),
+            "index 1111111..2222222 100644".to_owned(),
+            format!("--- {old}"),
+            format!("+++ {new}"),
+        ]
+        .iter()
+        .map(|line| painted("\x1b[1m", line))
+        .collect()
+    }
+
+    const RED: &str = "\x1b[31m";
+    const GREEN: &str = "\x1b[32m";
+    const NEW_MOVED: &str = "\x1b[1;36m";
+
+    #[test]
+    fn moved_removed_counts_a_block_moved_between_files() {
+        let mut diff = header("a/a.rs", "b/a.rs");
+        diff += &painted("\x1b[36m", "@@ -1,4 +1,1 @@");
+        diff += " fn a() {\n";
+        for line in ["-    one();", "-    two();", "-    three();"] {
+            diff += &painted(OLD_MOVED_SGR, line);
+        }
+        diff += &header("a/b c.rs\t", "b/b c.rs\t");
+        diff += &painted("\x1b[36m", "@@ -1 +1,4 @@");
+        for line in ["+    one();", "+    two();", "+    three();"] {
+            diff += &painted(NEW_MOVED, line);
+        }
+        assert_eq!(moved_removed(&diff), [("a.rs".to_owned(), 3)]);
+    }
+
+    #[test]
+    fn moved_removed_counts_a_move_within_a_file_and_a_deleted_file() {
+        let mut diff = header("a/a.rs", "b/a.rs");
+        diff += &painted("\x1b[36m", "@@ -1,3 +1,1 @@");
+        diff += &painted(OLD_MOVED_SGR, "-moved();");
+        diff += &painted(OLD_MOVED_SGR, "-moved_too();");
+        diff += &painted(RED, "-gone();");
+        diff += &painted("\x1b[36m", "@@ -9 +7,2 @@");
+        diff += &painted(NEW_MOVED, "+moved();");
+        diff += &painted(NEW_MOVED, "+moved_too();");
+        // A deleted file counts under its old path, as numstat names it.
+        diff += &header("a/old.md", "/dev/null");
+        diff += &painted("\x1b[36m", "@@ -1,2 +0,0 @@");
+        diff += &painted(OLD_MOVED_SGR, "-a moved paragraph");
+        diff += &painted(RED, "-a removed one");
+        assert_eq!(
+            moved_removed(&diff),
+            [("a.rs".to_owned(), 2), ("old.md".to_owned(), 1)]
+        );
+    }
+
+    /// git paints a re-indented block's removed lines as moved with
+    /// `allow-indentation-change`; an added line that reads like a header
+    /// (`+++ b/x`) is content, not a new file.
+    #[test]
+    fn moved_removed_counts_a_reindented_block_and_reads_headers_only_as_headers() {
+        let mut diff = header("a/a.rs", "b/a.rs");
+        diff += &painted("\x1b[36m", "@@ -1,2 +1,3 @@");
+        diff += &painted(GREEN, "+++ b/not-a-file.rs");
+        diff += &painted(OLD_MOVED_SGR, "-    indented();");
+        diff += &painted(NEW_MOVED, "+        indented();");
+        diff += &painted(OLD_MOVED_SGR, "-    again();");
+        assert_eq!(moved_removed(&diff), [("a.rs".to_owned(), 2)]);
+    }
+
+    #[test]
+    fn moved_removed_finds_nothing_in_a_plain_change() {
+        let mut diff = header("a/a.rs", "b/a.rs");
+        diff += &painted("\x1b[36m", "@@ -1,2 +1,2 @@");
+        diff += &painted(RED, "-old();");
+        diff += &painted(GREEN, "+new();");
+        diff += &header("/dev/null", "b/new.md");
+        diff += &painted("\x1b[36m", "@@ -0,0 +1 @@");
+        diff += &painted(GREEN, "+text");
+        assert_eq!(moved_removed(&diff), []);
+        assert_eq!(moved_removed(""), []);
+        // The files count as they always did.
+        let mut files = vec![("a.rs".to_owned(), 2), ("new.md".to_owned(), 1)];
+        assert_eq!(count_moved_once(&mut files, &moved_removed(&diff)), 0);
+        assert_eq!(files, [("a.rs".to_owned(), 2), ("new.md".to_owned(), 1)]);
+    }
+
+    #[test]
+    fn count_moved_once_takes_the_removed_side_out_never_below_zero() {
+        let mut files = vec![
+            ("a.rs".to_owned(), 40),
+            ("b.rs".to_owned(), 30),
+            ("c.rs".to_owned(), 2),
+        ];
+        let moved = [("a.rs".to_owned(), 30), ("c.rs".to_owned(), 5)];
+        assert_eq!(count_moved_once(&mut files, &moved), 32);
+        assert_eq!(
+            files,
+            [
+                ("a.rs".to_owned(), 10),
+                ("b.rs".to_owned(), 30),
+                ("c.rs".to_owned(), 0)
+            ]
+        );
+    }
+
+    #[test]
+    fn the_report_says_how_many_moved_lines_it_counted_once() {
+        let files = [("a.rs".to_owned(), 974), ("b.rs".to_owned(), 938)];
+        let (total, out) = report(&files, 938, "t1509-x", "abc");
+        assert_eq!(total, 1_912);
+        assert!(
+            out.starts_with(
+                "pr-size: 1,912 changed lines (added + removed, generated and binary files \
+                 left out), 938 moved lines counted once, abc to the working tree\n"
+            ),
+            "{out}"
         );
     }
 
@@ -550,7 +853,8 @@ mod tests {
     fn the_output_is_the_report_the_hook_answer_or_the_annotation() {
         const NOTE: &str = "::warning title=PR size::";
         let size = |lines| vec![("x".to_owned(), lines)];
-        let output = |lines, branch, hook, ci| output(&size(lines), branch, "abc", hook, ci, &[]);
+        let output =
+            |lines, branch, hook, ci| output(&size(lines), 0, branch, "abc", hook, ci, &[]);
 
         // The hook speaks only with a warning, and always without the report.
         assert_eq!(output(2_000, "t1", true, None), "");
@@ -691,31 +995,39 @@ mod tests {
     fn the_report_the_hook_and_ci_carry_the_moved_warnings() {
         let small = [("x".to_owned(), 10)];
         let moved = ["a.rs:2 moves to the engine".to_owned()];
-        let hook = output(&small, "t1", "abc", true, None, &moved);
+        let hook = output(&small, 0, "t1", "abc", true, None, &moved);
         let json: serde_json::Value = serde_json::from_str(hook.trim_end()).unwrap();
         assert_eq!(
             json["hookSpecificOutput"]["additionalContext"],
             "pr-size: a.rs:2 moves to the engine"
         );
-        let both = output(&[("x".to_owned(), 2_500)], "t1", "abc", true, None, &moved);
+        let both = output(
+            &[("x".to_owned(), 2_500)],
+            0,
+            "t1",
+            "abc",
+            true,
+            None,
+            &moved,
+        );
         let json: serde_json::Value = serde_json::from_str(both.trim_end()).unwrap();
         let context = json["hookSpecificOutput"]["additionalContext"]
             .as_str()
             .unwrap();
         assert!(context.contains("2,500") && context.ends_with("\na.rs:2 moves to the engine"));
 
-        let report = output(&small, "t1", "abc", false, None, &moved);
+        let report = output(&small, 0, "t1", "abc", false, None, &moved);
         assert!(
             report.ends_with("planned at\nwarning: a.rs:2 moves to the engine\n"),
             "{report}"
         );
-        let ci = output(&small, "t1", "abc", false, Some("true"), &moved);
+        let ci = output(&small, 0, "t1", "abc", false, Some("true"), &moved);
         assert!(
             ci.ends_with("::warning title=Moves to the engine::a.rs:2 moves to the engine\n"),
             "{ci}"
         );
         assert!(!ci.contains("title=PR size"));
-        assert_eq!(output(&small, "t1", "abc", true, None, &[]), "");
+        assert_eq!(output(&small, 0, "t1", "abc", true, None, &[]), "");
     }
 
     /// A throwaway repository: an edit inside a marked item warns, one
@@ -827,6 +1139,13 @@ mod tests {
             "git add . ; git push",
             "echo \"$X\" | (git push)",
             "gh pr create --title t",
+            // git's global options before the subcommand (ticket 1488).
+            "git -C D:/w/t1 commit -m x",
+            "git -c core.hooksPath=x --no-pager push -u origin HEAD",
+            "git --git-dir=D:/w/.git commit -m x",
+            "git --git-dir D:/w/.git --work-tree D:/w push",
+            "git --namespace n -C D:/w commit",
+            "cd D:/w && git status && git -C t1 push",
         ] {
             assert!(runs_a_pr_step(command), "{command}");
         }
@@ -837,6 +1156,12 @@ mod tests {
             "git commit-tree abc",
             "gh pr view 641",
             "cat .claude/settings.json",
+            "git -C D:/w/t1 status",
+            // The value of `-C` or `-c` is never the subcommand.
+            "git -C push status",
+            "git -c commit log",
+            "git --no-pager",
+            "git -C",
         ] {
             assert!(!runs_a_pr_step(command), "{command}");
         }
@@ -879,7 +1204,7 @@ mod tests {
             std::fs::write(worktree.join("src/a.rs"), "a\nc\nd\n").unwrap();
             let top = repo_of(&worktree.join("src")).unwrap();
             assert_eq!(
-                changed_files(&top, "trunk").unwrap().0,
+                changed_files(&top, "trunk").unwrap().files,
                 [("src/a.rs".to_owned(), 3)]
             );
             assert_eq!(current_branch(&top).unwrap(), branch);
@@ -903,7 +1228,23 @@ mod tests {
         let warned = ask("wt-ticket", "git push", "trunk");
         assert!(warned.contains("3,003 changed lines"), "{warned}");
         assert_eq!(ask("wt-ticket", "git status", "trunk"), "");
-        assert_eq!(ask("wt-ticket", "git push", "no-such-ref-0161"), "");
+        // A failed measurement says so, in one line that lets the command
+        // run, except on an exempt branch (ticket 1488).
+        let failed = ask("wt-ticket", "git -C . push", "no-such-ref-0161");
+        assert_eq!(failed.lines().count(), 1, "{failed}");
+        let json: serde_json::Value = serde_json::from_str(&failed).unwrap();
+        let context = json["hookSpecificOutput"]["additionalContext"]
+            .as_str()
+            .unwrap();
+        assert!(
+            context
+                .starts_with("pr-size: could not measure this branch against no-such-ref-0161 ("),
+            "{context}"
+        );
+        assert!(context.contains("CI's `tickets` job"), "{context}");
+        assert_eq!(json["hookSpecificOutput"].get("permissionDecision"), None);
+        assert_eq!(ask("wt-pin", "git push", "no-such-ref-0161"), "");
+        assert_eq!(ask("wt-ticket", "git status", "no-such-ref-0161"), "");
         // A directory outside any repository: silence.
         let outside = input(&std::env::temp_dir(), "git push");
         assert_eq!(hook_answer(&outside, &main, "trunk", None), "");
@@ -919,6 +1260,55 @@ mod tests {
                 ],
             );
         }
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    /// A throwaway repository: a 30-line block cut from one file and pasted,
+    /// re-indented, into another counts about 30, not 60; one moved into a
+    /// file not yet added counts in full (ticket 1509).
+    #[test]
+    fn changed_files_count_a_moved_block_once() {
+        let root = std::env::temp_dir().join(format!("trpg-pr-size-move-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        let write = |path: &str, text: &str| std::fs::write(root.join(path), text).unwrap();
+        let run = |args: &[&str]| git(&root, args).unwrap();
+        run(&["init", "-q", "-b", "trunk"]);
+        run(&["config", "user.email", "test@example.com"]);
+        run(&["config", "user.name", "Test"]);
+        // The user's own colors and prefixes don't change the count.
+        run(&["config", "color.diff.oldMoved", "red"]);
+        run(&["config", "diff.mnemonicPrefix", "true"]);
+        let mut block = String::new();
+        for i in 1..=30 {
+            let _ = writeln!(
+                block,
+                "    let value_{i} = compute_something({i}) + other_thing;"
+            );
+        }
+        write("from.rs", &format!("fn from() {{\n{block}}}\n"));
+        write("to.rs", "fn to() {\n}\n");
+        run(&["add", "."]);
+        run(&["commit", "-q", "-m", "first"]);
+
+        write("from.rs", "fn from() {\n}\n");
+        let reindented = block.replace("    let", "        let");
+        write(
+            "to.rs",
+            &format!("fn to() {{\n    {{\n{reindented}    }}\n}}\n"),
+        );
+        let changes = changed_files(&root, "HEAD").unwrap();
+        assert_eq!(changes.moved_once, 30);
+        let total: usize = changes.files.iter().map(|(_, lines)| lines).sum();
+        assert_eq!(total, 32, "{:?}", changes.files);
+
+        // Into an untracked file instead: not detected, 60 lines.
+        write("to.rs", "fn to() {\n}\n");
+        write("new.rs", &block);
+        let changes = changed_files(&root, "HEAD").unwrap();
+        assert_eq!(changes.moved_once, 0);
+        let total: usize = changes.files.iter().map(|(_, lines)| lines).sum();
+        assert_eq!(total, 60, "{:?}", changes.files);
         std::fs::remove_dir_all(&root).unwrap();
     }
 
@@ -950,9 +1340,14 @@ mod tests {
         run(&["add", "a.snap", "edit.rs", "picture.bin"]);
         run(&["commit", "-q", "-m", "second"]);
 
-        let (mut files, from) = changed_files(&root, first.trim()).unwrap();
+        let Changes {
+            mut files,
+            moved_once,
+            from,
+        } = changed_files(&root, first.trim()).unwrap();
         files.sort();
         assert_eq!(from, first.trim()[..10]);
+        assert_eq!(moved_once, 0);
         assert_eq!(
             files,
             [
