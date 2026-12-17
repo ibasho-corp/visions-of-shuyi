@@ -5,10 +5,10 @@ type: infra
 milestone: "Engine: carve"
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-17
 ---
 
 # 1542 — Movement's tile sets by the engine's set operations (`difference_with`)
@@ -75,13 +75,13 @@ finds.
 
 ## Acceptance criteria
 
-- [ ] `attack_tiles` takes `difference_with`, with no copy loop.
-- [ ] `area_tiles` takes `difference_with`, or the notes say why the
+- [x] `attack_tiles` takes `difference_with`, with no copy loop.
+- [x] `area_tiles` takes `difference_with`, or the notes say why the
       loop stayed; the "has no remove" comment is gone.
-- [ ] `crates/core`'s movement and threat tests pass unchanged.
-- [ ] The replay and bots' recorded-run tests pass unchanged.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] `crates/core`'s movement and threat tests pass unchanged.
+- [x] The replay and bots' recorded-run tests pass unchanged.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -91,5 +91,24 @@ finds.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `attack_tiles` is the strike area `difference_with` the stoppable
+  tiles; no copy loop.
+- `area_tiles` is the strike area `difference_with` a one-tile set of
+  `center`. The engine's `TileSet` still has no public `remove` (its
+  `clear` is private), so the one-tile set is the way; it reads as
+  plainly as the loop did. The "has no remove" comment is gone.
+- The search over `crates/` found one more copy loop:
+  `crates/ui/src/screens/battle/mode.rs`'s move mode built its red attack
+  tiles as each range's `attack_tiles` minus the blue ones, a tile at a
+  time; now it unions the ranges' sets and takes `difference_with` the
+  moves once. Same tiles.
+- Left alone: `reachable`'s `stoppable` and `Reach::passable` (ticket
+  1419, Out); `stopping_tiles`, `visible_to_with`, the AI's target sets
+  and the skills' search insert tiles from units or positions, not from
+  another set.
+- No set's tiles or `iter` order changed: `iter` goes by position, so
+  the recorded runs replay the same.
+
+GDD: no system change.
+
+Nothing for the playtest: a refactor with the same tiles.

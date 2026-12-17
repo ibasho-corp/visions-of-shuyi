@@ -457,12 +457,9 @@ pub fn path_cost(
 /// The engine's strike area ([`threat::strike_area`]) less the stops.
 pub fn attack_tiles(reach: &Reach, min: u32, max: u32) -> TileSet {
     let stoppable = reach.stoppable();
-    let mut out = TileSet::new(stoppable.width(), stoppable.height());
-    let area = threat::strike_area(stoppable, &[(min, max)]);
-    for to in area.iter().filter(|&to| !stoppable.contains(to)) {
-        out.insert(to);
-    }
-    out
+    let mut area = threat::strike_area(stoppable, &[(min, max)]);
+    area.difference_with(stoppable);
+    area
 }
 
 /// The tiles of a `width` × `height` map within Manhattan `radius` of
@@ -470,14 +467,12 @@ pub fn attack_tiles(reach: &Reach, min: u32, max: u32) -> TileSet {
 /// `center` reaches (ticket 0482). The skill's effect and its preview on
 /// the map both use it.
 pub fn area_tiles(width: u16, height: u16, center: Pos, radius: u32) -> TileSet {
-    // The engine's strike area holds the tile it is struck from: copy the
-    // rest (a TileSet has no remove).
-    let area = threat::strike_area_from(width, height, center, &[(1, radius)]);
-    let mut out = TileSet::new(width, height);
-    for to in area.iter().filter(|&to| to != center) {
-        out.insert(to);
-    }
-    out
+    // The engine's strike area holds the tile it is struck from: take it out.
+    let mut area = threat::strike_area_from(width, height, center, &[(1, radius)]);
+    let mut struck_from = TileSet::new(width, height);
+    struck_from.insert(center);
+    area.difference_with(&struck_from);
+    area
 }
 
 /// The tiles unit `unit` threatens this turn with attacks of the given
