@@ -14,6 +14,10 @@
 //! windows` links them in from `shuyi.ron`'s `app` part (engine#3049).
 
 fn main() {
+    // Only the target decides what this prints. Without this line cargo
+    // runs the script again after any change in the package and then
+    // compiles the library too, which would undo ticket 1540's gain.
+    println!("cargo:rerun-if-changed=build.rs");
     if std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("wasm32") {
         println!("cargo:rustc-link-arg=--allow-undefined");
     }

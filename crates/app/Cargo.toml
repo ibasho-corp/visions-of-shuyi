@@ -10,6 +10,12 @@ repository.workspace = true
 [lints]
 workspace = true
 
+# `run`, the engine's loop named once for the game, so a debug rebuild
+# after an edit of `src/main.rs` doesn't compile it again (ticket 1540).
+[lib]
+name = "trpg_app"
+path = "src/lib.rs"
+
 [[bin]]
 name = "visions-of-shuyi"
 path = "src/main.rs"

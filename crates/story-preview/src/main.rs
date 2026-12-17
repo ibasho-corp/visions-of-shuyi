@@ -134,7 +134,7 @@ fn startup() -> Result<Layer, String> {
 
 fn main() {
     let start = trpg_ui::story_preview::start(WINDOW.title, startup());
-    shuyi_app::run_app(config(), start);
+    trpg_app::run(config(), start);
 }
 
 #[cfg(test)]
