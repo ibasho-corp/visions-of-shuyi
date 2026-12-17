@@ -204,3 +204,39 @@ impl Effects {
         }
     }
 }
+
+#[cfg(test)]
+mod flash_tests {
+    use super::*;
+    use crate::screen::tests::ctx;
+    use trpg_core::{StateId, TerrainId};
+
+    #[test]
+    fn a_tile_flashes_once_however_much_of_it_changes() {
+        let state = super::super::testing::skirmish(&ctx(), 20);
+        let (a, b) = (Pos::new(1, 1), Pos::new(2, 1));
+        let terrain = |pos| Event::TerrainChanged {
+            pos,
+            from: TerrainId(0),
+            to: TerrainId(1),
+        };
+        let state_of = |pos, to: Option<&str>| Event::TileStateChanged {
+            pos,
+            from: None,
+            to: to.map(StateId::new),
+        };
+        let mut fx = Effects::default();
+        // Its terrain and its state both change: one flash. A state
+        // running out flashes too.
+        fx.show_events(
+            &[terrain(a), state_of(a, Some("wet")), state_of(b, None)],
+            &state,
+        );
+        let at: Vec<Pos> = fx.flashes.iter().map(|f| f.pos).collect();
+        assert_eq!(at, [a, b]);
+        // Nothing changed: no flash.
+        let mut none = Effects::default();
+        none.show_events(&[], &state);
+        assert_eq!(none.flashes, []);
+    }
+}

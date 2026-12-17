@@ -179,3 +179,35 @@ fn a_marked_unit_has_a_square_of_its_marks_colour_in_its_tiles_corner() {
     scene.units[0].sided = false;
     assert_eq!(mark_overlays(&painted(&c, &glyph, &scene)), []);
 }
+
+#[test]
+fn a_marks_square_is_three_pixels_one_in_from_its_tiles_corner() {
+    // The tile whose left cell is (2, 1): 8 × 16 px cells.
+    assert_eq!(mark_rect((2, 1)), Rect::new(17, 17, MARK_PX, MARK_PX));
+    assert_eq!(mark_rect((0, 0)), Rect::new(1, 1, 3, 3));
+}
+
+#[test]
+fn the_units_painter_still_paints_over_the_states() {
+    // What the units' painter draws over everything (the edge arrows) is
+    // the same with states on the ground: only the states' tiles differ.
+    let c = ctx();
+    let skin = MapSkin::glyph();
+    let mut plain = plains(&c);
+    plain.more = crate::map_view::sprite::tests::every_edge();
+    let mut stately = stately(&c);
+    stately.more = plain.more;
+    let (a, b) = (painted(&c, &skin, &plain), painted(&c, &skin, &stately));
+    let state_cells = [(2, 1), (3, 1), (4, 1), (5, 1), (6, 2), (7, 2)];
+    let mut same = 0;
+    for y in 0..8 {
+        for x in 0..12 {
+            if !state_cells.contains(&(x, y)) {
+                assert_eq!(a.get(x, y), b.get(x, y), "({x}, {y})");
+                same += 1;
+            }
+        }
+    }
+    assert!(same > 0);
+    assert_eq!(a.items(), b.items());
+}

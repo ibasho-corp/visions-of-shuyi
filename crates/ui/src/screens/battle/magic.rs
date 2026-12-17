@@ -625,3 +625,29 @@ fn state_name(words: Words<'_>, id: &StateId) -> Option<String> {
     };
     Some(words.text(key).to_owned())
 }
+
+#[cfg(test)]
+mod state_name_tests {
+    use super::*;
+
+    #[test]
+    fn each_state_has_its_own_name_in_a_casts_preview_line() {
+        let ids = ["wet", "burning", "frozen", "steam", "charged", "oily"];
+        let names: Vec<String> = ids
+            .iter()
+            .map(|id| state_name(Words::ENGLISH, &StateId::new(id)).unwrap())
+            .collect();
+        assert_eq!(
+            names,
+            [
+                "Wet ground",
+                "Fire",
+                "Frozen ground",
+                "Steam",
+                "Charged water",
+                "Oily ground"
+            ]
+        );
+        assert_eq!(state_name(Words::ENGLISH, &StateId::new("mud")), None);
+    }
+}

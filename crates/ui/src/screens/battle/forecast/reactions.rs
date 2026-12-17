@@ -272,13 +272,174 @@ fn tile_parts((state, words): (&BattleState, Words<'_>), t: &TileReactionPreview
 mod tests {
     use super::*;
 
+    use trpg_core::{Element, ReactionId, UnitId};
+
+    use crate::screen::tests::ctx;
+    use crate::screens::battle::testing::skirmish;
+
     #[test]
     fn a_percent_reads_as_a_multiplier() {
         assert_eq!(times(150), "1.5");
         assert_eq!(times(200), "2");
         assert_eq!(times(125), "1.2");
+        assert_eq!(times(350), "3.5");
         assert_eq!(signed(-3), "−3");
         assert_eq!(signed(2), "+2");
+        assert_eq!(signed(0), "+0");
+    }
+
+    /// A pair reaction of `pair` (`id`) reaching `others`.
+    fn pair(pair: (Element, Element), id: &str, others: &[(u32, i32)]) -> ReactionPreview {
+        ReactionPreview {
+            by: UnitId(1),
+            at: UnitId(4),
+            pair,
+            id: ReactionId::new(id),
+            damage: None,
+            others: others.iter().map(|&(u, n)| (UnitId(u), n)).collect(),
+        }
+    }
+
+    #[test]
+    fn each_pair_reaction_reads_as_its_name_its_numbers_and_what_else_it_does() {
+        use Element::{Fire, Ice, Lightning, Oil, Water, Wind};
+        let state = skirmish(&ctx(), 20);
+        let parts = |r: ReactionPreview| pair_parts((&state, Words::ENGLISH), &r);
+        assert_eq!(parts(pair((Fire, Ice), "melt", &[])), ["Melt ×1.5"]);
+        assert_eq!(
+            parts(pair((Fire, Water), "vaporize", &[])),
+            ["Vaporize ×1.5"]
+        );
+        assert_eq!(parts(pair((Fire, Oil), "ignite", &[])), ["Ignite +5"]);
+        assert_eq!(
+            parts(pair((Fire, Lightning), "overload", &[(2, 5), (3, 5)])),
+            ["Overload", "5 to 2 around", "pushed away"]
+        );
+        assert_eq!(
+            parts(pair((Water, Ice), "frozen", &[])),
+            ["Frozen", "rooted"]
+        );
+        assert_eq!(
+            parts(pair((Water, Lightning), "charged", &[(2, 4)])),
+            ["Charged", "4 to 1 marked Water"]
+        );
+        assert_eq!(
+            parts(pair((Ice, Lightning), "brittle", &[])),
+            ["Brittle", "Def −3"]
+        );
+        assert_eq!(parts(pair((Water, Oil), "washed_off", &[])), ["Washed off"]);
+        assert_eq!(
+            parts(pair((Wind, Fire), "swirl", &[(2, 0), (3, 0)])),
+            ["Swirl", "Fire to 2 around"]
+        );
+        // A reaction the game has no words for shows nothing.
+        assert_eq!(parts(pair((Fire, Ice), "mystery", &[])), [] as [String; 0]);
+    }
+
+    /// The terrain under the brigand at (8, 2), and its name as the
+    /// forecast writes it.
+    fn ground(state: &BattleState) -> (trpg_core::TerrainId, String) {
+        let id = *state.map().tiles.get(trpg_core::Pos::new(8, 2)).unwrap();
+        let name = Words::ENGLISH.terrain(state.terrain().get(id).unwrap());
+        (id, name.to_lowercase())
+    }
+
+    #[test]
+    fn each_tile_effect_reads_as_what_happens_to_the_tile() {
+        let state = skirmish(&ctx(), 20);
+        let (plain, name) = ground(&state);
+        let wet = StateId::new("wet");
+        let tile = |effect: ReactionEffect| TileReactionPreview {
+            by: UnitId(1),
+            pos: trpg_core::Pos::new(0, 0),
+            element: Element::Fire,
+            state: None,
+            terrain: plain,
+            effects: vec![effect],
+        };
+        let parts = |e: ReactionEffect| tile_parts((&state, Words::ENGLISH), &tile(e));
+        let on = |what: &str| format!("{name} {what}");
+        let cases = [
+            (ReactionEffect::Set(wet.clone()), on("gets wet")),
+            (ReactionEffect::Set(StateId::new("frozen")), on("freezes")),
+            (ReactionEffect::Clear, on("clears")),
+            (ReactionEffect::Ignite, on("catches fire")),
+            (ReactionEffect::PutOut, "the fire goes out".to_owned()),
+            (ReactionEffect::Longer(1), "burns 1 more".to_owned()),
+            (
+                ReactionEffect::Blaze {
+                    through: StateId::new("oily"),
+                    damage: 5,
+                },
+                "the oil blazes, 5 each".to_owned(),
+            ),
+            (
+                ReactionEffect::Bump(5),
+                "off if it can't stand: 5".to_owned(),
+            ),
+            (ReactionEffect::Root, "rooted".to_owned()),
+            (
+                ReactionEffect::Shock {
+                    through: wet.clone(),
+                    reach: 3,
+                },
+                "half to units in water".to_owned(),
+            ),
+            (ReactionEffect::Hurt(3), "3 to it".to_owned()),
+            (ReactionEffect::HurtAround(5), "5 around".to_owned()),
+            (ReactionEffect::Swirl(wet), "the wet spreads".to_owned()),
+            (ReactionEffect::Onward, "the fire jumps on".to_owned()),
+            (
+                ReactionEffect::Push(5),
+                "pushed on, 5 if blocked".to_owned(),
+            ),
+        ];
+        for (effect, text) in cases {
+            assert_eq!(parts(effect.clone()), [text.as_str()], "{effect:?}");
+        }
+        // A state the game has no words for shows nothing.
+        assert_eq!(
+            parts(ReactionEffect::Set(StateId::new("mud"))),
+            [] as [String; 0]
+        );
+    }
+
+    #[test]
+    fn the_attackers_rows_come_first_then_the_counters() {
+        let state = skirmish(&ctx(), 20);
+        let (plain, name) = ground(&state);
+        let counter = ReactionPreview {
+            by: UnitId(4),
+            ..pair((Element::Water, Element::Ice), "frozen", &[])
+        };
+        let real = super::super::tests::targeting(&state).preview;
+        let p = AttackPreview {
+            reactions: vec![counter, pair((Element::Fire, Element::Ice), "melt", &[])],
+            tiles: vec![TileReactionPreview {
+                by: UnitId(1),
+                pos: trpg_core::Pos::new(8, 2),
+                element: Element::Fire,
+                state: None,
+                terrain: plain,
+                effects: vec![ReactionEffect::Ignite],
+            }],
+            ..real.clone()
+        };
+        let fire = format!("· {name} catches fire");
+        assert_eq!(
+            reaction_notes((&state, Words::ENGLISH), &p, UnitId(1)),
+            ["Melt ×1.5", fire.as_str(), "Counter: Frozen", "· rooted"]
+        );
+        // No reaction, no rows.
+        let none = AttackPreview {
+            reactions: vec![],
+            tiles: vec![],
+            ..real
+        };
+        assert_eq!(
+            reaction_notes((&state, Words::ENGLISH), &none, UnitId(1)),
+            [] as [String; 0]
+        );
     }
 
     #[test]
