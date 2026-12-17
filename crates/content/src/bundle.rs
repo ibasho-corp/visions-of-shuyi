@@ -823,6 +823,17 @@ mod tests {
         });
     }
 
+    /// 0929's sentence for a damaged pack names the file and says to
+    /// download the game again, never the developer's "bake" or "export".
+    #[test]
+    fn the_damaged_pack_sentence_is_0929s() {
+        assert_eq!(
+            damaged_pack(PACK_FILE),
+            "The game's files (trpg-app.pack) are damaged or from another version. \
+             Download the game again."
+        );
+    }
+
     /// Ticket 1541: a pack with a file changed since the bake lists it once
     /// read, and the start's error is 0929's sentence naming the pack, then
     /// a line per refused file; nothing refused, no such error.
