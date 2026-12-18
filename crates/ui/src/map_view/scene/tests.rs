@@ -19,6 +19,7 @@ fn brigand(id: u32, pos: Pos) -> UnitView {
         hp: (20, 30),
         effects: UnitEffects::default(),
         mark: None,
+        reaction: None,
         fade: 0.0,
         highlight: false,
         facing: Facing::Down,
@@ -359,13 +360,19 @@ fn a_unit_on_no_side_keeps_who_and_where_it_is() {
     let mut u = brigand(7, p(2, 3));
     u.acted = true;
     u.mark = Some(Element::Fire);
+    u.reaction = Some(crate::map_view::scene::ReactionView {
+        id: "melt".into(),
+        name: "MELT".into(),
+        element: Element::Fire,
+        ms: 0,
+    });
     u.effects = UnitEffects {
         bonus: true,
         penalty: true,
     };
     let placed = u.clone().on_no_side();
     assert!(!placed.sided && !placed.acted && !placed.has_effect());
-    assert_eq!(placed.mark, None);
+    assert_eq!((placed.mark, placed.reaction), (None, None));
     assert_eq!(
         (placed.id, placed.pos, &placed.label),
         (u.id, u.pos, &u.label)

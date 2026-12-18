@@ -911,6 +911,10 @@
     "battle.playback.hit": "HIT -{n}",
     "battle.playback.critical": "CRITICAL! -{n}",
     "battle.playback.heal": "HEAL +{n}",
+    // A strike that set off a pair reaction (1536): the reaction's name,
+    // in capitals, instead of HIT, or before CRITICAL!.
+    "battle.playback.reacted": "{name} -{n}",
+    "battle.playback.reacted_critical": "{name} CRITICAL! -{n}",
     "battle.playback.fallen": "{name} has fallen.",
 
     // The battle: the unit info screen.

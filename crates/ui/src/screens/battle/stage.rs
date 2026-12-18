@@ -130,7 +130,9 @@ pub fn view_for(
         _ => None,
     };
     let result = match step.beat {
-        Beat::Result { strike, .. } | Beat::Gap { strike, .. } => bout.strikes.get(strike),
+        Beat::Result { bout: b, strike } | Beat::Gap { bout: b, strike } => {
+            bout.strikes.get(strike).map(|s| (s, pb.reacted(b, strike)))
+        }
         _ => None,
     };
     let fighter = |i: usize, f: &Fighter, pose: Pose| FighterView {
@@ -164,7 +166,7 @@ pub fn view_for(
         left: left(bout),
         melee: bout.melee(),
         striker,
-        result: result.map(|s| (1 - index(s.by), result_text(words, s))),
+        result: result.map(|(s, r)| (1 - index(s.by), result_text(words, s, r))),
         veil,
         bursts: bursts::bursts(ctx, pb, left(bout)),
     })

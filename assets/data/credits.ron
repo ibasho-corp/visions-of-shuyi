@@ -141,11 +141,19 @@
         // arrow, the stars, the dust, the explosions and the heal each
         // strike throws on the combat stage, as drawn; and the element
         // states' puddle, ice, ripples, mist, steam, static and oil on the
-        // battle map (1535), cut and some recoloured.
+        // battle map (1535), cut and some recoloured; and the pair
+        // reactions' bursts (1536), as drawn.
         (id: "bytewright_pixel_vfx", group: Art,
          title: "Pixel VFX & SFX Mega Pack", author: "ByteWright",
          source: "https://itch.io/s/216178/everything-so-far-", license: "Custom (ByteWright)",
          private: ["effects/bursts/", "effects/states/"]),
+
+        // ByteWright's Spell Circles & Runes (1536): the element marks over
+        // units on the battle map, as drawn.
+        (id: "bytewright_spell_circles_runes", group: Art,
+         title: "Spell Circles & Runes", author: "ByteWright",
+         source: "https://itch.io/s/216178/everything-so-far-", license: "Custom (ByteWright)",
+         private: ["effects/marks/"]),
 
         // The battle map's house, throne and burning wood (0460, chosen in
         // 0471), packed into the same image. edermunizz and ArMM1998 ask no

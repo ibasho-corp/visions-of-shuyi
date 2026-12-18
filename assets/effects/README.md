@@ -129,6 +129,48 @@ the glyph look's marks instead.
 | `landdust` | `6_status_and_movement/landdust/standard/landdust_standard_dust_48px` |
 | `heal` | `5_heals_buffs_and_loot/heal/small/heal_small_heal_48px` |
 
+### A pair reaction's burst and the element marks
+
+Two more tables in `bursts.ron` (ticket 1536, `docs/design/look-and-feel.md`,
+*A mark on a unit* and *When a reaction fires*):
+
+```ron
+    reactions: {"melt": [(sheet: "melt", at: Feet)]},   // by the reaction's id in elements.ron
+    marks: {
+        Fire: (
+            frames: (image: "effects/marks/fire.png", frame_px: (16, 16), ms: 80,
+                     anchor: (8, 8), rows: [8], loops: true),
+            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
+        ),
+    },
+```
+
+- A reaction's bursts play on the struck unit at the strike that set it
+  off, over the strike's own: on the combat stage with combat animations
+  on, on the map with them off (the sprite skin,
+  `crates/ui/src/map_view/sprite/reactions.rs`, at the map's pixel size,
+  `Feet` under the unit and `Edge` over it at its middle; its first take).
+- A mark loops at half the map's pixel size in its unit's tile's top-left
+  corner (`crates/ui/src/map_view/sprite/units.rs`), dimmed once the unit
+  has acted; the lesser tiers hold its first frame. The glyph looks and the
+  Playdate draw their own (1440).
+- `tools/effects/reactions.py` copies both packs' files into
+  `assets-private/game/effects/bursts/` and `.../marks/` (run it after
+  `cargo shuyi private-assets --library`).
+
+| Id | From the pack |
+| -- | ------------- |
+| `melt` | `4_elements/thawcrack/standard/thawcrack_standard_ice_24px` |
+| `vaporize` | `4_elements/steam/single/steam_single_white_24px` |
+| overload | the `fire` sheet above |
+| `ignite` | `2_explosions_and_fire/emberburst/standard/emberburst_standard_fire_32px` |
+| `frozen` | `6_status_and_movement/freeze/small/freeze_small_ice_24px` |
+| `charged` | `3_magic/arc/standard/arc_standard_ice_32px` |
+| `brittle` | `4_elements/shatter/small/shatter_small_ice_16px` |
+| `washed_off` | `4_elements/splash/small/splash_small_water_24px` |
+| `swirl` | `4_elements/gust/standard/gust_standard_white_24px` |
+| marks | *Spell Circles & Runes*, `05_spells/status_marks16/`: Fire `infernal`, Ice `frost`, Lightning `storm`, Water `ether`, Wind `verdant`, Oil `earth` |
+
 ## Element states
 
 The element states' pictures on the battle map (ticket 1535,

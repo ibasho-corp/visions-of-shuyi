@@ -142,6 +142,7 @@ pub(crate) fn unit(faction: Faction, pos: Pos) -> UnitView {
         hp: (30, 30),
         effects: UnitEffects::default(),
         mark: None,
+        reaction: None,
         fade: 0.0,
         highlight: false,
         facing: Facing::Down,

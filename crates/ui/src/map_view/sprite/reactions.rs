@@ -1,0 +1,92 @@
+//! A pair reaction's burst on the battle map (ticket 1536;
+//! `docs/design/look-and-feel.md`, *When a reaction fires*): with combat
+//! animations off, the bursts of the content's table for the reaction
+//! ([`Bursts::of_reaction`]) play once on the struck unit, from the
+//! scene's [`ReactionView`], at the map's pixel size; one at the unit's
+//! feet under its picture (melt's thaw), the rest over it at its middle.
+//! Only on a tier they play at (none on the Playdate's). The name rising
+//! over it is the battle screen's, as the heal numbers are.
+
+use crate::prelude::*;
+
+use trpg_content::effect::Bursts;
+use trpg_content::effect::bursts::Spot;
+use trpg_content::motion::Drawn;
+
+use super::super::grid::Grid;
+use super::super::scene::{MapScene, ReactionView};
+use super::units::place;
+use super::{side, src_rect};
+use crate::glyph_buffer::{GlyphBuffer, Layer, PxRect, Rect, Sprite};
+use crate::screen::Ctx;
+
+/// Where a burst at `spot` goes on a tile, in the tile's art pixels: the
+/// feet at the middle of its bottom row, else its middle.
+pub fn point(spot: Spot, art_tile: PxRect) -> (i32, i32) {
+    let x = art_tile.x + art_tile.w / 2;
+    match spot {
+        Spot::Feet => (x, art_tile.y + art_tile.h - 1),
+        Spot::Edge => (x, art_tile.y + art_tile.h / 2),
+    }
+}
+
+/// The frames `reaction`'s bursts show now, those at the feet or the
+/// rest: each burst's sheet id, its frame of its first take, and where
+/// its anchor goes in the tile's art pixels. None once a burst has played.
+pub fn frames<'a>(
+    table: &'a Bursts,
+    reaction: &ReactionView,
+    feet: bool,
+    art_tile: PxRect,
+) -> Vec<(&'a str, u32, (i32, i32))> {
+    let bursts = table.of_reaction(&reaction.id).iter();
+    let bursts = bursts.filter(|b| (b.at == Spot::Feet) == feet);
+    bursts
+        .filter_map(|b| {
+            let sheet = table.sheets.get(&b.sheet)?;
+            let frame = sheet.book.frame_at(0, reaction.ms)?;
+            Some((b.sheet.as_str(), frame, point(b.at, art_tile)))
+        })
+        .collect()
+}
+
+/// Paints the bursts of the reactions playing on `scene`'s units, those at
+/// their feet (`feet`, under the pictures) or the rest (over them), cut to
+/// the grid's view.
+pub fn paint(ctx: &Ctx, scene: &MapScene, grid: &Grid, feet: bool, buf: &mut GlyphBuffer) {
+    let table = &ctx.game.content.effects.bursts;
+    let view = grid.bounds();
+    for unit in &scene.units {
+        let Some(reaction) = &unit.reaction else {
+            continue;
+        };
+        let Some(place) = place(scene, grid, unit) else {
+            continue;
+        };
+        let tile = place.tile;
+        for (id, frame, (x, y)) in frames(table, reaction, feet, grid.art_tile()) {
+            let Some(sheet) = table.sheets.get(id) else {
+                continue;
+            };
+            if sheet.motion.drawn(ctx.platform.graphics) != Drawn::Moving {
+                continue;
+            }
+            let book = &sheet.book;
+            let (Some(image), Some(rect)) = (book.image, book.rect(0, frame)) else {
+                continue;
+            };
+            let (w, h) = (side(book.frame_px.0), side(book.frame_px.1));
+            let (ax, ay) = (side(book.anchor.0), side(book.anchor.1));
+            let dest = grid.zoomed((tile.x, tile.y), Rect::new(x - ax, y - ay, w, h));
+            let mut sprite = Sprite::new(image, src_rect(rect), dest, Layer::Over);
+            sprite.base = Some(tile);
+            if let Some(clip) = dest.intersect(&view) {
+                sprite.clip = clip;
+                buf.add_sprite(sprite);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

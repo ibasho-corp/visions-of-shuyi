@@ -78,9 +78,11 @@ fn first_damage(events: &[Event]) -> StatValue {
 }
 
 fn reacted(unit: u32, mark: Element, hit: Element) -> Event {
+    let rules = crate::element::tests::test_marks();
     Event::MarkReacted {
         unit: UnitId(unit),
         pair: (mark, hit),
+        id: rules.pair(mark, hit).unwrap().id.clone(),
     }
 }
 

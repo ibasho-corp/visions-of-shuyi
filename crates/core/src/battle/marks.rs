@@ -217,6 +217,7 @@ impl BattleState {
         events.push(Event::MarkReacted {
             unit: at,
             pair: (mark, hit.element),
+            id: pair.id.clone(),
         });
         for effect in &pair.effects {
             self.mark_effect(effect, (at, pos), &pair.id, hit, &mut hurt, events);

@@ -1080,7 +1080,7 @@ fn a_deflected_strike_and_an_overwatch_shot_show_in_the_playback() {
         target_hp_after: 20,
     };
     assert_eq!(
-        super::playback::result_text(Words::ENGLISH, &deflected),
+        super::playback::result_text(Words::ENGLISH, &deflected, None),
         "DEFLECTED"
     );
     // The shot is named whoever's it is: it comes on the other side's turn.
