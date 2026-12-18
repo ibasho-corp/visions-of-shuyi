@@ -26,8 +26,8 @@ use super::skills::{
     cost_text, effect_text, kind_name, skill_cost, skill_name, timed_text, until_text,
 };
 use super::view::{
-    GearView, InfoEffectView, InfoRankView, InfoSkillView, InfoSpellView, InfoStatView, InfoView,
-    InfoWeaponView,
+    ElementLineView, GearView, InfoEffectView, InfoRankView, InfoSkillView, InfoSpellView,
+    InfoStatView, InfoView, InfoWeaponView,
 };
 use crate::input::Action;
 use crate::tips::view::FaceView;
@@ -115,12 +115,13 @@ fn affinity_name(words: Words<'_>, affinity: Affinity) -> &str {
 
 /// The line of `unit`'s innate element, if it has one: `Element`, `Fire`
 /// (1441).
-pub fn element_line(words: Words<'_>, unit: &Unit) -> Option<(String, String)> {
+pub fn element_line(words: Words<'_>, unit: &Unit) -> Option<ElementLineView> {
     let element = unit.element.filter(|&e| e != Element::None)?;
-    Some((
-        words.text("battle.info.element").to_owned(),
-        element_name(words, element).to_owned(),
-    ))
+    Some(ElementLineView {
+        element,
+        label: words.text("battle.info.element").to_owned(),
+        name: element_name(words, element).to_owned(),
+    })
 }
 
 /// A gear bonus as text: its non-zero stats with their signs, `Def +8  Res -3`.

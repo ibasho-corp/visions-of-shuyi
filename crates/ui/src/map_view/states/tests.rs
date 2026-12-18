@@ -188,6 +188,66 @@ fn a_marks_square_is_three_pixels_one_in_from_its_tiles_corner() {
 }
 
 #[test]
+fn an_own_elements_square_is_three_pixels_a_pixel_over_the_hp_bar() {
+    // The tile whose left cell is (2, 1): its bottom at 32 px, its 2 px
+    // HP bar from 30, a pixel clear above it.
+    assert_eq!(own_mark_rect((2, 1)), Rect::new(17, 26, MARK_PX, MARK_PX));
+    assert_eq!(own_mark_rect((0, 0)), Rect::new(1, 10, 3, 3));
+}
+
+/// Ticket 1537: a unit's own element is a square of its colour in its
+/// tile's bottom-left corner in the glyph look, and of the letters' ink on
+/// the Playdate; beside a hit's mark, each in its corner.
+#[test]
+fn a_units_own_element_has_a_square_in_its_tiles_bottom_left() {
+    let c = ctx();
+    let glyph = MapSkin::glyph();
+    let mut scene = plains(&c);
+    scene
+        .units
+        .push(crate::map_view::sprite::tests::brigand(p(0, 0)));
+    let at = |buf: &GlyphBuffer, square: PxRect| -> Vec<Rgb> {
+        let items = buf.items().iter();
+        let colors = items.filter_map(|i| match i {
+            Item::Rect(o) if o.rect == square => Some(o.color),
+            _ => None,
+        });
+        colors.collect()
+    };
+    let own = own_mark_rect((2, 1));
+    assert_eq!(at(&painted(&c, &glyph, &scene), own), []);
+    scene.units[0].own_element = Some(Element::Ice);
+    scene.units[0].mark = Some(Element::Fire);
+    let buf = painted(&c, &glyph, &scene);
+    let ink = |e| c.palette.lookup(mark_color(e).unwrap()).unwrap();
+    assert_eq!(at(&buf, own), [ink(Element::Ice)]);
+    assert_eq!(at(&buf, mark_rect((2, 1))), [ink(Element::Fire)]);
+    // None for no element.
+    scene.units[0].own_element = Some(Element::None);
+    assert_eq!(at(&painted(&c, &glyph, &scene), own), []);
+    // The Playdate: the letters' ink, at the same place on its tile.
+    let mut one_bit = crate::map_view::playdate::tests::plains(&c);
+    one_bit
+        .units
+        .push(crate::map_view::sprite::tests::brigand(p(3, 2)));
+    let pd = |s: &MapScene| crate::map_view::playdate::tests::painted(&c, s);
+    let squares = |buf: &GlyphBuffer| {
+        let rects = buf.items().iter().filter_map(|i| match i {
+            Item::Rect(o) if (o.rect.w, o.rect.h) == (MARK_PX, MARK_PX) => Some(o.rect),
+            _ => None,
+        });
+        rects.collect::<Vec<_>>()
+    };
+    assert_eq!(squares(&pd(&one_bit)), []);
+    one_bit.units[0].own_element = Some(Element::Oil);
+    let drawn = squares(&pd(&one_bit));
+    assert_eq!(drawn.len(), 1);
+    // In some tile's bottom-left corner, as on the PC.
+    let tile = ((drawn[0].x - 1) / 8, (drawn[0].y - 10) / 16);
+    assert_eq!(drawn[0], own_mark_rect(tile));
+}
+
+#[test]
 fn the_units_painter_still_paints_over_the_states() {
     // What the units' painter draws over everything (the edge arrows) is
     // the same with states on the ground: only the states' tiles differ.

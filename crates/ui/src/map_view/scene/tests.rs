@@ -20,6 +20,7 @@ fn brigand(id: u32, pos: Pos) -> UnitView {
         effects: UnitEffects::default(),
         mark: None,
         reaction: None,
+        own_element: None,
         fade: 0.0,
         highlight: false,
         facing: Facing::Down,
@@ -465,5 +466,41 @@ fn a_mark_is_in_a_units_line_after_its_effects() {
     assert_eq!(
         unit_text(&u),
         "#4 Br enemy brigand (0,2) hp 20/30 penalty mark=lightning fade=0.50"
+    );
+}
+
+/// Ticket 1537: a unit shows its own element as the setting has it: an
+/// enemy's on enemies only, everyone's on all units, nobody's off; never
+/// one it hasn't, or `None`; and it is in the unit's line after its mark.
+#[test]
+fn a_units_own_element_shows_as_the_setting_has_it() {
+    use crate::settings::OwnElements;
+    let c = ctx();
+    let state = crate::screens::battle::quick_battle(&c.game.content).unwrap();
+    let mut lord = state.units()[0].clone();
+    assert_eq!(lord.faction, Faction::Player);
+    let shown = |u: &Unit, s| UnitView::of(u).with_own_element(u, s).own_element;
+    assert_eq!(UnitView::of(&lord).own_element, None);
+    assert_eq!(shown(&lord, OwnElements::All), None);
+    lord.element = Some(Element::None);
+    assert_eq!(shown(&lord, OwnElements::All), None);
+    lord.element = Some(Element::Ice);
+    let ice = Some(Element::Ice);
+    assert_eq!(shown(&lord, OwnElements::All), ice);
+    assert_eq!(shown(&lord, OwnElements::Enemies), None);
+    assert_eq!(shown(&lord, OwnElements::Off), None);
+    let mut foe = lord.clone();
+    foe.faction = Faction::Enemy;
+    assert_eq!(shown(&foe, OwnElements::Enemies), ice);
+    assert_eq!(shown(&foe, OwnElements::Off), None);
+    // Someone on no side keeps none.
+    let on_stage = UnitView::of(&foe).with_own_element(&foe, OwnElements::All);
+    assert_eq!(on_stage.on_no_side().own_element, None);
+    let mut u = brigand(4, p(0, 2));
+    u.mark = Some(Element::Lightning);
+    u.own_element = Some(Element::Wind);
+    assert_eq!(
+        unit_text(&u),
+        "#4 Br enemy brigand (0,2) hp 20/30 mark=lightning own=wind"
     );
 }

@@ -13,8 +13,8 @@ use crate::screens::battle::BattleScreen;
 use crate::screens::battle::testing::{SMALL_ORIGIN, quick, render, step};
 use crate::screens::battle::tests::{knight_in_forest, lord_menu};
 use crate::screens::battle::view::{
-    BannerView, MenuHeader, MessageView, ObjectiveLine, ObjectiveView, PanelCellView,
-    PanelPreviewView, PanelUnitView, TerrainView, TogglesView, UsesView,
+    BannerView, ElementLineView, MenuHeader, MessageView, ObjectiveLine, ObjectiveView,
+    PanelCellView, PanelPreviewView, PanelUnitView, TerrainView, TogglesView, UsesView,
 };
 use crate::widgets::AskView;
 
@@ -1031,19 +1031,39 @@ fn the_picture_look_has_the_cursor_on_the_unit_menu_and_the_hp_gauge() {
     );
 }
 
-/// 1441: a unit's element after its faction, on the faction's line.
+/// The line of an element named `name`, Lightning's.
+fn lightning_line(name: &str) -> Option<ElementLineView> {
+    Some(ElementLineView {
+        element: trpg_core::Element::Lightning,
+        label: "Element".to_owned(),
+        name: name.to_owned(),
+    })
+}
+
+/// 1441: a unit's element after its faction, on the faction's line; 1537:
+/// its mark a cell after it, in the glyph look a square of its colour,
+/// right after it where only that fits.
 #[test]
 fn the_panel_shows_a_units_element_after_its_faction() {
-    let element = Some(("Element".to_owned(), "Lightning".to_owned()));
     let buf = panel_with(PanelUnitView {
-        element,
+        element: lightning_line("Wind"),
         ..ellery_panel(true)
     });
     let row = panel_row(&buf, UNIT_ROW + 3);
-    assert!(row.starts_with("Player  Element Lightning"), "{row:?}");
+    assert!(row.starts_with("Player  Element Wind ■"), "{row:?}");
+    let buf = panel_with(PanelUnitView {
+        element: lightning_line("Lightning"),
+        ..ellery_panel(true)
+    });
+    let row = panel_row(&buf, UNIT_ROW + 3);
+    assert!(row.starts_with("Player  Element Lightning■"), "{row:?}");
+    let x = TEXT_X + i32::try_from("Player  Element Lightning".len()).unwrap();
+    let mark = buf.get(x, UNIT_ROW + 3).map(|c| c.fg);
+    assert_eq!(mark, ctx().palette.lookup("text_highlight"));
     insta::assert_snapshot!("panel_with_an_element", panel_text(&buf));
-    // A long name is cut where the panel's text ends, its border kept.
-    let long = Some(("Element".to_owned(), "x".repeat(40)));
+    // A long name is cut where the panel's text ends, its border kept,
+    // and has no room for the mark.
+    let long = lightning_line(&"x".repeat(40));
     let buf = panel_with(PanelUnitView {
         element: long,
         ..ellery_panel(true)

@@ -28,6 +28,7 @@ use shuyi_ui::grid::skin::UnitPainter;
 use trpg_core::{Element, Pos};
 
 use super::darkness::Look;
+use super::glyph::units::HP_BAR_H;
 use super::grid::{CELL_PX, Grid};
 use super::scene::{MapScene, UnitView, states};
 use crate::color::{Palette, Rgb};
@@ -86,6 +87,15 @@ pub const fn mark_color(element: Element) -> Option<&'static str> {
 pub fn mark_rect((x, y): (i32, i32)) -> PxRect {
     let (cw, ch) = CELL_PX;
     Rect::new(x * cw + 1, y * ch + 1, MARK_PX, MARK_PX)
+}
+
+/// Where the mark of a unit's own element (1537) goes on the tile whose
+/// left cell is `(x, y)`, in pixels: as [`mark_rect`]'s, in the
+/// bottom-left corner, a pixel over the HP bar.
+pub fn own_mark_rect((x, y): (i32, i32)) -> PxRect {
+    let (cw, ch) = CELL_PX;
+    let bottom = (y + 1) * ch - HP_BAR_H - 1;
+    Rect::new(x * cw + 1, bottom - MARK_PX, MARK_PX, MARK_PX)
 }
 
 /// The states taken off a scene: each tile's, by its id.

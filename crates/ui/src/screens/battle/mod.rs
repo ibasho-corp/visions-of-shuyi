@@ -119,7 +119,7 @@ use crate::screen::{
 };
 use crate::screens::Skins;
 use crate::screens::game_over::{GameOverChoice, GameOverScreen};
-use crate::settings::{HELD_SPEED, MapZoom};
+use crate::settings::{HELD_SPEED, MapZoom, OwnElements};
 use crate::tips::TipView;
 use crate::widgets::Ask;
 use crate::widgets::help::{
@@ -996,7 +996,8 @@ impl BattleScreen {
         let tiles = &self.state.map().tiles;
         let size = (i32::from(tiles.width()), i32::from(tiles.height()));
         let mut scene = terrain_scene(&self.state, Pos::new(0, 0), size);
-        self.add_units(&mut scene, self.notes_t);
+        // A scene shows people, not their marks (1537).
+        self.add_units(&mut scene, self.notes_t, OwnElements::Off);
         Place {
             tiles: tiles.clone(),
             look: self.look.clone(),
@@ -1926,9 +1927,10 @@ impl BattleScreen {
     }
 
     /// The toggles' hints at the left of the message row: the Zoom map
-    /// key and `zoom: 4×` (only under a map skin that can zoom), then the
-    /// Danger zone key and `danger zone: OFF`, each key named from the
-    /// active keymap.
+    /// key and `zoom: 4×` (only under a map skin that can zoom), the
+    /// Danger zone key and `danger zone: OFF`, then the Characters'
+    /// elements key and `elements: ENEMIES` (1537, only while the device
+    /// in use has one), each key named from the active keymap.
     fn danger_hint(&self, ctx: &Ctx) -> StyledText {
         let zoom = ctx.game.map_skin.zoom().map(|zoom| match zoom {
             MapZoom::X2 => "battle.status.zoom_x2",
@@ -1939,7 +1941,18 @@ impl BattleScreen {
         } else {
             "battle.status.danger_off"
         };
-        let hints = zoom.into_iter().chain([danger]);
+        // Only where the device in use has a key or button for it: a pad
+        // has none before its trigger layer (1538).
+        let own = match ctx.settings().game.own_elements {
+            OwnElements::Off => "battle.status.own_elements_off",
+            OwnElements::Enemies => "battle.status.own_elements_enemies",
+            OwnElements::All => "battle.status.own_elements_all",
+        };
+        let own = ctx
+            .keymap
+            .has_input(Action::OwnElements, ctx.device)
+            .then_some(own);
+        let hints = zoom.into_iter().chain([danger]).chain(own);
         join_hints(hints.map(|key| ctx.text_styled(key, &[])))
     }
 
@@ -2011,7 +2024,7 @@ impl BattleScreen {
             IdleMotion::On => self.notes_t,
             IdleMotion::Off => 0.0,
         };
-        self.add_units(&mut scene, notes_t);
+        self.add_units(&mut scene, notes_t, ctx.settings().game.own_elements);
         animate(&mut scene, self.mode.gait());
         scene.cursor = self.cursor_view(ctx).filter(|c| scene.contains(c.pos));
         if let Mode::Selected(sel) = &self.mode {
@@ -2132,22 +2145,23 @@ impl BattleScreen {
     /// them. While the battle notes are up, the units they are about blink:
     /// they are highlighted in the on half of the blink, `notes_t` seconds
     /// after they came up.
-    fn add_units(&self, scene: &mut MapScene, notes_t: f32) {
+    /// Each unit's own element shows as `own` has it (1537).
+    fn add_units(&self, scene: &mut MapScene, notes_t: f32, own: OwnElements) {
         let sight = self.sight();
-        self.add_all_units(scene, notes_t);
+        self.add_all_units(scene, notes_t, own);
         scene
             .units
             .retain(|u| dark::shown(&sight, u.faction, u.pos));
     }
 
     /// [`add_units`](Self::add_units), those in the dark among them.
-    fn add_all_units(&self, scene: &mut MapScene, notes_t: f32) {
+    fn add_all_units(&self, scene: &mut MapScene, notes_t: f32, own: OwnElements) {
         if !self.playing() {
             let blink = self.notes_shown() && notes::blink_on(notes_t);
             for unit in self.acting().units().iter().chain(self.state.down()) {
                 let noted = blink && notes::is_noted(self.state.battle_notes(), unit.id);
                 let view = UnitView::of(unit).at(self.drawn_pos(unit));
-                scene.push_unit(view.highlighted(noted));
+                scene.push_unit(view.highlighted(noted).with_own_element(unit, own));
             }
             for view in self.flight_views() {
                 scene.push_unit(view);
@@ -2162,7 +2176,7 @@ impl BattleScreen {
         for (unit, fade) in self.shown_units() {
             let mut view = UnitView::of(&unit).fading(fade);
             view.reaction = pb.and_then(|pb| pb.reaction_on(unit.id));
-            scene.push_unit(view);
+            scene.push_unit(view.with_own_element(&unit, own));
         }
         // An AI action shows the units as they were before it, the
         // leftovers among them.
@@ -2670,6 +2684,12 @@ impl BattleScreen {
             if action == Action::ZoomMap {
                 self.toggle_zoom(ctx);
                 self.guide.notice_pressed(action, self.ai_phase());
+                continue;
+            }
+            // So is whose own element the map shows (1537).
+            if action == Action::OwnElements {
+                // If saving fails it still holds for this session.
+                let _ = ctx.change_settings(|s| s.game.own_elements = s.game.own_elements.next());
                 continue;
             }
             // The AI's phase: only Confirm (hold: faster) and Cancel (skip

@@ -8,6 +8,7 @@
 use crate::prelude::*;
 use core::fmt::Write as _;
 
+use crate::settings::OwnElements;
 use shuyi_ui::grid::scene::MapUnit;
 use shuyi_ui::grid::skin::{TerrainGlyphs, Terrains};
 use trpg_content::terrain::TerrainDisplayTable;
@@ -322,6 +323,10 @@ pub struct UnitView {
     pub mark: Option<Element>,
     /// The pair reaction a hit just set off on it (1536), while it plays.
     pub reaction: Option<ReactionView>,
+    /// Its own element (1441), when the player's setting shows it (1537;
+    /// [`with_own_element`](Self::with_own_element)): its mark, still, in
+    /// the tile's bottom-left corner.
+    pub own_element: Option<Element>,
     /// How far it has fallen (0404): `0` = standing … `1` = gone.
     pub fade: f32,
     /// Whether it is picked out right now: a battle note on screen is
@@ -400,6 +405,7 @@ impl UnitView {
             },
             mark: unit.mark.map(|m| m.element),
             reaction: None,
+            own_element: None,
             fade: 0.0,
             highlight: false,
             facing: Facing::Down,
@@ -420,6 +426,18 @@ impl UnitView {
             effects: UnitEffects::default(),
             mark: None,
             reaction: None,
+            own_element: None,
+            ..self
+        }
+    }
+
+    /// The same unit showing `unit`'s own element if `shown` shows its
+    /// side's (1537), and it has one.
+    #[must_use]
+    pub fn with_own_element(self, unit: &Unit, shown: OwnElements) -> Self {
+        let element = unit.element.filter(|&e| e != Element::None);
+        Self {
+            own_element: element.filter(|_| shown.shows(unit.faction)),
             ..self
         }
     }
@@ -522,6 +540,9 @@ fn unit_text(u: &UnitView) -> String {
     }
     if let Some(r) = &u.reaction {
         let _ = write!(text, " reaction={}@{}", r.id, r.ms);
+    }
+    if let Some(e) = u.own_element {
+        let _ = write!(text, " own={}", element_name(e));
     }
     if u.fade > 0.0 {
         let _ = write!(text, " fade={:.2}", u.fade);

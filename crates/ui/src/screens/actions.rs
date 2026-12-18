@@ -22,8 +22,9 @@ use crate::debug::{
 use crate::flow::FlowScreen;
 use crate::input::Action::{
     self, Cancel, Confirm, ConfirmEndTurn, CursorDown, CursorLeft, CursorRight, CursorUp,
-    DangerZone, DialogueLog, EndTurn, GuideToggle, Info, Menu, NextUnit, Options, PrevUnit, Rewind,
-    RewindBack, RewindForward, Select, ToggleAutoEnd, ToggleMount, WorldArmy, WorldFind, ZoomMap,
+    DangerZone, DialogueLog, EndTurn, GuideToggle, Info, Menu, NextUnit, Options, OwnElements,
+    PrevUnit, Rewind, RewindBack, RewindForward, Select, ToggleAutoEnd, ToggleMount, WorldArmy,
+    WorldFind, ZoomMap,
 };
 use crate::widgets;
 
@@ -79,6 +80,7 @@ pub const BATTLE: &[Action] = &[
     Options,
     ToggleMount,
     GuideToggle,
+    OwnElements,
 ];
 /// What the rewind screen reacts to.
 pub const REWIND: &[Action] = &[

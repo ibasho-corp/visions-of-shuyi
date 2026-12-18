@@ -10,7 +10,7 @@ expression: "snap(&render(&s, &c), &c, ABOVE_HELP_BAR)"
                                                                                                                                   │ Test Mage                  │
                ╔══════════════════════════════════════════════════════════════════════════════════════════════════╗               │ Mage  Lv 1                 │
                ║ ┌────────────────┐         Test Mage                  Weapons                                    ║               │ HP 16/16   ██████████      │
-               ║ │                │         Mage  Lv 1                   --                                       ║               │ Player  Element Water      │
+               ║ │                │         Mage  Lv 1                   --                                       ║               │ Player  Element Water ■    │
                ║ │                │         EXP 0                                                                 ║               │                            │
                ║ │                │         HP 16/16   ██████████        --                                       ║               │ Str   1     Mag   6        │
                ║ │                │                                                                               ║               │ Dex   5     Spd   5        │
@@ -22,7 +22,7 @@ expression: "snap(&render(&s, &c), &c, ABOVE_HELP_BAR)"
                ║                            Def   1                      Res +4                                   ║               │ Crit  2     Avo  10        │
                ║  Mov 5  foot               Res   9                                                               ║               │ AS    5                    │
                ║                                                       Accessory                                  ║               │                            │
-               ║  Element Water                                          --                                       ║               │                            │
+               ║  Element Water ■                                        --                                       ║               │                            │
                ║                            Skills                                                                ║               │                            │
                ║  Weapon ranks              A Overcast         +1 use                                             ║               │                            │
                ║  Sword    E follow-up ×6/5   Spell: +5 might          Spells                                     ║               │                            │
@@ -54,7 +54,7 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabceeeeeeeeeccccccccccccccccccb
 aaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
 aaaaaaaaaaaaaaabcffffffffffffffffffccccccccceeeeeeeeeccccccccccccccccccdddddddccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccggggggggggccccccb
-aaaaaaaaaaaaaaabcfccccccccccccccccfccccccccccccccccccccccccccccccccccccccffcccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcffffffcccccccccccccccccccccb
+aaaaaaaaaaaaaaabcfccccccccccccccccfccccccccccccccccccccccccccccccccccccccffcccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcffffffcccccccccccccccchccccb
 aaaaaaaaaaaaaaabcfccccccccccccccccfcccccccccffffccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
 aaaaaaaaaaaaaaabcfccccccccccccccccfcccccccccfffccccccccggggggggggccccccccffcccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
 aaaaaaaaaaaaaaabcfccccccccccccccccfcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
@@ -66,7 +66,7 @@ aaaaaaaaaaaaaaabcffffffffffffffffffccccccccccccccccccccccccccccccccccccccccccccc
 aaaaaaaaaaaaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccccccffffffcccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcffffccccccccfffccccccccccccb
 aaaaaaaaaaaaaaabccffffccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcffcccccccccccccccccccccccccb
 aaaaaaaaaaaaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccccdddddddddccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaabccffffffffcccccccccccccccccccccccccccccccccccccccccccccccffcccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccffffffffcccccchccccccccccccccccccccccccccccccccccccccccffcccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
 aaaaaaaaaaaaaaabccccccccccccccccccccccccccccddddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
 aaaaaaaaaaaaaaabccddddddddddddccccccccccccccdccccccccccccccccccffffffcccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
 aaaaaaaaaaaaaaabcccccccccccccffffffffffffffcccfffffffffffffffccccccccccddddddcccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
@@ -97,3 +97,4 @@ d = fg:text_highlight bg:panel_bg
 e = fg:player bg:panel_bg
 f = fg:text_dim bg:panel_bg
 g = fg:hp_high bg:panel_bg
+h = fg:water bg:panel_bg

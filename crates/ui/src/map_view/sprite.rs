@@ -303,6 +303,7 @@ pub(crate) mod tests {
             effects: UnitEffects::default(),
             mark: None,
             reaction: None,
+            own_element: None,
             fade: 0.0,
             highlight: false,
             facing: Facing::Down,
@@ -499,6 +500,7 @@ pub(crate) mod tests {
                 },
             mark: _, // painted from bursts.ron's sheets (1536): sprite/reactions/tests.rs
             reaction: _,
+            own_element: _, // still, from the same sheets (1537): sprite/reactions/tests.rs
             fade: _,
             highlight: _,
             facing: _,

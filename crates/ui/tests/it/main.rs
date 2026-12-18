@@ -90,6 +90,7 @@ mod map_skin;
 mod map_zoom;
 mod openings;
 mod options;
+mod own_elements;
 mod places;
 mod playdate;
 mod playthrough;

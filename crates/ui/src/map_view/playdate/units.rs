@@ -6,7 +6,7 @@
 //! one-bit screen's grayed out); the HP line along the
 //! bottom of the tile, as on the PC, its HP lost dithered on yours; an
 //! element's mark (1440) a square of the letters' ink in its top-left
-//! corner.
+//! corner, and its own element's, where shown (1537), in the bottom-left.
 
 use trpg_core::Faction;
 
@@ -17,7 +17,7 @@ use crate::map_view::glyph::TILE_W_CELLS;
 use crate::map_view::glyph::units::{HP_BAR_H, HP_BAR_INSET, HP_BAR_W, hp_bar};
 use crate::map_view::grid::CELL_PX;
 use crate::map_view::scene::UnitView;
-use crate::map_view::states::{mark_color, mark_rect};
+use crate::map_view::states::{mark_color, mark_rect, own_mark_rect};
 
 /// How wide the ring of the ground's mark round a unit's tile is, in
 /// pixels, on a tile that keeps its mark under a unit (the seize point,
@@ -139,6 +139,10 @@ pub fn draw_unit(
         // tile's top-left corner, whatever the element (one bit).
         if unit.mark.is_some_and(|e| mark_color(e).is_some()) {
             add(mark_rect((x, y)), look.letters, Layer::Over);
+        }
+        // Its own element (1537): the same in the bottom-left corner.
+        if unit.own_element.is_some_and(|e| mark_color(e).is_some()) {
+            add(own_mark_rect((x, y)), look.letters, Layer::Over);
         }
     }
     if unit.highlight || reached(unit.flash, FLASH_SHOWN) {

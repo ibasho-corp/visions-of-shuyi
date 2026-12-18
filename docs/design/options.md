@@ -123,6 +123,18 @@ Nick's.
   from before it loads as Eyes *(Claude's starting rules)*. `Restore
   defaults` puts it back to Eyes.
 
+### Characters' elements
+
+- **Characters' elements: Off / Enemies only / All units** (ticket 1440;
+  `look-and-feel.md`, *A character's own element*): whose own element
+  shows as its mark on the battle map. A new game starts on **Enemies
+  only**; the Characters' elements key (`2`, `9` left-handed) cycles the
+  same setting in battle.
+- The row is under `Unseen enemies` on the PC and on the Playdate, a save
+  from before it loads as Enemies only, and Enemies only means every side
+  hostile to the player's army, a beast's too *(Claude's starting rules,
+  1537)*. `Restore defaults` puts it back to Enemies only.
+
 ### Volumes
 
 - Music, sound and voice volume each go from **0 (silent) to 100**, and
