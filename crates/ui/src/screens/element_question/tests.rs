@@ -38,12 +38,17 @@ fn it_pops_with_the_element_picked() {
     assert_eq!(popped_with(picked), Some(Water));
 }
 
-/// No backing out: the battle needs the answer.
+/// No backing out: the battle needs the answer. The game flow finds it
+/// by its type.
 #[test]
-fn it_has_no_cancel() {
+fn it_has_no_cancel_and_can_be_found_by_its_type() {
     let s = question();
-    let actions = Screen::actions(&s).unwrap_or_default();
-    assert!(!actions.contains(&Action::Cancel), "{actions:?}");
+    let actions = Screen::actions(&s);
+    let up_down_confirm = vec![Action::CursorUp, Action::CursorDown, Action::Confirm];
+    assert_eq!(actions, Some(up_down_confirm));
+    assert_eq!(s.name(), "element_question");
+    let any = Screen::as_any(&s).expect("opts into as_any");
+    assert!(any.downcast_ref::<ElementQuestionScreen>().is_some());
 }
 
 #[test]

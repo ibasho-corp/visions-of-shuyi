@@ -1,7 +1,7 @@
 //! Battle file tests, against the embedded content (the test map, the
 //! placeholder characters and scenes).
 
-use trpg_core::{AiBehavior, Phase, TriggerWhen};
+use trpg_core::{AiBehavior, Element, Phase, TriggerWhen};
 
 use super::*;
 use crate::Content;
@@ -968,6 +968,28 @@ fn a_place_name_is_one_line_on_an_escape_or_seize_map() {
     let seize = "Seize(pos: (1, 1), by_lord: false), place_name: \"the scriptorium\"";
     let def = load(&c, &OK.replacen(objective, seize, 1)).unwrap_or_else(|e| panic!("{e:?}"));
     assert_eq!(def.place_name.as_deref(), Some("the scriptorium"));
+}
+
+/// 1441: a battle names its elements (the lead's choices); `None` and an
+/// element twice are refused; left out, none (all six are offered).
+#[test]
+fn a_battle_names_its_elements() {
+    let c = content();
+    let seed = "seed: 42,";
+    let with = |list: &str| OK.replacen(seed, &format!("elements: [{list}], {seed}"), 1);
+    let def = load(&c, &with("Water, Fire")).unwrap_or_else(|e| panic!("{e:?}"));
+    assert_eq!(def.elements, [Element::Water, Element::Fire]);
+    assert_eq!(load(&c, OK).map(|d| d.elements), Ok(vec![]));
+    let refused = |list: &str| match load(&c, &with(list)) {
+        Err(e) => e
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join("\n"),
+        Ok(_) => String::new(),
+    };
+    assert!(refused("Fire, None").contains("None is no element"));
+    assert!(refused("Oil, Fire, Oil").contains("Oil is listed twice"));
 }
 
 #[test]

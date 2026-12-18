@@ -626,6 +626,16 @@ mod tests {
         assert_eq!(unit.map(|u| u.map_label), Ok("Xy".to_owned()));
     }
 
+    /// 1441: a named character brings its innate element.
+    #[test]
+    fn from_character_brings_its_element() {
+        let classes = table(vec![class("brigand")]);
+        let mut def = character("brigand");
+        def.element = Some(Element::Oil);
+        let unit = Unit::from_character(UnitId(0), &def, &classes, Faction::Player, POS);
+        assert_eq!(unit.map(|u| u.element), Ok(Some(Element::Oil)));
+    }
+
     #[test]
     fn default_map_labels() {
         assert_eq!(default_map_label("Aldo"), "Al");

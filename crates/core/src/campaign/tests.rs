@@ -842,4 +842,19 @@ fn the_lead_picks_from_the_battles_elements() {
     let units = camp.battle_setup(&ford, &tables()).units;
     let fielded = units.iter().find(|u| u.character.as_ref() == Some(&ann));
     assert_eq!(fielded.and_then(|u| u.element), Some(Wind));
+    // The lead fields with the battle's first element while it has none of
+    // them; with one of them, it keeps it.
+    let lead = c(LEAD_ID);
+    ford.player_slots[0].character = lead.clone();
+    camp.roster[0].character = Some(lead.clone());
+    let led = |camp: &Campaign| {
+        let units = camp.battle_setup(&ford, &tables()).units;
+        let unit = units.iter().find(|u| u.character.as_ref() == Some(&lead));
+        unit.and_then(|u| u.element)
+    };
+    assert_eq!(led(&camp), Some(Fire));
+    camp.roster[0].element = Some(Oil);
+    assert_eq!(led(&camp), Some(Oil));
+    camp.roster[0].element = Some(Wind);
+    assert_eq!(led(&camp), Some(Fire));
 }

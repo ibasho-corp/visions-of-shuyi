@@ -140,6 +140,14 @@ fn the_lead_picks_its_element_before_the_first_action() {
     act(&mut s, 2, p(0, 1), UnitAction::Wait);
     refused(&s, 1, Element::Fire);
     assert_eq!(s.unit(UnitId(1)).unwrap().element, Some(Element::Water));
+    // Nor in a later turn, before anyone acts.
+    let mut s = start(setup(lead_and_friend()));
+    s.apply(&Command::EndPhase).unwrap();
+    while s.phase() != Phase::Player {
+        s.apply(&Command::EndPhase).unwrap();
+    }
+    assert_eq!(s.turn(), 2);
+    refused(&s, 1, Element::Fire);
 }
 
 #[test]

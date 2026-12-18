@@ -1640,9 +1640,12 @@ fn the_lead_picks_its_element_on_the_fight_tab() {
     assert_eq!(lead_element(&with_lead(&c, Some(Ice))), Some(Fire));
     assert_eq!(lead_element(&with_lead(&c, Some(Oil))), Some(Oil));
     let mut s = with_lead(&c, None);
-    // Only on the Fight! tab.
+    // Only on the Fight! tab, and its hint with it.
     assert_eq!(s.view(&c).element, None);
+    let hints = |s: &PreparationsScreen, c: &Ctx| s.help(c).plain().contains("element");
+    assert!(!hints(&s, &c));
     update(&mut s, &mut c, &[CursorLeft]);
+    assert!(hints(&s, &c));
     let line = s.view(&c).element.unwrap();
     assert_eq!(line.line, "Test Lord's element  ‹ Fire ›");
     assert!(!line.focused);
@@ -1662,6 +1665,7 @@ fn the_lead_picks_its_element_on_the_fight_tab() {
     let mut s = screen(&c).with_lead_choices(vec![Fire]);
     update(&mut s, &mut c, &[CursorLeft, CursorDown]);
     assert_eq!((s.view(&c).element, s.focus()), (None, Focus::Tabs));
+    assert!(!hints(&s, &c));
 }
 
 #[test]

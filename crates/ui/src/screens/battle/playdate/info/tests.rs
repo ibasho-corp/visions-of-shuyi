@@ -176,6 +176,25 @@ fn the_third_page_is_the_ranks_with_their_traits_and_the_affinities() {
     );
 }
 
+/// 1441: the unit's element after the ranks and a blank row, then the
+/// affinities.
+#[test]
+fn the_third_page_shows_the_units_element_before_the_affinities() {
+    let shown = rows(&view(1, 2, |v| {
+        v.element = Some(("Element".into(), "Fire".into()));
+        v.affinities = vec![("Fire".into(), "Weak".into())];
+    }));
+    assert_eq!(shown[3], BLANK);
+    assert_eq!(
+        shown[4],
+        "║ Element Fire                                   ║"
+    );
+    assert_eq!(
+        shown[5],
+        "║ Affinities                                     ║"
+    );
+}
+
 #[test]
 fn the_last_page_is_the_skills_then_the_spells_two_to_a_row_cut_at_the_frame() {
     let v = view(1, 3, |v| {

@@ -1042,4 +1042,14 @@ fn the_panel_shows_a_units_element_after_its_faction() {
     let row = panel_row(&buf, UNIT_ROW + 3);
     assert!(row.starts_with("Player  Element Lightning"), "{row:?}");
     insta::assert_snapshot!("panel_with_an_element", panel_text(&buf));
+    // A long name is cut where the panel's text ends, its border kept.
+    let long = Some(("Element".to_owned(), "x".repeat(40)));
+    let buf = panel_with(PanelUnitView {
+        element: long,
+        ..ellery_panel(true)
+    });
+    let end = TEXT_X + i32::try_from(TEXT_W).unwrap();
+    let after = buf.get(end, UNIT_ROW + 3).map(|c| c.glyph);
+    assert_ne!(after, Some('x'));
+    assert_eq!(buf.get(end - 1, UNIT_ROW + 3).map(|c| c.glyph), Some('x'));
 }
