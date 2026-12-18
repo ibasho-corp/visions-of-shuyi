@@ -561,6 +561,7 @@ fn paint_panel_unit(ctx: &Ctx, unit: &PanelUnitView, buf: &mut GlyphBuffer, dy: 
     if let Some(element) = &unit.element {
         let x = TEXT_X + buf.text_cells(&unit.faction_name) + 2;
         let room = TEXT_W.saturating_sub(usize::try_from(x - TEXT_X).unwrap_or(TEXT_W));
+        // check-text: not a data name (the view's own, already in the player's language)
         let line = format!("{} {}", element.label, element.name);
         print_clipped(buf, (x, y + 3), room, &line, c(UiColor::Text));
         let end = TEXT_X + i32::try_from(TEXT_W).unwrap_or(0);

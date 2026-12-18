@@ -187,6 +187,7 @@ fn paint_left(ctx: &Ctx, pen: &mut Pen<'_>, view: &InfoView) {
         y += 1;
         let label = format!("{} ", element.label);
         let x = pen.text(LEFT_X, y, &label, UiColor::TextDim);
+        // check-text: not a data name (the view's own, already in the player's language)
         let x = pen.text(x, y, &element.name, UiColor::Text) + 1;
         let (ox, oy) = pen.origin;
         super::paint_element_mark(ctx, pen.buf, (ox + x, oy + y), element.element);
