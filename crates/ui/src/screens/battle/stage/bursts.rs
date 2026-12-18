@@ -18,6 +18,7 @@ use trpg_core::Strike;
 use super::motion;
 use super::view::{BurstView, Place};
 use super::{Beat, Playback, index};
+use crate::screens::battle::playback::reacted::REACTION_MS;
 use crate::screen::Ctx;
 use crate::screens::battle::event_sounds::Attack;
 
@@ -119,10 +120,12 @@ pub fn bursts(ctx: &Ctx, pb: &Playback, left: usize) -> Vec<BurstView> {
         let Some(t_ms) = motion::burst_ms(t - step.start) else {
             continue;
         };
-        // A pair reaction's over the strike's own (1536).
+        // A pair reaction's over the strike's own (1536), a looping one for
+        // as long as the reaction shows.
         let reaction = pb
             .reacted(b, k)
             .map_or(&[][..], |r| table.of_reaction(&r.id));
+        let reaction = reaction.iter().filter(|_| t_ms < REACTION_MS);
         for burst in thrown(table, strike, with).into_iter().chain(reaction) {
             let Some(sheet) = playing(ctx, table, &burst.sheet) else {
                 continue;

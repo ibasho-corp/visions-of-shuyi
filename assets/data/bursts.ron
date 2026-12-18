@@ -83,7 +83,7 @@
         ),
         "vaporize": (
             frames: (image: "effects/bursts/vaporize.png", frame_px: (24, 24), ms: 80,
-                     anchor: (12, 20), rows: [12]),
+                     anchor: (12, 20), rows: [12], loops: true),
             glyph: (marks: "°", color: "white"),
             motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
         ),
@@ -101,7 +101,7 @@
         ),
         "charged": (
             frames: (image: "effects/bursts/charged.png", frame_px: (32, 32), ms: 50,
-                     anchor: (16, 16), rows: [6, 6, 6]),
+                     anchor: (16, 16), rows: [6, 6, 6], loops: true),
             glyph: (marks: "+*", color: "effect"),
             motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
         ),
@@ -147,7 +147,8 @@
     absorb: [(sheet: "heal", at: Feet)],
     // What each pair reaction throws on the struck unit, by its id in
     // elements.ron (1536); `Feet` plays under the unit on the map. Overload's
-    // explosion is the fire spell's.
+    // explosion is the fire spell's. A looping sheet (the steam, the arc)
+    // loops for as long as the reaction shows (1.2 s).
     reactions: {
         "melt": [(sheet: "melt", at: Feet)],
         "vaporize": [(sheet: "vaporize", at: Edge)],
