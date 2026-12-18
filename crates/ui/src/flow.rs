@@ -842,7 +842,7 @@ impl FlowScreen {
     fn picked_element(&mut self, element: Element) {
         if let Some(fight) = &mut self.fight {
             fight.picked = true;
-            if let Some(lead) = fight.prep.setup.units.iter_mut().find(|u| is_lead(u)) {
+            if let Some(lead) = fight.prep.setup.units.iter_mut().find(|u| u.is_the_lead()) {
                 lead.element = Some(element);
             }
         }
@@ -1151,14 +1151,9 @@ impl Screen<Shuyi> for FlowScreen {
     }
 }
 
-/// Whether `unit` is the lead's.
-fn is_lead(unit: &Unit) -> bool {
-    unit.character.as_ref().is_some_and(|c| c.0 == LEAD_ID)
-}
-
 /// The lead's unit in the battle `setup`, if it is in it.
 fn lead_of(setup: &BattleSetup) -> Option<&Unit> {
-    setup.units.iter().find(|u| is_lead(u))
+    setup.units.iter().find(|u| u.is_the_lead())
 }
 
 mod demo;

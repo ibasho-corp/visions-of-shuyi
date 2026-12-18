@@ -12,7 +12,7 @@
 
 use crate::prelude::*;
 
-use trpg_core::{Element, LEAD_ID, Unit};
+use trpg_core::{Element, Unit};
 
 use super::view::PrepElementView;
 use super::{Focus, PreparationsScreen};
@@ -37,11 +37,11 @@ impl PreparationsScreen {
 
     /// The lead's unit in the battle, if it is in it.
     fn lead(&self) -> Option<&Unit> {
-        self.prep.setup.units.iter().find(|u| is_lead(u))
+        self.prep.setup.units.iter().find(|u| u.is_the_lead())
     }
 
     fn lead_mut(&mut self) -> Option<&mut Unit> {
-        self.prep.setup.units.iter_mut().find(|u| is_lead(u))
+        self.prep.setup.units.iter_mut().find(|u| u.is_the_lead())
     }
 
     /// Whether the tab has the element line: the lead is in the battle
@@ -78,9 +78,4 @@ impl PreparationsScreen {
             focused: self.focus == Focus::Element,
         })
     }
-}
-
-/// Whether `unit` is the lead's.
-fn is_lead(unit: &Unit) -> bool {
-    unit.character.as_ref().is_some_and(|c| c.0 == LEAD_ID)
 }

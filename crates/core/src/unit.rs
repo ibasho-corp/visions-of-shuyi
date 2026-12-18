@@ -324,6 +324,17 @@ impl From<LoadoutError> for UnitError {
 }
 
 impl Unit {
+    /// Whether this is the lead's unit (character [`LEAD_ID`]), whose
+    /// element the player picks (1441). Not the same as
+    /// [`Unit::is_lord`], which a battle file may set on another unit.
+    ///
+    /// [`LEAD_ID`]: crate::lead::LEAD_ID
+    pub fn is_the_lead(&self) -> bool {
+        self.character
+            .as_ref()
+            .is_some_and(|c| c.0 == crate::lead::LEAD_ID)
+    }
+
     /// Creates the unit of named character `def` at its data level, in its
     /// starting class. Stats are clamped to `0..=cap`; Mov comes from the
     /// class; weapon ranks are raised to the class's start ranks; it has
@@ -624,6 +635,29 @@ mod tests {
         def.map_label = Some("Xy".into());
         let unit = Unit::from_character(UnitId(0), &def, &classes, Faction::Player, POS);
         assert_eq!(unit.map(|u| u.map_label), Ok("Xy".to_owned()));
+    }
+
+    /// 1441: only the character `lead` is the lead, lord or not.
+    #[test]
+    fn only_the_lead_character_is_the_lead() {
+        let classes = table(vec![class("brigand")]);
+        let mut def = character("brigand");
+        let unit = |def: &CharacterDef| {
+            Unit::from_character(UnitId(0), def, &classes, Faction::Player, POS)
+                .map(|u| u.is_the_lead())
+        };
+        assert_eq!(unit(&def), Ok(false));
+        def.id = CharacterId(crate::lead::LEAD_ID.into());
+        assert_eq!(unit(&def), Ok(true));
+        let generic = Unit::generic(
+            UnitId(1),
+            &ClassId("brigand".into()),
+            &classes,
+            1,
+            Faction::Player,
+            POS,
+        );
+        assert_eq!(generic.map(|u| u.is_the_lead()), Ok(false));
     }
 
     /// 1441: a named character brings its innate element.

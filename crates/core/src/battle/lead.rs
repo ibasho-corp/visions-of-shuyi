@@ -3,8 +3,7 @@
 //!
 //! # Rules
 //!
-//! **The lead's element**: the lead's unit (character
-//! [`LEAD_ID`]) takes one of the six elements ([`Element::SIX`]) as its
+//! **The lead's element**: the lead's unit ([`Unit::is_the_lead`](crate::Unit::is_the_lead)) takes one of the six elements ([`Element::SIX`]) as its
 //! innate element ([`Unit::element`]), free, like equipping
 //! ([`Event::ElementPicked`]). When, `elements.ron`'s
 //! [`LeadSwitch`] says:
@@ -24,15 +23,9 @@
 
 use super::{BattleState, CommandError, Event, Phase};
 use crate::element::LeadSwitch;
-use crate::lead::LEAD_ID;
 use crate::magic::Element;
 use crate::prelude::*;
-use crate::unit::{Faction, Unit, UnitId};
-
-/// Whether `unit` is the lead's.
-fn is_lead(unit: &Unit) -> bool {
-    unit.character.as_ref().is_some_and(|c| c.0 == LEAD_ID)
-}
+use crate::unit::{Faction, UnitId};
 
 impl BattleState {
     /// Validates a [`super::Command::PickElement`] (see the module docs).
@@ -43,7 +36,7 @@ impl BattleState {
     ) -> Result<(), CommandError> {
         let unit = self.check_ready(id)?;
         let refused = CommandError::CannotPickElement(id);
-        if !is_lead(unit) || element == Element::None {
+        if !unit.is_the_lead() || element == Element::None {
             return Err(refused);
         }
         let allowed = match self.tables.terrain.elements.lead_switch {
