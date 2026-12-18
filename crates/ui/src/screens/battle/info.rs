@@ -303,8 +303,9 @@ fn effect_name(state: &BattleState, words: Words<'_>, effect: &TimedEffect) -> S
         EffectSource::Skill(id) => skill_name(state, words, id),
         EffectSource::Art(id) => art_name(state, words, id),
         EffectSource::Element(element) => element_name(words, *element).to_owned(),
-        // Its id until the reactions have names in the language files (1440).
-        EffectSource::Reaction(id) => id.0.clone(),
+        EffectSource::Reaction(id) => {
+            super::forecast::reaction_name(words, &id.0).map_or_else(|| id.0.clone(), str::to_owned)
+        }
     }
 }
 
@@ -533,6 +534,14 @@ mod tests {
         assert_eq!((str_.value, str_.changed), (lord.stats.str, false));
         assert_eq!(raised.effects.len(), 1);
         assert_eq!(raised.effects[0].mods, "Def +2");
+        // A pair reaction's effect is named by the reaction (1536).
+        lord.effects[0].source =
+            EffectSource::Reaction(trpg_core::element::ReactionId::new("brittle"));
+        let brittle = view((&state, Words::ENGLISH), &lord);
+        assert_eq!(brittle.effects[0].name, "Brittle");
+        lord.effects[0].source = EffectSource::Reaction(trpg_core::element::ReactionId::new("odd"));
+        assert_eq!(view((&state, Words::ENGLISH), &lord).effects[0].name, "odd");
+        lord.effects.clear();
         // At the level cap: no EXP.
         lord.level = state.classes().level_cap;
         assert_eq!(view((&state, Words::ENGLISH), &lord).exp, None);

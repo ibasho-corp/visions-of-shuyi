@@ -23,6 +23,11 @@
 //! each strike's sound as its result shows, a heal's as the outro starts.
 //! [`Playback::sounds`] hands out the ones a frame reaches; a skip plays
 //! none of those left.
+//!
+//! A pair reaction ([`Event::MarkReacted`], 1536) plays at the strike that
+//! set it off ([`reacted`]): its name joins that strike's result (`MELT
+//! -15`), its burst plays from that impact, and the struck unit's mark
+//! shows until then.
 
 use crate::prelude::*;
 use alloc::collections::{BTreeMap, BTreeSet};
@@ -37,6 +42,10 @@ use super::event_sounds::{Attack, cast_sound, sound_for_strike};
 use super::info::stat_name;
 use super::view::{BoxFighterView, FightBoxView};
 use crate::words::Words;
+
+pub mod reacted;
+
+pub use reacted::Reacted;
 
 /// How long each part of the playback takes, in seconds. *Tunable.*
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -223,6 +232,8 @@ pub struct Playback {
     t: f32,
     /// The name of the art or active used, shown in the box's top border.
     banner: Option<String>,
+    /// The pair reactions the strikes set off, in order (1536).
+    reactions: Vec<Reacted>,
 }
 
 /// What a triggered scene plays before.
@@ -267,6 +278,7 @@ impl Playback {
         };
         let mut bouts = Vec::new();
         let mut falls = Vec::new();
+        let mut reactions = Vec::new();
         // Scenes and what each plays before (the outro until the combat or
         // fall after it comes).
         let mut scenes: Vec<(SceneCue, Anchor)> = Vec::new();
@@ -308,6 +320,10 @@ impl Playback {
                         numbers: [Some(forecast.attacker), forecast.defender],
                     });
                 }
+                Event::MarkReacted { unit, pair, id } => {
+                    let mark = before.iter().find(|u| u.id == *unit).and_then(|u| u.mark);
+                    reactions.extend(Reacted::of(words, &bouts, (*unit, mark), *pair, id));
+                }
                 Event::UnitFell { unit } => {
                     if let Some(u) = fallen.iter().find(|u| u.id == *unit) {
                         place(&mut scenes, Anchor::Fall(falls.len()));
@@ -334,6 +350,7 @@ impl Playback {
             timings,
             t: 0.0,
             banner: None,
+            reactions,
         })
     }
 
@@ -661,9 +678,19 @@ fn timeline(bouts: &[Bout], falls: usize, anchors: &[Anchor], t: &Timings) -> Ve
 /// What the box shows for strike `strike`: `HIT -7`, `MISS`, `CRITICAL!
 /// -21`, `+9` for an Absorb heal, or `DEFLECTED` for a strike a Deflect
 /// turned into a miss (the strike back then plays as a strike of its own).
-pub fn result_text(words: Words<'_>, strike: &Strike) -> String {
+/// One that set off a pair reaction has its name instead of `HIT` (`MELT
+/// -15`) or before `CRITICAL!` (1536).
+pub fn result_text(words: Words<'_>, strike: &Strike, reacted: Option<&Reacted>) -> String {
     if strike.reaction == Some(StrikeReaction::Deflected) {
         return words.text("battle.playback.deflected").to_owned();
+    }
+    if let Some(r) = reacted.filter(|_| strike.hit && !strike.healed) {
+        let key = if strike.crit {
+            "battle.playback.reacted_critical"
+        } else {
+            "battle.playback.reacted"
+        };
+        return words.text_with(key, &[("name", &r.name), ("n", &strike.damage)]);
     }
     let key = match (strike.hit, strike.crit, strike.healed) {
         (false, _, _) => "battle.playback.miss",
@@ -693,7 +720,9 @@ pub fn box_view(words: Words<'_>, pb: &Playback) -> Option<FightBoxView> {
         _ => None,
     };
     let result = match step.beat {
-        Beat::Result { strike, .. } | Beat::Gap { strike, .. } => bout.strikes.get(strike),
+        Beat::Result { bout: b, strike } | Beat::Gap { bout: b, strike } => {
+            bout.strikes.get(strike).map(|s| (s, pb.reacted(b, strike)))
+        }
         _ => None,
     };
     let side = |side: Side, f: &Fighter| BoxFighterView {
@@ -705,8 +734,8 @@ pub fn box_view(words: Words<'_>, pb: &Playback) -> Option<FightBoxView> {
         max: f.max,
         // The result shows under the strike's target.
         result: result
-            .filter(|s| s.by != side)
-            .map(|s| result_text(words, s)),
+            .filter(|(s, _)| s.by != side)
+            .map(|(s, r)| result_text(words, s, r)),
     };
     Some(FightBoxView {
         banner: pb.banner().map(str::to_owned),
@@ -720,7 +749,7 @@ pub fn box_view(words: Words<'_>, pb: &Playback) -> Option<FightBoxView> {
 
 #[cfg(test)]
 mod tests {
-    use trpg_core::{CombatOutcome, Forecast, SideForecast};
+    use trpg_core::{CombatOutcome, Element, Forecast, SideForecast};
 
     use super::*;
     use crate::screen::tests::ctx;
@@ -1079,16 +1108,19 @@ mod tests {
             ..strike(Side::Attacker, hit, crit, 7, 3)
         };
         assert_eq!(
-            result_text(Words::ENGLISH, &s(true, false, false)),
+            result_text(Words::ENGLISH, &s(true, false, false), None),
             "HIT -7"
         );
-        assert_eq!(result_text(Words::ENGLISH, &s(false, false, false)), "MISS");
         assert_eq!(
-            result_text(Words::ENGLISH, &s(true, true, false)),
+            result_text(Words::ENGLISH, &s(false, false, false), None),
+            "MISS"
+        );
+        assert_eq!(
+            result_text(Words::ENGLISH, &s(true, true, false), None),
             "CRITICAL! -7"
         );
         assert_eq!(
-            result_text(Words::ENGLISH, &s(true, false, true)),
+            result_text(Words::ENGLISH, &s(true, false, true), None),
             "HEAL +7"
         );
     }
@@ -1172,5 +1204,110 @@ mod tests {
         over.skip();
         let v = box_view(Words::ENGLISH, &over).unwrap();
         assert_eq!((results(&v), v.sides[1].hp), ([None, None], 0));
+    }
+
+    /// [`kill`] with the brigand marked with Ice and a melt after the
+    /// combat, the lord's hit Fire.
+    fn melted() -> Playback {
+        let (mut events, mut before, fallen) = kill();
+        before[3].mark = Some(trpg_core::element::Mark {
+            element: Element::Ice,
+            phases_left: 1,
+            slow: 0,
+        });
+        events.insert(
+            2,
+            Event::MarkReacted {
+                unit: UnitId(4),
+                pair: (Element::Ice, Element::Fire),
+                id: trpg_core::element::ReactionId::new("melt"),
+            },
+        );
+        Playback::new(Words::ENGLISH, &events, &before, &fallen, TIMINGS).unwrap()
+    }
+
+    #[test]
+    fn a_reaction_plays_at_the_first_hit_landed_on_its_unit() {
+        let mut pb = melted();
+        let r = &pb.reactions()[0];
+        assert_eq!((r.bout, r.strike, r.unit), (0, 0, UnitId(4)));
+        assert_eq!(
+            (r.id.as_str(), r.name.as_str(), r.hit),
+            ("melt", "MELT", Element::Fire)
+        );
+        assert_eq!(pb.reacted(0, 0), Some(r));
+        assert_eq!(pb.reacted(0, 2), None);
+        // Until the hit lands (its result, at 0.6 s), the mark shows and
+        // the reaction doesn't; then the other way round for a while.
+        pb.tick(0.55, false);
+        assert_eq!(
+            pb.mark_until_hit(UnitId(4)).map(|m| m.element),
+            Some(Element::Ice)
+        );
+        assert_eq!(pb.reaction_on(UnitId(4)), None);
+        pb.tick(0.1, false);
+        assert_eq!(pb.mark_until_hit(UnitId(4)), None);
+        let on = pb.reaction_on(UnitId(4)).expect("playing");
+        assert_eq!((on.id.as_str(), on.element), ("melt", Element::Fire));
+        assert!((40..=60).contains(&on.ms), "{}", on.ms);
+        assert_eq!(pb.reaction_on(UnitId(1)), None);
+        pb.tick(reacted::REACTION_MS as f32 / 1000.0, false);
+        assert_eq!(pb.reaction_on(UnitId(4)), None);
+    }
+
+    #[test]
+    fn a_reaction_with_no_hit_landed_or_no_words_plays_nowhere() {
+        let (mut events, before, fallen) = kill();
+        let reacted = |unit, id: &str| Event::MarkReacted {
+            unit: UnitId(unit),
+            pair: (Element::Ice, Element::Fire),
+            id: trpg_core::element::ReactionId::new(id),
+        };
+        events.insert(2, reacted(4, "no_such_reaction"));
+        let pb = Playback::new(Words::ENGLISH, &events, &before, &fallen, TIMINGS).unwrap();
+        assert!(pb.reactions().is_empty());
+        // The lord, struck only by the brigand's miss.
+        events[2] = reacted(1, "melt");
+        let pb = Playback::new(Words::ENGLISH, &events, &before, &fallen, TIMINGS).unwrap();
+        assert!(pb.reactions().is_empty());
+        // No mark of its own before (wet ground): none to show.
+        assert_eq!(melted_mark_free().mark_until_hit(UnitId(4)), None);
+    }
+
+    fn melted_mark_free() -> Playback {
+        let (mut events, before, fallen) = kill();
+        events.insert(
+            2,
+            Event::MarkReacted {
+                unit: UnitId(4),
+                pair: (Element::Water, Element::Fire),
+                id: trpg_core::element::ReactionId::new("vaporize"),
+            },
+        );
+        Playback::new(Words::ENGLISH, &events, &before, &fallen, TIMINGS).unwrap()
+    }
+
+    #[test]
+    fn a_reactions_name_takes_hits_place_or_goes_before_critical() {
+        let pb = melted();
+        let r = pb.reacted(0, 0);
+        let s = |crit, healed| Strike {
+            healed,
+            ..strike(Side::Attacker, true, crit, 15, 3)
+        };
+        assert_eq!(result_text(Words::ENGLISH, &s(false, false), r), "MELT -15");
+        assert_eq!(
+            result_text(Words::ENGLISH, &s(true, false), r),
+            "MELT CRITICAL! -15"
+        );
+        // A heal or a miss keeps its own words.
+        assert_eq!(result_text(Words::ENGLISH, &s(false, true), r), "HEAL +15");
+        let miss = strike(Side::Attacker, false, false, 0, 3);
+        assert_eq!(result_text(Words::ENGLISH, &miss, r), "MISS");
+        // And the box shows it under the brigand as the hit lands.
+        let mut pb = pb;
+        pb.tick(0.7, false);
+        let view = box_view(Words::ENGLISH, &pb).unwrap();
+        assert_eq!(view.sides[1].result.as_deref(), Some("MELT -8"));
     }
 }

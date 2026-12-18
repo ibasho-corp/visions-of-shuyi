@@ -1419,6 +1419,8 @@
     (key: "battle.playback.hit", source: "HIT -{n}", text: "HIT -{n}"),
     (key: "battle.playback.critical", source: "CRITICAL! -{n}", text: "CRITICAL! -{n}"),
     (key: "battle.playback.heal", source: "HEAL +{n}", text: "HEAL +{n}"),
+    (key: "battle.playback.reacted", source: "{name} -{n}", text: "{name} -{n}"),
+    (key: "battle.playback.reacted_critical", source: "{name} CRITICAL! -{n}", text: "{name} CRITICAL! -{n}"),
     (key: "battle.playback.fallen", source: "{name} has fallen.", text: "{name} HAS FALLEN."),
     (key: "battle.info.weapon_ranks", source: "Weapon ranks", text: "WEAPON RANKS"),
     (key: "battle.info.affinities", source: "Affinities", text: "AFFINITIES"),

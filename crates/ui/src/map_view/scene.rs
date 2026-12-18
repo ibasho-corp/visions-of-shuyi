@@ -320,6 +320,8 @@ pub struct UnitView {
     pub effects: UnitEffects,
     /// The element a hit left on it (1439), if any: its mark.
     pub mark: Option<Element>,
+    /// The pair reaction a hit just set off on it (1536), while it plays.
+    pub reaction: Option<ReactionView>,
     /// How far it has fallen (0404): `0` = standing … `1` = gone.
     pub fade: f32,
     /// Whether it is picked out right now: a battle note on screen is
@@ -343,6 +345,21 @@ pub struct UnitView {
     /// marks. Not someone standing on a conversation's place, who isn't
     /// fighting (0734): they have none of these (0738).
     pub sided: bool,
+}
+
+/// A pair reaction playing on a unit (1536; `look-and-feel.md`, *When a
+/// reaction fires*): its burst and its name rising over it. Which burst is
+/// the skin's, by the reaction's id.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReactionView {
+    /// The reaction's id in `elements.ron` (`melt`).
+    pub id: String,
+    /// Its name, in the player's language (`MELT`).
+    pub name: String,
+    /// The element of the hit that set it off: the name's colour.
+    pub element: Element,
+    /// How long ago it fired, in ms.
+    pub ms: u64,
 }
 
 impl UnitView {
@@ -382,6 +399,7 @@ impl UnitView {
                 penalty: unit.effects.iter().any(|e| hinders(&e.mods)),
             },
             mark: unit.mark.map(|m| m.element),
+            reaction: None,
             fade: 0.0,
             highlight: false,
             facing: Facing::Down,
@@ -401,6 +419,7 @@ impl UnitView {
             acted: false,
             effects: UnitEffects::default(),
             mark: None,
+            reaction: None,
             ..self
         }
     }
@@ -500,6 +519,9 @@ fn unit_text(u: &UnitView) -> String {
     }
     if let Some(e) = u.mark {
         let _ = write!(text, " mark={}", element_name(e));
+    }
+    if let Some(r) = &u.reaction {
+        let _ = write!(text, " reaction={}@{}", r.id, r.ms);
     }
     if u.fade > 0.0 {
         let _ = write!(text, " fade={:.2}", u.fade);

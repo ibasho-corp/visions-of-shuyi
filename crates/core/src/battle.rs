@@ -893,6 +893,10 @@ pub enum Event {
         unit: UnitId,
         /// The mark's element and the hit's.
         pair: (Element, Element),
+        /// The reaction (`"melt"`): what the map and the fight show
+        /// (1536).
+        #[serde(default)]
+        id: crate::element::ReactionId,
     },
     /// A unit's mark ended with its phase.
     MarkExpired {

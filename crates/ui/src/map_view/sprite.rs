@@ -22,6 +22,7 @@
 
 pub mod drift;
 pub mod moving;
+pub mod reactions;
 pub mod states;
 pub mod trees;
 pub mod units;
@@ -124,6 +125,8 @@ impl UnitPainter<UnitView> for SpriteUnits<'_> {
     }
 
     fn paint(&self, scene: &MapScene, grid: &Grid, buf: &mut GlyphBuffer) {
+        // A reaction's burst at a unit's feet goes under it (1536).
+        reactions::paint(self.ctx, scene, grid, true, buf);
         units::paint_pictures(self.ctx, self.tileset, scene, grid, buf);
         // Steam over the units, their outlines over it, then their bars.
         if let (Some(grounds), Some(_)) = (self.grounds, &self.tileset.terrain) {
@@ -132,6 +135,7 @@ impl UnitPainter<UnitView> for SpriteUnits<'_> {
             units::paint_outlines(self.ctx, self.tileset, (scene, grid), in_steam, buf);
         }
         units::paint_marks(self.ctx, scene, grid, buf);
+        reactions::paint(self.ctx, scene, grid, false, buf);
     }
 
     // engine-friction: engine#3203, moves (game 1213 deletes it)
@@ -298,6 +302,7 @@ pub(crate) mod tests {
             hp: (30, 30),
             effects: UnitEffects::default(),
             mark: None,
+            reaction: None,
             fade: 0.0,
             highlight: false,
             facing: Facing::Down,
@@ -492,7 +497,8 @@ pub(crate) mod tests {
                     bonus: _,
                     penalty: _,
                 },
-            mark: _, // the picture of a mark is 1536's
+            mark: _, // painted from bursts.ron's sheets (1536): sprite/reactions/tests.rs
+            reaction: _,
             fade: _,
             highlight: _,
             facing: _,

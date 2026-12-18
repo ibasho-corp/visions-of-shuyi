@@ -4,6 +4,9 @@
 // *Bursts*. The sheets are ByteWright's Pixel VFX & SFX Mega Pack, in the
 // private assets (assets-private/game/effects/bursts/); each `frames` is
 // the numbers of the pack's .json beside its file, named in the README.
+// A pair reaction's bursts and the element marks over units (ticket 1536;
+// look-and-feel.md, *Element states, marks and reactions on the map*) are
+// at the end: their sheets in effects/bursts/ and effects/marks/.
 (
     sheets: {
         "spark": (
@@ -71,6 +74,54 @@
                      anchor: (24, 40), rows: [12]),
             glyph: (marks: "+", color: "hp_high"),
             motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),        // The pair reactions' bursts (1536).
+        "melt": (
+            frames: (image: "effects/bursts/melt.png", frame_px: (24, 24), ms: 70,
+                     anchor: (12, 20), rows: [16, 16]),
+            glyph: (marks: "°•", color: "player"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+        "vaporize": (
+            frames: (image: "effects/bursts/vaporize.png", frame_px: (24, 24), ms: 80,
+                     anchor: (12, 20), rows: [12]),
+            glyph: (marks: "°", color: "white"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+        "ignite": (
+            frames: (image: "effects/bursts/ignite.png", frame_px: (32, 32), ms: 55,
+                     anchor: (16, 16), rows: [16, 16, 16]),
+            glyph: (marks: "*•", color: "enemy"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+        "frozen": (
+            frames: (image: "effects/bursts/frozen.png", frame_px: (24, 24), ms: 70,
+                     anchor: (12, 20), rows: [16]),
+            glyph: (marks: "*", color: "player"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+        "charged": (
+            frames: (image: "effects/bursts/charged.png", frame_px: (32, 32), ms: 50,
+                     anchor: (16, 16), rows: [6, 6, 6]),
+            glyph: (marks: "+*", color: "effect"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+        "brittle": (
+            frames: (image: "effects/bursts/brittle.png", frame_px: (16, 16), ms: 60,
+                     anchor: (8, 8), rows: [11, 11, 11]),
+            glyph: (marks: "•", color: "player"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+        "washed_off": (
+            frames: (image: "effects/bursts/washed_off.png", frame_px: (24, 24), ms: 60,
+                     anchor: (12, 20), rows: [9, 9]),
+            glyph: (marks: "°•", color: "player"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+        "swirl": (
+            frames: (image: "effects/bursts/swirl.png", frame_px: (24, 24), ms: 60,
+                     anchor: (12, 12), rows: [12, 12, 12, 12, 12, 12, 12, 12]),
+            glyph: (marks: "°", color: "white"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
         ),
     },
     // A hit with a weapon of each kind.
@@ -94,4 +145,53 @@
     crit: [(sheet: "crit", at: Edge)],
     miss: [(sheet: "landdust", at: Feet)],
     absorb: [(sheet: "heal", at: Feet)],
+    // What each pair reaction throws on the struck unit, by its id in
+    // elements.ron (1536); `Feet` plays under the unit on the map. Overload's
+    // explosion is the fire spell's.
+    reactions: {
+        "melt": [(sheet: "melt", at: Feet)],
+        "vaporize": [(sheet: "vaporize", at: Edge)],
+        "overload": [(sheet: "fire", at: Edge)],
+        "ignite": [(sheet: "ignite", at: Edge)],
+        "frozen": [(sheet: "frozen", at: Edge)],
+        "charged": [(sheet: "charged", at: Edge)],
+        "brittle": [(sheet: "brittle", at: Edge)],
+        "washed_off": [(sheet: "washed_off", at: Edge)],
+        "swirl": [(sheet: "swirl", at: Edge)],
+    },
+    // The mark an element leaves on a unit, looping in its tile's corner on
+    // the map (1536): the runes pack's 16 px marks. They move at the Full
+    // tier; the lesser ones hold the first frame.
+    marks: {
+        Fire: (
+            frames: (image: "effects/marks/fire.png", frame_px: (16, 16), ms: 80,
+                     anchor: (8, 8), rows: [8], loops: true),
+            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
+        ),
+        Ice: (
+            frames: (image: "effects/marks/ice.png", frame_px: (16, 16), ms: 80,
+                     anchor: (8, 8), rows: [8], loops: true),
+            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
+        ),
+        Lightning: (
+            frames: (image: "effects/marks/lightning.png", frame_px: (16, 16), ms: 80,
+                     anchor: (8, 8), rows: [8], loops: true),
+            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
+        ),
+        Water: (
+            frames: (image: "effects/marks/water.png", frame_px: (16, 16), ms: 80,
+                     anchor: (8, 8), rows: [8], loops: true),
+            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
+        ),
+        Wind: (
+            frames: (image: "effects/marks/wind.png", frame_px: (16, 16), ms: 80,
+                     anchor: (8, 8), rows: [8], loops: true),
+            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
+        ),
+        Oil: (
+            frames: (image: "effects/marks/oil.png", frame_px: (16, 16), ms: 80,
+                     anchor: (8, 8), rows: [8], loops: true),
+            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
+        ),
+    },
 )

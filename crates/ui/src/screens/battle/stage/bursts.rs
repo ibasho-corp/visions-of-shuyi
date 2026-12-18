@@ -2,7 +2,8 @@
 //! `docs/design/look-and-feel.md`, *Hits in the fight*): over the flash,
 //! the shake and the result, the bursts of the content's table
 //! ([`Bursts`]) for the strike's kind and result, from its impact on
-//! ([`motion::burst_ms`]); before a bow's blow, its arrow in flight
+//! ([`motion::burst_ms`]), and a pair reaction's over them on the strike
+//! that set it off (1536); before a bow's blow, its arrow in flight
 //! ([`motion::in_flight`]). From the playback's clock alone, so the same
 //! fight at the same time shows the same bursts. Only on a tier they play
 //! at (`ctx.platform.graphics`: none on the Playdate's).
@@ -118,7 +119,11 @@ pub fn bursts(ctx: &Ctx, pb: &Playback, left: usize) -> Vec<BurstView> {
         let Some(t_ms) = motion::burst_ms(t - step.start) else {
             continue;
         };
-        for burst in thrown(table, strike, with) {
+        // A pair reaction's over the strike's own (1536).
+        let reaction = pb
+            .reacted(b, k)
+            .map_or(&[][..], |r| table.of_reaction(&r.id));
+        for burst in thrown(table, strike, with).into_iter().chain(reaction) {
             let Some(sheet) = playing(ctx, table, &burst.sheet) else {
                 continue;
             };

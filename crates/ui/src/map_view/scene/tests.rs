@@ -19,6 +19,7 @@ fn brigand(id: u32, pos: Pos) -> UnitView {
         hp: (20, 30),
         effects: UnitEffects::default(),
         mark: None,
+        reaction: None,
         fade: 0.0,
         highlight: false,
         facing: Facing::Down,

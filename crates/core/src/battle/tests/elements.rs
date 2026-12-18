@@ -362,6 +362,7 @@ fn ice_on_a_wet_tile_freezes_it_and_roots_its_unit() {
             Event::MarkReacted {
                 unit: UnitId(3),
                 pair: (Element::Water, Element::Ice),
+                id: crate::element::ReactionId::new("frozen"),
             },
             Event::EffectApplied {
                 unit: UnitId(3),

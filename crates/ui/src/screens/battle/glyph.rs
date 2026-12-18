@@ -35,7 +35,7 @@ use super::view::{
 use super::{PopupKind, objective, stage};
 use crate::color::{Rgb, UiColor};
 use crate::frames;
-use crate::glyph_buffer::{BoxStyle, Cell, GlyphBuffer, PanelLook, Rect};
+use crate::glyph_buffer::{BoxStyle, Cell, GlyphBuffer, GlyphStyle, PanelLook, Rect};
 use crate::map_view::MapScene;
 use crate::screen::Ctx;
 use crate::screens::paint_debug_hint;
@@ -376,6 +376,44 @@ fn paint_popups(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
         let y = (tile.y - 1).max(MAP_VIEW.y);
         let bg = ctx.palette.get(UiColor::Black);
         buf.print(tile.x, y, &p.text(), fg, bg);
+    }
+    paint_reaction_names(ctx, view, buf);
+}
+
+/// How far a reaction's name rises over its unit while it shows, in
+/// console pixels. *Tunable.*
+pub const REACTION_RISE_PX: i32 = 8;
+
+/// Paints the name of each pair reaction playing on the map (1536,
+/// combat animations off) a row over its unit, rising
+/// [`REACTION_RISE_PX`] as it shows, bold, in the colour of the hit's
+/// element (its mark's, *the agent's starting rule*) on black, as the heal
+/// numbers are.
+fn paint_reaction_names(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
+    for unit in &view.scene.units {
+        let Some(r) = &unit.reaction else {
+            continue;
+        };
+        let Some(tile) = ctx
+            .game
+            .map_skin
+            .tile_cells(&view.scene, MAP_VIEW, unit.pos)
+        else {
+            continue;
+        };
+        let ink = crate::map_view::states::mark_color(r.element);
+        let fg = ink.and_then(|name| ctx.palette.lookup(name));
+        let fg = fg.unwrap_or_else(|| ctx.palette.get(UiColor::TextHighlight));
+        let bg = ctx.palette.get(UiColor::Black);
+        let y = (tile.y - 1).max(MAP_VIEW.y);
+        let shown = r.ms.min(super::playback::reacted::REACTION_MS);
+        let rise = i32::try_from(shown).unwrap_or(0) * REACTION_RISE_PX
+            / i32::try_from(super::playback::reacted::REACTION_MS).unwrap_or(1);
+        let style = GlyphStyle::new(0, i8::try_from(-rise).unwrap_or(0), true);
+        let cells = buf.print(tile.x, y, &r.name, fg, bg);
+        for x in tile.x..tile.x + i32::from(cells) {
+            buf.set_glyph_style(x, y, style);
+        }
     }
 }
 

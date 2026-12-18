@@ -4,7 +4,8 @@
 //! Pack*) and, for each kind of strike, the bursts it plays and where.
 //! Read from [`BURSTS_PATH`], its format in `assets/effects/README.md`; a
 //! new kind of strike is a row there. Look data only: the rules never see
-//! it (ADR-0004). The map's touches (1334) read the same sheets.
+//! it (ADR-0004). The map's touches (1334) read the same sheets, and so do
+//! a pair reaction's burst and the element marks over units (1536).
 //!
 //! The sheets are bought art (`assets-private/game/effects/bursts/`,
 //! ADR-0040): a build without them has the table and no pictures
@@ -46,6 +47,20 @@ pub struct Bursts {
     /// What a strike that heals its target (Absorb) throws, over its
     /// kind's own.
     pub absorb: Vec<Burst>,
+    /// What each pair reaction throws on the unit it struck, by the
+    /// reaction's id (`melt`), over the strike's own.
+    pub reactions: BTreeMap<String, Vec<Burst>>,
+    /// The mark each element leaves on a unit, looping over it on the map.
+    pub marks: BTreeMap<Element, Mark>,
+}
+
+/// An element's mark over a unit: a looping sheet.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Mark {
+    /// Its frames.
+    pub book: Flipbook,
+    /// Where it moves and what each lesser tier shows (ADR-0131).
+    pub motion: Motion,
 }
 
 /// One sheet: its frames, its stand-in in the glyph look, its tiers.
@@ -111,6 +126,11 @@ impl Bursts {
             .map_or(&[], Vec::as_slice)
     }
 
+    /// What pair reaction `id` throws.
+    pub fn of_reaction(&self, id: &str) -> &[Burst] {
+        self.reactions.get(id).map_or(&[], Vec::as_slice)
+    }
+
     /// What a hit with a weapon of `kind` throws.
     pub fn of_weapon(&self, kind: WeaponKind) -> &[Burst] {
         self.weapons.get(&kind).map_or(&[], Vec::as_slice)
@@ -135,6 +155,17 @@ struct RawBursts {
     crit: Vec<Burst>,
     miss: Vec<Burst>,
     absorb: Vec<Burst>,
+    #[serde(default)]
+    reactions: BTreeMap<String, Vec<Burst>>,
+    #[serde(default)]
+    marks: BTreeMap<Element, RawMark>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawMark {
+    frames: FlipbookFile,
+    motion: Motion,
 }
 
 /// The bundle's table, checked against `images`; none in a bundle without
@@ -171,7 +202,18 @@ pub fn from_source(
             Err(e) => problems.extend(e.into_iter().map(|p| format!("sheet \"{id}\": {p}"))),
         }
     }
+    let mut marks = BTreeMap::new();
+    for (element, mark) in raw.marks {
+        match flipbook::read(mark.frames, images) {
+            Ok(book) => {
+                let motion = mark.motion;
+                marks.insert(element, Mark { book, motion });
+            }
+            Err(e) => problems.extend(e.into_iter().map(|p| format!("mark {element:?}: {p}"))),
+        }
+    }
     let named = raw.weapons.values().chain(raw.spells.values());
+    let named = named.chain(raw.reactions.values());
     let named = named.chain([&raw.crit, &raw.miss, &raw.absorb]).flatten();
     let flights = raw.flights.values().map(|f| (&f.sheet, Some(f.rows)));
     for (id, rows) in named.map(|b| (&b.sheet, None)).chain(flights) {
@@ -197,6 +239,8 @@ pub fn from_source(
         crit: raw.crit,
         miss: raw.miss,
         absorb: raw.absorb,
+        reactions: raw.reactions,
+        marks,
     })
 }
 
@@ -204,8 +248,10 @@ pub fn from_source(
 /// [`Motion`]: what the stills check reads (ADR-0131).
 pub fn moving_rows(bursts: &Bursts) -> Vec<(String, &Motion)> {
     let rows = bursts.sheets.iter();
-    rows.map(|(id, sheet)| (format!("burst \"{id}\""), &sheet.motion))
-        .collect()
+    let rows = rows.map(|(id, sheet)| (format!("burst \"{id}\""), &sheet.motion));
+    let marks = bursts.marks.iter();
+    let marks = marks.map(|(element, mark)| (format!("mark {element:?}"), &mark.motion));
+    rows.chain(marks).collect()
 }
 
 #[cfg(test)]

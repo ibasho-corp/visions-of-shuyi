@@ -1365,6 +1365,10 @@ impl BattleScreen {
                 if Some(u.id) == attacker {
                     u.acted = false;
                 }
+                // A mark a reaction uses up shows until its hit (1536).
+                if let Some(mark) = pb.mark_until_hit(u.id) {
+                    u.mark = Some(mark);
+                }
                 let fade = pb.fade(u.id).unwrap_or(0.0);
                 (u, fade)
             })
@@ -2150,8 +2154,15 @@ impl BattleScreen {
             }
             return;
         }
+        // With combat animations off, a reaction plays on the map (1536).
+        let pb = match &self.mode {
+            Mode::Combat(pb) if !self.show_fights => Some(pb),
+            _ => None,
+        };
         for (unit, fade) in self.shown_units() {
-            scene.push_unit(UnitView::of(&unit).fading(fade));
+            let mut view = UnitView::of(&unit).fading(fade);
+            view.reaction = pb.and_then(|pb| pb.reaction_on(unit.id));
+            scene.push_unit(view);
         }
         // An AI action shows the units as they were before it, the
         // leftovers among them.
@@ -3251,6 +3262,8 @@ mod keg_tests;
 mod magic_tests;
 #[cfg(test)]
 mod mount_tests;
+#[cfg(test)]
+mod reaction_tests;
 
 #[cfg(test)]
 mod progress_tests;

@@ -4,7 +4,8 @@
 //! [`outline_color`]), standing on its HP bar; grey and
 //! darker once it has acted, and grayed out outline and all once it is
 //! down (0319); an arrow in the top-right corner of its tile
-//! while it is under a timed effect. A unit whose picture is in a walking
+//! while it is under a timed effect, and the mark an element left on it in
+//! the top-left, looping at half the map's pixel size (1536). A unit whose picture is in a walking
 //! sheet turns the way it faces and shows its walking frame; every unit is
 //! drawn where its offset puts it, between two tiles of its walk (ticket
 //! 0440).
@@ -19,8 +20,9 @@ use crate::prelude::*;
 use alloc::collections::BTreeSet;
 
 use trpg_content::image::EFFECT_MARKS_PATH;
-use trpg_content::{Picture, Tileset};
-use trpg_core::{CharacterId, Faction, Pos};
+use trpg_content::motion::{Drawn, Show};
+use trpg_content::{ImageId, Picture, Tileset};
+use trpg_core::{CharacterId, Element, Faction, Pos};
 
 use super::super::glyph::units::{HP_BAR_H, HP_BAR_INSET, flash};
 use super::super::grid::Grid;
@@ -30,7 +32,7 @@ use crate::color::{UiColor, to_channel};
 use crate::glyph_buffer::{
     GlyphBuffer, Layer, MaskId, Masking, Overlay, Paint, PxRect, Rect, Sprite,
 };
-use crate::screen::Ctx;
+use crate::screen::{Ctx, IdleMotion};
 use crate::screens::battle::units::{faction_color, hp_fill};
 
 /// The colour of the outline of a unit of `faction`: its side's, but for
@@ -67,6 +69,32 @@ pub const BOUNCE_MS: u64 = 375;
 /// before the other takes its turn, in milliseconds: one rest and one
 /// bounce. *Tunable.*
 pub const TURN_MS: u64 = 2 * BOUNCE_MS;
+
+/// The side of an element's mark on the map, in the map's pixels: its
+/// 16 px sheet at half the map's pixel size (1440's *A mark on a unit*).
+pub const ELEMENT_MARK_PX: i32 = 8;
+
+/// The frame of the mark of `element` shown at `clock_ms` on the scene's
+/// clock, and its part of the sheet: looping where the tier moves it, the
+/// first frame where it holds still or idle motion is off, none where it shows nothing or the
+/// build hasn't the sheet.
+pub fn element_mark(ctx: &Ctx, element: Element, clock_ms: u64) -> Option<(ImageId, PxRect)> {
+    let mark = ctx.game.content.effects.bursts.marks.get(&element)?;
+    let t_ms = match (mark.motion.drawn(ctx.platform.graphics), ctx.idle_motion) {
+        (Drawn::Moving, IdleMotion::On) => clock_ms % mark.book.length_ms(0).max(1),
+        (Drawn::Moving, IdleMotion::Off) => 0,
+        (Drawn::Still(Show::FirstFrame), _) => 0,
+        (Drawn::Still(_), _) => return None,
+    };
+    let frame = mark.book.frame_at(0, t_ms)?;
+    Some((mark.book.image?, src_rect(mark.book.rect(0, frame)?)))
+}
+
+/// Where an element's mark goes for a unit on the pixels `tile`: its
+/// top-left corner, [`ELEMENT_MARK_PX`] square.
+pub const fn element_mark_dest(tile: PxRect) -> PxRect {
+    Rect::new(tile.x, tile.y, ELEMENT_MARK_PX, ELEMENT_MARK_PX)
+}
 
 /// An effect arrow.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -506,6 +534,19 @@ pub fn paint_marks(ctx: &Ctx, scene: &MapScene, grid: &Grid, buf: &mut GlyphBuff
             let lowered = top_row || place.under;
             let dest = zoomed(mark_dest(mark, grid.art_tile(), lowered, bounced));
             let mut sprite = Sprite::new(image, mark.src(), dest, Layer::Over);
+            sprite.base = Some(tile);
+            if unit.acted {
+                sprite.paint = Paint::Dimmed;
+            }
+            if let Some(clip) = dest.intersect(&view) {
+                sprite.clip = clip;
+                buf.add_sprite(sprite);
+            }
+        }
+        let element = unit.mark.and_then(|e| element_mark(ctx, e, scene.clock_ms));
+        if let Some((image, src)) = element {
+            let dest = zoomed(element_mark_dest(grid.art_tile()));
+            let mut sprite = Sprite::new(image, src, dest, Layer::Over);
             sprite.base = Some(tile);
             if unit.acted {
                 sprite.paint = Paint::Dimmed;
