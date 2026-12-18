@@ -887,7 +887,6 @@ impl PreparationsScreen {
             (Focus::Element, CursorLeft | CursorRight) => {
                 self.step_element(action == CursorRight, ctx);
             }
-            (Focus::Element, CursorUp | Confirm | Cancel) => self.back(Focus::Tabs, ctx),
             (Focus::Tabs, Cancel) if self.can_leave => {
                 // Its keys are on the help line.
                 self.leaving = Some(Ask::yes_no(LEAVE_QUESTION, "prep.help.leaving"));
@@ -904,7 +903,8 @@ impl PreparationsScreen {
                 self.slot = ListCursor::new(0);
                 ctx.audio.menu(MenuSound::Select);
             }
-            (Focus::Units | Focus::Spare | Focus::Pack, Cancel) => self.back(Focus::Tabs, ctx),
+            (Focus::Units | Focus::Spare | Focus::Pack, Cancel)
+            | (Focus::Element, CursorUp | Confirm | Cancel) => self.back(Focus::Tabs, ctx),
             (Focus::Units | Focus::Slots | Focus::Stock, Action::PrevUnit | Action::NextUnit) => {
                 self.step_unit(action == Action::NextUnit, ctx);
             }

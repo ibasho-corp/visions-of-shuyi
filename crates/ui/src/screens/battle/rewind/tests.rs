@@ -137,6 +137,23 @@ fn getting_off_and_back_on_are_named() {
     );
 }
 
+/// 1441: the lead's pick is named with its element.
+#[test]
+fn picking_an_element_is_named() {
+    let picked = Replayed {
+        before: skirmish(&ctx(), 20),
+        command: Command::PickElement {
+            unit: UnitId(1),
+            element: trpg_core::Element::Oil,
+        },
+        events: vec![],
+    };
+    assert_eq!(
+        describe(&picked, Words::ENGLISH),
+        "Turn 1 · Test Lord took Oil as an element"
+    );
+}
+
 #[test]
 fn using_an_item_names_the_target_unless_it_is_the_user() {
     let before = skirmish(&ctx(), 20);
