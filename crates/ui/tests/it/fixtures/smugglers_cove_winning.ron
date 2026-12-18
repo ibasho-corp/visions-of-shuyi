@@ -15,18 +15,19 @@
     Act(unit:(4),dest:(x:4,y:1),action:Wait),
     EndPhase,
     // Turn 2
-    Act(unit:(4),dest:(x:5,y:0),action:Wait),
+    Act(unit:(2),dest:(x:6,y:0),action:Wait),
+    Act(unit:(6),dest:(x:0,y:1),action:Cast(spell:("fire"),target:Tile((x:1,y:0)),active:None)),
     Act(unit:(9),dest:(x:9,y:4),action:Attack(target:(12),slot:1,active:Some(("heavy_blow")),art:None)),
     Act(unit:(1),dest:(x:11,y:5),action:Attack(target:(16),slot:1,active:None,art:Some(("flowing_cut")))),
-    Act(unit:(6),dest:(x:2,y:3),action:Cast(spell:("fire"),target:Tile((x:2,y:4)),active:None)),
-    Act(unit:(3),dest:(x:8,y:6),action:Attack(target:(11),slot:0,active:Some(("lance_rush")),art:None)),
+    Act(unit:(5),dest:(x:10,y:0),action:Wait),
+    Act(unit:(3),dest:(x:10,y:5),action:Attack(target:(15),slot:0,active:None,art:Some(("unhorse")))),
     Act(unit:(8),dest:(x:8,y:4),action:Attack(target:(11),slot:0,active:Some(("flurry")),art:None)),
-    Act(unit:(7),dest:(x:10,y:5),action:Attack(target:(15),slot:0,active:None,art:Some(("guard_break")))),
-    Act(unit:(5),dest:(x:9,y:3),action:Wait),
-    Act(unit:(2),dest:(x:9,y:2),action:Wait),
+    Act(unit:(7),dest:(x:9,y:5),action:Attack(target:(11),slot:0,active:None,art:Some(("flowing_cut")))),
+    Act(unit:(4),dest:(x:9,y:1),action:Wait),
     EndPhase,
     // Turn 3
-    Act(unit:(8),dest:(x:8,y:5),action:Attack(target:(14),slot:0,active:Some(("flurry")),art:None)),
-    Act(unit:(7),dest:(x:10,y:6),action:Attack(target:(13),slot:0,active:Some(("keen_edge")),art:None)),
+    Act(unit:(7),dest:(x:12,y:6),action:Attack(target:(13),slot:0,active:Some(("keen_edge")),art:None)),
+    Act(unit:(9),dest:(x:10,y:7),action:Attack(target:(14),slot:0,active:None,art:Some(("crushing_swing")))),
+    Act(unit:(1),dest:(x:9,y:6),action:Attack(target:(14),slot:0,active:None,art:Some(("guard_break")))),
     // Some(Victory) on turn 3; lost: []
 ]

@@ -186,10 +186,17 @@ fn a_battle_without_preparations_starts_at_once() {
     update(&mut stack, &mut c, &[crate::input::Action::Confirm]);
     update(&mut stack, &mut c, &[Cancel]);
     update(&mut stack, &mut c, &[crate::input::Action::Confirm]);
+    // 1441: the lead has no element yet, so it picks one first (Down:
+    // the second of the six, Ice), then the battle starts with it.
+    assert_eq!(top(&stack), "element_question");
+    update(&mut stack, &mut c, &[crate::input::Action::CursorDown]);
+    update(&mut stack, &mut c, &[crate::input::Action::Confirm]);
     assert_eq!(top(&stack), "battle");
-    let pack = stack.find::<BattleScreen>();
-    let pack = pack.map(|b| b.state().pack().items.len());
+    let battle = stack.find::<BattleScreen>();
+    let pack = battle.map(|b| b.state().pack().items.len());
     assert_eq!(pack, Some(2));
+    let lead = battle.and_then(|b| b.state().unit(UnitId(1)).and_then(|u| u.element));
+    assert_eq!(lead, Some(trpg_core::Element::Ice));
 }
 
 /// The flow gives a battle the look its map's file names (ADR-0052): when
@@ -259,9 +266,10 @@ fn a_level_up_from_the_rewind_bonus_shows_the_level_up_screen() {
     let mut flow = FlowScreen::new_game(&c);
     flow.begin(&mut c, campaign);
     let mut h = harness(c, flow);
-    // Close the chapter card, skip the intro, close the battle notes, the
-    // objective's banner and turn 1's; the lead seizes the fort.
-    h.keys("f d f f f f");
+    // Close the chapter card, skip the intro, pick the lead's element
+    // (1441), close the battle notes, the objective's banner and turn 1's;
+    // the lead seizes the fort.
+    h.keys("f d f f f f f");
     assert_eq!(h.top_screen(), "battle");
     let seize = Command::act(UnitId(1), Pos::new(5, 5), UnitAction::Seize);
     let battle = h.battle_mut();

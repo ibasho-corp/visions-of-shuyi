@@ -5,7 +5,7 @@
 //! done after the battle is suspended and continued. The guide says a
 //! lesson's and a tip's line as its box opens (ticket 0476).
 
-use crate::support::battle;
+use crate::support::{battle, pick_element};
 use trpg_content::{TipTrigger, Variant};
 use trpg_core::{Phase, TutorialLevel};
 use trpg_ui::AudioRequest;
@@ -70,6 +70,7 @@ fn from_the_lead(h: &mut Harness) {
     h.keys("f");
     assert_eq!(h.top_screen(), "dialogue");
     h.keys("d f");
+    pick_element(h);
     assert_eq!(h.screens(), ["title", "game_flow", "battle"]);
     h.keys("f")
         .wait(0.1)

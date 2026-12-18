@@ -29,7 +29,7 @@
 //! the next, in the same frame; with none left, it pops itself (back to
 //! the title). Game Over is the battle's own, over it (the battle pops
 //! once the player picks `Retry` or `Title`). A battle is played from its
-//! [`BattleSetup`](trpg_core::BattleSetup), kept so that `Restart Battle`
+//! [`BattleSetup`], kept so that `Restart Battle`
 //! (map menu) and `Retry` (Game Over) rebuild it exactly, every rewind
 //! charge back.
 //!
@@ -94,14 +94,15 @@ use trpg_content::{
     ChapterDef, LineId, MapLook, Scene, battle_campaign, deaths, joins, new_campaign, roster_units,
 };
 use trpg_core::{
-    BattleDef, BattleMusic, BattleRewards, BattleState, Campaign, GameMode, LeadProfile, NodeKind,
-    Preparations, SaveFile, SavePoint, Shop, TutorialLevel,
+    BattleDef, BattleMusic, BattleRewards, BattleSetup, BattleState, Campaign, Element, GameMode,
+    LEAD_ID, LeadProfile, NodeKind, Preparations, SaveFile, SavePoint, Shop, TutorialLevel, Unit,
 };
 
 use crate::glyph_buffer::GlyphBuffer;
 use crate::map_view::{Place, UnitView, left_standing};
 use crate::save::{self, SUSPEND_KEY, SaveError};
 use crate::screen::{Ctx, FrameInput, ModeSwitch, Screen, ScreenResult, Shuyi, Transition};
+use crate::screens::ElementQuestionScreen;
 use crate::screens::battle::BattleEnd;
 use crate::screens::familiarity::FamiliarityScreen;
 use crate::screens::game_over::ToBeContinuedScreen;
@@ -208,6 +209,9 @@ enum Stage {
     Camp,
     /// Loadouts and the pack, before a battle that has Preparations.
     Preparations,
+    /// The lead's element, before a battle with no Preparations whose
+    /// elements the lead has none of (1441).
+    LeadElement,
     /// The chapter's battle (and its Game Over).
     Battle,
     /// What a won battle gave (0810).
@@ -258,6 +262,9 @@ struct Fight {
     prep: Preparations,
     /// How the battle's map looks, as its file says (ADR-0052).
     look: MapLook,
+    /// Whether the lead's element question was answered (1441): a
+    /// restart doesn't ask again.
+    picked: bool,
 }
 
 /// The game flow: one chapter after another. See the module docs.
@@ -388,7 +395,13 @@ impl FlowScreen {
             .in_battle(&def.id)
             .with_place_name(def.place_name.clone())
             .with_music(music);
-        flow.fight = Some(Fight { def, prep, look });
+        // Its element was picked before the battle began (1441).
+        flow.fight = Some(Fight {
+            def,
+            prep,
+            look,
+            picked: true,
+        });
         flow.show(Stage::Battle, Box::new(battle));
         Ok(flow)
     }
@@ -790,24 +803,50 @@ impl FlowScreen {
             def: def.clone(),
             prep,
             look: ctx.game.content.battle_look(&def),
+            picked: false,
         });
         self.restart(ctx);
     }
 
     /// (Re)starts the battle with its music (a pool picks again):
     /// Preparations first if it has them (as the player last left them),
-    /// else straight to turn 1.
+    /// else the lead's element if the army's lead has none of the battle's
+    /// and it wasn't picked yet (1441), else straight to turn 1.
     fn restart(&mut self, ctx: &mut Ctx) {
         let Some(fight) = &self.fight else {
             return;
         };
         self.music = play_battle_music(ctx, &fight.def);
+        let choices = fight.def.lead_choices();
         if fight.def.preparations {
-            let screen = PreparationsScreen::new(fight.prep.clone(), self.can_leave);
+            let screen = PreparationsScreen::new(fight.prep.clone(), self.can_leave)
+                .with_lead_choices(choices);
             self.show(Stage::Preparations, Box::new(screen));
+        } else if lead_of(&fight.prep.setup).is_some()
+            && !fight.picked
+            && self.campaign.as_ref().is_some_and(|c| {
+                let id = trpg_core::CharacterId(LEAD_ID.into());
+                fight
+                    .def
+                    .lead_must_pick(c.member(&id).and_then(|u| u.element))
+            })
+        {
+            let screen = ElementQuestionScreen::new(ctx, &choices);
+            self.show(Stage::LeadElement, Box::new(screen));
         } else {
             self.fight();
         }
+    }
+
+    /// The lead's answer: its element on the battle's setup, then turn 1.
+    fn picked_element(&mut self, element: Element) {
+        if let Some(fight) = &mut self.fight {
+            fight.picked = true;
+            if let Some(lead) = fight.prep.setup.units.iter_mut().find(|u| u.is_the_lead()) {
+                lead.element = Some(element);
+            }
+        }
+        self.fight();
     }
 
     /// Starts the battle from its setup: turn 1, every rewind charge.
@@ -968,6 +1007,11 @@ impl FlowScreen {
                     self.prepared(prep);
                 }
             }
+            Stage::LeadElement => {
+                if let Some(element) = result.and_then(ScreenResult::take) {
+                    self.picked_element(element);
+                }
+            }
             Stage::Battle => match result.and_then(ScreenResult::take) {
                 Some(BattleEnd::Won(state, unused)) => self.won(ctx, &state, unused),
                 Some(BattleEnd::Restart) => self.restart(ctx),
@@ -1105,6 +1149,11 @@ impl Screen<Shuyi> for FlowScreen {
         }
         self.push_next(ctx)
     }
+}
+
+/// The lead's unit in the battle `setup`, if it is in it.
+fn lead_of(setup: &BattleSetup) -> Option<&Unit> {
+    setup.units.iter().find(|u| u.is_the_lead())
 }
 
 mod demo;

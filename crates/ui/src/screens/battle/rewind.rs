@@ -352,6 +352,15 @@ fn mount_line(on_foot: bool) -> &'static str {
     }
 }
 
+/// `Ellery took Fire as an element` (1441).
+fn picked(words: Words<'_>, who: &str, element: trpg_core::Element) -> String {
+    let element = super::info::element_name(words, element);
+    words.text_with(
+        "battle.rewind.picked_element",
+        &[("who", &who), ("element", &element)],
+    )
+}
+
 /// A readable line for a past command, e.g. `Turn 2 · Ana attacked Brigand
 /// (hit, 7 dmg)`.
 pub fn describe(r: &Replayed, words: Words<'_>) -> String {
@@ -436,6 +445,7 @@ pub fn describe(r: &Replayed, words: Words<'_>) -> String {
         }
         Command::Equip { unit, .. } => did("battle.rewind.equipped", name(s, *unit)),
         Command::SetMount { unit, on_foot } => did(mount_line(*on_foot), name(s, *unit)),
+        Command::PickElement { unit, element } => picked(words, name(s, *unit), *element),
         Command::MoveAfter { unit, to } => {
             let who = name(s, *unit);
             if to.is_some() {

@@ -1612,3 +1612,66 @@ fn the_help_line_holds_its_keys_in_order() {
     let want = spans_of(c.help_keys(), &["Cursor", "Confirm", "Cancel"]);
     assert_eq!(key_spans(&s.view(&c).help), want);
 }
+
+/// 1441: the Quick Battle's Preparations with its lord as the lead,
+/// offering Fire, Water and Oil; the lead holding `element`.
+fn with_lead(c: &Ctx, element: Option<trpg_core::Element>) -> PreparationsScreen {
+    use trpg_core::Element::{Fire, Oil, Water};
+    let mut prep = setup(c);
+    let lead = &mut prep.setup.units[0];
+    lead.character = Some(trpg_core::CharacterId(trpg_core::LEAD_ID.into()));
+    lead.element = element;
+    PreparationsScreen::new(prep, true).with_lead_choices(vec![Fire, Water, Oil])
+}
+
+fn lead_element(s: &PreparationsScreen) -> Option<trpg_core::Element> {
+    s.setup().units[0].element
+}
+
+/// 1441: the lead's element on the Fight! tab: Down goes to it, Left and
+/// Right change it among the battle's, wrapping; Fight! starts with it.
+#[test]
+fn the_lead_picks_its_element_on_the_fight_tab() {
+    use trpg_core::Element::{Fire, Ice, Oil, Water};
+    let mut c = ctx();
+    // None yet, or one this battle doesn't offer: the first; one it
+    // offers stays.
+    assert_eq!(lead_element(&with_lead(&c, None)), Some(Fire));
+    assert_eq!(lead_element(&with_lead(&c, Some(Ice))), Some(Fire));
+    assert_eq!(lead_element(&with_lead(&c, Some(Oil))), Some(Oil));
+    let mut s = with_lead(&c, None);
+    // Only on the Fight! tab, and its hint with it.
+    assert_eq!(s.view(&c).element, None);
+    let hints = |s: &PreparationsScreen, c: &Ctx| s.help(c).plain().contains("element");
+    assert!(!hints(&s, &c));
+    update(&mut s, &mut c, &[CursorLeft]);
+    assert!(hints(&s, &c));
+    let line = s.view(&c).element.unwrap();
+    assert_eq!(line.line, "Test Lord's element  ‹ Fire ›");
+    assert!(!line.focused);
+    update(&mut s, &mut c, &[CursorDown, CursorRight]);
+    assert!(s.view(&c).element.unwrap().focused);
+    assert_eq!(lead_element(&s), Some(Water));
+    update(&mut s, &mut c, &[CursorRight, CursorRight]);
+    assert_eq!(lead_element(&s), Some(Fire));
+    update(&mut s, &mut c, &[CursorLeft]);
+    assert_eq!(lead_element(&s), Some(Oil));
+    update(&mut s, &mut c, &[Cancel]);
+    assert_eq!(s.focus(), Focus::Tabs);
+    let fight = s.update(&mut c, &FrameInput::new(vec![Confirm], 0.0, vec![]));
+    let prep: Option<Preparations> = popped_with(fight);
+    assert_eq!(prep.map(|p| p.setup.units[0].element), Some(Some(Oil)));
+    // Without the lead in the battle, no line.
+    let mut s = screen(&c).with_lead_choices(vec![Fire]);
+    update(&mut s, &mut c, &[CursorLeft, CursorDown]);
+    assert_eq!((s.view(&c).element, s.focus()), (None, Focus::Tabs));
+    assert!(!hints(&s, &c));
+}
+
+#[test]
+fn the_lead_element_line_snapshot() {
+    let c = ctx();
+    let mut h = Harness::with_screen(Box::new(with_lead(&c, None)));
+    h.keys("Left Down");
+    assert_snapshot!(h.snapshot());
+}

@@ -4,19 +4,20 @@
 // Units 1-7: the New Game roster, then Chapter 2's recruit.
 [
     // Turn 1
-    Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("fire"),target:Unit((10)),active:None)),
-    Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(11),slot:1,active:None,art:Some(("guard_break")))),
-    Act(unit:(4),dest:(x:3,y:7),action:Wait),
-    Act(unit:(7),dest:(x:5,y:4),action:Attack(target:(10),slot:0,active:Some(("keen_edge")),art:None)),
+    Act(unit:(3),dest:(x:5,y:7),action:Attack(target:(11),slot:0,active:None,art:Some(("long_thrust")))),
+    Act(unit:(6),dest:(x:3,y:7),action:Cast(spell:("fire"),target:Tile((x:2,y:8)),active:None)),
+    Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(11),slot:0,active:None,art:None)),
+    Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("unhorse")))),
+    Act(unit:(4),dest:(x:5,y:5),action:Attack(target:(10),slot:0,active:None,art:Some(("pinning_shot")))),
+    Act(unit:(5),dest:(x:4,y:4),action:Wait),
+    Act(unit:(7),dest:(x:6,y:6),action:Wait),
     EndPhase,
     // Turn 2
-    Act(unit:(6),dest:(x:6,y:2),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
-    Act(unit:(1),dest:(x:6,y:3),action:UseSkill(skill:("inspire"),target:None)),
-    Act(unit:(2),dest:(x:7,y:5),action:Attack(target:(12),slot:1,active:None,art:Some(("line_pierce")))),
-    Act(unit:(7),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:None)),
-    Act(unit:(4),dest:(x:6,y:5),action:Attack(target:(12),slot:0,active:Some(("vault")),art:None)),
-    MoveAfter(unit:(4),to:Some((x:6,y:6))),
-    Act(unit:(5),dest:(x:5,y:3),action:Wait),
-    Act(unit:(3),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
+    Act(unit:(6),dest:(x:5,y:6),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
+    Act(unit:(7),dest:(x:8,y:6),action:Attack(target:(12),slot:0,active:None,art:Some(("guard_break")))),
+    Act(unit:(1),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
+    Act(unit:(5),dest:(x:6,y:6),action:Cast(spell:("vigil_light"),target:Unit((7)),active:None)),
+    Act(unit:(2),dest:(x:8,y:3),action:Attack(target:(12),slot:1,active:None,art:Some(("unhorse")))),
+    Act(unit:(4),dest:(x:7,y:5),action:Attack(target:(12),slot:0,active:Some(("vault")),art:None)),
     // Some(Victory) on turn 2; lost: []
 ]

@@ -37,7 +37,9 @@
 //!   marks the unit ([`Event::Marked`]): a new element replaces the old
 //!   one (Ice or Lightning on Oil; agent), the same one renews it. An
 //!   absorbed hit (an Absorb affinity) neither marks nor reacts with the
-//!   mark (agent; the tile still reacts). Damage a reaction does never
+//!   mark (agent; the tile still reacts), and nor does a hit of the
+//!   unit's own innate element ([`Unit::element`], 1441: no mark; agent:
+//!   no reaction either, as an absorbed hit). Damage a reaction does never
 //!   marks; it may fell a unit, which leaves the map as
 //!   [`Outcome`](super::Outcome)'s *Falling* says.
 //! - **How long:** until the end of the marked unit's next phase
@@ -92,11 +94,14 @@ impl BattleState {
         })
     }
 
-    /// Whether `unit` absorbs `element`: then a hit of it neither marks it
-    /// nor reacts with its mark.
+    /// Whether `unit` shrugs `element` off: it absorbs it, or it is its
+    /// own innate element. Then a hit of it neither marks it nor reacts
+    /// with its mark.
     fn absorbs(&self, unit: &Unit, element: Element) -> bool {
-        self.class_of(unit)
-            .is_ok_and(|c| c.affinities.contains(&(element, Affinity::Absorb)))
+        unit.element == Some(element)
+            || self
+                .class_of(unit)
+                .is_ok_and(|c| c.affinities.contains(&(element, Affinity::Absorb)))
     }
 
     /// The pair reaction a hit of `element` on `target`, standing on

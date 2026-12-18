@@ -11,11 +11,13 @@ pub fn title() -> Harness {
 }
 
 /// Plays through the chapter title card and the scenes before or after
-/// a battle.
+/// a battle, and takes the first element the lead is offered before a
+/// battle with no Preparations (1441).
 pub fn skip_scenes(h: &mut Harness) {
     for _ in 0..12 {
-        // A chapter's title card first (0812): Confirm closes it.
-        if h.top_screen() == "chapter_card" {
+        // A chapter's title card first (0812): Confirm closes it; the
+        // lead's element question: Confirm takes the first.
+        if matches!(h.top_screen(), "chapter_card" | "element_question") {
             h.keys("f");
             continue;
         }
@@ -36,4 +38,13 @@ pub fn battle(h: &Harness) -> &BattleScreen {
 /// The battle's state, cloned.
 pub fn state(h: &Harness) -> BattleState {
     battle(h).state().clone()
+}
+
+/// Takes the first element the lead is offered (1441), if the question is
+/// up: before a battle with no Preparations, when the lead has none of its
+/// elements (Chapter 1's).
+pub fn pick_element(h: &mut Harness) {
+    if h.top_screen() == "element_question" {
+        h.keys("f");
+    }
 }

@@ -7,7 +7,7 @@ use alloc::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 use trpg_core::{
-    CharacterDef, CharacterId, ClassDef, ClassId, ClassTable, Faction, ItemTable, Level,
+    CharacterDef, CharacterId, ClassDef, ClassId, ClassTable, Element, Faction, ItemTable, Level,
     LoadoutDef, Pos, SpellId, StatKind, StatValue, Stats, Unit, UnitError, UnitId, WeaponKind,
     WeaponRank, is_valid_map_label,
 };
@@ -139,6 +139,9 @@ struct RawCharacter {
     personal_spells: Vec<(Level, String)>,
     #[serde(default)]
     map_label: Option<String>,
+    /// The innate element (`magic.md`, *Who carries which element*).
+    #[serde(default)]
+    element: Option<Element>,
     #[serde(default)]
     loadout: LoadoutDef,
 }
@@ -408,6 +411,12 @@ impl<'a> Validator<'a> {
         }
         self.level(&c.id, &what, c.level);
         self.map_label(&c.id, &what, c.map_label.as_deref());
+        if c.element == Some(Element::None) {
+            self.err(
+                &c.id,
+                format!("{what}: element None; leave the element out instead"),
+            );
+        }
         let class = self.class(&c.id, &what, &c.class);
         let mov = class.map_or(0, |k| k.move_points);
         let base = Stats::from_growable(c.base, mov);
@@ -427,6 +436,7 @@ impl<'a> Validator<'a> {
                 .map(|(level, s)| (*level, SpellId(s.clone())))
                 .collect(),
             map_label: c.map_label.clone(),
+            element: c.element,
             loadout: c.loadout.clone(),
         };
         if let (Some(class), Some(classes)) = (class, self.classes) {
@@ -559,6 +569,7 @@ mod tests {
             weapon_ranks: BTreeMap::from([(WeaponKind::Sword, WeaponRank::D)]),
             personal_spells: vec![(1, SpellId("fire".into())), (10, SpellId("force".into()))],
             map_label: None,
+            element: None,
             loadout: LoadoutDef::default(),
         };
         assert_eq!(t.characters.get(&expected.id), Some(&expected));
@@ -571,6 +582,27 @@ mod tests {
                 map_label: None,
                 loadout: LoadoutDef::default(),
             })
+        );
+    }
+
+    /// 1441: a character's innate element loads; an unknown one, or
+    /// `None`, is refused.
+    #[test]
+    fn a_characters_element_loads_and_an_unknown_one_is_refused() {
+        let src = file(&[character("hero", "swordsman", "element: Some(Oil)")], "");
+        let t = load_src(&src).unwrap_or_default();
+        let hero = t.characters.get(&CharacterId("hero".into()));
+        assert_eq!(hero.and_then(|c| c.element), Some(Element::Oil));
+
+        let unknown = file(&[character("hero", "swordsman", "element: Some(Mud)")], "");
+        let refused = errors(&unknown);
+        assert!(refused.iter().any(|e| e.contains("Mud")), "{refused:?}");
+
+        let none = file(&[character("hero", "swordsman", "element: Some(None)")], "");
+        let refused = errors(&none);
+        assert!(
+            refused.iter().any(|e| e.contains("element None")),
+            "{refused:?}"
         );
     }
 

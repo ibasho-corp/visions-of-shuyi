@@ -634,7 +634,9 @@ impl OrderHooks<BattleState> for PersonaHooks {
 
     fn classify(&mut self, state: &BattleState, command: &Command) -> Kind<UnitId> {
         let (unit, dest, action) = match command {
-            Command::Equip { .. } | Command::Talk { .. } => return Kind::Drop,
+            Command::Equip { .. } | Command::Talk { .. } | Command::PickElement { .. } => {
+                return Kind::Drop;
+            }
             // Tried only as the baseline's pick.
             Command::SetMount { .. } => return Kind::Spare { step: None },
             Command::EndPhase => return Kind::End,

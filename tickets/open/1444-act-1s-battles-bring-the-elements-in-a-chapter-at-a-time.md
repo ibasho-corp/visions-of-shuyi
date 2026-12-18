@@ -46,6 +46,13 @@ rebalances them with the bots. Chapters 6–8's battles (0852, 0853,
 0854): if they are built before this ticket runs, it does them too;
 built after, they take the elements themselves (their tickets say so).
 
+**2026-12-17 (1441):** a battle file now names its elements,
+`elements: [Fire, Water, Oil]` (all six if left out): they are the
+lead's choices, in Preparations and in the question a battle with no
+Preparations asks (Chapter 1's). Every built battle leaves it out
+today, so the lead is offered all six; this ticket fills it in with
+the chapter's elements.
+
 ## Nick input
 
 **Answer first:** ticket 1442. Nothing after merge: verified by the bots'

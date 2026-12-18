@@ -43,6 +43,13 @@ The save screens' question over the slots now paints with the engine's
 `ask::glyph::paint_in` (the game's hook frames it), after
 `frames::sync`, a workaround for engine#3283 that game 1450 deletes.
 
+**2026-12-17 (1441):** a sixth one-question screen,
+`screens/element_question.rs` (the lead's element before a battle with
+no Preparations), marked for engine#3257 like the voices question: a
+`QuestionScreen<Element>` with the element names' keys as answers,
+`.without_cancel()`, and a title with no argument. engine#3257's scope
+covers it as written.
+
 ## Nick input
 
 None.

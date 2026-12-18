@@ -30,7 +30,10 @@
 //! ```
 //!
 //! A flying `B` gets no terrain Def or Avoid. Physical attacks ignore
-//! affinities. An Absorb hit heals `B` by `damage` (never above max HP). All
+//! affinities. A strike of `B`'s own innate element ([`CombatantInput::element`],
+//! ticket 1441), physical or magical, counts as `Resist`, unless `B`'s class
+//! absorbs it (a magical strike): the stronger applies, never both. An
+//! Absorb hit heals `B` by `damage` (never above max HP). All
 //! the numbers (`2`, `5`, `6/5`, `15`, the thresholds…) are fields of
 //! [`CombatRules`]; its [`Default`] holds the design values.
 //!
@@ -374,6 +377,9 @@ pub struct CombatantInput<'a> {
     pub tags: UnitTags,
     /// Elemental affinities.
     pub affinities: Vec<(Element, Affinity)>,
+    /// The unit's own innate element: a strike of it does half
+    /// ([`Affinity::Resist`]) unless an affinity absorbs it.
+    pub element: Option<Element>,
     /// The equipped weapon or attack spell; `None` = can't attack or counter.
     pub weapon: Option<WeaponStats>,
     /// Rank in the equipped weapon's kind (ignored for spells).
@@ -387,6 +393,29 @@ pub struct CombatantInput<'a> {
 }
 
 impl CombatantInput<'_> {
+    /// How this side takes a strike of `weapon`: its class affinity for a
+    /// magical element; its own element counts as `Resist`, and `Absorb`
+    /// beats it (1441).
+    pub fn affinity_to(&self, weapon: &WeaponStats) -> Option<Affinity> {
+        let element = weapon.element;
+        if element == Element::None {
+            return None;
+        }
+        let class = match weapon.damage_type {
+            DamageType::Magical => self
+                .affinities
+                .iter()
+                .find(|(e, _)| *e == element)
+                .map(|&(_, aff)| aff),
+            DamageType::Physical => None,
+        };
+        if self.element == Some(element) && class != Some(Affinity::Absorb) {
+            Some(Affinity::Resist)
+        } else {
+            class
+        }
+    }
+
     /// Attack speed: `Spd + rank_speed - burden`.
     pub fn attack_speed(&self, rules: &CombatRules) -> StatValue {
         let (weight, rank_bonus) = match &self.weapon {
@@ -677,14 +706,7 @@ fn side(
     diff: StatValue,
 ) -> Option<SideForecast> {
     let weapon = a.weapon.as_ref()?;
-    let affinity = match weapon.damage_type {
-        DamageType::Magical if weapon.element != Element::None => b
-            .affinities
-            .iter()
-            .find(|(e, _)| *e == weapon.element)
-            .map(|&(_, aff)| aff),
-        _ => None,
-    };
+    let affinity = b.affinity_to(weapon);
 
     let tag_mult = weapon
         .effective

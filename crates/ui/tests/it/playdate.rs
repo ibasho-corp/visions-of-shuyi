@@ -46,11 +46,12 @@ fn playdate(ctx: &mut Ctx) {
     ctx.key_prompt = KeyPrompt::Waiting;
 }
 
-/// Skips every scene on screen: B, then A on "Skip scene?".
+/// Skips every scene on screen: B, then A on "Skip scene?"; A takes the
+/// lead's first element if asked (1441).
 fn pad_through_scenes(h: &mut Harness) {
     for _ in 0..8 {
         // A chapter's title card first (0812): Confirm closes it.
-        if h.top_screen() == "chapter_card" {
+        if matches!(h.top_screen(), "chapter_card" | "element_question") {
             h.pad("East");
             continue;
         }
@@ -698,8 +699,8 @@ fn the_playdates_map_menu_lists_the_shortcuts_with_no_button() {
 fn the_pcs_map_menu_has_no_shortcut_entries() {
     let mut h = Harness::with_layout(RIGHT_HANDED);
     h.keys("f f f Up f");
-    for _ in 0..8 {
-        if h.top_screen() == "chapter_card" {
+    for _ in 0..9 {
+        if matches!(h.top_screen(), "chapter_card" | "element_question") {
             h.keys("f");
         } else if h.top_screen() == "dialogue" {
             h.keys("d f");
@@ -1160,6 +1161,11 @@ fn chapter_ones_scenes_play_to_their_end_on_the_playdates_skins() {
         presses += 1;
     }
     assert!(logged, "no line was spoken");
+    // The lead's element (1441), in the one-bit palette too: A takes the
+    // first.
+    assert_eq!(h.top_screen(), "element_question");
+    one_bit.check(&h);
+    h.pad("East");
     assert!(h.screens().contains(&"battle"), "{:?}", h.screens());
 }
 

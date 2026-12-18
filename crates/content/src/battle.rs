@@ -8,9 +8,9 @@ use alloc::collections::{BTreeMap, BTreeSet};
 use serde::Deserialize;
 use trpg_core::{
     AiBehavior, BattleDef, BattleKind, BattleMap, BattleMusic, BattleNote, CharacterId, ClassTable,
-    Defeat, Difficulty, Faction, ItemDef, ItemId, ItemTable, Keg, Leftovers, Level, LoadoutDef,
-    Loot, Objective, Phase, PlayerSlot, Pos, Reinforcement, Role, StateId, TerrainId, TerrainTable,
-    TileRect, TileState, Trigger, Turn, Unit, UnitId, VillageGoal, default_map_label,
+    Defeat, Difficulty, Element, Faction, ItemDef, ItemId, ItemTable, Keg, Leftovers, Level,
+    LoadoutDef, Loot, Objective, Phase, PlayerSlot, Pos, Reinforcement, Role, StateId, TerrainId,
+    TerrainTable, TileRect, TileState, Trigger, Turn, Unit, UnitId, VillageGoal, default_map_label,
 };
 
 use crate::audio::AudioManifest;
@@ -128,6 +128,11 @@ struct RawBattle {
     #[serde(default)]
     kind: BattleKind,
     music: BattleMusic,
+    /// The elements the battle brings (`magic.md`, *The chapter ramp*;
+    /// ticket 1444 fills them): the lead picks from them. All six if left
+    /// out.
+    #[serde(default)]
+    elements: Vec<Element>,
     seed: u64,
     /// The light the battle is fought in instead of its map's, written
     /// bare: `light: "dusk"`. Look data: read by [`light_of`], never put
@@ -507,6 +512,7 @@ fn build_on(
     let battle_notes = v.notes(&raw.battle_notes, &everyone);
     let place_name = v.place_name(raw.place_name.as_deref(), objective.as_ref());
     let village = v.village(raw.village.as_ref(), &map, &everyone);
+    v.elements(&raw.elements);
     if !v.errors.is_empty() {
         return Err(v.errors);
     }
@@ -533,6 +539,7 @@ fn build_on(
         difficulty: raw.difficulty,
         kind: raw.kind,
         music: raw.music,
+        elements: raw.elements,
         seed: raw.seed,
     })
 }
@@ -938,6 +945,17 @@ impl<'a, 'r> Checker<'a, 'r> {
         })
     }
 
+    /// The battle's elements: no `None`, none twice.
+    fn elements(&mut self, elements: &[Element]) {
+        for (i, e) in elements.iter().enumerate() {
+            if *e == Element::None {
+                self.err("elements: None is no element; leave it out".to_owned());
+            } else if elements[..i].contains(e) {
+                self.err(format!("elements: {e:?} is listed twice"));
+            }
+        }
+    }
+
     /// The objective's place name, trimmed: one line, and only on an
     /// escape or seize map.
     fn place_name(&mut self, name: Option<&str>, objective: Option<&Objective>) -> Option<String> {
@@ -1329,6 +1347,7 @@ pub(crate) fn floor(
         difficulty: Difficulty::Normal,
         kind: BattleKind::RandomSkirmish,
         music: BattleMusic::Cue(parts.music),
+        elements: Vec::new(),
         seed: parts.seed,
         light: None,
         ambience: None,

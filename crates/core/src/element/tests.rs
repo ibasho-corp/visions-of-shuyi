@@ -52,10 +52,6 @@ pub(crate) fn test_rules() -> ElementRules {
             },
         ),
     ];
-    let held = |state: &str, over: Vec<TerrainId>| TerrainState {
-        state: sid(state),
-        over,
-    };
     let on = |s: &str| On::State(sid(s));
     let rows = [
         ((Fire, on("wet")), vec![Set(sid("steam"))]),
@@ -98,14 +94,7 @@ pub(crate) fn test_rules() -> ElementRules {
     ];
     ElementRules {
         states: states.into_iter().map(|(id, d)| (sid(id), d)).collect(),
-        terrains: [
-            (WATER, held("wet", vec![])),
-            (SEA, held("wet", vec![])),
-            (ICE, held("frozen", vec![WATER, SEA])),
-            (BURNING, held("burning", vec![])),
-        ]
-        .into_iter()
-        .collect(),
+        terrains: test_terrains(),
         burning: Some(BurningRule {
             terrain: BURNING,
             damage: 5,
@@ -118,7 +107,29 @@ pub(crate) fn test_rules() -> ElementRules {
             ..KegRules::default()
         },
         marks: test_marks(),
+        lead_switch: crate::element::LeadSwitch::BeforeBattle,
     }
+}
+
+/// A terrain that always holds `state`, which `over` become with it.
+fn held(state: &str, over: Vec<TerrainId>) -> TerrainState {
+    TerrainState {
+        state: sid(state),
+        over,
+    }
+}
+
+/// `elements.ron`'s terrains that hold a state: water and sea wet, ice
+/// frozen (over water and sea), burning.
+fn test_terrains() -> BTreeMap<TerrainId, TerrainState> {
+    [
+        (WATER, held("wet", vec![])),
+        (SEA, held("wet", vec![])),
+        (ICE, held("frozen", vec![WATER, SEA])),
+        (BURNING, held("burning", vec![])),
+    ]
+    .into_iter()
+    .collect()
 }
 
 /// `elements.ron`'s marks: lasting to the end of the unit's next phase,

@@ -99,6 +99,14 @@ pub fn paint(ctx: &Ctx, view: &PreparationsView, buf: &mut GlyphBuffer) {
             print_centered(buf, READY_ROW, ready, c(UiColor::Text), black);
         }
     }
+    if let Some(element) = &view.element {
+        let color = if element.focused {
+            UiColor::TextHighlight
+        } else {
+            UiColor::Text
+        };
+        print_centered(buf, READY_ROW + 2, &element.line, c(color), black);
+    }
     // The question takes the message's place.
     let question = view.leave_question.as_ref().map(|ask| &ask.text);
     if let Some(message) = question.or(view.message.as_ref()) {

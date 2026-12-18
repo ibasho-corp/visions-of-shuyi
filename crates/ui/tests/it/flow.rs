@@ -5,7 +5,7 @@
 //! progress?" (declined here; `save.rs` saves) → "To be continued" →
 //! title. Battles are won and lost with scripted commands.
 
-use crate::support::{state as battle, title};
+use crate::support::{pick_element, state as battle, title};
 use insta::assert_snapshot;
 use trpg_content::TipTrigger;
 use trpg_core::{
@@ -52,6 +52,7 @@ fn skip_scene(h: &mut Harness) {
     past_the_card(h);
     assert_eq!(h.top_screen(), "dialogue");
     h.keys("d f");
+    pick_element(h);
 }
 
 /// New Game in Classic with the default lead, through the intro scene to

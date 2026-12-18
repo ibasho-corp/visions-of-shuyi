@@ -4,16 +4,13 @@
 // 1-7: the New Game roster, then Chapter 2's recruit.
 [
     // Turn 1
-    Act(unit:(2),dest:(x:7,y:5),action:UseSkill(skill:("brace"),target:None)),
+    Act(unit:(2),dest:(x:7,y:5),action:Attack(target:(9),slot:1,active:None,art:Some(("long_thrust")))),
+    Act(unit:(1),dest:(x:9,y:3),action:UseSkill(skill:("inspire"),target:None)),
     EndPhase,
     // Turn 2
-    Act(unit:(6),dest:(x:9,y:3),action:Cast(spell:("frost"),target:Unit((10)),active:Some(("overcast")))),
-    Act(unit:(1),dest:(x:10,y:4),action:Attack(target:(12),slot:1,active:None,art:Some(("guard_break")))),
-    Act(unit:(4),dest:(x:6,y:5),action:Attack(target:(9),slot:0,active:None,art:Some(("pinning_shot")))),
-    Act(unit:(7),dest:(x:8,y:4),action:Attack(target:(9),slot:0,active:None,art:None)),
-    Act(unit:(2),dest:(x:7,y:5),action:Attack(target:(13),slot:0,active:None,art:Some(("unhorse")))),
-    Act(unit:(3),dest:(x:9,y:5),action:Attack(target:(11),slot:0,active:None,art:None)),
-    Act(unit:(5),dest:(x:10,y:1),action:Wait),
-    EndPhase,
+    Act(unit:(6),dest:(x:10,y:3),action:Cast(spell:("fire"),target:Unit((12)),active:Some(("overcast")))),
+    Act(unit:(1),dest:(x:11,y:2),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
+    Act(unit:(2),dest:(x:8,y:2),action:Attack(target:(9),slot:0,active:None,art:Some(("unhorse")))),
+    Act(unit:(4),dest:(x:8,y:3),action:Attack(target:(11),slot:0,active:None,art:Some(("rending_arrow")))),
     // Some(Victory) on turn 2; lost: []
 ]

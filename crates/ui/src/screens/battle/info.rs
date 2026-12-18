@@ -113,6 +113,16 @@ fn affinity_name(words: Words<'_>, affinity: Affinity) -> &str {
     })
 }
 
+/// The line of `unit`'s innate element, if it has one: `Element`, `Fire`
+/// (1441).
+pub fn element_line(words: Words<'_>, unit: &Unit) -> Option<(String, String)> {
+    let element = unit.element.filter(|&e| e != Element::None)?;
+    Some((
+        words.text("battle.info.element").to_owned(),
+        element_name(words, element).to_owned(),
+    ))
+}
+
 /// A gear bonus as text: its non-zero stats with their signs, `Def +8  Res -3`.
 pub fn bonus_text(words: Words<'_>, bonus: &Stats) -> String {
     StatKind::ALL
@@ -217,6 +227,7 @@ pub fn view((state, words): (&BattleState, Words<'_>), unit: &Unit) -> InfoView 
                 trait_: trait_text(words, &rules, state.items().trait_of(*kind)),
             })
             .collect(),
+        element: element_line(words, unit),
         affinities_title: text("battle.info.affinities"),
         affinities: affinities
             .iter()

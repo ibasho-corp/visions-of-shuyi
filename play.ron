@@ -47,6 +47,8 @@
                 act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
                 act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
                 act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3), act("Confirm"), wait(0.3),
+                // The lead's element (1441): Confirm takes the first.
+                wait(0.5), act("Confirm"),
                 wait(1.0),
             ],
             expect: [

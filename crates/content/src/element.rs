@@ -7,8 +7,9 @@ use alloc::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 use trpg_core::{
-    BurningRule, Element, ElementRules, KegRules, MarkEffect, MarkRules, On, PairReaction,
-    ReactionEffect, ReactionId, StatKind, StatValue, StateDef, StateId, TerrainId, TerrainState,
+    BurningRule, Element, ElementRules, KegRules, LeadSwitch, MarkEffect, MarkRules, On,
+    PairReaction, ReactionEffect, ReactionId, StatKind, StatValue, StateDef, StateId, TerrainId,
+    TerrainState,
 };
 
 use crate::bundle;
@@ -36,6 +37,10 @@ struct RawFile {
     /// out.
     #[serde(default)]
     marks: Option<RawMarks>,
+    /// When the lead may change element (ticket 1441): `BeforeBattle` if
+    /// left out.
+    #[serde(default)]
+    lead_switch: LeadSwitch,
 }
 
 #[derive(Deserialize)]
@@ -226,17 +231,7 @@ pub fn from_source(
     let (keg, marks) = (v.keg(raw.keg), v.marks(raw.marks));
     let mut reactions = BTreeMap::new();
     for (element, on, effects) in raw.reactions {
-        let (on, label) = match on {
-            RawOn::State(s) => (
-                On::State(v.state("reactions", &s)),
-                format!("State(\"{s}\")"),
-            ),
-            RawOn::Terrain(t) => (
-                On::Terrain(v.terrain("reactions", &t)),
-                format!("Terrain(\"{t}\")"),
-            ),
-            RawOn::Ground => (On::Ground, "Ground".to_owned()),
-        };
+        let (on, label) = v.on(on);
         let needle = format!("({element:?}, {label}");
         if element == Element::None {
             v.error(&needle, "an element of None never reacts".into());
@@ -258,6 +253,7 @@ pub fn from_source(
             reactions,
             keg,
             marks,
+            lead_switch: raw.lead_switch,
         })
     } else {
         Err(v.errors)
@@ -281,6 +277,21 @@ impl Check<'_> {
             Some(l) => e.at(l, None),
             None => e,
         });
+    }
+
+    /// What a reaction row is on, and how the file writes it (for errors).
+    fn on(&mut self, on: RawOn) -> (On, String) {
+        match on {
+            RawOn::State(s) => (
+                On::State(self.state("reactions", &s)),
+                format!("State(\"{s}\")"),
+            ),
+            RawOn::Terrain(t) => (
+                On::Terrain(self.terrain("reactions", &t)),
+                format!("Terrain(\"{t}\")"),
+            ),
+            RawOn::Ground => (On::Ground, "Ground".to_owned()),
+        }
     }
 
     fn state(&mut self, needle: &str, id: &str) -> StateId {

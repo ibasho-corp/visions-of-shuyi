@@ -44,14 +44,14 @@
     // Turn 6
     Act(unit:(4),dest:(x:14,y:9),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
     MoveAfter(unit:(4),to:Some((x:14,y:10))),
-    Act(unit:(1),dest:(x:19,y:2),action:Attack(target:(16),slot:1,active:None,art:Some(("guard_break")))),
-    Act(unit:(2),dest:(x:4,y:5),action:UseSkill(skill:("brace"),target:None)),
-    Act(unit:(6),dest:(x:10,y:6),action:Cast(spell:("cinder_oath"),target:Tile((x:9,y:6)),active:None)),
+    Act(unit:(1),dest:(x:19,y:2),action:Attack(target:(20),slot:1,active:None,art:Some(("flowing_cut")))),
     Act(unit:(3),dest:(x:18,y:2),action:Wait),
     Act(unit:(5),dest:(x:17,y:2),action:Wait),
+    Act(unit:(6),dest:(x:12,y:2),action:Wait),
+    Act(unit:(2),dest:(x:8,y:7),action:Wait),
     EndPhase,
     // Turn 7
-    Act(unit:(1),dest:(x:19,y:2),action:Attack(target:(20),slot:1,active:None,art:Some(("guard_break")))),
-    Act(unit:(3),dest:(x:21,y:2),action:Attack(target:(20),slot:0,active:None,art:Some(("unhorse")))),
+    Act(unit:(1),dest:(x:19,y:2),action:Attack(target:(20),slot:1,active:None,art:None)),
+    Act(unit:(3),dest:(x:21,y:2),action:Attack(target:(20),slot:0,active:None,art:None)),
     // Some(Victory) on turn 7; lost: []
 ]

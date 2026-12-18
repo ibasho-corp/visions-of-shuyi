@@ -516,7 +516,9 @@ fn a_casual_campaign_shows_its_mode_and_the_title_shows_none() {
     // The chapter's title card (0812).
     h.keys("f");
     assert_eq!(h.top_screen(), "dialogue");
-    h.keys("d f f f f");
+    // The scene skipped, the lead's first element (1441), the notes and
+    // the banners.
+    h.keys("d f f f f f");
     assert_eq!(h.screens(), ["title", "game_flow", "battle"]);
     assert_eq!(mode(&h), Some(GameMode::Casual));
     h.keys("d Down Down Down f Up Up Up Up");

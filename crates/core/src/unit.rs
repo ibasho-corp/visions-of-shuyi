@@ -13,6 +13,7 @@ use crate::class::{ClassDef, ClassId, ClassLevel, ClassPoints, ClassTable};
 use crate::element::Mark;
 use crate::geom::Pos;
 use crate::item::{ItemId, Loadout, LoadoutDef, LoadoutError};
+use crate::magic::Element;
 use crate::mount::Mount;
 use crate::skill::{SkillId, SkillUses, TimedEffect};
 use crate::spell::{SpellId, SpellState};
@@ -163,6 +164,9 @@ pub struct CharacterDef {
     pub personal_spells: Vec<(Level, SpellId)>,
     /// Overrides the default [map label](default_map_label) (two letters).
     pub map_label: Option<String>,
+    /// The character's innate element (`magic.md`, *Who carries which
+    /// element*); the lead's is picked before each battle instead.
+    pub element: Option<Element>,
     /// Starting loadout; apply it with [`Unit::with_loadout`].
     pub loadout: LoadoutDef,
 }
@@ -259,6 +263,13 @@ pub struct Unit {
     /// while mounted and free, so older saves still load (ADR-0039).
     #[serde(default, skip_serializing_if = "Mount::is_default")]
     pub mount: Mount,
+    /// A named character's innate element (`magic.md`, *Who carries which
+    /// element*): its Combat Arts strike with it, and a hit of it does half
+    /// and leaves no mark ([`crate::combat`]). Generic units have none.
+    /// Left out of a save while `None`, so older saves still load
+    /// (ADR-0039).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub element: Option<Element>,
 }
 
 /// Letters in a map label.
@@ -313,6 +324,17 @@ impl From<LoadoutError> for UnitError {
 }
 
 impl Unit {
+    /// Whether this is the lead's unit (character [`LEAD_ID`]), whose
+    /// element the player picks (1441). Not the same as
+    /// [`Unit::is_lord`], which a battle file may set on another unit.
+    ///
+    /// [`LEAD_ID`]: crate::lead::LEAD_ID
+    pub fn is_the_lead(&self) -> bool {
+        self.character
+            .as_ref()
+            .is_some_and(|c| c.0 == crate::lead::LEAD_ID)
+    }
+
     /// Creates the unit of named character `def` at its data level, in its
     /// starting class. Stats are clamped to `0..=cap`; Mov comes from the
     /// class; weapon ranks are raised to the class's start ranks; it has
@@ -347,6 +369,7 @@ impl Unit {
             is_lord: def.is_lord,
             personal_spells: def.personal_spells.clone(),
             talent: Some(def.talent),
+            element: def.element,
             ..Self::fresh(id, class, stats, faction, pos, weapon_ranks)
         };
         unit.refresh_spells(classes);
@@ -425,6 +448,7 @@ impl Unit {
             carried: Vec::new(),
             raider: false,
             mount: Mount::default(),
+            element: None,
         }
     }
 }
@@ -505,6 +529,7 @@ mod tests {
             ]),
             personal_spells: vec![],
             map_label: None,
+            element: None,
             loadout: LoadoutDef::default(),
         }
     }
@@ -598,6 +623,7 @@ mod tests {
             carried: Vec::new(),
             raider: false,
             mount: Mount::default(),
+            element: None,
         };
         assert_eq!(unit, Ok(expected));
     }
@@ -609,6 +635,39 @@ mod tests {
         def.map_label = Some("Xy".into());
         let unit = Unit::from_character(UnitId(0), &def, &classes, Faction::Player, POS);
         assert_eq!(unit.map(|u| u.map_label), Ok("Xy".to_owned()));
+    }
+
+    /// 1441: only the character `lead` is the lead, lord or not.
+    #[test]
+    fn only_the_lead_character_is_the_lead() {
+        let classes = table(vec![class("brigand")]);
+        let mut def = character("brigand");
+        let unit = |def: &CharacterDef| {
+            Unit::from_character(UnitId(0), def, &classes, Faction::Player, POS)
+                .map(|u| u.is_the_lead())
+        };
+        assert_eq!(unit(&def), Ok(false));
+        def.id = CharacterId(crate::lead::LEAD_ID.into());
+        assert_eq!(unit(&def), Ok(true));
+        let generic = Unit::generic(
+            UnitId(1),
+            &ClassId("brigand".into()),
+            &classes,
+            1,
+            Faction::Player,
+            POS,
+        );
+        assert_eq!(generic.map(|u| u.is_the_lead()), Ok(false));
+    }
+
+    /// 1441: a named character brings its innate element.
+    #[test]
+    fn from_character_brings_its_element() {
+        let classes = table(vec![class("brigand")]);
+        let mut def = character("brigand");
+        def.element = Some(Element::Oil);
+        let unit = Unit::from_character(UnitId(0), &def, &classes, Faction::Player, POS);
+        assert_eq!(unit.map(|u| u.element), Ok(Some(Element::Oil)));
     }
 
     #[test]
@@ -728,6 +787,7 @@ mod tests {
             carried: Vec::new(),
             raider: false,
             mount: Mount::default(),
+            element: None,
         };
         assert_eq!(unit, Ok(expected));
     }

@@ -247,6 +247,7 @@ fn ellery_panel(armed: bool) -> PanelUnitView {
         ("--", "--", "--")
     };
     PanelUnitView {
+        element: None,
         name: "Ellery".to_owned(),
         faction: Faction::Player,
         class_level: "Exile  Lv 1".to_owned(),
@@ -1028,4 +1029,27 @@ fn the_picture_look_has_the_cursor_on_the_unit_menu_and_the_hp_gauge() {
         sprites_of(&buf, "ui/hand.png").is_empty(),
         "no hand in the glyph look"
     );
+}
+
+/// 1441: a unit's element after its faction, on the faction's line.
+#[test]
+fn the_panel_shows_a_units_element_after_its_faction() {
+    let element = Some(("Element".to_owned(), "Lightning".to_owned()));
+    let buf = panel_with(PanelUnitView {
+        element,
+        ..ellery_panel(true)
+    });
+    let row = panel_row(&buf, UNIT_ROW + 3);
+    assert!(row.starts_with("Player  Element Lightning"), "{row:?}");
+    insta::assert_snapshot!("panel_with_an_element", panel_text(&buf));
+    // A long name is cut where the panel's text ends, its border kept.
+    let long = Some(("Element".to_owned(), "x".repeat(40)));
+    let buf = panel_with(PanelUnitView {
+        element: long,
+        ..ellery_panel(true)
+    });
+    let end = TEXT_X + i32::try_from(TEXT_W).unwrap();
+    let after = buf.get(end, UNIT_ROW + 3).map(|c| c.glyph);
+    assert_ne!(after, Some('x'));
+    assert_eq!(buf.get(end - 1, UNIT_ROW + 3).map(|c| c.glyph), Some('x'));
 }

@@ -47,6 +47,10 @@
 //   PushAround (the units around pushed 1 tile away), Spread(element)
 //   (the units around marked with it). No effects: the mark is only used
 //   up. A pair not listed doesn't react: the new mark replaces the old.
+// lead_switch: when the lead may change its element (ticket 1441, magic.md
+//   "The lead picks one"): BeforeBattle (in Preparations, or before the
+//   first action of a battle without them) or DuringBattle (also in any
+//   Player Phase, before the lead acts).
 (
     ground: "foot",
     states: [
@@ -119,4 +123,5 @@
             (pair: (Wind, Oil), id: "swirl", effects: [Spread(Oil)]),
         ],
     )),
+    lead_switch: BeforeBattle,
 )

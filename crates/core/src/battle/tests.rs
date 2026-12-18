@@ -934,6 +934,7 @@ pub(crate) fn item(id: &str) -> ItemId {
 
 pub(crate) fn unit(id: u32, faction: Faction, pos: Pos) -> Unit {
     let u = Unit {
+        element: None,
         id: UnitId(id),
         character: None,
         name: format!("u{id}"),
@@ -3552,6 +3553,7 @@ mod art;
 mod beast;
 mod bots;
 mod elements;
+mod innate;
 mod kegs;
 mod marks;
 mod mount;

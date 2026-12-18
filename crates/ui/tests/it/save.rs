@@ -4,7 +4,7 @@
 //! storage is the Harness's `MemoryStorage`, carried from one launch to the
 //! next.
 
-use crate::support::state as battle;
+use crate::support::{pick_element, state as battle};
 use insta::assert_snapshot;
 use trpg_core::{Campaign, Command, GameMode, Pos, SAVE_VERSION, SaveFile, UnitAction, UnitId};
 use trpg_ui::ShuyiCtx;
@@ -91,6 +91,7 @@ fn skip_scene(h: &mut Harness) {
     }
     assert_eq!(h.top_screen(), "dialogue");
     h.keys("d f");
+    pick_element(h);
 }
 
 /// Wins the test battle and plays on to "Save your progress?".

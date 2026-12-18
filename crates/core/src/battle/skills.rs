@@ -309,6 +309,7 @@ impl BattleState {
             }
             if let Some(w) = a.weapon.as_mut() {
                 art.effect.apply(w, &mut a_bonus.combat, d.stats.hp);
+                strike_with_own_element(w, attacker);
             }
             // Pack Hunt: the user's side next to the target, the user aside.
             let allies = self
@@ -860,5 +861,14 @@ impl BattleState {
                 events.push(Event::EffectExpired { unit: u.id, source });
             }
         }
+    }
+}
+
+/// An art's strikes take the striker's innate element, if it has one
+/// (`magic.md`, *Who carries which element*, 1441); its plain attacks
+/// keep the weapon's.
+pub(super) fn strike_with_own_element(weapon: &mut crate::combat::WeaponStats, unit: &Unit) {
+    if let Some(element) = unit.element {
+        weapon.element = element;
     }
 }

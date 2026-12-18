@@ -314,6 +314,29 @@ fn info_screen_snapshot() {
     assert_snapshot!(snap(&render(&s, &c), &c, ABOVE_HELP_BAR));
 }
 
+/// 1441: the Quick Battle's test mage given Water: her info screen shows
+/// it under her class's tags, and the side panel after her side.
+#[test]
+fn an_info_screen_with_an_element_snapshot() {
+    let mut c = ctx();
+    let content = &c.game.content;
+    let def = &content.battles[super::QUICK_BATTLE];
+    let lead = c.game.lead.clone();
+    let campaign = trpg_content::battle_campaign(content, def, trpg_core::GameMode::Classic, lead);
+    let mut setup = campaign.battle_setup(def, &content.tables());
+    for u in &mut setup.units {
+        if u.character.as_ref().is_some_and(|id| id.0 == "test_mage") {
+            u.element = Some(trpg_core::Element::Water);
+        }
+    }
+    let mut s = super::BattleScreen::new(trpg_core::BattleState::new(setup).0);
+    s.cursor.jump(Pos::new(3, 6));
+    press(&mut s, &mut c, &[Action::Info]);
+    let element = s.view(&c).info.and_then(|i| i.element);
+    assert_eq!(element, Some(("Element".into(), "Water".into())));
+    assert_snapshot!(snap(&render(&s, &c), &c, ABOVE_HELP_BAR));
+}
+
 /// 1303: an unnamed enemy's info screen draws the shared soldier face
 /// (here a copy of a test portrait), not the placeholder label.
 #[test]

@@ -344,6 +344,18 @@ mod tests {
                 }),
             ),
             attack("force", "Force", Element::None, [6, 80, 5], 8, None),
+            // The new vows (1441, `magic.md`, *The new vows*).
+            attack("tide", "Tide", Element::Water, [3, 100, 0], 10, None),
+            attack(
+                "thunder",
+                "Thunder",
+                Element::Lightning,
+                [6, 75, 10],
+                8,
+                None,
+            ),
+            attack("gust", "Gust", Element::Wind, [3, 90, 0], 8, None),
+            attack("slick", "Slick", Element::Oil, [2, 95, 0], 8, None),
             heal("heal", "Heal", 10, 8),
             heal("mend", "Mend", 20, 4),
         ];

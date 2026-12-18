@@ -422,6 +422,7 @@ fn skills() -> SkillTable {
 
 fn unit(id: u32, faction: Faction, pos: Pos) -> Unit {
     let u = Unit {
+        element: None,
         id: UnitId(id),
         character: None,
         name: format!("u{id}"),

@@ -132,6 +132,7 @@ fn def() -> BattleDef {
             units: vec![UnitId(5)],
         }],
         music: BattleMusic::Pool("skirmish".into()),
+        elements: Vec::new(),
         seed: 3,
         ..testing::battle("test")
     }
@@ -813,4 +814,47 @@ fn a_scene_join_adds_a_character_to_the_army_once() {
     assert!(!game.joins_in_scene(cal));
     assert!(!game.joins_in_scene(unit(94, Faction::Player, p(0, 0))));
     assert_eq!(game.roster.len(), 4);
+}
+
+/// 1441: the lead picks from the battle's elements (all six when it
+/// names none), and must pick when it has none of them.
+#[test]
+fn the_lead_picks_from_the_battles_elements() {
+    use crate::magic::Element::{Fire, Ice, Oil, Water, Wind};
+    let mut ford = def();
+    assert_eq!(ford.lead_choices(), crate::magic::Element::SIX);
+    ford.elements = vec![Oil, Water, Fire];
+    // In the six's order, whatever the file's.
+    assert_eq!(ford.lead_choices(), [Fire, Water, Oil]);
+    assert!(ford.lead_must_pick(None));
+    assert!(ford.lead_must_pick(Some(Ice)));
+    assert!(!ford.lead_must_pick(Some(Water)));
+    // The last pick stays: the roster's unit brings it to the next battle.
+    let mut camp = campaign(GameMode::Classic);
+    let ann = c("ann");
+    if let Some(u) = camp
+        .roster
+        .iter_mut()
+        .find(|u| u.character.as_ref() == Some(&ann))
+    {
+        u.element = Some(Wind);
+    }
+    let units = camp.battle_setup(&ford, &tables()).units;
+    let fielded = units.iter().find(|u| u.character.as_ref() == Some(&ann));
+    assert_eq!(fielded.and_then(|u| u.element), Some(Wind));
+    // The lead fields with the battle's first element while it has none of
+    // them; with one of them, it keeps it.
+    let lead = c(LEAD_ID);
+    ford.player_slots[0].character = lead.clone();
+    camp.roster[0].character = Some(lead.clone());
+    let fields_with = |camp: &Campaign| {
+        let units = camp.battle_setup(&ford, &tables()).units;
+        let unit = units.iter().find(|u| u.character.as_ref() == Some(&lead));
+        unit.and_then(|u| u.element)
+    };
+    assert_eq!(fields_with(&camp), Some(Fire));
+    camp.roster[0].element = Some(Oil);
+    assert_eq!(fields_with(&camp), Some(Oil));
+    camp.roster[0].element = Some(Wind);
+    assert_eq!(fields_with(&camp), Some(Fire));
 }
