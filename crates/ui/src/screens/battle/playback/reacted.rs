@@ -113,7 +113,7 @@ impl Playback {
     }
 
     /// The reaction playing on unit `id` now, on the map: from its
-    /// strike's impact for [`REACTION_S`].
+    /// strike's impact for [`REACTION_MS`].
     pub fn reaction_on(&self, id: UnitId) -> Option<ReactionView> {
         self.reactions.iter().rev().find_map(|r| {
             let since = self.t - self.impact(r)?;
