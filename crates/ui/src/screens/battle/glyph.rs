@@ -410,6 +410,7 @@ fn paint_reaction_names(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
         let rise = i32::try_from(shown).unwrap_or(0) * REACTION_RISE_PX
             / i32::try_from(super::playback::reacted::REACTION_MS).unwrap_or(1);
         let style = GlyphStyle::new(0, i8::try_from(-rise).unwrap_or(0), true);
+        // check-text: not a data name (the reaction's name, already in the player's language)
         let cells = buf.print(tile.x, y, &r.name, fg, bg);
         for x in tile.x..tile.x + i32::from(cells) {
             buf.set_glyph_style(x, y, style);

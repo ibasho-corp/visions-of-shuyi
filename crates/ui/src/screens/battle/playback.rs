@@ -690,6 +690,7 @@ pub fn result_text(words: Words<'_>, strike: &Strike, reacted: Option<&Reacted>)
         } else {
             "battle.playback.reacted"
         };
+        // check-text: not a data name (the reaction's name, already in the player's language)
         return words.text_with(key, &[("name", &r.name), ("n", &strike.damage)]);
     }
     let key = match (strike.hit, strike.crit, strike.healed) {

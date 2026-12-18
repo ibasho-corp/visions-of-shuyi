@@ -122,6 +122,7 @@ impl Playback {
             let ms = (since * 1000.0) as u64;
             playing.then(|| ReactionView {
                 id: r.id.clone(),
+                // check-text: not a data name (the reaction's name, already in the player's language)
                 name: r.name.clone(),
                 element: r.hit,
                 ms,
