@@ -1032,12 +1032,12 @@ fn the_picture_look_has_the_cursor_on_the_unit_menu_and_the_hp_gauge() {
 }
 
 /// The line of an element named `name`, Lightning's.
-fn lightning_line(name: &str) -> Option<ElementLineView> {
-    Some(ElementLineView {
+fn lightning_line(name: &str) -> ElementLineView {
+    ElementLineView {
         element: trpg_core::Element::Lightning,
         label: "Element".to_owned(),
         name: name.to_owned(),
-    })
+    }
 }
 
 /// 1441: a unit's element after its faction, on the faction's line; 1537:
@@ -1046,13 +1046,13 @@ fn lightning_line(name: &str) -> Option<ElementLineView> {
 #[test]
 fn the_panel_shows_a_units_element_after_its_faction() {
     let buf = panel_with(PanelUnitView {
-        element: lightning_line("Wind"),
+        element: Some(lightning_line("Wind")),
         ..ellery_panel(true)
     });
     let row = panel_row(&buf, UNIT_ROW + 3);
     assert!(row.starts_with("Player  Element Wind ■"), "{row:?}");
     let buf = panel_with(PanelUnitView {
-        element: lightning_line("Lightning"),
+        element: Some(lightning_line("Lightning")),
         ..ellery_panel(true)
     });
     let row = panel_row(&buf, UNIT_ROW + 3);
@@ -1063,7 +1063,7 @@ fn the_panel_shows_a_units_element_after_its_faction() {
     insta::assert_snapshot!("panel_with_an_element", panel_text(&buf));
     // A long name is cut where the panel's text ends, its border kept,
     // and has no room for the mark.
-    let long = lightning_line(&"x".repeat(40));
+    let long = Some(lightning_line(&"x".repeat(40)));
     let buf = panel_with(PanelUnitView {
         element: long,
         ..ellery_panel(true)
