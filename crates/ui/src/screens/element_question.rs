@@ -1,4 +1,4 @@
-//! "Pick Ellery's element for this battle.", asked before a battle with no
+//! "Choose your element for this battle.", asked before a battle with no
 //! Preparations when the lead has none of the battle's elements: Chapter
 //! 1's (ticket 1441, `magic.md`, *The lead picks one*). The answer goes
 //! on the battle's setup, as Preparations' line puts it there.
@@ -26,8 +26,6 @@ pub const QUESTION: &str = "element_question.question";
 /// it can't be backed out of (no Cancel: the battle needs the answer).
 #[derive(Debug, Clone)]
 pub struct ElementQuestionScreen {
-    /// The lead's name, in the question.
-    who: String,
     menu: Menu<Element>,
 }
 
@@ -36,15 +34,14 @@ impl ElementQuestionScreen {
     /// Name reported by [`Screen::name`].
     pub const NAME: &'static str = "element_question";
 
-    /// The question for the lead called `who`, offering `choices` in
-    /// order, labelled in `ctx`'s language.
-    pub fn new(ctx: &Ctx, who: &str, choices: &[Element]) -> Self {
+    /// The question offering `choices` in order, labelled in `ctx`'s
+    /// language.
+    pub fn new(ctx: &Ctx, choices: &[Element]) -> Self {
         let items = choices
             .iter()
             .map(|&e| MenuItem::new(element_name(ctx.words(), e)).with_value(e))
             .collect();
         Self {
-            who: who.to_owned(),
             menu: Menu::new(items),
         }
     }
@@ -53,7 +50,7 @@ impl ElementQuestionScreen {
     /// question, the elements, and the help line.
     pub fn view(&self, ctx: &Ctx) -> SavePromptView {
         SavePromptView {
-            question: ctx.text_with(QUESTION, &[("who", &self.who)]),
+            question: ctx.text(QUESTION).to_owned(),
             menu: self.menu.view(),
             help: ctx.text_styled("element_question.help", &[]),
         }

@@ -822,15 +822,14 @@ impl FlowScreen {
             let screen = PreparationsScreen::new(fight.prep.clone(), self.can_leave)
                 .with_lead_choices(choices);
             self.show(Stage::Preparations, Box::new(screen));
-        } else if let Some(lead) = lead_of(&fight.prep.setup)
+        } else if lead_of(&fight.prep.setup).is_some()
             && !fight.picked
             && self.campaign.as_ref().is_some_and(|c| {
                 let id = trpg_core::CharacterId(LEAD_ID.into());
                 fight.def.lead_must_pick(c.member(&id).and_then(|u| u.element))
             })
         {
-            let who = ctx.words().unit(lead).to_owned();
-            let screen = ElementQuestionScreen::new(ctx, &who, &choices);
+            let screen = ElementQuestionScreen::new(ctx, &choices);
             self.show(Stage::LeadElement, Box::new(screen));
         } else {
             self.fight();

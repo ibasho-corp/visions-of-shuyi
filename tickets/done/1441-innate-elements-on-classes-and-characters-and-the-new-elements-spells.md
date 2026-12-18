@@ -5,10 +5,10 @@ type: feature
 milestone: Post–Chapter 1
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
-status: todo
+status: done
 blocked_by: ["1091", "1442"]
 nick_input: answer-first
-completed:
+completed: 2026-12-17
 ---
 
 # 1441 — Innate elements on characters, the lead's pick, and the new vows
@@ -137,5 +137,86 @@ element and arts ~120, the defense ~60, the lead's pick and its setting
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+**What was done.**
+- `Unit::element` and `CharacterDef::element` (`characters.ron`'s
+  `element: Some(Fire)`); the content check refuses an unknown element
+  (the RON loader names it) and `Some(None)`. The cast and the four
+  bosses carry 1442's elements (Hedda as `shieldbearer`; Oriel isn't in
+  the data yet). The lead has none in the data: it picks.
+- A Combat Art's strikes take the striker's element (the combat, Line
+  Pierce's, an area art's and the Overwatch shot); Chain Strike's allies
+  strike with their own weapons; plain attacks keep the weapon's
+  element. `clash` now takes the elements each side strikes with
+  instead of reading the equipped weapon again.
+- The own-element defense in the combat maths
+  (`CombatantInput::affinity_to`), so the forecast and the result agree:
+  `Resist`, unless the class absorbs it; no mark and no pair reaction;
+  the tile still reacts.
+- The lead's pick: `Command::PickElement` (free), allowed by
+  `elements.ron`'s `lead_switch` (`BeforeBattle`: before anything has
+  happened in turn 1; `DuringBattle`: any Player Phase before the lead
+  acts, the setting for Nick's "C"). A battle file's `elements: [...]`
+  are the choices (all six if left out, as every built battle today:
+  1444 fills them in). `Campaign::battle_setup` fields a lead without
+  one of the battle's elements with the first; Preparations' Fight! tab
+  has the line (Down, then Left/Right); a battle with no Preparations
+  whose army's lead has none of its elements asks first
+  (`ElementQuestionScreen`, no Cancel), once per battle, restarts
+  included. The pick carries back to the roster, so the save keeps it.
+- The four vows in `spells.ron`, in no class list.
+- The element's line: the unit info screen (under the tags; the
+  Playdate's third page) and the side panel (after the side's name).
+
+**Deviations.**
+- Step 3 named `Unit::combat_input`; the art's element is set where the
+  battle knows the art (`fighters`), not in `combat_input`.
+- The question before Chapter 1's battle comes before the battle starts
+  (after the chapter's scene), not inside the battle: the same path
+  Preparations uses. `Command::PickElement` stays for a future switch
+  during battle.
+- The question's title has no name in it ("Choose your element for this
+  battle."), so engine#3257's question screen covers it (1418 has a
+  dated line).
+- 1444 has a dated line about the battle files' `elements`.
+
+**Act 1's bands** (`cargo xtask playtest <battle> --bot all`, 100 tries;
+main's from its last full Playtest run, 50189548895; success rates
+casual / normal / hardcore). The replay fixtures and the bots' lines
+were re-recorded: the lead now fights with an element and arts mark.
+
+| Battle | main | this branch | Moved |
+| ------ | ---- | ----------- | ----- |
+| ch01 | 47 / 45 / 57 | 43 / 38 / 41 | normal below 50–75, hardcore now maybe below |
+| ch02 | 42 / 48 / 82 | 43 / 45 / 75 | hardcore back inside 50–75 |
+| ch03 | 46 / 58 / 46 | 50 / 61 / 65 | hardcore now inside |
+| aldwater | 98 / 93 / 90 | 98 / 84 / 91 | inside |
+| ch04 | 47 / 40 / 35 | 56 / 48 / 51 | hardcore now inside, casual maybe above |
+| salt_road | 99 / 75 / 86 | 99 / 78 / 90 | inside |
+| ch05 | 52 / 42 / 41 | 42 / 40 / 33 | hardcore further below 50–75 |
+
+(main's ch03 played 50 tries: 23, 29, 23 of 50.) 1444 rebalances Act 1
+around the elements.
+
+GDD: Part 5, *Who carries which element* and the elements' Status
+updated (the private pull request).
+
+### For the Act 1 playtest (1064)
+
+- *The agent's starting rule*: the own-element halving holds for an
+  art's **physical** strike too (Tamsin's Fire Unhorse on Red Harl does
+  half), while class affinities still meet only spells (the design's
+  "Physical attacks ignore affinities").
+- *The agent's starting rule*: an own-element hit, like an absorbed
+  one, never reacts with a mark already there (a Fire unit on wet
+  ground hit by Fire: no vaporize; the tile still steams).
+- *The agent's starting rule*: own element `Resist` beats a class's
+  `Weak` to it (the stronger defense applies).
+- *The agent's starting rule*: a lead whose element the battle doesn't
+  offer starts on the battle's first one (Fire while every battle offers
+  all six), in Preparations and in the question; the question starts
+  on it too.
+- *The agent's starting rule*: the bots never pick; they field the lead
+  with that first element.
+- The Preparations line (Fight! tab, Down then Left/Right) and the
+  question's wording are the agent's; how often arts now mark and react,
+  and how the own-element defense feels, are to judge by playing.

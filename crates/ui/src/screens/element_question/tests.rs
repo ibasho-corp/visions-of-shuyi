@@ -8,7 +8,7 @@ use crate::screen::tests::ctx;
 use crate::screens::popped_with;
 
 fn question() -> ElementQuestionScreen {
-    ElementQuestionScreen::new(&ctx(), "Ellery", &[Fire, Water, Oil])
+    ElementQuestionScreen::new(&ctx(), &[Fire, Water, Oil])
 }
 
 fn update(s: &mut ElementQuestionScreen, actions: &[Action]) -> Transition {
@@ -23,7 +23,7 @@ fn it_pops_with_the_element_picked() {
     let c = ctx();
     let s = question();
     let view = s.view(&c);
-    assert_eq!(view.question, "Pick Ellery's element for this battle.");
+    assert_eq!(view.question, "Choose your element for this battle.");
     let labels: Vec<_> = view
         .menu
         .items

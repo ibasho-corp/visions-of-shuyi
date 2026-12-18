@@ -1633,7 +1633,7 @@
     (key: "voices_question.yes", source: "Yes", text: "YES"),
     (key: "voices_question.no", source: "No", text: "NO"),
     (key: "voices_question.help", source: "{Cursor} choose · {Confirm} select · {Cancel} back", text: "{Cursor} CHOOSE · {Confirm} SELECT · {Cancel} BACK"),
-    (key: "element_question.question", source: "Pick {who}'s element for this battle.", text: "PICK {who}'S ELEMENT FOR THIS BATTLE."),
+    (key: "element_question.question", source: "Choose your element for this battle.", text: "CHOOSE YOUR ELEMENT FOR THIS BATTLE."),
     (key: "element_question.help", source: "{Cursor} choose · {Confirm} select", text: "{Cursor} CHOOSE · {Confirm} SELECT"),
     (key: "save.answer.no", source: "No", text: "NO"),
     (key: "save.answer.yes", source: "Yes", text: "YES"),

@@ -173,7 +173,7 @@
     "voices_question.no": "No",
     "voices_question.help": "{Cursor} choose · {Confirm} select · {Cancel} back",
     // The lead's element before a battle with no Preparations (1441).
-    "element_question.question": "Pick {who}'s element for this battle.",
+    "element_question.question": "Choose your element for this battle.",
     "element_question.help": "{Cursor} choose · {Confirm} select",
 
     // The save slots, for saving and loading.

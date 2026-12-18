@@ -6,434 +6,433 @@
     // Line 1 (seed 1): Some(Victory) on turn 3; lost: []
     [
         // Turn 1
-        Act(unit:(7),dest:(x:5,y:4),action:Attack(target:(10),slot:0,active:None,art:None)),
         Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
-        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(2),dest:(x:4,y:8),action:UseSkill(skill:("brace"),target:None)),
+        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(2),dest:(x:4,y:7),action:UseSkill(skill:("brace"),target:None)),
+        Act(unit:(5),dest:(x:0,y:6),action:Wait),
+        Act(unit:(7),dest:(x:3,y:3),action:Wait),
         Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
         MoveAfter(unit:(4),to:Some((x:4,y:3))),
-        Act(unit:(5),dest:(x:4,y:4),action:UseItem(pack_index:1,target:(7))),
+        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:None)),
         EndPhase,
         // Turn 2
         Act(unit:(6),dest:(x:6,y:2),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
-        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:None)),
-        Act(unit:(4),dest:(x:7,y:5),action:Attack(target:(13),slot:0,active:None,art:Some(("pinning_shot")))),
-        Act(unit:(5),dest:(x:8,y:3),action:UseSkill(skill:("sanctuary"),target:None)),
-        Act(unit:(7),dest:(x:5,y:6),action:UseItem(pack_index:0,target:(7))),
+        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:Some(("guard_break")))),
+        Act(unit:(4),dest:(x:7,y:5),action:Attack(target:(13),slot:0,active:None,art:Some(("rending_arrow")))),
         Act(unit:(3),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
-        Act(unit:(2),dest:(x:5,y:5),action:Wait),
+        Act(unit:(2),dest:(x:7,y:6),action:UseItem(pack_index:2,target:(4))),
+        Act(unit:(7),dest:(x:6,y:3),action:UseItem(pack_index:0,target:(6))),
+        Act(unit:(5),dest:(x:4,y:5),action:Wait),
         EndPhase,
         // Turn 3
         Act(unit:(1),dest:(x:9,y:4),action:Attack(target:(13),slot:0,active:None,art:None)),
     ],
-    // Line 2 (seed 2): Some(Victory) on turn 2; lost: []
+    // Line 2 (seed 2): Some(Victory) on turn 3; lost: []
     [
         // Turn 1
         Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
-        Act(unit:(4),dest:(x:4,y:4),action:Attack(target:(10),slot:0,active:None,art:Some(("pinning_shot")))),
-        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
-        EndPhase,
-        // Turn 2
-        Act(unit:(4),dest:(x:4,y:4),action:Attack(target:(9),slot:0,active:None,art:Some(("close_shot")))),
-        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:None)),
-        Act(unit:(6),dest:(x:8,y:5),action:Cast(spell:("frost"),target:Unit((13)),active:Some(("overcast")))),
-        Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(9),slot:1,active:None,art:None)),
-        EndPhase,
-    ],
-    // Line 3 (seed 3): Some(Victory) on turn 2; lost: []
-    [
-        // Turn 1
-        Act(unit:(1),dest:(x:3,y:7),action:UseSkill(skill:("inspire"),target:None)),
-        Act(unit:(6),dest:(x:6,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
-        Act(unit:(3),dest:(x:6,y:6),action:UseItem(pack_index:1,target:(6))),
-        Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("unhorse")))),
+        Act(unit:(7),dest:(x:5,y:4),action:Attack(target:(10),slot:0,active:Some(("keen_edge")),art:None)),
+        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
         Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
         MoveAfter(unit:(4),to:Some((x:4,y:3))),
+        Act(unit:(5),dest:(x:4,y:4),action:Cast(spell:("heal"),target:Unit((7)),active:None)),
         EndPhase,
         // Turn 2
-        Act(unit:(6),dest:(x:7,y:4),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
-        Act(unit:(4),dest:(x:3,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
+        Act(unit:(6),dest:(x:6,y:2),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
+        Act(unit:(2),dest:(x:5,y:5),action:UseItem(pack_index:2,target:(7))),
+        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:None)),
+        Act(unit:(3),dest:(x:7,y:4),action:UseItem(pack_index:1,target:(1))),
+        Act(unit:(4),dest:(x:7,y:5),action:Attack(target:(13),slot:0,active:None,art:Some(("pinning_shot")))),
+        Act(unit:(5),dest:(x:7,y:3),action:Cast(spell:("vigil_light"),target:Unit((4)),active:None)),
+        Act(unit:(7),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
+        EndPhase,
+        // Turn 3
+        Act(unit:(1),dest:(x:9,y:4),action:Attack(target:(13),slot:0,active:None,art:None)),
+    ],
+    // Line 3 (seed 3): Some(Victory) on turn 3; lost: []
+    [
+        // Turn 1
+        Act(unit:(6),dest:(x:5,y:6),action:Cast(spell:("frost"),target:Unit((11)),active:Some(("overcast")))),
+        Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("unhorse")))),
+        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:Some(("unhorse")))),
+        EndPhase,
+        // Turn 2
+        Act(unit:(6),dest:(x:7,y:5),action:Cast(spell:("fire"),target:Unit((12)),active:None)),
+        Act(unit:(4),dest:(x:7,y:4),action:Attack(target:(14),slot:0,active:None,art:Some(("pinning_shot")))),
+        Act(unit:(3),dest:(x:8,y:2),action:Attack(target:(14),slot:0,active:None,art:Some(("unhorse")))),
+        Act(unit:(7),dest:(x:7,y:6),action:UseItem(pack_index:0,target:(6))),
+        Act(unit:(1),dest:(x:0,y:4),action:UseSkill(skill:("inspire"),target:None)),
+        Act(unit:(2),dest:(x:8,y:5),action:Attack(target:(13),slot:1,active:None,art:Some(("unhorse")))),
+        Act(unit:(5),dest:(x:6,y:4),action:Wait),
+        EndPhase,
+        // Turn 3
+        Act(unit:(6),dest:(x:9,y:5),action:Cast(spell:("frost"),target:Unit((13)),active:None)),
     ],
     // Line 4 (seed 4): Some(Victory) on turn 2; lost: []
     [
         // Turn 1
+        Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("line_pierce")))),
+        Act(unit:(3),dest:(x:4,y:1),action:Wait),
+        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:None,art:Some(("pinning_shot")))),
         Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
-        Act(unit:(1),dest:(x:5,y:4),action:UseSkill(skill:("inspire"),target:None)),
-        Act(unit:(2),dest:(x:6,y:5),action:Attack(target:(10),slot:1,active:None,art:Some(("unhorse")))),
-        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
-        MoveAfter(unit:(4),to:Some((x:4,y:3))),
-        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:None)),
+        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(7),dest:(x:2,y:10),action:Wait),
+        Act(unit:(5),dest:(x:4,y:5),action:Wait),
         EndPhase,
         // Turn 2
-        Act(unit:(6),dest:(x:6,y:2),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
-        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:None)),
-        Act(unit:(7),dest:(x:7,y:6),action:Attack(target:(14),slot:0,active:Some(("keen_edge")),art:None)),
-        Act(unit:(2),dest:(x:8,y:5),action:Attack(target:(13),slot:1,active:None,art:Some(("unhorse")))),
-        Act(unit:(4),dest:(x:7,y:5),action:Attack(target:(13),slot:0,active:Some(("vault")),art:None)),
+        Act(unit:(6),dest:(x:7,y:5),action:Cast(spell:("fire"),target:Unit((12)),active:None)),
+        Act(unit:(1),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:Some(("guard_break")))),
     ],
-    // Line 5 (seed 5): Some(Victory) on turn 3; lost: []
+    // Line 5 (seed 5): Some(Victory) on turn 2; lost: []
     [
         // Turn 1
-        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
-        Act(unit:(4),dest:(x:5,y:4),action:Attack(target:(10),slot:0,active:None,art:Some(("close_shot")))),
-        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(6),dest:(x:6,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
+        Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:None)),
+        Act(unit:(5),dest:(x:4,y:5),action:Cast(spell:("vigil_light"),target:Unit((6)),active:None)),
+        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
+        MoveAfter(unit:(4),to:Some((x:4,y:3))),
+        Act(unit:(1),dest:(x:5,y:3),action:UseSkill(skill:("inspire"),target:None)),
         Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:None)),
-        Act(unit:(7),dest:(x:4,y:4),action:UseItem(pack_index:2,target:(4))),
-        Act(unit:(2),dest:(x:0,y:4),action:UseSkill(skill:("brace"),target:None)),
+        Act(unit:(7),dest:(x:6,y:4),action:UseItem(pack_index:1,target:(6))),
         EndPhase,
         // Turn 2
-        Act(unit:(6),dest:(x:6,y:2),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
-        Act(unit:(2),dest:(x:0,y:3),action:UseSkill(skill:("brace"),target:None)),
-        Act(unit:(3),dest:(x:5,y:1),action:UseItem(pack_index:1,target:(3))),
-        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:Some(("guard_break")))),
-        Act(unit:(7),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
-        Act(unit:(4),dest:(x:8,y:3),action:Wait),
-        Act(unit:(5),dest:(x:6,y:4),action:Cast(spell:("vigil_light"),target:Unit((1)),active:None)),
-        EndPhase,
-        // Turn 3
-        Act(unit:(6),dest:(x:7,y:5),action:Cast(spell:("frost"),target:Unit((13)),active:None)),
+        Act(unit:(6),dest:(x:7,y:1),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
+        Act(unit:(1),dest:(x:7,y:3),action:Attack(target:(14),slot:0,active:None,art:Some(("guard_break")))),
     ],
     // Line 6 (seed 6): Some(Victory) on turn 2; lost: []
     [
         // Turn 1
-        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
-        Act(unit:(4),dest:(x:4,y:4),action:Attack(target:(10),slot:0,active:None,art:None)),
+        Act(unit:(6),dest:(x:6,y:7),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
+        Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("line_pierce")))),
+        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
         EndPhase,
         // Turn 2
-        Act(unit:(6),dest:(x:8,y:4),action:Cast(spell:("frost"),target:Unit((13)),active:Some(("overcast")))),
-        Act(unit:(4),dest:(x:4,y:9),action:UseItem(pack_index:0,target:(4))),
-        Act(unit:(1),dest:(x:7,y:5),action:Attack(target:(12),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(2),dest:(x:3,y:3),action:Attack(target:(10),slot:1,active:None,art:Some(("unhorse")))),
-        Act(unit:(7),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:Some(("keen_edge")),art:None)),
+        Act(unit:(6),dest:(x:8,y:4),action:Cast(spell:("frost"),target:Unit((12)),active:None)),
+        Act(unit:(1),dest:(x:8,y:5),action:Attack(target:(13),slot:1,active:None,art:Some(("guard_break")))),
     ],
-    // Line 7 (seed 7): Some(Victory) on turn 3; lost: []
+    // Line 7 (seed 7): Some(Victory) on turn 2; lost: []
     [
         // Turn 1
-        Act(unit:(4),dest:(x:4,y:4),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
-        MoveAfter(unit:(4),to:Some((x:4,y:5))),
         Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
-        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(10),slot:1,active:None,art:Some(("riposte")))),
-        Act(unit:(7),dest:(x:5,y:4),action:Attack(target:(10),slot:0,active:Some(("keen_edge")),art:None)),
-        Act(unit:(2),dest:(x:3,y:6),action:UseSkill(skill:("brace"),target:None)),
-        Act(unit:(5),dest:(x:2,y:7),action:Wait),
-        Act(unit:(3),dest:(x:6,y:6),action:UseItem(pack_index:1,target:(1))),
+        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(10),slot:0,active:None,art:Some(("unhorse")))),
         EndPhase,
         // Turn 2
-        Act(unit:(6),dest:(x:7,y:4),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
-        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:Some(("guard_break")))),
-        Act(unit:(7),dest:(x:8,y:3),action:UseItem(pack_index:0,target:(1))),
-        Act(unit:(2),dest:(x:5,y:7),action:UseSkill(skill:("brace"),target:None)),
-        Act(unit:(4),dest:(x:8,y:6),action:Attack(target:(13),slot:0,active:None,art:Some(("pinning_shot")))),
+        Act(unit:(1),dest:(x:2,y:6),action:UseSkill(skill:("inspire"),target:None)),
+        Act(unit:(6),dest:(x:6,y:2),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
+        Act(unit:(2),dest:(x:7,y:5),action:Attack(target:(12),slot:1,active:None,art:Some(("line_pierce")))),
+        Act(unit:(4),dest:(x:7,y:4),action:Attack(target:(12),slot:0,active:Some(("vault")),art:None)),
+        MoveAfter(unit:(4),to:Some((x:6,y:4))),
+        Act(unit:(7),dest:(x:2,y:7),action:UseItem(pack_index:0,target:(1))),
+        EndPhase,
+    ],
+    // Line 8 (seed 8): Some(Victory) on turn 3; lost: []
+    [
+        // Turn 1
+        Act(unit:(6),dest:(x:3,y:9),action:Cast(spell:("fire"),target:Tile((x:2,y:8)),active:None)),
+        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(11),slot:1,active:None,art:Some(("flowing_cut")))),
+        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:None)),
+        Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("unhorse")))),
+        Equip(unit:(4),equipped:Weapon(0)),
+        EndPhase,
+        // Turn 2
+        Act(unit:(2),dest:(x:7,y:5),action:Attack(target:(12),slot:1,active:None,art:Some(("line_pierce")))),
+        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:None)),
         Act(unit:(3),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
-        Act(unit:(5),dest:(x:7,y:7),action:Cast(spell:("vigil_light"),target:Unit((4)),active:None)),
+        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(9),slot:0,active:None,art:Some(("pinning_shot")))),
+        Equip(unit:(5),equipped:Weapon(0)),
+        Act(unit:(6),dest:(x:2,y:10),action:Cast(spell:("fire"),target:Tile((x:0,y:10)),active:None)),
+        Act(unit:(7),dest:(x:8,y:6),action:UseItem(pack_index:1,target:(3))),
+        Act(unit:(5),dest:(x:6,y:4),action:Cast(spell:("vigil_light"),target:Unit((1)),active:None)),
         EndPhase,
         // Turn 3
-        Act(unit:(1),dest:(x:9,y:4),action:Attack(target:(13),slot:0,active:None,art:None)),
-    ],
-    // Line 8 (seed 8): Some(Victory) on turn 2; lost: []
-    [
-        // Turn 1
-        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
-        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
-        MoveAfter(unit:(4),to:Some((x:4,y:3))),
-        Act(unit:(3),dest:(x:2,y:4),action:Wait),
-        EndPhase,
-        // Turn 2
-        Act(unit:(6),dest:(x:8,y:4),action:Cast(spell:("frost"),target:Unit((12)),active:Some(("overcast")))),
-        Act(unit:(1),dest:(x:8,y:5),action:Attack(target:(13),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(9),slot:1,active:None,art:None)),
-        Act(unit:(4),dest:(x:6,y:2),action:Attack(target:(9),slot:0,active:None,art:Some(("pinning_shot")))),
-        Act(unit:(7),dest:(x:6,y:5),action:Attack(target:(9),slot:0,active:None,art:Some(("guard_break")))),
-        Act(unit:(3),dest:(x:5,y:5),action:UseItem(pack_index:2,target:(2))),
-        Act(unit:(5),dest:(x:4,y:4),action:Wait),
+        Act(unit:(1),dest:(x:7,y:2),action:Attack(target:(9),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(2),dest:(x:6,y:3),action:Attack(target:(9),slot:1,active:None,art:None)),
+        Act(unit:(5),dest:(x:6,y:5),action:Cast(spell:("vigil_light"),target:Unit((2)),active:None)),
+        Act(unit:(4),dest:(x:7,y:1),action:Attack(target:(9),slot:0,active:None,art:Some(("pinning_shot")))),
         EndPhase,
     ],
     // Line 9 (seed 9): Some(Victory) on turn 2; lost: []
     [
         // Turn 1
-        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
-        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(2),dest:(x:4,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("long_thrust")))),
-        EndPhase,
-        // Turn 2
-        Act(unit:(6),dest:(x:8,y:4),action:Cast(spell:("frost"),target:Unit((12)),active:Some(("overcast")))),
-        Act(unit:(1),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
-        Act(unit:(2),dest:(x:6,y:3),action:Attack(target:(9),slot:1,active:None,art:None)),
-        Act(unit:(3),dest:(x:5,y:4),action:Attack(target:(9),slot:0,active:Some(("lance_rush")),art:None)),
-    ],
-    // Line 10 (seed 10): Some(Victory) on turn 2; lost: []
-    [
-        // Turn 1
-        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("fire"),target:Unit((11)),active:None)),
-        Act(unit:(2),dest:(x:5,y:7),action:UseSkill(skill:("brace"),target:None)),
-        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:None,art:Some(("pinning_shot")))),
-        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:None)),
-        EndPhase,
-        // Turn 2
-        Act(unit:(6),dest:(x:6,y:2),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
-        Act(unit:(2),dest:(x:7,y:5),action:Attack(target:(12),slot:1,active:None,art:Some(("line_pierce")))),
-        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:Some(("guard_break")))),
-        Act(unit:(3),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
-    ],
-    // Line 11 (seed 11): Some(Victory) on turn 3; lost: []
-    [
-        // Turn 1
-        Act(unit:(7),dest:(x:3,y:4),action:Wait),
-        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
-        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(2),dest:(x:1,y:3),action:UseSkill(skill:("brace"),target:None)),
-        Act(unit:(4),dest:(x:4,y:4),action:Attack(target:(10),slot:0,active:None,art:None)),
+        Act(unit:(7),dest:(x:6,y:7),action:Attack(target:(11),slot:0,active:None,art:Some(("flowing_cut")))),
+        Act(unit:(6),dest:(x:5,y:4),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
+        Act(unit:(4),dest:(x:5,y:5),action:Attack(target:(10),slot:0,active:None,art:Some(("pinning_shot")))),
+        Act(unit:(1),dest:(x:2,y:6),action:UseSkill(skill:("inspire"),target:None)),
+        Act(unit:(2),dest:(x:6,y:5),action:Attack(target:(10),slot:1,active:None,art:Some(("unhorse")))),
         Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:Some(("unhorse")))),
         EndPhase,
         // Turn 2
-        Act(unit:(6),dest:(x:6,y:2),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
-        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:1,active:None,art:Some(("flowing_cut")))),
-        Act(unit:(3),dest:(x:5,y:1),action:UseItem(pack_index:1,target:(3))),
+        Act(unit:(6),dest:(x:6,y:4),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
+        Act(unit:(4),dest:(x:8,y:6),action:Attack(target:(13),slot:0,active:None,art:Some(("pinning_shot")))),
+        Act(unit:(7),dest:(x:5,y:8),action:UseItem(pack_index:2,target:(7))),
+        Act(unit:(1),dest:(x:7,y:6),action:Attack(target:(14),slot:1,active:None,art:Some(("riposte")))),
+        Act(unit:(2),dest:(x:7,y:5),action:Attack(target:(12),slot:1,active:None,art:Some(("line_pierce")))),
+        Act(unit:(3),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:Some(("unhorse")))),
+        Act(unit:(5),dest:(x:5,y:5),action:Wait),
         EndPhase,
-        // Turn 3
-        Act(unit:(6),dest:(x:7,y:2),action:Cast(spell:("frost"),target:Unit((13)),active:None)),
     ],
-    // Line 12 (seed 12): Some(Victory) on turn 2; lost: []
+    // Line 10 (seed 10): Some(Victory) on turn 3; lost: []
     [
         // Turn 1
-        Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(10),slot:0,active:None,art:Some(("line_pierce")))),
-        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("fire"),target:Unit((11)),active:None)),
-        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
+        Act(unit:(2),dest:(x:6,y:5),action:Attack(target:(10),slot:0,active:None,art:None)),
+        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
         Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
         MoveAfter(unit:(4),to:Some((x:4,y:3))),
         EndPhase,
         // Turn 2
-        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(9),slot:1,active:None,art:Some(("riposte")))),
-        Act(unit:(3),dest:(x:7,y:5),action:UseItem(pack_index:0,target:(1))),
-        Act(unit:(6),dest:(x:8,y:4),action:Cast(spell:("frost"),target:Unit((12)),active:None)),
-        Act(unit:(4),dest:(x:8,y:3),action:Wait),
-        Act(unit:(7),dest:(x:3,y:5),action:Wait),
+        Act(unit:(2),dest:(x:6,y:5),action:Attack(target:(14),slot:0,active:None,art:None)),
+        Act(unit:(6),dest:(x:6,y:2),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
+        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:1,active:None,art:None)),
+        Act(unit:(7),dest:(x:7,y:5),action:Attack(target:(12),slot:0,active:None,art:None)),
+        Act(unit:(4),dest:(x:8,y:3),action:Attack(target:(12),slot:0,active:Some(("vault")),art:None)),
+        MoveAfter(unit:(4),to:Some((x:7,y:3))),
+        Act(unit:(3),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
+        Act(unit:(5),dest:(x:6,y:4),action:Cast(spell:("vigil_light"),target:Unit((1)),active:None)),
+        EndPhase,
+        // Turn 3
+        Act(unit:(1),dest:(x:9,y:4),action:Attack(target:(13),slot:1,active:None,art:None)),
+        Act(unit:(6),dest:(x:8,y:4),action:Cast(spell:("frost"),target:Unit((13)),active:None)),
+    ],
+    // Line 11 (seed 11): Some(Victory) on turn 2; lost: []
+    [
+        // Turn 1
+        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("fire"),target:Unit((10)),active:Some(("overcast")))),
+        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(11),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(10),slot:0,active:None,art:None)),
+        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
+        MoveAfter(unit:(4),to:Some((x:4,y:3))),
+        EndPhase,
+        // Turn 2
+        Act(unit:(6),dest:(x:6,y:2),action:Cast(spell:("frost"),target:Unit((9)),active:None)),
+        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:1,active:None,art:Some(("guard_break")))),
         Act(unit:(2),dest:(x:8,y:5),action:Attack(target:(13),slot:1,active:None,art:Some(("unhorse")))),
-        Act(unit:(5),dest:(x:6,y:4),action:Wait),
+        Act(unit:(4),dest:(x:7,y:5),action:Attack(target:(13),slot:0,active:Some(("vault")),art:None)),
+    ],
+    // Line 12 (seed 12): Some(Victory) on turn 2; lost: []
+    [
+        // Turn 1
+        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("fire"),target:Unit((10)),active:Some(("overcast")))),
+        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(11),slot:0,active:None,art:Some(("guard_break")))),
+        Act(unit:(7),dest:(x:5,y:4),action:Attack(target:(10),slot:0,active:Some(("keen_edge")),art:None)),
+        EndPhase,
+        // Turn 2
+        Act(unit:(6),dest:(x:8,y:7),action:Cast(spell:("frost"),target:Tile((x:10,y:7)),active:None)),
+        Act(unit:(1),dest:(x:6,y:3),action:Attack(target:(9),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(2),dest:(x:7,y:5),action:Attack(target:(12),slot:1,active:None,art:Some(("line_pierce")))),
+        Act(unit:(7),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:Some(("keen_edge")),art:None)),
+        Act(unit:(3),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
+        Act(unit:(4),dest:(x:7,y:4),action:Wait),
+        Act(unit:(5),dest:(x:5,y:3),action:UseSkill(skill:("sanctuary"),target:None)),
         EndPhase,
     ],
-    // Line 13 (seed 13): Some(Victory) on turn 3; lost: []
+    // Line 13 (seed 13): Some(Victory) on turn 2; lost: []
     [
         // Turn 1
         Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
-        Act(unit:(7),dest:(x:3,y:10),action:Wait),
-        Act(unit:(2),dest:(x:4,y:3),action:UseSkill(skill:("brace"),target:None)),
         Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
-        MoveAfter(unit:(4),to:Some((x:5,y:2))),
-        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:None)),
+        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:Some(("unhorse")))),
+        Act(unit:(2),dest:(x:4,y:4),action:UseSkill(skill:("brace"),target:None)),
         EndPhase,
         // Turn 2
+        Act(unit:(3),dest:(x:8,y:6),action:Attack(target:(12),slot:0,active:Some(("lance_rush")),art:None)),
         Act(unit:(6),dest:(x:6,y:2),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
-        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:1,active:None,art:None)),
-        Act(unit:(5),dest:(x:5,y:4),action:Cast(spell:("vigil_light"),target:Unit((3)),active:None)),
-        Act(unit:(4),dest:(x:7,y:5),action:Attack(target:(12),slot:0,active:None,art:Some(("close_shot")))),
-        Act(unit:(3),dest:(x:8,y:6),action:Attack(target:(12),slot:0,active:None,art:None)),
-        Act(unit:(2),dest:(x:8,y:3),action:Wait),
-        Act(unit:(7),dest:(x:3,y:5),action:Wait),
-        EndPhase,
-        // Turn 3
-        Act(unit:(6),dest:(x:8,y:5),action:Cast(spell:("frost"),target:Unit((13)),active:None)),
+        Act(unit:(2),dest:(x:7,y:5),action:Attack(target:(12),slot:0,active:None,art:Some(("line_pierce")))),
+        Act(unit:(1),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
     ],
     // Line 14 (seed 14): Some(Victory) on turn 2; lost: []
     [
         // Turn 1
-        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
+        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("fire"),target:Unit((11)),active:None)),
+        Act(unit:(4),dest:(x:4,y:4),action:Attack(target:(10),slot:0,active:None,art:Some(("close_shot")))),
+        Act(unit:(5),dest:(x:2,y:1),action:Wait),
         Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:None,art:None)),
-        Equip(unit:(2),equipped:Weapon(0)),
+        Act(unit:(2),dest:(x:6,y:6),action:UseSkill(skill:("brace"),target:None)),
         EndPhase,
         // Turn 2
+        Act(unit:(4),dest:(x:6,y:7),action:Attack(target:(14),slot:0,active:None,art:None)),
+        Act(unit:(6),dest:(x:6,y:3),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
+        Act(unit:(2),dest:(x:7,y:5),action:Attack(target:(12),slot:1,active:None,art:Some(("line_pierce")))),
         Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:None)),
-        Act(unit:(6),dest:(x:8,y:5),action:Cast(spell:("frost"),target:Unit((13)),active:Some(("overcast")))),
+        Act(unit:(3),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
     ],
     // Line 15 (seed 15): Some(Victory) on turn 3; lost: []
     [
         // Turn 1
-        Act(unit:(6),dest:(x:1,y:7),action:Cast(spell:("fire"),target:Tile((x:1,y:8)),active:None)),
-        Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(10),slot:0,active:None,art:Some(("unhorse")))),
-        Act(unit:(7),dest:(x:2,y:8),action:Wait),
-        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(11),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(4),dest:(x:4,y:4),action:Attack(target:(10),slot:0,active:None,art:Some(("pinning_shot")))),
-        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:None)),
-        Act(unit:(5),dest:(x:6,y:4),action:Wait),
-        EndPhase,
-        // Turn 2
-        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:Some(("guard_break")))),
-        Act(unit:(2),dest:(x:8,y:5),action:Attack(target:(13),slot:1,active:None,art:Some(("unhorse")))),
-        Act(unit:(4),dest:(x:7,y:5),action:Attack(target:(13),slot:0,active:Some(("vault")),art:None)),
-        MoveAfter(unit:(4),to:Some((x:6,y:5))),
-        Act(unit:(6),dest:(x:5,y:6),action:Wait),
-        Act(unit:(5),dest:(x:7,y:3),action:Attack(target:(9),slot:0,active:None,art:Some(("pressure_point")))),
-        Act(unit:(3),dest:(x:8,y:3),action:UseItem(pack_index:1,target:(1))),
-        Act(unit:(7),dest:(x:3,y:4),action:Wait),
-        EndPhase,
-        // Turn 3
-        Act(unit:(6),dest:(x:5,y:2),action:Cast(spell:("frost"),target:Unit((9)),active:None)),
-    ],
-    // Line 16 (seed 16): Some(Victory) on turn 3; lost: []
-    [
-        // Turn 1
         Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
-        Act(unit:(7),dest:(x:5,y:4),action:Attack(target:(10),slot:0,active:None,art:None)),
-        Act(unit:(2),dest:(x:4,y:7),action:UseSkill(skill:("brace"),target:None)),
-        Act(unit:(3),dest:(x:3,y:9),action:Wait),
-        Act(unit:(5),dest:(x:4,y:3),action:Cast(spell:("vigil_light"),target:Unit((7)),active:None)),
-        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
-        MoveAfter(unit:(4),to:Some((x:5,y:2))),
+        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(2),dest:(x:4,y:8),action:UseSkill(skill:("brace"),target:None)),
+        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:None)),
         EndPhase,
         // Turn 2
         Act(unit:(6),dest:(x:6,y:2),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
-        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:Some(("guard_break")))),
-        Act(unit:(7),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
-        Act(unit:(4),dest:(x:7,y:5),action:Attack(target:(13),slot:0,active:None,art:Some(("pinning_shot")))),
-        Act(unit:(2),dest:(x:7,y:7),action:UseSkill(skill:("brace"),target:None)),
-        Act(unit:(5),dest:(x:8,y:3),action:Cast(spell:("heal"),target:Unit((1)),active:None)),
-        Act(unit:(3),dest:(x:7,y:6),action:UseItem(pack_index:0,target:(4))),
+        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:1,active:None,art:Some(("flowing_cut")))),
+        Act(unit:(3),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
+        Act(unit:(2),dest:(x:3,y:9),action:UseSkill(skill:("brace"),target:None)),
+        Act(unit:(4),dest:(x:5,y:2),action:UseItem(pack_index:1,target:(6))),
+        Act(unit:(7),dest:(x:8,y:6),action:UseItem(pack_index:1,target:(3))),
+        Act(unit:(5),dest:(x:6,y:4),action:Wait),
         EndPhase,
         // Turn 3
-        Act(unit:(1),dest:(x:9,y:4),action:Attack(target:(13),slot:1,active:None,art:None)),
+        Act(unit:(6),dest:(x:7,y:5),action:Cast(spell:("frost"),target:Unit((13)),active:None)),
+    ],
+    // Line 16 (seed 16): Some(Victory) on turn 2; lost: []
+    [
+        // Turn 1
+        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
+        Act(unit:(4),dest:(x:4,y:4),action:Attack(target:(10),slot:0,active:None,art:Some(("pinning_shot")))),
+        EndPhase,
+        // Turn 2
+        Act(unit:(1),dest:(x:7,y:5),action:Attack(target:(12),slot:0,active:None,art:None)),
+        Act(unit:(6),dest:(x:8,y:5),action:Cast(spell:("frost"),target:Unit((13)),active:Some(("overcast")))),
+        Act(unit:(2),dest:(x:5,y:3),action:Attack(target:(10),slot:1,active:None,art:Some(("unhorse")))),
+        Act(unit:(7),dest:(x:5,y:5),action:Attack(target:(10),slot:0,active:None,art:Some(("guard_break")))),
+        Act(unit:(4),dest:(x:5,y:2),action:Attack(target:(10),slot:0,active:None,art:None)),
+        Act(unit:(3),dest:(x:4,y:4),action:Attack(target:(10),slot:0,active:None,art:None)),
     ],
     // Line 17 (seed 17): Some(Victory) on turn 2; lost: []
     [
         // Turn 1
         Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
         Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
-        MoveAfter(unit:(4),to:Some((x:4,y:3))),
+        Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(10),slot:0,active:None,art:Some(("unhorse")))),
         EndPhase,
         // Turn 2
-        Act(unit:(6),dest:(x:5,y:3),action:Cast(spell:("fire"),target:Unit((9)),active:Some(("overcast")))),
-        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:None)),
-        Act(unit:(3),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:Some(("lance_rush")),art:None)),
-        Act(unit:(2),dest:(x:6,y:5),action:UseSkill(skill:("brace"),target:None)),
-        Act(unit:(4),dest:(x:7,y:5),action:Attack(target:(13),slot:0,active:Some(("vault")),art:None)),
+        Act(unit:(6),dest:(x:8,y:6),action:Cast(spell:("fire"),target:Unit((12)),active:Some(("overcast")))),
+        Act(unit:(1),dest:(x:6,y:3),action:Attack(target:(9),slot:1,active:None,art:Some(("flowing_cut")))),
+        Act(unit:(4),dest:(x:7,y:4),action:Attack(target:(12),slot:0,active:Some(("vault")),art:None)),
+        MoveAfter(unit:(4),to:Some((x:6,y:4))),
+        Act(unit:(5),dest:(x:0,y:8),action:Wait),
+        Act(unit:(3),dest:(x:0,y:6),action:Wait),
+        Act(unit:(2),dest:(x:8,y:5),action:Attack(target:(13),slot:1,active:None,art:Some(("unhorse")))),
+        Act(unit:(7),dest:(x:5,y:3),action:UseItem(pack_index:2,target:(1))),
+        EndPhase,
     ],
     // Line 18 (seed 18): Some(Victory) on turn 3; lost: []
     [
         // Turn 1
-        Act(unit:(6),dest:(x:6,y:7),action:Cast(spell:("cinder_oath"),target:Unit((11)),active:None)),
-        Act(unit:(2),dest:(x:6,y:5),action:Attack(target:(10),slot:0,active:None,art:Some(("long_thrust")))),
-        Act(unit:(7),dest:(x:4,y:5),action:Wait),
-        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
-        MoveAfter(unit:(4),to:Some((x:4,y:3))),
-        Act(unit:(5),dest:(x:2,y:4),action:Wait),
-        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:None)),
+        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(11),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(6),dest:(x:5,y:4),action:Cast(spell:("cinder_oath"),target:Unit((10)),active:Some(("overcast")))),
+        Act(unit:(2),dest:(x:3,y:9),action:UseSkill(skill:("brace"),target:None)),
         EndPhase,
         // Turn 2
-        Act(unit:(6),dest:(x:6,y:4),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
-        Act(unit:(2),dest:(x:6,y:5),action:Attack(target:(14),slot:0,active:None,art:Some(("line_pierce")))),
-        Act(unit:(7),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:Some(("keen_edge")),art:None)),
-        Act(unit:(4),dest:(x:7,y:4),action:Attack(target:(12),slot:0,active:None,art:None)),
-        Act(unit:(1),dest:(x:8,y:5),action:Attack(target:(13),slot:1,active:None,art:None)),
-        Equip(unit:(3),equipped:Weapon(0)),
-        Act(unit:(3),dest:(x:7,y:5),action:Wait),
-        Act(unit:(5),dest:(x:5,y:5),action:Wait),
-        EndPhase,
-        // Turn 3
-        Act(unit:(6),dest:(x:9,y:5),action:Cast(spell:("frost"),target:Unit((13)),active:None)),
-    ],
-    // Line 19 (seed 19): Some(Victory) on turn 3; lost: []
-    [
-        // Turn 1
-        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("fire"),target:Unit((11)),active:None)),
-        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(2),dest:(x:6,y:5),action:Attack(target:(10),slot:0,active:None,art:Some(("unhorse")))),
-        EndPhase,
-        // Turn 2
-        Act(unit:(6),dest:(x:8,y:6),action:Cast(spell:("fire"),target:Unit((13)),active:None)),
-        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:None)),
-        Act(unit:(3),dest:(x:5,y:8),action:Wait),
-        Act(unit:(2),dest:(x:6,y:5),action:Attack(target:(14),slot:0,active:None,art:Some(("unhorse")))),
-        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(9),slot:0,active:None,art:Some(("pinning_shot")))),
-        Act(unit:(7),dest:(x:5,y:4),action:Attack(target:(9),slot:0,active:None,art:Some(("guard_break")))),
-        Act(unit:(5),dest:(x:4,y:4),action:Wait),
-        EndPhase,
-        // Turn 3
-        Act(unit:(6),dest:(x:7,y:2),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
-    ],
-    // Line 20 (seed 20): Some(Victory) on turn 3; lost: []
-    [
-        // Turn 1
-        Act(unit:(6),dest:(x:2,y:2),action:Cast(spell:("fire"),target:Tile((x:2,y:3)),active:None)),
-        Act(unit:(1),dest:(x:6,y:5),action:Attack(target:(11),slot:0,active:None,art:Some(("guard_break")))),
-        Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("unhorse")))),
-        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
-        MoveAfter(unit:(4),to:Some((x:4,y:3))),
-        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:None)),
-        Act(unit:(5),dest:(x:4,y:5),action:Wait),
-        Act(unit:(7),dest:(x:1,y:5),action:Wait),
-        EndPhase,
-        // Turn 2
-        Act(unit:(6),dest:(x:6,y:2),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
+        Act(unit:(6),dest:(x:7,y:5),action:Cast(spell:("frost"),target:Unit((9)),active:Some(("overcast")))),
         Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:Some(("guard_break")))),
-        Act(unit:(2),dest:(x:8,y:5),action:Attack(target:(13),slot:1,active:None,art:Some(("unhorse")))),
-        Act(unit:(4),dest:(x:7,y:5),action:Attack(target:(13),slot:0,active:None,art:Some(("pinning_shot")))),
-        Act(unit:(5),dest:(x:7,y:4),action:UseSkill(skill:("sanctuary"),target:None)),
+        Act(unit:(2),dest:(x:5,y:7),action:UseSkill(skill:("brace"),target:None)),
+        Act(unit:(3),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
+        Act(unit:(7),dest:(x:8,y:6),action:Wait),
+        Act(unit:(4),dest:(x:7,y:4),action:UseItem(pack_index:0,target:(6))),
+        Act(unit:(5),dest:(x:6,y:4),action:Cast(spell:("vigil_light"),target:Unit((1)),active:None)),
         EndPhase,
         // Turn 3
-        Act(unit:(1),dest:(x:9,y:4),action:Attack(target:(13),slot:0,active:None,art:None)),
+        Act(unit:(1),dest:(x:9,y:4),action:Attack(target:(13),slot:0,active:None,art:Some(("guard_break")))),
     ],
-    // Line 21 (seed 21): Some(Victory) on turn 2; lost: []
+    // Line 19 (seed 19): Some(Victory) on turn 2; lost: []
     [
         // Turn 1
+        Act(unit:(5),dest:(x:1,y:7),action:Wait),
         Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
-        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(5),dest:(x:2,y:3),action:Wait),
-        Act(unit:(2),dest:(x:3,y:4),action:UseSkill(skill:("brace"),target:None)),
-        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:Some(("unhorse")))),
-        EndPhase,
-        // Turn 2
-        Act(unit:(6),dest:(x:7,y:6),action:Cast(spell:("frost"),target:Unit((12)),active:Some(("overcast")))),
-        Act(unit:(3),dest:(x:7,y:1),action:UseItem(pack_index:0,target:(3))),
-        Act(unit:(2),dest:(x:5,y:6),action:UseSkill(skill:("brace"),target:None)),
-        Act(unit:(1),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
-        EndPhase,
-    ],
-    // Line 22 (seed 22): Some(Victory) on turn 2; lost: []
-    [
-        // Turn 1
-        Act(unit:(6),dest:(x:6,y:7),action:Cast(spell:("fire"),target:Unit((11)),active:None)),
-        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
-        Act(unit:(5),dest:(x:5,y:5),action:Wait),
         Act(unit:(2),dest:(x:6,y:5),action:UseSkill(skill:("brace"),target:None)),
-        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:Some(("lance_rush")),art:None)),
+        Act(unit:(7),dest:(x:5,y:4),action:Attack(target:(10),slot:0,active:None,art:Some(("guard_break")))),
+        Act(unit:(1),dest:(x:6,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(4),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:None)),
         EndPhase,
         // Turn 2
-        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:None)),
-        Act(unit:(6),dest:(x:8,y:5),action:Cast(spell:("fire"),target:Unit((13)),active:None)),
-        Act(unit:(2),dest:(x:7,y:4),action:Attack(target:(14),slot:0,active:None,art:Some(("unhorse")))),
-    ],
-    // Line 23 (seed 23): Some(Victory) on turn 2; lost: []
-    [
-        // Turn 1
-        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
-        Act(unit:(1),dest:(x:4,y:6),action:UseSkill(skill:("inspire"),target:None)),
-        Act(unit:(7),dest:(x:1,y:3),action:Wait),
-        Act(unit:(2),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("unhorse")))),
-        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:None)),
-        EndPhase,
-        // Turn 2
-        Act(unit:(1),dest:(x:7,y:4),action:Attack(target:(9),slot:1,active:None,art:Some(("flowing_cut")))),
         Act(unit:(6),dest:(x:6,y:2),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
+        Act(unit:(1),dest:(x:6,y:7),action:UseSkill(skill:("inspire"),target:None)),
         Act(unit:(2),dest:(x:7,y:5),action:Attack(target:(12),slot:1,active:None,art:Some(("line_pierce")))),
+        Act(unit:(7),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:None)),
         Act(unit:(4),dest:(x:6,y:5),action:Attack(target:(12),slot:0,active:Some(("vault")),art:None)),
         MoveAfter(unit:(4),to:Some((x:6,y:6))),
         Act(unit:(3),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
     ],
-    // Line 24 (seed 24): Some(Victory) on turn 2; lost: []
+    // Line 20 (seed 20): Some(Victory) on turn 2; lost: []
+    [
+        // Turn 1
+        Act(unit:(7),dest:(x:5,y:6),action:Attack(target:(11),slot:0,active:Some(("keen_edge")),art:None)),
+        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
+        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(2),dest:(x:4,y:2),action:UseSkill(skill:("brace"),target:None)),
+        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
+        MoveAfter(unit:(4),to:Some((x:4,y:3))),
+        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:None)),
+        Act(unit:(5),dest:(x:2,y:6),action:Wait),
+        EndPhase,
+        // Turn 2
+        Act(unit:(5),dest:(x:5,y:7),action:UseSkill(skill:("sanctuary"),target:None)),
+        Act(unit:(6),dest:(x:6,y:4),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
+        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:None)),
+        Act(unit:(7),dest:(x:7,y:4),action:UseItem(pack_index:2,target:(7))),
+        Act(unit:(4),dest:(x:7,y:5),action:Attack(target:(13),slot:0,active:Some(("vault")),art:None)),
+        MoveAfter(unit:(4),to:Some((x:7,y:6))),
+        Act(unit:(3),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
+    ],
+    // Line 21 (seed 21): Some(Victory) on turn 2; lost: []
+    [
+        // Turn 1
+        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("fire"),target:Unit((11)),active:None)),
+        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(4),dest:(x:5,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
+        MoveAfter(unit:(4),to:Some((x:4,y:3))),
+        EndPhase,
+        // Turn 2
+        Act(unit:(6),dest:(x:1,y:6),action:UseItem(pack_index:2,target:(6))),
+        Act(unit:(1),dest:(x:7,y:4),action:Attack(target:(9),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(2),dest:(x:7,y:5),action:Attack(target:(12),slot:1,active:None,art:Some(("line_pierce")))),
+        Act(unit:(4),dest:(x:8,y:3),action:Attack(target:(12),slot:0,active:Some(("vault")),art:None)),
+        MoveAfter(unit:(4),to:Some((x:7,y:3))),
+        Act(unit:(3),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
+    ],
+    // Line 22 (seed 22): Some(Victory) on turn 2; lost: []
+    [
+        // Turn 1
+        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("riposte")))),
+        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
+        Act(unit:(4),dest:(x:4,y:4),action:Attack(target:(10),slot:0,active:None,art:Some(("close_shot")))),
+        EndPhase,
+        // Turn 2
+        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:None)),
+        Act(unit:(6),dest:(x:8,y:5),action:Cast(spell:("frost"),target:Unit((13)),active:None)),
+    ],
+    // Line 23 (seed 23): Some(Victory) on turn 3; lost: []
     [
         // Turn 1
         Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
-        Act(unit:(1),dest:(x:3,y:4),action:UseSkill(skill:("inspire"),target:None)),
+        Act(unit:(1),dest:(x:5,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(2),dest:(x:5,y:6),action:UseSkill(skill:("brace"),target:None)),
+        Act(unit:(3),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:None,art:None)),
         EndPhase,
         // Turn 2
-        Act(unit:(6),dest:(x:8,y:4),action:Cast(spell:("frost"),target:Unit((12)),active:None)),
-        Act(unit:(1),dest:(x:3,y:2),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(7),dest:(x:7,y:5),action:Attack(target:(12),slot:0,active:None,art:Some(("guard_break")))),
+        Act(unit:(6),dest:(x:6,y:2),action:Cast(spell:("fire"),target:Unit((9)),active:None)),
+        Act(unit:(1),dest:(x:8,y:4),action:Attack(target:(12),slot:0,active:None,art:None)),
+        Act(unit:(3),dest:(x:6,y:4),action:UseItem(pack_index:1,target:(3))),
+        Act(unit:(2),dest:(x:8,y:5),action:Attack(target:(13),slot:1,active:None,art:Some(("unhorse")))),
+        Act(unit:(4),dest:(x:7,y:4),action:Wait),
+        Act(unit:(5),dest:(x:5,y:3),action:Cast(spell:("vigil_light"),target:Unit((6)),active:None)),
+        EndPhase,
+        // Turn 3
+        Act(unit:(1),dest:(x:9,y:4),action:Attack(target:(13),slot:0,active:None,art:None)),
+    ],
+    // Line 24 (seed 24): Some(Victory) on turn 2; lost: []
+    [
+        // Turn 1
+        Act(unit:(7),dest:(x:5,y:4),action:Attack(target:(10),slot:0,active:None,art:Some(("guard_break")))),
+        Act(unit:(6),dest:(x:5,y:5),action:Cast(spell:("frost"),target:Unit((11)),active:None)),
+        Act(unit:(1),dest:(x:6,y:4),action:Attack(target:(10),slot:1,active:None,art:Some(("guard_break")))),
+        Act(unit:(4),dest:(x:6,y:3),action:Attack(target:(10),slot:0,active:Some(("vault")),art:None)),
+        MoveAfter(unit:(4),to:Some((x:5,y:3))),
+        Act(unit:(3),dest:(x:0,y:3),action:Wait),
+        EndPhase,
+        // Turn 2
+        Act(unit:(6),dest:(x:7,y:5),action:Cast(spell:("frost"),target:Unit((12)),active:Some(("overcast")))),
+        Act(unit:(1),dest:(x:8,y:5),action:Attack(target:(13),slot:0,active:None,art:None)),
+        Act(unit:(2),dest:(x:6,y:4),action:Attack(target:(9),slot:1,active:None,art:None)),
+        Act(unit:(7),dest:(x:7,y:6),action:Wait),
+        Act(unit:(4),dest:(x:7,y:2),action:Attack(target:(9),slot:0,active:None,art:Some(("pinning_shot")))),
+        Act(unit:(5),dest:(x:5,y:4),action:Wait),
+        Act(unit:(3),dest:(x:4,y:4),action:Wait),
         EndPhase,
     ],
 ]
