@@ -75,7 +75,7 @@ pub use shuyi_ui::screens::key_bindings::{CAPTURE_BUTTON_PROMPT, CAPTURE_PROMPT}
 /// the required actions, then the optional ones, as in `controls.md`'s
 /// *Required and optional* table, then the dialogue log's own key group and
 /// the world map's.
-pub const KEY_ROWS: [KeyRow; 22] = [
+pub const KEY_ROWS: [KeyRow; 23] = [
     (Action::CursorUp, "key_bindings.action.cursor_up", Required),
     (
         Action::CursorDown,
@@ -128,6 +128,11 @@ pub const KEY_ROWS: [KeyRow; 22] = [
         Optional,
     ),
     (
+        Action::OwnElements,
+        "key_bindings.action.own_elements",
+        Optional,
+    ),
+    (
         Action::DialogueLog,
         "key_bindings.action.dialogue_log",
         RowGroup::Shared(DIALOGUE_LOG_HEADING),
@@ -163,7 +168,7 @@ pub const NOT_ON_THE_PLAYDATE: [Action; 4] = [
 /// The rows of the Key bindings screen on the Playdate (no keyboard,
 /// ticket 1045): [`KEY_ROWS`] with the crank's two after Rewind, less
 /// [`NOT_ON_THE_PLAYDATE`].
-pub const PLAYDATE_KEY_ROWS: [KeyRow; 20] = [
+pub const PLAYDATE_KEY_ROWS: [KeyRow; 21] = [
     KEY_ROWS[0],
     KEY_ROWS[1],
     KEY_ROWS[2],
@@ -192,6 +197,7 @@ pub const PLAYDATE_KEY_ROWS: [KeyRow; 20] = [
     KEY_ROWS[16],
     KEY_ROWS[17],
     KEY_ROWS[19],
+    KEY_ROWS[20],
 ];
 
 /// Text key of the heading over the actions of the dialogue log's

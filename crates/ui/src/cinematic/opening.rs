@@ -80,6 +80,7 @@ fn cast_unit(ctx: &Ctx, member: &CastMember, lead: &LeadProfile) -> UnitView {
         effects: UnitEffects::default(),
         mark: None,
         reaction: None,
+        own_element: None,
         fade: 0.0,
         highlight: false,
         facing: facing_of(member.facing),

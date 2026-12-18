@@ -32,6 +32,13 @@ The engine's keymap already binds two buttons pressed together
 can be a chord's first button while its own tap still zooms is the
 first thing to check.
 
+**2026-12-18, ticket 1537:** the action is `Action::OwnElements`, with
+`[]` in `keymap.ron`'s `pad` table (and the keymap test's). The battle's
+toggles line shows its hint (`elements: ENEMIES`) only while the device
+in use has an input for it (`Keymap::has_input`), so a pad shows none
+today: binding `RT` + `X` brings it back on a pad, and the controller
+help-bar tests and snapshots (`it/controller.rs`) change with it.
+
 ## Nick input
 
 None: decided by 1440. Verified by tests and `frame-png` pictures.

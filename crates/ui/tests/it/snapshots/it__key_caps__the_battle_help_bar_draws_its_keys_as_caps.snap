@@ -2,10 +2,10 @@
 source: crates/ui/tests/it/key_caps.rs
 expression: h.snapshot_of(HELP_BAR)
 ---
- W  danger zone: OFF                                                  Shift+Space  auto-end: OFF                                                                
+ W  danger zone: OFF · 2  elements: ENEMIES                           Shift+Space  auto-end: OFF                                                                
  F  select · E  info · S  next unit · R  rewind · D  menu             Space  end turn                                                                 F2  debug 
 --- colours ---
-aaabbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaabbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaabbbbbbbbbbaabbbbbbbbaabbbbbbbbbbbbbaabbbbbbbbbbaabbbbbbbbbbbbbbbbbbaaaaaabbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbba
 --- legend ---
 a = fg:text bg:black
@@ -16,6 +16,11 @@ under 9,0 13x1  key_edge
 under 9,15 13x1  key_edge
 under 8,1 1x14  key_edge
 under 22,1 1x14  key_edge
+under 185,1 13x14  key_bg
+under 185,0 13x1  key_edge
+under 185,15 13x1  key_edge
+under 184,1 1x14  key_edge
+under 198,1 1x14  key_edge
 under 561,1 93x14  key_bg
 under 561,0 93x1  key_edge
 under 561,15 93x1  key_edge
@@ -58,6 +63,7 @@ under 1200,17 1x14  key_edge
 under 1222,17 1x14  key_edge
 --- glyph styles ---
 1,0  +3,+0 bold
+23,0  +3,+0 bold
 70,0  +3,+0 bold
 71,0  +3,+0 bold
 72,0  +3,+0 bold

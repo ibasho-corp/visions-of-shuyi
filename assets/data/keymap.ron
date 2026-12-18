@@ -89,6 +89,9 @@
                 // Puts the guide's tip or lesson box away to one line, or
                 // brings it back (ticket 1517, Nick's key).
                 "GuideToggle": ["v"],
+                // Cycles whose own element the map shows: off, enemies
+                // only, all units (ticket 1537, Nick's key, controls.md).
+                "OwnElements": ["2"],
             },
         ),
         // W A S D steer; the right hand acts from the J K L ; row, a finger
@@ -126,6 +129,7 @@
                 "WorldFind": ["."],
                 "ToggleMount": [],
                 "GuideToggle": ["v"],
+                "OwnElements": ["9"],
             },
         ),
     ],
@@ -187,6 +191,8 @@
         "ToggleMount": [],
         // Pressing the right stick, a button nothing else had (ticket 1517).
         "GuideToggle": ["RightStickPress"],
+        // Its trigger layer (RT + X) comes with ticket 1538.
+        "OwnElements": [],
     },
     // The Playdate's buttons (docs/design/playdate.md, Buttons and the
     // crank), in place of `pad` on a Playdate: the D-pad, A (East) and B
@@ -226,6 +232,8 @@
         "ToggleMount": [],
         // Its box is text there (1058): nothing to put away.
         "GuideToggle": [],
+        // In its Options (1537).
+        "OwnElements": [],
     },
     // Held cursor keys and buttons, in every layout and the layout picker:
     // first repeat after delay_ms, then every interval_ms.

@@ -311,10 +311,13 @@ fn info_and_danger_zone_keys() {
     let toggles = |h: &Harness| crate::unpadded(&row(h, trpg_ui::console::PC_ROWS - 2));
     assert_eq!(
         toggles(&h),
-        "w danger zone: OFF · Shift+Space auto-end: OFF"
+        "w danger zone: OFF · 2 elements: ENEMIES · Shift+Space auto-end: OFF"
     );
     h.keys("w");
-    assert_eq!(toggles(&h), "w danger zone: ON · Shift+Space auto-end: OFF");
+    assert_eq!(
+        toggles(&h),
+        "w danger zone: ON · 2 elements: ENEMIES · Shift+Space auto-end: OFF"
+    );
 }
 
 /// The Quick Battle's Frost Elemental never moves (ticket 0450): the

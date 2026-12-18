@@ -333,7 +333,9 @@ fn an_info_screen_with_an_element_snapshot() {
     s.cursor.jump(Pos::new(3, 6));
     press(&mut s, &mut c, &[Action::Info]);
     let element = s.view(&c).info.and_then(|i| i.element);
-    assert_eq!(element, Some(("Element".into(), "Water".into())));
+    let words = element.map(|e| (e.element, e.label, e.name));
+    let water = trpg_core::Element::Water;
+    assert_eq!(words, Some((water, "Element".into(), "Water".into())));
     assert_snapshot!(snap(&render(&s, &c), &c, ABOVE_HELP_BAR));
 }
 

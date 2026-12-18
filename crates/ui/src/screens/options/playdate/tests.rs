@@ -42,21 +42,21 @@ fn the_rows_fill_a_window_the_focused_name_a_bar_its_value_between_arrows() {
     assert!(!is_bar(&buf, 2, "Animation speed"));
     assert_eq!(find(&buf, 2, "Normal"), Some(VALUE_X));
     assert!(!shown[2].contains('◄'));
-    // The volumes as bars; a blank row before Reset tips.
-    let music = shown
-        .iter()
-        .position(|r| r.contains("Music volume"))
-        .unwrap();
-    assert!(shown[music].contains("█"), "{}", shown[music]);
-    // Since Intro (ticket 1044) and Portrait style (1042) the Playdate's
-    // rows are two more than its window holds: the last are below,
-    // marked.
+    // Since Intro (ticket 1044), Portrait style (1042) and Characters'
+    // elements (1537) the Playdate's rows are three more than its window
+    // holds: the last are below, marked.
     assert!(!shown[0].contains(MORE_ABOVE) && shown[13].contains(MORE_BELOW));
     assert_eq!(shown[14], screen().view(&c).help.plain());
     // Scrolled to the end: a blank row before Reset tips.
     let end = drawn(&screen().focused_on(Row::RestoreDefaults.key()), &c);
     let shown = rows(&end);
     assert!(shown[0].contains(MORE_ABOVE) && !shown[13].contains(MORE_BELOW));
+    // The volumes as bars; a blank row before Reset tips.
+    let music = shown
+        .iter()
+        .position(|r| r.contains("Music volume"))
+        .unwrap();
+    assert!(shown[music].contains("█"), "{}", shown[music]);
     let reset = shown.iter().position(|r| r.contains("Reset tips")).unwrap();
     assert_eq!(shown[reset - 1], format!("║{:48}║", ""));
     assert!(shown[reset - 2].contains("Key bindings"));

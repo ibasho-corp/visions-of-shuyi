@@ -77,7 +77,11 @@ fn the_battle_help_bar_holds_the_keys_key_name_gives_in_order() {
     let status = toggles(&view);
     assert_eq!(
         keys(&status),
-        [name(Action::DangerZone), name(Action::ToggleAutoEnd)],
+        [
+            name(Action::DangerZone),
+            name(Action::OwnElements),
+            name(Action::ToggleAutoEnd)
+        ],
         "{}",
         status.plain()
     );

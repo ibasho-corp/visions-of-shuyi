@@ -209,9 +209,11 @@ fn paint_ranks(pen: &mut Page<'_>, view: &InfoView) {
         dy += 1;
     }
     // Its innate element (1441), before the affinities.
-    if let Some((label, name)) = &view.element {
+    if let Some(element) = &view.element {
         dy += 1;
-        pen.text((0, dy), pen.width, &format!("{label} {name}"));
+        // check-text: not a data name (the view's own, already in the player's language)
+        let line = format!("{} {}", element.label, element.name);
+        pen.text((0, dy), pen.width, &line);
     }
     if !view.affinities.is_empty() {
         pen.text((0, dy + 1), pen.width, &view.affinities_title);

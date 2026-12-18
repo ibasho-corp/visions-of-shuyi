@@ -42,6 +42,15 @@ fn the_picture_look_frames_the_info_screen() {
 }
 
 /// A rank row: `kind`, rank `D`, `trait_`.
+/// The line of a Fire unit's element.
+fn fire_line() -> crate::screens::battle::view::ElementLineView {
+    crate::screens::battle::view::ElementLineView {
+        element: trpg_core::Element::Fire,
+        label: "Element".into(),
+        name: "Fire".into(),
+    }
+}
+
 fn rank(kind: &str, trait_: Option<&str>) -> InfoRankView {
     InfoRankView {
         kind: kind.into(),
@@ -318,7 +327,7 @@ fn the_left_column_lists_mov_tags_ranks_and_affinities() {
 fn the_left_column_shows_the_units_element_under_its_tags() {
     let buf = painted(|v| {
         v.tags = vec!["Mounted".into()];
-        v.element = Some(("Element".into(), "Fire".into()));
+        v.element = Some(fire_line());
         v.ranks = vec![rank("Sword", None)];
         v.affinities.clear();
     });
@@ -328,6 +337,13 @@ fn the_left_column_shows_the_units_element_under_its_tags() {
     let dim = ctx().palette.get(UiColor::TextDim);
     assert_eq!(cell(&buf, LEFT_X, y + 2).unwrap().fg, dim);
     assert_eq!(text(&buf, LEFT_X, y + 4, 12), "Weapon ranks");
+    // Its mark a cell after the name, in the glyph look's Fire (1537).
+    let mark = cell(&buf, LEFT_X + 13, y + 2).unwrap();
+    assert_eq!(
+        mark.glyph,
+        crate::screens::battle::glyph::ELEMENT_MARK_GLYPH
+    );
+    assert_eq!(Some(mark.fg), ctx().palette.lookup("fire"));
 }
 
 /// Ticket 0489: each rank's trait after it, dim, ending a cell before the

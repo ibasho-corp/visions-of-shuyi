@@ -21,7 +21,7 @@ use crate::screens::clip;
 use shuyi_assets::font::CellWidths;
 use shuyi_assets::lang::text_width;
 use shuyi_ui::text::StyledText;
-use trpg_core::Phase;
+use trpg_core::{Element, Phase};
 
 use super::banner::BannerKind;
 use super::layout::{
@@ -35,7 +35,9 @@ use super::view::{
 use super::{PopupKind, objective, stage};
 use crate::color::{Rgb, UiColor};
 use crate::frames;
-use crate::glyph_buffer::{BoxStyle, Cell, GlyphBuffer, GlyphStyle, PanelLook, Rect};
+use crate::glyph_buffer::{
+    BoxStyle, Cell, GlyphBuffer, GlyphStyle, Layer, PanelLook, Rect, Sprite,
+};
 use crate::map_view::MapScene;
 use crate::screen::Ctx;
 use crate::screens::paint_debug_hint;
@@ -418,6 +420,33 @@ fn paint_reaction_names(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
     }
 }
 
+/// The mark of a unit's own element in the cell `(x, y)`, beside its line
+/// in the side panel or the unit info (1537): while the windows wear
+/// pictures, the mark's first frame at half its size in the cell's
+/// middle; otherwise (or with no sheet) a square glyph in the mark's
+/// colour, as on the glyph look's map.
+pub fn paint_element_mark(ctx: &Ctx, buf: &mut GlyphBuffer, (x, y): (i32, i32), element: Element) {
+    let (cw, ch) = crate::map_view::grid::CELL_PX;
+    let sprite = frames::pictures(ctx)
+        .then(|| crate::map_view::sprite::units::own_element_mark(ctx, element))
+        .flatten();
+    if let Some((image, src)) = sprite {
+        let side = crate::map_view::sprite::units::ELEMENT_MARK_PX;
+        let dest = Rect::new(x * cw, y * ch + (ch - side) / 2, side, side);
+        buf.add_sprite(Sprite::new(image, src, dest, Layer::Over));
+        return;
+    }
+    let ink = crate::map_view::states::mark_color(element);
+    if let Some(fg) = ink.and_then(|name| ctx.palette.lookup(name)) {
+        let bg = buf.get(x, y).map_or(fg, |cell| cell.bg);
+        buf.set(x, y, Cell::new(ELEMENT_MARK_GLYPH, fg, bg));
+    }
+}
+
+/// The glyph of a unit's own element's mark in a window drawn with lines
+/// (1537).
+pub const ELEMENT_MARK_GLYPH: char = '■';
+
 /// Prints `text` in `fg` from `(x, y)` in at most `width` cells, keeping
 /// the cells' background. The glyph skins cut a long line hard, with no
 /// `…` (the panel's and the forecast's tests), which is why this is not
@@ -527,12 +556,24 @@ fn paint_panel_unit(ctx: &Ctx, unit: &PanelUnitView, buf: &mut GlyphBuffer, dy: 
         &unit.faction_name,
         c(UiColor::TextDim),
     );
-    // Its element after the faction, on the same line (1441).
-    if let Some((label, name)) = &unit.element {
+    // Its element after the faction, on the same line (1441), its mark
+    // a cell after it, or right after it where only that fits (1537).
+    if let Some(element) = &unit.element {
         let x = TEXT_X + buf.text_cells(&unit.faction_name) + 2;
         let room = TEXT_W.saturating_sub(usize::try_from(x - TEXT_X).unwrap_or(TEXT_W));
-        let line = format!("{label} {name}");
+        // check-text: not a data name (the view's own, already in the player's language)
+        let line = format!("{} {}", element.label, element.name);
         print_clipped(buf, (x, y + 3), room, &line, c(UiColor::Text));
+        let end = TEXT_X + i32::try_from(TEXT_W).unwrap_or(0);
+        let text_end = x + buf.text_cells(&line);
+        let at = if text_end + 1 < end {
+            text_end + 1
+        } else {
+            text_end
+        };
+        if at < end {
+            paint_element_mark(ctx, buf, (at, y + 3), element.element);
+        }
     }
     // A blank row, the stats, a blank row, the weapon, the combat numbers.
     let below = paint_panel_cells(ctx, &unit.stats, buf, STATS_ROW + dy);

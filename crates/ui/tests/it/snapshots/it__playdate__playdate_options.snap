@@ -12,9 +12,9 @@ expression: h.snapshot()
 ║  Threat arrows           Arcs                  ║
 ║  Range look              Slab                  ║
 ║  Unseen enemies          Eyes                  ║
+║  Characters' elements    Enemies only          ║
 ║  Portrait style          Dots                  ║
 ║  Intro                   On                    ║
-║  Music volume            ██████████ 100        ║
 ╚══════════════════════════════════════════════▼═╝
           D-pad move · A change · B back          
 --- colours ---

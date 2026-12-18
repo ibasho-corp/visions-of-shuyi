@@ -73,9 +73,10 @@ fn the_crank_and_the_not_mapped_actions_further_down() {
     assert!(is_bar(&buf, 12, " Restore defaults"), "{shown:#?}");
     assert!(shown[9].contains("In the dialogue log"));
     assert!(shown[10].contains("Open the log"));
-    // Up again, past the log, Dismount / mount (1455) and the map menu:
-    // the crank's actions, named in full in the first slot.
-    for _ in 0..4 {
+    // Up again, past the log, Characters' elements (1537), Dismount /
+    // mount (1455) and the map menu: the crank's actions, named in full in
+    // the first slot.
+    for _ in 0..5 {
         press(&mut s, &mut c, &[Action::CursorUp]);
     }
     let buf = drawn(&s, &c);

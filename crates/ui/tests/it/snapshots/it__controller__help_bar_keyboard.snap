@@ -1,6 +1,6 @@
 ---
-source: crates/ui/tests/controller.rs
-expression: help_rows(&quick_battle())
+source: crates/ui/tests/it/controller.rs
+expression: "help_rows(&Harness::quick_battle())"
 ---
-w danger zone: OFF · Shift+Space auto-end: OFF
+w danger zone: OFF · 2 elements: ENEMIES · Shift+Space auto-end: OFF
 f select · e info · s next unit · r rewind · d menu · Space end turn

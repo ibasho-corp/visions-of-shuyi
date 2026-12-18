@@ -39,6 +39,11 @@ as it covers the others: it moves with them.
 glow), with one more `impl Named` beside *Range look*'s. Engine#2314's
 `ChoiceSetting` covers it as it covers the others: it moves with them.
 
+**2026-12-18, ticket 1537:** Options gained a *Characters' elements* row
+(`Row::OwnElements`, `OwnElements` in `settings.rs`: Off, Enemies only or
+All units), with one more `impl Named` beside *Unseen enemies*'. Engine#2314's
+`ChoiceSetting` covers it as it covers the others: it moves with them.
+
 **The hook chain** (2026-11-16, either order): if 1093 lands first, its Timed presses row moves to the engine's enum rows with the others.
 
 ## Nick input

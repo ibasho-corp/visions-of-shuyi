@@ -182,3 +182,36 @@ fn a_burst_point_is_the_tiles_feet_or_its_middle() {
     assert_eq!(point(Spot::Feet, tile), (8, 15));
     assert_eq!(point(Spot::Edge, tile), (8, 8));
 }
+
+/// Ticket 1537: a unit's own element is its mark's first frame, still,
+/// in its tile's bottom-left corner on its HP bar; with a hit's mark too,
+/// both show, each in its corner.
+#[test]
+fn a_units_own_element_is_its_marks_first_frame_in_the_bottom_left() {
+    let c = marks_ctx(GraphicsTier::Full);
+    let own = |element, mark| UnitView {
+        own_element: element,
+        ..marked(mark)
+    };
+    let at = |clock, unit| sheet_sprites(&c, &items(&c, &scene(&c, clock, unit)));
+    assert_eq!(at(0, own(None, None)), []);
+    for clock in [0, 80, 7 * 80] {
+        let drawn = at(clock, own(Some(Element::Wind), None));
+        assert_eq!(drawn.len(), 1);
+        let (_, mark) = drawn[0];
+        // Tile (1, 1) from (16, 16), 16 px: 8 × 8 over its 2 px HP bar.
+        assert_eq!(mark.dest, Rect::new(16, 16 + 16 - 2 - 8, 8, 8));
+        assert_eq!((mark.src.x, mark.src.w), (0, 16), "{clock}");
+    }
+    let both = at(80, own(Some(Element::Water), Some(Element::Fire)));
+    let dests: Vec<Rect> = both.iter().map(|(_, s)| s.dest).collect();
+    assert_eq!(dests, [Rect::new(16, 16, 8, 8), Rect::new(16, 22, 8, 8)]);
+    // Still below full too, and dimmed once its unit has acted.
+    let c = marks_ctx(GraphicsTier::Reduced);
+    let acted = UnitView {
+        acted: true,
+        ..own(Some(Element::Oil), None)
+    };
+    let drawn = sheet_sprites(&c, &items(&c, &scene(&c, 80, acted)));
+    assert_eq!((drawn[0].1.src.x, drawn[0].1.paint), (0, Paint::Dimmed));
+}

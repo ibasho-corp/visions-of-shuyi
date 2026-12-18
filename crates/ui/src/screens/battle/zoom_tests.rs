@@ -67,7 +67,7 @@ fn the_key_flips_the_skins_zoom_and_saves_it() {
     assert_eq!(s.scene(&c).size, at_4x);
     assert_eq!(
         s.status(&c).plain(),
-        "q zoom: 4× · w danger zone: OFF · Shift+Space auto-end: OFF"
+        "q zoom: 4× · w danger zone: OFF · 2 elements: ENEMIES · Shift+Space auto-end: OFF"
     );
     press(&mut s, &mut c, &[Action::ZoomMap]);
     assert_eq!(c.game.map_skin.zoom(), Some(MapZoom::X2));
@@ -118,7 +118,7 @@ fn under_the_glyph_skin_the_key_does_nothing_and_isnt_listed() {
     assert_eq!(c.game.map_skin.zoom(), None);
     assert_eq!(
         s.status(&c).plain(),
-        "w danger zone: OFF · Shift+Space auto-end: OFF"
+        "w danger zone: OFF · 2 elements: ENEMIES · Shift+Space auto-end: OFF"
     );
     assert_eq!(s.scene(&c).size, VIEW_TILES);
 }

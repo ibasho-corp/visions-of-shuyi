@@ -181,7 +181,11 @@ fn the_third_page_is_the_ranks_with_their_traits_and_the_affinities() {
 #[test]
 fn the_third_page_shows_the_units_element_before_the_affinities() {
     let shown = rows(&view(1, 2, |v| {
-        v.element = Some(("Element".into(), "Fire".into()));
+        v.element = Some(crate::screens::battle::view::ElementLineView {
+            element: trpg_core::Element::Fire,
+            label: "Element".into(),
+            name: "Fire".into(),
+        });
         v.affinities = vec![("Fire".into(), "Weak".into())];
     }));
     assert_eq!(shown[3], BLANK);

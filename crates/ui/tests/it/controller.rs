@@ -260,7 +260,7 @@ fn the_battle_help_bar_names_buttons_after_a_pad_press_and_keys_after_a_key() {
     assert!(h.battle_shows("f select"));
     assert_eq!(
         help_rows(&h),
-        "w danger zone: OFF · Shift+Space auto-end: OFF\n\
+        "w danger zone: OFF · 2 elements: ENEMIES · Shift+Space auto-end: OFF\n\
          f select · e info · s next unit · r rewind · d menu · Space end turn"
     );
     // And back, in the frame of the press itself.

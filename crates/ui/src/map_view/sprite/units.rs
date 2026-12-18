@@ -96,6 +96,23 @@ pub const fn element_mark_dest(tile: PxRect) -> PxRect {
     Rect::new(tile.x, tile.y, ELEMENT_MARK_PX, ELEMENT_MARK_PX)
 }
 
+/// The still mark of `element`, a unit's own (1537): its sheet's first
+/// frame, whatever the tier and idle motion; none where the build hasn't
+/// the sheet.
+pub fn own_element_mark(ctx: &Ctx, element: Element) -> Option<(ImageId, PxRect)> {
+    let mark = ctx.game.content.effects.bursts.marks.get(&element)?;
+    let frame = mark.book.frame_at(0, 0)?;
+    Some((mark.book.image?, src_rect(mark.book.rect(0, frame)?)))
+}
+
+/// Where a unit's own element's mark goes on the pixels `tile`: its
+/// bottom-left corner, standing on the HP bar (*the agent's starting
+/// rule*: the bar stays whole), [`ELEMENT_MARK_PX`] square.
+pub const fn own_element_dest(tile: PxRect) -> PxRect {
+    let y = tile.y + tile.h - HP_BAR_H - ELEMENT_MARK_PX;
+    Rect::new(tile.x, y, ELEMENT_MARK_PX, ELEMENT_MARK_PX)
+}
+
 /// An effect arrow.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Mark {
@@ -543,9 +560,12 @@ pub fn paint_marks(ctx: &Ctx, scene: &MapScene, grid: &Grid, buf: &mut GlyphBuff
                 buf.add_sprite(sprite);
             }
         }
-        let element = unit.mark.and_then(|e| element_mark(ctx, e, scene.clock_ms));
-        if let Some((image, src)) = element {
-            let dest = zoomed(element_mark_dest(grid.art_tile()));
+        let hit = unit.mark.and_then(|e| element_mark(ctx, e, scene.clock_ms));
+        let hit = hit.map(|m| (m, element_mark_dest(grid.art_tile())));
+        let own = unit.own_element.and_then(|e| own_element_mark(ctx, e));
+        let own = own.map(|m| (m, own_element_dest(grid.art_tile())));
+        for ((image, src), at) in hit.into_iter().chain(own) {
+            let dest = zoomed(at);
             let mut sprite = Sprite::new(image, src, dest, Layer::Over);
             sprite.base = Some(tile);
             if unit.acted {

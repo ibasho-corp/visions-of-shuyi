@@ -163,14 +163,14 @@ pub fn paint(ctx: &Ctx, view: &InfoView, buf: &mut GlyphBuffer) {
         let row = Rect::new(frame.x, frame.y + frame.h / 2, frame.w, 1);
         pen.buf.print_centered(row, &view.portrait, dim);
     }
-    paint_left(&mut pen, view);
+    paint_left(ctx, &mut pen, view);
     paint_middle(ctx, &mut pen, view);
     paint_right(&mut pen, view);
 }
 
 /// Under the portrait: Mov and movement type, class tags, the unit's
 /// element, weapon ranks, and the class's affinities if it has any.
-fn paint_left(pen: &mut Pen<'_>, view: &InfoView) {
+fn paint_left(ctx: &Ctx, pen: &mut Pen<'_>, view: &InfoView) {
     let mut y = PORTRAIT.y + PORTRAIT.h + 1;
     let label = format!("{} ", view.mov_name);
     let x = pen.text(LEFT_X, y, &label, UiColor::TextDim);
@@ -182,11 +182,15 @@ fn paint_left(pen: &mut Pen<'_>, view: &InfoView) {
     if !view.tags.is_empty() {
         pen.text(LEFT_X, y, &view.tags.join(" "), UiColor::Text);
     }
-    // Its innate element on the row under (1441).
-    if let Some((label, name)) = &view.element {
+    // Its innate element on the row under (1441), its mark after it (1537).
+    if let Some(element) = &view.element {
         y += 1;
-        let x = pen.text(LEFT_X, y, &format!("{label} "), UiColor::TextDim);
-        pen.text(x, y, name, UiColor::Text);
+        let label = format!("{} ", element.label);
+        let x = pen.text(LEFT_X, y, &label, UiColor::TextDim);
+        // check-text: not a data name (the view's own, already in the player's language)
+        let x = pen.text(x, y, &element.name, UiColor::Text) + 1;
+        let (ox, oy) = pen.origin;
+        super::paint_element_mark(ctx, pen.buf, (ox + x, oy + y), element.element);
     }
     y += 2;
     pen.text(LEFT_X, y, &view.ranks_title, UiColor::TextHighlight);

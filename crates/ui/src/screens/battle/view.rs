@@ -36,8 +36,8 @@ pub use self::forecast::{
 };
 pub use self::guides::{GuidesScreenView, GuidesView};
 pub use self::info::{
-    GearView, InfoEffectView, InfoRankView, InfoSkillView, InfoSpellView, InfoStatView, InfoView,
-    InfoWeaponView,
+    ElementLineView, GearView, InfoEffectView, InfoRankView, InfoSkillView, InfoSpellView,
+    InfoStatView, InfoView, InfoWeaponView,
 };
 pub use self::progress::{ClassProgressView, ExpView, GainsView, ProgressView, StatGainView};
 pub use self::rewind::{RewindScreenView, RewindView};
@@ -237,7 +237,7 @@ pub struct PanelUnitView {
     pub faction_name: String,
     /// Its innate element, if it has one, as the info screen names it
     /// (`Element`, `Fire`; 1441), on the faction's line.
-    pub element: Option<(String, String)>,
+    pub element: Option<ElementLineView>,
     /// Its stats as a fight uses them, gear included: Str, Mag, Dex, Spd,
     /// Def, Res, Mov (0484).
     pub stats: Vec<PanelCellView>,

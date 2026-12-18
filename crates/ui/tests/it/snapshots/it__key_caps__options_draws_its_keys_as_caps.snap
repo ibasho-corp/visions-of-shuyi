@@ -2,7 +2,7 @@
 source: crates/ui/tests/it/key_caps.rs
 expression: "h.snapshot_of(trpg_ui::glyph_buffer::Rect::new(0, 31,\ntrpg_ui::console::PC_COLS, 1))"
 ---
-                                                  │   Restore defaults                                       │                                                  
+                                                  │   Reset tips                                             │                                                  
 --- colours ---
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---

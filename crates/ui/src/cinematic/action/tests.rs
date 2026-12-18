@@ -30,6 +30,7 @@ fn unit(id: UnitId, pos: Pos, hp: (StatValue, StatValue)) -> UnitView {
         effects: UnitEffects::default(),
         mark: None,
         reaction: None,
+        own_element: None,
         fade: 0.0,
         highlight: false,
         facing: Facing::Down,

@@ -53,8 +53,8 @@ impl BattleView {
             }
             if let Some(u) = &p.unit {
                 texts.extend([u.name.as_str(), &u.class_level, &u.faction_name]);
-                if let Some((label, name)) = &u.element {
-                    texts.extend([label.as_str(), name.as_str()]);
+                if let Some(line) = &u.element {
+                    texts.extend([line.label.as_str(), line.name.as_str()]);
                 }
             }
             texts.push(&p.gold);
@@ -167,8 +167,8 @@ impl InfoView {
             texts.extend([r.kind.clone(), r.rank.clone()]);
             texts.extend(r.trait_.clone());
         }
-        if let Some((label, name)) = &self.element {
-            texts.extend([label.clone(), name.clone()]);
+        if let Some(line) = &self.element {
+            texts.extend([line.label.clone(), line.name.clone()]);
         }
         for (kind, rank) in &self.affinities {
             texts.extend([kind.clone(), rank.clone()]);
