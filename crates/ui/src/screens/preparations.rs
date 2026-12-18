@@ -33,7 +33,7 @@
 //! shows and does, and says it as a [`PreparationsView`]; [`glyph`] paints
 //! it.
 
-mod element;
+pub mod element;
 pub mod glyph;
 pub mod shop;
 pub mod view;

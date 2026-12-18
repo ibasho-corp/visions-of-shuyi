@@ -29,7 +29,7 @@
 //! the next, in the same frame; with none left, it pops itself (back to
 //! the title). Game Over is the battle's own, over it (the battle pops
 //! once the player picks `Retry` or `Title`). A battle is played from its
-//! [`BattleSetup`](trpg_core::BattleSetup), kept so that `Restart Battle`
+//! [`BattleSetup`], kept so that `Restart Battle`
 //! (map menu) and `Retry` (Game Over) rebuild it exactly, every rewind
 //! charge back.
 //!
