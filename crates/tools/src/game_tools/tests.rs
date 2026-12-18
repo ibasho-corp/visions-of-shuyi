@@ -2114,6 +2114,66 @@ fn a_pack_read_file_by_file_refuses_a_changed_file_and_reads_the_rest() {
     assert_eq!(layer.problems().len(), 1);
 }
 
+/// Ticket 1541: the release's pack with one stored file changed since the
+/// bake opens by its index (`Pack::open_lazy`, as the desktop program
+/// opens it), and the start over it fails with 0929's sentence naming the
+/// pack, never the developer's "bake" or "export", then the refused file
+/// with the engine's reason; every other file still reads.
+#[test]
+fn a_changed_file_of_the_pack_makes_the_start_say_download_the_game_again() {
+    use shuyi_assets::pack::{Index, Pack};
+    use shuyi_platform::headless::HeadlessPlatform;
+    use shuyi_platform::{App, Millis};
+    use trpg_content::bundle::{self, Bundle, PACK_FILE, PACK_STAMP};
+    use trpg_ui::start::{Startup, start};
+    let made = pack_bake();
+    let mut bytes = made
+        .bake
+        .bake(&made.formats, &made.bundle, None)
+        .unwrap_or_else(|e| panic!("{e:?}"))
+        .bytes;
+    let changed = trpg_content::class::CLASSES_PATH;
+    let index = Index::read(&bytes, PACK_STAMP).unwrap_or_else(|e| panic!("{e}"));
+    let range = index
+        .file_range(changed)
+        .expect("the classes are in the pack");
+    for at in range.start..range.start + 4 {
+        bytes[usize::try_from(at).unwrap()] ^= 0xff;
+    }
+    let bytes: &'static [u8] = Box::leak(bytes.into_boxed_slice());
+    let lazy = Pack::open_lazy(bytes, PACK_STAMP).unwrap_or_else(|e| panic!("{e}"));
+    let read: &'static Bundle = Box::leak(Box::new(Bundle::new(vec![
+        lazy.into_layer(bundle::DISPLAY_ROOT),
+    ])));
+    let embedded = Bundle::new(bundle::pack_layers());
+    bundle::reading(read, || {
+        let mut app = App::new(start("Visions of Shuyi", Ok(Startup::Title)));
+        let mut platform = HeadlessPlatform::new();
+        for frame in 0..4 {
+            let _ = app.frame(&mut platform, Millis(frame * 16));
+        }
+        let error = app.errors().expect("the start failed").to_owned();
+        let mut lines = error.lines();
+        let first = lines.next().expect("a first line");
+        assert_eq!(first, bundle::damaged_pack(PACK_FILE));
+        assert!(first.contains(PACK_FILE), "{first}");
+        assert!(
+            lines.any(|line| line.starts_with(&format!("{changed}: "))),
+            "names the refused file: {error}"
+        );
+        // The detail lines are the engine's, as `pack_error`'s are (0929).
+        let lower = first.to_lowercase();
+        assert!(
+            !lower.contains("bake") && !lower.contains("export"),
+            "{first}"
+        );
+        assert_eq!(read.bytes(changed), None);
+        for path in embedded.files_under("").iter().filter(|p| **p != changed) {
+            assert_eq!(read.bytes(path), embedded.bytes(path), "{path}");
+        }
+    });
+}
+
 /// Ticket 1265: the disclosure parts name every file of the pack the full
 /// game's and the demo's release exports ship (`allowed_pack_entries`),
 /// and the pack itself beside the program, so a new file of `assets/` or

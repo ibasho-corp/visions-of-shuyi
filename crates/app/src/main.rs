@@ -98,11 +98,9 @@ fn pack_error(e: &shuyi_app::PackFileError) -> String {
             "The game's files ({file}) aren't in the program's folder. Keep {file} in the \
              same folder as the program, or download the game again."
         ),
-        PackFileError::Unreadable { file, .. } | PackFileError::Refused { file, .. } => format!(
-            // check-text: not a data name (the start's error, before the text tables)
-            "The game's files ({file}) are damaged or from another version. Download the \
-             game again."
-        ),
+        PackFileError::Unreadable { file, .. } | PackFileError::Refused { file, .. } => {
+            bundle::damaged_pack(file)
+        }
         // check-text: not a data name (the start's error, before the text tables)
         _ => "The game's files can't be read. Download the game again.".to_owned(),
     };

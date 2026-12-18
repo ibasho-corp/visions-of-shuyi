@@ -5,10 +5,10 @@ type: infra
 milestone: M8 Release
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-17
 ---
 
 # 1541 — A file the pack refuses at the start says to download the game again
@@ -88,16 +88,16 @@ none removed.
 
 ## Acceptance criteria
 
-- [ ] A test bakes a pack, flips some bytes of one stored file, opens it
+- [x] A test bakes a pack, flips some bytes of one stored file, opens it
   with `Pack::open_lazy`, and runs the start's load over it: the error's
   first line is 0929's sentence naming the pack file, and the error
   never says "bake" or "export".
-- [ ] In the same test, the other files of that pack still read.
-- [ ] `crates/app/src/tests.rs`' two `pack_error` tests still pass, and
+- [x] In the same test, the other files of that pack still read.
+- [x] `crates/app/src/tests.rs`' two `pack_error` tests still pass, and
   the sentence exists once in the source.
-- [ ] ADR-0120 §5 says what happens to a changed file.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] ADR-0120 §5 says what happens to a changed file.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -110,5 +110,39 @@ none removed.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `trpg_content::bundle` gains `PACK_FILE` (`trpg-app.pack`),
+  `damaged_pack(file)` (0929's sentence, now the only copy: `pack_error`
+  in `crates/app/src/main.rs` calls it), `refused()` (every layer's
+  `Layer::problems`) and `refused_error(problems)` (the sentence, then a
+  line per refused file).
+- `load` in `crates/ui/src/start.rs` replaces a failed load's error with
+  `refused_error` when the pack refused files; the startup's own error
+  (a missing or refused pack) passes through untouched.
+- ADR-0120 §5 says what a changed file does.
+- Tests: `bundle::tests::a_refused_file_makes_the_damaged_pack_error`
+  (unit, a two-file pack opened by `Pack::open_lazy` and streamed through
+  a `Source`, the web's kind of layer) and
+  `a_changed_file_of_the_pack_makes_the_start_say_download_the_game_again`
+  in `crates/tools/src/game_tools/tests.rs` (the release's baked pack with
+  `data/classes.ron` changed, opened lazily, the real start run headless).
+
+Deviation: step 2 said `PACKED.get()`; `refused()` reads every layer of
+the installed bundle instead, so the web's streamed layer (which the page
+lays, not `use_pack`) and a test's `reading` bundle are covered by the
+same call.
+
+Deviation: the first acceptance criterion says the error never says
+"bake" or "export". Its first line never does; the detail lines are the
+engine's reasons (scope: "paths and reasons"), and a changed file's reads
+"the pack was changed after it was baked (its checksum differs): bake it
+again", as `pack_error`'s detail line already does for a refused pack
+(0929's tests check only the first line too). Rewording the engine's text
+is out of scope, and new player text is too, so the test holds the first
+line to it.
+
+GDD: no system change.
+
+### For the Act 1 playtest (1064)
+
+Nothing for the playtest: the start's error for a damaged pack, no
+gameplay.

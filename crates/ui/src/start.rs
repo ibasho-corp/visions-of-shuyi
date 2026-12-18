@@ -50,9 +50,18 @@ fn look(game: &Shuyi) -> Look<'_> {
 
 /// The game on the platform `setup` describes: at the title, which says so
 /// if the game crashed last time, or on the scene `startup` asks for
-/// (ticket 0723).
+/// (ticket 0723). A load that fails over files the pack refused says the
+/// pack is damaged, in a player's words, in place of its own error (ticket
+/// 1541, [`trpg_content::bundle::refused_error`]).
 fn load(setup: Setup, startup: Result<Startup, String>) -> Result<Game, String> {
     let startup = startup?;
+    load_game(setup, startup).map_err(|e| {
+        trpg_content::bundle::refused_error(&trpg_content::bundle::refused()).unwrap_or(e)
+    })
+}
+
+/// [`load`] once the command line's start is known.
+fn load_game(setup: Setup, startup: Startup) -> Result<Game, String> {
     let crashed = setup.last_crash.is_some();
     let mut ctx = Ctx::embedded().map_err(|e| e.to_string())?;
     ctx.console = ConsoleSpec::PC;
