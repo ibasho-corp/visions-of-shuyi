@@ -1312,4 +1312,51 @@ mod tests {
         let view = box_view(Words::ENGLISH, &pb).unwrap();
         assert_eq!(view.sides[1].result.as_deref(), Some("MELT -8"));
     }
+
+    #[test]
+    fn a_reaction_shows_for_its_time_from_the_very_moment_its_hit_lands() {
+        assert!(reacted::shows(0) && reacted::shows(reacted::REACTION_MS - 1));
+        assert!(!reacted::shows(reacted::REACTION_MS));
+        let mut pb = melted();
+        let impact = pb.steps()[2].start;
+        assert_eq!(pb.steps()[2].beat, Beat::Result { bout: 0, strike: 0 });
+        pb.tick(impact, false);
+        assert_eq!(pb.mark_until_hit(UnitId(4)), None);
+        assert_eq!(pb.reaction_on(UnitId(4)).map(|r| r.ms), Some(0));
+    }
+
+    #[test]
+    fn a_reaction_plays_in_the_last_combat_its_unit_fought() {
+        let (mut events, before, fallen) = kill();
+        // A second combat after it, between two others: the knight misses
+        // unit 5.
+        let Event::CombatResolved { forecast, .. } = events[1].clone() else {
+            panic!("{:?}", events[1]);
+        };
+        events.insert(
+            2,
+            Event::CombatResolved {
+                attacker: UnitId(2),
+                defender: UnitId(5),
+                forecast,
+                outcome: CombatOutcome {
+                    strikes: vec![strike(Side::Attacker, false, false, 0, 20)],
+                    attacker_hp: 20,
+                    defender_hp: 20,
+                },
+            },
+        );
+        events.insert(
+            3,
+            Event::MarkReacted {
+                unit: UnitId(4),
+                pair: (Element::Ice, Element::Fire),
+                id: trpg_core::element::ReactionId::new("melt"),
+            },
+        );
+        let pb = Playback::new(Words::ENGLISH, &events, &before, &fallen, TIMINGS).unwrap();
+        assert_eq!(pb.bouts().len(), 2);
+        let r = &pb.reactions()[0];
+        assert_eq!((r.bout, r.strike), (0, 0));
+    }
 }

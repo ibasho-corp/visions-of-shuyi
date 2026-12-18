@@ -81,10 +81,11 @@ pub const ELEMENT_MARK_PX: i32 = 8;
 pub fn element_mark(ctx: &Ctx, element: Element, clock_ms: u64) -> Option<(ImageId, PxRect)> {
     let mark = ctx.game.content.effects.bursts.marks.get(&element)?;
     let t_ms = match (mark.motion.drawn(ctx.platform.graphics), ctx.idle_motion) {
-        (Drawn::Moving, IdleMotion::On) => clock_ms % mark.book.length_ms(0).max(1),
+        (Drawn::Moving, IdleMotion::On) => clock_ms,
         (Drawn::Moving, IdleMotion::Off) | (Drawn::Still(Show::FirstFrame), _) => 0,
         (Drawn::Still(_), _) => return None,
     };
+    // The mark's clip loops by itself.
     let frame = mark.book.frame_at(0, t_ms)?;
     Some((mark.book.image?, src_rect(mark.book.rect(0, frame)?)))
 }

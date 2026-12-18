@@ -74,6 +74,12 @@ fn through<T>(h: &mut Harness, look: impl Fn(&Harness) -> T) -> Vec<T> {
 #[test]
 fn a_melt_throws_its_burst_on_the_stage_and_names_itself_in_the_hit_text() {
     let mut h = melt(true);
+    // The map under the stage plays no reaction of its own.
+    let on_map = through(&mut melt(true), |h| {
+        let scene = battle(h).scene(h.game().ctx());
+        scene.units.iter().any(|u| u.reaction.is_some())
+    });
+    assert!(!on_map.contains(&true));
     let stages: Vec<stage::view::StageView> =
         through(&mut h, |h| battle(h).stage_view(h.game().ctx()))
             .into_iter()
@@ -157,6 +163,11 @@ fn a_reactions_name_rises_over_its_unit_in_its_hits_colour() {
             .collect();
         assert_eq!(name, "MELT");
         let style = buf.glyph_style(x, y - 1);
+        // Every cell of the name, and none past it.
+        for i in 0..4 {
+            assert_eq!(buf.glyph_style(x + i, y - 1), style);
+        }
+        assert!(!buf.glyph_style(x + 4, y - 1).bold);
         assert!(style.bold);
         assert_eq!(
             buf.get(x, y - 1).unwrap().fg,

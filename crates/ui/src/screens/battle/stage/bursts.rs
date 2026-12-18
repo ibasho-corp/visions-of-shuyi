@@ -20,7 +20,7 @@ use super::view::{BurstView, Place};
 use super::{Beat, Playback, index};
 use crate::screen::Ctx;
 use crate::screens::battle::event_sounds::Attack;
-use crate::screens::battle::playback::reacted::REACTION_MS;
+use crate::screens::battle::playback::reacted::shows;
 
 /// What `strike`, made with `with`, throws, the first under the rest: a
 /// miss its own; a hit the crit's star (on a critical), then its kind's,
@@ -125,7 +125,7 @@ pub fn bursts(ctx: &Ctx, pb: &Playback, left: usize) -> Vec<BurstView> {
         let reaction = pb
             .reacted(b, k)
             .map_or(&[][..], |r| table.of_reaction(&r.id));
-        let reaction = reaction.iter().filter(|_| t_ms < REACTION_MS);
+        let reaction = reaction.iter().filter(|_| shows(t_ms));
         for burst in thrown(table, strike, with).into_iter().chain(reaction) {
             let Some(sheet) = playing(ctx, table, &burst.sheet) else {
                 continue;

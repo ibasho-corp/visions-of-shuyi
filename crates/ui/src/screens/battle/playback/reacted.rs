@@ -20,6 +20,11 @@ use crate::words::Words;
 /// name rising and its burst playing, in ms. *Tunable.*
 pub const REACTION_MS: u64 = 1200;
 
+/// Whether a reaction still shows `ms` after its strike's impact.
+pub const fn shows(ms: u64) -> bool {
+    ms < REACTION_MS
+}
+
 /// [`REACTION_MS`] in seconds.
 #[allow(clippy::cast_precision_loss)] // a small number of ms
 const REACTION_S: f32 = REACTION_MS as f32 / 1000.0;
