@@ -128,3 +128,32 @@ the glyph look's marks instead.
 | `dust` | `4_elements/dust/small/dust_small_dust_32px` |
 | `landdust` | `6_status_and_movement/landdust/standard/landdust_standard_dust_48px` |
 | `heal` | `5_heals_buffs_and_loot/heal/small/heal_small_heal_48px` |
+
+## Element states
+
+The element states' pictures on the battle map (ticket 1535,
+`docs/design/look-and-feel.md`, *The states on a tile*): one table,
+`assets/data/states.ron`, loaded by `trpg_content::effect::states` into
+`Content::effects.states`, its sheets in the bursts' `frames` format with
+their `motion` and no glyph (the glyph looks draw a state as a glyph,
+1440). The sprite skin (`crates/ui/src/map_view/sprite/states.rs`) lays
+them by the design's rules: the patch, the ripple, the mist, the steam over
+units, the oil's three layers. They move at the `Full` tier; the lesser
+tiers hold the first frame.
+
+The sheets are bought art, cut from ByteWright's *Pixel VFX & SFX Mega
+Pack* and recoloured by `tools/effects/states.py` into
+`assets-private/game/effects/states/` (run it after `cargo shuyi
+private-assets --library`); a build without them draws no state in the
+picture look.
+
+| Id | What | From the pack (`effects/`) |
+| -- | ---- | -------------------------- |
+| `puddle` | Wet ground: the thaw puddle's first frame | `4_elements/thawcrack/standard/thawcrack_standard_ice_32px` |
+| `ice` | Frozen ground: the same, pale (frame 0), and its crack (1) | the same |
+| `ripple` | The rings, no drop or splash, soft blue, each centred in 64 px | `4_elements/ripple/small/ripple_small_water_{16,24,32,48}px`, `standard/ripple_standard_water_64px` |
+| `mist` | Frozen ground's cold mist | `4_elements/coldmist/standard/coldmist_standard_ice_24px` |
+| `steam` | The smoke cloud, white | `2_explosions_and_fire/smoke/standard/smoke_standard_smoke_32px` |
+| `static` | Charged ground's big static field | `3_magic/staticfield/standard/staticfield_standard_storm_24px` |
+| `crackle` | Its crackling ring | `3_magic/electric/sparse/electric_sparse_ice_24px` |
+| `oil` | The calm pool black: its rim (row 0), a flat inside (1), its sheen (2) | `4_elements/lava/calm/lava_calm_void_32px` |

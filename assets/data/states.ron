@@ -1,0 +1,59 @@
+// The element states' pictures on the battle map (ticket 1535;
+// docs/design/look-and-feel.md, *The states on a tile*): the sheets the
+// sprite skin lays on a state's tiles. Format: assets/effects/README.md,
+// *Element states*. The sheets are ByteWright's Pixel VFX & SFX Mega Pack,
+// cut and recoloured by tools/effects/states.py into the private assets
+// (assets-private/game/effects/states/); each `frames` is the numbers of the
+// pack's .json beside its file. They move at the Full tier; the lesser
+// tiers hold their first frame (ADR-0131).
+(
+    sheets: {
+        // Wet ground: the thaw puddle's first frame.
+        "puddle": (
+            frames: (image: "effects/states/puddle.png", frame_px: (32, 32), ms: 70,
+                     anchor: (16, 27), rows: [1]),
+            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
+        ),
+        // Frozen ground: the puddle pale (frame 0), and its white crack (1).
+        "ice": (
+            frames: (image: "effects/states/ice.png", frame_px: (32, 32), ms: 70,
+                     anchor: (16, 27), rows: [2]),
+            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
+        ),
+        // A ripple's rings, small to large, each centred in 64 px.
+        "ripple": (
+            frames: (image: "effects/states/ripple.png", frame_px: (64, 64), ms: 120,
+                     anchor: (32, 32), rows: [20]),
+            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
+        ),
+        "mist": (
+            frames: (image: "effects/states/mist.png", frame_px: (24, 24), ms: 90,
+                     anchor: (12, 12), rows: [16], loops: true),
+            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
+        ),
+        // Steam: the smoke cloud, white; three takes.
+        "steam": (
+            frames: (image: "effects/states/steam.png", frame_px: (32, 32), ms: 90,
+                     anchor: (16, 16), rows: [15, 15, 15]),
+            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
+        ),
+        // Charged ground: the big static field, and its crackling ring.
+        "static": (
+            frames: (image: "effects/states/static.png", frame_px: (24, 24), ms: 60,
+                     anchor: (12, 20), rows: [8, 8, 8], loops: true),
+            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
+        ),
+        "crackle": (
+            frames: (image: "effects/states/crackle.png", frame_px: (24, 24), ms: 60,
+                     anchor: (12, 12), rows: [8], loops: true),
+            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
+        ),
+        // Oily ground: the calm pool black, its rim (row 0), its flat inside
+        // (1) and its moving sheen (2).
+        "oil": (
+            frames: (image: "effects/states/oil.png", frame_px: (32, 32), ms: 100,
+                     anchor: (16, 27), rows: [12, 12, 12], loops: true),
+            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
+        ),
+    },
+)

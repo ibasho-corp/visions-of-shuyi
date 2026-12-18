@@ -283,6 +283,7 @@ impl MapSkin {
                     map,
                     ground_from,
                     drift,
+                    grounds: grounds.as_ref(),
                 }),
                 Units::OneBit => paint(&OneBitUnits::new(ctx, area)),
             }

@@ -38,6 +38,13 @@ that into the grid kit as `grid::pieces`. The marked items carry
   `pieces::paint` doesn't take it over, key each unit's sprites by
   their foot (`base` is already the tile) and drop the sort, with the
   snapshots unchanged.
+- 2026-12-17, 1535: `paint_pictures` became `paint_units`, which with a
+  set of tiles and a mask (`paint_outlines`) draws only the outlines of
+  the units there, over the steam drawn on them since: each unit's
+  outline and picture mark the mask unseen, and its outline is drawn on
+  the mask's edge alone (engine#4127's masks). engine#3250 doesn't
+  cover this pass, and needn't: it stays the game's, built on the kit's
+  `outline_dests` and placement when `pieces::paint` takes the rest.
 
 ## Nick input
 
