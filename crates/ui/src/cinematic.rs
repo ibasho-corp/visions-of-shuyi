@@ -173,7 +173,7 @@ enum Built {
     },
     /// A fight on the combat stage (`None`: the rules allow it no longer,
     /// and the shot is blank).
-    Combat { duel: Option<Duel> },
+    Combat { duel: Option<Box<Duel>> },
 }
 
 /// What a frame of a cinematic shows, as plain data: for tests of what
@@ -426,7 +426,7 @@ impl CinematicPlayer {
                 from: *from,
             },
             Shot::Combat(shot) => Built::Combat {
-                duel: Duel::new(ctx, shot, &lead),
+                duel: Duel::new(ctx, shot, &lead).map(Box::new),
             },
         });
         Some(Self {

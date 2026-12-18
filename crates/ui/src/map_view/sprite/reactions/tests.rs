@@ -82,7 +82,7 @@ fn marked(mark: Option<Element>) -> UnitView {
 fn a_marked_unit_has_its_mark_in_its_tiles_top_left_by_the_clock() {
     let c = marks_ctx(GraphicsTier::Full);
     let at = |clock, unit| sheet_sprites(&c, &items(&c, &scene(&c, clock, unit)));
-    assert!(at(0, marked(None)).is_empty());
+    assert_eq!(at(0, marked(None)), []);
     let (_, mark) = at(0, marked(Some(Element::Fire)))[0];
     // Half the map's pixels: the 16 px frame on 8 × 8 of the tile (1, 1)'s
     // 16, at its top-left.
@@ -164,16 +164,16 @@ fn a_melt_thaws_under_its_unit_and_a_brittle_shatters_over_it() {
         "over the unit"
     );
     // Played once: gone after its 16 frames of 70 ms.
-    assert!(sheet_sprites(&c, &all(reacting("melt", 16 * 70))).is_empty());
+    assert_eq!(sheet_sprites(&c, &all(reacting("melt", 16 * 70))), []);
     // A reaction the table has no burst for throws nothing.
-    assert!(sheet_sprites(&c, &all(reacting("no_such", 0))).is_empty());
+    assert_eq!(sheet_sprites(&c, &all(reacting("no_such", 0))), []);
 }
 
 #[test]
 fn a_reactions_burst_plays_only_at_full() {
     let c = marks_ctx(GraphicsTier::Reduced);
     let drawn = sheet_sprites(&c, &items(&c, &scene(&c, 0, reacting("melt", 0))));
-    assert!(drawn.is_empty());
+    assert_eq!(drawn, []);
 }
 
 #[test]

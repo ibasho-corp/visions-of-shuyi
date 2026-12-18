@@ -129,7 +129,7 @@ fn each_reaction_throws_its_burst_and_each_element_has_its_mark() {
         assert_eq!(named(t.of_reaction(id)), [burst], "{id}");
     }
     assert_eq!(t.reactions.len(), picked.len());
-    assert!(t.of_reaction("no_such_reaction").is_empty());
+    assert_eq!(t.of_reaction("no_such_reaction"), []);
     // The runes pack's 16 px marks: 8 frames of 80 ms, looping, anchored
     // at their centre.
     let elements = [

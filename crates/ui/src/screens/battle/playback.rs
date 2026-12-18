@@ -1251,7 +1251,8 @@ mod tests {
         assert_eq!((on.id.as_str(), on.element), ("melt", Element::Fire));
         assert!((40..=60).contains(&on.ms), "{}", on.ms);
         assert_eq!(pb.reaction_on(UnitId(1)), None);
-        pb.tick(reacted::REACTION_MS as f32 / 1000.0, false);
+        // The reaction's 1.2 s on from the impact.
+        pb.tick(1.2, false);
         assert_eq!(pb.reaction_on(UnitId(4)), None);
     }
 
@@ -1265,11 +1266,11 @@ mod tests {
         };
         events.insert(2, reacted(4, "no_such_reaction"));
         let pb = Playback::new(Words::ENGLISH, &events, &before, &fallen, TIMINGS).unwrap();
-        assert!(pb.reactions().is_empty());
+        assert_eq!(pb.reactions(), []);
         // The lord, struck only by the brigand's miss.
         events[2] = reacted(1, "melt");
         let pb = Playback::new(Words::ENGLISH, &events, &before, &fallen, TIMINGS).unwrap();
-        assert!(pb.reactions().is_empty());
+        assert_eq!(pb.reactions(), []);
         // No mark of its own before (wet ground): none to show.
         assert_eq!(melted_mark_free().mark_until_hit(UnitId(4)), None);
     }

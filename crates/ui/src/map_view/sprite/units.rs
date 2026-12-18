@@ -82,8 +82,7 @@ pub fn element_mark(ctx: &Ctx, element: Element, clock_ms: u64) -> Option<(Image
     let mark = ctx.game.content.effects.bursts.marks.get(&element)?;
     let t_ms = match (mark.motion.drawn(ctx.platform.graphics), ctx.idle_motion) {
         (Drawn::Moving, IdleMotion::On) => clock_ms % mark.book.length_ms(0).max(1),
-        (Drawn::Moving, IdleMotion::Off) => 0,
-        (Drawn::Still(Show::FirstFrame), _) => 0,
+        (Drawn::Moving, IdleMotion::Off) | (Drawn::Still(Show::FirstFrame), _) => 0,
         (Drawn::Still(_), _) => return None,
     };
     let frame = mark.book.frame_at(0, t_ms)?;
