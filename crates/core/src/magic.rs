@@ -23,6 +23,19 @@ pub enum Element {
     None,
 }
 
+impl Element {
+    /// The six elements, without [`Element::None`]: what a named character
+    /// may carry (`magic.md`, *Who carries which element*).
+    pub const SIX: [Element; 6] = [
+        Element::Fire,
+        Element::Ice,
+        Element::Water,
+        Element::Lightning,
+        Element::Wind,
+        Element::Oil,
+    ];
+}
+
 /// How a unit takes damage from one element.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Affinity {

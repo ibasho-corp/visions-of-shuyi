@@ -81,6 +81,7 @@ fn spell(element: Element, might: StatValue, hit: StatValue) -> WeaponStats {
 
 fn unit(s: Stats, weapon: Option<WeaponStats>, terrain: &TerrainRules) -> CombatantInput<'_> {
     CombatantInput {
+        element: None,
         stats: s,
         tags: UnitTags::default(),
         affinities: Vec::new(),
@@ -792,6 +793,51 @@ fn physical_attacks_ignore_affinities() {
     assert_eq!((f.damage, f.effective, f.affinity), (6, false, None));
 }
 
+/// 1441: a strike of the unit's own element does half, physical (an
+/// art's) or magical; a strike of another element doesn't.
+#[test]
+fn a_units_own_element_does_half() {
+    let rules = rules();
+    let mut sword = typeless(DamageType::Physical, 5, 90, 0, (1, 2));
+    sword.element = Element::Fire;
+    let fighter = unit(stats([20, 9, 0, 6, 7, 2, 6]), Some(sword), &PLAIN);
+    let mut target = unit(stats([30, 0, 0, 4, 5, 2, 4]), None, &PLAIN);
+    target.element = Some(Element::Fire);
+    // 9 + 5 − 2 = 12, halved.
+    let f = fc(&rules, &fighter, &target, 1).attacker;
+    assert_eq!((f.damage, f.affinity), (6, Some(Affinity::Resist)));
+    // Mag 9 + 6 − Res 4 = 11, halved.
+    let f = fc(&rules, &mage(spell(Element::Fire, 6, 80)), &target, 2).attacker;
+    assert_eq!((f.damage, f.affinity), (5, Some(Affinity::Resist)));
+    let f = fc(&rules, &mage(spell(Element::Ice, 6, 80)), &target, 2).attacker;
+    assert_eq!((f.damage, f.affinity), (11, None));
+    // A neutral strike never meets it.
+    target.element = Some(Element::None);
+    let f = fc(&rules, &mage(spell(Element::None, 6, 80)), &target, 2).attacker;
+    assert_eq!(f.affinity, None);
+}
+
+/// 1441: with a class affinity for its own element, the stronger
+/// applies: `Absorb` over the own element's `Resist`, `Resist` over
+/// `Weak`; they never stack.
+#[test]
+fn absorb_beats_the_own_element_resist() {
+    let rules = rules();
+    let fire = mage(spell(Element::Fire, 6, 80));
+    let mut target = frost_elemental(Affinity::Absorb);
+    target.element = Some(Element::Ice);
+    let f = fc(&rules, &mage(spell(Element::Ice, 6, 80)), &target, 2).attacker;
+    assert_eq!((f.affinity, f.crit), (Some(Affinity::Absorb), 0));
+    // Weak to Fire, but Fire is its own: Resist, and Weak's ×3 is gone.
+    target.element = Some(Element::Fire);
+    let f = fc(&rules, &fire, &target, 2).attacker;
+    assert_eq!((f.affinity, f.effective), (Some(Affinity::Resist), false));
+    // Resist twice is still one halving: Mag 9 + 6 − Res 4 = 11 → 5.
+    target.affinities = vec![(Element::Fire, Affinity::Resist)];
+    let f = fc(&rules, &fire, &target, 2).attacker;
+    assert_eq!(f.damage, 5);
+}
+
 #[test]
 fn element_none_spells_ignore_affinities() {
     let rules = rules();
@@ -1223,6 +1269,7 @@ fn build(s: &Spec) -> CombatantInput<'static> {
         },
     });
     CombatantInput {
+        element: None,
         stats: stats(s.stats),
         tags: s.tags,
         affinities: s.affinities.clone(),
@@ -1337,6 +1384,7 @@ fn combatant(
     terrain: &'static TerrainRules,
 ) -> CombatantInput<'static> {
     CombatantInput {
+        element: None,
         stats,
         tags: UnitTags::default(),
         affinities: Vec::new(),

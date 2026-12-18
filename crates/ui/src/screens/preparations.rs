@@ -10,7 +10,8 @@
 //! Controls, by [`Focus`]:
 //!
 //! - **Tabs** (`Loadouts`, `Pack`, `Shop`, `Options`, `Fight!`): Left and Right pick one,
-//!   Confirm (or Down) opens it; on `Fight!` Confirm starts the battle.
+//!   Confirm (or Down) opens it; on `Fight!` Confirm starts the battle,
+//!   and Down goes to the lead's element ([`element`], ticket 1441).
 //!   Cancel does nothing unless the caller allows leaving; then it asks
 //!   [`LEAVE_QUESTION`].
 //! - **Loadouts**: the units (the ones left out of this battle after the
@@ -32,6 +33,7 @@
 //! shows and does, and says it as a [`PreparationsView`]; [`glyph`] paints
 //! it.
 
+mod element;
 pub mod glyph;
 pub mod shop;
 pub mod view;
@@ -41,7 +43,7 @@ use crate::widgets::help::HelpBar;
 use shuyi_ui::text::StyledText;
 pub use view::{
     ConsumableRowView, GearView, HolderView, ItemRowView, ListState, ListView, LoadoutsView,
-    PackView, PrepBody, PreparationsView, SlotRowView, TabView, UnitRowView,
+    PackView, PrepBody, PrepElementView, PreparationsView, SlotRowView, TabView, UnitRowView,
 };
 
 use shuyi_ui::text::ToArg;
@@ -127,6 +129,8 @@ pub enum Focus {
     Pack,
     /// Shop: the shop's lines.
     Shop,
+    /// Fight!: the lead's element ([`element`]).
+    Element,
 }
 
 /// Where a row of the stock list takes its item from.
@@ -231,6 +235,8 @@ pub struct PreparationsScreen {
     leaving: Option<Ask<bool>>,
     /// The `Options` tab was opened: the frame opens the Options screen.
     open_options: bool,
+    /// The elements the lead may pick from ([`element`]); none: no line.
+    elements: Vec<trpg_core::Element>,
 }
 
 impl PreparationsScreen {
@@ -254,6 +260,7 @@ impl PreparationsScreen {
             message: None,
             leaving: None,
             open_options: false,
+            elements: Vec::new(),
         }
     }
 
@@ -667,6 +674,8 @@ impl PreparationsScreen {
                     _ => "hint.open",
                 };
                 let bar = HelpBar::new().hint("hint.choose").hint(open);
+                let element = self.tab == Tab::Fight && self.has_element_line();
+                let bar = bar.hint_if("hint.element", element);
                 return bar.hint_if("hint.leave", self.can_leave).line(ctx);
             }
             (_, Focus::Units, ..) => "prep.help.units",
@@ -675,6 +684,7 @@ impl PreparationsScreen {
             (_, Focus::Spare, ..) => "prep.help.spare",
             (_, Focus::Pack, ..) => "prep.help.pack",
             (_, Focus::Shop, ..) => self.shop_help(),
+            (_, Focus::Element, ..) => "prep.help.element",
         };
         ctx.text_styled(key, &[])
     }
@@ -870,6 +880,14 @@ impl PreparationsScreen {
             (Focus::Tabs, CursorDown) if !matches!(self.tab, Tab::Fight | Tab::Options) => {
                 return self.open_tab(ctx);
             }
+            (Focus::Tabs, CursorDown) if self.tab == Tab::Fight && self.has_element_line() => {
+                self.focus = Focus::Element;
+                ctx.audio.menu(MenuSound::Select);
+            }
+            (Focus::Element, CursorLeft | CursorRight) => {
+                self.step_element(action == CursorRight, ctx);
+            }
+            (Focus::Element, CursorUp | Confirm | Cancel) => self.back(Focus::Tabs, ctx),
             (Focus::Tabs, Cancel) if self.can_leave => {
                 // Its keys are on the help line.
                 self.leaving = Some(Ask::yes_no(LEAVE_QUESTION, "prep.help.leaving"));
@@ -956,6 +974,9 @@ impl PreparationsScreen {
             tabs: tabs.collect(),
             on_tabs: self.focus == Focus::Tabs,
             body,
+            element: (self.tab == Tab::Fight)
+                .then(|| self.element_view(ctx))
+                .flatten(),
             message: self.message.clone(),
             leave_question: self.leaving.as_ref().map(|ask| ask.view(ctx)),
             help: self.help(ctx),

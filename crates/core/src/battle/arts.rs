@@ -108,6 +108,7 @@ use crate::combat::{
     forecast as combat_forecast, if_all_hit,
 };
 use crate::item::{Equipped, ItemId};
+use crate::magic::Element;
 use crate::skill::{
     CostSource, EffectSource, SkillCost, SkillId, StanceReaction, TimedEffect, TimedMods,
     check_cost, pay_cost,
@@ -131,6 +132,9 @@ pub(crate) struct ArtStrike {
     pub at: UnitId,
     /// The strike's numbers (attacker side only, 1 strike).
     pub forecast: Forecast,
+    /// The element it strikes with: the user's for an art's, the ally's
+    /// weapon's for Chain Strike's.
+    pub element: Element,
 }
 
 /// One row of the forecast's strikes at units ([`AttackPreview::strikes`]):
@@ -423,12 +427,13 @@ impl BattleState {
             // The attacker has left its own tile, and is never hostile to itself.
             let hostile = |u: &&Unit| u.pos == tile && unit.faction.is_hostile_to(u.faction);
             if let Some(victim) = self.units.iter().find(hostile)
-                && let Some(forecast) = self.one_strike(unit, victim, fight, distance)?
+                && let Some((forecast, element)) = self.one_strike(unit, victim, fight, distance)?
             {
                 out.push(ArtStrike {
                     by: unit.id,
                     at: victim.id,
                     forecast,
+                    element,
                 });
             }
         }
@@ -439,21 +444,22 @@ impl BattleState {
     }
 
     /// The numbers of one strike by `unit` at `victim` as `fight` says, with
-    /// no counter. The strikes at units other than the target ignore range,
-    /// so all are worked out at the target's `distance`.
+    /// no counter, and the element it strikes with. The strikes at units
+    /// other than the target ignore range, so all are worked out at the
+    /// target's `distance`.
     fn one_strike(
         &self,
         unit: &Unit,
         victim: &Unit,
         fight: &Fight,
         distance: u32,
-    ) -> Result<Option<Forecast>, CommandError> {
+    ) -> Result<Option<(Forecast, Element)>, CommandError> {
         let (a, v, _) = self.fighters(unit, victim, fight)?;
         let rules = self.tables.items.combat_rules();
         Ok(combat_forecast(&rules, &a, &v, distance).map(|mut f| {
             f.defender = None;
             f.attacker.strikes = 1;
-            f
+            (f, super::element_of(&a))
         }))
     }
 
@@ -502,6 +508,7 @@ impl BattleState {
                 by: ally.id,
                 at: target.id,
                 forecast,
+                element: super::element_of(&a),
             });
         }
         out
@@ -587,7 +594,7 @@ impl BattleState {
             })
             .collect();
         for (watcher, art) in watchers {
-            let Some((shot, kind)) = self.overwatch_shot(watcher, id) else {
+            let Some((shot, kind, element)) = self.overwatch_shot(watcher, id) else {
                 continue;
             };
             events.push(Event::OverwatchShot {
@@ -595,7 +602,7 @@ impl BattleState {
                 art,
                 target: id,
             });
-            let tally = self.clash(watcher, id, shot, events);
+            let tally = self.clash([watcher, id], shot, [element, Element::None], events);
             self.end_reaction(watcher, StanceReaction::Overwatch, events);
             let exp = self.tables.items.rules.weapon_exp(
                 tally.struck[0],
@@ -616,14 +623,15 @@ impl BattleState {
     }
 
     /// The numbers of unit `watcher`'s Overwatch shot at `target` where it
-    /// stands, with its equipped weapon (and that weapon's kind): one strike,
+    /// stands, with its equipped weapon (and that weapon's kind, and the
+    /// element the shot strikes with: the watcher's own, the art's): one strike,
     /// no counter. `None` if it has no weapon equipped or `target` is out of
     /// its range.
     fn overwatch_shot(
         &self,
         watcher: UnitId,
         target: UnitId,
-    ) -> Option<(Forecast, Option<crate::weapon::WeaponKind>)> {
+    ) -> Option<(Forecast, Option<crate::weapon::WeaponKind>, Element)> {
         let (unit, target) = (self.unit(watcher)?, self.unit(target)?);
         let with = unit.loadout.equipped.clone()?;
         if !matches!(with, Equipped::Weapon(_))
@@ -640,13 +648,18 @@ impl BattleState {
             active: None,
             art: None,
         };
-        let (a, d, _) = self.fighters(unit, target, &fight).ok()?;
+        let (mut a, d, _) = self.fighters(unit, target, &fight).ok()?;
+        // The shot is the art's: it strikes with the watcher's element.
+        if let Some(w) = a.weapon.as_mut() {
+            super::skills::strike_with_own_element(w, unit);
+        }
         let rules = self.tables.items.combat_rules();
         let distance = Pos::manhattan(unit.pos, target.pos);
         let mut shot = combat_forecast(&rules, &a, &d, distance)?;
         shot.defender = None;
         shot.attacker.strikes = 1;
-        Some((shot, a.weapon.and_then(|w| w.kind)))
+        let element = super::element_of(&a);
+        Some((shot, a.weapon.and_then(|w| w.kind), element))
     }
 
     /// Ends unit `id`'s first stance with `reaction` (its Deflect, its

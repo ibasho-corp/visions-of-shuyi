@@ -114,6 +114,7 @@ fn view() -> PreparationsView {
         item("Iron Plate", "too heavy", false),
     ];
     PreparationsView {
+        element: None,
         heading: "Preparations".to_owned(),
         tabs: vec![
             TabView {

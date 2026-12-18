@@ -120,6 +120,7 @@ pub fn battle(id: &str) -> BattleDef {
         difficulty: Difficulty::Normal,
         kind: BattleKind::Story,
         music: BattleMusic::Cue("test".into()),
+        elements: Vec::new(),
         seed: 0,
     }
 }

@@ -235,6 +235,9 @@ pub struct PanelUnitView {
     pub hp_then: Option<StatValue>,
     /// The name of its faction.
     pub faction_name: String,
+    /// Its innate element, if it has one, as the info screen names it
+    /// (`Element`, `Fire`; 1441), on the faction's line.
+    pub element: Option<(String, String)>,
     /// Its stats as a fight uses them, gear included: Str, Mag, Dex, Spd,
     /// Def, Res, Mov (0484).
     pub stats: Vec<PanelCellView>,

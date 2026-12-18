@@ -527,6 +527,13 @@ fn paint_panel_unit(ctx: &Ctx, unit: &PanelUnitView, buf: &mut GlyphBuffer, dy: 
         &unit.faction_name,
         c(UiColor::TextDim),
     );
+    // Its element after the faction, on the same line (1441).
+    if let Some((label, name)) = &unit.element {
+        let x = TEXT_X + buf.text_cells(&unit.faction_name) + 2;
+        let room = TEXT_W.saturating_sub(usize::try_from(x - TEXT_X).unwrap_or(TEXT_W));
+        let line = format!("{label} {name}");
+        print_clipped(buf, (x, y + 3), room, &line, c(UiColor::Text));
+    }
     // A blank row, the stats, a blank row, the weapon, the combat numbers.
     let below = paint_panel_cells(ctx, &unit.stats, buf, STATS_ROW + dy);
     let weapon_row = below + 1;

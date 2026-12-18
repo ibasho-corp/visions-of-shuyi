@@ -746,6 +746,14 @@ pub enum Command {
         /// Off (`true`) or on (`false`).
         on_foot: bool,
     },
+    /// The lead takes `element` as its innate element. Free: doesn't end
+    /// its action (see `battle/lead.rs`, *The lead's element*).
+    PickElement {
+        /// The lead's unit.
+        unit: UnitId,
+        /// One of the six elements.
+        element: Element,
+    },
     /// End the current phase.
     EndPhase,
 }
@@ -821,6 +829,13 @@ pub enum Event {
         unit: UnitId,
         /// Every tile of the move.
         path: Vec<Pos>,
+    },
+    /// The lead took this element ([`Command::PickElement`]).
+    ElementPicked {
+        /// The lead's unit.
+        unit: UnitId,
+        /// Its element now.
+        element: Element,
     },
     /// A rider got off its horse (`on_foot`) or back on
     /// ([`Command::SetMount`], or an `Act`'s `mount` right after its
@@ -1577,6 +1592,9 @@ pub enum CommandError {
     /// On a dark floor, the acting side wouldn't see this unit from the
     /// tile it acts from (ticket 1278).
     Unseen(UnitId),
+    /// The unit may not take this element now: it isn't the lead, the
+    /// element is `None`, or the battle's setting doesn't allow it.
+    CannotPickElement(UnitId),
 }
 
 impl From<MoveError> for CommandError {
@@ -1717,6 +1735,9 @@ impl CommandError {
             CommandError::ArtWithActive => {
                 f.write_str("an attack uses one art or one active, not both")
             }
+            CommandError::CannotPickElement(id) => {
+                write!(f, "unit {} can't pick an element now", id.0)
+            }
             CommandError::ArtsNotAllowed(id) => {
                 write!(f, "unit {} doesn't use arts or actives", id.0)
             }
@@ -1851,6 +1872,10 @@ enum Planned {
     SetMount {
         unit: UnitId,
         on_foot: bool,
+    },
+    PickElement {
+        unit: UnitId,
+        element: Element,
     },
     /// An `Act`: the move's path (ending at its `dest`), a change of mount
     /// there and the action.
@@ -2384,6 +2409,9 @@ impl BattleState {
             Planned::Talk(trigger) => self.talk(trigger, &mut events),
             Planned::Equip { unit, equipped } => self.equip(unit, equipped, &mut events),
             Planned::SetMount { unit, on_foot } => self.set_mount(unit, on_foot, &mut events),
+            Planned::PickElement { unit, element } => {
+                self.pick_element(unit, element, &mut events);
+            }
             Planned::Act {
                 unit,
                 path,
@@ -2547,6 +2575,13 @@ impl BattleState {
                 Planned::SetMount {
                     unit: *unit,
                     on_foot: *on_foot,
+                }
+            }
+            Command::PickElement { unit, element } => {
+                self.check_pick_element(*unit, *element)?;
+                Planned::PickElement {
+                    unit: *unit,
+                    element: *element,
                 }
             }
             Command::Act {
@@ -3705,7 +3740,12 @@ impl BattleState {
         let mut clashes = Vec::new();
         let mut tally = Tally::none([attacker, defender]);
         if step.fights() {
-            tally = self.clash(attacker, defender, step.forecast, events);
+            tally = self.clash(
+                [attacker, defender],
+                step.forecast,
+                step.arms.elements,
+                events,
+            );
             clashes.push(tally);
             for ((id, spell), struck) in [attacker, defender]
                 .into_iter()
@@ -3728,7 +3768,8 @@ impl BattleState {
             {
                 continue;
             }
-            let t = self.clash(strike.by, strike.at, strike.forecast, events);
+            let elements = [strike.element, Element::None];
+            let t = self.clash([strike.by, strike.at], strike.forecast, elements, events);
             // An ally's strike (Chain Strike) is no combat of the attacker's:
             // only its damage counts, for the attacker's weapon EXP.
             tally.dealt[0] += t.dealt[0];
@@ -3760,16 +3801,16 @@ impl BattleState {
     }
 
     /// Resolves one combat of `attacker` against `defender` with `forecast`
-    /// and the battle's RNG, sets both units' HP and emits
-    /// [`Event::CombatResolved`]. Returns what each side's strikes did.
+    /// and the battle's RNG, each side striking with its one of `elements`
+    /// (*Marks*), sets both units' HP and emits [`Event::CombatResolved`].
+    /// Returns what each side's strikes did.
     fn clash(
         &mut self,
-        attacker: UnitId,
-        defender: UnitId,
+        [attacker, defender]: [UnitId; 2],
         mut forecast: Forecast,
+        elements: [Element; 2],
         events: &mut Vec<Event>,
     ) -> Tally {
-        let elements = [attacker, defender].map(|id| self.attack_element(id));
         if let (Some(a), Some(d)) = (self.unit(attacker), self.unit(defender)) {
             forecast.reactions = arts::reactions(a, d, None, &forecast);
             self.set_boosts([(a, a.pos), (d, d.pos)], elements, &mut forecast);
@@ -3808,14 +3849,6 @@ impl BattleState {
         self.end_deflects([attacker, defender], &deflected, events);
         self.react_to_hits([attacker, defender], elements, &deflected, events);
         tally
-    }
-
-    /// The element of unit `id`'s equipped attack (`None` without one).
-    fn attack_element(&self, id: UnitId) -> Element {
-        self.unit(id)
-            .and_then(|u| self.combatant(u, u.pos, None).ok())
-            .and_then(|c| c.weapon.map(|w| w.element))
-            .unwrap_or(Element::None)
     }
 
     /// Moves the units of `ids` at 0 HP to the fallen, in that order, or
@@ -4288,6 +4321,7 @@ mod actions;
 mod arts;
 mod elements;
 mod kegs;
+mod lead;
 mod marks;
 mod mount;
 mod sight;

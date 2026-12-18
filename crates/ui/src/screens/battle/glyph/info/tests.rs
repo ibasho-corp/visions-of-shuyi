@@ -313,6 +313,23 @@ fn the_left_column_lists_mov_tags_ranks_and_affinities() {
     assert_eq!(text(&buf, LEFT_X, y + 6, 10), "          ");
 }
 
+/// 1441: a unit's element on the row under its tags, the rest a row down.
+#[test]
+fn the_left_column_shows_the_units_element_under_its_tags() {
+    let buf = painted(|v| {
+        v.tags = vec!["Mounted".into()];
+        v.element = Some(("Element".into(), "Fire".into()));
+        v.ranks = vec![rank("Sword", None)];
+        v.affinities.clear();
+    });
+    let y = PORTRAIT.y + PORTRAIT.h + 1;
+    assert_eq!(text(&buf, LEFT_X, y + 1, 7), "Mounted");
+    assert_eq!(text(&buf, LEFT_X, y + 2, 12), "Element Fire");
+    let dim = ctx().palette.get(UiColor::TextDim);
+    assert_eq!(cell(&buf, LEFT_X, y + 2).unwrap().fg, dim);
+    assert_eq!(text(&buf, LEFT_X, y + 4, 12), "Weapon ranks");
+}
+
 /// Ticket 0489: each rank's trait after it, dim, ending a cell before the
 /// middle column; one too long for that goes on a row under it.
 #[test]

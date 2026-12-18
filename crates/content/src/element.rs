@@ -7,7 +7,7 @@ use alloc::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 use trpg_core::{
-    BurningRule, Element, ElementRules, KegRules, MarkEffect, MarkRules, On, PairReaction,
+    BurningRule, Element, ElementRules, KegRules, LeadSwitch, MarkEffect, MarkRules, On, PairReaction,
     ReactionEffect, ReactionId, StatKind, StatValue, StateDef, StateId, TerrainId, TerrainState,
 };
 
@@ -36,6 +36,10 @@ struct RawFile {
     /// out.
     #[serde(default)]
     marks: Option<RawMarks>,
+    /// When the lead may change element (ticket 1441): `BeforeBattle` if
+    /// left out.
+    #[serde(default)]
+    lead_switch: LeadSwitch,
 }
 
 #[derive(Deserialize)]
@@ -224,6 +228,7 @@ pub fn from_source(
         rule
     });
     let (keg, marks) = (v.keg(raw.keg), v.marks(raw.marks));
+    let lead_switch = raw.lead_switch;
     let mut reactions = BTreeMap::new();
     for (element, on, effects) in raw.reactions {
         let (on, label) = match on {
@@ -258,6 +263,7 @@ pub fn from_source(
             reactions,
             keg,
             marks,
+            lead_switch,
         })
     } else {
         Err(v.errors)

@@ -834,6 +834,7 @@ impl Unit {
             stats: self.effective_stats(classes, items),
             tags: self.tags(class),
             affinities: class.affinities.clone(),
+            element: self.element,
             weapon,
             weapon_rank,
             armour_weight: self.armour_weight(items),

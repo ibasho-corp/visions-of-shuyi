@@ -1,0 +1,99 @@
+---
+source: crates/ui/src/screens/battle/turn_tests.rs
+expression: "snap(&render(&s, &c), &c, ABOVE_HELP_BAR)"
+---
+                                                                                                                                  ┌────────────────────────────┐
+                                                                                                                                  │ Plain                      │
+                                                                                                                                  │ DEF +0  AVO +0             │
+                                                                                                                                  │                            │
+                                                                                                                                  │                            │
+                                                                                                                                  │ Test Mage                  │
+               ╔══════════════════════════════════════════════════════════════════════════════════════════════════╗               │ Mage  Lv 1                 │
+               ║ ┌────────────────┐         Test Mage                  Weapons                                    ║               │ HP 16/16   ██████████      │
+               ║ │                │         Mage  Lv 1                   --                                       ║               │ Player  Element Water      │
+               ║ │                │         EXP 0                                                                 ║               │                            │
+               ║ │                │         HP 16/16   ██████████        --                                       ║               │ Str   1     Mag   6        │
+               ║ │                │                                                                               ║               │ Dex   5     Spd   5        │
+               ║ │    portrait    │         Stats                        --                                       ║               │ Def   1     Res   9        │
+               ║ │                │         Str   1                                                               ║               │ Mov   5                    │
+               ║ │                │         Mag   6                                                               ║               │                            │
+               ║ │                │         Dex   5                    Armor                                      ║               │ Fire              10/10    │
+               ║ └────────────────┘         Spd   5                      Linen Robe                               ║               │ Atk  11     Hit 100        │
+               ║                            Def   1                      Res +4                                   ║               │ Crit  2     Avo  10        │
+               ║  Mov 5  foot               Res   9                                                               ║               │ AS    5                    │
+               ║                                                       Accessory                                  ║               │                            │
+               ║  Element Water                                          --                                       ║               │                            │
+               ║                            Skills                                                                ║               │                            │
+               ║  Weapon ranks              A Overcast         +1 use                                             ║               │                            │
+               ║  Sword    E follow-up ×6/5   Spell: +5 might          Spells                                     ║               │                            │
+               ║                                                       E Fire                               10/10 ║               │                            │
+               ║                                                         Frost                              10/10 ║               │                            │
+               ║                                                         Heal                                 8/8 ║               │                            │
+               ║                                                                                                  ║               │                            │
+               ║                                                                                                  ║               │                            │
+               ║                                                                                                  ║               │                            │
+               ║                                                                                                  ║               │                            │
+               ║                                                                                                  ║               │                            │
+               ║                                                                                                  ║               │                            │
+               ║                                                                                                  ║               │                            │
+               ║                                                                                                  ║               │                            │
+               ╚══════════════════════════════════════════════════════════════════════════════════════════════════╝               │                            │
+                                                                                                                                  │                            │
+                                                                                                                                  │                            │
+                                                                                                                                  │                            │
+                                                                                                                                  │                            │
+                                                                                                                                  │                            │
+                                                                                                                                  │ Gold 3 000                 │
+                                                                                                                                  └────────────────────────────┘
+--- colours ---
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdddddccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabceeeeeeeeeccccccccccccccccccb
+aaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabcffffffffffffffffffccccccccceeeeeeeeeccccccccccccccccccdddddddccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccggggggggggccccccb
+aaaaaaaaaaaaaaabcfccccccccccccccccfccccccccccccccccccccccccccccccccccccccffcccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcffffffcccccccccccccccccccccb
+aaaaaaaaaaaaaaabcfccccccccccccccccfcccccccccffffccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabcfccccccccccccccccfcccccccccfffccccccccggggggggggccccccccffcccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
+aaaaaaaaaaaaaaabcfccccccccccccccccfcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
+aaaaaaaaaaaaaaabcfccccffffffffccccfcccccccccdddddccccccccccccccccccccccccffcccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
+aaaaaaaaaaaaaaabcfccccccccccccccccfcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcfffccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabcfccccccccccccccccfcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabcfccccccccccccccccfccccccccccccccccccccccccccccccccccccdddddccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabcffffffffffffffffffcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
+aaaaaaaaaaaaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccccccffffffcccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcffffccccccccfffccccccccccccb
+aaaaaaaaaaaaaaabccffffccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcffcccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccccdddddddddccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccffffffffcccccccccccccccccccccccccccccccccccccccccccccccffcccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccccccccccccccccccccccccccccddddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccddddddddddddccccccccccccccdccccccccccccccccccffffffcccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabcccccccccccccffffffffffffffcccfffffffffffffffccccccccccddddddcccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccccdccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+--- legend ---
+a = fg:text bg:black
+b = fg:panel_border bg:panel_bg
+c = fg:text bg:panel_bg
+d = fg:text_highlight bg:panel_bg
+e = fg:player bg:panel_bg
+f = fg:text_dim bg:panel_bg
+g = fg:hp_high bg:panel_bg

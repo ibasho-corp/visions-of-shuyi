@@ -109,6 +109,7 @@ pub(super) fn unit(id: u32, faction: Faction, x: i32, y: i32) -> Unit {
         ..LoadoutDef::default()
     };
     Unit {
+        element: None,
         id: UnitId(id),
         character: Some(CharacterId(format!("c{id}"))),
         name: format!("u{id}"),

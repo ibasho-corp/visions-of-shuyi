@@ -177,6 +177,21 @@ pub struct ElementRules {
     pub keg: KegRules,
     /// Elements left on units and their pair reactions ([`MarkRules`]).
     pub marks: MarkRules,
+    /// When the lead may change element ([`LeadSwitch`]).
+    pub lead_switch: LeadSwitch,
+}
+
+/// When the lead may pick its element (`magic.md`, *The lead picks one*;
+/// [`crate::battle::Command::PickElement`]): one setting in the data, so a
+/// switch during battle can be turned on later.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
+pub enum LeadSwitch {
+    /// Before each battle: in Preparations, or before the battle's first
+    /// action (a battle without Preparations).
+    #[default]
+    BeforeBattle,
+    /// Also during battle: in any Player Phase, before the lead acts.
+    DuringBattle,
 }
 
 /// String id of a pair reaction, e.g. `"melt"` (the language files name

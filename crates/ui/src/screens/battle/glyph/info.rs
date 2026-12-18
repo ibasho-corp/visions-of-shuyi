@@ -168,8 +168,8 @@ pub fn paint(ctx: &Ctx, view: &InfoView, buf: &mut GlyphBuffer) {
     paint_right(&mut pen, view);
 }
 
-/// Under the portrait: Mov and movement type, class tags, weapon ranks,
-/// and the class's affinities if it has any.
+/// Under the portrait: Mov and movement type, class tags, the unit's
+/// element, weapon ranks, and the class's affinities if it has any.
 fn paint_left(pen: &mut Pen<'_>, view: &InfoView) {
     let mut y = PORTRAIT.y + PORTRAIT.h + 1;
     let label = format!("{} ", view.mov_name);
@@ -181,6 +181,12 @@ fn paint_left(pen: &mut Pen<'_>, view: &InfoView) {
     y += 1;
     if !view.tags.is_empty() {
         pen.text(LEFT_X, y, &view.tags.join(" "), UiColor::Text);
+    }
+    // Its innate element on the row under (1441).
+    if let Some((label, name)) = &view.element {
+        y += 1;
+        let x = pen.text(LEFT_X, y, &format!("{label} "), UiColor::TextDim);
+        pen.text(x, y, name, UiColor::Text);
     }
     y += 2;
     pen.text(LEFT_X, y, &view.ranks_title, UiColor::TextHighlight);

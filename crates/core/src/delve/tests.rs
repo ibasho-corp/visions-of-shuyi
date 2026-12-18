@@ -126,6 +126,7 @@ fn floor(enemies: Vec<Unit>, count: Turn) -> BattleDef {
             },
             count,
         },
+        elements: Vec::new(),
         seed: 3,
         ..testing::battle("floor")
     }

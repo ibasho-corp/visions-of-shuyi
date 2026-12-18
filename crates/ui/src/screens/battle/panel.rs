@@ -8,7 +8,7 @@ use crate::prelude::*;
 use trpg_core::{BattleState, Faction, Pos, StatKind, StatValue, Unit};
 
 use super::art_list;
-use super::info::{class_level, stat_name};
+use super::info::{class_level, element_line, stat_name};
 use super::view::{PanelCellView, PanelUnitView, PanelView, TerrainView};
 use crate::screens::shop::gold_text;
 use crate::words::Words;
@@ -79,6 +79,7 @@ fn unit_view(
         max: unit.stats.hp,
         hp_then: None,
         faction_name: faction_name(words, unit.faction).to_owned(),
+        element: element_line(words, unit),
         stats: Vec::new(),
         weapon: None,
         no_weapon: String::new(),

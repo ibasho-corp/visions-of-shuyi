@@ -118,6 +118,7 @@ pub(crate) fn test_rules() -> ElementRules {
             ..KegRules::default()
         },
         marks: test_marks(),
+        lead_switch: crate::element::LeadSwitch::BeforeBattle,
     }
 }
 

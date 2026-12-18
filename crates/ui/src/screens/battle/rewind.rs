@@ -436,6 +436,10 @@ pub fn describe(r: &Replayed, words: Words<'_>) -> String {
         }
         Command::Equip { unit, .. } => did("battle.rewind.equipped", name(s, *unit)),
         Command::SetMount { unit, on_foot } => did(mount_line(*on_foot), name(s, *unit)),
+        Command::PickElement { unit, element } => words.text_with(
+            "battle.rewind.picked_element",
+            &[("who", &name(s, *unit)), ("element", &super::info::element_name(words, *element))],
+        ),
         Command::MoveAfter { unit, to } => {
             let who = name(s, *unit);
             if to.is_some() {

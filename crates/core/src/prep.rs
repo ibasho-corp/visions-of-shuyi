@@ -383,7 +383,7 @@ impl BattleSetup {
     }
 
     /// Makes this setup the one battle `start` began with, as Preparations
-    /// left it: every player unit takes the loadout of `start`'s unit with
+    /// left it: every player unit takes the loadout (and element, 1441) of `start`'s unit with
     /// its id, and the stock, the pack and the gold are `start`'s. For continuing a
     /// suspended battle, whose first state is all that is saved of its
     /// Preparations.
@@ -392,6 +392,8 @@ impl BattleSetup {
             let began = start.units().iter().find(|u| u.id == unit.id);
             if let (Faction::Player, Some(began)) = (unit.faction, began) {
                 unit.loadout = began.loadout.clone();
+                // The lead's element picked before it (1441).
+                unit.element = began.element;
             }
         }
         self.stock = start.stock().clone();

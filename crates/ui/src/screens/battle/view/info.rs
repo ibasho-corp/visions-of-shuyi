@@ -71,6 +71,9 @@ pub struct InfoView {
     pub ranks_title: String,
     /// Each weapon kind it can wield, its rank and its trait.
     pub ranks: Vec<InfoRankView>,
+    /// Its innate element, if it has one: what the line calls it
+    /// (`Element`) and the element's name (`Fire`; 1441).
+    pub element: Option<(String, String)>,
     /// The heading over the affinities.
     pub affinities_title: String,
     /// What its class makes of each element (`Fire`, `Weak`); empty if

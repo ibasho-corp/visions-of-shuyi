@@ -66,6 +66,7 @@ fn classes() -> ClassTable {
 
 fn unit(id: u32, class: &str, faction: Faction, pos: Pos, mov: StatValue) -> Unit {
     Unit {
+        element: None,
         id: UnitId(id),
         character: None,
         name: format!("u{id}"),

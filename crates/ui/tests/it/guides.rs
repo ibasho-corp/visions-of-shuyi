@@ -33,7 +33,8 @@ fn guides_opens_from_the_map_menu_at_none_and_steps_through_the_topics() {
     // The chapter's title card (0812).
     h.keys("f");
     assert_eq!(h.top_screen(), "dialogue");
-    h.keys("d f");
+    // The scene skipped, the lead's first element taken (1441).
+    h.keys("d f f");
     assert_eq!(h.screens(), ["title", "game_flow", "battle"]);
     // The notes, the objective's banner, turn 1's banner.
     h.keys("f")

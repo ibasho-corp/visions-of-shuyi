@@ -59,6 +59,10 @@
 //! [`ActionKind::Mount`] have no action), until a ticket teaches them when
 //! to get off.
 //!
+//! **The lead's element** is never listed either (ticket 1441):
+//! [`Command::PickElement`] is the player's choice before a battle, and
+//! the bots keep the element the battle starts with.
+//!
 //! Nothing else is left out.
 //!
 //! # Cost

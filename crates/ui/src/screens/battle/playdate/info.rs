@@ -11,7 +11,7 @@
 //!    bar, and the timed effects beside them;
 //! 2. the weapons, the armour and the accessory;
 //! 3. the weapon ranks, each with its kind's trait (ticket 0489), then
-//!    the affinities on a line;
+//!    the unit's element and the affinities on a line;
 //! 4. the skills, then the spells two to a row.
 
 use crate::prelude::*;
@@ -207,6 +207,11 @@ fn paint_ranks(pen: &mut Page<'_>, view: &InfoView) {
     if view.ranks.is_empty() {
         pen.text((2, dy), 2, NOTHING);
         dy += 1;
+    }
+    // Its innate element (1441), before the affinities.
+    if let Some((label, name)) = &view.element {
+        dy += 1;
+        pen.text((0, dy), pen.width, &format!("{label} {name}"));
     }
     if !view.affinities.is_empty() {
         pen.text((0, dy + 1), pen.width, &view.affinities_title);

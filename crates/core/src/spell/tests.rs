@@ -287,6 +287,7 @@ fn units_are_created_knowing_their_spells() {
     assert!(generic.spells.uses_left.is_empty());
     // A character adds its personal spells at its level.
     let def = crate::unit::CharacterDef {
+        element: None,
         id: crate::unit::CharacterId("ada".into()),
         name: "Ada".into(),
         class: ClassId("mage".into()),

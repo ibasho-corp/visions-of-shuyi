@@ -16,6 +16,7 @@
     "hint.load": "{Confirm} load",
     "hint.open": "{Confirm} open",
     "hint.start_battle": "{Confirm} start the battle",
+    "hint.element": "{CursorDown} element",
     "hint.export": "{Info} export",
     "hint.import": "{EndTurn} import",
     "hint.open_folder": "{WorldFind} open folder",
@@ -171,6 +172,9 @@
     "voices_question.yes": "Yes",
     "voices_question.no": "No",
     "voices_question.help": "{Cursor} choose · {Confirm} select · {Cancel} back",
+    // The lead's element before a battle with no Preparations (1441).
+    "element_question.question": "Pick {who}'s element for this battle.",
+    "element_question.help": "{Cursor} choose · {Confirm} select",
 
     // The save slots, for saving and loading.
     "save.title.save": "Save",
@@ -455,6 +459,8 @@
     "prep.pack_header": "Pack {packed}/{cap}",
     "prep.pack_full": "The pack is full ({packed}/{cap}).",
     "prep.ready": "Units {units} · {pack}",
+    "prep.element": "{who}'s element  ‹ {element} ›",
+    "prep.help.element": "{CursorLeft} {CursorRight} change · {Cancel} back",
     "prep.leave_question": "Leave preparations?",
     "prep.help.units": "{Cursor} choose · {PrevUnit} {NextUnit} unit · {Confirm} change gear · {Cancel} back",
     "prep.help.slots": "{Cursor} choose · {PrevUnit} {NextUnit} unit · {Confirm} stock · {Cancel} back",
@@ -920,6 +926,7 @@
     // The battle: the unit info screen.
     "battle.info.weapon_ranks": "Weapon ranks",
     "battle.info.affinities": "Affinities",
+    "battle.info.element": "Element",
     "battle.info.supports": "Supports",
     "battle.info.stats": "Stats",
     "battle.info.effects": "Effects",
@@ -999,6 +1006,7 @@
     "battle.rewind.cast": "{who} cast {what}",
     "battle.rewind.cast_on": "{who} cast {what} on {target}",
     "battle.rewind.equipped": "{who} changed weapons",
+    "battle.rewind.picked_element": "{who} took {element} as an element",
     "battle.rewind.moved_after": "{who} moved after attacking",
     "battle.rewind.stayed_after": "{who} stayed after attacking",
     "battle.rewind.talked": "{who} talked to {target}",

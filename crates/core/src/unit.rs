@@ -12,6 +12,7 @@ use crate::ai::AiBehavior;
 use crate::class::{ClassDef, ClassId, ClassLevel, ClassPoints, ClassTable};
 use crate::element::Mark;
 use crate::geom::Pos;
+use crate::magic::Element;
 use crate::item::{ItemId, Loadout, LoadoutDef, LoadoutError};
 use crate::mount::Mount;
 use crate::skill::{SkillId, SkillUses, TimedEffect};
@@ -163,6 +164,9 @@ pub struct CharacterDef {
     pub personal_spells: Vec<(Level, SpellId)>,
     /// Overrides the default [map label](default_map_label) (two letters).
     pub map_label: Option<String>,
+    /// The character's innate element (`magic.md`, *Who carries which
+    /// element*); the lead's is picked before each battle instead.
+    pub element: Option<Element>,
     /// Starting loadout; apply it with [`Unit::with_loadout`].
     pub loadout: LoadoutDef,
 }
@@ -259,6 +263,13 @@ pub struct Unit {
     /// while mounted and free, so older saves still load (ADR-0039).
     #[serde(default, skip_serializing_if = "Mount::is_default")]
     pub mount: Mount,
+    /// A named character's innate element (`magic.md`, *Who carries which
+    /// element*): its Combat Arts strike with it, and a hit of it does half
+    /// and leaves no mark ([`crate::combat`]). Generic units have none.
+    /// Left out of a save while `None`, so older saves still load
+    /// (ADR-0039).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub element: Option<Element>,
 }
 
 /// Letters in a map label.
@@ -347,6 +358,7 @@ impl Unit {
             is_lord: def.is_lord,
             personal_spells: def.personal_spells.clone(),
             talent: Some(def.talent),
+            element: def.element,
             ..Self::fresh(id, class, stats, faction, pos, weapon_ranks)
         };
         unit.refresh_spells(classes);
@@ -425,6 +437,7 @@ impl Unit {
             carried: Vec::new(),
             raider: false,
             mount: Mount::default(),
+            element: None,
         }
     }
 }
@@ -505,6 +518,7 @@ mod tests {
             ]),
             personal_spells: vec![],
             map_label: None,
+            element: None,
             loadout: LoadoutDef::default(),
         }
     }
@@ -598,6 +612,7 @@ mod tests {
             carried: Vec::new(),
             raider: false,
             mount: Mount::default(),
+            element: None,
         };
         assert_eq!(unit, Ok(expected));
     }
@@ -728,6 +743,7 @@ mod tests {
             carried: Vec::new(),
             raider: false,
             mount: Mount::default(),
+            element: None,
         };
         assert_eq!(unit, Ok(expected));
     }
