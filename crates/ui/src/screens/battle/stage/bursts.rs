@@ -18,9 +18,9 @@ use trpg_core::Strike;
 use super::motion;
 use super::view::{BurstView, Place};
 use super::{Beat, Playback, index};
-use crate::screens::battle::playback::reacted::REACTION_MS;
 use crate::screen::Ctx;
 use crate::screens::battle::event_sounds::Attack;
+use crate::screens::battle::playback::reacted::REACTION_MS;
 
 /// What `strike`, made with `with`, throws, the first under the rest: a
 /// miss its own; a hit the crit's star (on a critical), then its kind's,
