@@ -8,7 +8,7 @@
 //! `elements.ron`'s ([`test_rules`]).
 
 use super::art::{art_attack, art_setup, artist};
-use super::elements::{T, field, marked, mage, state, tough, with};
+use super::elements::{T, field, mage, marked, state, tough, with};
 use super::*;
 use crate::element::LeadSwitch;
 use crate::element::tests::{sid, test_rules};

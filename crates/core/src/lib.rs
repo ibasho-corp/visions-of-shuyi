@@ -81,8 +81,9 @@ pub use delve::{
     PlannedEnemy, RetryPoint, plan_floor,
 };
 pub use element::{
-    BurningRule, ElementRules, HitBoost, KegRules, LeadSwitch, Mark, MarkEffect, MarkRules, On, PairReaction,
-    ReactionEffect, ReactionId, StateDef, StateId, TerrainState, TileState, TileStates,
+    BurningRule, ElementRules, HitBoost, KegRules, LeadSwitch, Mark, MarkEffect, MarkRules, On,
+    PairReaction, ReactionEffect, ReactionId, StateDef, StateId, TerrainState, TileState,
+    TileStates,
 };
 pub use geom::{Dir, Grid, GridSizeError, Pos};
 pub use history::{BattleHistory, Replayed, RewindError};

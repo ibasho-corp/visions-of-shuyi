@@ -8,9 +8,9 @@ use alloc::collections::{BTreeMap, BTreeSet};
 use serde::Deserialize;
 use trpg_core::{
     AiBehavior, BattleDef, BattleKind, BattleMap, BattleMusic, BattleNote, CharacterId, ClassTable,
-    Defeat, Difficulty, Element, Faction, ItemDef, ItemId, ItemTable, Keg, Leftovers, Level, LoadoutDef,
-    Loot, Objective, Phase, PlayerSlot, Pos, Reinforcement, Role, StateId, TerrainId, TerrainTable,
-    TileRect, TileState, Trigger, Turn, Unit, UnitId, VillageGoal, default_map_label,
+    Defeat, Difficulty, Element, Faction, ItemDef, ItemId, ItemTable, Keg, Leftovers, Level,
+    LoadoutDef, Loot, Objective, Phase, PlayerSlot, Pos, Reinforcement, Role, StateId, TerrainId,
+    TerrainTable, TileRect, TileState, Trigger, Turn, Unit, UnitId, VillageGoal, default_map_label,
 };
 
 use crate::audio::AudioManifest;

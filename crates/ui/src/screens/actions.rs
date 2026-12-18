@@ -9,10 +9,10 @@ use shuyi_ui::input::{NAVIGATION, UiAction, ui_actions};
 
 use super::{
     BattleScreen, CampScreen, ChapterCardScreen, ClassChangeScreen, CreditsScreen, DemoEndScreen,
-    DialogueScreen, ElementQuestionScreen, FamiliarityScreen, GameOverScreen, ImportScreen, KeyBindingsScreen,
-    LanguageListScreen, LayoutPickerScreen, LeadSelectScreen, ModeSelectScreen, OptionsScreen,
-    PreparationsScreen, ProfileScreen, ResultsScreen, SavePromptScreen, SlotPickerScreen,
-    ToBeContinuedScreen, TownScreen, VoicesQuestionScreen, WorldMapScreen,
+    DialogueScreen, ElementQuestionScreen, FamiliarityScreen, GameOverScreen, ImportScreen,
+    KeyBindingsScreen, LanguageListScreen, LayoutPickerScreen, LeadSelectScreen, ModeSelectScreen,
+    OptionsScreen, PreparationsScreen, ProfileScreen, ResultsScreen, SavePromptScreen,
+    SlotPickerScreen, ToBeContinuedScreen, TownScreen, VoicesQuestionScreen, WorldMapScreen,
     battle::{guides::GuidesScreen, rewind::RewindScreen, shop::ShopScreen},
 };
 use crate::debug::{

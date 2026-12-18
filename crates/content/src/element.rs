@@ -7,8 +7,9 @@ use alloc::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 use trpg_core::{
-    BurningRule, Element, ElementRules, KegRules, LeadSwitch, MarkEffect, MarkRules, On, PairReaction,
-    ReactionEffect, ReactionId, StatKind, StatValue, StateDef, StateId, TerrainId, TerrainState,
+    BurningRule, Element, ElementRules, KegRules, LeadSwitch, MarkEffect, MarkRules, On,
+    PairReaction, ReactionEffect, ReactionId, StatKind, StatValue, StateDef, StateId, TerrainId,
+    TerrainState,
 };
 
 use crate::bundle;

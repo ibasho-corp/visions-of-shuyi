@@ -832,7 +832,11 @@ fn the_lead_picks_from_the_battles_elements() {
     // The last pick stays: the roster's unit brings it to the next battle.
     let mut camp = campaign(GameMode::Classic);
     let ann = c("ann");
-    if let Some(u) = camp.roster.iter_mut().find(|u| u.character.as_ref() == Some(&ann)) {
+    if let Some(u) = camp
+        .roster
+        .iter_mut()
+        .find(|u| u.character.as_ref() == Some(&ann))
+    {
         u.element = Some(Wind);
     }
     let units = camp.battle_setup(&ford, &tables()).units;

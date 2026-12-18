@@ -102,6 +102,7 @@ use crate::glyph_buffer::GlyphBuffer;
 use crate::map_view::{Place, UnitView, left_standing};
 use crate::save::{self, SUSPEND_KEY, SaveError};
 use crate::screen::{Ctx, FrameInput, ModeSwitch, Screen, ScreenResult, Shuyi, Transition};
+use crate::screens::ElementQuestionScreen;
 use crate::screens::battle::BattleEnd;
 use crate::screens::familiarity::FamiliarityScreen;
 use crate::screens::game_over::ToBeContinuedScreen;
@@ -110,7 +111,6 @@ use crate::screens::mode_select::ModeSelectScreen;
 use crate::screens::preparations::PreparationsScreen;
 use crate::screens::save::{SavePromptScreen, SlotOutcome, SlotPickerScreen};
 use crate::screens::voices_question::VoicesQuestionScreen;
-use crate::screens::ElementQuestionScreen;
 use crate::screens::{BattleScreen, DialogueScreen, ResultsScreen, WorldBattle, WorldMapScreen};
 use crate::screens::{CampScreen, ChapterCardScreen};
 use crate::storage::Storage;
@@ -826,7 +826,9 @@ impl FlowScreen {
             && !fight.picked
             && self.campaign.as_ref().is_some_and(|c| {
                 let id = trpg_core::CharacterId(LEAD_ID.into());
-                fight.def.lead_must_pick(c.member(&id).and_then(|u| u.element))
+                fight
+                    .def
+                    .lead_must_pick(c.member(&id).and_then(|u| u.element))
             })
         {
             let screen = ElementQuestionScreen::new(ctx, &choices);
