@@ -1072,4 +1072,68 @@ fn the_panel_shows_a_units_element_after_its_faction() {
     let after = buf.get(end, UNIT_ROW + 3).map(|c| c.glyph);
     assert_ne!(after, Some('x'));
     assert_eq!(buf.get(end - 1, UNIT_ROW + 3).map(|c| c.glyph), Some('x'));
+    // A line that fills the text's room: no mark past it, on the border.
+    let full = panel_with(PanelUnitView {
+        element: Some(lightning_line(&"x".repeat(10))),
+        ..ellery_panel(true)
+    });
+    let edge = |b: &GlyphBuffer| b.get(end, UNIT_ROW + 3).map(|c| c.glyph);
+    assert_eq!(edge(&full), edge(&panel_with(ellery_panel(true))));
+    assert_eq!(full.get(end - 1, UNIT_ROW + 3).map(|c| c.glyph), Some('x'));
+}
+
+/// 1537: the mark of a unit's own element beside its line: its sheet's
+/// first frame, 8 px in the cell's middle, while the windows wear
+/// pictures and the build has the sheet; otherwise a square glyph in the
+/// mark's colour.
+#[test]
+fn the_element_mark_is_a_sprite_with_pictures_and_a_glyph_without() {
+    use crate::console::{ConsoleSizes as _, ConsoleSpec};
+    use crate::frames::tests::framed_ctx;
+    use crate::glyph_buffer::Item;
+    use trpg_core::Element;
+    let sprites = |buf: &GlyphBuffer| -> Vec<crate::glyph_buffer::Sprite> {
+        let items = buf.items().iter();
+        let all = items.filter_map(|i| match i {
+            Item::Sprite(s) => Some(*s),
+            _ => None,
+        });
+        all.collect()
+    };
+    let blank = || {
+        let cell = Cell::new(' ', Rgb::new(0, 0, 0), Rgb::new(1, 2, 3));
+        GlyphBuffer::with_spec(ConsoleSpec::PC, cell)
+    };
+    // Lines: a glyph of Wind's colour on the cell's own background.
+    let c = ctx();
+    let mut buf = blank();
+    paint_element_mark(&c, &mut buf, (10, 5), Element::Wind);
+    let cell = *buf.get(10, 5).unwrap();
+    assert_eq!(cell.glyph, ELEMENT_MARK_GLYPH);
+    assert_eq!(Some(cell.fg), c.palette.lookup("forest"));
+    assert_eq!(cell.bg, Rgb::new(1, 2, 3));
+    assert_eq!(sprites(&buf), []);
+    // No element: nothing.
+    let mut none = blank();
+    paint_element_mark(&c, &mut none, (10, 5), Element::None);
+    assert_eq!(none.get(10, 5).map(|c| c.glyph), Some(' '));
+    // Pictures with the marks' sheets (the test sheet): the first frame.
+    let mut c = framed_ctx();
+    let sheet = "effects/test_states.png";
+    let mut source = include_str!("../../../../../../assets/data/bursts.ron").to_owned();
+    for id in ["fire", "ice", "lightning", "water", "wind", "oil"] {
+        source = source.replace(&format!("effects/marks/{id}.png"), sheet);
+    }
+    let images = &c.game.content.images;
+    let bursts = trpg_content::effect::bursts::from_source("bursts.ron", &source, images);
+    c.game.content.effects.bursts = bursts.expect("loads");
+    let mut buf = blank();
+    paint_element_mark(&c, &mut buf, (10, 5), Element::Fire);
+    let drawn = sprites(&buf);
+    assert_eq!(drawn.len(), 1);
+    // The cell (10, 5) is 8 × 16 px from (80, 80): 8 px from 4 px down.
+    assert_eq!(drawn[0].dest, Rect::new(80, 84, 8, 8));
+    assert_eq!((drawn[0].src.x, drawn[0].src.w), (0, 16));
+    assert_eq!(Some(drawn[0].image), c.game.content.images.id(sheet));
+    assert_eq!(buf.get(10, 5).map(|c| c.glyph), Some(' '));
 }
