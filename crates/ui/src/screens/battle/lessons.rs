@@ -46,7 +46,11 @@ struct Waiting {
 impl Waiting {
     /// `lesson` waiting, its items whose action has no input left out.
     fn new(ctx: &Ctx, lesson: &Lesson) -> Self {
-        let hidden: Vec<bool> = lesson.items.iter().map(|i| unbound(ctx, i.done_when)).collect();
+        let hidden: Vec<bool> = lesson
+            .items
+            .iter()
+            .map(|i| unbound(ctx, i.done_when))
+            .collect();
         Self {
             id: lesson.id.clone(),
             level: lesson.level,
@@ -826,7 +830,12 @@ mod tests {
         let hide = DoneWhen::Pressed(Action::GuideToggle);
         let mut c = with(vec![
             lesson("only", LessonLevel::Full, first, &[hide]),
-            lesson("keys", LessonLevel::Full, first, &[DoneWhen::OptionsOpened, hide]),
+            lesson(
+                "keys",
+                LessonLevel::Full,
+                first,
+                &[DoneWhen::OptionsOpened, hide],
+            ),
         ]);
         // Bound (the default keymap): both items, in the only lesson too.
         let s = start(&c);
@@ -840,7 +849,10 @@ mod tests {
         );
         let mut s = start(&c);
         assert_eq!(s.waiting().collect::<Vec<_>>(), ["keys"]);
-        assert_eq!((s.hidden(), s.ticked()), ([false, true].as_slice(), [false, true].as_slice()));
+        assert_eq!(
+            (s.hidden(), s.ticked()),
+            ([false, true].as_slice(), [false, true].as_slice())
+        );
         assert!(!s.has(hide));
         s.mark_open();
         assert!(s.tick(&mut c, DoneWhen::OptionsOpened));

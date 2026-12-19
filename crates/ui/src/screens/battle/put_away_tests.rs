@@ -106,7 +106,11 @@ fn v_puts_the_cursor_lesson_away_and_its_ticks_show_in_the_strip() {
     assert_eq!(view.progress, "2 of 4 done");
     assert!(view.tucked.is_some());
     let c = h.game().ctx();
-    assert!(shows(battle, c, "Moving the cursor  2 of 4 done  v show Vix"));
+    assert!(shows(
+        battle,
+        c,
+        "Moving the cursor  2 of 4 done  v show Vix"
+    ));
     assert!(!shows(battle, c, "Move it up"), "no checklist on the strip");
     // Back whole, and away again.
     h.keys("v");
