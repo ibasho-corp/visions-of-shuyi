@@ -1945,8 +1945,8 @@ impl BattleScreen {
         } else {
             "battle.status.danger_off"
         };
-        // Only where the device in use has a key or button for it: a pad
-        // has none before its trigger layer (1538).
+        // Only where the device in use has a key or button for it (a pad's
+        // is the trigger layer's RT + X, 1538; a player may unbind it).
         let own = match ctx.settings().game.own_elements {
             OwnElements::Off => "battle.status.own_elements_off",
             OwnElements::Enemies => "battle.status.own_elements_enemies",
