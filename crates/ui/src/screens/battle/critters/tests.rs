@@ -85,10 +85,20 @@ fn a_critter_next_to_a_units_new_tile_startles_then_stands_on_open_plain_away_fr
             acts.push(wild.act());
         }
     }
-    assert!(!matches!(battle(&h).mode(), Mode::Moving { .. }), "the walk ended");
+    assert!(
+        !matches!(battle(&h).mode(), Mode::Moving { .. }),
+        "the walk ended"
+    );
     // It startled, ran and settled again.
-    let startled = acts.iter().position(|&a| a == Act::Startle).expect("it startles");
-    assert_eq!(acts[startled + 1..startled + 3], [Act::Run, Act::Idle], "{acts:?}");
+    let startled = acts
+        .iter()
+        .position(|&a| a == Act::Startle)
+        .expect("it startles");
+    assert_eq!(
+        acts[startled + 1..startled + 3],
+        [Act::Run, Act::Idle],
+        "{acts:?}"
+    );
     let wild = &battle(&h).effects.critters.wild[0];
     let tile = wild.tile();
     assert!(ground.is_plain(tile), "on open plain: {tile:?}");
@@ -126,7 +136,9 @@ fn a_startled_critter_faces_the_unit_turned_away_and_runs_two_or_three_tiles() {
 
 #[test]
 fn a_flight_ends_the_most_steps_off_the_farthest_from_the_unit() {
-    let open: Vec<Pos> = (0..10).flat_map(|y| (0..10).map(move |x| Pos::new(x, y))).collect();
+    let open: Vec<Pos> = (0..10)
+        .flat_map(|y| (0..10).map(move |x| Pos::new(x, y)))
+        .collect();
     let ground = Ground {
         plain: open,
         by_water: Vec::new(),
@@ -236,7 +248,13 @@ fn quick_start() -> Vec<Pos> {
     let mut h = Harness::with_screen(Box::new(screen));
     h.ctx_mut().idle_motion = IdleMotion::On;
     h.wait(FRAME_DT);
-    battle(&h).effects.critters.wild.iter().map(Wild::tile).collect()
+    battle(&h)
+        .effects
+        .critters
+        .wild
+        .iter()
+        .map(Wild::tile)
+        .collect()
 }
 
 #[test]
@@ -263,7 +281,12 @@ fn a_battles_critters_start_in_the_same_places_every_time() {
     let ground = ground_of(&c, &state);
     let ducks = Herd::place(kinds, &named, ground.clone(), &[]);
     assert_eq!(ducks.wild.len(), 3);
-    assert!(ducks.wild.iter().all(|w| ground.by_water.contains(&w.tile())));
+    assert!(
+        ducks
+            .wild
+            .iter()
+            .all(|w| ground.by_water.contains(&w.tile()))
+    );
 }
 
 #[test]

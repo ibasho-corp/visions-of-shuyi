@@ -226,7 +226,9 @@ pub fn from_source(
         let rows = [&c.idle, &c.walk, &c.run, &c.startle];
         let frames = rows.iter().map(|r| r.len()).max().unwrap_or(0);
         if rows.iter().any(|r| r.is_empty() || r.contains(&0)) {
-            problems.push(format!("critter \"{id}\": each row needs frames of 1 ms or more"));
+            problems.push(format!(
+                "critter \"{id}\": each row needs frames of 1 ms or more"
+            ));
         }
         let (min, max) = c.idle_ms;
         if c.speed.min(c.run_speed).min(min) == 0 || max < min {
@@ -235,7 +237,10 @@ pub fn from_source(
             ));
         }
         if !(2..=3).contains(&c.flees) {
-            problems.push(format!("critter \"{id}\": flees {} tiles, not 2 or 3", c.flees));
+            problems.push(format!(
+                "critter \"{id}\": flees {} tiles, not 2 or 3",
+                c.flees
+            ));
         }
         let image = images.id(&c.image);
         if let Some(info) = image.and_then(|i| images.info(i)) {

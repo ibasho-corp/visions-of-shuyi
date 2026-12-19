@@ -17,7 +17,13 @@ use crate::screen::Ctx;
 
 /// Paints `critters`, the fliers (`flying`) or those on the ground, cut to
 /// the grid's view; nothing for one whose sheet this build lacks.
-pub fn paint(ctx: &Ctx, critters: &[CritterView], grid: &Grid, flying: bool, buf: &mut GlyphBuffer) {
+pub fn paint(
+    ctx: &Ctx,
+    critters: &[CritterView],
+    grid: &Grid,
+    flying: bool,
+    buf: &mut GlyphBuffer,
+) {
     let kinds = &ctx.game.content.effects.critters.kinds;
     let art = grid.art_tile();
     for c in critters.iter().filter(|c| c.flies == flying) {
@@ -26,7 +32,10 @@ pub fn paint(ctx: &Ctx, critters: &[CritterView], grid: &Grid, flying: bool, buf
             continue;
         };
         let frame = side(FRAME_PX);
-        let (x, y) = (art.x + c.feet.0 - frame / 2, art.y + c.feet.1 - side(FEET_ROW));
+        let (x, y) = (
+            art.x + c.feet.0 - frame / 2,
+            art.y + c.feet.1 - side(FEET_ROW),
+        );
         let dest = grid.zoomed((tile.x, tile.y), Rect::new(x, y, frame, frame));
         let src = src_rect(rect(c.act, c.facing, c.frame));
         let mut sprite = Sprite::new(image, src, dest, Layer::Over);

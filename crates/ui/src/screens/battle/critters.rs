@@ -179,9 +179,17 @@ impl Wild {
     fn face(&mut self, to: (f32, f32)) {
         let (dx, dy) = (to.0 - self.at.0, to.1 - self.at.1);
         if dx.abs() >= dy.abs() && dx != 0.0 {
-            self.facing = if dx > 0.0 { Facing::Right } else { Facing::Left };
+            self.facing = if dx > 0.0 {
+                Facing::Right
+            } else {
+                Facing::Left
+            };
         } else if dy != 0.0 {
-            self.facing = if dy > 0.0 { Facing::Front } else { Facing::Back };
+            self.facing = if dy > 0.0 {
+                Facing::Front
+            } else {
+                Facing::Back
+            };
         }
     }
 
@@ -329,7 +337,9 @@ impl Herd {
     /// runs from it over open plain ([`flight`]).
     pub fn startle(&mut self, kinds: &BTreeMap<String, Critter>, tile: Pos, units: &[Pos]) {
         let (ground, wild) = (&self.ground, &mut self.wild);
-        let near = wild.iter_mut().filter(|w| !w.fleeing() && next_to(w.tile(), tile));
+        let near = wild
+            .iter_mut()
+            .filter(|w| !w.fleeing() && next_to(w.tile(), tile));
         for one in near {
             let flees = kinds.get(&one.kind).map_or(2, |c| c.flees);
             let pick = one.rng.next();
@@ -381,7 +391,10 @@ pub fn flight(
     }
     let last = reached.iter().enumerate().filter(|(_, r)| r.2 == deepest);
     let best = last.clone().map(|(_, r)| far(r.0)).max().unwrap_or(0);
-    let ends: Vec<usize> = last.filter(|(_, r)| far(r.0) == best).map(|(k, _)| k).collect();
+    let ends: Vec<usize> = last
+        .filter(|(_, r)| far(r.0) == best)
+        .map(|(k, _)| k)
+        .collect();
     let n = u64::try_from(ends.len().max(1)).unwrap_or(1);
     let mut k = ends[usize::try_from(pick % n).unwrap_or(0)];
     let mut path = Vec::new();
@@ -409,7 +422,10 @@ impl BattleScreen {
         let critters = &ctx.game.content.effects.critters;
         let herd = &self.effects.critters;
         if !herd.placed {
-            let named = self.battle_id.as_deref().and_then(|b| critters.battles.get(b));
+            let named = self
+                .battle_id
+                .as_deref()
+                .and_then(|b| critters.battles.get(b));
             let ground = Ground::of(&self.state.map().tiles, &ctx.game.content.terrain.display);
             let units: Vec<Pos> = self.state.units().iter().map(|u| u.pos).collect();
             self.effects.critters = match named {

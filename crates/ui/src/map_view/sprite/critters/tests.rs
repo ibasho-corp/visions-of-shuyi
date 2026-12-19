@@ -33,7 +33,12 @@ fn critter_ctx() -> Ctx {
 }
 
 /// A critter `kind` on `pos`, its feet at `feet`, frame `frame` of `act`.
-fn critter(kind: &str, pos: Pos, feet: (i32, i32), (act, facing, frame): (Act, Facing, u32)) -> CritterView {
+fn critter(
+    kind: &str,
+    pos: Pos,
+    feet: (i32, i32),
+    (act, facing, frame): (Act, Facing, u32),
+) -> CritterView {
     CritterView {
         kind: kind.into(),
         pos,
@@ -76,7 +81,9 @@ fn placed(c: &Ctx, items: &[Item]) -> (Vec<(usize, Sprite)>, usize) {
         .enumerate()
         .collect();
     let tile = Rect::new(16, 16, 16, 16);
-    let picture = sprites.iter().find(|(_, s)| s.base == Some(tile) && Some(s.image) != sheet);
+    let picture = sprites
+        .iter()
+        .find(|(_, s)| s.base == Some(tile) && Some(s.image) != sheet);
     let picture = picture.expect("the brigand's picture").0;
     let critters = sprites.into_iter().filter(|(_, s)| Some(s.image) == sheet);
     (critters.collect(), picture)
@@ -100,11 +107,19 @@ fn a_critter_is_its_frame_with_its_feet_on_its_spot_under_the_units() {
     assert!(at < picture, "under the unit");
     // Facing right, front and back: the side as drawn, then the front's
     // and the back's rows, ten on.
-    let rows = [(Facing::Right, 16, false), (Facing::Front, 11 * 16, false), (Facing::Back, 21 * 16, false)];
+    let rows = [
+        (Facing::Right, 16, false),
+        (Facing::Front, 11 * 16, false),
+        (Facing::Back, 21 * 16, false),
+    ];
     for (facing, y, flip) in rows {
         let r = critter("rabbit", p(1, 1), (6, 13), (Act::Walk, facing, 3));
         let (drawn, _) = placed(&c, &items(&c, &[r]));
-        assert_eq!((drawn[0].1.src.y, drawn[0].1.flip_x), (y, flip), "{facing:?}");
+        assert_eq!(
+            (drawn[0].1.src.y, drawn[0].1.flip_x),
+            (y, flip),
+            "{facing:?}"
+        );
     }
 }
 
@@ -120,7 +135,14 @@ fn a_flier_goes_over_the_units() {
 #[test]
 fn a_critter_without_its_sheet_is_not_painted() {
     let mut c = critter_ctx();
-    c.game.content.effects.critters.kinds.get_mut("rabbit").unwrap().image = None;
+    c.game
+        .content
+        .effects
+        .critters
+        .kinds
+        .get_mut("rabbit")
+        .unwrap()
+        .image = None;
     let rabbit = critter("rabbit", p(0, 2), (8, 14), (Act::Idle, Facing::Right, 0));
     assert_eq!(placed(&c, &items(&c, &[rabbit])).0, []);
 }
@@ -132,7 +154,12 @@ fn the_critters_on_the_sprite_skin_snapshot() {
     let c = critter_ctx();
     let critters = [
         critter("rabbit", p(0, 2), (5, 14), (Act::Run, Facing::Left, 2)),
-        critter("songbird", p(3, 0), (10, 12), (Act::Startle, Facing::Front, 4)),
+        critter(
+            "songbird",
+            p(3, 0),
+            (10, 12),
+            (Act::Startle, Facing::Front, 4),
+        ),
         critter("butterfly", p(1, 1), (8, 10), (Act::Idle, Facing::Back, 6)),
     ];
     let mut buf = blank();

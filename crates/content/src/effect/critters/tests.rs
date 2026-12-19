@@ -56,9 +56,16 @@ fn each_act_plays_its_frames_at_their_own_times() {
     assert_eq!([at(Act::Idle, 299), at(Act::Idle, 300)], [1, 0]);
     assert_eq!([at(Act::Walk, 149), at(Act::Run, 40)], [2, 1]);
     // The startle plays once and holds its last frame.
-    let startle = [at(Act::Startle, 29), at(Act::Startle, 30), at(Act::Startle, 10_000)];
+    let startle = [
+        at(Act::Startle, 29),
+        at(Act::Startle, 30),
+        at(Act::Startle, 10_000),
+    ];
     assert_eq!(startle, [0, 1, 2]);
-    assert_eq!([a.length_ms(Act::Startle), a.length_ms(Act::Idle)], [180, 300]);
+    assert_eq!(
+        [a.length_ms(Act::Startle), a.length_ms(Act::Idle)],
+        [180, 300]
+    );
 }
 
 #[test]
@@ -82,7 +89,10 @@ fn a_critter_with_an_empty_row_slow_numbers_or_a_long_run_is_refused() {
     let errors = from_source("critters.ron", &broken, &images(128, 480)).unwrap_err();
     let messages: Vec<String> = errors.iter().map(ToString::to_string).collect();
     assert_eq!(messages.len(), 3, "{messages:?}");
-    assert!(messages[0].contains("each row needs frames"), "{messages:?}");
+    assert!(
+        messages[0].contains("each row needs frames"),
+        "{messages:?}"
+    );
     assert!(messages[1].contains("must be more than 0"), "{messages:?}");
     assert!(messages[2].contains("flees 5 tiles"), "{messages:?}");
 }
@@ -92,7 +102,10 @@ fn a_sheet_too_small_for_its_rows_is_refused() {
     // Three frames across and thirty rows down: 48 × 480 px.
     let errors = from_source("critters.ron", &table(""), &images(32, 480)).unwrap_err();
     let message = errors[0].to_string();
-    assert!(message.contains("needs 48×480 px, and it is 32×480 px"), "{message}");
+    assert!(
+        message.contains("needs 48×480 px, and it is 32×480 px"),
+        "{message}"
+    );
 }
 
 /// The bundle's table loads, and the debug Quick Battle names one rabbit:
