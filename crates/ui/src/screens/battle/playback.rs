@@ -626,6 +626,15 @@ impl Playback {
     /// strikes and when it lands, in seconds from the start (its result's
     /// beat, as a hit's flash).
     pub fn landed(&self) -> Vec<(Pos, f32)> {
+        self.landed_strikes()
+            .into_iter()
+            .map(|(_, pos, at)| (pos, at))
+            .collect()
+    }
+
+    /// [`landed`](Self::landed)'s blows with their combat's and strike's
+    /// indexes.
+    fn landed_strikes(&self) -> Vec<((usize, usize), Pos, f32)> {
         let mut landed = Vec::new();
         for (b, bout) in self.bouts.iter().enumerate() {
             for (s, strike) in bout.strikes.iter().enumerate() {
@@ -635,11 +644,26 @@ impl Playback {
                 };
                 let beat = Beat::Result { bout: b, strike: s };
                 if let Some(at) = self.step(beat).filter(|_| strike.hit) {
-                    landed.push((struck.pos, at.start));
+                    landed.push(((b, s), struck.pos, at.start));
                 }
             }
         }
         landed
+    }
+
+    /// Each pair reaction with its strike's place among
+    /// [`landed`](Self::landed)'s blows (1546).
+    pub fn reactions_landed(&self) -> Vec<(usize, &Reacted)> {
+        let landed = self.landed_strikes();
+        self.reactions
+            .iter()
+            .filter_map(|r| {
+                let at = landed
+                    .iter()
+                    .position(|(bs, ..)| *bs == (r.bout, r.strike))?;
+                Some((at, r))
+            })
+            .collect()
     }
 }
 
