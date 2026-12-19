@@ -198,7 +198,7 @@ impl Wild {
     fn toward(&mut self, to: (f32, f32), step: f32) -> bool {
         self.face(to);
         let (dx, dy) = (to.0 - self.at.0, to.1 - self.at.1);
-        let left = (dx * dx + dy * dy).sqrt();
+        let left = dx.hypot(dy);
         if left <= step {
             self.at = to;
             return true;
@@ -228,7 +228,7 @@ impl Wild {
                     if !self.toward(next, step) {
                         break;
                     }
-                    step -= (dx * dx + dy * dy).sqrt();
+                    step -= dx.hypot(dy);
                     path.pop_front();
                 }
                 if path.is_empty() {
