@@ -67,6 +67,7 @@ pub mod split_keys;
 pub mod stage;
 pub mod threat;
 pub mod tips;
+pub mod touches;
 pub mod triggers;
 pub mod units;
 pub mod view;
@@ -2305,6 +2306,7 @@ impl BattleScreen {
             scene: self.scene(ctx),
             map: Some(self.state.map().tiles.clone()),
             drift: battle.and_then(|b| Drift::of_battle(ctx, b)),
+            touches: self.touches(ctx),
             help,
             debug_hint: super::debug_hint(ctx),
             forecast,

@@ -543,6 +543,25 @@ impl Progress {
         Some(self.exp_at(p, self.t))
     }
 
+    /// The unit whose EXP bar on screen has filled past 100, and how long
+    /// ago it did, in ms (1334: its level up's rays play on its tile from
+    /// then); `None` on another page, or before the bar gets there.
+    pub fn leveled_ms(&self) -> Option<(UnitId, u64)> {
+        let Some(Page::Exp(p)) = self.page() else {
+            return None;
+        };
+        let to_next = EXP_PER_LEVEL - p.from % EXP_PER_LEVEL;
+        if p.gained < to_next {
+            return None;
+        }
+        // EXP awards are small (at most a few levels): exact in f32.
+        #[allow(clippy::cast_precision_loss)]
+        let at = self.timings.exp_fill * to_next as f32 / p.gained as f32;
+        let since = self.t - at;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // at least 0
+        (since >= 0.0).then(|| (p.unit, (since * 1000.0) as u64))
+    }
+
     /// The EXP page `p`'s shown EXP `t` seconds into it.
     fn exp_at(&self, p: &ExpPage, t: f32) -> u32 {
         let frac = (t / self.timings.exp_fill.max(f32::EPSILON)).clamp(0.0, 1.0);

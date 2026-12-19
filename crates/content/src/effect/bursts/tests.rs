@@ -1,5 +1,6 @@
 use super::*;
 
+use crate::effect::touches::{self, Touch};
 use crate::motion::{Drawn, GraphicsTier, Show};
 use shuyi_assets::anim::Repeat;
 
@@ -85,7 +86,8 @@ fn the_sheets_carry_the_packs_numbers_and_play_at_full_only() {
         }
     }
     // 11 for the strikes, 8 for the reactions (1536), and 6 marks.
-    assert_eq!(moving_rows(&t).len(), 25);
+    // 19 bursts, the map's 6 touches (1334) and 6 marks.
+    assert_eq!(moving_rows(&t).len(), 31);
 }
 
 #[test]
@@ -166,4 +168,68 @@ fn a_reaction_naming_a_sheet_the_table_hasnt_is_refused() {
             .any(|e| e.to_string().contains("no sheet \"nope\"")),
         "{errors:?}"
     );
+}
+
+/// The touches of `touches`: their sheets, places, and whether each waits
+/// for the one before.
+fn touched(touches: &[Touch]) -> Vec<(&str, Spot, bool)> {
+    touches.iter().map(|t| (t.sheet.as_str(), t.at, t.then)).collect()
+}
+
+/// 1334, `look-and-feel.md`, *Under units' feet*: dust on plain and road,
+/// dust and leaves in forest and thicket, a splash then a ripple in
+/// water, nothing elsewhere; the heal's crosses and the level up's rays at
+/// the feet; the small star's third frame for a tenth of a second.
+#[test]
+fn the_maps_touches_are_what_the_design_picked() {
+    let t = game();
+    let map = &t.map;
+    let dust = ("dust_small", Spot::Feet, false);
+    for terrain in ["plain", "road"] {
+        assert_eq!(touched(map.of_step(terrain)), [dust], "{terrain}");
+    }
+    for terrain in ["forest", "thicket"] {
+        let leaves = ("leaves", Spot::Edge, false);
+        assert_eq!(touched(map.of_step(terrain)), [dust, leaves], "{terrain}");
+    }
+    let water = map.of_step("water");
+    let wade = [("splash", Spot::Feet, false), ("ripple", Spot::Feet, true)];
+    assert_eq!(touched(water), wade);
+    // The ripple starts as the splash's 9 frames of 60 ms end.
+    assert_eq!(touches::starts(water, &t.sheets), [0, 540]);
+    for terrain in ["bridge", "floor", "fort", "mountain", "peak", "sea", "house"] {
+        assert!(map.of_step(terrain).is_empty(), "{terrain}");
+    }
+    assert_eq!(touched(&map.heal), [("heal", Spot::Feet, false)]);
+    assert_eq!(touched(&map.level_up), [("levelup", Spot::Feet, false)]);
+    let hit = map.hit.as_ref().expect("the map's hit star");
+    assert_eq!((hit.sheet.as_str(), hit.frame, hit.ms), ("hit_star", 2, 100));
+    // The pack's numbers: the 24 px dust plays 10 frames of 80 ms.
+    let dust = &t.sheets["dust_small"].book;
+    assert_eq!((dust.frame_px, dust.anchor, dust.length_ms(0)), ((24, 24), (12, 20), 800));
+    assert_eq!(t.sheets["leaves"].book.length_ms(0), 1600);
+    assert_eq!(t.sheets["levelup"].book.length_ms(0), 16 * 67);
+}
+
+/// Every terrain the steps name is one of the game's: a new terrain is a
+/// row, and a misspelt one would leave nothing.
+#[test]
+fn each_terrain_the_steps_name_is_a_terrain() {
+    let terrain = crate::terrain::TerrainDef::load(None).expect("the terrain loads");
+    for id in game().map.steps.keys() {
+        assert!(terrain.display.id_of(id).is_some(), "{id}");
+    }
+}
+
+#[test]
+fn a_map_touch_naming_a_sheet_or_frame_the_table_hasnt_is_refused() {
+    let source = bundle::file(BURSTS_PATH).unwrap();
+    let broken = source
+        .replace(r#""road": [(sheet: "dust_small""#, r#""road": [(sheet: "nope""#)
+        .replace("frame: 2, ms: 100", "frame: 6, ms: 100");
+    let errors = from_source("bursts.ron", &broken, &ImageTable::default()).unwrap_err();
+    let texts: Vec<String> = errors.iter().map(ToString::to_string).collect();
+    assert_eq!(texts.len(), 2, "{texts:?}");
+    assert!(texts[0].contains("map: no sheet \"nope\""), "{texts:?}");
+    assert!(texts[1].contains("sheet \"hit_star\" has no frame 6"), "{texts:?}");
 }

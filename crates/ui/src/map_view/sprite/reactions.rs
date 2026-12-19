@@ -11,6 +11,7 @@ use crate::prelude::*;
 
 use trpg_content::effect::Bursts;
 use trpg_content::effect::bursts::Spot;
+use trpg_content::flipbook::Flipbook;
 use trpg_content::motion::Drawn;
 
 use super::super::grid::Grid;
@@ -55,7 +56,6 @@ pub fn frames<'a>(
 /// the grid's view.
 pub fn paint(ctx: &Ctx, scene: &MapScene, grid: &Grid, feet: bool, buf: &mut GlyphBuffer) {
     let table = &ctx.game.content.effects.bursts;
-    let view = grid.bounds();
     for unit in &scene.units {
         let Some(reaction) = &unit.reaction else {
             continue;
@@ -71,20 +71,33 @@ pub fn paint(ctx: &Ctx, scene: &MapScene, grid: &Grid, feet: bool, buf: &mut Gly
             if sheet.motion.drawn(ctx.platform.graphics) != Drawn::Moving {
                 continue;
             }
-            let book = &sheet.book;
-            let (Some(image), Some(rect)) = (book.image, book.rect(0, frame)) else {
-                continue;
-            };
-            let (w, h) = (side(book.frame_px.0), side(book.frame_px.1));
-            let (ax, ay) = (side(book.anchor.0), side(book.anchor.1));
-            let dest = grid.zoomed((tile.x, tile.y), Rect::new(x - ax, y - ay, w, h));
-            let mut sprite = Sprite::new(image, src_rect(rect), dest, Layer::Over);
-            sprite.base = Some(tile);
-            if let Some(clip) = dest.intersect(&view) {
-                sprite.clip = clip;
-                buf.add_sprite(sprite);
-            }
+            add_frame(&sheet.book, (0, frame), (tile, (x, y)), grid, buf);
         }
+    }
+}
+
+/// Adds frame `frame` of row `row` of `book` over the map, its anchor on
+/// `point` (in the art pixels of `tile`, a tile of `grid` on screen), cut
+/// to the grid's view; nothing without the sheet's picture. A reaction's
+/// burst and the map's touches (1334) are each such frames.
+pub fn add_frame(
+    book: &Flipbook,
+    (row, frame): (u32, u32),
+    (tile, (x, y)): (PxRect, (i32, i32)),
+    grid: &Grid,
+    buf: &mut GlyphBuffer,
+) {
+    let (Some(image), Some(rect)) = (book.image, book.rect(row, frame)) else {
+        return;
+    };
+    let (w, h) = (side(book.frame_px.0), side(book.frame_px.1));
+    let (ax, ay) = (side(book.anchor.0), side(book.anchor.1));
+    let dest = grid.zoomed((tile.x, tile.y), Rect::new(x - ax, y - ay, w, h));
+    let mut sprite = Sprite::new(image, src_rect(rect), dest, Layer::Over);
+    sprite.base = Some(tile);
+    if let Some(clip) = dest.intersect(&grid.bounds()) {
+        sprite.clip = clip;
+        buf.add_sprite(sprite);
     }
 }
 

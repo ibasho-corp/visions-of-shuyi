@@ -13,7 +13,7 @@ use trpg_core::{Grid, TerrainId};
 use super::darkness::{InTheDark, Look, Night};
 use super::glyph::{GLYPH, GlyphUnits};
 use super::playdate::{ONE_BIT, OneBitUnits};
-use super::scene::{MapScene, TerrainLooks, UnitView, dark, states};
+use super::scene::{MapScene, TerrainLooks, TouchView, UnitView, dark, states};
 use super::sprite::SpriteUnits;
 use super::sprite::drift::Drift;
 use super::states::{Grounds, OnTheGround};
@@ -198,18 +198,20 @@ impl MapSkin {
         area: Rect,
         buf: &mut GlyphBuffer,
     ) {
-        self.paint_drifting(ctx, scene, map, None, area, buf);
+        self.paint_battle(ctx, scene, map, MapOver::default(), area, buf);
     }
 
-    /// [`paint_on`](Self::paint_on) the battle map, with `drift` drifting
-    /// over it (ticket 1316): the picture look paints it, at the tier it
-    /// plays at; the glyph looks show none.
-    pub fn paint_drifting(
+    /// [`paint_on`](Self::paint_on) the battle map, with what the battle
+    /// paints with its scene, `over`: the effect drifting over it (ticket
+    /// 1316: the picture look paints it, at the tier it plays at; the glyph
+    /// looks show none) and the small touches (ticket 1334: the picture
+    /// look's frames, the glyph look's marks).
+    pub fn paint_battle(
         &self,
         ctx: &Ctx,
         scene: &MapScene,
         map: Option<&Grid<TerrainId>>,
-        drift: Option<&Drift>,
+        over: MapOver<'_>,
         area: Rect,
         buf: &mut GlyphBuffer,
     ) {
@@ -282,13 +284,30 @@ impl MapSkin {
                     tileset,
                     map,
                     ground_from,
-                    drift,
+                    drift: over.drift,
                     grounds: grounds.as_ref(),
+                    touches: over.touches,
                 }),
                 Units::OneBit => paint(&OneBitUnits::new(ctx, area)),
             }
         });
+        // The glyph look's touches: its marks, over the map (1334).
+        if matches!(look, Look::Glyph) && !over.touches.is_empty() {
+            let grid = grid.grid(scene, area);
+            super::glyph::touches::paint(ctx, over.touches, &grid, buf);
+        }
     }
+}
+
+/// What the battle paints with its map scene, beside it: the effect
+/// drifting over the map (ticket 1316) and the small touches (ticket
+/// 1334). Nothing by default.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct MapOver<'a> {
+    /// The effect drifting over the map, if the battle names one.
+    pub drift: Option<&'a Drift>,
+    /// The small touches on the map now.
+    pub touches: &'a [TouchView],
 }
 
 impl core::ops::Deref for MapSkin {

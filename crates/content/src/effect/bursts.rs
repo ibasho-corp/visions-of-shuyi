@@ -4,8 +4,9 @@
 //! Pack*) and, for each kind of strike, the bursts it plays and where.
 //! Read from [`BURSTS_PATH`], its format in `assets/effects/README.md`; a
 //! new kind of strike is a row there. Look data only: the rules never see
-//! it (ADR-0004). The map's touches (1334) read the same sheets, and so do
-//! a pair reaction's burst and the element marks over units (1536).
+//! it (ADR-0004). The map's touches read the same sheets, from the table's
+//! `map` section ([`MapTouches`], 1334), and so do a pair reaction's burst
+//! and the element marks over units (1536).
 //!
 //! The sheets are bought art (`assets-private/game/effects/bursts/`,
 //! ADR-0040): a build without them has the table and no pictures
@@ -24,6 +25,8 @@ use crate::flipbook::{self, Flipbook, FlipbookFile};
 use crate::image::ImageTable;
 use crate::motion::Motion;
 use crate::ron_loader::parse_ron;
+
+use super::touches::MapTouches;
 
 /// The bursts' table inside the asset bundle.
 pub const BURSTS_PATH: &str = "data/bursts.ron";
@@ -52,6 +55,8 @@ pub struct Bursts {
     pub reactions: BTreeMap<String, Vec<Burst>>,
     /// The mark each element leaves on a unit, looping over it on the map.
     pub marks: BTreeMap<Element, Mark>,
+    /// The battle map's small touches (1334).
+    pub map: MapTouches,
 }
 
 /// An element's mark over a unit: a looping sheet.
@@ -159,6 +164,8 @@ struct RawBursts {
     reactions: BTreeMap<String, Vec<Burst>>,
     #[serde(default)]
     marks: BTreeMap<Element, RawMark>,
+    #[serde(default)]
+    map: MapTouches,
 }
 
 #[derive(Deserialize)]
@@ -225,6 +232,15 @@ pub fn from_source(
             _ => {}
         }
     }
+    for (id, frame) in raw.map.named() {
+        match (sheets.get(id), frame) {
+            (None, _) => problems.push(format!("map: no sheet \"{id}\"")),
+            (Some(sheet), Some(frame)) if sheet.book.rect(0, frame).is_none() => {
+                problems.push(format!("map: sheet \"{id}\" has no frame {frame}"));
+            }
+            _ => {}
+        }
+    }
     if !problems.is_empty() {
         return Err(problems
             .into_iter()
@@ -241,6 +257,7 @@ pub fn from_source(
         absorb: raw.absorb,
         reactions: raw.reactions,
         marks,
+        map: raw.map,
     })
 }
 

@@ -7,7 +7,7 @@ use super::*;
 use trpg_content::motion::GraphicsTier;
 
 use crate::glyph_buffer::{Item, Sprite};
-use crate::map_view::MapSkin;
+use crate::map_view::{MapOver, MapSkin};
 use crate::map_view::sprite::tests::{blank, zoomed};
 use crate::screen::tests::ctx;
 use crate::settings::MapZoom;
@@ -55,7 +55,11 @@ fn sprites(
     // A cell is 8 × 16 px: a 16 px tile is two cells across, one down.
     let area = Rect::new(0, 0, w * 2 * zoom, h * zoom);
     let mut buf = blank();
-    skin.paint_drifting(c, scene, map, Some(drift), area, &mut buf);
+    let over = MapOver {
+        drift: Some(drift),
+        touches: &[],
+    };
+    skin.paint_battle(c, scene, map, over, area, &mut buf);
     let image = effect(c).image;
     buf.items()
         .iter()
@@ -273,14 +277,12 @@ fn an_effect_without_its_picture_draws_nothing() {
         .unwrap()
         .image = None;
     let mut buf = blank();
-    skin.paint_drifting(
-        &c,
-        &s,
-        None,
-        Some(&drift(1)),
-        Rect::new(0, 0, 8, 2),
-        &mut buf,
-    );
+    let drift = drift(1);
+    let over = MapOver {
+        drift: Some(&drift),
+        touches: &[],
+    };
+    skin.paint_battle(&c, &s, None, over, Rect::new(0, 0, 8, 2), &mut buf);
     let theirs = buf
         .items()
         .iter()

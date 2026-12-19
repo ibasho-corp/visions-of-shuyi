@@ -171,6 +171,50 @@ Two more tables in `bursts.ron` (ticket 1536, `docs/design/look-and-feel.md`,
 | `swirl` | `4_elements/gust/standard/gust_standard_white_24px` |
 | marks | *Spell Circles & Runes*, `05_spells/status_marks16/`: Fire `infernal`, Ice `frost`, Lightning `storm`, Water `ether`, Wind `verdant`, Oil `earth` |
 
+### The map's small touches
+
+The battle map's touches (ticket 1334, `docs/design/look-and-feel.md`,
+*Particles and small touches*) are the table's `map` section, last, and
+play sheets of its `sheets`:
+
+```ron
+map: (
+    steps: {                                     // what a step onto each terrain leaves, by its id
+        "water": [(sheet: "splash", at: Feet), (sheet: "ripple", at: Feet, then: true)],
+    },
+    heal: [(sheet: "heal", at: Feet)],           // on the unit healed, as its number shows
+    level_up: [(sheet: "levelup", at: Feet)],    // on the unit, as its EXP bar fills past 100
+    hit: Some((sheet: "hit_star", frame: 2, ms: 100)), // one frame held, on a unit a blow lands on
+),
+```
+
+- A new terrain is a row of `steps`; a terrain not there leaves nothing,
+  and a unit that makes no step's sound (a flier) leaves none anywhere.
+  `then: true` starts a touch once the one before it in its list has
+  played (the ripple after the splash); the others start together.
+- `Feet` plays at the tile's bottom middle, `Edge` at its middle. A
+  step's touches go under the units' pictures, the others over them
+  (`crates/ui/src/map_view/sprite/touches.rs`); each tile plays the
+  sheet's takes in turn across and down.
+- `hit` shows only with combat animations off, for each blow that lands,
+  one after the other.
+- The battle screen lists them in its view (`touches`,
+  `crates/ui/src/screens/battle/touches.rs`) at the `Full` tier only, and
+  none with idle motion off or on a tile a dark floor hides. The glyph
+  look shows the sheets' `glyph` marks
+  (`crates/ui/src/map_view/glyph/touches.rs`): a step's on its tile, the
+  others on the row over the unit.
+
+| Id | From the pack (`effects/`) |
+| -- | -------------------------- |
+| `dust_small` | `4_elements/dust/small/dust_small_dust_24px` |
+| `leaves` | `4_elements/leaves/light/leaves_light_nature_32px` (played once) |
+| `splash` | `4_elements/splash/small/splash_small_water_24px` |
+| `ripple` | `4_elements/ripple/small/ripple_small_water_24px` |
+| `levelup` | `5_heals_buffs_and_loot/levelup/standard/levelup_standard_holy_48px` |
+| `hit_star` | `1_combat/impact/light/impact_light_holy_16px` |
+| the heal | the `heal` sheet above |
+
 ## Element states
 
 The element states' pictures on the battle map (ticket 1535,
