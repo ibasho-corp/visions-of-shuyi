@@ -90,14 +90,14 @@ fn v_puts_the_cursor_lesson_away_and_its_ticks_show_in_the_strip() {
     lessons.push(next_lesson());
     h.wait(0.1);
     assert_eq!(lesson_view(&h).tucked, None);
-    assert!(help(&h).ends_with(" · v put away"), "{}", help(&h));
+    assert!(help(&h).ends_with(" · v hide Vix"), "{}", help(&h));
     h.keys("v");
     let view = lesson_view(&h);
     let hint = view.tucked.as_ref().map(StyledText::plain);
-    assert_eq!(hint.as_deref(), Some("v show"));
+    assert_eq!(hint.as_deref(), Some("v show Vix"));
     assert_eq!(view.picture, None);
     assert_eq!(view.progress, "0 of 4 done");
-    assert!(help(&h).ends_with(" · v show"), "{}", help(&h));
+    assert!(help(&h).ends_with(" · v show Vix"), "{}", help(&h));
     // Put away isn't skipping: the cursor keys tick it, the strip counts.
     h.keys("Right Left");
     let battle = h.battle().expect("a battle");
@@ -106,7 +106,11 @@ fn v_puts_the_cursor_lesson_away_and_its_ticks_show_in_the_strip() {
     assert_eq!(view.progress, "2 of 4 done");
     assert!(view.tucked.is_some());
     let c = h.game().ctx();
-    assert!(shows(battle, c, "Moving the cursor  2 of 4 done  v show"));
+    assert!(shows(
+        battle,
+        c,
+        "Moving the cursor  2 of 4 done  v show Vix"
+    ));
     assert!(!shows(battle, c, "Move it up"), "no checklist on the strip");
     // Back whole, and away again.
     h.keys("v");
@@ -134,10 +138,10 @@ fn v_puts_a_tip_away_and_confirm_acts_on_the_map_until_v_brings_it_back() {
     assert_eq!(s.shown_tip(), None, "no tip takes the keys");
     let view = s.tip_view(&c).expect("its strip");
     let hint = view.tucked.as_ref().map(StyledText::plain);
-    assert_eq!(hint.as_deref(), Some("v show"));
+    assert_eq!(hint.as_deref(), Some("v show Vix"));
     assert!(!seen(&c, "battle_start"), "put away isn't seen");
-    assert!(s.help(&c).ends_with(" · v show"), "{}", s.help(&c));
-    assert!(shows(&s, &c, "Your move  v show"));
+    assert!(s.help(&c).ends_with(" · v show Vix"), "{}", s.help(&c));
+    assert!(shows(&s, &c, "Your move  v show Vix"));
     // Confirm on an enemy: its range, the tip still put away.
     let enemy = s
         .state()
@@ -249,14 +253,14 @@ fn rebinding_the_key_changes_the_help_bar() {
     let mut h = Harness::with_screen(Box::new(quick()));
     h.ctx_mut().game.tips_enabled = true;
     h.wait(0.1);
-    assert_eq!(help(&h), "f close · v put away");
+    assert_eq!(help(&h), "f close · v hide Vix");
     let mut keys = h.ctx_mut().layout_bindings(RIGHT_HANDED);
     keys.bind(Action::GuideToggle, 0, Chord::plain(Key::G))
         .unwrap();
     h.ctx_mut().set_layout_bindings(RIGHT_HANDED, keys).unwrap();
-    assert_eq!(help(&h), "f close · g put away");
+    assert_eq!(help(&h), "f close · g hide Vix");
     h.keys("g");
-    assert!(help(&h).ends_with(" · g show"), "{}", help(&h));
+    assert!(help(&h).ends_with(" · g show Vix"), "{}", help(&h));
     let mut keys = h.ctx_mut().layout_bindings(RIGHT_HANDED);
     keys.clear(Action::GuideToggle, 0);
     h.ctx_mut().set_layout_bindings(RIGHT_HANDED, keys).unwrap();
@@ -280,4 +284,40 @@ fn a_strip_put_away_steps_aside_only_for_a_tile_under_it() {
     let whole = Rect::new(MAP_VIEW.x, MAP_VIEW.y, MAP_VIEW.w, 3);
     let last = MAP_VIEW.x + MAP_VIEW.w - 2;
     assert!(steps_aside(Rect::new(last, MAP_VIEW.y + 2, 2, 1), whole));
+}
+
+/// 1545: a lesson item for the key is left out of her box while the key
+/// is unbound, and the lesson is done without it.
+#[test]
+fn the_item_for_the_key_is_left_out_while_it_is_unbound() {
+    let hide = Lesson {
+        id: "hide".into(),
+        items: vec![
+            LessonItem {
+                label: "Next unit: {NextUnit}".into(),
+                done_when: DoneWhen::Pressed(Action::NextUnit),
+            },
+            LessonItem {
+                label: "Hide my box: {GuideToggle}".into(),
+                done_when: DoneWhen::Pressed(Action::GuideToggle),
+            },
+        ],
+        ..next_lesson()
+    };
+    let labels = |h: &Harness| -> Vec<String> {
+        let items = lesson_view(h).items;
+        items.iter().map(|i| i.label.plain()).collect()
+    };
+    let mut h = Harness::with_screen(Box::new(quick()));
+    h.with_lessons();
+    let mut keys = h.ctx_mut().layout_bindings(RIGHT_HANDED);
+    keys.clear(Action::GuideToggle, 0);
+    h.ctx_mut().set_layout_bindings(RIGHT_HANDED, keys).unwrap();
+    h.ctx_mut().game.content.lessons.lessons = vec![hide];
+    h.wait(0.1);
+    assert_eq!(labels(&h), ["Next unit: s"]);
+    assert_eq!(lesson_view(&h).progress, "0 of 1 done");
+    // Pressing Next unit does the lesson.
+    h.keys("s");
+    assert!(h.game().ctx().game.campaign_lessons.contains("hide"));
 }

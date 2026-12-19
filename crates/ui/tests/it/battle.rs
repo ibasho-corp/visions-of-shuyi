@@ -796,7 +796,7 @@ fn tips_show_when_switched_on() {
     assert!(!h.battle_shows("Your move"));
     h.keys("f");
     assert!(h.battle_shows("Your move"));
-    assert_eq!(help(&h), "f close · v put away");
+    assert_eq!(help(&h), "f close · v hide Vix");
     h.keys("f");
     assert!(!h.battle_shows("Your move"));
 }
