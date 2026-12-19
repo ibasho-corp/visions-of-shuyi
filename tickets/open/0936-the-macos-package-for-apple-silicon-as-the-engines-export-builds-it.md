@@ -59,8 +59,9 @@ an option, and stops.
 2. `scripts/check-release-package.sh`: drop the `x86_64` slice check,
    keep `arm64`. If 3359 writes `LSMinimumSystemVersion`, check it.
 3. `.github/workflows/release.yml`: the "Set up both Mac targets" step
-   (`rustup target add aarch64-apple-darwin x86_64-apple-darwin`) adds
-   `aarch64-apple-darwin` alone; the `release_name` `macos-universal`
+   (`bash scripts/install-rust.sh target add aarch64-apple-darwin
+   x86_64-apple-darwin` since 1543, which keeps rustup downloads behind
+   its retries) adds `aarch64-apple-darwin` alone, still through the script; the `release_name` `macos-universal`
    becomes the name 3359 gives the package. The header comment's "macOS
    universal" follows.
 4. `.github/workflows/story-kit.yml` (about line 187): the same `rustup`

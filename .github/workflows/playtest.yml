@@ -60,6 +60,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
+  # A runner's network blip fails no download (ticket 1543, at the
+  # engine's values): cargo's waits grow to 10 s, so 40 tries outlast a
+  # few minutes; rustup's manifest goes through scripts/install-rust.sh.
+  CARGO_NET_RETRY: 40
+  RUSTUP_MAX_RETRIES: 10
   CARGO_TERM_COLOR: always
 
 jobs:

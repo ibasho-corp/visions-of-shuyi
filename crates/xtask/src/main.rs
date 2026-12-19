@@ -954,6 +954,27 @@ mod tests {
         assert!(problems.is_empty(), "{}", problems.join("\n"));
     }
 
+    /// A runner's network blip fails no download: every workflow that runs
+    /// cargo or rustup retries ([`ci_rules::NET_RETRIES`]), and every job
+    /// installs Rust, and every action or workflow makes each rustup
+    /// download, through `scripts/install-rust.sh` (ticket 1543).
+    #[test]
+    fn every_rustup_download_in_ci_retries() {
+        let mut problems = Vec::new();
+        let mut installs = 0;
+        for file in workflow_files() {
+            let text = std::fs::read_to_string(&file).unwrap();
+            let name = file.file_name().unwrap().to_string_lossy().into_owned();
+            installs += text.matches(ci_rules::INSTALL_RUST).count();
+            problems.extend(ci_rules::bare_rustup_downloads(&name, &text));
+            if !name.ends_with("action.yml") {
+                problems.extend(ci_rules::net_retry_problems(&name, &text));
+            }
+        }
+        assert!(installs >= 15, "{installs}");
+        assert!(problems.is_empty(), "{}", problems.join("\n"));
+    }
+
     /// The runner images preinstall different toolchains, which rust-cache
     /// hashes into its key: every rust-cache step comes after the step that
     /// keeps only the pinned one (ticket 1465).

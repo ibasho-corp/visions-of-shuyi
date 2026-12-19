@@ -20,6 +20,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
+  # A runner's network blip fails no download (ticket 1543, at the
+  # engine's values): cargo's waits grow to 10 s, so 40 tries outlast a
+  # few minutes; rustup's manifest goes through scripts/install-rust.sh.
+  CARGO_NET_RETRY: 40
+  RUSTUP_MAX_RETRIES: 10
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
   # Every proptest in a PR or main run draws from this one seed, so a red
@@ -150,7 +155,7 @@ jobs:
           sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
       - name: Add the coverage tools
         if: matrix.os == 'ubuntu-latest'
-        run: rustup component add llvm-tools-preview
+        run: bash scripts/install-rust.sh component add llvm-tools-preview
       # nextest runs each test in a process of its own, all of them however
       # many fail (`.config/nextest.toml`'s `ci` profile, ticket 0174), and
       # the Ubuntu leg collects the coverage SonarCloud reads, so the suite
@@ -359,7 +364,7 @@ jobs:
           content: "true"
           required: "true"
       - uses: ./.github/actions/rust-toolchain
-      - run: rustup target add thumbv7em-none-eabihf
+      - run: bash scripts/install-rust.sh target add thumbv7em-none-eabihf
       # No target/ in the cache (ticket 0171): this job checks out the private
       # content (ADR-0117), a build here embeds it, and a fork's pull request
       # can restore main's cache.
@@ -402,7 +407,7 @@ jobs:
           content: "true"
           required: "true"
       - uses: ./.github/actions/rust-toolchain
-      - run: rustup target add thumbv7em-none-eabihf
+      - run: bash scripts/install-rust.sh target add thumbv7em-none-eabihf
       # No target/ in the cache (ticket 0171): this job checks out the private
       # content (ADR-0117), a build here embeds it, and a fork's pull request
       # can restore main's cache.
