@@ -205,7 +205,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-targets: false
           key: story-kit-preview
-      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-about
       # The crates the program is built from, as every package carries them.
@@ -306,7 +306,7 @@ jobs:
         with:
           persist-credentials: false
       - run: bash scripts/install-rust.sh
-      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-about
       # The crates story-check is built from, as every package carries them.

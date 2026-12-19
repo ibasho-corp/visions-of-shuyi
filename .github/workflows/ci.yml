@@ -160,7 +160,7 @@ jobs:
       # many fail (`.config/nextest.toml`'s `ci` profile, ticket 0174), and
       # the Ubuntu leg collects the coverage SonarCloud reads, so the suite
       # runs once instead of again under llvm-cov.
-      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: ${{ matrix.os == 'ubuntu-latest' && 'cargo-nextest,cargo-llvm-cov' || 'cargo-nextest' }}
       - name: Name the proptest seed
@@ -237,7 +237,7 @@ jobs:
         run: |
           sudo apt-get update || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
           sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
-      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         if: steps.cache.outputs.cache-hit != 'true' && matrix.deps == 'test'
         with:
           tool: ${{ matrix.os == 'ubuntu-latest' && 'cargo-nextest,cargo-llvm-cov' || 'cargo-nextest' }}
@@ -764,7 +764,7 @@ jobs:
           # main's, past the 10 GB cap (ticket 0174).
           save-if: ${{ github.ref == 'refs/heads/main' }}
           key: export
-      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-about
       - run: |
