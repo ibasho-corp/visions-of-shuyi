@@ -5,8 +5,8 @@ type: infra
 milestone: M8 Release
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: blocked
-blocked_by: ["engine#3359"]
+status: todo
+blocked_by: []
 nick_input: decision
 completed:
 ---
@@ -50,8 +50,12 @@ an option, and stops.
 
 ## Implementation steps
 
-1. Check the pin is past engine 3359 (`docs/engine/pins.md`); if not,
-   leave the ticket blocked.
+1. ~~Check the pin is past engine 3359 (`docs/engine/pins.md`); if not,
+   leave the ticket blocked.~~ Done by the pin move of 2026-12-19
+   (`c53056cb` → `702605f1`, engine #1042): the game's `cargo shuyi
+   export macos` now makes the `arm64`-only `.app` needing macOS 14.2,
+   so a release fails `check-release-package.sh`'s `x86_64` check until
+   this ticket lands.
 2. `scripts/check-release-package.sh`: drop the `x86_64` slice check,
    keep `arm64`. If 3359 writes `LSMinimumSystemVersion`, check it.
 3. `.github/workflows/release.yml`: the "Set up both Mac targets" step

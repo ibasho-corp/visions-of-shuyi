@@ -32,6 +32,17 @@ The engine's keymap already binds two buttons pressed together
 can be a chord's first button while its own tap still zooms is the
 first thing to check.
 
+**2026-12-19, the pin move `c53056cb` → `702605f1`:** it can. Engine
+#1054 (engine ticket 2428), made for this ticket, is in the pin: list
+`RightTrigger` in the keymap file's `layer_buttons` (`KeymapDef::
+layer_buttons`), bind `"RightTrigger+West"`, and the trigger held as long
+as the player likes gives its chords' partners their second meaning,
+while a tap alone gives its own action (zoom) on release. The guide reads
+`InputState::held_layer` (the button held and for how long) and
+`Keymap::chords_with` (its chords and their partners). The engine's
+`shuyi-input` skill and the book's `actions.md` show it. Use these; write
+no hold-or-tap timing of the game's own.
+
 **2026-12-18, ticket 1537:** the action is `Action::OwnElements`, with
 `[]` in `keymap.ron`'s `pad` table (and the keymap test's). The battle's
 toggles line shows its hint (`elements: ENEMIES`) only while the device
@@ -51,8 +62,9 @@ None: decided by 1440. Verified by tests and `frame-png` pictures.
   `pad` (and the Key bindings screen's button rows, rebindable).
 - The guide while `RT` is held (a short hold first, *tunable*): a view
   and its skin (ADR-0054), its words in `assets/lang/`.
-- If the keymap can't tell a held trigger from a tap: the engine change
-  first (`engine-change`, ask Nick before its ticket and PR).
+- ~~If the keymap can't tell a held trigger from a tap: the engine change
+  first.~~ Done by the pin move of 2026-12-19: the engine's layer buttons
+  (engine #1054) tell them apart.
 
 **Out (do not do):**
 - Moving other toggles onto the layer: each is a design call for Nick.
