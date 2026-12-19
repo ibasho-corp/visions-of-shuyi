@@ -115,6 +115,9 @@ pub struct BattleView {
     /// skin with no side panel to show them beside the map (the
     /// Playdate's, ticket 1039).
     pub map_info: Option<MapInfoView>,
+    /// The trigger layer's guide (1538), while its button is held on a
+    /// pad: over the map, above the help bar.
+    pub layer_guide: Option<super::layer::LayerGuideView>,
 }
 
 /// The battle's turn and rewind charges.

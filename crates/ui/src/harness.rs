@@ -28,8 +28,8 @@ use core::ops::{Deref, DerefMut};
 use crate::color::{Palette, Rgb};
 use crate::console::ConsoleSpec;
 use crate::flow::FlowScreen;
-use crate::game::Game;
 use crate::game::system_menu::SystemMenuEntry;
+use crate::game::{Game, RawInputEvent};
 use crate::glyph_buffer::{Cell, GlyphBuffer, Rect};
 use crate::input::{Layout, PadKind, RIGHT_HANDED};
 use crate::map_view::{MapScene, RangeName, TerrainLooks, UnitView, skin_named};
@@ -56,6 +56,11 @@ pub type Core = shuyi_platform::harness::Harness<Shuyi>;
 /// so tests of the game flow don't depend on the story's content;
 /// [`Harness::with_shipped_story`] starts the story.
 pub struct Harness(Core);
+
+/// The button a test names, by its place on the pad (`RightTrigger`).
+fn parse_pad_button(name: &str) -> crate::input::Button {
+    crate::input::Button::parse(name).unwrap_or_else(|e| panic!("bad button in test: {e}"))
+}
 
 impl Deref for Harness {
     type Target = Core;
@@ -266,6 +271,32 @@ impl Harness {
     /// [`Core::hold_pad`].
     pub fn hold_pad(&mut self, button: &str, seconds: f32) -> &mut Self {
         self.0.hold_pad(button, seconds);
+        self
+    }
+
+    /// Puts the controller button `button` down on a pad of `kind` (pad 0,
+    /// as [`pad`](Self::pad)'s) and runs one frame, leaving it held: a
+    /// layer button held while other buttons are pressed (ticket 1538).
+    /// [`pad_up`](Self::pad_up) lets it go.
+    ///
+    /// # Panics
+    ///
+    /// On a button [`Button::parse`](crate::input::Button::parse) rejects.
+    pub fn pad_down(&mut self, button: &str, kind: PadKind) -> &mut Self {
+        let button = parse_pad_button(button);
+        self.0
+            .frame(&[RawInputEvent::PadDown(button, kind, 0)], FRAME_DT);
+        self
+    }
+
+    /// Lets the controller button `button` go (pad 0) and runs one frame.
+    ///
+    /// # Panics
+    ///
+    /// On a button [`Button::parse`](crate::input::Button::parse) rejects.
+    pub fn pad_up(&mut self, button: &str) -> &mut Self {
+        let button = parse_pad_button(button);
+        self.0.frame(&[RawInputEvent::PadUp(button, 0)], FRAME_DT);
         self
     }
 

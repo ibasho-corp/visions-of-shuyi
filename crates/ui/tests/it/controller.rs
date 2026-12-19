@@ -252,7 +252,7 @@ fn the_battle_help_bar_names_buttons_after_a_pad_press_and_keys_after_a_key() {
     assert!(!h.battle_shows("f select"));
     assert_eq!(
         help_rows(&h),
-        "X danger zone: OFF · Back auto-end: OFF\n\
+        "X danger zone: OFF · RT+X elements: ENEMIES · Back auto-end: OFF\n\
          A select · Y info · RB next unit · LT rewind · B menu · Start end turn"
     );
     // A key: the keys again.

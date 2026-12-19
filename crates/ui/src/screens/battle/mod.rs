@@ -43,6 +43,7 @@ pub mod guide_picture;
 pub mod guides;
 pub mod info;
 pub mod items;
+pub mod layer;
 pub mod layout;
 pub mod lessons;
 pub mod loot;
@@ -310,6 +311,8 @@ pub struct BattleScreen {
     music: Option<String>,
     /// The guide: her tips, lessons and voice (0406, 0456, 0476).
     guide: Guide,
+    /// The trigger layer's button held, for its guide (1538).
+    layer: layer::LayerHold,
     /// Trigger rows of this battle's after the registry's
     /// ([`add_trigger_row`](Self::add_trigger_row), 1310).
     extra_rows: Vec<triggers::Row>,
@@ -416,6 +419,7 @@ impl BattleScreen {
             toast: None,
             queue: VecDeque::new(),
             guide: Guide::default(),
+            layer: layer::LayerHold::default(),
             extra_rows: Vec::new(),
             low_hp_unit: None,
             battle_id: None,
@@ -1951,9 +1955,14 @@ impl BattleScreen {
         let own = ctx
             .keymap
             .has_input(Action::OwnElements, ctx.device)
-            .then_some(own);
-        let hints = zoom.into_iter().chain([danger]).chain(own);
-        join_hints(hints.map(|key| ctx.text_styled(key, &[])))
+            .then(|| {
+                // The trigger layer's button first (1538): `RT+X`.
+                let keys = layer::keys(ctx, Action::OwnElements);
+                text_with_keys(ctx, own, &[("keys", &keys)])
+            });
+        let hints = zoom.into_iter().chain([danger]);
+        let hints = hints.map(|key| ctx.text_styled(key, &[]));
+        join_hints(hints.chain(own))
     }
 
     /// The Auto-end key and `auto-end: ON`, the key named from the active
@@ -2303,6 +2312,7 @@ impl BattleScreen {
             fight_box,
             progress,
             map_info: self.map_info(words),
+            layer_guide: self.layer.shown().and_then(|b| layer::view(ctx, b)),
         }
     }
 
@@ -2639,6 +2649,11 @@ impl BattleScreen {
     /// battle off the stack (0496): anything but staying or a screen
     /// pushed over it.
     fn leaving(&mut self, transition: Transition, ctx: &mut Ctx) -> Transition {
+        // A screen over the battle (or none) won't let it hear the trigger
+        // come up: its guide goes.
+        if !matches!(transition, Transition::None) {
+            self.layer.forget();
+        }
         if !matches!(transition, Transition::None | Transition::Push(_)) {
             self.guide.leave(ctx);
             crate::ambience::leave(ctx, Self::NAME);
@@ -2665,6 +2680,7 @@ impl BattleScreen {
     /// [`Screen::update`]'s frame, before its tip is noted as shown.
     fn update_frame(&mut self, ctx: &mut Ctx, input: &FrameInput) -> Transition {
         self.begin_frame(ctx, input.dt());
+        self.layer.tick(&ctx.keymap, input);
         // A banner already up (a battle decided at its start).
         self.play_outcome_music(ctx);
         let dt = input.dt();
@@ -3309,6 +3325,8 @@ mod threat_tests;
 #[cfg(test)]
 mod tip_tests;
 
+#[cfg(test)]
+mod layer_tests;
 #[cfg(test)]
 mod lesson_tests;
 #[cfg(test)]
