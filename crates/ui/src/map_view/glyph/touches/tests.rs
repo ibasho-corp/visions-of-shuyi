@@ -68,6 +68,15 @@ fn a_steps_marks_go_on_its_tile_and_the_others_over_the_unit() {
     let buf = painted(&c, &[touch(TouchKind::Step, "dust_small", p(1, 1), 0)]);
     assert_eq!(cell(&buf, 2, 0), ('°', ink("text_dim")));
     assert_eq!(cell(&buf, 2, 1), cell(&plain, 2, 1));
+    // A heal on the bottom row: on the row over it.
+    let buf = painted(&c, &[touch(TouchKind::Heal, "heal", p(2, 3), 0)]);
+    assert_eq!(cell(&buf, 4, 2), ('+', ink("hp_high")));
+    // A step's dust on the top row: on its own tile.
+    let buf = painted(&c, &[touch(TouchKind::Step, "dust_small", p(0, 0), 0)]);
+    assert_eq!(cell(&buf, 0, 0), ('°', ink("text_dim")));
+    // A splash's two marks, one in each cell.
+    let buf = painted(&c, &[touch(TouchKind::Step, "splash", p(3, 3), 0)]);
+    assert_eq!((cell(&buf, 6, 3).0, cell(&buf, 7, 3).0), ('°', '•'));
     // On the map's top row, a touch over a unit has no row to go on.
     let buf = painted(&c, &[touch(TouchKind::Hit, "hit_star", p(1, 0), 0)]);
     assert_eq!(buf.items(), plain.items());

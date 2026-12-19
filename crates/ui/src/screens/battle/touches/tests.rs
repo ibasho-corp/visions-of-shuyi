@@ -7,7 +7,9 @@ use trpg_content::effect::bursts::Spot;
 use trpg_content::motion::GraphicsTier;
 use trpg_core::{BattleState, Command, Objective, Pos, TerrainId, UnitAction, UnitId};
 
+use super::super::effects::{Blow, STEP_KEPT_S, Stepped};
 use super::super::mode::Mode;
+use super::super::progress::{PROGRESS_TIMINGS, Page};
 use super::super::testing::{battle_with, p, quick_units};
 use super::super::{BattleScreen, PopupKind};
 use crate::harness::{FRAME_DT, Harness};
@@ -359,4 +361,89 @@ fn a_level_up_plays_its_rays_on_the_units_tile_as_the_bar_passes_100() {
         ("levelup", p(7, 2), Spot::Feet)
     );
     assert!(rays.ms < 40, "as the bar passes 100: {}", rays.ms);
+}
+
+/// When `progress`'s EXP page has its bar past 100, and how long ago, by
+/// its own numbers: the page's old EXP, its award and the bar's fill time.
+fn leveled_by_hand(progress: &super::super::progress::Progress) -> Option<u64> {
+    let Some(Page::Exp(page)) = progress.page() else {
+        return None;
+    };
+    let to_next = 100 - page.from % 100;
+    if page.gained < to_next {
+        return None;
+    }
+    let at = f64::from(PROGRESS_TIMINGS.exp_fill) * f64::from(to_next) / f64::from(page.gained);
+    let since = f64::from(progress.time()) - at;
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    (since >= -1e-6).then_some((since.max(0.0) * 1000.0) as u64)
+}
+
+/// The EXP the lord's attack on the brigand awards.
+fn award() -> u32 {
+    let mut after = skirmish(0);
+    let events = after.apply(&attack()).unwrap_or_else(|e| panic!("{e}"));
+    events
+        .iter()
+        .find_map(|e| match e {
+            trpg_core::Event::ExpGained { amount, .. } => Some(*amount),
+            _ => None,
+        })
+        .expect("an award")
+}
+
+#[test]
+fn the_rays_start_when_the_bar_passes_100_and_not_without_a_level_up() {
+    let gained = award();
+    assert!(gained < 100);
+    // From 0: no level up, no rays. From `100 - gained`: the bar reaches
+    // 100 exactly at its end. From 99: at once.
+    for (exp, levels) in [(0, false), (100 - gained, true), (99, true)] {
+        let mut h = fight(exp, false);
+        let mut seen = false;
+        for _ in 0..200 {
+            if let Some(progress) = battle(&h).progress.as_ref() {
+                let by_hand = leveled_by_hand(progress);
+                let leveled = progress.leveled_ms();
+                assert_eq!(leveled.is_some(), by_hand.is_some(), "{exp} EXP");
+                if let (Some((id, ms)), Some(want)) = (leveled, by_hand) {
+                    assert_eq!(id, UnitId(1));
+                    assert!(ms.abs_diff(want) <= 1, "{exp} EXP: {ms} ms, not {want}");
+                    seen = true;
+                }
+            }
+            h.wait(FRAME_DT);
+        }
+        assert_eq!(seen, levels, "{exp} EXP");
+    }
+}
+
+#[test]
+fn a_star_shows_for_its_tenth_of_a_second_and_not_a_moment_more() {
+    let c = ctx();
+    let table = &c.game.content.effects.bursts;
+    let at = |t| super::hit_touches(table, &[Blow { pos: p(1, 1), t }]);
+    assert_eq!(at(-0.001), []);
+    assert_eq!(at(0.0).len(), 1);
+    assert_eq!(at(0.099)[0].ms, 99);
+    assert_eq!(at(0.1), []);
+}
+
+#[test]
+fn the_screen_keeps_steps_blows_and_heals_for_three_seconds() {
+    let mut fx = super::super::effects::Effects::default();
+    let water = terrain(&ctx(), "water");
+    fx.steps.push(Stepped {
+        pos: WATER,
+        terrain: water,
+        t: 0.0,
+    });
+    fx.blows_landed(&[(WATER, 0.0), (LORD, 0.4)]);
+    fx.heals.push((LORD, 0.0));
+    fx.tick(STEP_KEPT_S - 0.25, false);
+    assert_eq!((fx.steps.len(), fx.blows.len(), fx.heals.len()), (1, 2, 1));
+    // The second blow pops a fifth of a second after the first.
+    assert!((fx.blows[0].t - fx.blows[1].t - 0.2).abs() < 1e-6);
+    fx.tick(0.25, false);
+    assert_eq!((fx.steps.len(), fx.blows.len(), fx.heals.len()), (0, 1, 0));
 }

@@ -114,6 +114,22 @@ fn a_steps_dust_plays_its_frame_at_the_tiles_feet_over_the_units() {
     // The next tile across plays the next take.
     let next = items(&c, &[touch(TouchKind::Step, "dust_small", p(2, 1), 0)]);
     assert_eq!(sheet_sprites(&c, &next)[0].1.src.y, 0);
+    // The picture look's touches are sprites only: no glyph marks.
+    let cells = |touches: &[TouchView]| {
+        let id = c.game.content.terrain.display.id_of("plain");
+        let mut scene = MapScene::new(p(0, 0), (5, 4));
+        scene.set_terrain(|_| id);
+        let mut buf = blank();
+        let skin = MapSkin::sprite(c.game.content.tilesets["test_auto"].clone());
+        let over = MapOver {
+            drift: None,
+            touches,
+        };
+        skin.paint_battle(&c, &scene, None, over, Rect::new(0, 0, 10, 4), &mut buf);
+        let at = |(x, y)| buf.get(x, y).copied();
+        (0..40).map(|i| at((i % 10, i / 10))).collect::<Vec<_>>()
+    };
+    assert_eq!(cells(&dust), cells(&[]));
     // Played once: gone after its 10 frames of 80 ms.
     let done = [touch(TouchKind::Step, "dust_small", p(1, 1), 800)];
     assert_eq!(sheet_sprites(&c, &items(&c, &done)), []);
