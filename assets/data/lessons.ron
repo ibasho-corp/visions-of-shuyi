@@ -103,7 +103,7 @@
             face: "sly",
             items: [
                 (label: "Open Options from the map menu: {Cancel}", done_when: OptionsOpened),
-                (label: "Hide my box and bring it back: {GuideToggle}", done_when: Pressed("GuideToggle")),
+                (label: "Hide my box, bring it back: {GuideToggle}", done_when: Pressed("GuideToggle")),
             ],
         ),
         (

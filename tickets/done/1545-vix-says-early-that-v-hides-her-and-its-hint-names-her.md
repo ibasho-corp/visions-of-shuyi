@@ -128,8 +128,10 @@ the snapshots excluded, the docs and this file.
   `{GuideToggle} hide Vix` / `{GuideToggle} show Vix`, the strip's hint
   `show Vix`, and Options lists *Hide or show Vix*. English is the only
   shipped language, so no other pack had the keys.
-- The `keys` lesson has a second item, "Hide my box and bring it back:
-  {GuideToggle}", `Pressed("GuideToggle")`, in the public stand-in and the
+- The `keys` lesson has a second item, "Hide my box, bring it back:
+  {GuideToggle}", `Pressed("GuideToggle")` (the Context's wording less
+  "and": the story's lesson labels are at most 41 columns, a content
+  test), in the public stand-in and the
   game's own file (ibasho-corp/visions-of-shuyi-assets, branch
   `t1545-vix-hide-hint`, its pin file in `assets-private.d/`). Vix's
   spoken text is unchanged.
