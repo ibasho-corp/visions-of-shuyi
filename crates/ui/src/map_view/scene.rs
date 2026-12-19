@@ -404,6 +404,7 @@ pub enum TouchKind {
     Hit,
 }
 
+// engine-friction: 1316 (the kit's MapScene has no slot for a look of the game's own over the whole map, so the battle's view carries the critters beside its scene)
 /// A critter on the battle map (1547; `look-and-feel.md`, *Creatures on
 /// the map*): a frame of its sheet, at the scene's time. The battle's view
 /// carries them beside its scene, as it carries the touches.
