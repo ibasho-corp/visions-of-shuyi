@@ -432,4 +432,16 @@ mod reaction_tests {
         assert_eq!(at(&fx), (None, None));
         assert_eq!(fx.reactions, []);
     }
+
+    #[test]
+    fn the_first_blows_reaction_plays_at_once_and_stops_at_its_end() {
+        let mut fx = Effects::default();
+        let melt = melt();
+        fx.reactions_landed(&[(0, &melt)]);
+        assert_eq!(fx.mark_until_hit(UnitId(4)), None);
+        assert_eq!(fx.reaction_on(UnitId(4)).map(|r| r.ms), Some(0));
+        fx.reactions[0].t = REACTION_S;
+        fx.tick(0.0, false);
+        assert_eq!(fx.reactions, []);
+    }
 }
