@@ -136,19 +136,19 @@
         "leaves": (
             frames: (image: "effects/bursts/leaves.png", frame_px: (32, 32), ms: 100,
                      anchor: (16, 16), rows: [16, 16, 16]),
-            glyph: (marks: "♣", color: "forest"),
+            glyph: (marks: "♣", color: "hp_high"),
             motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
         ),
         "splash": (
             frames: (image: "effects/bursts/splash.png", frame_px: (24, 24), ms: 60,
                      anchor: (12, 20), rows: [9, 9]),
-            glyph: (marks: "°•", color: "water"),
+            glyph: (marks: "°•", color: "player"),
             motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
         ),
         "ripple": (
             frames: (image: "effects/bursts/ripple.png", frame_px: (24, 24), ms: 70,
                      anchor: (12, 12), rows: [14]),
-            glyph: (marks: "°", color: "water"),
+            glyph: (marks: "°", color: "player"),
             motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
         ),
         "levelup": (
