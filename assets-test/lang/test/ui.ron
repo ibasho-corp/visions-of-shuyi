@@ -991,18 +991,23 @@
     ),
     (
         key: "battle.status.own_elements_off",
-        source: "{OwnElements} elements: OFF",
-        text: "{OwnElements} ELEMENTS: OFF",
+        source: "{keys} elements: OFF",
+        text: "{keys} ELEMENTS: OFF",
     ),
     (
         key: "battle.status.own_elements_enemies",
-        source: "{OwnElements} elements: ENEMIES",
-        text: "{OwnElements} ELEMENTS: ENEMIES",
+        source: "{keys} elements: ENEMIES",
+        text: "{keys} ELEMENTS: ENEMIES",
     ),
     (
         key: "battle.status.own_elements_all",
-        source: "{OwnElements} elements: ALL",
-        text: "{OwnElements} ELEMENTS: ALL",
+        source: "{keys} elements: ALL",
+        text: "{keys} ELEMENTS: ALL",
+    ),
+    (
+        key: "battle.layer.title",
+        source: "{button} held",
+        text: "{button} HELD",
     ),
     (
         key: "battle.status.auto_end_on",
