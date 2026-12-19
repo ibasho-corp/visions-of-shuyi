@@ -63,6 +63,11 @@ fn a_steps_marks_go_on_its_tile_and_the_others_over_the_unit() {
     assert_eq!(cell(&buf, 2, 0), ('+', ink("hp_high")));
     assert_eq!(cell(&buf, 3, 0), ('+', ink("hp_high")));
     assert_eq!(cell(&buf, 2, 1), cell(&plain, 2, 1));
+    // A step's dust on the tile the brigand stands on (a walk's last):
+    // over it too.
+    let buf = painted(&c, &[touch(TouchKind::Step, "dust_small", p(1, 1), 0)]);
+    assert_eq!(cell(&buf, 2, 0), ('°', ink("text_dim")));
+    assert_eq!(cell(&buf, 2, 1), cell(&plain, 2, 1));
     // On the map's top row, a touch over a unit has no row to go on.
     let buf = painted(&c, &[touch(TouchKind::Hit, "hit_star", p(1, 0), 0)]);
     assert_eq!(buf.items(), plain.items());

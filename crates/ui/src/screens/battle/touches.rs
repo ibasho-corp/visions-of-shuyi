@@ -3,7 +3,8 @@
 //! moment: the touches a unit's steps left on the tiles it walked onto
 //! ([`Stepped`]), a heal's crosses as its number shows, a level up's rays
 //! as the EXP bar fills past 100, and, with combat animations off, the
-//! small star on each unit a blow lands on, one after the other. Each is a
+//! small star on each unit a blow lands on, one after the other
+//! ([`Blow`]: the fight isn't played then). Each is a
 //! sheet of the content's bursts' table ([`MapTouches`]) and how long ago
 //! it started: what the map skins paint ([`TouchView`]).
 //!
@@ -20,8 +21,7 @@ use trpg_content::motion::Drawn;
 use trpg_core::Pos;
 
 use super::BattleScreen;
-use super::effects::{PopupKind, Stepped};
-use super::mode::Mode;
+use super::effects::{Blow, Stepped};
 use crate::map_view::scene::{TouchKind, TouchView};
 use crate::screen::{Ctx, IdleMotion};
 
@@ -69,10 +69,9 @@ impl BattleScreen {
         }
         let table = &ctx.game.content.effects.bursts;
         let mut shown = self.steps_touches(ctx, table);
-        let heals = self.effects.popups.iter();
-        for p in heals.filter(|p| p.kind == PopupKind::Heal) {
+        for &(pos, t) in &self.effects.heals {
             let list = (TouchKind::Heal, table.map.heal.as_slice());
-            shown.extend(playing(table, list, p.pos, ms(p.t)));
+            shown.extend(playing(table, list, pos, ms(t)));
         }
         let leveled = self.progress.as_ref().and_then(|p| p.leveled_ms());
         let leveled = leveled.and_then(|(id, ms)| Some((self.state.unit(id)?.pos, ms)));
@@ -80,7 +79,7 @@ impl BattleScreen {
             let list = (TouchKind::LevelUp, table.map.level_up.as_slice());
             shown.extend(playing(table, list, pos, since));
         }
-        shown.extend(self.hit_touches(table));
+        shown.extend(hit_touches(table, &self.effects.blows));
         let tier = ctx.platform.graphics;
         let plays = |t: &TouchView| {
             let sheet = table.sheets.get(&t.sheet);
@@ -103,28 +102,27 @@ impl BattleScreen {
         self.effects.steps.iter().flat_map(touches).collect()
     }
 
-    /// With combat animations off, the map's hit star on each unit a blow
-    /// of the playback lands on, for the star's time from the blow.
-    fn hit_touches(&self, table: &Bursts) -> Vec<TouchView> {
-        let (Mode::Combat(pb), false, Some(hit)) = (&self.mode, self.show_fights, &table.map.hit)
-        else {
-            return Vec::new();
-        };
-        let now = pb.time();
-        let landed = pb.landed().into_iter();
-        let since = landed.filter_map(|(pos, at)| (now >= at).then(|| (pos, ms(now - at))));
-        since
-            .filter(|&(_, since)| since < u64::from(hit.ms))
-            .map(|(pos, since)| TouchView {
-                kind: TouchKind::Hit,
-                sheet: hit.sheet.clone(),
-                pos,
-                at: trpg_content::effect::bursts::Spot::Edge,
-                ms: since,
-                frame: Some(hit.frame),
-            })
-            .collect()
-    }
+}
+
+/// The map's hit star on the tile of each of `blows` that has landed, for
+/// the star's time.
+fn hit_touches(table: &Bursts, blows: &[Blow]) -> Vec<TouchView> {
+    let Some(hit) = &table.map.hit else {
+        return Vec::new();
+    };
+    let landed = blows.iter().filter(|b| b.t >= 0.0);
+    let since = landed.map(|b| (b.pos, ms(b.t)));
+    since
+        .filter(|&(_, since)| since < u64::from(hit.ms))
+        .map(|(pos, since)| TouchView {
+            kind: TouchKind::Hit,
+            sheet: hit.sheet.clone(),
+            pos,
+            at: trpg_content::effect::bursts::Spot::Edge,
+            ms: since,
+            frame: Some(hit.frame),
+        })
+        .collect()
 }
 
 #[cfg(test)]

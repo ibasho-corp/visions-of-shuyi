@@ -2,9 +2,9 @@
 //! `look-and-feel.md`, *Particles and small touches*): each
 //! [`TouchView`]'s frame of its sheet at its time (or the one frame it
 //! holds), a sprite item at the map's pixel size, its anchor on its tile's
-//! feet or middle ([`reactions::point`]). A step's touches go under the
-//! units' pictures, the heal's, the level up's and the hit star over them.
-//! The game draws none of its pixels (ADR-0038). Which touches show at all
+//! feet or middle ([`reactions::point`]), over the units' pictures (a
+//! wading unit's splash at its feet, not hidden behind it). The game draws
+//! none of its pixels (ADR-0038). Which touches show at all
 //! (the tier, idle motion, the dark) the battle's view has decided.
 
 use super::super::grid::Grid;
@@ -21,11 +21,10 @@ pub fn take(x: i32, y: i32, rows: usize) -> u32 {
     u32::try_from((x + y).rem_euclid(rows)).unwrap_or(0)
 }
 
-/// Paints those of `touches` under the units' pictures (`under`) or over
-/// them, cut to the grid's view.
-pub fn paint(ctx: &Ctx, touches: &[TouchView], grid: &Grid, under: bool, buf: &mut GlyphBuffer) {
+/// Paints `touches` over the units, cut to the grid's view.
+pub fn paint(ctx: &Ctx, touches: &[TouchView], grid: &Grid, buf: &mut GlyphBuffer) {
     let table = &ctx.game.content.effects.bursts;
-    for touch in touches.iter().filter(|t| t.under() == under) {
+    for touch in touches {
         let (Some(sheet), Some(tile)) = (table.sheets.get(&touch.sheet), grid.rect(touch.pos))
         else {
             continue;

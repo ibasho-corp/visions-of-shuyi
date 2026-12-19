@@ -94,10 +94,9 @@ fn a_unit_wading_into_water_puts_a_splash_there_then_a_ripple() {
     assert_eq!(h.cursor_tile(), Some(LORD), "the cursor starts on the lord");
     let frames = walk(&mut h, "Right");
     let (at, splash) = first(&frames, "splash", WATER).expect("a splash on the water");
-    // As the lord steps onto it, at the tile's feet, under the units.
+    // As the lord steps onto it, at the tile's feet.
     assert_eq!((splash.kind, splash.at), (TouchKind::Step, Spot::Feet));
     assert!(splash.ms < 20, "it starts as the lord steps in: {}", splash.ms);
-    assert!(splash.under());
     // The splash's 9 frames of 60 ms, then the ripple from 540 ms.
     let (later, ripple) = first(&frames, "ripple", WATER).expect("a ripple after it");
     let gap = f64::from(u32::try_from(later - at).unwrap()) * f64::from(FRAME_DT) * 1000.0;
@@ -190,28 +189,46 @@ fn a_heal_plays_its_crosses_as_its_number_shows() {
         .map(|t| (t.kind, t.sheet.as_str(), t.pos, t.ms))
         .collect();
     assert_eq!(heal, [(TouchKind::Heal, "heal", LORD, 250)]);
-    // Gone once its 12 frames of 90 ms have played.
-    screen.effects.tick(0.9, false);
+    // Still playing once its number has gone (0.6 s), all 12 frames of
+    // 90 ms of it.
+    screen.effects.tick(0.75, false);
+    assert!(screen.effects.popups.is_empty());
+    let late = screen.touches(h.game().ctx());
+    assert_eq!(late.iter().map(|t| t.ms).collect::<Vec<_>>(), [1000]);
+    // Then gone.
+    screen.effects.tick(0.1, false);
     assert_eq!(screen.touches(h.game().ctx()), []);
     let _ = h.ctx_mut();
 }
 
 /// The lord at (6, 2) with `exp` EXP attacks the brigand at (8, 2) from
-/// (7, 2) (progress_tests' skirmish), combat animations `on` or off.
-fn fight(exp: u32, on: bool) -> Harness {
+/// (7, 2) (progress_tests' skirmish).
+fn skirmish(exp: u32) -> BattleState {
     let c = ctx();
     let (map, mut units) = quick_units(&c);
     units[0].pos = p(6, 2);
     units[0].exp = exp;
     units[2].pos = p(8, 4);
-    let mut screen = BattleScreen::new(battle_with(&c, map, units, Objective::Rout { turn_limit: None }));
+    battle_with(&c, map, units, Objective::Rout { turn_limit: None })
+}
+
+/// The lord's attack on the brigand from (7, 2).
+fn attack() -> Command {
     let attack = UnitAction::Attack {
         target: UnitId(4),
         slot: 0,
         active: None,
         art: None,
     };
-    screen.send(&Command::act(UnitId(1), p(7, 2), attack));
+    Command::act(UnitId(1), p(7, 2), attack)
+}
+
+/// The skirmish's attack sent with combat animations `on` or off, as the
+/// player's setting has them when it is sent.
+fn fight(exp: u32, on: bool) -> Harness {
+    let mut screen = BattleScreen::new(skirmish(exp));
+    screen.show_fights = on;
+    screen.send(&attack());
     let mut h = Harness::with_screen(Box::new(screen));
     h.ctx_mut()
         .change_settings(|s| s.game.combat_animations = on)
@@ -231,17 +248,34 @@ struct Star {
 
 #[test]
 fn with_combat_animations_off_each_landed_blow_pops_one_star_for_a_tenth_of_a_second() {
+    // The blows that land, by the rules: the tile of the one each strikes.
+    let mut after = skirmish(0);
+    let events = after.apply(&attack()).unwrap_or_else(|e| panic!("{e}"));
+    let landed: Vec<Pos> = events
+        .iter()
+        .filter_map(|e| match e {
+            trpg_core::Event::CombatResolved { outcome, .. } => Some(&outcome.strikes),
+            _ => None,
+        })
+        .flatten()
+        .filter(|s| s.hit)
+        .map(|s| match s.by {
+            trpg_core::Side::Attacker => p(8, 2),
+            trpg_core::Side::Defender => p(7, 2),
+        })
+        .collect();
+    assert!(!landed.is_empty(), "a blow landed");
+    // The fight isn't played: the stars pop on the map after it, one
+    // blow after the other.
     let mut h = fight(0, false);
     let mut stars: Vec<Star> = Vec::new();
-    let mut bouts = Vec::new();
-    while let Mode::Combat(pb) = battle(&h).mode() {
-        bouts = pb.bouts().to_vec();
-        let now_ms = f64::from(pb.time()) * 1000.0;
+    for frame in 0..180_u32 {
+        let now_ms = f64::from(frame) * f64::from(FRAME_DT) * 1000.0;
         for t in touches(&h).into_iter().filter(|t| t.kind == TouchKind::Hit) {
             assert_eq!((t.sheet.as_str(), t.frame, t.at), ("hit_star", Some(2), Spot::Edge));
             #[allow(clippy::cast_precision_loss)]
             let landed_ms = now_ms - t.ms as f64;
-            match stars.iter_mut().find(|s| (s.landed_ms - landed_ms).abs() < 2.0) {
+            match stars.iter_mut().find(|s| (s.landed_ms - landed_ms).abs() < 20.0) {
                 Some(star) => star.frames += 1,
                 None => stars.push(Star { pos: t.pos, landed_ms, frames: 1 }),
             }
@@ -250,28 +284,21 @@ fn with_combat_animations_off_each_landed_blow_pops_one_star_for_a_tenth_of_a_se
     }
     // One star per blow that landed, on the tile of the one it struck, in
     // order; none for a miss.
-    let landed: Vec<Pos> = bouts
-        .iter()
-        .flat_map(|b| b.strikes.iter().map(move |s| (b, s)))
-        .filter(|(_, s)| s.hit)
-        .map(|(b, s)| match s.by {
-            trpg_core::Side::Attacker => b.defender.pos,
-            trpg_core::Side::Defender => b.attacker.pos,
-        })
-        .collect();
-    assert!(!landed.is_empty(), "a blow landed");
     let seen: Vec<Pos> = stars.iter().map(|s| s.pos).collect();
     assert_eq!(seen, landed, "{stars:?}");
-    // Each for a tenth of a second: 6 frames at 60 a second, give or take
-    // one.
+    // Each for a tenth of a second (6 frames at 60 a second, give or take
+    // one), a fifth of a second after the one before.
     for s in &stars {
         assert!((5..=7).contains(&s.frames), "{stars:?}");
     }
-    assert!(stars.windows(2).all(|w| w[0].landed_ms < w[1].landed_ms));
+    for w in stars.windows(2) {
+        assert!((w[1].landed_ms - w[0].landed_ms - 200.0).abs() < 20.0, "{stars:?}");
+    }
 }
 
 #[test]
 fn with_combat_animations_on_the_map_pops_no_star() {
+    // The fight plays on its stage, its bursts there (1333).
     let mut h = fight(0, true);
     let mut frames = 0;
     while matches!(battle(&h).mode(), Mode::Combat(_)) {
@@ -280,6 +307,10 @@ fn with_combat_animations_on_the_map_pops_no_star() {
         frames += 1;
     }
     assert!(frames > 0, "a playback");
+    for _ in 0..60 {
+        assert!(touches(&h).iter().all(|t| t.kind != TouchKind::Hit));
+        h.wait(FRAME_DT);
+    }
 }
 
 #[test]
@@ -305,5 +336,5 @@ fn a_level_up_plays_its_rays_on_the_units_tile_as_the_bar_passes_100() {
         ("levelup", p(7, 2), Spot::Feet)
     );
     assert!(rays.ms < 40, "as the bar passes 100: {}", rays.ms);
-    assert!(!rays.under(), "over the lord");
 }
+

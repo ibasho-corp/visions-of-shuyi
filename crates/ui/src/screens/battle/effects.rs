@@ -53,6 +53,23 @@ pub struct Stepped {
     pub t: f32,
 }
 
+/// How far apart the map's hit stars start, one blow after the other,
+/// with combat animations off (1334; *Claude's starting rule*: each shows
+/// for a tenth of a second, then a tenth with none), in seconds.
+/// *Tunable.*
+pub const BLOW_STEP_S: f32 = 0.2;
+
+/// A blow that landed while combat animations are off (1334): the map's
+/// hit star pops on its tile ([`touches`](super::touches)).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Blow {
+    /// The struck unit's tile.
+    pub pos: Pos,
+    /// Seconds since it lands: negative until it does, the blows before
+    /// it popping first.
+    pub t: f32,
+}
+
 /// What a [`HealPopup`] tells of.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PopupKind {
@@ -96,6 +113,11 @@ pub struct Effects {
     pub(super) flashes: Vec<TerrainFlash>,
     /// The steps of units on the ground, newest last (1334).
     pub(super) steps: Vec<Stepped>,
+    /// The blows that landed with combat animations off, in order (1334).
+    pub(super) blows: Vec<Blow>,
+    /// The tiles of the units healed and the seconds since (1334): their
+    /// crosses play out after the number has gone.
+    pub(super) heals: Vec<(Pos, f32)>,
     /// Sounds of events that no playback or walk plays (0424), waiting
     /// for their moment.
     pub(super) cues: CueQueue,
@@ -121,6 +143,8 @@ impl Default for Effects {
             popups: vec![],
             flashes: vec![],
             steps: vec![],
+            blows: vec![],
+            heals: vec![],
             cues: CueQueue::default(),
             walked: None,
             pace: (walk::WALK_TILES_PER_S, walk::HELD_WALK_TILES_PER_S),
@@ -145,9 +169,10 @@ impl Effects {
     }
 
     /// Shows what a command's `events` did over the map of `state` (as it
-    /// left it): a number over each unit healed or burnt, a flash on each
-    /// tile whose terrain changed.
+    /// left it): a number over each unit healed or burnt (a heal's crosses
+    /// with it, 1334), a flash on each tile whose terrain changed.
     pub(super) fn show_events(&mut self, events: &[Event], state: &BattleState) {
+        let shown = self.popups.len();
         self.popups.extend(events.iter().filter_map(|e| match *e {
             Event::Healed { target, amount } if amount > 0 => {
                 let pos = state.unit(target)?.pos;
@@ -166,6 +191,10 @@ impl Effects {
             }),
             _ => None,
         }));
+        // A heal's crosses play as its number shows (1334).
+        let new = self.popups[shown..].iter();
+        let healed = new.filter(|p| p.kind == PopupKind::Heal).map(|p| (p.pos, 0.0));
+        self.heals.extend(healed.collect::<Vec<_>>());
         // A tile flashes once when its terrain or its element state (1440)
         // changes, once however many of them change together.
         let mut changed: Vec<Pos> = Vec::new();
@@ -207,6 +236,29 @@ impl Effects {
             s.t += dt;
         }
         self.steps.retain(|s| s.t < STEP_KEPT_S);
+        for b in &mut self.blows {
+            b.t += dt;
+        }
+        self.blows.retain(|b| b.t < STEP_KEPT_S);
+        for (_, t) in &mut self.heals {
+            *t += dt;
+        }
+        self.heals.retain(|&(_, t)| t < STEP_KEPT_S);
+    }
+
+    /// Pops the map's hit star on each tile of `landed` (a fight's blows
+    /// that landed, in order: [`Playback::landed`]), one after the other,
+    /// [`BLOW_STEP_S`] apart, from now: the fight itself isn't played with
+    /// combat animations off.
+    ///
+    /// [`Playback::landed`]: super::playback::Playback::landed
+    pub(super) fn blows_landed(&mut self, landed: &[(Pos, f32)]) {
+        #[allow(clippy::cast_precision_loss)] // a fight's few blows
+        let blows = landed.iter().enumerate().map(|(i, &(pos, _))| Blow {
+            pos,
+            t: -(i as f32) * BLOW_STEP_S,
+        });
+        self.blows.extend(blows);
     }
 
     /// Plays this frame's sounds (0424): `mode`'s combat playback's and

@@ -294,7 +294,7 @@ impl MapSkin {
         // The glyph look's touches: its marks, over the map (1334).
         if matches!(look, Look::Glyph) && !over.touches.is_empty() {
             let grid = grid.grid(scene, area);
-            super::glyph::touches::paint(ctx, over.touches, &grid, buf);
+            super::glyph::touches::paint(ctx, over.touches, (scene, &grid), buf);
         }
     }
 }

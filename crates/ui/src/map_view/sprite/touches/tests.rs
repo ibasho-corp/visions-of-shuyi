@@ -94,7 +94,7 @@ fn picture(c: &Ctx, items: &[Item]) -> usize {
 }
 
 #[test]
-fn a_steps_dust_plays_its_frame_at_the_tiles_feet_under_the_units() {
+fn a_steps_dust_plays_its_frame_at_the_tiles_feet_over_the_units() {
     let c = touch_ctx();
     // On the brigand's tile (1, 1), 160 ms in: frame 2 of the take (1 +
     // 1) % 3 = 2, the 24 px frame's anchor (12, 20) on the feet (8, 15).
@@ -106,7 +106,8 @@ fn a_steps_dust_plays_its_frame_at_the_tiles_feet_under_the_units() {
     assert_eq!(s.dest, Rect::new(16 + 8 - 12, 16 + 15 - 20, 24, 24));
     assert_eq!(s.src, PxRect::new(2 * 24, 2 * 24, 24, 24));
     assert_eq!((s.layer, s.paint), (Layer::Over, Paint::Image));
-    assert!(at < picture(&c, &all), "under the unit");
+    // Over the unit standing there: a wading unit's splash at its feet.
+    assert!(at > picture(&c, &all), "over the unit");
     // The next tile across plays the next take.
     let next = items(&c, &[touch(TouchKind::Step, "dust_small", p(2, 1), 0)]);
     assert_eq!(sheet_sprites(&c, &next)[0].1.src.y, 0);

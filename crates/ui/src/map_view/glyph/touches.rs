@@ -3,15 +3,16 @@
 //! touches*): each [`TouchView`] is its sheet's glyph marks (`°` dust,
 //! `♣` leaves, `+` the heal's crosses, `*` the hit star), snapped to the
 //! tile's two cells and darkening as the sheet plays, like the title's
-//! embers. A step's marks go on its tile, which the unit has walked off;
-//! the others on the row over the unit, so they never hide its label.
+//! embers. A step's marks go on its tile; the others, and a step's on a
+//! tile a unit stands on (the walk's last), on the row over it, so they
+//! never hide a unit's label.
 
 use crate::prelude::*;
 
 use shuyi_ui::grid::glyph::cell_of;
 
 use super::super::grid::Grid;
-use super::super::scene::TouchView;
+use super::super::scene::{MapScene, TouchKind, TouchView};
 use crate::color::UiColor;
 use crate::glyph_buffer::{Cell, GlyphBuffer, Rect};
 use crate::screen::Ctx;
@@ -30,9 +31,10 @@ pub struct Mark {
     pub brightness: f32,
 }
 
-/// `touch`'s two marks in `ctx`'s content, on its tile of `grid`: none
-/// once it has darkened to [`MARK_GONE`], nor for a tile out of the view.
-pub fn marks(ctx: &Ctx, touch: &TouchView, grid: &Grid) -> Vec<Mark> {
+/// `touch`'s two marks in `ctx`'s content, on its tile of `scene` in
+/// `grid`: none once it has darkened to [`MARK_GONE`], nor for a tile out
+/// of the view.
+pub fn marks(ctx: &Ctx, touch: &TouchView, (scene, grid): (&MapScene, &Grid)) -> Vec<Mark> {
     let table = &ctx.game.content.effects.bursts;
     let (Some(sheet), Some((x, y)), Some(tile)) = (
         table.sheets.get(&touch.sheet),
@@ -52,7 +54,8 @@ pub fn marks(ctx: &Ctx, touch: &TouchView, grid: &Grid) -> Vec<Mark> {
         }
     };
     let brightness = 1.0 - part * (1.0 - MARK_GONE);
-    let up = i32::from(!touch.under());
+    let stood_on = scene.units.iter().any(|u| u.pos == touch.pos);
+    let up = i32::from(touch.kind != TouchKind::Step || stood_on);
     let row = Rect::new(tile.x, tile.y - tile.h * up, tile.w, tile.h);
     if brightness <= MARK_GONE || row.intersect(&grid.bounds()) != Some(row) {
         return Vec::new();
@@ -73,9 +76,14 @@ pub fn marks(ctx: &Ctx, touch: &TouchView, grid: &Grid) -> Vec<Mark> {
         .collect()
 }
 
-/// Paints `touches`' marks over the map in `grid`, on each cell's own
+/// Paints `touches`' marks over `scene` in `grid`, on each cell's own
 /// background, in each sheet's colour.
-pub fn paint(ctx: &Ctx, touches: &[TouchView], grid: &Grid, buf: &mut GlyphBuffer) {
+pub fn paint(
+    ctx: &Ctx,
+    touches: &[TouchView],
+    (scene, grid): (&MapScene, &Grid),
+    buf: &mut GlyphBuffer,
+) {
     let table = &ctx.game.content.effects.bursts;
     for touch in touches {
         let Some(sheet) = table.sheets.get(&touch.sheet) else {
@@ -83,7 +91,7 @@ pub fn paint(ctx: &Ctx, touches: &[TouchView], grid: &Grid, buf: &mut GlyphBuffe
         };
         let ink = ctx.palette.lookup(&sheet.glyph.color);
         let ink = ink.unwrap_or_else(|| ctx.palette.get(UiColor::Text));
-        for m in marks(ctx, touch, grid) {
+        for m in marks(ctx, touch, (scene, grid)) {
             if let Some(bg) = buf.get(m.x, m.y).map(|c| c.bg) {
                 buf.set(m.x, m.y, Cell::new(m.glyph, ink.scale(m.brightness), bg));
             }

@@ -100,22 +100,22 @@ creatures (1370–1377).
 
 ## Acceptance criteria
 
-- [ ] A test: a unit stepping onto a water tile puts a splash in the
+- [x] A test: a unit stepping onto a water tile puts a splash in the
       scene at that tile and time.
-- [ ] A test: with combat animations off, each landed blow puts one star
+- [x] A test: with combat animations off, each landed blow puts one star
       on the struck unit's tile for 0.1 s, and a miss puts none.
 - ~~A test: a critter next to a unit's new tile is startled, then
   stands on open plain away from it.~~ Moved to 1545.
 - ~~A test: no creature is ever on the cursor's or a unit's tile.~~
   Moved to 1545.
-- [ ] A test: the `Reduced` tier's scene has none of it.
-- [ ] A test: play records replay identically with the touches on.
+- [x] A test: the `Reduced` tier's scene has none of it.
+- [x] A test: play records replay identically with the touches on.
 - [ ] `frame-png` strips in the PR; `cargo shuyi bench` within budget.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- Unit: the terrain table; the creature rule at fixed times.
+- Unit: the terrain table; ~~the creature rule at fixed times~~ (1545).
 - Scene: the items at fixed times (behaviour tests read the scene).
 - Look: one snapshot per skin.
 
@@ -124,3 +124,87 @@ creatures (1370–1377).
 The Playdate (`Reduced`): none (1323); GBA: no target.
 
 ## Completion notes
+
+Done as planned, without the creatures: they moved to **1545** before
+coding (with them the ticket planned at about 2,000 changed lines;
+ADR-0101), and 1370–1377 and 1344 now wait on it too.
+
+- **The table.** Six sheets of ByteWright's *Pixel VFX & SFX Mega Pack*
+  (`dust_small`, `leaves`, `splash`, `ripple`, `levelup`, `hit_star`) are
+  in `assets-private/game/effects/bursts/`, under 1333's credit for that
+  folder; the heal is 1333's `heal` sheet, the same file.
+  `assets/data/bursts.ron` gains them and a `map` section
+  (`trpg_content::effect::touches::MapTouches`): a step's touches per
+  terrain id (a new terrain is a row; `then: true` plays one after the
+  one before it), the heal's, the level up's and the hit star's frame and
+  time. The loader refuses a sheet or frame the table hasn't; a test
+  checks every terrain it names is one.
+- **The view.** The battle's view lists `touches`
+  (`map_view::scene::TouchView`: its kind, sheet, tile, spot, time) beside
+  its scene, as 1316's drift is carried (the kit's `MapScene` has no slot
+  of the game's own: the same `engine-friction: 1316` marker). They come
+  from `screens/battle/touches.rs`: the steps a walk enters (the player's
+  and the AI's walks now say which tiles they enter, `Mode::entered`,
+  kept 3 s in `Effects::steps`), the heals (`Effects::heals`, kept past
+  the 0.6 s number so the crosses play out), the EXP bar passing 100
+  (`Progress::leveled_ms`), and with combat animations off each blow
+  that lands (`Effects::blows`, from `Playback::landed`). None at a tier
+  a sheet doesn't play at, none with idle motion off, none on a tile a
+  dark floor hides.
+- **The skins.** The sprite skin paints each touch's frame at the map's
+  pixel size over the units, so a wading unit's splash shows at its feet
+  (`map_view/sprite/touches.rs`, sharing 1536's reaction painter, now
+  `reactions::add_frame`); the glyph look paints the sheets' marks
+  (`map_view/glyph/touches.rs`). `MapSkin::paint_drifting` became
+  `paint_battle`, taking a `MapOver` (the drift and the touches).
+- 1417 has a dated line: `AiAction::entered` is marked code engine 3256
+  copies, and its count of tiles entered covers it.
+
+Deviations:
+
+- The ticket asked for scene items "in `map_view/scene.rs`"; the type is
+  there, but the items ride in the battle's view beside the scene (as
+  the drift does), since the kit's scene can't hold them.
+- **The hit stars don't follow the fight's playback.** With combat
+  animations off the screen skips the playback to its end at once
+  (`BattleScreen::apply`), so nothing timed by it ever shows; the screen
+  keeps the landed blows instead and pops them one after the other. The
+  same skip hides 1536's reaction bursts on the map in play (its tests
+  turn the setting off after sending the command): filed as **1546**.
+- The `frame-png` strips are in the private repository's
+  `pictures/pr/1334/`: the walk (Chapter 1, the lead up the road into
+  the forest), the wade, a fight with animations off, the level up and a
+  heal, staged in a throwaway battle on Chapter 1's map (never
+  committed).
+
+GDD: no system change (a look).
+
+### For the Act 1 playtest (1064)
+
+*Claude's starting rules*, judged by playing:
+
+- **The map's hit stars** (animations off) pop a fifth of a second
+  apart: a tenth of a second of star, a tenth of none, then the next
+  blow's (Tamsin's hit, Harl's counter, Tamsin's second hit).
+- **Footsteps and fliers:** a flying unit (a pegasus) leaves no dust, no
+  leaves and no splash anywhere; every unit on the ground does.
+- **Footsteps on every tile:** each tile a unit walks onto gets its own
+  puff (a five-tile walk across a field leaves five), and tiles side by
+  side play the pack's three different puffs in turn.
+- **The forest's leaves** fall at the middle of the tile the unit
+  stepped into, one loop of the pack's leaves (1.6 s); the dust at the
+  tile's bottom, under the unit.
+- **The water:** the ripple starts as the splash ends (0.54 s later), at
+  the unit's feet; both over the wading unit's picture, as every touch
+  is.
+- **A level up:** the rays start the moment the EXP bar passes 100 and
+  play over the unit while the bar is up; the level-up page cuts them
+  off if it opens first.
+- **With idle motion off** (0093's switch, when it comes) none of the
+  touches show, the hit star included.
+- **On a dark floor** no touch shows on a tile the party can't see, so an
+  enemy's footsteps never give it away.
+- **The glyph look:** a step's marks (`°` dust, `♣` leaves, `°•` splash)
+  on the tile, the heal's `+`, the level up's `*+` and the hit's `*` on
+  the row above the unit (and a step's too, on the tile a unit stands
+  on), so a label stays readable; each darkens as its sheet plays.

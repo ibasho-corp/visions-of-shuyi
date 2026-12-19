@@ -128,10 +128,8 @@ impl UnitPainter<UnitView> for SpriteUnits<'_> {
     }
 
     fn paint(&self, scene: &MapScene, grid: &Grid, buf: &mut GlyphBuffer) {
-        // A reaction's burst at a unit's feet goes under it (1536), and
-        // what units' steps left (1334).
+        // A reaction's burst at a unit's feet goes under it (1536).
         reactions::paint(self.ctx, scene, grid, true, buf);
-        touches::paint(self.ctx, self.touches, grid, true, buf);
         units::paint_pictures(self.ctx, self.tileset, scene, grid, buf);
         // Steam over the units, their outlines over it, then their bars.
         if let (Some(grounds), Some(_)) = (self.grounds, &self.tileset.terrain) {
@@ -141,7 +139,9 @@ impl UnitPainter<UnitView> for SpriteUnits<'_> {
         }
         units::paint_marks(self.ctx, scene, grid, buf);
         reactions::paint(self.ctx, scene, grid, false, buf);
-        touches::paint(self.ctx, self.touches, grid, false, buf);
+        // The small touches over them all, a step's splash at a wading
+        // unit's feet too (1334).
+        touches::paint(self.ctx, self.touches, grid, buf);
     }
 
     // engine-friction: engine#3203, moves (game 1213 deletes it)

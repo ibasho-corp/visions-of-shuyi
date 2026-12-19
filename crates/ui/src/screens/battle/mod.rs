@@ -1295,7 +1295,9 @@ impl BattleScreen {
         self.mode = match playback {
             Some(mut p) => {
                 if !self.show_fights {
-                    // Combat animations are off.
+                    // Combat animations are off: the fight isn't played,
+                    // its blows pop on the map (1334).
+                    self.effects.blows_landed(&p.landed());
                     p.skip();
                 }
                 Mode::Combat(Box::new(p))

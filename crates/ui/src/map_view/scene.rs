@@ -393,7 +393,7 @@ pub struct TouchView {
 /// What a [`TouchView`] marks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TouchKind {
-    /// A unit's step onto its tile: under the units.
+    /// A unit's step onto its tile.
     Step,
     /// A heal, as its number shows.
     Heal,
@@ -401,14 +401,6 @@ pub enum TouchKind {
     LevelUp,
     /// A blow that landed, with combat animations off.
     Hit,
-}
-
-impl TouchView {
-    /// Whether it goes under the units' pictures: a step's, left behind on
-    /// a tile the unit walks off.
-    pub fn under(&self) -> bool {
-        self.kind == TouchKind::Step
-    }
 }
 
 impl UnitView {

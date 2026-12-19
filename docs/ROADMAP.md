@@ -572,7 +572,8 @@ recruit joins outside battle.
   **1478** Vix teaches the elements (after 1440, 1441, 1477) ·
   **1443** powder kegs → **1440** on
   screen (after 1439; decided 2026-12-17) → **1535** the states'
-  pictures · **1536** marks and reaction bursts → **1537** own elements
+  pictures · **1536** marks and reaction bursts (→ **1546** a reaction
+  on the map with combat animations off) → **1537** own elements
   on the map, a setting and key (after 1441) → **1538** the controller's
   trigger layer · **1444** Act 1's battles bring them in, a
   chapter at a time (before 1064). Chapters 6–8's battles (0852–0854)

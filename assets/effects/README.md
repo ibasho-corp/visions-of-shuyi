@@ -192,18 +192,19 @@ map: (
   and a unit that makes no step's sound (a flier) leaves none anywhere.
   `then: true` starts a touch once the one before it in its list has
   played (the ripple after the splash); the others start together.
-- `Feet` plays at the tile's bottom middle, `Edge` at its middle. A
-  step's touches go under the units' pictures, the others over them
+- `Feet` plays at the tile's bottom middle, `Edge` at its middle, over
+  the units' pictures, so a wading unit's splash shows at its feet
   (`crates/ui/src/map_view/sprite/touches.rs`); each tile plays the
   sheet's takes in turn across and down.
 - `hit` shows only with combat animations off, for each blow that lands,
-  one after the other.
+  one after the other, a fifth of a second apart (the screen keeps the
+  blows: the fight itself isn't played then).
 - The battle screen lists them in its view (`touches`,
   `crates/ui/src/screens/battle/touches.rs`) at the `Full` tier only, and
   none with idle motion off or on a tile a dark floor hides. The glyph
   look shows the sheets' `glyph` marks
   (`crates/ui/src/map_view/glyph/touches.rs`): a step's on its tile, the
-  others on the row over the unit.
+  others (and a step's on a tile a unit stands on) on the row over it.
 
 | Id | From the pack (`effects/`) |
 | -- | -------------------------- |
