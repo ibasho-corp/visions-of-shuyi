@@ -10,11 +10,12 @@
 use crate::prelude::*;
 
 use shuyi_ui::grid::glyph::cell_of;
+use trpg_core::Pos;
 
 use super::super::grid::Grid;
 use super::super::scene::{MapScene, TouchKind, TouchView};
 use crate::color::UiColor;
-use crate::glyph_buffer::{Cell, GlyphBuffer, Rect};
+use crate::glyph_buffer::{Cell, GlyphBuffer};
 use crate::screen::Ctx;
 use crate::screens::battle::stage::glyph::bursts::MARK_GONE;
 
@@ -36,11 +37,14 @@ pub struct Mark {
 /// of the view.
 pub fn marks(ctx: &Ctx, touch: &TouchView, (scene, grid): (&MapScene, &Grid)) -> Vec<Mark> {
     let table = &ctx.game.content.effects.bursts;
-    let (Some(sheet), Some((x, y)), Some(tile)) = (
-        table.sheets.get(&touch.sheet),
-        cell_of(grid, touch.pos),
-        grid.rect(touch.pos),
-    ) else {
+    let Some(sheet) = table.sheets.get(&touch.sheet) else {
+        return Vec::new();
+    };
+    let stood_on = scene.units.iter().any(|u| u.pos == touch.pos);
+    let up = i32::from(touch.kind != TouchKind::Step || stood_on);
+    // The tile its marks go on: its own, or the one over it (none when
+    // that isn't drawn).
+    let Some((x, y)) = cell_of(grid, Pos::new(touch.pos.x, touch.pos.y - up)) else {
         return Vec::new();
     };
     let book = &sheet.book;
@@ -53,10 +57,7 @@ pub fn marks(ctx: &Ctx, touch: &TouchView, (scene, grid): (&MapScene, &Grid)) ->
         (book.frame_at(0, touch.ms).unwrap_or(0), part)
     };
     let brightness = 1.0 - part * (1.0 - MARK_GONE);
-    let stood_on = scene.units.iter().any(|u| u.pos == touch.pos);
-    let up = i32::from(touch.kind != TouchKind::Step || stood_on);
-    let row = Rect::new(tile.x, tile.y - tile.h * up, tile.w, tile.h);
-    if brightness <= MARK_GONE || row.intersect(&grid.bounds()) != Some(row) {
+    if brightness <= MARK_GONE {
         return Vec::new();
     }
     let chars: Vec<char> = sheet.glyph.marks.chars().collect();
@@ -68,7 +69,7 @@ pub fn marks(ctx: &Ctx, touch: &TouchView, (scene, grid): (&MapScene, &Grid)) ->
         .into_iter()
         .map(|dx| Mark {
             x: x + i32::from(dx),
-            y: y - up,
+            y,
             glyph: glyph(frame + u32::from(dx)),
             brightness,
         })

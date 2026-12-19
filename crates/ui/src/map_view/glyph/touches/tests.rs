@@ -7,6 +7,7 @@ use trpg_content::effect::bursts::Spot;
 use trpg_core::Pos;
 
 use crate::color::Rgb;
+use crate::glyph_buffer::Rect;
 use crate::map_view::scene::{MapScene, TouchKind};
 use crate::map_view::sprite::tests::{blank, brigand, p};
 use crate::map_view::{MapOver, MapSkin};
