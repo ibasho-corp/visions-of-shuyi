@@ -469,7 +469,7 @@ impl BattleScreen {
 }
 
 /// How `wild`, a `critter`, shows now.
-#[allow(clippy::cast_possible_truncation)] // a tile's pixels
+#[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)] // a tile's pixels
 fn view_of(wild: &Wild, critter: &Critter) -> CritterView {
     let tile = wild.tile();
     let corner = middle(tile);

@@ -199,7 +199,7 @@ pub fn load(
         let path = format!("{}/{battle}.ron", crate::battle::BATTLES_DIR);
         for id in named.count.keys().filter(|id| !kinds.contains_key(*id)) {
             let message = format!("critters: no critter \"{id}\" in {CRITTERS_PATH}");
-            errors.push(ContentError::new(&bundle::display_path(&path), message));
+            errors.push(ContentError::new(bundle::display_path(&path), message));
         }
     }
     if !errors.is_empty() {
