@@ -4,7 +4,7 @@
 //! button does with it. The keymap says which buttons are layer buttons
 //! and what their chords do, so nothing here names a button.
 
-use crate::input::{Action, Button, CHORD_JOIN_TEXT, Device, KEY_ROWS, Keymap};
+use crate::input::{Action, Button, ButtonChord, CHORD_JOIN_TEXT, Device, KEY_ROWS, Keymap};
 use crate::screen::{Ctx, FrameInput};
 use crate::widgets::help::text_with_keys;
 use shuyi_ui::input::help_keys::key_name;
@@ -113,7 +113,7 @@ pub fn keys(ctx: &Ctx, action: Action) -> StyledText {
         Device::Pad(kind) => ctx
             .keymap
             .primary_button(action)
-            .and_then(|chord| chord.buttons())
+            .and_then(ButtonChord::buttons)
             .and_then(|(a, b)| {
                 let layer = |x: Button| ctx.keymap.is_layer_button(x);
                 let (first, second) = if layer(a) { (a, b) } else { (b, a) };
