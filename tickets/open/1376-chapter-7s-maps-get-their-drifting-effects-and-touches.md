@@ -6,7 +6,7 @@ milestone: Post–Chapter 1
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
 status: blocked
-blocked_by: ["1368", "1334", "1545", "1315", "1316", "0853", "1090"]
+blocked_by: ["1368", "1334", "1547", "1315", "1316", "0853", "1090"]
 blocks: ["1064"]
 nick_input: answer-first
 completed:

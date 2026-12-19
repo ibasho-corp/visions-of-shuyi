@@ -156,7 +156,7 @@ river) → **1359** hills, **1360** the fort and lamps · **More life,
 chapter by chapter** (Nick, 2026-11-23, after Stardew Valley's small
 touches): **1322** ambient sound and **1323** hit particles and map
 touches (with 0096, the palette) → **1332** the ambience player ·
-**1333** hit bursts in the fight · **1334** dust, splashes, heals and level ups → **1545** creatures
+**1333** hit bursts in the fight · **1334** dust, splashes, heals and level ups → **1547** creatures
 (both after 1316) → **1362–1369** each chapter's maps picked
 (Chapters 6–8 after their battles) → **1370–1377** their data; and
 apart from the particles, **1324–1331** each chapter's sound beds
@@ -553,7 +553,7 @@ recruit joins outside battle.
   graphics tiers and fallbacks → **1317** the lesser-targets checklist;
   **0096** → **1315** moving tiles · **1316** drifting petals (both also
   after 1314) · **1318** the tileset overhaul → **1359**, **1360** · **1322**, **1323** →
-  **1332**, **1333**, **1334** → **1545**; **1362–1369** → **1370–1377**
+  **1332**, **1333**, **1334** → **1547**; **1362–1369** → **1370–1377**
   particles and touches chapter by chapter; **1322** → **1324–1331** →
   **1335–1342** (after 1332) sound beds chapter by chapter → **1344** passing calls
   asked again · **0469** → **1321**

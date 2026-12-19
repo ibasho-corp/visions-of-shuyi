@@ -17,7 +17,7 @@ completed: 2026-12-19
 ## Context
 
 **Split 2026-12-19, before coding:** the creatures (below, and the
-Scope's creature lines) moved to 1545, blocked by this ticket: together
+Scope's creature lines) moved to 1547, blocked by this ticket: together
 they planned at about 2,000 changed lines (ADR-0101). This ticket is the
 touches: the heal, the level up, under units' feet, and the map's hit
 star.
@@ -79,12 +79,12 @@ rules) goes on 1064's checklist.
   font's marks, like the title's embers).
 - The map hit with combat animations off: one frame, 0.1 s, per landed
   blow, on the struck unit's tile.
-- ~~Creatures~~: moved to 1545.
+- ~~Creatures~~: moved to 1547.
 - All of it holds still or vanishes with `ctx.idle_motion` off (and
   0093's switch, if built); none below `Full`.
 
 **Out (do not do):** the fight's bursts (1333); drifting effects
-(1316); moving tiles (1315); the creatures (1545); choosing each map's
+(1316); moving tiles (1315); the creatures (1547); choosing each map's
 creatures (1370–1377).
 
 ## Implementation steps
@@ -96,7 +96,7 @@ creatures (1370–1377).
 3. Skins; tier; idle motion.
 4. `frame-png` strips of a walk through plain and forest, a wade into
    water, a heal, a level up and a fight with animations off (crop, ADR-0118;
-   the rabbit's strip is 1545's).
+   the rabbit's strip is 1547's).
 
 ## Acceptance criteria
 
@@ -105,9 +105,9 @@ creatures (1370–1377).
 - [x] A test: with combat animations off, each landed blow puts one star
       on the struck unit's tile for 0.1 s, and a miss puts none.
 - ~~A test: a critter next to a unit's new tile is startled, then
-  stands on open plain away from it.~~ Moved to 1545.
+  stands on open plain away from it.~~ Moved to 1547.
 - ~~A test: no creature is ever on the cursor's or a unit's tile.~~
-  Moved to 1545.
+  Moved to 1547.
 - [x] A test: the `Reduced` tier's scene has none of it.
 - [x] A test: play records replay identically with the touches on.
 - [x] `frame-png` strips in the PR; `cargo shuyi bench` within budget (CI's bench job).
@@ -115,7 +115,7 @@ creatures (1370–1377).
 
 ## Tests required
 
-- Unit: the terrain table; ~~the creature rule at fixed times~~ (1545).
+- Unit: the terrain table; ~~the creature rule at fixed times~~ (1547).
 - Scene: the items at fixed times (behaviour tests read the scene).
 - Look: one snapshot per skin.
 
@@ -125,7 +125,7 @@ The Playdate (`Reduced`): none (1323); GBA: no target.
 
 ## Completion notes
 
-Done as planned, without the creatures: they moved to **1545** before
+Done as planned, without the creatures: they moved to **1547** before
 coding (with them the ticket planned at about 2,000 changed lines;
 ADR-0101), and 1370–1377 and 1344 now wait on it too.
 

@@ -1,5 +1,5 @@
 ---
-id: "1545"
+id: "1547"
 title: "Critters on the battle map wander and run from units"
 type: feature
 milestone: M3 Battle UI
@@ -12,7 +12,7 @@ nick_input: none
 completed:
 ---
 
-# 1545 — Critters on the battle map wander and run from units
+# 1547 — Critters on the battle map wander and run from units
 
 ## Context
 

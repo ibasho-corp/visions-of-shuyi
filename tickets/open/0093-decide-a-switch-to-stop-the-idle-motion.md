@@ -86,7 +86,7 @@ and revert it before the PR. Never a check after merge: whatever is built
 from his answer is verified by tests and pictures.
 
 
-**Also creatures and small touches** (2026-11-23): 1545's creatures, 1334's
+**Also creatures and small touches** (2026-11-23): 1547's creatures, 1334's
 step dust, and 1333's bursts, are looping or passing motion too; this
 answer covers them, either order (1323 shows the switch if this is
 answered first).
