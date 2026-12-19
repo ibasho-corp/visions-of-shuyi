@@ -1,55 +1,68 @@
-// engine-friction: engine#2359, moves (game 1357 deletes it)
 //! Moving tiles on the sprite skin (ticket 1315, ADR-0131): a tileset's
 //! cells that loop through frames ([`trpg_content::tileset::TileFrames`])
 //! drawn at the scene's clock, `clock_ms`, so a frame at a given time is
 //! always the same picture.
 //!
-//! The kit's sprite skin paints one picture per cell and knows no frames
-//! yet (engine#2359), so for each frame in which a cell moves this paints
-//! with a copy of the skin whose look has each moving cell's picture
-//! swapped for its frame then. Every row that draws the cell (a terrain's
-//! tile, a corner piece, a tile layer's picture, a prop a map places such
-//! as a lamp, ticket 1378, and the tint wash over it) shows the same
-//! frame.
+//! The kit's sprite skin moves them ([`TileMotion`],
+//! [`SpriteSkin::with_motion`], ticket 1357): every row that draws the
+//! cell (a terrain's tile, a corner piece, a tile layer's picture, a prop
+//! a map places such as a lamp, ticket 1378, and the tint wash over it)
+//! shows the same frame, every tile in step ([`TilePhase::Together`]).
 //!
-//! A cell stands still, on its first frame, below the lowest graphics tier
-//! it moves at (`ctx.platform.graphics`: the Playdate is `Reduced`) and
-//! while idle motion is off (`ctx.idle_motion`: a test's frame is the same
-//! a moment later).
+//! The kit knows no graphics tier and no idle motion, so the game keeps
+//! those rules: a cell stands still, on its first frame, below the lowest
+//! graphics tier it moves at (`ctx.platform.graphics`: the Playdate is
+//! `Reduced`), because each tier's skin moves only the cells that play
+//! there ([`moving_skins`]); and while idle motion is off
+//! (`ctx.idle_motion`: a test's frame is the same a moment later), because
+//! the map is then painted with the skin that moves nothing.
 
-use shuyi_ui::grid::glyph::GlyphSkin;
+use alloc::rc::Rc;
+
+use shuyi_assets::anim::{AnimationClip, ClipFrame};
+use shuyi_ui::grid::skin::GridSkin;
 use shuyi_ui::grid::sprite::SpriteSkin;
-use trpg_content::Tileset;
-use trpg_content::tileset::TerrainTiles;
+use shuyi_ui::grid::{TileMotion, TilePhase};
+use trpg_content::motion::GraphicsTier;
+use trpg_content::tileset::TileFrames;
 
-use crate::map_view::scene::MapScene;
-use crate::screen::{Ctx, IdleMotion};
-use crate::screens::battle::walk::SPRITE_WALK;
+use crate::map_view::scene::UnitView;
 
-/// The kit's sprite skin for `scene`'s frame of `tileset`'s moving tiles,
-/// with `glyph`'s colours and marks at `zoom`; `None` when no cell shows
-/// another frame than its first now, and the skin as it is paints it.
-pub fn frame_skin(
-    ctx: &Ctx,
-    scene: &MapScene,
-    tileset: &Tileset,
-    glyph: GlyphSkin,
-    zoom: i32,
-) -> Option<SpriteSkin> {
-    let terrain = tileset.terrain.as_ref()?;
-    let t_ms = match ctx.idle_motion {
-        IdleMotion::On => scene.clock_ms,
-        IdleMotion::Off => 0,
-    };
-    let tier = ctx.platform.graphics;
-    if !tileset.frames.moves_at(tier, t_ms) {
-        return None;
+/// The kit's motion of `frames` on `tier`: each cell that moves there
+/// plays its frames, every tile showing it in step.
+pub fn tile_motion(frames: &TileFrames, tier: GraphicsTier) -> TileMotion {
+    let mut motion = TileMotion::new();
+    for tile in frames.iter().filter(|t| tier.plays(t.motion.lowest)) {
+        let clip = tile.frames.iter().map(|&(show, ms)| ClipFrame { show, ms });
+        motion.insert(
+            tile.still,
+            AnimationClip::new(clip.collect()),
+            TilePhase::Together,
+        );
     }
-    let look = tileset
-        .frames
-        .look_at(terrain.look(&scene.look.tiles), tier, t_ms);
-    let tiles = TerrainTiles::new(terrain.image, terrain.tile_px, look);
-    Some(SpriteSkin::new(Some(tiles), glyph, SPRITE_WALK).zoomed(zoom))
+    motion
+}
+
+/// `still` with `frames` moving, on each graphics tier at which a cell
+/// moves; a tier left out paints `still`.
+pub fn moving_skins(
+    still: &SpriteSkin,
+    frames: &TileFrames,
+) -> Vec<(GraphicsTier, Rc<dyn GridSkin<UnitView>>)> {
+    if still.terrain().is_none() {
+        return Vec::new();
+    }
+    GraphicsTier::ALL
+        .into_iter()
+        .filter_map(|tier| {
+            let motion = tile_motion(frames, tier);
+            if motion.is_empty() {
+                return None;
+            }
+            let skin: Rc<dyn GridSkin<UnitView>> = Rc::new(still.clone().with_motion(motion));
+            Some((tier, skin))
+        })
+        .collect()
 }
 
 #[cfg(test)]

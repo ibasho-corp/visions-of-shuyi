@@ -63,7 +63,8 @@ impl MapSkin {
     pub(super) fn sprite_on(tileset: Tileset, glyph: GlyphSkin) -> Self {
         let zooms = MapZoom::ALL.map(MapZoom::factor);
         let grid = SpriteSkin::new(tileset.terrain.clone(), glyph, SPRITE_WALK).with_zooms(&zooms);
-        Self::new(Rc::new(grid), Units::Sprite(Rc::new(tileset))).with_sprite_glyph(glyph)
+        let moving = moving::moving_skins(&grid, &tileset.frames);
+        Self::new(Rc::new(grid), Units::Sprite(Rc::new(tileset))).with_sprite(glyph, moving)
     }
 }
 
