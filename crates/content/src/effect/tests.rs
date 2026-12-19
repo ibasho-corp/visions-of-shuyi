@@ -138,7 +138,7 @@ fn different_seeds_place_the_loop_differently() {
 #[test]
 fn a_battle_naming_an_unknown_effect_is_an_error() {
     let battles = BTreeMap::from([("ch99".to_owned(), "no_such_effect".to_owned())]);
-    let errors = load(&ImageTable::default(), &battles).unwrap_err();
+    let errors = load(&ImageTable::default(), &battles, &BTreeMap::new()).unwrap_err();
     assert_eq!(errors.len(), 1);
     let message = errors[0].to_string();
     assert!(message.contains("ch99.ron"), "{message}");

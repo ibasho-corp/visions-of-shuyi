@@ -1,0 +1,59 @@
+// The battle map's creatures (ticket 1547; docs/design/look-and-feel.md,
+// *Moving tiles and effects* and *Creatures on the map*): ByteWright's
+// Ambient Critters, in its forest_autumn colours, in the private assets
+// (assets-private/game/effects/critters/). Format: assets/effects/README.md,
+// *Critters*. Each row's numbers are the pack's behaviour/<critter>.json:
+// its rows' frame times (`frames.side`), `idle_time` (as ms), `speed` and
+// `run_speed` (px a second), `flies`; `flees` is its `flee_distance` in
+// 16 px tiles, rounded up, two or three (1323: "runs a couple of tiles").
+// A battle file names how many of which it has: `critters: {"rabbit": 2}`.
+(
+    critters: {
+        "rabbit": (
+            image: "effects/critters/rabbit.png",
+            idle: [220, 200, 120, 200, 240, 200, 110, 220],
+            walk: [90, 70, 80, 80, 70, 90, 120, 140],
+            run: [60, 60, 70, 70, 60, 80],
+            startle: [70, 70, 110, 80, 90, 160],
+            idle_ms: (1500, 4000),
+            speed: 18, run_speed: 56, flees: 3,
+            glyph: (marks: "\"", color: "white"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+        "songbird": (
+            image: "effects/critters/songbird.png",
+            idle: [220, 200, 120, 200, 240, 200, 110, 220],
+            walk: [70, 70, 80, 140, 70, 70, 80, 140],
+            run: [70, 70, 70, 70, 70, 70, 70, 70],
+            startle: [60, 60, 70, 70, 70, 90, 160],
+            idle_ms: (1000, 3000),
+            speed: 16, run_speed: 90, flees: 3,
+            glyph: (marks: "'", color: "text_highlight"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+        // A pond critter: it starts only on plain beside water (1362's
+        // starting rule: the duck keeps to plain beside the river).
+        "duck": (
+            image: "effects/critters/duck.png",
+            idle: [220, 200, 120, 200, 240, 200, 110, 220],
+            walk: [70, 70, 80, 140, 70, 70, 80, 140],
+            run: [70, 70, 70, 70, 70, 70, 70, 70],
+            startle: [60, 60, 70, 70, 70, 90, 160],
+            idle_ms: (1000, 3000),
+            speed: 16, run_speed: 90, flees: 3, by_water: true,
+            glyph: (marks: "°", color: "white"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+        "butterfly": (
+            image: "effects/critters/butterfly.png",
+            idle: [80, 80, 80, 80, 80, 80, 80, 80],
+            walk: [90, 90, 90, 90, 90, 90, 90, 90],
+            run: [60, 60, 60, 60, 60, 60],
+            startle: [60, 70, 90, 80, 90, 120],
+            idle_ms: (500, 2000),
+            speed: 20, run_speed: 60, flees: 2, flies: true,
+            glyph: (marks: "*", color: "effect"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+    },
+)

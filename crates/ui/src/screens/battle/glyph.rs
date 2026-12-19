@@ -98,6 +98,7 @@ pub fn paint(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
     let over = MapOver {
         drift: view.drift.as_ref(),
         touches: &view.touches,
+        critters: &view.critters,
     };
     ctx.game
         .map_skin

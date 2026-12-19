@@ -12,6 +12,7 @@ use crate::settings::OwnElements;
 use shuyi_ui::grid::scene::MapUnit;
 use shuyi_ui::grid::skin::{TerrainGlyphs, Terrains};
 use trpg_content::effect::bursts::Spot;
+use trpg_content::effect::critters::{Act, Facing as CritterFacing};
 use trpg_content::terrain::TerrainDisplayTable;
 use trpg_core::skill::TimedMods;
 use trpg_core::{
@@ -401,6 +402,27 @@ pub enum TouchKind {
     LevelUp,
     /// A blow that landed, with combat animations off.
     Hit,
+}
+
+/// A critter on the battle map (1547; `look-and-feel.md`, *Creatures on
+/// the map*): a frame of its sheet, at the scene's time. The battle's view
+/// carries them beside its scene, as it carries the touches.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CritterView {
+    /// Its id in the critters' table.
+    pub kind: String,
+    /// The tile its feet are on.
+    pub pos: Pos,
+    /// Its feet on that tile, in the art's pixels from its top-left corner.
+    pub feet: (i32, i32),
+    /// What it is doing: the pack's row.
+    pub act: Act,
+    /// Which way it faces.
+    pub facing: CritterFacing,
+    /// The frame of its act shown now.
+    pub frame: u32,
+    /// Whether it flies: painted over the units.
+    pub flies: bool,
 }
 
 impl UnitView {

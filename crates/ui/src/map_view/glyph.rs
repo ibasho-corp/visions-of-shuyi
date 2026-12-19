@@ -5,6 +5,7 @@
 //! ([`units`]), the powder kegs as `()` ([`paint_kegs`]), and an arrow
 //! glyph at each edge the map goes on past ([`edges`]).
 
+pub mod critters;
 pub mod touches;
 pub mod units;
 

@@ -17,6 +17,7 @@ use crate::audio::AudioManifest;
 use crate::bundle;
 use crate::character::{CharacterTable, character_unit, check_map_labels};
 use crate::dialogue::DialogueTable;
+use crate::effect::critters::BattleCritters;
 use crate::error::ContentError;
 use crate::lighting::Lighting;
 use crate::map::{MapDef, column_number, line_number};
@@ -149,6 +150,11 @@ struct RawBattle {
     /// data: read by [`effects`], never put in the [`BattleDef`].
     #[serde(default, deserialize_with = "bare")]
     effect: Option<String>,
+    /// The creatures on the map (ticket 1547): how many of each critter
+    /// of `data/critters.ron`, `critters: {"rabbit": 2}`. Look data: read
+    /// by [`critters`], never put in the [`BattleDef`].
+    #[serde(default)]
+    critters: BTreeMap<String, u32>,
 }
 
 #[derive(Deserialize)]
@@ -332,6 +338,22 @@ pub fn ambiences() -> BTreeMap<String, String> {
 /// [`load_all`] reports it; [`crate::effect`] checks the names.
 pub fn effects() -> BTreeMap<String, String> {
     look_names(|raw| raw.effect)
+}
+
+/// The critters each battle file of the bundle names (ticket 1547), with
+/// its seed, by battle id; none for a file that names none. A file that
+/// doesn't parse names none here: [`load_all`] reports it;
+/// [`crate::effect::critters`] checks the names.
+pub fn critters() -> BTreeMap<String, BattleCritters> {
+    let files = bundle::files_in(BATTLES_DIR).into_iter();
+    let files = files.filter_map(|path| {
+        let stem = path.strip_prefix(BATTLES_DIR)?.strip_prefix('/')?;
+        let stem = stem.strip_suffix(EXTENSION)?.to_owned();
+        let raw = parse_ron::<RawBattle>(path, &bundle::file(path)?).ok()?;
+        let (seed, count) = (raw.seed, raw.critters);
+        (!count.is_empty()).then_some((stem, BattleCritters { seed, count }))
+    });
+    files.collect()
 }
 
 /// The name `pick` takes from each battle file of the bundle, by battle id.
@@ -1352,6 +1374,7 @@ pub(crate) fn floor(
         light: None,
         ambience: None,
         effect: None,
+        critters: BTreeMap::new(),
     };
     build_on(v, raw, parts.map)
 }

@@ -74,4 +74,6 @@
     // What drifts over the map (ticket 1316): the test effect, so the
     // picture look shows one without the bought art.
     effect: "test_drift",
+    // The creatures on its plain (ticket 1547): a test battle names one.
+    critters: {"rabbit": 1},
 )

@@ -1,7 +1,7 @@
 //! What plays over the map as the battle goes on, apart from a combat's
 //! [`playback`](super::playback) (1291): the heal and burn numbers over
 //! units, the tiles flashing after their terrain changed, the steps that
-//! leave a touch on their tiles (1334), the sounds of events no playback
+//! leave a touch on their tiles (1334), the critters (1547), the sounds of events no playback
 //! plays (0424), and the speeds the walks and the AI's actions play at.
 //! [`Effects`] keeps them and ages them every frame.
 
@@ -9,6 +9,7 @@ use crate::prelude::*;
 
 use trpg_core::{BattleState, Event, Pos, StatValue, TerrainId, UnitId};
 
+use super::critters::Herd;
 use super::event_sounds::{self, CueQueue};
 use super::mode::Mode;
 use super::playback::TIMINGS;
@@ -118,6 +119,8 @@ pub struct Effects {
     /// The tiles of the units healed and the seconds since (1334): their
     /// crosses play out after the number has gone.
     pub(super) heals: Vec<(Pos, f32)>,
+    /// The critters on the map (1547).
+    pub(super) critters: Herd,
     /// Sounds of events that no playback or walk plays (0424), waiting
     /// for their moment.
     pub(super) cues: CueQueue,
@@ -145,6 +148,7 @@ impl Default for Effects {
             steps: vec![],
             blows: vec![],
             heals: vec![],
+            critters: Herd::default(),
             cues: CueQueue::default(),
             walked: None,
             pace: (walk::WALK_TILES_PER_S, walk::HELD_WALK_TILES_PER_S),

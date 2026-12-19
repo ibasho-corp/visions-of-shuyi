@@ -20,6 +20,7 @@
 //! pictures of [`EDGE_MARKS_PATH`] with terrain tiles, the glyph skin's
 //! arrows on glyph terrain.
 
+pub mod critters;
 pub mod drift;
 pub mod moving;
 pub mod reactions;
@@ -40,7 +41,7 @@ use super::edges::{self, Side};
 use super::glyph::units::HP_BAR_H;
 use super::glyph::{GLYPH, GlyphUnits, cell_of};
 use super::grid::Grid;
-use super::scene::{MapScene, TouchView, UnitView};
+use super::scene::{CritterView, MapScene, TouchView, UnitView};
 use super::skin::{MapSkin, Units};
 use super::states::Grounds;
 use crate::color::{UiColor, to_channel};
@@ -92,6 +93,8 @@ pub struct SpriteUnits<'a> {
     pub grounds: Option<&'a Grounds>,
     /// The small touches on the map (ticket 1334).
     pub touches: &'a [TouchView],
+    /// The critters on the map (ticket 1547).
+    pub critters: &'a [CritterView],
 }
 
 impl UnitPainter<UnitView> for SpriteUnits<'_> {
@@ -129,8 +132,10 @@ impl UnitPainter<UnitView> for SpriteUnits<'_> {
     }
 
     fn paint(&self, scene: &MapScene, grid: &Grid, buf: &mut GlyphBuffer) {
-        // A reaction's burst at a unit's feet goes under it (1536).
+        // A reaction's burst at a unit's feet goes under it (1536), and so
+        // do the critters on the ground (1547).
         reactions::paint(self.ctx, scene, grid, true, buf);
+        critters::paint(self.ctx, self.critters, grid, false, buf);
         units::paint_pictures(self.ctx, self.tileset, scene, grid, buf);
         // Steam over the units, their outlines over it, then their bars.
         if let (Some(grounds), Some(_)) = (self.grounds, &self.tileset.terrain) {
@@ -143,6 +148,8 @@ impl UnitPainter<UnitView> for SpriteUnits<'_> {
         // The small touches over them all, a step's splash at a wading
         // unit's feet too (1334).
         touches::paint(self.ctx, self.touches, grid, buf);
+        // The fliers over them (1547).
+        critters::paint(self.ctx, self.critters, grid, true, buf);
     }
 
     // engine-friction: engine#3203, moves (game 1213 deletes it)

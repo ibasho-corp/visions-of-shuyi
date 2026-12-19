@@ -58,6 +58,7 @@ fn sprites(
     let over = MapOver {
         drift: Some(drift),
         touches: &[],
+        critters: &[],
     };
     skin.paint_battle(c, scene, map, over, area, &mut buf);
     let image = effect(c).image;
@@ -281,6 +282,7 @@ fn an_effect_without_its_picture_draws_nothing() {
     let over = MapOver {
         drift: Some(&drift),
         touches: &[],
+        critters: &[],
     };
     skin.paint_battle(&c, &s, None, over, Rect::new(0, 0, 8, 2), &mut buf);
     let theirs = buf

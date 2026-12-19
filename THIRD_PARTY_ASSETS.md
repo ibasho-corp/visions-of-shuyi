@@ -139,10 +139,10 @@ from another seller gets its own row and credit.
     drift over the battle map (1316); the VFX & SFX mega pack's bursts
     for hits on the combat stage (1333), its element states on the
     battle map (1535) and its pair reactions' bursts (1536); Spell
-    Circles & Runes for the element marks over units (1536). Picked: the same pack's heals,
-    level ups and touches on the map, and Ambient Critters for the map's
-    creatures (1323; built by 1334); candidates: the sound effects pack
-    (1322).
+    Circles & Runes for the element marks over units (1536); the same
+    pack's heals, level ups and touches on the map (1334); Ambient
+    Critters' rabbit, songbird, duck and butterfly on the battle map
+    (1547). Candidates: the sound effects pack (1322).
 
 - **ELV Games, "Game Assets Mega Bundle"** (293 products),
   <https://itch.io/s/79053/game-assets-mega-bundle>, store
