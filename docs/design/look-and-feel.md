@@ -842,7 +842,9 @@ touch per tile it steps onto. Nick: "B. Light".
 - **Water** (a foot unit wading): a small splash and a ripple (`splash`
   `small` `water` 24, then `ripple` `small` `water` 24).
 - *Claude's starting rule:* thicket counts as forest; every other terrain
-  (bridge, floor, fort, hills and peaks, buildings) has no touch.
+  (bridge, floor, fort, hills and peaks, buildings) has no touch, and a
+  flying unit leaves none anywhere (1334). Tiles side by side play the
+  pack's takes of a touch in turn.
 
 #### Hits on the map (combat animations off)
 

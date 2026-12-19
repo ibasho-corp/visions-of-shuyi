@@ -835,8 +835,16 @@ impl Mode {
     /// same arguments (none if the hold skips the rest of the player's
     /// walk); `None` in other modes.
     pub fn tiles_entered(&self, dt: f32, confirm_held: bool) -> Option<(UnitId, usize)> {
+        self.entered(dt, confirm_held)
+            .map(|(id, tiles)| (id, tiles.len()))
+    }
+
+    /// The unit walking now and the tiles it enters in the next tick of
+    /// `dt` seconds, in order ([`tiles_entered`](Self::tiles_entered); for
+    /// its steps' touches, 1334).
+    pub fn entered(&self, dt: f32, confirm_held: bool) -> Option<(UnitId, &[Pos])> {
         if let Mode::AiAction(a) = self {
-            return Some((a.unit(), a.tiles_entered(dt, confirm_held)));
+            return Some((a.unit(), a.entered(dt, confirm_held)));
         }
         let Mode::Moving { sel, t, held, pace } = self else {
             return None;
@@ -845,9 +853,10 @@ impl Mode {
         let (to, held) = (t + dt, if confirm_held { held + dt } else { 0.0 });
         let skipped = held >= HOLD_SKIP_S && !walk_done(sel, to * pace);
         let entered = if skipped {
-            0
+            &[]
         } else {
-            walk_steps(sel, to * pace) - walk_steps(sel, t * pace)
+            let (was, now) = (walk_steps(sel, t * pace), walk_steps(sel, to * pace));
+            sel.path.get(was + 1..=now).unwrap_or_default()
         };
         Some((sel.unit, entered))
     }

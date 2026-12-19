@@ -1,0 +1,7 @@
+---
+source: crates/ui/src/map_view/sprite/touches/tests.rs
+expression: text
+---
+over  sprite -4,27 24x24  effects/test_states.png 72,48 24x24 clip=0,27 20x24
+over  sprite 0,-9 48x48  effects/test_states.png 240,0 48x48 clip=0,0 48x39
+over  sprite 48,16 16x16  effects/test_states.png 32,0 16x16

@@ -6,7 +6,10 @@
 // the numbers of the pack's .json beside its file, named in the README.
 // A pair reaction's bursts and the element marks over units (ticket 1536;
 // look-and-feel.md, *Element states, marks and reactions on the map*) are
-// at the end: their sheets in effects/bursts/ and effects/marks/.
+// at the end: their sheets in effects/bursts/ and effects/marks/. The battle
+// map's small touches (ticket 1334; look-and-feel.md, *Particles and small
+// touches*) are the `map` section, last: under units' feet, a heal, a level
+// up and the map's hit star, from sheets in effects/bursts/.
 (
     sheets: {
         "spark": (
@@ -123,6 +126,43 @@
             glyph: (marks: "°", color: "white"),
             motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
         ),
+        // The battle map's touches (1334).
+        "dust_small": (
+            frames: (image: "effects/bursts/dust_small.png", frame_px: (24, 24), ms: 80,
+                     anchor: (12, 20), rows: [10, 10, 10]),
+            glyph: (marks: "°", color: "text_dim"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+        "leaves": (
+            frames: (image: "effects/bursts/leaves.png", frame_px: (32, 32), ms: 100,
+                     anchor: (16, 16), rows: [16, 16, 16]),
+            glyph: (marks: "♣", color: "hp_high"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+        "splash": (
+            frames: (image: "effects/bursts/splash.png", frame_px: (24, 24), ms: 60,
+                     anchor: (12, 20), rows: [9, 9]),
+            glyph: (marks: "°•", color: "player"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+        "ripple": (
+            frames: (image: "effects/bursts/ripple.png", frame_px: (24, 24), ms: 70,
+                     anchor: (12, 12), rows: [14]),
+            glyph: (marks: "°", color: "player"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+        "levelup": (
+            frames: (image: "effects/bursts/levelup.png", frame_px: (48, 48), ms: 67,
+                     anchor: (24, 40), rows: [16, 16, 16]),
+            glyph: (marks: "*+", color: "white"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
+        "hit_star": (
+            frames: (image: "effects/bursts/hit_star.png", frame_px: (16, 16), ms: 50,
+                     anchor: (8, 8), rows: [6, 6]),
+            glyph: (marks: "*", color: "white"),
+            motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+        ),
     },
     // A hit with a weapon of each kind.
     weapons: {
@@ -195,4 +235,23 @@
             motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
         ),
     },
+    // The battle map's small touches (1334). `steps`: what a unit's step onto
+    // each terrain leaves, by the terrain's id (a terrain not here, none; a
+    // flying unit, none); `then: true` starts once the touch before it has
+    // played. `Feet` plays under the unit, at its tile's bottom; `Edge` at
+    // the tile's middle. The heal plays as its number shows, the level up as
+    // the EXP bar fills past 100; `hit` is one frame of a sheet's first row
+    // held for `ms`, on a unit a blow lands on with combat animations off.
+    map: (
+        steps: {
+            "plain": [(sheet: "dust_small", at: Feet)],
+            "road": [(sheet: "dust_small", at: Feet)],
+            "forest": [(sheet: "dust_small", at: Feet), (sheet: "leaves", at: Edge)],
+            "thicket": [(sheet: "dust_small", at: Feet), (sheet: "leaves", at: Edge)],
+            "water": [(sheet: "splash", at: Feet), (sheet: "ripple", at: Feet, then: true)],
+        },
+        heal: [(sheet: "heal", at: Feet)],
+        level_up: [(sheet: "levelup", at: Feet)],
+        hit: Some((sheet: "hit_star", frame: 2, ms: 100)),
+    ),
 )

@@ -30,6 +30,7 @@ use crate::tileset::ImageRect;
 
 pub mod bursts;
 pub mod states;
+pub mod touches;
 
 pub use bursts::Bursts;
 pub use states::StatePictures;
