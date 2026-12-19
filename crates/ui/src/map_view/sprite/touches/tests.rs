@@ -87,7 +87,10 @@ fn sheet_sprites(c: &Ctx, items: &[Item]) -> Vec<(usize, Sprite)> {
 /// Where the brigand's picture is among `items`' sprites: the first
 /// painted on its tile that isn't the test sheet's.
 fn picture(c: &Ctx, items: &[Item]) -> usize {
-    let (tile, sheet) = (Rect::new(16, 16, 16, 16), c.game.content.images.id(TEST_SHEET));
+    let (tile, sheet) = (
+        Rect::new(16, 16, 16, 16),
+        c.game.content.images.id(TEST_SHEET),
+    );
     let all = sprites(items).into_iter();
     let mut pictures = all.filter(|(_, s)| s.base == Some(tile) && Some(s.image) != sheet);
     pictures.next().expect("the brigand's picture").0
@@ -138,7 +141,10 @@ fn the_heal_and_the_hit_star_go_over_the_unit() {
 
 #[test]
 fn a_touch_takes_its_tiles_turn_of_the_sheets_takes() {
-    assert_eq!([take(0, 0, 3), take(1, 0, 3), take(1, 1, 3), take(4, 3, 3)], [0, 1, 2, 1]);
+    assert_eq!(
+        [take(0, 0, 3), take(1, 0, 3), take(1, 1, 3), take(4, 3, 3)],
+        [0, 1, 2, 1]
+    );
     assert_eq!(take(-1, 0, 3), 2);
     assert_eq!(take(5, 5, 1), 0);
     assert_eq!(take(5, 5, 0), 0);

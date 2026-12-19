@@ -101,7 +101,6 @@ impl BattleScreen {
         };
         self.effects.steps.iter().flat_map(touches).collect()
     }
-
 }
 
 /// The map's hit star on the tile of each of `blows` that has landed, for

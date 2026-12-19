@@ -75,7 +75,10 @@ fn walk(h: &mut Harness, keys: &str) -> Vec<Vec<TouchView>> {
         h.wait(FRAME_DT);
         seen.push(touches(h));
     }
-    assert!(!matches!(battle(h).mode(), Mode::Moving { .. }), "the walk ended");
+    assert!(
+        !matches!(battle(h).mode(), Mode::Moving { .. }),
+        "the walk ended"
+    );
     seen
 }
 
@@ -96,7 +99,11 @@ fn a_unit_wading_into_water_puts_a_splash_there_then_a_ripple() {
     let (at, splash) = first(&frames, "splash", WATER).expect("a splash on the water");
     // As the lord steps onto it, at the tile's feet.
     assert_eq!((splash.kind, splash.at), (TouchKind::Step, Spot::Feet));
-    assert!(splash.ms < 20, "it starts as the lord steps in: {}", splash.ms);
+    assert!(
+        splash.ms < 20,
+        "it starts as the lord steps in: {}",
+        splash.ms
+    );
     // The splash's 9 frames of 60 ms, then the ripple from 540 ms.
     let (later, ripple) = first(&frames, "ripple", WATER).expect("a ripple after it");
     let gap = f64::from(u32::try_from(later - at).unwrap()) * f64::from(FRAME_DT) * 1000.0;
@@ -165,7 +172,10 @@ fn the_touches_change_nothing_in_the_battle() {
     for h in [&mut on, &mut off] {
         h.keys("f").wait(0.5);
     }
-    assert_eq!(battle(&on).state().unit(trpg_core::UnitId(1)).unwrap().pos, WATER);
+    assert_eq!(
+        battle(&on).state().unit(trpg_core::UnitId(1)).unwrap().pos,
+        WATER
+    );
     assert_eq!(battle(&on).state(), battle(&off).state());
     assert_eq!(battle(&on).history(), battle(&off).history());
 }
@@ -272,12 +282,22 @@ fn with_combat_animations_off_each_landed_blow_pops_one_star_for_a_tenth_of_a_se
     for frame in 0..180_u32 {
         let now_ms = f64::from(frame) * f64::from(FRAME_DT) * 1000.0;
         for t in touches(&h).into_iter().filter(|t| t.kind == TouchKind::Hit) {
-            assert_eq!((t.sheet.as_str(), t.frame, t.at), ("hit_star", Some(2), Spot::Edge));
+            assert_eq!(
+                (t.sheet.as_str(), t.frame, t.at),
+                ("hit_star", Some(2), Spot::Edge)
+            );
             #[allow(clippy::cast_precision_loss)]
             let landed_ms = now_ms - t.ms as f64;
-            match stars.iter_mut().find(|s| (s.landed_ms - landed_ms).abs() < 20.0) {
+            match stars
+                .iter_mut()
+                .find(|s| (s.landed_ms - landed_ms).abs() < 20.0)
+            {
                 Some(star) => star.frames += 1,
-                None => stars.push(Star { pos: t.pos, landed_ms, frames: 1 }),
+                None => stars.push(Star {
+                    pos: t.pos,
+                    landed_ms,
+                    frames: 1,
+                }),
             }
         }
         h.wait(FRAME_DT);
@@ -292,7 +312,10 @@ fn with_combat_animations_off_each_landed_blow_pops_one_star_for_a_tenth_of_a_se
         assert!((5..=7).contains(&s.frames), "{stars:?}");
     }
     for w in stars.windows(2) {
-        assert!((w[1].landed_ms - w[0].landed_ms - 200.0).abs() < 20.0, "{stars:?}");
+        assert!(
+            (w[1].landed_ms - w[0].landed_ms - 200.0).abs() < 20.0,
+            "{stars:?}"
+        );
     }
 }
 
@@ -337,4 +360,3 @@ fn a_level_up_plays_its_rays_on_the_units_tile_as_the_bar_passes_100() {
     );
     assert!(rays.ms < 40, "as the bar passes 100: {}", rays.ms);
 }
-

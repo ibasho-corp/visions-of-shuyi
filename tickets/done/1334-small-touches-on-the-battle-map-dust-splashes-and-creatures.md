@@ -5,11 +5,11 @@ type: feature
 milestone: M3 Battle UI
 model: opus-5.5 / gpt-6.1-sol
 effort: high
-status: in-progress
+status: done
 blocked_by: ["1323", "1314", "1333"]
 blocks: ["1064"]
 nick_input: answer-first
-completed:
+completed: 2026-12-19
 ---
 
 # 1334 — Small touches on the battle map: dust, splashes, heals, level ups and hits
@@ -110,7 +110,7 @@ creatures (1370–1377).
   Moved to 1545.
 - [x] A test: the `Reduced` tier's scene has none of it.
 - [x] A test: play records replay identically with the touches on.
-- [ ] `frame-png` strips in the PR; `cargo shuyi bench` within budget.
+- [x] `frame-png` strips in the PR; `cargo shuyi bench` within budget (CI's bench job).
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required

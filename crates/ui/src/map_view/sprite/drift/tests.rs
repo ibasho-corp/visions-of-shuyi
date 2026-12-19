@@ -7,8 +7,8 @@ use super::*;
 use trpg_content::motion::GraphicsTier;
 
 use crate::glyph_buffer::{Item, Sprite};
-use crate::map_view::{MapOver, MapSkin};
 use crate::map_view::sprite::tests::{blank, zoomed};
+use crate::map_view::{MapOver, MapSkin};
 use crate::screen::tests::ctx;
 use crate::settings::MapZoom;
 

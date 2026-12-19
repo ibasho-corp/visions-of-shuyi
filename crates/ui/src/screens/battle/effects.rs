@@ -193,7 +193,9 @@ impl Effects {
         }));
         // A heal's crosses play as its number shows (1334).
         let new = self.popups[shown..].iter();
-        let healed = new.filter(|p| p.kind == PopupKind::Heal).map(|p| (p.pos, 0.0));
+        let healed = new
+            .filter(|p| p.kind == PopupKind::Heal)
+            .map(|p| (p.pos, 0.0));
         self.heals.extend(healed.collect::<Vec<_>>());
         // A tile flashes once when its terrain or its element state (1440)
         // changes, once however many of them change together.
@@ -213,7 +215,11 @@ impl Effects {
     fn stepped(&mut self, state: &BattleState, tiles: &[Pos]) {
         let on = |&pos| state.map().tiles.get(pos).map(|&terrain| (pos, terrain));
         let steps = tiles.iter().filter_map(on);
-        let steps = steps.map(|(pos, terrain)| Stepped { pos, terrain, t: 0.0 });
+        let steps = steps.map(|(pos, terrain)| Stepped {
+            pos,
+            terrain,
+            t: 0.0,
+        });
         self.steps.extend(steps);
     }
 

@@ -173,7 +173,10 @@ fn a_reaction_naming_a_sheet_the_table_hasnt_is_refused() {
 /// The touches of `touches`: their sheets, places, and whether each waits
 /// for the one before.
 fn touched(touches: &[Touch]) -> Vec<(&str, Spot, bool)> {
-    touches.iter().map(|t| (t.sheet.as_str(), t.at, t.then)).collect()
+    touches
+        .iter()
+        .map(|t| (t.sheet.as_str(), t.at, t.then))
+        .collect()
 }
 
 /// 1334, `look-and-feel.md`, *Under units' feet*: dust on plain and road,
@@ -197,16 +200,24 @@ fn the_maps_touches_are_what_the_design_picked() {
     assert_eq!(touched(water), wade);
     // The ripple starts as the splash's 9 frames of 60 ms end.
     assert_eq!(touches::starts(water, &t.sheets), [0, 540]);
-    for terrain in ["bridge", "floor", "fort", "mountain", "peak", "sea", "house"] {
+    for terrain in [
+        "bridge", "floor", "fort", "mountain", "peak", "sea", "house",
+    ] {
         assert!(map.of_step(terrain).is_empty(), "{terrain}");
     }
     assert_eq!(touched(&map.heal), [("heal", Spot::Feet, false)]);
     assert_eq!(touched(&map.level_up), [("levelup", Spot::Feet, false)]);
     let hit = map.hit.as_ref().expect("the map's hit star");
-    assert_eq!((hit.sheet.as_str(), hit.frame, hit.ms), ("hit_star", 2, 100));
+    assert_eq!(
+        (hit.sheet.as_str(), hit.frame, hit.ms),
+        ("hit_star", 2, 100)
+    );
     // The pack's numbers: the 24 px dust plays 10 frames of 80 ms.
     let dust = &t.sheets["dust_small"].book;
-    assert_eq!((dust.frame_px, dust.anchor, dust.length_ms(0)), ((24, 24), (12, 20), 800));
+    assert_eq!(
+        (dust.frame_px, dust.anchor, dust.length_ms(0)),
+        ((24, 24), (12, 20), 800)
+    );
     assert_eq!(t.sheets["leaves"].book.length_ms(0), 1600);
     assert_eq!(t.sheets["levelup"].book.length_ms(0), 16 * 67);
 }
@@ -225,11 +236,17 @@ fn each_terrain_the_steps_name_is_a_terrain() {
 fn a_map_touch_naming_a_sheet_or_frame_the_table_hasnt_is_refused() {
     let source = bundle::file(BURSTS_PATH).unwrap();
     let broken = source
-        .replace(r#""road": [(sheet: "dust_small""#, r#""road": [(sheet: "nope""#)
+        .replace(
+            r#""road": [(sheet: "dust_small""#,
+            r#""road": [(sheet: "nope""#,
+        )
         .replace("frame: 2, ms: 100", "frame: 6, ms: 100");
     let errors = from_source("bursts.ron", &broken, &ImageTable::default()).unwrap_err();
     let texts: Vec<String> = errors.iter().map(ToString::to_string).collect();
     assert_eq!(texts.len(), 2, "{texts:?}");
     assert!(texts[0].contains("map: no sheet \"nope\""), "{texts:?}");
-    assert!(texts[1].contains("sheet \"hit_star\" has no frame 6"), "{texts:?}");
+    assert!(
+        texts[1].contains("sheet \"hit_star\" has no frame 6"),
+        "{texts:?}"
+    );
 }
