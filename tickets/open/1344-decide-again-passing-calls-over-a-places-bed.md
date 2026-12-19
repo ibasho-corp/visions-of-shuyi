@@ -6,7 +6,7 @@ milestone: Design decisions
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
 status: blocked
-blocked_by: ["1332", "1333", "1334", "1315", "1316", "1335"]
+blocked_by: ["1332", "1333", "1334", "1545", "1315", "1316", "1335"]
 nick_input: decision
 completed:
 ---

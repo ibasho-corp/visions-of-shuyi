@@ -1,20 +1,26 @@
 ---
 id: "1334"
-title: "Small touches on the battle map: dust, splashes and creatures"
+title: "Small touches on the battle map: dust, splashes, heals, level ups and hits"
 type: feature
 milestone: M3 Battle UI
 model: opus-5.5 / gpt-6.1-sol
 effort: high
-status: blocked
+status: in-progress
 blocked_by: ["1323", "1314", "1333"]
 blocks: ["1064"]
 nick_input: answer-first
 completed:
 ---
 
-# 1334 — Small touches on the battle map: dust, splashes and creatures
+# 1334 — Small touches on the battle map: dust, splashes, heals, level ups and hits
 
 ## Context
+
+**Split 2026-12-19, before coding:** the creatures (below, and the
+Scope's creature lines) moved to 1545, blocked by this ticket: together
+they planned at about 2,000 changed lines (ADR-0101). This ticket is the
+touches: the heal, the level up, under units' feet, and the map's hit
+star.
 
 1323 decided (2026-11-27) what lives on the battle map:
 `docs/design/look-and-feel.md`, *Particles and small touches* (each
@@ -73,15 +79,13 @@ rules) goes on 1064's checklist.
   font's marks, like the title's embers).
 - The map hit with combat animations off: one frame, 0.1 s, per landed
   blow, on the struck unit's tile.
-- Creatures: a spawn rule per map (from 1370–1377's data; the test
-  chapter names one), only on open plain; startle and run computed from
-  units' places at the scene's time (seed and time, no state kept by the
-  rules).
+- ~~Creatures~~: moved to 1545.
 - All of it holds still or vanishes with `ctx.idle_motion` off (and
   0093's switch, if built); none below `Full`.
 
 **Out (do not do):** the fight's bursts (1333); drifting effects
-(1316); moving tiles (1315); choosing each map's creatures (1335–1342).
+(1316); moving tiles (1315); the creatures (1545); choosing each map's
+creatures (1370–1377).
 
 ## Implementation steps
 
@@ -91,8 +95,8 @@ rules) goes on 1064's checklist.
 2. Scene items in `map_view/scene.rs`; tests that read the scene.
 3. Skins; tier; idle motion.
 4. `frame-png` strips of a walk through plain and forest, a wade into
-   water, a heal, a level up, a fight with animations off, and a rabbit
-   running from a unit (crop, ADR-0118).
+   water, a heal, a level up and a fight with animations off (crop, ADR-0118;
+   the rabbit's strip is 1545's).
 
 ## Acceptance criteria
 
@@ -100,9 +104,10 @@ rules) goes on 1064's checklist.
       scene at that tile and time.
 - [ ] A test: with combat animations off, each landed blow puts one star
       on the struck unit's tile for 0.1 s, and a miss puts none.
-- [ ] A test: a critter next to a unit's new tile is startled, then
-      stands on open plain away from it.
-- [ ] A test: no creature is ever on the cursor's or a unit's tile.
+- ~~A test: a critter next to a unit's new tile is startled, then
+  stands on open plain away from it.~~ Moved to 1545.
+- ~~A test: no creature is ever on the cursor's or a unit's tile.~~
+  Moved to 1545.
 - [ ] A test: the `Reduced` tier's scene has none of it.
 - [ ] A test: play records replay identically with the touches on.
 - [ ] `frame-png` strips in the PR; `cargo shuyi bench` within budget.
