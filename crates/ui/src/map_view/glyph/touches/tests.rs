@@ -79,7 +79,7 @@ fn a_steps_marks_go_on_its_tile_and_the_others_over_the_unit() {
 }
 
 #[test]
-fn a_touchs_marks_darken_as_it_plays_and_go() {
+fn the_marks_of_a_touch_darken_as_it_plays_and_go() {
     let c = ctx();
     let dust = |ms| {
         let buf = painted(&c, &[touch(TouchKind::Step, "dust_small", p(0, 2), ms)]);
