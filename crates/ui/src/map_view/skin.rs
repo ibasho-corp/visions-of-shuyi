@@ -5,6 +5,7 @@
 //! this game's palette, terrains and lights.
 
 use alloc::rc::Rc;
+use alloc::vec::Vec;
 
 use shuyi_ui::grid::skin::{GridSkin, Looks, UnitPainter};
 use trpg_content::Tileset;

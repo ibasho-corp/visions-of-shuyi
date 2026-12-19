@@ -18,6 +18,7 @@
 //! the map is then painted with the skin that moves nothing.
 
 use alloc::rc::Rc;
+use alloc::vec::Vec;
 
 use shuyi_assets::anim::{AnimationClip, ClipFrame};
 use shuyi_ui::grid::skin::GridSkin;
