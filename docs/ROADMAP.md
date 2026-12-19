@@ -558,7 +558,7 @@ recruit joins outside battle.
   **1335–1342** (after 1332) sound beds chapter by chapter → **1344** passing calls
   asked again · **0469** → **1321**
   pictures in Vix's tips · **1459** guide pictures framed · **1518**
-  Vix's box a slim strip → **1517** V puts it away · **1460**
+  Vix's box a slim strip → **1517** V puts it away → **1545** she says so and the hint names her · **1460**
   window frames on screen and apart. After their decisions say which battles:
   **0099** → **0336** deep water. On the Act 1 critical path (0097,
   Chapters 3–5): **0337** barricades · **0338** doors and ledges →

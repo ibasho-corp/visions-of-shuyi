@@ -39,7 +39,8 @@ None.
 
 **Out (do not do):**
 - The game's moving tiles and trees (`tileset/frames.rs`, `trees.rs`):
-  parked engine#2359 holds those.
+  the moving tiles play through the engine's `TileMotion` since 1357
+  (2026-12-19), which keeps their tier rule game-side; trees are 1356's.
 
 ## Implementation steps
 

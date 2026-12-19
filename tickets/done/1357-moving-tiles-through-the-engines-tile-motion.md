@@ -5,10 +5,10 @@ type: infra
 milestone: M3 Battle UI
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-19
 ---
 
 # 1357 — Moving tiles through the engine's tile motion
@@ -89,10 +89,10 @@ None.
 
 ## Acceptance criteria
 
-- [ ] No `engine#2359` marker is left in the game.
-- [ ] 1315's skin tests pass unchanged (water frames at fixed times,
+- [x] No `engine#2359` marker is left in the game.
+- [x] 1315's skin tests pass unchanged (water frames at fixed times,
       idle motion off, the lesser tiers, every zoom).
-- [ ] All gates in the `run-gates` skill pass.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -100,4 +100,33 @@ None.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket.)*
+The battle map's moving tiles (the water, the lamps) now play through the
+engine's `TileMotion` (engine#2359, PR #1029). `moving.rs` builds, from
+the tileset's `frames`, one motion per graphics tier
+(`tile_motion`: each cell whose `motion.lowest` the tier plays, its frames
+as an `AnimationClip`, `TilePhase::Together`), and `MapSkin::sprite_on`
+keeps one kit skin per tier at which anything moves (`moving_skins`).
+`MapSkin::paint_drifting` paints with the skin of `ctx.platform.graphics`
+while idle motion is on, and with the still skin otherwise
+(`MapSkin::grid_in`). `frame_skin`, `with_sprite_glyph` and the swap in
+`paint_drifting` are gone, with all three `engine#2359` markers.
+
+Deviations:
+- `MapSkin::sprite_glyph` stays: since 1522 `at_art_size` builds the
+  picture skin again from it (the cinematic's shots), which 1357's text
+  predates. Its doc now says so; it no longer has anything to do with
+  moving tiles. `with_sprite_glyph` became `with_sprite(glyph, moving)`.
+- The skins are built once with the map skin, not each frame: the old
+  copy built a whole `SpriteSkin` (its look cloned) every frame in which
+  a cell moved.
+- `TileFrames::look_at` and `moves_at` (`trpg_content`) are no longer
+  called by the game, but stay: the content tests of 1315 and 1378 test
+  the frames' rule through them.
+- 1315's six skin tests in `moving.rs` are unchanged, bodies and names.
+- Ticket 1407's Out line and the two `docs/engine/friction.md` rows now
+  say 1357 adopted the engine's motion.
+
+GDD: no system change.
+
+Nothing for the playtest: the moving tiles look and time exactly as
+before (the same tests pin each frame at each time, tier and zoom).

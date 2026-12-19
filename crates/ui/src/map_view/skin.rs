@@ -5,6 +5,7 @@
 //! this game's palette, terrains and lights.
 
 use alloc::rc::Rc;
+use alloc::vec::Vec;
 
 use shuyi_ui::grid::skin::{GridSkin, Looks, UnitPainter};
 use trpg_content::Tileset;
@@ -18,10 +19,11 @@ use super::sprite::SpriteUnits;
 use super::sprite::drift::Drift;
 use super::states::{Grounds, OnTheGround};
 use crate::glyph_buffer::{GlyphBuffer, Rect};
-use crate::screen::Ctx;
+use crate::screen::{Ctx, IdleMotion};
 use crate::settings::{MapZoom, RangeStyle, ThreatArrows};
 use shuyi_ui::grid::glyph::GlyphSkin;
 use shuyi_ui::grid::ranges::RangeShow;
+use trpg_content::motion::GraphicsTier;
 
 /// How strongly the picture look tints ranges, in percent of the glyph
 /// look's strength. Nick picked 150% from renders (ticket 1343,
@@ -49,9 +51,12 @@ pub fn with_looks<R>(ctx: &Ctx, paint: impl FnOnce(&Looks) -> R) -> R {
 pub struct MapSkin {
     grid: Rc<dyn GridSkin<UnitView>>,
     units: Units,
-    /// A sprite skin's glyph skin (its colours and marks), to paint a
-    /// frame of its moving tiles with ([`moving`](super::sprite::moving)).
+    /// A sprite skin's glyph skin (its colours and marks), to build it
+    /// again at the art's size with ([`at_art_size`](Self::at_art_size)).
     sprite_glyph: Option<GlyphSkin>,
+    /// `grid` with its tileset's moving tiles moving, on each graphics
+    /// tier at which one moves ([`moving`](super::sprite::moving)).
+    moving: Vec<(GraphicsTier, Rc<dyn GridSkin<UnitView>>)>,
 }
 
 /// Which of this game's painters paints the units on a skin.
@@ -73,14 +78,20 @@ impl MapSkin {
             grid,
             units,
             sprite_glyph: None,
+            moving: Vec::new(),
         }
     }
 
-    // engine-friction: engine#2359, moves (game 1357 deletes it)
-    /// The same skin, painting a frame of its tileset's moving tiles
-    /// with `glyph`'s colours and marks.
-    pub(super) const fn with_sprite_glyph(mut self, glyph: GlyphSkin) -> Self {
+    /// The same skin, a sprite skin with `glyph`'s colours and marks,
+    /// painting with `moving`'s skin of the graphics tier it plays at
+    /// ([`moving_skins`](super::sprite::moving::moving_skins)).
+    pub(super) fn with_sprite(
+        mut self,
+        glyph: GlyphSkin,
+        moving: Vec<(GraphicsTier, Rc<dyn GridSkin<UnitView>>)>,
+    ) -> Self {
         self.sprite_glyph = Some(glyph);
+        self.moving = moving;
         self
     }
 
@@ -145,9 +156,13 @@ impl MapSkin {
 
     /// The same skin drawing at `zoom`, or `None` if it can't zoom.
     pub fn at_zoom(&self, zoom: MapZoom) -> Option<Self> {
-        let grid = self.grid.at_zoom(zoom.factor())?;
+        let factor = zoom.factor();
+        let grid = self.grid.at_zoom(factor)?;
+        let moving = self.moving.iter();
+        let moving = moving.filter_map(|(tier, skin)| Some((*tier, skin.at_zoom(factor)?)));
         Some(Self {
             grid,
+            moving: moving.collect(),
             ..self.clone()
         })
     }
@@ -216,20 +231,7 @@ impl MapSkin {
         buf: &mut GlyphBuffer,
     ) {
         let ground_from = buf.items().len();
-        // engine-friction: engine#2359, moves (game 1357 deletes it)
-        // The frame of the tileset's moving tiles at the scene's clock, if
-        // any moves now (ticket 1315).
-        let moved = match (&self.units, self.sprite_glyph) {
-            (Units::Sprite(tileset), Some(glyph)) => {
-                let zoom = self.grid.zoom().unwrap_or(1);
-                super::sprite::moving::frame_skin(ctx, scene, tileset, glyph, zoom)
-            }
-            _ => None,
-        };
-        let grid: &dyn GridSkin<UnitView> = match &moved {
-            Some(skin) => skin,
-            None => self.grid.as_ref(),
-        };
+        let grid = self.grid_in(ctx);
         // engine-friction: engine#3286
         // A dark floor's layers (1278) and the element states (1440) are
         // this game's to paint.
@@ -308,6 +310,22 @@ pub struct MapOver<'a> {
     pub drift: Option<&'a Drift>,
     /// The small touches on the map now.
     pub touches: &'a [TouchView],
+}
+
+impl MapSkin {
+    /// The kit's skin to paint with in `ctx`: the tileset's moving tiles
+    /// move at the graphics tier it plays at, while idle motion is on
+    /// (ticket 1315); otherwise every cell shows its first frame.
+    fn grid_in(&self, ctx: &Ctx) -> &dyn GridSkin<UnitView> {
+        let moving = match ctx.idle_motion {
+            IdleMotion::On => self
+                .moving
+                .iter()
+                .find(|(t, _)| *t == ctx.platform.graphics),
+            IdleMotion::Off => None,
+        };
+        moving.map_or(self.grid.as_ref(), |(_, skin)| skin.as_ref())
+    }
 }
 
 impl core::ops::Deref for MapSkin {
