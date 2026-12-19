@@ -5,6 +5,7 @@
 //! and what their chords do, so nothing here names a button.
 
 use crate::input::{Action, Button, ButtonChord, CHORD_JOIN_TEXT, Device, KEY_ROWS, Keymap};
+use crate::prelude::*;
 use crate::screen::{Ctx, FrameInput};
 use crate::widgets::help::text_with_keys;
 use shuyi_ui::input::help_keys::key_name;
