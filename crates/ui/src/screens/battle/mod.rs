@@ -1712,8 +1712,8 @@ impl BattleScreen {
         }
     }
 
-    /// The hint of the key that puts her box away (`v put away`) or brings
-    /// it back (`v show`), while her tip's or lesson's box is up and the
+    /// The hint of the key that puts her box away (`v hide Vix`) or brings
+    /// it back (`v show Vix`), while her tip's or lesson's box is up and the
     /// key has a key or button (1517).
     fn guide_hint(&self, ctx: &Ctx) -> Option<StyledText> {
         if !ctx.keymap.has_input(Action::GuideToggle, ctx.device) {

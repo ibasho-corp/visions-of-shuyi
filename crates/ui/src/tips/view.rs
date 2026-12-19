@@ -55,7 +55,7 @@ pub struct TipView {
     /// game's own skins; `None` if it has none or pictures aren't shown.
     pub picture: Option<GlyphBuffer>,
     /// Put away to one line (ticket 1517): the hint that shows it whole
-    /// again (`v show`, its key in a key span). `None` shown whole.
+    /// again (`v show Vix`, its key in a key span). `None` shown whole.
     pub tucked: Option<StyledText>,
 }
 
@@ -217,9 +217,15 @@ impl LessonsEndView {
 
 impl LessonView {
     /// The box of `lesson`, spoken by the guide, its items ticked as
-    /// `ticked` says (in order; an item past its end isn't), at the bottom
-    /// clear of map tile `clear_of`.
-    pub fn new(ctx: &Ctx, lesson: &Lesson, ticked: &[bool], clear_of: Pos) -> Self {
+    /// `ticked` says and left out as `hidden` says (in order; an item past
+    /// either's end isn't), at the bottom clear of map tile `clear_of`.
+    pub fn new(
+        ctx: &Ctx,
+        lesson: &Lesson,
+        ticked: &[bool],
+        hidden: &[bool],
+        clear_of: Pos,
+    ) -> Self {
         let words = ctx.words();
         let keys = ctx.help_keys();
         let guide = ctx.game.content.portraits.get(GUIDE_PORTRAIT);
@@ -231,6 +237,7 @@ impl LessonView {
             });
         let text = fill_placeholders(words.lesson_text(lesson), keys);
         let items: Vec<LessonItemView> = (0..lesson.items.len())
+            .filter(|&i| !hidden.get(i).copied().unwrap_or(false))
             .map(|i| LessonItemView {
                 label: fill_styled(ctx, words.lesson_item(lesson, i)),
                 done: ticked.get(i).copied().unwrap_or(false),

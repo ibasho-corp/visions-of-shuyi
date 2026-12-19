@@ -1,5 +1,6 @@
 ---
 source: crates/ui/tests/it/key_bindings_screen.rs
+assertion_line: 105
 expression: h.snapshot()
 ---
                                                                                                                                                                 
@@ -27,7 +28,7 @@ expression: h.snapshot()
                                 │   Zoom map                q                 ·                 ·                              │                                
                                 │   Map menu                ·                 ·                 ·                 ! not mapped │                                
                                 │   Dismount / mount        ·                 ·                 ·                 ! not mapped │                                
-                                │   Put away the guide      v                 ·                 ·                              │                                
+                                │   Hide or show Vix        v                 ·                 ·                              │                                
                                 │   Characters' elements    2                 ·                 ·                              │                                
                                 │                                                                                              │                                
                                 │ In the dialogue log                                                                          │                                

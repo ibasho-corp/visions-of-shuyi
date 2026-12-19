@@ -5,11 +5,11 @@ type: tuning
 milestone: M3 Battle UI
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 blocks: ["1064"] # a first-time player of Act 1 should know they can hide her box
 nick_input: none
-completed:
+completed: 2026-12-19
 ---
 
 # 1545 — Vix says early that V hides her, and its hint names her
@@ -106,14 +106,14 @@ the snapshots excluded, the docs and this file.
 
 ## Acceptance criteria
 
-- [ ] The help bar reads `{GuideToggle} hide Vix` / `{GuideToggle} show
+- [x] The help bar reads `{GuideToggle} hide Vix` / `{GuideToggle} show
       Vix`, and Options lists *Hide or show Vix* (snapshots).
-- [ ] At Full and Short, Chapter 1's `keys` lesson has the new item, and
+- [x] At Full and Short, Chapter 1's `keys` lesson has the new item, and
       pressing the key ticks it (a scripted test).
-- [ ] With the action unbound, the item is not shown and the lesson can
+- [x] With the action unbound, the item is not shown and the lesson can
       still be done (a test).
-- [ ] `tutorial.md` says both.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] `tutorial.md` says both.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -124,5 +124,38 @@ the snapshots excluded, the docs and this file.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `assets/lang/en/ui.ron` (and the test language): the help bar reads
+  `{GuideToggle} hide Vix` / `{GuideToggle} show Vix`, the strip's hint
+  `show Vix`, and Options lists *Hide or show Vix*. English is the only
+  shipped language, so no other pack had the keys.
+- The `keys` lesson has a second item, "Hide my box and bring it back:
+  {GuideToggle}", `Pressed("GuideToggle")`, in the public stand-in and the
+  game's own file (ibasho-corp/visions-of-shuyi-assets, branch
+  `t1545-vix-hide-hint`, its pin file in `assets-private.d/`). Vix's
+  spoken text is unchanged.
+- The press reached no lesson before: V is taken by her box before the
+  battle notes presses. Toggling a lesson's box now notes
+  `Pressed(GuideToggle)`, so the first press (hiding it) ticks the item.
+- New rule (none existed): a lesson item done by pressing an action with
+  no key or button on the device in use is left out, in her box and in
+  Guides, and counts as done; a lesson left with no item doesn't open.
+  It is decided when the lesson queues (`LessonState`'s `hidden`), so a
+  rebind mid-lesson doesn't reshuffle the list.
+- `docs/design/tutorial.md`: the new words, the item, and the rule.
+- Tests: `an_item_whose_key_is_unbound_is_left_out` (unit),
+  `the_item_for_the_key_is_left_out_while_it_is_unbound` (box), and in
+  `ch01_lessons` the keys lesson at Short (both items, V ticks, V back,
+  then Options closes it) and at Full; the Chapter 1 lesson runs press V.
+  Key-binding and controller snapshots re-recorded (the action's name).
+- GDD: Part 6, *Lessons*' table row for the keys lesson updated (same
+  private pull request).
+
+### For the Act 1 playtest (1064)
+
+- *Claude's starting rules* (1545), from Nick's note: the hint reads
+  `v hide Vix` / `v show Vix`; Options says *Hide or show Vix*; the keys
+  lesson's item is ticked by the first press (hiding her), the label
+  asking to bring her back too. Does a first-time player notice and use
+  it?
+- *Claude's starting rule:* an item whose key is unbound is left out and
+  the lesson is done without it.

@@ -108,7 +108,7 @@ fn finish_cursor_lesson(h: &mut Harness) {
 fn finish_turn_1_lessons(h: &mut Harness) -> Vec<TipTrigger> {
     finish_cursor_lesson(h);
     assert_eq!(battle(h).shown_lesson(), Some("keys"));
-    h.keys("Right Left");
+    h.keys("Right Left v");
     // Options from the map menu, and back to the map.
     h.keys("d Down Down Down f d d");
     assert_eq!(battle(h).shown_tip(), None);
@@ -134,7 +134,7 @@ fn the_zoom_lesson_opens_on_turn_one_after_the_lessons() {
     let mut h = chapter_1();
     h.with_map_skin("sprite");
     let mut seen = Vec::new();
-    for keys in ["Up Down Left Right", "Right Left"] {
+    for keys in ["Up Down Left Right", "Right Left v"] {
         h.keys(keys);
         seen.extend(close_tips(&mut h));
     }
@@ -246,6 +246,8 @@ fn leaving_options_never_closes_a_tip_unread() {
     h.wait(0.3);
     assert_eq!(battle(&h).shown_tip(), None);
     go(&mut h, LEAD);
+    // Vix's box hidden (the lesson's other item, 1545).
+    h.keys("v");
     // Options from the map menu, and back out of it.
     h.keys("d Down Down Down f");
     assert_eq!(h.top_screen(), "options");

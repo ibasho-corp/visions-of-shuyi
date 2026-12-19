@@ -38,17 +38,30 @@ struct Waiting {
     items: Vec<DoneWhen>,
     /// Each item ticked yet, in order.
     ticked: Vec<bool>,
+    /// Each item left out, in order: its key is pressed and has no input
+    /// (1545). One left out counts as ticked.
+    hidden: Vec<bool>,
 }
 
 impl Waiting {
-    fn new(lesson: &Lesson) -> Self {
+    /// `lesson` waiting, its items whose action has no input left out.
+    fn new(ctx: &Ctx, lesson: &Lesson) -> Self {
+        let hidden: Vec<bool> = lesson.items.iter().map(|i| unbound(ctx, i.done_when)).collect();
         Self {
             id: lesson.id.clone(),
             level: lesson.level,
             items: lesson.items.iter().map(|i| i.done_when).collect(),
-            ticked: vec![false; lesson.items.len()],
+            ticked: hidden.clone(),
+            hidden,
         }
     }
+}
+
+/// Whether `done` is pressing an action with no key or button on the
+/// device in use (rebound to nothing, or a keymap without it): the item
+/// is left out, as nobody could do it (1545).
+pub(super) fn unbound(ctx: &Ctx, done: DoneWhen) -> bool {
+    matches!(done, DoneWhen::Pressed(action) if !ctx.keymap.has_input(action, ctx.device))
 }
 
 /// The lessons of one battle screen.
@@ -159,8 +172,9 @@ impl LessonState {
                     && !ctx.game.campaign_lessons.contains(&lesson.id)
                     && !self.queue.iter().any(|w| w.id == lesson.id)
                     && !self.away.iter().any(|(id, _)| *id == lesson.id);
-                if due {
-                    self.queue.push_back(Waiting::new(lesson));
+                let waiting = Waiting::new(ctx, lesson);
+                if due && !waiting.ticked.iter().all(|&t| t) {
+                    self.queue.push_back(waiting);
                 }
             }
         }
@@ -213,7 +227,12 @@ impl LessonState {
 
     /// Whether one of the lesson in play's items is done by `done`.
     pub fn has(&self, done: DoneWhen) -> bool {
-        self.queue.front().is_some_and(|w| w.items.contains(&done))
+        self.queue.front().is_some_and(|w| {
+            w.items
+                .iter()
+                .zip(&w.hidden)
+                .any(|(&d, &h)| !h && d == done)
+        })
     }
 
     /// Whether the lesson in play needs the rewind screen (an item is
@@ -291,6 +310,12 @@ impl LessonState {
     /// Each item of the lesson in play, ticked yet, in order.
     pub fn ticked(&self) -> &[bool] {
         self.queue.front().map_or(&[], |w| &w.ticked)
+    }
+
+    /// Each item of the lesson in play, left out yet, in order: its
+    /// action has no input (1545).
+    pub fn hidden(&self) -> &[bool] {
+        self.queue.front().map_or(&[], |w| &w.hidden)
     }
 
     /// Ticks the open lesson's item done by `done`, if it has one. When
@@ -790,6 +815,36 @@ mod tests {
         s.mark_open();
         assert!(s.tick(&mut c, DoneWhen::TurnEnded));
         assert!(!s.in_play());
+    }
+
+    /// An item whose key is unbound is left out and counts as done, so the
+    /// lesson closes on the others; a lesson with only such items never
+    /// opens (1545).
+    #[test]
+    fn an_item_whose_key_is_unbound_is_left_out() {
+        let first = TipTrigger::FirstBattleStart;
+        let hide = DoneWhen::Pressed(Action::GuideToggle);
+        let mut c = with(vec![
+            lesson("only", LessonLevel::Full, first, &[hide]),
+            lesson("keys", LessonLevel::Full, first, &[DoneWhen::OptionsOpened, hide]),
+        ]);
+        // Bound (the default keymap): both items, in the only lesson too.
+        let s = start(&c);
+        assert_eq!(s.waiting().collect::<Vec<_>>(), ["only", "keys"]);
+        assert_eq!(s.hidden(), [false]);
+        // Unbound: the lesson of it alone never queues; the other's item
+        // is left out, ticked.
+        c.keymap = crate::input::Keymap::new(
+            [(trpg_content::Chord::parse("Up").unwrap(), Action::CursorUp)],
+            trpg_content::RepeatDef::default(),
+        );
+        let mut s = start(&c);
+        assert_eq!(s.waiting().collect::<Vec<_>>(), ["keys"]);
+        assert_eq!((s.hidden(), s.ticked()), ([false, true].as_slice(), [false, true].as_slice()));
+        assert!(!s.has(hide));
+        s.mark_open();
+        assert!(s.tick(&mut c, DoneWhen::OptionsOpened));
+        assert!(c.game.campaign_lessons.contains("keys"));
     }
 
     /// A lesson whose items take no unit never leaves for what the units
