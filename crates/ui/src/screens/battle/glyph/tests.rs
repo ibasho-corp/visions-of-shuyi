@@ -1137,3 +1137,31 @@ fn the_element_mark_is_a_sprite_with_pictures_and_a_glyph_without() {
     assert_eq!(Some(drawn[0].image), c.game.content.images.id(sheet));
     assert_eq!(buf.get(10, 5).map(|c| c.glyph), Some(' '));
 }
+
+/// The trigger layer's guide (1538): a small box at the map's bottom left,
+/// just above the bar, its title highlighted over its rows.
+#[test]
+fn the_layer_guide_is_a_small_box_above_the_bar_at_the_maps_left() {
+    use crate::screens::battle::layer::LayerGuideView;
+    let mut title = StyledText::new();
+    title.push_key("RT").push_plain(" held");
+    let mut row = StyledText::new();
+    row.push_key("X").push_plain(" Characters' elements");
+    let guide = LayerGuideView {
+        title,
+        rows: vec![row],
+    };
+    let buf = painted(&quick(), |v| v.layer_guide = Some(guide));
+    let rows: Vec<String> = (HELP_BAR.y - 6..HELP_BAR.y)
+        .map(|y| cells(&buf, y, MAP_VIEW.x, 30).trim_end().to_owned())
+        .collect();
+    insta::assert_snapshot!("layer_guide", rows.join("\n"));
+    let p = &ctx().palette;
+    let at = |x, y| buf.get(MAP_VIEW.x + x, y).unwrap().fg;
+    assert_eq!(
+        at(5, HELP_BAR.y - 4),
+        p.get(UiColor::TextHighlight),
+        "the title"
+    );
+    assert_eq!(at(5, HELP_BAR.y - 3), p.get(UiColor::Text), "a row");
+}

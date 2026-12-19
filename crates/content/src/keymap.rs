@@ -376,7 +376,7 @@ mod tests {
             RightStickPress, RightTrigger, Select, South, Start, West,
         };
         let k = load_keymap().unwrap_or_default();
-        let design: PadKeys = [
+        let mut design: PadKeys = [
             // D-pad and left stick both move the cursor.
             (Action::CursorLeft, vec![DpadLeft, LeftStickLeft]),
             (Action::CursorDown, vec![DpadDown, LeftStickDown]),
@@ -404,8 +404,6 @@ mod tests {
             // the Playdate's crank and system menu, Toggle mount (1455).
             (Action::Menu, vec![]),
             (Action::ToggleMount, vec![]),
-            // The trigger layer's RT + X comes with ticket 1538.
-            (Action::OwnElements, vec![]),
             (Action::Select, vec![]),
             (Action::ConfirmEndTurn, vec![]),
             (Action::Debug, vec![]),
@@ -417,8 +415,15 @@ mod tests {
         ]
         .map(|(a, buttons)| (a, buttons.into_iter().map(ButtonChord::from).collect()))
         .into();
+        // The trigger layer (ticket 1538): the right trigger held, then the
+        // left face button.
+        let layer = ButtonChord::pair(RightTrigger, West);
+        design.insert(Action::OwnElements, layer.into_iter().collect());
         assert_eq!(design.len(), Action::ALL.len());
         assert_eq!(k.pad, design);
+        // The right trigger is the layer's: held, it makes the left face
+        // button switch the characters' elements; tapped, it zooms.
+        assert_eq!(k.layer_buttons, [RightTrigger]);
         // Stick thresholds: tunable, press above release.
         assert_eq!(
             k.stick,

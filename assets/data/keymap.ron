@@ -191,8 +191,11 @@
         "ToggleMount": [],
         // Pressing the right stick, a button nothing else had (ticket 1517).
         "GuideToggle": ["RightStickPress"],
-        // Its trigger layer (RT + X) comes with ticket 1538.
-        "OwnElements": [],
+        // The trigger layer (ticket 1538, docs/design/controls.md, The
+        // trigger layer): the right trigger held, then the left face
+        // button. RightTrigger is in `layer_buttons` below, so a tap of it
+        // alone still zooms, when it is let go.
+        "OwnElements": ["RightTrigger+West"],
     },
     // The Playdate's buttons (docs/design/playdate.md, Buttons and the
     // crank), in place of `pad` on a Playdate: the D-pad, A (East) and B
@@ -242,6 +245,11 @@
     // that starts a chord holds back its own action until its partner
     // comes, at most window_ms (or until it is let go). Tunable.
     chord: (window_ms: 80),
+    // The trigger layer (ticket 1538): a button here, held as long as you
+    // like, gives the buttons it is in a chord with (the `pad` table's
+    // "RightTrigger+West") the chord's action; tapped alone it gives its
+    // own (Zoom map) when it is let go.
+    layer_buttons: ["RightTrigger"],
     // A stick counts as a held direction once pushed press_percent of the
     // way, and stops below release_percent (lower, so a stick resting near
     // the edge doesn't flicker). Tunable.

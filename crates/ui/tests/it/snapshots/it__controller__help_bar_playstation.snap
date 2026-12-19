@@ -1,6 +1,6 @@
 ---
-source: crates/ui/tests/controller.rs
+source: crates/ui/tests/it/controller.rs
 expression: "rows(PadKind::PlayStation)"
 ---
-□ danger zone: OFF · Create auto-end: OFF
+□ danger zone: OFF · R2+□ elements: ENEMIES · Create auto-end: OFF
 ✕ select · △ info · R1 next unit · L2 rewind · ◯ menu · Options end turn

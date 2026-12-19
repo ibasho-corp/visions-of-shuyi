@@ -24,6 +24,7 @@ use shuyi_ui::text::StyledText;
 use trpg_core::{Element, Phase};
 
 use super::banner::BannerKind;
+use super::layer::LayerGuideView;
 use super::layout::{
     HELP_BAR, HELP_ROW, MAP_VIEW, SIDE_PANEL, map_boxes, side_panel, side_panel_down,
 };
@@ -131,7 +132,35 @@ pub fn paint(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
     if let Some(tip) = &view.tip {
         tip_box::glyph::paint(ctx, tip, buf);
     }
+    if let Some(guide) = &view.layer_guide {
+        paint_layer_guide(ctx, guide, buf);
+    }
     paint_bar(ctx, view, buf);
+}
+
+/// The trigger layer's guide (1538): its title and its rows in a small
+/// box at the map's bottom left, just above the help bar, under the
+/// toggles' row that names the layer's toggles.
+fn paint_layer_guide(ctx: &Ctx, guide: &LayerGuideView, buf: &mut GlyphBuffer) {
+    let lines: Vec<(StyledText, UiColor)> =
+        core::iter::once((guide.title.clone(), UiColor::TextHighlight))
+            .chain(guide.rows.iter().map(|r| (r.clone(), UiColor::Text)))
+            .collect();
+    let (w, h) = dialog_size("", &lines, buf.widths());
+    let area = map_boxes(ctx);
+    let top = HELP_BAR.y - h;
+    let c = |u| ctx.palette.get(u);
+    let look = PanelLook::new(BoxStyle::Single, c(UiColor::Text), c(UiColor::PanelBg))
+        .with_border(c(UiColor::PanelBorder));
+    let look = frames::framed(ctx, frames::PANEL, look);
+    paint_text_box(
+        ctx,
+        buf,
+        (Rect::new(area.x, top, w, h), top),
+        "",
+        &lines,
+        &look,
+    );
 }
 
 /// Whether `lesson`'s box goes against the bottom edge of the map view:

@@ -666,9 +666,12 @@
     "battle.status.zoom_x4": "{ZoomMap} zoom: 4×",
     "battle.status.danger_on": "{DangerZone} danger zone: ON",
     "battle.status.danger_off": "{DangerZone} danger zone: OFF",
-    "battle.status.own_elements_off": "{OwnElements} elements: OFF",
-    "battle.status.own_elements_enemies": "{OwnElements} elements: ENEMIES",
-    "battle.status.own_elements_all": "{OwnElements} elements: ALL",
+    "battle.status.own_elements_off": "{keys} elements: OFF",
+    "battle.status.own_elements_enemies": "{keys} elements: ENEMIES",
+    "battle.status.own_elements_all": "{keys} elements: ALL",
+    // The trigger layer's guide (1538), over its rows: what each button
+    // does while the layer's button is held. {button} is that button.
+    "battle.layer.title": "{button} held",
     "battle.status.auto_end_on": "{ToggleAutoEnd} auto-end: ON",
     "battle.status.auto_end_off": "{ToggleAutoEnd} auto-end: OFF",
     "battle.toast.auto_end_on": "Auto-end: ON",
