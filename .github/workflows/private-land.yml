@@ -49,6 +49,11 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  # A runner's network blip fails no download (ticket 1543, at the
+  # engine's values): cargo's waits grow to 10 s, so 40 tries outlast a
+  # few minutes; rustup's manifest goes through scripts/install-rust.sh.
+  CARGO_NET_RETRY: 40
+  RUSTUP_MAX_RETRIES: 10
   ASSETS: ibasho-corp/visions-of-shuyi-assets
 
 jobs:
@@ -183,7 +188,7 @@ jobs:
           a switch -q -c main FETCH_HEAD
           sudo apt-get update -q || echo "::warning::apt-get update failed for some source; installing from the lists it refreshed"
           sudo apt-get install -y -q libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
-          rustup show > /dev/null
+          bash scripts/install-rust.sh > /dev/null
           if cargo xtask tileset-import --check; then
             echo "packed=false" >> "$GITHUB_OUTPUT"
             exit 0

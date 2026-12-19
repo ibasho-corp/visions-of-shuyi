@@ -1,6 +1,6 @@
 name: Rust toolchain
 description: >-
-  Installs the toolchain rust-toolchain.toml pins (`rustup show`), then
+  Installs the toolchain rust-toolchain.toml pins (`scripts/install-rust.sh`, which retries a network blip), then
   moves aside every other toolchain the runner image came with, so
   Swatinem/rust-cache's key hashes the pinned toolchain alone. rust-cache
   hashes every installed toolchain's version into its key, and the images
@@ -18,7 +18,7 @@ runs:
     - name: Keep only the pinned toolchain
       shell: bash
       run: |
-        rustup show
+        bash scripts/install-rust.sh
         active=$(rustup show active-toolchain | cut -d' ' -f1)
         home=$(rustup show home)
         if command -v cygpath > /dev/null; then home=$(cygpath -u "$home"); fi

@@ -6,7 +6,10 @@
 //!   request's caches never evict `main`'s (10.52 GB against the 10 GB cap);
 //! - the workflows `changes.yml` counts as docs ([`LIGHT`]) are called by
 //!   no pull-request workflow, so a change to one can't break a pull
-//!   request's checks.
+//!   request's checks;
+//! - a workflow that runs cargo or rustup retries a network blip
+//!   ([`NET_RETRIES`]), and installs Rust and makes every rustup download
+//!   through [`INSTALL_RUST`] (ticket 1543).
 
 use std::collections::BTreeSet;
 
@@ -269,9 +272,322 @@ pub fn apt_updates_without_fallback(file: &str, text: &str) -> Vec<String> {
     problems
 }
 
+/// The retries a workflow that runs cargo or rustup sets at its top `env:`,
+/// at the engine's values (ticket 1543, engine ticket 4226): cargo's waits
+/// grow to 10 s, so 40 tries outlast a few minutes without a network.
+pub const NET_RETRIES: &[(&str, u32)] = &[("CARGO_NET_RETRY", 40), ("RUSTUP_MAX_RETRIES", 10)];
+
+/// The script that installs Rust and makes every other rustup download,
+/// trying again over a few minutes (ticket 1543).
+pub const INSTALL_RUST: &str = "scripts/install-rust.sh";
+
+/// The shell commands of one line, each its words: the line's code without
+/// a `- `, a `run:` and quoted text, cut at `( ) | ; & ! { } < >` and
+/// backticks, with `if`, `then` and the like and `NAME=value` before a
+/// command skipped. Prose cut at a `(` can read as a command; quoted
+/// messages and comments can't.
+fn shell_commands(line: &str) -> Vec<Vec<String>> {
+    let code = uncomment(line).trim().trim_start_matches("- ");
+    let code = code.strip_prefix("run:").unwrap_or(code);
+    let mut plain = String::new();
+    let mut quote = None;
+    for c in code.chars() {
+        match quote {
+            Some(q) if c == q => quote = None,
+            Some(_) => {}
+            None if c == '"' || c == '\'' => quote = Some(c),
+            None if "()|;&!{}<>`".contains(c) => plain.push_str(" ; "),
+            None => plain.push(c),
+        }
+    }
+    let mut commands: Vec<Vec<String>> = Vec::new();
+    let mut start = true;
+    for word in plain.split_whitespace() {
+        if word == ";" {
+            start = true;
+        } else if start {
+            let keyword = matches!(
+                word,
+                "if" | "then" | "do" | "else" | "elif" | "while" | "until" | "time" | "exec"
+            );
+            let assignment = word.contains('=') && !word.starts_with('-');
+            if !(keyword || assignment) {
+                commands.push(vec![word.to_string()]);
+                start = false;
+            }
+        } else if let Some(command) = commands.last_mut() {
+            command.push(word.to_string());
+        }
+    }
+    commands
+}
+
+/// What a command does with Rust: installs the pinned Rust through
+/// [`INSTALL_RUST`], downloads with rustup outside it, or only runs cargo
+/// or rustup.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Rust {
+    Install,
+    BareDownload,
+    Runs,
+}
+
+fn rust_use(command: &[String]) -> Option<Rust> {
+    if let Some(at) = command.iter().position(|w| w.ends_with(INSTALL_RUST)) {
+        let rest: Vec<&str> = command[at + 1..].iter().map(String::as_str).collect();
+        return Some(match rest.as_slice() {
+            [] | ["toolchain", "install", ..] => Rust::Install,
+            _ => Rust::Runs,
+        });
+    }
+    match command[0].as_str() {
+        "cargo" | "rustc" => Some(Rust::Runs),
+        "rustup" => {
+            let words: Vec<&str> = command[1..]
+                .iter()
+                .map(String::as_str)
+                .filter(|w| !w.starts_with('-'))
+                .collect();
+            let download = matches!(
+                words.as_slice(),
+                ["install" | "update", ..]
+                    | ["toolchain" | "target", "install" | "add", ..]
+                    | ["component", "add", ..]
+                    | ["show"]
+            );
+            Some(if download {
+                Rust::BareDownload
+            } else {
+                Rust::Runs
+            })
+        }
+        _ => None,
+    }
+}
+
+/// Each line of `text` that uses Rust, with its line number from 1: the
+/// rust-toolchain action counts as an install.
+fn rust_lines(text: &str) -> Vec<(usize, Rust)> {
+    let mut out = Vec::new();
+    for (at, line) in text.lines().enumerate() {
+        let code = uncomment(line).trim().trim_start_matches("- ");
+        if code.trim_end_matches('/') == "uses: ./.github/actions/rust-toolchain" {
+            out.push((at + 1, Rust::Install));
+            continue;
+        }
+        out.extend(
+            shell_commands(line)
+                .iter()
+                .filter_map(|c| rust_use(c))
+                .map(|r| (at + 1, r)),
+        );
+    }
+    out
+}
+
+/// The rustup downloads of `text` (a workflow or an action, `file`) that
+/// don't go through [`INSTALL_RUST`], one line each (ticket 1543): rustup
+/// fetches a channel's manifest once, with no retry.
+pub fn bare_rustup_downloads(file: &str, text: &str) -> Vec<String> {
+    rust_lines(text)
+        .into_iter()
+        .filter(|(_, r)| *r == Rust::BareDownload)
+        .map(|(line, _)| {
+            format!(
+                "{file}:{line}: a rustup download outside `bash {INSTALL_RUST}`: a network \
+                 blip fails it (ticket 1543)"
+            )
+        })
+        .collect()
+}
+
+/// What breaks the network-retry rules in the workflow `file` with text
+/// `text` (ticket 1543): one that runs cargo or rustup without both
+/// [`NET_RETRIES`] at its top `env:`, and a job whose first use of cargo
+/// or rustup comes before it installs the pinned Rust through
+/// [`INSTALL_RUST`] (rustup's proxy would download it unretried).
+pub fn net_retry_problems(file: &str, text: &str) -> Vec<String> {
+    let mut problems = Vec::new();
+    if rust_lines(text).is_empty() {
+        return problems;
+    }
+    let env = block(text, "env");
+    for (name, least) in NET_RETRIES {
+        let value = env.iter().find_map(|l| {
+            let (key, value) = uncomment(l).trim().split_once(':')?;
+            (key == *name).then(|| {
+                value
+                    .trim()
+                    .trim_matches('"')
+                    .trim_matches('\'')
+                    .parse::<u32>()
+            })
+        });
+        if !matches!(value, Some(Ok(v)) if v >= *least) {
+            problems.push(format!(
+                "{file}: runs cargo or rustup without `{name}: {least}` (or more) at its top \
+                 `env:` (ticket 1543)"
+            ));
+        }
+    }
+    // The jobs: keys at indent 2 under the top-level `jobs:`.
+    let lines: Vec<&str> = text.lines().collect();
+    let mut jobs: Vec<(&str, usize, usize)> = Vec::new();
+    let mut inside = false;
+    for (at, line) in lines.iter().enumerate() {
+        let code = uncomment(line);
+        if code.trim().is_empty() {
+            continue;
+        }
+        if !line.starts_with(' ') {
+            inside = code.trim_end() == "jobs:";
+            if let Some(job) = jobs.last_mut() {
+                job.2 = job.2.min(at);
+            }
+            continue;
+        }
+        if inside && indent(code) == 2 {
+            if let Some(job) = jobs.last_mut() {
+                job.2 = at;
+            }
+            jobs.push((code.trim().trim_end_matches(':'), at, lines.len()));
+        }
+    }
+    for (job, from, to) in jobs {
+        let first = rust_lines(&lines[from..to].join("\n"))
+            .into_iter()
+            .find(|(_, r)| *r != Rust::BareDownload);
+        if let Some((line, Rust::Runs)) = first {
+            problems.push(format!(
+                "{file}:{}: job `{job}` runs cargo or rustup before `bash {INSTALL_RUST}` (or \
+                 the rust-toolchain action) installs the pinned Rust (ticket 1543)",
+                from + line
+            ));
+        }
+    }
+    problems
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const RETRYING: &str = "name: Made up
+
+on:
+  push:
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_NET_RETRY: 40
+  RUSTUP_MAX_RETRIES: \"10\"
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo \"no cargo (cargo xtask) here\" # cargo test
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@abc # v1
+      - uses: ./.github/actions/rust-toolchain
+      - run: bash scripts/install-rust.sh target add thumbv7em-none-eabihf
+      - run: |
+          version=$(cargo metadata --format-version 1)
+          rustup show active-toolchain > /dev/null
+  web:
+    runs-on: windows-latest
+    steps:
+      - run: bash scripts/install-rust.sh
+      - run: if cargo test; then rustup toolchain list; fi
+";
+
+    #[test]
+    fn a_workflow_that_retries_and_installs_through_the_script_passes() {
+        assert_eq!(net_retry_problems("x.yml", RETRYING), Vec::<String>::new());
+        assert_eq!(
+            bare_rustup_downloads("x.yml", RETRYING),
+            Vec::<String>::new()
+        );
+        // A workflow with no cargo needs no retries.
+        let no_rust = "on: push\njobs:\n  a:\n    steps:\n      - run: echo cargo\n      - uses: taiki-e/install-action@abc\n        with:\n          tool: cargo-about\n";
+        assert_eq!(net_retry_problems("y.yml", no_rust), Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_workflow_without_the_retries_fails() {
+        let without = RETRYING.replace("  CARGO_NET_RETRY: 40\n", "");
+        let problems = net_retry_problems("x.yml", &without);
+        assert_eq!(problems.len(), 1, "{problems:#?}");
+        assert!(problems[0].contains("`CARGO_NET_RETRY: 40`"));
+        let fewer = RETRYING.replace("\"10\"", "3");
+        assert!(net_retry_problems("x.yml", &fewer)[0].contains("RUSTUP_MAX_RETRIES"));
+        // In a job's `env:`, not the top one.
+        let in_job = without.replace(
+            "    runs-on: windows-latest\n",
+            "    runs-on: windows-latest\n    env:\n      CARGO_NET_RETRY: 40\n",
+        );
+        assert_eq!(net_retry_problems("x.yml", &in_job).len(), 1);
+    }
+
+    #[test]
+    fn a_bare_rustup_download_fails() {
+        let bare = RETRYING
+            .replace(
+                "bash scripts/install-rust.sh target add",
+                "rustup target add",
+            )
+            .replace("rustup toolchain list", "rustup component add llvm-tools")
+            .replace(
+                "      - run: bash scripts/install-rust.sh\n",
+                "      - run: rustup show > /dev/null\n",
+            );
+        let problems = bare_rustup_downloads("x.yml", &bare);
+        assert_eq!(problems.len(), 3, "{problems:#?}");
+        for (problem, line) in problems.iter().zip([21, 28, 29]) {
+            assert!(
+                problem.starts_with(&format!("x.yml:{line}: a rustup download")),
+                "{problem}"
+            );
+        }
+        // And the web job now runs cargo with no install before it.
+        let problems = net_retry_problems("x.yml", &bare);
+        assert_eq!(problems.len(), 1, "{problems:#?}");
+        assert!(
+            problems[0].starts_with("x.yml:29: job `web` runs cargo"),
+            "{}",
+            problems[0]
+        );
+        for (line, download) in [
+            ("rustup toolchain install --no-self-update", true),
+            ("rustup update stable", true),
+            ("rustup show home", false),
+            ("rustup toolchain list --quiet", false),
+            ("curl -sSf https://sh.rustup.rs | sh -s -- -y", false),
+        ] {
+            assert_eq!(
+                bare_rustup_downloads("a", line).len(),
+                usize::from(download),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_job_running_cargo_before_the_install_fails() {
+        let late = RETRYING.replace(
+            "      - uses: ./.github/actions/rust-toolchain\n      - run: bash scripts/install-rust.sh target add thumbv7em-none-eabihf\n",
+            "      - run: bash scripts/install-rust.sh target add thumbv7em-none-eabihf\n      - uses: ./.github/actions/rust-toolchain\n",
+        );
+        let problems = net_retry_problems("x.yml", &late);
+        assert_eq!(problems.len(), 1, "{problems:#?}");
+        assert!(
+            problems[0].starts_with("x.yml:20: job `build`"),
+            "{}",
+            problems[0]
+        );
+    }
 
     const CACHED: &str = "name: Made up
 

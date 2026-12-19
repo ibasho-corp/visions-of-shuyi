@@ -5,10 +5,10 @@ type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-19
 ---
 
 # 1543 — The game's CI outlasts a runner's network blip
@@ -77,14 +77,14 @@ Expected size (ADR-0092): about **120 lines**: the script ~40, the guard
 
 ## Acceptance criteria
 
-- [ ] Every workflow that runs cargo or rustup sets `CARGO_NET_RETRY` and
+- [x] Every workflow that runs cargo or rustup sets `CARGO_NET_RETRY` and
       `RUSTUP_MAX_RETRIES`.
-- [ ] Every job installs the pinned Rust, and makes every other rustup
+- [x] Every job installs the pinned Rust, and makes every other rustup
       download, through the retrying script.
-- [ ] Guard: a test fails on a workflow without the retries or with a
+- [x] Guard: a test fails on a workflow without the retries or with a
       bare rustup download, and passes on the repository.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -95,5 +95,29 @@ Expected size (ADR-0092): about **120 lines**: the script ~40, the guard
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- `scripts/install-rust.sh`: the engine's script at the pin (`702605f1`),
+  word for word but for its comment: `rustup toolchain install` (or the
+  rustup command it is given), tried again after 15, 30 and six times 60
+  seconds.
+- Every workflow that runs cargo or rustup (12) sets `CARGO_NET_RETRY: 40`
+  and `RUSTUP_MAX_RETRIES: 10` at its top `env:`; `long-run.yml` and
+  `security.yml` got a top `env:` for it.
+- The rust-toolchain action, and every bare `rustup show`, `rustup
+  toolchain install`, `rustup target add` and `rustup component add` in
+  the workflows, now run the script. `security.yml`'s `machete` job ran
+  `cargo machete` with no install at all (rustup's proxy downloaded the
+  pinned Rust unretried); it runs the script first now.
+- Guard (`ci_rules.rs`, test `every_rustup_download_in_ci_retries`):
+  `net_retry_problems` fails a workflow that runs cargo or rustup without
+  both retries, or a job whose first cargo or rustup command comes before
+  the install (the engine's rule 8); `bare_rustup_downloads` fails a
+  rustup download outside the script in a workflow or an action. Commands
+  are read per line with quoted text and comments dropped, so a message
+  naming `cargo xtask` doesn't count.
+- Deviation: the old `rustup toolchain install --no-self-update` calls
+  now run the script's plain `rustup toolchain install`, as the engine's
+  do.
+
+GDD: no system change.
+
+Nothing for the playtest: CI only.
