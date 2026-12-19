@@ -30,12 +30,11 @@ pub fn paint(ctx: &Ctx, touches: &[TouchView], grid: &Grid, buf: &mut GlyphBuffe
             continue;
         };
         let book = &sheet.book;
-        let (row, frame) = match touch.frame {
-            Some(frame) => (0, Some(frame)),
-            None => {
-                let row = take(touch.pos.x, touch.pos.y, book.clips.len());
-                (row, book.frame_at(row, touch.ms))
-            }
+        let (row, frame) = if let Some(frame) = touch.frame {
+            (0, Some(frame))
+        } else {
+            let row = take(touch.pos.x, touch.pos.y, book.clips.len());
+            (row, book.frame_at(row, touch.ms))
         };
         let Some(frame) = frame else {
             continue;

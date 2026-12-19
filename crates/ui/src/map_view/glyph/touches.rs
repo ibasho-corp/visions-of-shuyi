@@ -44,14 +44,13 @@ pub fn marks(ctx: &Ctx, touch: &TouchView, (scene, grid): (&MapScene, &Grid)) ->
         return Vec::new();
     };
     let book = &sheet.book;
-    let (frame, part) = match touch.frame {
-        Some(frame) => (frame, 0.0),
-        None => {
-            let length = book.length_ms(0).max(1);
-            #[allow(clippy::cast_precision_loss)] // a few seconds
-            let part = touch.ms as f32 / length as f32;
-            (book.frame_at(0, touch.ms).unwrap_or(0), part)
-        }
+    let (frame, part) = if let Some(frame) = touch.frame {
+        (frame, 0.0)
+    } else {
+        let length = book.length_ms(0).max(1);
+        #[allow(clippy::cast_precision_loss)] // a few seconds
+        let part = touch.ms as f32 / length as f32;
+        (book.frame_at(0, touch.ms).unwrap_or(0), part)
     };
     let brightness = 1.0 - part * (1.0 - MARK_GONE);
     let stood_on = scene.units.iter().any(|u| u.pos == touch.pos);

@@ -202,7 +202,7 @@ fn a_heal_plays_its_crosses_as_its_number_shows() {
     // Still playing once its number has gone (0.6 s), all 12 frames of
     // 90 ms of it.
     screen.effects.tick(0.75, false);
-    assert!(screen.effects.popups.is_empty());
+    assert_eq!(screen.effects.popups, []);
     let late = screen.touches(h.game().ctx());
     assert_eq!(late.iter().map(|t| t.ms).collect::<Vec<_>>(), [1000]);
     // Then gone.
@@ -212,7 +212,7 @@ fn a_heal_plays_its_crosses_as_its_number_shows() {
 }
 
 /// The lord at (6, 2) with `exp` EXP attacks the brigand at (8, 2) from
-/// (7, 2) (progress_tests' skirmish).
+/// (7, 2) (the skirmish of `progress_tests`).
 fn skirmish(exp: u32) -> BattleState {
     let c = ctx();
     let (map, mut units) = quick_units(&c);

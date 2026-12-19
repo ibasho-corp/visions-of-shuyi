@@ -559,7 +559,7 @@ impl Progress {
         let at = self.timings.exp_fill * to_next as f32 / p.gained as f32;
         let since = self.t - at;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // at least 0
-        (since >= 0.0).then(|| (p.unit, (since * 1000.0) as u64))
+        (since >= 0.0).then_some((p.unit, (since * 1000.0) as u64))
     }
 
     /// The EXP page `p`'s shown EXP `t` seconds into it.

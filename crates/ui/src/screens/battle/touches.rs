@@ -22,6 +22,7 @@ use trpg_core::Pos;
 
 use super::BattleScreen;
 use super::effects::{Blow, Stepped};
+use super::progress::Progress;
 use crate::map_view::scene::{TouchKind, TouchView};
 use crate::screen::{Ctx, IdleMotion};
 
@@ -73,7 +74,7 @@ impl BattleScreen {
             let list = (TouchKind::Heal, table.map.heal.as_slice());
             shown.extend(playing(table, list, pos, ms(t)));
         }
-        let leveled = self.progress.as_ref().and_then(|p| p.leveled_ms());
+        let leveled = self.progress.as_ref().and_then(Progress::leveled_ms);
         let leveled = leveled.and_then(|(id, ms)| Some((self.state.unit(id)?.pos, ms)));
         if let Some((pos, since)) = leveled {
             let list = (TouchKind::LevelUp, table.map.level_up.as_slice());
