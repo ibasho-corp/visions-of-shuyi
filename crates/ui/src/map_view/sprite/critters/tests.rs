@@ -60,7 +60,7 @@ fn items(c: &Ctx, critters: &[CritterView]) -> Vec<Item> {
     let mut buf = blank();
     let skin = MapSkin::sprite(c.game.content.tilesets["test_auto"].clone());
     let over = MapOver {
-        drift: None,
+        drifts: &[],
         touches: &[],
         reactions: &[],
         critters,
@@ -170,7 +170,7 @@ fn the_critters_on_the_sprite_skin_snapshot() {
     scene.push_unit(brigand(p(1, 1)));
     let skin = MapSkin::sprite(c.game.content.tilesets["test_auto"].clone());
     let over = MapOver {
-        drift: None,
+        drifts: &[],
         touches: &[],
         reactions: &[],
         critters: &critters,
@@ -194,7 +194,7 @@ fn the_picture_looks_critters_are_sprites_only() {
         let mut buf = blank();
         let skin = MapSkin::sprite(c.game.content.tilesets["test_auto"].clone());
         let over = MapOver {
-            drift: None,
+            drifts: &[],
             touches: &[],
             reactions: &[],
             critters,

@@ -184,6 +184,9 @@ pub struct Shuyi {
     /// "Thanks for playing" and "Export save?", and the title has no Load
     /// Game.
     pub demo: bool,
+    /// Whose screen this game's frame is: the player's, or a picture in
+    /// another game's.
+    pub staging: Staging,
     /// Whether a key's name in a hint is drawn as a key cap (ticket 0254,
     /// [`key_caps`](GameData::key_caps)): on in the game. The test
     /// harness turns them off, so a test of what a hint says reads its
@@ -207,6 +210,19 @@ pub struct Shuyi {
     pub cursor_at: core::cell::Cell<((i32, i32), f64)>,
 }
 
+/// Whose screen a game's frame is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Staging {
+    /// The player's own (the default).
+    #[default]
+    Players,
+    /// A picture in another game's screen (Guides' pictures,
+    /// `screens::battle::guides::picture`): its frame is copied into the
+    /// player's, so a picture its skins paint takes a name of its own
+    /// there.
+    Picture,
+}
+
 impl Shuyi {
     /// This game's part of a new context over `content`: no campaign, the
     /// default map skin at a new player's zoom, a placeholder lead.
@@ -226,6 +242,7 @@ impl Shuyi {
             lessons: Lessons::Off,
             lead: LeadProfile::new(DEFAULT_NAME, LeadGender::Male),
             demo: trpg_content::bundle::is_demo(),
+            staging: Staging::Players,
             key_caps: true,
             ambience: crate::ambience::AmbiencePlayer::default(),
             windows_framed: core::cell::Cell::new(true),

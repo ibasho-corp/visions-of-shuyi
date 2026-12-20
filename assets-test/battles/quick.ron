@@ -71,9 +71,10 @@
     seed: 1,
     // The place's sound bed under the music (ticket 1332).
     ambience: "meadow",
-    // What drifts over the map (ticket 1316): the test effect, so the
-    // picture look shows one without the bought art.
-    effect: "test_drift",
+    // What drifts over the map, bottom first (tickets 1316, 1550): the
+    // test effects, shade on the ground under falling specks, so the
+    // picture look shows two without the bought art.
+    effects: ["test_shade", "test_drift"],
     // The creatures on its plain (ticket 1547): a test battle names one.
     critters: {"rabbit": 1},
 )

@@ -1,0 +1,19 @@
+// Test shade the game makes itself, like the game's cloud shadows (ticket
+// 1550): two puffs, with no picture. A loop of 4 frames of 32×32 px at 2
+// frames a second. Named by no battle file: the skin's tests paint it.
+(
+    frame_px: (32, 32),
+    frames: 4,
+    fps: 2,
+    ground: true,
+    motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+    clouds: (
+        ink: (20, 24, 38),
+        alpha: 62,
+        threshold: 0.5,
+        puffs: [
+            (8.0, 8.0, 5.0, 1, 0.0, 0.0, 1, 0.0),
+            (22.0, 20.0, 4.0, 1, 0.0, 2.0, 1, 0.0),
+        ],
+    ),
+)

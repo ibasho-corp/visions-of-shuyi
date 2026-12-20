@@ -732,7 +732,7 @@ fn the_help_line_fits_on_every_pad() {
 /// A launch of a build that has the pictures: the generated test
 /// tileset stands in for the bought art's (`GAME_TILESET`). `storage` is
 /// the last launch's, if any.
-fn launch_with_pictures(storage: Option<Box<dyn Storage>>) -> Harness {
+pub(crate) fn launch_with_pictures(storage: Option<Box<dyn Storage>>) -> Harness {
     let mut ctx = Ctx::embedded().unwrap_or_else(|e| panic!("content: {e}"));
     ctx.debug_tools = true;
     let mut tileset = ctx.game.content.tilesets[TEST_UNITS_TILESET].clone();

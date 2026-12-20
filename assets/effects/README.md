@@ -1,21 +1,26 @@
 # Effects over the battle map (`.ron`)
 
 What drifts over the battle map (ticket 1316, `docs/design/look-and-feel.md`,
-*Moving tiles and effects*): petals, leaves, snow, ash, fireflies. Each is
-a **drawn loop**: a sheet of frames an artist drew, every frame a seamless
-picture that tiles in every direction, played at the art's own speed and
-laid over the whole map. The game draws none of its pixels (ADR-0038).
+*Moving tiles and effects*): petals, leaves, snow, ash, fireflies, cloud
+shadows. Each but the last is a **drawn loop**: a sheet of frames an
+artist drew, every frame a seamless picture that tiles in every
+direction, played at the art's own speed and laid over the whole map. The
+game draws none of its pixels (ADR-0038). The cloud shadows are the one
+effect the game makes itself (*Made by the game*, below).
 Loaded and checked by `trpg_content::effect` into `Content::effects`, by
 id (the file's name). Look data only: no rule reads it.
 
-A battle file names its effect, written bare: `effect: "leaves_summer"`
-(`assets/battles/README.md`). Talk scenes, camp and the world map show
-none (0096: the battle map only).
+A battle file names its effects in a list, bottom first: `effects:
+["cloud_shadows", "leaves_autumn"]` (`assets/battles/README.md`, ticket
+1550). Talk scenes, camp and the world map show none (0096: the battle
+map only).
 
 The pictures are bought art (ByteWright's *Weather Overlays*,
 `THIRD_PARTY_ASSETS.md`): they are in the private assets,
 `assets-private/game/effects/<id>.png` (ADR-0040), while these files are
-public. A build without the pictures loads the files and draws nothing.
+public. A build without the pictures loads the files and draws none of
+those effects. The cloud shadows have no picture, so every build draws
+them.
 
 ## Format
 
@@ -29,6 +34,7 @@ public. A build without the pictures loads the files and draws nothing.
     frames: 96,                         // frames in the loop
     fps: 12,                            // frames a second: the art's own speed
     glows: false,                       // optional: true for a light of its own (fireflies), never shaded by the map's light
+    ground: false,                      // optional: true for shade on the ground, which Options can keep off the units
     motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
 )
 ```
@@ -43,17 +49,69 @@ public. A build without the pictures loads the files and draws nothing.
 - A pack's `"blend": "add"` (fireflies, embers) is drawn like the others,
   over what is under it, with `glows: true`: the engine's sprites have no
   adding blend.
+- `ground: true` marks shade on the ground (the cloud shadows). With
+  Options' *Cloud shade on units* off, such an effect is painted under
+  the units instead of over them (`docs/design/options.md`).
+
+### Made by the game
+
+The cloud shadows (tickets 1521 and 1550, ADR-0147) have no sheet. Their
+file holds `clouds` in place of `image` and `columns`, and the game works
+each frame out while it runs (`trpg_content::effect::clouds`):
+
+```ron
+(
+    frame_px: (256, 256),
+    frames: 256,
+    fps: 8,
+    ground: true,
+    motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+    clouds: (
+        ink: (20, 24, 38),   // the shade's colour: red, green, blue
+        alpha: 62,           // its darkness, of 255
+        threshold: 0.55,     // where the puffs' field counts as shade
+        puffs: [             // every puff of every cloud
+            // (x, y, radius, swells a loop, the swell's phase,
+            //  how far it wanders, wanders a loop, the wander's phase)
+            (112.1, 15.2, 14.0, 2, 0.0087, 5.81, 2, 1.47),
+        ],
+    ),
+)
+```
+
+- Each cloud is a cluster of soft round puffs. A pixel is in shade where
+  the puffs' fields (`e^(-d²/r²)` each, `d` the distance to the puff's
+  middle, `r` its radius) add up to `threshold` or more. The whole sky
+  drifts right one frame's width a loop; each puff's radius swells and
+  shrinks by 22 % and its middle wanders, on cycles that divide the loop,
+  so the loop is seamless. Distances wrap at the frame's sides, so a
+  frame tiles.
+- An effect has `image` or `clouds`, never both. A battle names at most
+  one effect the game makes.
+- `cloud_shadows.ron` is written whole by `python
+  tools/effects/cloud_shadows.py` (needs numpy): change the look's
+  numbers there and run it, never the puffs by hand. `--sheet <png>`
+  also draws the 256 frames as a sheet to compare by eye; never commit
+  that picture (ADR-0146).
+- The sprite skin paints the frame into one picture
+  (`crates/ui/src/map_view/sprite/drift/made.rs`), made again only when
+  the loop steps to its next frame: about 0.3 ms, 8 times a second.
 
 ## How it is drawn
 
 On the **picture look** at the `Full` tier only (`ctx.platform.graphics`),
 over the terrain and the units and under the cursor, the threat arrows,
-the menus and the panels. The loop is laid from the map's top-left
-corner, so it moves with the map as the view scrolls. Each battle starts
-at its own point of the loop and shifts the tiling by its own amount,
-from the battle's `seed` (`Effect::placed`, a pure function of the seed
-and the time). With idle motion off it holds its frame at time 0. In the
-map's light unless it glows. The glyph look shows none.
+the menus and the panels; a battle's effects in its list's order, bottom
+first. A `ground` effect the player keeps off the units is painted
+before them instead: over the terrain, the move and attack tiles and the
+trees, under the path line and the units. The loop is laid from the
+map's top-left corner, so it moves with the map as the view scrolls. Each
+battle starts each of its effects at its own point of the loop and shifts
+the tiling by its own amount, from a seed made of the battle's id and the
+effect's (`drift::seed_of`; `Effect::placed` is a pure function of the
+seed and the time), so two effects on one map don't line up. With idle
+motion off it holds its frame at time 0. In the map's light unless it
+glows. The glyph look shows none.
 
 ## The effects
 
@@ -65,10 +123,12 @@ map's light unless it glows. The glyph look shows none.
 | `snow_light` | Light snow | `overlays/snow_and_cold/snow_light_16px` |
 | `ash` | Falling ash | `overlays/snow_and_cold/ash_16px` |
 | `fireflies` | Fireflies (glow) | `overlays/ambient/fireflies_16px` |
+| `cloud_shadows` | Cloud shadows (ground shade) | none: made by the game |
 
 Which map gets which, and how dense, is each chapter's (1362 and the
-tickets after it). The test effect, `test_drift`, is in
-`assets-test/effects/`.
+tickets after it). The test effects are in `assets-test/effects/`:
+`test_drift`, `test_shade` (ground shade from a sheet) and `test_clouds`
+(made by the game).
 
 ## Bursts
 

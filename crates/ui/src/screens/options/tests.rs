@@ -60,20 +60,22 @@ fn unsaved(c: &Ctx) -> bool {
 fn game_mode_and_tutorial_show_only_with_a_campaign() {
     let mut c = ctx();
     let rows = shown_rows(&c);
-    assert_eq!(rows.len(), Row::ALL.len() - 6);
+    assert_eq!(rows.len(), Row::ALL.len() - 7);
     assert!(!rows.contains(&Row::GameMode) && !rows.contains(&Row::Tutorial));
     c.game.campaign_mode = Some(GameMode::Casual);
     c.game.campaign_tutorial = Some(TutorialLevel::Full);
     let without_pictures: Vec<Row> = pc_rows()
         .into_iter()
         .filter(|&r| r != Row::MapLook && r != Row::MapZoom && r != Row::WindowLook)
+        // No pictures, no cloud shadows to keep off the units (1550).
+        .filter(|&r| r != Row::CloudShade)
         .collect();
     assert_eq!(shown_rows(&c), without_pictures);
     // Map zoom shows under a skin that can zoom (a debug tool's), even
     // without the game's pictures; not under one that can't.
     let with_zoom: Vec<Row> = pc_rows()
         .into_iter()
-        .filter(|&r| r != Row::MapLook && r != Row::WindowLook)
+        .filter(|&r| r != Row::MapLook && r != Row::WindowLook && r != Row::CloudShade)
         .collect();
     c.set_map_skin(crate::map_view::skin_named(&c.game.content, "sprite").unwrap());
     assert_eq!(shown_rows(&c), with_zoom);
@@ -292,6 +294,10 @@ fn every_setting_row_changes_its_own_setting() {
                 s.game.own_elements != before.game.own_elements,
             ),
             (
+                Row::CloudShade,
+                s.game.cloud_shade != before.game.cloud_shade,
+            ),
+            (
                 Row::PortraitStyle,
                 s.game.portrait_style != before.game.portrait_style,
             ),
@@ -360,6 +366,7 @@ fn rows_show_their_values() {
             "Slab*",
             "Eyes*",
             "Enemies only*",
+            "On*",
             "Dots*",
             "On*",
             "On*",

@@ -632,7 +632,8 @@ fn a_burning_wood_has_moving_flames_and_the_throne_stands_tall() {
 
 /// With the bought art, every effect that drifts over the battle map has
 /// its frame sheet (ticket 1316): a path written wrong in an effect file
-/// would otherwise draw nothing, silently.
+/// would otherwise draw nothing, silently. The cloud shadows have none:
+/// the game makes them (ticket 1550).
 #[test]
 fn every_effect_has_its_picture_with_the_private_assets() {
     let content = trpg_content::load_embedded().unwrap_or_else(|errors| panic!("{errors}"));
@@ -643,11 +644,14 @@ fn every_effect_has_its_picture_with_the_private_assets() {
         .filter(|(id, _)| !id.starts_with("test"));
     let mut ids = Vec::new();
     for (id, effect) in shipped {
-        assert!(effect.image.is_some(), "effect \"{id}\" has no picture");
+        let made = effect.clouds.is_some();
+        assert_eq!(made, id == "cloud_shadows", "effect \"{id}\"");
+        assert_ne!(effect.image.is_some(), made, "effect \"{id}\"'s picture");
         ids.push(id.as_str());
     }
     let kinds = [
         "ash",
+        "cloud_shadows",
         "fireflies",
         "leaves_autumn",
         "leaves_summer",

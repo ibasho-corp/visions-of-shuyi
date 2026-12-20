@@ -229,8 +229,8 @@ fn the_skin_never_changes_the_game() {
 /// file's `light`, here set by hand) under the public tileset with layers:
 /// the scene names the light; every picture of the ground (each tile's
 /// own, the pictures between tiles, the fort and the bridge) carries
-/// dusk's shade, and so does the effect drifting over the map (ticket
-/// 1316); the ranges' washes, the units, their bars and the cursor are as
+/// dusk's shade, and so do the effects drifting over the map (tickets
+/// 1316 and 1550); the ranges' washes, the units, their bars and the cursor are as
 /// at noon. Under the glyph skin the frame is noon's.
 #[test]
 fn quick_battle_at_dusk_shades_the_ground_only() {
@@ -268,7 +268,7 @@ fn quick_battle_at_dusk_shades_the_ground_only() {
             continue;
         }
         assert_eq!(lit.replacen(shade, "", 1), plain);
-        if lit.contains(" effects/test_drift.png ") {
+        if lit.contains(" effects/test_drift.png ") || lit.contains(" effects/test_shade.png ") {
             assert!(lit.starts_with("over  sprite "), "{lit}");
             drifting += 1;
             continue;

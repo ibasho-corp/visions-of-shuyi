@@ -70,8 +70,8 @@ pub use screen::{
     Ctx, FrameInput, KeyPrompt, LoadError, Screen, ScreenStack, Shuyi, ShuyiCtx, Transition,
 };
 pub use settings::{
-    OwnElements, PortraitStyle, RangeStyle, Settings, ShuyiSettings, ThreatArrows, UnseenEnemies,
-    WindowLook,
+    CloudShade, OwnElements, PortraitStyle, RangeStyle, Settings, ShuyiSettings, ThreatArrows,
+    UnseenEnemies, WindowLook,
 };
 pub use shuyi_ui::{FileDrops, GraphicsTier, PlatformFacts};
 pub use shuyi_ui::{GameHooks, ScreenHook};

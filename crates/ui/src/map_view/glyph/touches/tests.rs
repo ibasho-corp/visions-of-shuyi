@@ -34,7 +34,7 @@ fn painted(c: &Ctx, touches: &[TouchView]) -> GlyphBuffer {
     scene.push_unit(brigand(p(1, 1)));
     let mut buf = blank();
     let over = MapOver {
-        drift: None,
+        drifts: &[],
         touches,
         reactions: &[],
         critters: &[],

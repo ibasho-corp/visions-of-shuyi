@@ -73,6 +73,9 @@ fn a_picture_is_staged_at_two_times_whatever_the_players_zoom() {
         assert_eq!(staged.game.map_skin.zoom(), Some(PICTURE_ZOOM), "{zoom:?}");
         assert_eq!(staged.settings().game.map_zoom, PICTURE_ZOOM);
         assert_eq!(staged.game.map_skin.tileset_id(), Some("test"));
+        // Its painted pictures take names of their own (1550).
+        assert_eq!(staged.game.staging, crate::screen::Staging::Picture);
+        assert_eq!(ctx.game.staging, crate::screen::Staging::Players);
         assert_eq!(ctx.settings().game.map_zoom, zoom);
         assert_eq!(ctx.game.map_skin.zoom(), Some(zoom));
     }

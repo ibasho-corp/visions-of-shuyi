@@ -135,6 +135,23 @@ Nick's.
   hostile to the player's army, a beast's too *(Claude's starting rules,
   1537)*. `Restore defaults` puts it back to Enemies only.
 
+### Cloud shade on units
+
+- **Cloud shade on units: On / Off** (ticket 1550; `look-and-feel.md`,
+  *Cloud shadows*, Nick: "maybe we can toggle it in options menu (no
+  keybind)"): On (the default), the cloud shadows fall on the ground, the
+  units and the move and attack tiles alike. Off, they fall on the ground
+  only, under the units. No key is bound to it.
+- The row is called `Cloud shade on units`. It is under `Characters'
+  elements` until Options has tabs (1549), and shows on the PC when the
+  game has pictures: the glyph look and the Playdate have no cloud
+  shadows. A save from before it loads as On, and `Restore defaults` puts
+  it back On *(Claude's starting rules)*.
+- Off, the shade still lies over the trees and the move and attack
+  tiles; the units, their marks and the path line are clear of it. Other
+  drifting effects (leaves, snow) stay over the units either way
+  *(Claude's starting rules)*.
+
 ### Volumes
 
 - Music, sound and voice volume each go from **0 (silent) to 100**, and
@@ -240,7 +257,7 @@ On the pull request (PR #264), 2026-10-14:
 - **A player profile** holds that player's options and saves: every
   option on the Options screen (text, animation and enemy-phase speed,
   combat animations, auto end turn, fullscreen, cursor style, map look,
-  map zoom, intro, color theme, music and sound volume, and later the language
+  map zoom, intro, cloud shade on units, color theme, music and sound volume, and later the language
   (0825) and voices (0826)), the hand layout and key bindings, the tips
   already seen, the 30 save slots and the suspend save.
 - **What stays with the campaign** (in its saves, not the profile): the

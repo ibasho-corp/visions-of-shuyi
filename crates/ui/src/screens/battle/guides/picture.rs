@@ -69,6 +69,7 @@ fn staged_ctx(ctx: &Ctx) -> Option<Ctx> {
     staged.game.map_skin = skin.at_zoom(PICTURE_ZOOM).unwrap_or_else(|| skin.clone());
     staged.game.lead = ctx.game.lead.clone();
     staged.game.key_caps = ctx.game.key_caps;
+    staged.game.staging = crate::screen::Staging::Picture;
     // The player's layout, so a key a picture shows is theirs.
     Some(match ctx.layout() {
         Some(layout) => staged.with_layout(layout),

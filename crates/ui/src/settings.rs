@@ -496,6 +496,9 @@ pub struct ShuyiSettings {
     /// Whose own element the battle map shows (ticket 1537). The
     /// Characters' elements key cycles it too.
     pub own_elements: OwnElements,
+    /// Where the cloud shadows over the battle map fall (ticket 1550,
+    /// `docs/design/options.md`). No key flips it.
+    pub cloud_shade: CloudShade,
     /// Whether the title plays its intro cinematic when left alone (ticket
     /// 0844); off, it stays on the logo and menu.
     pub intro: bool,
@@ -536,6 +539,16 @@ pub enum AutoAdvance {
     On,
 }
 
+/// Where the cloud shadows over the battle map fall (ticket 1550).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum CloudShade {
+    /// On the ground and the units alike (the default).
+    #[default]
+    OnUnits,
+    /// On the ground only, under the units.
+    GroundOnly,
+}
+
 /// When a town on the world map opens its shops (Nick, ticket 1007).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum TownsOpen {
@@ -561,6 +574,7 @@ impl Default for ShuyiSettings {
             range_style: RangeStyle::default(),
             unseen_enemies: UnseenEnemies::default(),
             own_elements: OwnElements::default(),
+            cloud_shade: CloudShade::OnUnits,
             intro: true,
             towns: TownsOpen::OnArrival,
             log_voice: LogVoice::OnHover,
@@ -666,6 +680,10 @@ struct SettingsFile {
     /// enemies only.
     #[serde(skip_serializing_if = "Option::is_none")]
     own_elements: Option<OwnElements>,
+    /// `Some(false)` when the cloud shadows stay off the units, otherwise
+    /// left out, as `intro` (ticket 1550).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cloud_shade_on_units: Option<bool>,
     /// The language the player picked, as its tag
     /// ([`language_to_text`]); left out until they pick one (ticket 0825).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -713,6 +731,7 @@ fn file(s: &Settings) -> SettingsFile {
         unseen_enemies: (game.unseen_enemies != UnseenEnemies::default())
             .then_some(game.unseen_enemies),
         own_elements: (game.own_elements != OwnElements::default()).then_some(game.own_elements),
+        cloud_shade_on_units: (game.cloud_shade == CloudShade::GroundOnly).then_some(false),
         language: language_to_text(s.language.as_ref()),
     }
 }
@@ -806,6 +825,11 @@ impl GameSettings for ShuyiSettings {
             range_style: file.range_style.unwrap_or_default(),
             unseen_enemies: file.unseen_enemies.unwrap_or_default(),
             own_elements: file.own_elements.unwrap_or_default(),
+            cloud_shade: if file.cloud_shade_on_units == Some(false) {
+                CloudShade::GroundOnly
+            } else {
+                CloudShade::OnUnits
+            },
         };
         Ok(match file.layout.as_deref().and_then(Layout::from_name) {
             Some(layout) => s.with_layout(layout),
@@ -857,6 +881,8 @@ mod tests {
             unseen_enemies: UnseenEnemies::Eyes,
             // The default: a save from before ticket 1537 has none.
             own_elements: OwnElements::Enemies,
+            // On, as before ticket 1550.
+            cloud_shade: CloudShade::OnUnits,
         };
         s
     }
@@ -953,6 +979,24 @@ mod tests {
         assert!(bold.to_ron().contains("portrait_style: Some(Bold),"));
         let indices = PortraitStyle::ALL.map(PortraitStyle::index);
         assert_eq!(indices, [0, 1, 2, 3]);
+    }
+
+    /// Ticket 1550: the cloud shadows fall on the units by default, the
+    /// setting is saved only when off, and an older save without it loads
+    /// with it on.
+    #[test]
+    fn the_cloud_shade_falls_on_units_by_default_and_round_trips() {
+        let s = Settings::default();
+        assert_eq!(s.game.cloud_shade, CloudShade::OnUnits);
+        assert!(!s.to_ron().contains("cloud_shade"));
+        let mut off = Settings::default();
+        off.game.cloud_shade = CloudShade::GroundOnly;
+        assert!(off.to_ron().contains("cloud_shade_on_units: Some(false),"));
+        assert_eq!(Settings::from_ron(&off.to_ron()), Ok(off));
+        let old = Settings::from_ron("Settings(version: 1)").unwrap();
+        assert_eq!(old.game.cloud_shade, CloudShade::OnUnits);
+        let on = Settings::from_ron("Settings(version: 1, cloud_shade_on_units: Some(true))");
+        assert_eq!(on.unwrap().game.cloud_shade, CloudShade::OnUnits);
     }
 
     /// Ticket 0844: the intro is on by default, saved only when off, and an

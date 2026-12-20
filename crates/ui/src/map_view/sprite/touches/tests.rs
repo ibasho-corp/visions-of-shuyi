@@ -61,7 +61,7 @@ fn items(c: &Ctx, touches: &[TouchView]) -> Vec<Item> {
     let mut buf = blank();
     let skin = MapSkin::sprite(c.game.content.tilesets["test_auto"].clone());
     let over = MapOver {
-        drift: None,
+        drifts: &[],
         touches,
         reactions: &[],
         critters: &[],
@@ -124,7 +124,7 @@ fn a_steps_dust_plays_its_frame_at_the_tiles_feet_over_the_units() {
         let mut buf = blank();
         let skin = MapSkin::sprite(c.game.content.tilesets["test_auto"].clone());
         let over = MapOver {
-            drift: None,
+            drifts: &[],
             touches,
             reactions: &[],
             critters: &[],
@@ -186,7 +186,7 @@ fn the_touches_on_the_sprite_skin_snapshot() {
     scene.push_unit(brigand(p(1, 1)));
     let skin = MapSkin::sprite(c.game.content.tilesets["test_auto"].clone());
     let over = MapOver {
-        drift: None,
+        drifts: &[],
         touches: &touches,
         reactions: &[],
         critters: &[],
