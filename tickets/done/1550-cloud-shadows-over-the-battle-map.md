@@ -242,15 +242,15 @@ games don't have yet, and the headless painters (tests, `frame-png`,
 the bench) would still need this code.
 
 **Engine friction:** estimate 400 production lines (150 in the ticket,
-restated at 400 when the frames moved into the game), measured 327
-(net +270) and 76 lines of the Python script: 0.8×. One signal: a
+restated at 400 when the frames moved into the game), measured 360
+(net +300) and 76 lines of the Python script: 0.9×. One signal: a
 painted picture can't say what it holds, so the game keeps a 16-byte
 label in an extra row of its pixels to know when to remake it. A row
 in `docs/engine/friction.md`; the engine request (a tag on a painted
 picture, and a shader hook for games) waits for Nick's OK and is
 offered with the PR, not filed.
 
-**PR size:** planned at about 1,300; about 2,400 measured. It could
+**PR size:** planned at about 1,300; about 2,850 measured. It could
 have split in two (the list and the switch; then the made clouds), but
 the made clouds came into the ticket mid-work and without them the
 first half has no `cloud_shadows` to show.
