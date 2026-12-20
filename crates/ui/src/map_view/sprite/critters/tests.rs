@@ -181,3 +181,26 @@ fn the_critters_on_the_sprite_skin_snapshot() {
     }
     insta::assert_snapshot!(text);
 }
+
+#[test]
+fn the_picture_looks_critters_are_sprites_only() {
+    let c = critter_ctx();
+    let cells = |critters: &[CritterView]| {
+        let id = c.game.content.terrain.display.id_of("plain");
+        let mut scene = MapScene::new(p(0, 0), (5, 4));
+        scene.set_terrain(|_| id);
+        let mut buf = blank();
+        let skin = MapSkin::sprite(c.game.content.tilesets["test_auto"].clone());
+        let over = MapOver {
+            drift: None,
+            touches: &[],
+            critters,
+        };
+        skin.paint_battle(&c, &scene, None, over, Rect::new(0, 0, 10, 4), &mut buf);
+        (0..40)
+            .map(|i| buf.get(i % 10, i / 10).copied())
+            .collect::<Vec<_>>()
+    };
+    let rabbit = critter("rabbit", p(0, 2), (8, 14), (Act::Idle, Facing::Right, 0));
+    assert_eq!(cells(&[rabbit]), cells(&[]));
+}

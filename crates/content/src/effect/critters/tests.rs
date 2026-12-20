@@ -135,3 +135,18 @@ fn a_battle_naming_a_critter_the_table_hasnt_is_refused() {
     assert!(message.contains("no critter \"dragon\""), "{message}");
     assert!(message.contains("quick.ron"), "{message}");
 }
+
+#[test]
+fn idle_times_that_run_backwards_or_from_nothing_are_refused() {
+    for times in ["(2000, 1000)", "(0, 1000)"] {
+        let broken = table("").replace("idle_ms: (1000, 2000)", &format!("idle_ms: {times}"));
+        let errors = from_source("critters.ron", &broken, &images(128, 480)).unwrap_err();
+        assert!(errors[0].to_string().contains("idle_ms"), "{times}");
+    }
+    // As long as long: fine.
+    let even = table("").replace("idle_ms: (1000, 2000)", "idle_ms: (1000, 1000)");
+    assert!(from_source("critters.ron", &even, &images(128, 480)).is_ok());
+    // A sheet tall enough but too short a way down is refused too.
+    let errors = from_source("critters.ron", &table(""), &images(128, 479)).unwrap_err();
+    assert!(errors[0].to_string().contains("needs 48×480 px"));
+}

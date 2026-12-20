@@ -428,13 +428,9 @@ impl BattleScreen {
                 .and_then(|b| critters.battles.get(b));
             let ground = Ground::of(&self.state.map().tiles, &ctx.game.content.terrain.display);
             let units: Vec<Pos> = self.state.units().iter().map(|u| u.pos).collect();
-            self.effects.critters = match named {
-                Some(named) => Herd::place(&critters.kinds, named, ground, &units),
-                None => Herd {
-                    placed: true,
-                    ..Herd::default()
-                },
-            };
+            let none = BattleCritters::default();
+            let named = named.unwrap_or(&none);
+            self.effects.critters = Herd::place(&critters.kinds, named, ground, &units);
         }
         let units = self.unit_tiles();
         for &tile in entered {

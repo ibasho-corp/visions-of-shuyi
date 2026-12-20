@@ -306,3 +306,180 @@ fn the_critters_change_nothing_in_the_battle() {
     assert_eq!(battle(&on).state(), battle(&off).state());
     assert_eq!(battle(&on).history(), battle(&off).history());
 }
+
+#[test]
+fn a_critters_numbers_are_splitmix64s_from_the_seed() {
+    let mut rng = Rng(0);
+    assert_eq!(rng.next(), 0xe220_a839_7b1d_cdaf);
+    assert_eq!(rng.below(7), 0x6e78_9e6a_a1b9_65f4 % 7);
+    let unit = rng.unit();
+    assert!((unit - 0.026_433_77).abs() < 1e-6, "{unit}");
+    assert_eq!(Rng(5).below(0), 0);
+    for _ in 0..200 {
+        let u = rng.unit();
+        assert!((0.0..1.0).contains(&u), "{u}");
+    }
+}
+
+#[test]
+fn a_critter_faces_the_way_it_goes_and_steps_its_speed() {
+    let c = ctx();
+    let state = field();
+    let mut one = rabbits(&c, &state, 1, 7).wild.remove(0);
+    one.at = (8.0, 14.0);
+    for (to, facing) in [
+        ((20.0, 15.0), Facing::Right),
+        ((0.0, 13.0), Facing::Left),
+        ((9.0, 30.0), Facing::Front),
+        ((7.0, 0.0), Facing::Back),
+    ] {
+        one.face(to);
+        assert_eq!(one.facing, facing, "{to:?}");
+    }
+    // Going nowhere: it keeps its facing.
+    one.face((8.0, 14.0));
+    assert_eq!(one.facing, Facing::Back);
+    // A step short of the spot, then onto it.
+    one.at = (0.0, 0.0);
+    assert!(!one.toward((3.0, 4.0), 2.5));
+    assert!(
+        (one.at.0 - 1.5).abs() < 1e-4 && (one.at.1 - 2.0).abs() < 1e-4,
+        "{:?}",
+        one.at
+    );
+    assert!(one.toward((3.0, 4.0), 2.5));
+    assert_eq!(one.at, (3.0, 4.0));
+    assert_eq!(one.ms(), 0);
+    one.t = 0.25;
+    assert_eq!(one.ms(), 250);
+}
+
+#[test]
+fn a_walk_and_a_run_go_at_the_critters_speeds_past_their_spots() {
+    let c = ctx();
+    let state = field();
+    let kinds = &c.game.content.effects.critters.kinds;
+    let rabbit = &kinds["rabbit"];
+    let mut one = rabbits(&c, &state, 1, 7).wild.remove(0);
+    // A walk of 4 px at 18 px a second: 1.8 px in 0.1 s.
+    one.at = (100.0, 50.0);
+    one.start(Doing::Walk((104.0, 50.0)));
+    one.tick(0.1, rabbit);
+    assert!((one.at.0 - 101.8).abs() < 1e-3, "{:?}", one.at);
+    assert_eq!(one.act(), Act::Walk);
+    // A run through two spots 16 px apart at 56 px a second: 28 px in
+    // 0.5 s, past the first.
+    one.at = (0.0, 14.0);
+    one.start(Doing::Run(VecDeque::from([(16.0, 14.0), (32.0, 14.0)])));
+    one.tick(0.5, rabbit);
+    assert!((one.at.0 - 28.0).abs() < 1e-3, "{:?}", one.at);
+    assert_eq!(one.doing, Doing::Run(VecDeque::from([(32.0, 14.0)])));
+    // Then there: it stands, from its idle times.
+    one.tick(0.5, rabbit);
+    assert_eq!(one.at, (32.0, 14.0));
+    let Doing::Idle(for_s) = one.doing else {
+        panic!("it settles");
+    };
+    assert!((1.5..=4.0).contains(&for_s), "{for_s}");
+    assert_eq!(one.t, 0.0);
+}
+
+#[test]
+fn a_critter_stands_its_idle_times_and_strays_both_ways_on_its_tile() {
+    let c = ctx();
+    let state = field();
+    let rabbit = &c.game.content.effects.critters.kinds["rabbit"];
+    let mut one = rabbits(&c, &state, 1, 9).wild.remove(0);
+    let idles: Vec<f32> = (0..200).map(|_| one.idle_for(rabbit)).collect();
+    assert!(idles.iter().all(|t| (1.5..=4.0).contains(t)), "{idles:?}");
+    let (low, high) = idles
+        .iter()
+        .fold((9.0_f32, 0.0_f32), |(l, h), &t| (l.min(t), h.max(t)));
+    assert!(low < 2.0 && high > 3.5, "{low} {high}");
+    assert_eq!(middle(p(2, 3)), (40.0, 62.0));
+    let spots: Vec<(f32, f32)> = (0..200).map(|_| spot(p(2, 3), &mut one.rng)).collect();
+    for &(x, y) in &spots {
+        assert!(
+            (36.0..=44.0).contains(&x) && (58.0..=62.0).contains(&y),
+            "{x} {y}"
+        );
+    }
+    assert!(spots.iter().any(|s| s.0 < 38.0) && spots.iter().any(|s| s.0 > 42.0));
+    assert!(spots.iter().any(|s| s.1 < 59.0));
+}
+
+#[test]
+fn a_critters_feet_are_its_spot_on_its_tile() {
+    let c = ctx();
+    let state = field();
+    let rabbit = &c.game.content.effects.critters.kinds["rabbit"];
+    let mut one = rabbits(&c, &state, 1, 7).wild.remove(0);
+    one.at = (40.0 - 3.0, 62.0 - 2.0);
+    let view = view_of(&one, rabbit);
+    assert_eq!((view.pos, view.feet), (p(2, 3), (5, 12)));
+    assert!(!view.flies);
+}
+
+#[test]
+fn a_flight_with_ties_takes_the_one_its_number_picks() {
+    let open: Vec<Pos> = (0..10)
+        .flat_map(|y| (0..10).map(move |x| Pos::new(x, y)))
+        .collect();
+    let ground = Ground {
+        plain: open,
+        by_water: Vec::new(),
+    };
+    // A unit on its own tile: every tile beside it is as far.
+    let ends: Vec<Vec<Pos>> = (0..4)
+        .map(|k| flight(&ground, (p(5, 5), p(5, 5)), &[], (1, k)))
+        .collect();
+    assert!(ends.iter().all(|e| e.len() == 1));
+    let mut tiles: Vec<Pos> = ends.into_iter().flatten().collect();
+    tiles.sort_by_key(|t| (t.x, t.y));
+    tiles.dedup();
+    assert_eq!(tiles.len(), 4, "each pick a tile of its own");
+}
+
+#[test]
+fn only_a_critter_next_to_the_step_startles() {
+    let c = ctx();
+    let state = field();
+    let kinds = &c.game.content.effects.critters.kinds;
+    let mut herd = rabbits(&c, &state, 2, 7);
+    herd.wild[0].at = middle(NEAR);
+    herd.wild[1].at = middle(p(NEAR.x + 3, NEAR.y));
+    herd.startle(kinds, STEP, &[]);
+    let acts: Vec<Act> = herd.wild.iter().map(Wild::act).collect();
+    assert_eq!(acts[0], Act::Startle);
+    assert_ne!(acts[1], Act::Startle);
+}
+
+#[test]
+fn a_critter_on_the_cursors_tile_or_a_units_is_not_shown() {
+    let mut h = harness();
+    h.wait(FRAME_DT);
+    assert_eq!(shown(&h).len(), 1);
+    // The cursor onto it: hidden; off again: shown.
+    h.keys("Right Right Up");
+    assert_eq!(h.cursor_tile(), Some(NEAR));
+    assert_eq!(shown(&h), []);
+    h.keys("Down");
+    assert_eq!(shown(&h).len(), 1);
+    // On a unit's tile (the knight's): hidden.
+    let knight = battle(&h).state().unit(UnitId(2)).unwrap().pos;
+    let screen = h.battle_mut().expect("a battle");
+    screen.effects.critters.wild[0].at = middle(knight);
+    assert_eq!(shown(&h), []);
+}
+
+#[test]
+fn the_critters_start_one_to_a_tile() {
+    let c = ctx();
+    let state = field();
+    let herd = rabbits(&c, &state, 12, 5);
+    let mut tiles: Vec<Pos> = herd.wild.iter().map(Wild::tile).collect();
+    let all = tiles.len();
+    tiles.sort_by_key(|t| (t.x, t.y));
+    tiles.dedup();
+    assert_eq!(tiles.len(), all);
+}
