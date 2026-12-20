@@ -6,7 +6,7 @@ milestone: Post–Chapter 1
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
 status: blocked
-blocked_by: ["1362", "1334", "1547", "1315", "1316"]
+blocked_by: ["1362", "1334", "1547", "1315", "1316", "1550"]
 blocks: ["1064"]
 nick_input: answer-first
 completed:
@@ -54,6 +54,13 @@ an opacity a field when 1362 asks for one.
   dragonfly or others.
 - **No story moment:** nothing changes mid-battle.
 
+**2026-12-19 (1521's answer, `look-and-feel.md`, *Cloud shadows*):**
+`ch01` also gets **cloud shadows** under the autumn leaves (Nick: "5
+A"). A battle naming two effects is 1550's build, so this ticket waits
+on it and names both in the form 1550 builds (for example
+`effects: ["cloud_shadows", "leaves_autumn"]`, the shade first, under the
+leaves).
+
 The chapter's battles and maps are in the private repository's
 `content/` (ADR-0117), so the data changes go through the
 `content-change` skill: a pull request there first, then this ticket's,
@@ -68,8 +75,9 @@ tests and `frame-png` strips; what's left to judge in play goes on
 ## Scope
 
 **In:**
-- `battles/ch01.ron` names `leaves_autumn` and the four creatures 1362
-  picked (Context, 2026-12-02).
+- `battles/ch01.ron` names `cloud_shadows` and `leaves_autumn` (1521,
+  in 1550's form) and the four creatures 1362 picked (Context,
+  2026-12-02).
 - The `rogue_adventure` tileset's trees, big and half, drawn from
   Rogue Adventure's red `_s_03` sheets (bought art in the private
   `game/`, through `content-change`; its credit's `private` list
@@ -94,7 +102,7 @@ other chapters; script lines.
 
 ## Acceptance criteria
 
-- [ ] A content test: `ch01` names `leaves_autumn` and exactly the
+- [ ] A content test: `ch01` names `cloud_shadows` and `leaves_autumn`, in that order, and exactly the
       four creatures 1362 picked.
 - [ ] The `rogue_adventure` trees (big and half) are Rogue Adventure's
       red autumn frames, still swaying (a `frame-png` strip).
