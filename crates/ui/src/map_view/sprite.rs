@@ -41,7 +41,7 @@ use super::edges::{self, Side};
 use super::glyph::units::HP_BAR_H;
 use super::glyph::{GLYPH, GlyphUnits, cell_of};
 use super::grid::Grid;
-use super::scene::{CritterView, MapScene, TouchView, UnitView};
+use super::scene::{CritterView, MapScene, ReactionView, TouchView, UnitView};
 use super::skin::{MapSkin, Units};
 use super::states::Grounds;
 use crate::color::{UiColor, to_channel};
@@ -93,6 +93,8 @@ pub struct SpriteUnits<'a> {
     pub grounds: Option<&'a Grounds>,
     /// The small touches on the map (ticket 1334).
     pub touches: &'a [TouchView],
+    /// The reactions playing on fallen units' tiles (ticket 1548).
+    pub reactions: &'a [(trpg_core::Pos, ReactionView)],
     /// The critters on the map (ticket 1547).
     pub critters: &'a [CritterView],
 }
@@ -134,7 +136,8 @@ impl UnitPainter<UnitView> for SpriteUnits<'_> {
     fn paint(&self, scene: &MapScene, grid: &Grid, buf: &mut GlyphBuffer) {
         // A reaction's burst at a unit's feet goes under it (1536), and so
         // do the critters on the ground (1547).
-        reactions::paint(self.ctx, scene, grid, true, buf);
+        let on = (scene, self.reactions);
+        reactions::paint(self.ctx, on, grid, true, buf);
         critters::paint(self.ctx, self.critters, grid, false, buf);
         units::paint_pictures(self.ctx, self.tileset, scene, grid, buf);
         // Steam over the units, their outlines over it, then their bars.
@@ -144,7 +147,7 @@ impl UnitPainter<UnitView> for SpriteUnits<'_> {
             units::paint_outlines(self.ctx, self.tileset, (scene, grid), in_steam, buf);
         }
         units::paint_marks(self.ctx, scene, grid, buf);
-        reactions::paint(self.ctx, scene, grid, false, buf);
+        reactions::paint(self.ctx, on, grid, false, buf);
         // The small touches over them all, a step's splash at a wading
         // unit's feet too (1334).
         touches::paint(self.ctx, self.touches, grid, buf);

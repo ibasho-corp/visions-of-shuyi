@@ -27,7 +27,7 @@ pub const fn shows(ms: u64) -> bool {
 
 /// [`REACTION_MS`] in seconds.
 #[allow(clippy::cast_precision_loss)] // a small number of ms
-const REACTION_S: f32 = REACTION_MS as f32 / 1000.0;
+pub const REACTION_S: f32 = REACTION_MS as f32 / 1000.0;
 
 /// A pair reaction a strike set off.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -123,15 +123,22 @@ impl Playback {
         self.reactions.iter().rev().find_map(|r| {
             let since = self.t - self.impact(r)?;
             let playing = r.unit == id && (0.0..REACTION_S).contains(&since);
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // under REACTION_S
-            let ms = (since * 1000.0) as u64;
-            playing.then(|| ReactionView {
-                id: r.id.clone(),
-                // check-text: not a data name (the reaction's name, already in the player's language)
-                name: r.name.clone(),
-                element: r.hit,
-                ms,
-            })
+            playing.then(|| r.view(since))
         })
+    }
+}
+
+impl Reacted {
+    /// How it shows on the map `since` seconds after its strike's impact.
+    pub fn view(&self, since: f32) -> ReactionView {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // under REACTION_S
+        let ms = (since.max(0.0) * 1000.0) as u64;
+        ReactionView {
+            id: self.id.clone(),
+            // check-text: not a data name (the reaction's name, already in the player's language)
+            name: self.name.clone(),
+            element: self.hit,
+            ms,
+        }
     }
 }

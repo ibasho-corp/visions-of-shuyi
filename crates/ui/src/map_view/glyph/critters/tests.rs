@@ -37,6 +37,7 @@ fn painted(c: &Ctx, critters: &[CritterView]) -> GlyphBuffer {
     let over = MapOver {
         drift: None,
         touches: &[],
+        reactions: &[],
         critters,
     };
     let area = Rect::new(0, 0, 10, 4);

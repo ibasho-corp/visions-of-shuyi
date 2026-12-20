@@ -5,11 +5,11 @@ type: bug
 milestone: M3 Battle UI
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 blocks: ["1064"]
 nick_input: none
-completed:
+completed: 2026-12-19
 ---
 
 # 1546 — A reaction plays on the map with combat animations off
@@ -80,10 +80,10 @@ the map's touches (1334); new art.
 
 ## Acceptance criteria
 
-- [ ] A test: with combat animations off before the command, a melt's
+- [x] A test: with combat animations off before the command, a melt's
       burst and name show on the map for `REACTION_MS`, then stop.
-- [ ] A test: with them on, the map shows none (the stage does).
-- [ ] All gates in the `run-gates` skill pass.
+- [x] A test: with them on, the map shows none (the stage does).
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -91,3 +91,34 @@ the map's touches (1334); new art.
   (ADR-0007), reading the scene, never cells.
 
 ## Completion notes
+
+- With combat animations off, `BattleScreen::apply` now keeps each pair
+  reaction with its blow before skipping the playback
+  (`Effects::reactions_landed`, beside 1334's `blows_landed`), from
+  `Playback::reactions_landed` (each reaction with its strike's place
+  among `Playback::landed`'s blows). `Effects::tick` ages them;
+  `add_all_units` reads a unit's `ReactionView` and the mark the reaction
+  uses up from them (`react_on_map`) in every mode, not only while the
+  playback is up, and no longer reads `Playback::reaction_on` (kept for
+  the playback's own tests and the stage).
+- `Reacted::view` builds the `ReactionView` for both paths.
+- Tests: `reaction_tests.rs` sends the cast with `show_fights` already
+  off (both map tests failed on `main`) and watches three seconds of
+  frames: the melt plays from the first frame for `REACTION_MS`, then
+  stops; with animations on the map shows none (the stage test). The
+  mark showing until a later blow is a unit test
+  (`effects::reaction_tests`), since the melt is the fight's first blow.
+- Deviation: the test's brigand gets 20 more HP. The melt and the
+  follow-up kill it, and a felled unit leaves the map at once with
+  animations off, so there is no unit to carry the reaction: filed as
+  **1548**.
+- Engine friction: estimate 40, measured 80 added (2×), under 3×.
+
+GDD: no system change.
+
+### For the Act 1 playtest (1064)
+
+- With combat animations off, a reaction's burst and name play on the
+  map right after the command, with its blow's hit star (a fifth of a
+  second per blow before it). A reaction that kills its unit shows
+  nothing yet (1548).

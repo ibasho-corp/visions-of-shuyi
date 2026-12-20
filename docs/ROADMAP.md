@@ -157,7 +157,9 @@ chapter by chapter** (Nick, 2026-11-23, after Stardew Valley's small
 touches): **1322** ambient sound and **1323** hit particles and map
 touches (with 0096, the palette) → **1332** the ambience player ·
 **1333** hit bursts in the fight · **1334** dust, splashes, heals and level ups → **1547** creatures
-(both after 1316) → **1362–1369** each chapter's maps picked
+(both after 1316) · **1521** cloud shadows (code-made) → **1550** their
+build, two effects on a map and an Options switch → **1370** ·
+**1362–1369** each chapter's maps picked
 (Chapters 6–8 after their battles) → **1370–1377** their data; and
 apart from the particles, **1324–1331** each chapter's sound beds
 picked (after 1322; Chapters 6–8 after their battles) → **1335–1342**
@@ -554,6 +556,7 @@ recruit joins outside battle.
   **0096** → **1315** moving tiles · **1316** drifting petals (both also
   after 1314) · **1318** the tileset overhaul → **1359**, **1360** · **1322**, **1323** →
   **1332**, **1333**, **1334** → **1547**; **1362–1369** → **1370–1377**
+  (**1521** → **1550** cloud shadows, before 1370)
   particles and touches chapter by chapter; **1322** → **1324–1331** →
   **1335–1342** (after 1332) sound beds chapter by chapter → **1344** passing calls
   asked again · **0469** → **1321**
@@ -573,7 +576,8 @@ recruit joins outside battle.
   **1443** powder kegs → **1440** on
   screen (after 1439; decided 2026-12-17) → **1535** the states'
   pictures · **1536** marks and reaction bursts (→ **1546** a reaction
-  on the map with combat animations off) → **1537** own elements
+  on the map with combat animations off → **1548** one that fells its
+  unit) → **1537** own elements
   on the map, a setting and key (after 1441) → **1538** the controller's
   trigger layer · **1444** Act 1's battles bring them in, a
   chapter at a time (before 1064). Chapters 6–8's battles (0852–0854)
@@ -627,7 +631,7 @@ goldens, and **1202** world-map scene data for the existing CLI/MCP hook;
 languages and voices (0042, 0043, 0045, 0236, 0237, 0239,
 0718–0726, 0825, 0826, 0907, 1048, 1049); mods (0054, 1011–1024);
 replayability decisions **0046**–**0052** and **0060** (after 1064) and
-**0053**; release work (0901, 0903, 0906, 0908, 1052–1054); **0857**
+**0053**; release work (0901, 0903, 0906, 0908, 0938, 1052–1054); **0857**
 (the battle's mode and its own data set in one place); from the
 2026-11-17 retro, **0532** band intervals and **1287**–**1291** (engine
 adoptions, the content build's list parser, test drivers, snapshots,

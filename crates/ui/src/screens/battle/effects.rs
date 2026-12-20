@@ -7,13 +7,16 @@
 
 use crate::prelude::*;
 
+use trpg_core::element::Mark;
 use trpg_core::{BattleState, Event, Pos, StatValue, TerrainId, UnitId};
 
 use super::critters::Herd;
 use super::event_sounds::{self, CueQueue};
 use super::mode::Mode;
-use super::playback::TIMINGS;
+use super::playback::reacted::REACTION_S;
+use super::playback::{Reacted, TIMINGS};
 use super::walk;
+use crate::map_view::scene::ReactionView;
 use crate::screen::Ctx;
 use crate::settings::AnimSpeed;
 
@@ -71,6 +74,19 @@ pub struct Blow {
     pub t: f32,
 }
 
+/// A pair reaction kept with its blow while combat animations are off
+/// (1546): it plays on the map with its blow's star.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MapReaction {
+    /// What set it off.
+    pub reacted: Reacted,
+    /// The tile its unit was struck on: where it plays once that unit
+    /// has fallen (1548).
+    pub pos: Pos,
+    /// Seconds since its blow lands, as its [`Blow`]'s.
+    pub t: f32,
+}
+
 /// What a [`HealPopup`] tells of.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PopupKind {
@@ -116,6 +132,8 @@ pub struct Effects {
     pub(super) steps: Vec<Stepped>,
     /// The blows that landed with combat animations off, in order (1334).
     pub(super) blows: Vec<Blow>,
+    /// The pair reactions those blows set off (1546).
+    pub(super) reactions: Vec<MapReaction>,
     /// The tiles of the units healed and the seconds since (1334): their
     /// crosses play out after the number has gone.
     pub(super) heals: Vec<(Pos, f32)>,
@@ -147,6 +165,7 @@ impl Default for Effects {
             flashes: vec![],
             steps: vec![],
             blows: vec![],
+            reactions: vec![],
             heals: vec![],
             critters: Herd::default(),
             cues: CueQueue::default(),
@@ -250,6 +269,10 @@ impl Effects {
             b.t += dt;
         }
         self.blows.retain(|b| b.t < STEP_KEPT_S);
+        for r in &mut self.reactions {
+            r.t += dt;
+        }
+        self.reactions.retain(|r| r.t < REACTION_S);
         for (_, t) in &mut self.heals {
             *t += dt;
         }
@@ -269,6 +292,51 @@ impl Effects {
             t: -(i as f32) * BLOW_STEP_S,
         });
         self.blows.extend(blows);
+    }
+
+    /// Keeps each of `reactions` (with its blow's place among the blows
+    /// [`blows_landed`](Self::blows_landed) was given) to play with its
+    /// blow's star (1546).
+    pub(super) fn reactions_landed(&mut self, reactions: &[(usize, Pos, &Reacted)]) {
+        #[allow(clippy::cast_precision_loss)] // a fight's few blows
+        let kept = reactions.iter().map(|&(i, pos, r)| MapReaction {
+            reacted: r.clone(),
+            pos,
+            t: -(i as f32) * BLOW_STEP_S,
+        });
+        self.reactions.extend(kept);
+    }
+
+    /// The reaction playing on unit `id` now, on the map (1546).
+    pub(super) fn reaction_on(&self, id: UnitId) -> Option<ReactionView> {
+        self.reactions
+            .iter()
+            .rev()
+            .find(|r| r.reacted.unit == id && r.t >= 0.0)
+            .map(|r| r.reacted.view(r.t))
+    }
+
+    /// The reactions playing now on the tiles of units not `on_map`
+    /// (fallen: 1548), with no unit drawn there.
+    pub(super) fn reactions_on_tiles(
+        &self,
+        on_map: impl Fn(UnitId) -> bool,
+    ) -> Vec<(Pos, ReactionView)> {
+        let playing = self.reactions.iter().filter(|r| r.t >= 0.0);
+        playing
+            .filter(|r| !on_map(r.reacted.unit))
+            .map(|r| (r.pos, r.reacted.view(r.t)))
+            .collect()
+    }
+
+    /// The mark unit `id` still shows: one a kept reaction uses up, until
+    /// its blow lands (1546).
+    pub(super) fn mark_until_hit(&self, id: UnitId) -> Option<Mark> {
+        self.reactions
+            .iter()
+            .find(|r| r.reacted.unit == id && r.t < 0.0)?
+            .reacted
+            .mark
     }
 
     /// Plays this frame's sounds (0424): `mode`'s combat playback's and
@@ -337,5 +405,64 @@ mod flash_tests {
         let mut none = Effects::default();
         none.show_events(&[], &state);
         assert_eq!(none.flashes, []);
+    }
+}
+
+#[cfg(test)]
+mod reaction_tests {
+    use super::*;
+    use trpg_core::Element;
+
+    /// A melt on unit 4 set off by the second blow of a fight.
+    fn melt() -> Reacted {
+        Reacted {
+            bout: 0,
+            strike: 1,
+            unit: UnitId(4),
+            mark: Some(Mark {
+                element: Element::Ice,
+                phases_left: 1,
+                slow: 0,
+            }),
+            hit: Element::Fire,
+            id: "melt".into(),
+            name: "MELT".into(),
+        }
+    }
+
+    #[test]
+    fn a_kept_reaction_plays_with_its_blow_its_mark_showing_until_then() {
+        let mut fx = Effects::default();
+        let melt = melt();
+        fx.reactions_landed(&[(1, Pos::new(2, 4), &melt)]);
+        let at = |fx: &Effects| {
+            let ms = fx.reaction_on(UnitId(4)).map(|r| r.ms);
+            (fx.mark_until_hit(UnitId(4)).map(|m| m.element), ms)
+        };
+        assert_eq!(at(&fx), (Some(Element::Ice), None));
+        fx.tick(BLOW_STEP_S - 0.01, false);
+        assert_eq!(at(&fx), (Some(Element::Ice), None));
+        fx.tick(0.02, false);
+        // It lands: the mark is used up and the reaction starts.
+        assert_eq!(at(&fx).0, None);
+        assert!(at(&fx).1.is_some_and(|ms| ms < 20), "{:?}", at(&fx));
+        assert_eq!(fx.reaction_on(UnitId(1)), None);
+        fx.tick(REACTION_S - 0.03, false);
+        assert!(at(&fx).1.is_some());
+        fx.tick(0.02, false);
+        assert_eq!(at(&fx), (None, None));
+        assert_eq!(fx.reactions, []);
+    }
+
+    #[test]
+    fn the_first_blows_reaction_plays_at_once_and_stops_at_its_end() {
+        let mut fx = Effects::default();
+        let melt = melt();
+        fx.reactions_landed(&[(0, Pos::new(2, 4), &melt)]);
+        assert_eq!(fx.mark_until_hit(UnitId(4)), None);
+        assert_eq!(fx.reaction_on(UnitId(4)).map(|r| r.ms), Some(0));
+        fx.reactions[0].t = REACTION_S;
+        fx.tick(0.0, false);
+        assert_eq!(fx.reactions, []);
     }
 }

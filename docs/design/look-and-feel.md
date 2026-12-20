@@ -602,7 +602,9 @@ what is settled:
   blues cycling, white glints, and stand-in specks for petals. Nick: "the
   rest is bad … everything but not the way you made it pref an animated
   tileset". So moving tiles come from a tileset (or add-on) whose frames
-  are drawn, and drifting effects from effect art.
+  are drawn, and drifting effects from effect art. **One exception: the
+  cloud shadows** are made by the game's own code (ticket 1521, *Cloud
+  shadows* below), because no drawn loop was good enough.
 - **What should move on the battle map** (Nick: "everything"): rivers and
   the sea, shore foam or waves, trees or grass swaying, torches and
   braziers, chimney smoke. How fast is the art's own timing. Rogue
@@ -615,7 +617,7 @@ what is settled:
   by hills").
 - **Drifting effects, as kinds a chapter can name** (the palette that
   1362–1369 pick from): **petals, leaves (green and autumn), snow, ash,
-  fireflies**. Nick on the leaves: "a good idea but looks poorly
+  fireflies, cloud shadows** (the last added by 1521, below). Nick on the leaves: "a good idea but looks poorly
   implemented … we can also look if this kind of effect is an asset too".
   Art: **ByteWright's *Weather Overlays*** (bought 2026-11-24 in its
   *Everything So Far* bundle: 38 seamless loops, leaves, petals, snow,
@@ -634,6 +636,57 @@ what is settled:
   creator. Every creator is credited, even where the licence says credit
   is optional (Nick: "I wanna credit everyone artists, musicians, etc
   unless they explicitly dont wanna be credited").
+
+#### Cloud shadows
+
+Ticket 1521, asked 2026-12-19 over four rounds of moving loops of
+Chapter 1's battle (the game's own frames, picture look; kept in the
+session, never committed). Nick had asked whether anything adds moving
+cloud shadows (2026-12-15).
+
+- **The battle map can have cloud shadows**: soft shade of passing
+  clouds drifting over the ground. They join the drifting effects that
+  a chapter or a map can name, as `cloud_shadows` (Nick: "1A").
+- **The game's own code makes them** (Nick's exception to *Motion is
+  drawn by an artist*). The only drawn loop found was ByteWright's
+  *Weather Overlays* `cloud_shadows`, which we already own. Nick: "I
+  thought it used too many shapes, looked like cells multiplying and
+  stuff". Calmer versions of it (bigger, one shade, half speed, fainter)
+  did not fix that. Three searches, about 40 agents in all, found no
+  other drawn loop. Every other cloud-shadow loop on sale was made by
+  code or with AI, and the drawn ones were stills the game would slide.
+  Nick turned down the stills (WinLu's, AlexPixels', and two free sets).
+  Then Nick: "these all still don't hit right so maybe we make an
+  exception and you can cook some AI generated stuff yourself, see if you
+  can code gen some clouds that aren't looking like [...] cells they
+  aren't alive".
+- **The look is round 3's style 1, "cumulus"** (Nick: "lets just go with
+  1"; he liked it and the streaked style best, and an in-between round
+  didn't change his pick). Each cloud is a cluster of soft round puffs,
+  like a cumulus seen from above. About a third of the ground is in shade
+  at a time. The whole sky drifts with the wind, half a tile a second,
+  and each puff swells, shrinks and wanders a little, so the shapes change
+  slowly. Nothing splits or multiplies in place. The shade is one flat
+  tone: ByteWright's shadow colour (#141826) at about a quarter of full
+  darkness (62 of 255). It plays as a seamless 32-second loop of 256
+  frames (256 × 256 pixels, 8 a second) that tiles in every direction,
+  like the other drifting effects. The sheet is made by
+  `tools/effects/cloud_shadows.py`, whose numbers and seed are this
+  choice. Wind direction, speed, darkness and how many clouds there are
+  are numbers in that script (*tunable*).
+- **Over the units.** The shade falls on the ground, the units and the
+  move and attack tiles alike, as the leaves do. Nick: "I think we [just]
+  gotta do over the units although it reduces clarity slightly it's just
+  better visual design, maybe we can toggle it in options menu (no
+  keybind)". So **Options gets a switch** to keep the shade off the
+  units (on the ground only). It is on by default (over the units), and
+  no key is bound to it. Its tab comes from ticket 1549 (Options in tabs).
+- **With another effect.** A map may have cloud shadows *and* another
+  drifting effect, the shade under the falling leaves (Nick: "4 A"). The
+  battle file names one effect today (1316). Naming two is the build
+  ticket's change.
+- **The battle map only**, and the Playdate and weaker targets show none,
+  as with every drifting effect (0096, 1314).
 
 #### Which tileset
 
@@ -743,6 +796,8 @@ Why these fit the story is in the private repository's
   hare, the heron and the dragonfly were the rest). *Claude's starting
   rule:* about five on the map, two of them rabbits; the duck keeps to
   plain beside the river.
+- **Cloud shadows too** (ticket 1521, *Cloud shadows* above): the
+  shade drifts under the autumn leaves. Nick: "5 A".
 - **No change mid-battle.** Of the leaves settling at a death and a gust
   at the boss's fall: "I don't like these examples". A change mid-battle
   is for a big turn of a later chapter, such as a blizzard rising or a
@@ -2534,6 +2589,18 @@ tiles, kept local). Nick's words:
 > Picture look: roads "Dotted"; "flag is prob unnecessary now, and pls
 > render the cursor as well" → "for pixel look, flag is unnecessary, and
 > it looks good"; the glyph look keeps its flag ("keep flag").
+
+**Kept for later: WinLu's *Fantasy Tileset – Overworld*** (found by
+ticket 1521's search for cloud art, 2026-12-19; not bought;
+https://winlu.itch.io/fantasy-overworld). It is a hand-drawn overworld
+set for 48 px tiles, with clouds that cast shadows, animated storm clouds,
+castles, ships and dragons. Its licence allows a sold game and other
+engines, and it says no generative AI was used. Nick: "WinLu looks quite
+good as a pack we might consider per the name of the pack, for an
+overworld, like could help fill out act 1 overworld or act as act 2
+overworld (so pls bookmark it for later use, we might consider it for
+that purpose)". As cloud shadows for the battle map, its clouds were
+"only ok, not great".
 
 **Glyph look** (`crates/ui/src/screens/world_map/glyph.rs`):
 

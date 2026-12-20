@@ -9,12 +9,14 @@ use alloc::vec::Vec;
 
 use shuyi_ui::grid::skin::{GridSkin, Looks, UnitPainter};
 use trpg_content::Tileset;
-use trpg_core::{Grid, TerrainId};
+use trpg_core::{Grid, Pos, TerrainId};
 
 use super::darkness::{InTheDark, Look, Night};
 use super::glyph::{GLYPH, GlyphUnits};
 use super::playdate::{ONE_BIT, OneBitUnits};
-use super::scene::{CritterView, MapScene, TerrainLooks, TouchView, UnitView, dark, states};
+use super::scene::{
+    CritterView, MapScene, ReactionView, TerrainLooks, TouchView, UnitView, dark, states,
+};
 use super::sprite::SpriteUnits;
 use super::sprite::drift::Drift;
 use super::states::{Grounds, OnTheGround};
@@ -289,6 +291,7 @@ impl MapSkin {
                     drift: over.drift,
                     grounds: grounds.as_ref(),
                     touches: over.touches,
+                    reactions: over.reactions,
                     critters: over.critters,
                 }),
                 Units::OneBit => paint(&OneBitUnits::new(ctx, area)),
@@ -313,6 +316,8 @@ pub struct MapOver<'a> {
     pub drift: Option<&'a Drift>,
     /// The small touches on the map now.
     pub touches: &'a [TouchView],
+    /// The reactions playing on fallen units' tiles (ticket 1548).
+    pub reactions: &'a [(Pos, ReactionView)],
     /// The critters on the map now (ticket 1547).
     pub critters: &'a [CritterView],
 }

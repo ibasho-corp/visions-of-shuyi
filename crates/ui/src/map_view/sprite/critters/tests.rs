@@ -62,6 +62,7 @@ fn items(c: &Ctx, critters: &[CritterView]) -> Vec<Item> {
     let over = MapOver {
         drift: None,
         touches: &[],
+        reactions: &[],
         critters,
     };
     skin.paint_battle(c, &scene, None, over, Rect::new(0, 0, 10, 4), &mut buf);
@@ -171,6 +172,7 @@ fn the_critters_on_the_sprite_skin_snapshot() {
     let over = MapOver {
         drift: None,
         touches: &[],
+        reactions: &[],
         critters: &critters,
     };
     skin.paint_battle(&c, &scene, None, over, Rect::new(0, 0, 10, 4), &mut buf);
@@ -194,6 +196,7 @@ fn the_picture_looks_critters_are_sprites_only() {
         let over = MapOver {
             drift: None,
             touches: &[],
+            reactions: &[],
             critters,
         };
         skin.paint_battle(&c, &scene, None, over, Rect::new(0, 0, 10, 4), &mut buf);

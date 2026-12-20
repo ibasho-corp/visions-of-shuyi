@@ -1299,6 +1299,7 @@ impl BattleScreen {
                     // Combat animations are off: the fight isn't played,
                     // its blows pop on the map (1334).
                     self.effects.blows_landed(&p.landed());
+                    self.effects.reactions_landed(&p.reactions_landed());
                     p.skip();
                 }
                 Mode::Combat(Box::new(p))
@@ -2172,13 +2173,31 @@ impl BattleScreen {
             .retain(|u| dark::shown(&sight, u.faction, u.pos));
     }
 
+    /// With combat animations off, a reaction plays on `view`'s unit on
+    /// the map with its blow's star, its mark showing until then (1536,
+    /// 1546).
+    fn react_on_map(&self, view: &mut UnitView) {
+        view.reaction = self.effects.reaction_on(view.id);
+        if let Some(mark) = self.effects.mark_until_hit(view.id) {
+            view.mark = Some(mark.element);
+        }
+    }
+
+    /// Whether unit `id` is on the map, standing or down: a reaction
+    /// plays on it there, and on its tile once it has fallen (1548).
+    fn on_map(&self, id: UnitId) -> bool {
+        let down = self.state.down().iter().any(|u| u.id == id);
+        down || self.state.unit(id).is_some()
+    }
+
     /// [`add_units`](Self::add_units), those in the dark among them.
     fn add_all_units(&self, scene: &mut MapScene, notes_t: f32, own: OwnElements) {
         if !self.playing() {
             let blink = self.notes_shown() && notes::blink_on(notes_t);
             for unit in self.acting().units().iter().chain(self.state.down()) {
                 let noted = blink && notes::is_noted(self.state.battle_notes(), unit.id);
-                let view = UnitView::of(unit).at(self.drawn_pos(unit));
+                let mut view = UnitView::of(unit).at(self.drawn_pos(unit));
+                self.react_on_map(&mut view);
                 scene.push_unit(view.highlighted(noted).with_own_element(unit, own));
             }
             for view in self.flight_views() {
@@ -2186,14 +2205,9 @@ impl BattleScreen {
             }
             return;
         }
-        // With combat animations off, a reaction plays on the map (1536).
-        let pb = match &self.mode {
-            Mode::Combat(pb) if !self.show_fights => Some(pb),
-            _ => None,
-        };
         for (unit, fade) in self.shown_units() {
             let mut view = UnitView::of(&unit).fading(fade);
-            view.reaction = pb.and_then(|pb| pb.reaction_on(unit.id));
+            self.react_on_map(&mut view);
             scene.push_unit(view.with_own_element(&unit, own));
         }
         // An AI action shows the units as they were before it, the
@@ -2315,6 +2329,7 @@ impl BattleScreen {
             map: Some(self.state.map().tiles.clone()),
             drift: battle.and_then(|b| Drift::of_battle(ctx, b)),
             touches: self.touches(ctx),
+            reactions: self.effects.reactions_on_tiles(|id| self.on_map(id)),
             critters: self.critters(ctx),
             help,
             debug_hint: super::debug_hint(ctx),

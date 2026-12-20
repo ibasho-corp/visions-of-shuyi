@@ -21,7 +21,8 @@ Valley's small touches (drifting petals, hit particles, birdsong) without
 copying a life sim, "chapter by chapter". His full words are in 1322.
 
 Two palette decisions say *what kinds* of life the battle map has:
-**0096** (moving tiles; drifting petals, leaves, ash, snow, fireflies;
+**0096** (moving tiles; drifting petals, leaves, ash, snow, fireflies,
+and cloud shadows from 1521;
 battle map only, `look-and-feel.md`) and **1323** (hit particles; dust,
 splashes and creatures on the map). This ticket picks, for Chapter 6's
 battle maps only, which of them each map gets and how dense, so the
@@ -57,6 +58,7 @@ of two or three options, plus "none". The agent's starting list to show,
 **not decided**:
 
 - ash falling (0096's palette), embers drifting from the echoes, a heat shimmer near them
+- cloud shadows drifting over the ground (1521: the game's own loop, it can lie under another effect such as leaves), or none
 
 Questions, per map: the drifting effect and its density, moving tiles
 (0096's palette), the touches and creatures (1323's), and any story
