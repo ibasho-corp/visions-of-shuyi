@@ -379,16 +379,18 @@ pub fn flight(
     // Breadth first from `from`, each tile with the one it was reached
     // from, up to `flees` steps.
     let mut reached: Vec<(Pos, usize, u32)> = vec![(from, 0, 0)];
-    let mut i = 0;
-    while let Some(&(at, _, steps)) = reached.get(i) {
-        if steps < flees {
-            for next in neighbours(at) {
-                if open(next) && !reached.iter().any(|r| r.0 == next) {
-                    reached.push((next, i, steps + 1));
-                }
+    let mut queue = VecDeque::from([0]);
+    while let Some(i) = queue.pop_front() {
+        let (at, _, steps) = reached[i];
+        if steps >= flees {
+            continue;
+        }
+        for next in neighbours(at) {
+            if open(next) && !reached.iter().any(|r| r.0 == next) {
+                queue.push_back(reached.len());
+                reached.push((next, i, steps + 1));
             }
         }
-        i += 1;
     }
     let far = |p: Pos| (p.x - unit.x).pow(2) + (p.y - unit.y).pow(2);
     let deepest = reached.iter().map(|r| r.2).max().unwrap_or(0);

@@ -510,9 +510,12 @@ fn a_critter_stands_its_whole_idle_time_before_it_walks() {
     let rabbit = &c.game.content.effects.critters.kinds["rabbit"];
     let mut one = rabbits(&c, &state, 1, 7).wild.remove(0);
     one.start(Doing::Idle(1.0));
-    one.tick(0.5, rabbit);
-    one.tick(0.49, rabbit);
-    assert_eq!(one.act(), Act::Idle);
+    let at = one.at;
+    // Standing still at every frame of its second.
+    for _ in 0..59 {
+        one.tick(1.0 / 60.0, rabbit);
+        assert_eq!((one.act(), one.at), (Act::Idle, at), "{} s", one.t);
+    }
     one.tick(0.02, rabbit);
     assert_eq!(one.act(), Act::Walk);
 }
