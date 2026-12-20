@@ -69,7 +69,12 @@ impl Ground {
 /// The four tiles beside `pos`.
 fn neighbours(pos: Pos) -> [Pos; 4] {
     let (x, y) = (pos.x, pos.y);
-    [(0, -1), (1, 0), (0, 1), (-1, 0)].map(|(dx, dy)| Pos::new(x + dx, y + dy))
+    [
+        Pos::new(x, y - 1),
+        Pos::new(x + 1, y),
+        Pos::new(x, y + 1),
+        Pos::new(x - 1, y),
+    ]
 }
 
 /// Whether `a` and `b` are the same tile or next to each other, across a
@@ -178,19 +183,20 @@ impl Wild {
     /// Faces the way from its feet to `to`.
     fn face(&mut self, to: (f32, f32)) {
         let (dx, dy) = (to.0 - self.at.0, to.1 - self.at.1);
-        if dx.abs() >= dy.abs() && dx != 0.0 {
-            self.facing = if dx > 0.0 {
-                Facing::Right
-            } else {
-                Facing::Left
-            };
-        } else if dy != 0.0 {
-            self.facing = if dy > 0.0 {
-                Facing::Front
-            } else {
-                Facing::Back
-            };
+        if dx == 0.0 && dy == 0.0 {
+            return;
         }
+        // Across wins a tie: the side is the pack's main view.
+        self.facing = match (
+            dx.abs() >= dy.abs(),
+            dx.is_sign_positive(),
+            dy.is_sign_positive(),
+        ) {
+            (true, true, _) => Facing::Right,
+            (true, false, _) => Facing::Left,
+            (false, _, true) => Facing::Front,
+            (false, _, false) => Facing::Back,
+        };
     }
 
     /// Moves its feet toward `to` by `step` pixels, facing that way:
@@ -257,8 +263,8 @@ fn middle(tile: Pos) -> (f32, f32) {
 /// A spot to wander to on `tile`, within [`STRAY`] of its middle.
 fn spot(tile: Pos, rng: &mut Rng) -> (f32, f32) {
     let (x, y) = middle(tile);
-    let across = (rng.unit() * 2.0 - 1.0) * STRAY.0;
-    (x + across, y - rng.unit() * STRAY.1)
+    let across = rng.unit() * 2.0 * STRAY.0;
+    (x - STRAY.0 + across, y - rng.unit() * STRAY.1)
 }
 
 /// The critters on one battle's map.

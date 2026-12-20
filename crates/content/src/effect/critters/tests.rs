@@ -150,3 +150,17 @@ fn idle_times_that_run_backwards_or_from_nothing_are_refused() {
     let errors = from_source("critters.ron", &table(""), &images(128, 479)).unwrap_err();
     assert!(errors[0].to_string().contains("needs 48×480 px"));
 }
+
+#[test]
+fn a_sheet_just_big_enough_loads_and_each_critter_has_its_stills() {
+    // Three frames across and thirty rows down, exactly.
+    let kinds = from_source("critters.ron", &table(""), &images(48, 480)).expect("it fits");
+    let critters = Critters {
+        kinds,
+        battles: BTreeMap::new(),
+    };
+    let rows = moving_rows(&critters);
+    let names: Vec<&str> = rows.iter().map(|(name, _)| name.as_str()).collect();
+    assert_eq!(names, ["critter \"a\""]);
+    assert_eq!(rows[0].1, &critters.kinds["a"].motion);
+}

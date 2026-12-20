@@ -339,6 +339,13 @@ fn a_critter_faces_the_way_it_goes_and_steps_its_speed() {
     // Going nowhere: it keeps its facing.
     one.face((8.0, 14.0));
     assert_eq!(one.facing, Facing::Back);
+    // Straight across, straight down, and a tie (across wins).
+    one.face((0.0, 14.0));
+    assert_eq!(one.facing, Facing::Left);
+    one.face((8.0, 20.0));
+    assert_eq!(one.facing, Facing::Front);
+    one.face((12.0, 18.0));
+    assert_eq!(one.facing, Facing::Right);
     // A step short of the spot, then onto it.
     one.at = (0.0, 0.0);
     assert!(!one.toward((3.0, 4.0), 2.5));
@@ -482,4 +489,9 @@ fn the_critters_start_one_to_a_tile() {
     tiles.sort_by_key(|t| (t.x, t.y));
     tiles.dedup();
     assert_eq!(tiles.len(), all);
+}
+
+#[test]
+fn a_tiles_neighbours_are_above_right_below_and_left() {
+    assert_eq!(neighbours(p(5, 5)), [p(5, 4), p(6, 5), p(5, 6), p(4, 5)]);
 }
