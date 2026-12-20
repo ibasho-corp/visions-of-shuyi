@@ -112,7 +112,7 @@ impl Clouds {
     /// A third of a millisecond for the game's 162 puffs on a 256 × 256
     /// frame (ticket 1550): a puff's field is the product of one line of
     /// numbers across and one down, each worked out from its neighbour
-    /// ([`reach_along`]), added only to the pixels near it.
+    /// (`reach_along`), added only to the pixels near it.
     pub fn shade(&self, frame: u32, frames: u32, (w, h): (u32, u32)) -> Vec<bool> {
         let (cols, rows) = (to_usize(w), to_usize(h));
         let mut field = vec![0.0_f32; cols * rows];

@@ -8,7 +8,7 @@
 //! The game draws none of a drawn effect's pixels (ADR-0038): each copy of
 //! the frame is a sprite item of the effect's sheet. The one effect it
 //! makes itself, the cloud shadows, has no sheet: its frame is a picture
-//! the skin paints ([`made`], ADR-0147), tiled the same way.
+//! the skin paints (`drift/made.rs`, ADR-0147), tiled the same way.
 //!
 //! **Draw order.** Over the ground and the units, under the cursor, the
 //! threat arrows and the edge arrows, and under everything a screen draws
@@ -98,7 +98,7 @@ pub fn seed_of(battle: &str, effect: &str) -> u64 {
 /// and lights: on the layer under the units' pictures when it is
 /// [`under_units`](Drift::under_units), over them otherwise. Nothing for an
 /// effect the content hasn't or whose picture this build lacks; an effect
-/// the game makes ([`made`]) needs none.
+/// the game makes (`drift/made.rs`) needs none.
 pub fn paint(
     ctx: &Ctx,
     drift: &Drift,
