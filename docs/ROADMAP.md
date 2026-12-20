@@ -631,7 +631,7 @@ goldens, and **1202** world-map scene data for the existing CLI/MCP hook;
 languages and voices (0042, 0043, 0045, 0236, 0237, 0239,
 0718–0726, 0825, 0826, 0907, 1048, 1049); mods (0054, 1011–1024);
 replayability decisions **0046**–**0052** and **0060** (after 1064) and
-**0053**; release work (0901, 0903, 0906, 0908, 1052–1054); **0857**
+**0053**; release work (0901, 0903, 0906, 0908, 0938, 1052–1054); **0857**
 (the battle's mode and its own data set in one place); from the
 2026-11-17 retro, **0532** band intervals and **1287**–**1291** (engine
 adoptions, the content build's list parser, test drivers, snapshots,
