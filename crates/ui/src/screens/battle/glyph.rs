@@ -96,7 +96,7 @@ pub fn paint(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
     clear(ctx, buf);
     let map = view.map.as_ref();
     let over = MapOver {
-        drift: view.drift.as_ref(),
+        drifts: &view.drifts,
         touches: &view.touches,
         reactions: &view.reactions,
         critters: &view.critters,

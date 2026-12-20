@@ -63,9 +63,10 @@ pub struct BattleView {
     /// than one tile (a tree) is placed, however the view is scrolled.
     /// `None`: the scene's own tiles.
     pub map: Option<Grid<TerrainId>>,
-    /// The effect drifting over the map (ticket 1316), if the battle
-    /// names one: the map skin paints it over the scene.
-    pub drift: Option<Drift>,
+    /// The effects drifting over the map (tickets 1316, 1550), bottom
+    /// first: those the battle names. The map skin paints them over the
+    /// scene, or shade the player keeps off the units under them.
+    pub drifts: Vec<Drift>,
     /// The small touches on the map now (ticket 1334): what units' steps
     /// left, a heal's crosses, a level up's rays, the hit star with combat
     /// animations off. The map skin paints them with the scene.

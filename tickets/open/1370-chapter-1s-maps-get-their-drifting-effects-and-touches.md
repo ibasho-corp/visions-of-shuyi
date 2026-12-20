@@ -61,6 +61,13 @@ on it and names both in the form 1550 builds (for example
 `effects: ["cloud_shadows", "leaves_autumn"]`, the shade first, under the
 leaves).
 
+**2026-12-20 (1550):** built. A battle file's `effects` is a list,
+painted bottom first, and replaces `effect` (`assets/battles/README.md`);
+`ch01.ron` takes the line above as it is. The cloud shadows have no
+picture file: the game makes their frames while it runs (ADR-0147), so
+this ticket imports and credits nothing for them. Options' *Cloud shade
+on units* keeps them off the units (`docs/design/options.md`).
+
 The chapter's battles and maps are in the private repository's
 `content/` (ADR-0117), so the data changes go through the
 `content-change` skill: a pull request there first, then this ticket's,

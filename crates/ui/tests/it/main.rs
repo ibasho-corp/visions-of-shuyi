@@ -68,6 +68,7 @@ mod ch04_winnable;
 mod ch05_winnable;
 mod cinematic;
 mod class_change;
+mod cloud_shade;
 mod controller;
 mod crash_reports;
 mod credits;

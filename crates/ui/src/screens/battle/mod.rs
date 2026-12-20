@@ -2327,7 +2327,7 @@ impl BattleScreen {
             message,
             scene: self.scene(ctx),
             map: Some(self.state.map().tiles.clone()),
-            drift: battle.and_then(|b| Drift::of_battle(ctx, b)),
+            drifts: battle.map_or_default(|b| Drift::of_battle(ctx, b)),
             touches: self.touches(ctx),
             reactions: self.effects.reactions_on_tiles(|id| self.on_map(id)),
             critters: self.critters(ctx),

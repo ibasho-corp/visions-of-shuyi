@@ -219,9 +219,9 @@ impl MapSkin {
     }
 
     /// [`paint_on`](Self::paint_on) the battle map, with what the battle
-    /// paints with its scene, `over`: the effect drifting over it (ticket
-    /// 1316: the picture look paints it, at the tier it plays at; the glyph
-    /// looks show none) and the small touches (ticket 1334: the picture
+    /// paints with its scene, `over`: the effects drifting over it (tickets
+    /// 1316, 1550: the picture look paints them, at the tier they play at;
+    /// the glyph looks show none) and the small touches (ticket 1334: the picture
     /// look's frames, the glyph look's marks).
     pub fn paint_battle(
         &self,
@@ -288,7 +288,7 @@ impl MapSkin {
                     tileset,
                     map,
                     ground_from,
-                    drift: over.drift,
+                    drifts: over.drifts,
                     grounds: grounds.as_ref(),
                     touches: over.touches,
                     reactions: over.reactions,
@@ -307,13 +307,14 @@ impl MapSkin {
     }
 }
 
-/// What the battle paints with its map scene, beside it: the effect
-/// drifting over the map (ticket 1316), the small touches (ticket 1334)
+/// What the battle paints with its map scene, beside it: the effects
+/// drifting over the map (tickets 1316, 1550), the small touches (ticket 1334)
 /// and the critters (ticket 1547). Nothing by default.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct MapOver<'a> {
-    /// The effect drifting over the map, if the battle names one.
-    pub drift: Option<&'a Drift>,
+    /// The effects drifting over the map, bottom first: those the battle
+    /// names.
+    pub drifts: &'a [Drift],
     /// The small touches on the map now.
     pub touches: &'a [TouchView],
     /// The reactions playing on fallen units' tiles (ticket 1548).

@@ -1,0 +1,16 @@
+// The test ground effect (ticket 1550): shade on the ground, as the cloud
+// shadows are, so the tests and the debug Quick Battle show two effects
+// on one map and the Options switch that keeps shade off the units. 2
+// frames of 32×32 px at 2 a second, so a frame is 500 ms. Its picture was
+// made once by a few lines of Python, not kept: transparent, a 12×8 patch
+// of the cloud shadows' tone (#141826 at 62 of 255) at (4, 6), 2 px right
+// in the second frame. Format: assets/effects/README.md.
+(
+    image: "effects/test_shade.png",
+    frame_px: (32, 32),
+    columns: 2,
+    frames: 2,
+    fps: 2,
+    ground: true,
+    motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+)

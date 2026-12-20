@@ -670,21 +670,22 @@ cloud shadows (2026-12-15).
   tone: ByteWright's shadow colour (#141826) at about a quarter of full
   darkness (62 of 255). It plays as a seamless 32-second loop of 256
   frames (256 × 256 pixels, 8 a second) that tiles in every direction,
-  like the other drifting effects. The sheet is made by
-  `tools/effects/cloud_shadows.py`, whose numbers and seed are this
-  choice. Wind direction, speed, darkness and how many clouds there are
-  are numbers in that script (*tunable*).
+  like the other drifting effects. The game works each frame out while
+  it runs (1550, ADR-0147: no picture file), from the puffs
+  `tools/effects/cloud_shadows.py` writes; that script's numbers and seed
+  are this choice. Wind direction, speed, darkness and how many clouds
+  there are are numbers in that script (*tunable*).
 - **Over the units.** The shade falls on the ground, the units and the
   move and attack tiles alike, as the leaves do. Nick: "I think we [just]
   gotta do over the units although it reduces clarity slightly it's just
   better visual design, maybe we can toggle it in options menu (no
   keybind)". So **Options gets a switch** to keep the shade off the
   units (on the ground only). It is on by default (over the units), and
-  no key is bound to it. Its tab comes from ticket 1549 (Options in tabs).
+  no key is bound to it (`options.md`, *Cloud shade on units*, 1550).
+  Its tab comes from ticket 1549 (Options in tabs).
 - **With another effect.** A map may have cloud shadows *and* another
-  drifting effect, the shade under the falling leaves (Nick: "4 A"). The
-  battle file names one effect today (1316). Naming two is the build
-  ticket's change.
+  drifting effect, the shade under the falling leaves (Nick: "4 A"). A
+  battle file names its effects in a list, bottom first (1550).
 - **The battle map only**, and the Playdate and weaker targets show none,
   as with every drifting effect (0096, 1314).
 

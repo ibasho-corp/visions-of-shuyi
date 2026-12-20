@@ -145,11 +145,12 @@ struct RawBattle {
     /// by [`ambiences`], never put in the [`BattleDef`].
     #[serde(default, deserialize_with = "bare")]
     ambience: Option<String>,
-    /// The effect drifting over the map (ticket 1316), written bare:
-    /// `effect: "leaves_summer"`, an effect file's id (`effects/`). Look
-    /// data: read by [`effects`], never put in the [`BattleDef`].
-    #[serde(default, deserialize_with = "bare")]
-    effect: Option<String>,
+    /// The effects drifting over the map (tickets 1316, 1550), bottom
+    /// first: `effects: ["cloud_shadows", "leaves_autumn"]`, effect files'
+    /// ids (`effects/`). Look data: read by [`effects`], never put in the
+    /// [`BattleDef`].
+    #[serde(default)]
+    effects: Vec<String>,
     /// The creatures on the map (ticket 1547): how many of each critter
     /// of `data/critters.ron`, `critters: {"rabbit": 2}`. Look data: read
     /// by [`critters`], never put in the [`BattleDef`].
@@ -333,11 +334,12 @@ pub fn ambiences() -> BTreeMap<String, String> {
     look_names(|raw| raw.ambience)
 }
 
-/// The effect each battle file of the bundle names (ticket 1316), by
-/// battle id (the file stem). A file that doesn't parse names none here:
-/// [`load_all`] reports it; [`crate::effect`] checks the names.
-pub fn effects() -> BTreeMap<String, String> {
-    look_names(|raw| raw.effect)
+/// The effects each battle file of the bundle names (tickets 1316, 1550),
+/// in the file's order, by battle id (the file stem); none for a file that
+/// names none. A file that doesn't parse names none here: [`load_all`]
+/// reports it; [`crate::effect`] checks the names.
+pub fn effects() -> BTreeMap<String, Vec<String>> {
+    look_names(|raw| (!raw.effects.is_empty()).then_some(raw.effects))
 }
 
 /// The critters each battle file of the bundle names (ticket 1547), with
@@ -356,8 +358,8 @@ pub fn critters() -> BTreeMap<String, BattleCritters> {
     files.collect()
 }
 
-/// The name `pick` takes from each battle file of the bundle, by battle id.
-fn look_names(pick: fn(RawBattle) -> Option<String>) -> BTreeMap<String, String> {
+/// What `pick` takes from each battle file of the bundle, by battle id.
+fn look_names<T>(pick: fn(RawBattle) -> Option<T>) -> BTreeMap<String, T> {
     let files = bundle::files_in(BATTLES_DIR)
         .into_iter()
         .filter_map(|path| {
@@ -1373,7 +1375,7 @@ pub(crate) fn floor(
         seed: parts.seed,
         light: None,
         ambience: None,
-        effect: None,
+        effects: Vec::new(),
         critters: BTreeMap::new(),
     };
     build_on(v, raw, parts.map)

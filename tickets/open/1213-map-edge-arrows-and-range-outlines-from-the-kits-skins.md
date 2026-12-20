@@ -43,6 +43,14 @@ edge, and `GlyphUnits` and `SpriteUnits` (on glyph terrain) paint them in
 their `paint_under`. That is a game concept, not engine#3203's: when the
 dashed edge moves to the kit, keep `paint_under` for the kegs.
 
+**2026-12-20 (1550):** a battle now has a list of drifting effects, and
+`SpriteUnits::paint_over` paints those that lie over the units
+(`paint_drifts(false, …)`) where it painted the one. `paint_under`
+paints the ground shade the player keeps off the units
+(`paint_drifts(true, …)`) after the highlights. Neither is
+engine#3203's, which still covers the arrows: keep both calls when the
+arrows move to the kit.
+
 ## Nick input
 
 None. The looks don't change: Nick's B2 fade (full to 35% and back once

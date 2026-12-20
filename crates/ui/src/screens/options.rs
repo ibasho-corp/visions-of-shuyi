@@ -104,12 +104,14 @@ fn paint(ctx: &Ctx, view: &OptionsView, buf: &mut GlyphBuffer) {
 /// with it). The voices' four rows: it plays no voice yet (1048 brings
 /// them back with its clips). (`Intro` is on both since the Playdate's
 /// title has the cinematic, ticket 1044.) `Ambience volume`: it plays no
-/// sound bed until the bench says they run well there (1332).
-pub const PC_ONLY: [Row; 10] = [
+/// sound bed until the bench says they run well there (1332). `Cloud shade
+/// on units`: its map shows no drifting effect (0096, 1550).
+pub const PC_ONLY: [Row; 11] = [
     Row::Theme,
     Row::MapLook,
     Row::WindowLook,
     Row::MapZoom,
+    Row::CloudShade,
     Row::Towns,
     Row::AmbienceVolume,
     Row::Voices,
@@ -161,6 +163,9 @@ pub enum Row {
     /// [`ShuyiSettings::own_elements`](crate::ShuyiSettings::own_elements)
     /// (ticket 1537).
     OwnElements,
+    /// [`ShuyiSettings::cloud_shade_on_units`](crate::ShuyiSettings::cloud_shade_on_units)
+    /// (only when the game has pictures; ticket 1550).
+    CloudShade,
     /// [`ShuyiSettings::portrait_style`](crate::ShuyiSettings::portrait_style)
     /// (only on the Playdate).
     PortraitStyle,
@@ -209,7 +214,7 @@ pub enum Row {
 
 impl Row {
     /// Every row, top to bottom.
-    pub const ALL: [Row; 32] = [
+    pub const ALL: [Row; 33] = [
         Row::TextSpeed,
         Row::AnimSpeed,
         Row::CombatAnimations,
@@ -224,6 +229,7 @@ impl Row {
         Row::RangeStyle,
         Row::UnseenEnemies,
         Row::OwnElements,
+        Row::CloudShade,
         Row::PortraitStyle,
         Row::Intro,
         Row::Towns,
@@ -263,6 +269,7 @@ impl Row {
             Row::RangeStyle => "options.row.range_style",
             Row::UnseenEnemies => "options.row.unseen_enemies",
             Row::OwnElements => "options.row.own_elements",
+            Row::CloudShade => "options.row.cloud_shade",
             Row::PortraitStyle => "options.row.portrait_style",
             Row::Intro => "options.row.intro",
             Row::Towns => "options.row.towns",
@@ -362,6 +369,13 @@ impl Row {
                         };
                         ctx.preview_settings(|s| s.game.auto_advance = auto)
                     },
+                ),
+            ),
+            Row::CloudShade => OptionRow::new(
+                self.key(),
+                RowValue::toggle(
+                    |ctx| ctx.settings().game.cloud_shade_on_units,
+                    |ctx, on| ctx.preview_settings(|s| s.game.cloud_shade_on_units = on),
                 ),
             ),
             Row::Intro => OptionRow::new(
@@ -529,8 +543,8 @@ impl From<Row> for &'static str {
 }
 
 /// The rows shown, as the engine's screen takes them: every one, `Game
-/// mode` and `Tutorial` only with a campaign loaded, `Map look` only when
-/// the game has pictures and `Map zoom` only when it has them or the map
+/// mode` and `Tutorial` only with a campaign loaded, `Map look` and `Cloud
+/// shade on units` only when the game has pictures and `Map zoom` only when it has them or the map
 /// skin in use can zoom; `Open towns on arrival` only when the game has a
 /// world map (not in the Chapter 1 demo, ticket 0926); `Layout` only with a keyboard, `Fullscreen`
 /// only in a window, none of [`PC_ONLY`] on the Playdate and
@@ -561,7 +575,7 @@ pub fn shown_rows(ctx: &Ctx) -> Vec<Row> {
         .into_iter()
         .filter(|&r| r != Row::GameMode || campaign)
         .filter(|&r| r != Row::Tutorial || tutorial)
-        .filter(|&r| r != Row::MapLook || pictures)
+        .filter(|&r| !matches!(r, Row::MapLook | Row::CloudShade) || pictures)
         .filter(|&r| r != Row::Towns || world)
         .filter(|&r| r != Row::WindowLook || frames)
         .filter(|&r| r != Row::MapZoom || zooms)

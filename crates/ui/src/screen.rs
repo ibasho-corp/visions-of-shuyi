@@ -184,6 +184,11 @@ pub struct Shuyi {
     /// "Thanks for playing" and "Export save?", and the title has no Load
     /// Game.
     pub demo: bool,
+    /// Whether this game is one staged for a picture of another's screen
+    /// (Guides' pictures, `screens::battle::guides::picture`): its frame
+    /// is copied into the player's, so a picture its skins paint takes a
+    /// name of its own there.
+    pub staged: bool,
     /// Whether a key's name in a hint is drawn as a key cap (ticket 0254,
     /// [`key_caps`](GameData::key_caps)): on in the game. The test
     /// harness turns them off, so a test of what a hint says reads its
@@ -226,6 +231,7 @@ impl Shuyi {
             lessons: Lessons::Off,
             lead: LeadProfile::new(DEFAULT_NAME, LeadGender::Male),
             demo: trpg_content::bundle::is_demo(),
+            staged: false,
             key_caps: true,
             ambience: crate::ambience::AmbiencePlayer::default(),
             windows_framed: core::cell::Cell::new(true),

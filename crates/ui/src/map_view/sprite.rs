@@ -87,8 +87,9 @@ pub struct SpriteUnits<'a> {
     pub map: Option<&'a trpg_core::Grid<trpg_core::TerrainId>>,
     /// The index in the buffer's items of the first the ground painted.
     pub ground_from: usize,
-    /// The effect drifting over the map, if any (ticket 1316).
-    pub drift: Option<&'a drift::Drift>,
+    /// The effects drifting over the map, bottom first (tickets 1316,
+    /// 1550).
+    pub drifts: &'a [drift::Drift],
     /// The element states on the map's tiles, if any (ticket 1535).
     pub grounds: Option<&'a Grounds>,
     /// The small touches on the map (ticket 1334).
@@ -97,6 +98,16 @@ pub struct SpriteUnits<'a> {
     pub reactions: &'a [(trpg_core::Pos, ReactionView)],
     /// The critters on the map (ticket 1547).
     pub critters: &'a [CritterView],
+}
+
+impl SpriteUnits<'_> {
+    /// Paints the drifting effects that lie under the units (`under`), or
+    /// those over them, in their order.
+    fn paint_drifts(&self, under: bool, scene: &MapScene, grid: &Grid, buf: &mut GlyphBuffer) {
+        for drift in self.drifts.iter().filter(|d| d.under_units == under) {
+            drift::paint(self.ctx, drift, scene, grid, self.map, buf);
+        }
+    }
 }
 
 impl UnitPainter<UnitView> for SpriteUnits<'_> {
@@ -118,6 +129,8 @@ impl UnitPainter<UnitView> for SpriteUnits<'_> {
                     buf.add_overlay(Overlay::new(tile, light, Layer::Under));
                 }
             }
+            // Shade the player keeps off the units (1550): on the ground.
+            self.paint_drifts(true, scene, grid, buf);
         } else {
             // A unit between two tiles walks over the glyphs of both, so
             // the ground it leaves isn't blank behind it.
@@ -164,9 +177,7 @@ impl UnitPainter<UnitView> for SpriteUnits<'_> {
             .paint_over(scene, grid, buf);
             return;
         }
-        if let Some(drift) = self.drift {
-            drift::paint(self.ctx, drift, scene, grid, self.map, buf);
-        }
+        self.paint_drifts(false, scene, grid, buf);
         let Some(image) = self.ctx.game.content.images.id(EDGE_MARKS_PATH) else {
             return;
         };

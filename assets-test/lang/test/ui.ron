@@ -139,6 +139,7 @@
     (key: "options.row.range_style", source: "Range look", text: "RANGE LOOK"),
     (key: "options.row.unseen_enemies", source: "Unseen enemies", text: "UNSEEN ENEMIES"),
     (key: "options.row.own_elements", source: "Characters' elements", text: "CHARACTERS' ELEMENTS"),
+    (key: "options.row.cloud_shade", source: "Cloud shade on units", text: "CLOUD SHADE ON UNITS"),
     (key: "options.row.intro", source: "Intro", text: "INTRO"),
     (key: "options.row.portrait_style", source: "Portrait style", text: "PORTRAIT STYLE"),
     (key: "options.row.theme", source: "Colors", text: "COLORS"),
