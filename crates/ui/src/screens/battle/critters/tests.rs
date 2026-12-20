@@ -124,11 +124,18 @@ fn a_startled_critter_faces_the_unit_turned_away_and_runs_two_or_three_tiles() {
         panic!("startled");
     };
     assert!((2..=3).contains(&path.len()), "{path:?}");
-    // Startled again while it runs: it goes on.
-    herd.startle(kinds, left, &[]);
+    // Startled again part way through, from the other side: it goes on,
+    // its time and facing kept.
+    herd.tick(0.3, kinds);
+    let right = Pos::new(NEAR.x + 1, NEAR.y);
+    herd.startle(kinds, right, &[]);
     assert_eq!(herd.wild[0].doing, Doing::Startled(path));
+    assert_eq!(
+        (herd.wild[0].ms(), herd.wild[0].facing),
+        (300, Facing::Right)
+    );
     // The startle row's 580 ms, then the run.
-    herd.tick(0.57, kinds);
+    herd.tick(0.27, kinds);
     assert_eq!(herd.wild[0].act(), Act::Startle);
     herd.tick(0.02, kinds);
     assert_eq!(herd.wild[0].act(), Act::Run);
@@ -494,4 +501,18 @@ fn the_critters_start_one_to_a_tile() {
 #[test]
 fn a_tiles_neighbours_are_above_right_below_and_left() {
     assert_eq!(neighbours(p(5, 5)), [p(5, 4), p(6, 5), p(5, 6), p(4, 5)]);
+}
+
+#[test]
+fn a_critter_stands_its_whole_idle_time_before_it_walks() {
+    let c = ctx();
+    let state = field();
+    let rabbit = &c.game.content.effects.critters.kinds["rabbit"];
+    let mut one = rabbits(&c, &state, 1, 7).wild.remove(0);
+    one.start(Doing::Idle(1.0));
+    one.tick(0.5, rabbit);
+    one.tick(0.49, rabbit);
+    assert_eq!(one.act(), Act::Idle);
+    one.tick(0.02, rabbit);
+    assert_eq!(one.act(), Act::Walk);
 }
