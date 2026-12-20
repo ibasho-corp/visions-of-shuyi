@@ -79,6 +79,9 @@ pub struct Blow {
 pub struct MapReaction {
     /// What set it off.
     pub reacted: Reacted,
+    /// The tile its unit was struck on: where it plays once that unit
+    /// has fallen (1548).
+    pub pos: Pos,
     /// Seconds since its blow lands, as its [`Blow`]'s.
     pub t: f32,
 }
@@ -290,10 +293,11 @@ impl Effects {
     /// Keeps each of `reactions` (with its blow's place among the blows
     /// [`blows_landed`](Self::blows_landed) was given) to play with its
     /// blow's star (1546).
-    pub(super) fn reactions_landed(&mut self, reactions: &[(usize, &Reacted)]) {
+    pub(super) fn reactions_landed(&mut self, reactions: &[(usize, Pos, &Reacted)]) {
         #[allow(clippy::cast_precision_loss)] // a fight's few blows
-        let kept = reactions.iter().map(|&(i, r)| MapReaction {
+        let kept = reactions.iter().map(|&(i, pos, r)| MapReaction {
             reacted: r.clone(),
+            pos,
             t: -(i as f32) * BLOW_STEP_S,
         });
         self.reactions.extend(kept);
@@ -306,6 +310,19 @@ impl Effects {
             .rev()
             .find(|r| r.reacted.unit == id && r.t >= 0.0)
             .map(|r| r.reacted.view(r.t))
+    }
+
+    /// The reactions playing now on the tiles of units not `on_map`
+    /// (fallen: 1548), with no unit drawn there.
+    pub(super) fn reactions_on_tiles(
+        &self,
+        on_map: impl Fn(UnitId) -> bool,
+    ) -> Vec<(Pos, ReactionView)> {
+        let playing = self.reactions.iter().filter(|r| r.t >= 0.0);
+        playing
+            .filter(|r| !on_map(r.reacted.unit))
+            .map(|r| (r.pos, r.reacted.view(r.t)))
+            .collect()
     }
 
     /// The mark unit `id` still shows: one a kept reaction uses up, until
@@ -413,7 +430,7 @@ mod reaction_tests {
     fn a_kept_reaction_plays_with_its_blow_its_mark_showing_until_then() {
         let mut fx = Effects::default();
         let melt = melt();
-        fx.reactions_landed(&[(1, &melt)]);
+        fx.reactions_landed(&[(1, Pos::new(2, 4), &melt)]);
         let at = |fx: &Effects| {
             let ms = fx.reaction_on(UnitId(4)).map(|r| r.ms);
             (fx.mark_until_hit(UnitId(4)).map(|m| m.element), ms)
@@ -437,7 +454,7 @@ mod reaction_tests {
     fn the_first_blows_reaction_plays_at_once_and_stops_at_its_end() {
         let mut fx = Effects::default();
         let melt = melt();
-        fx.reactions_landed(&[(0, &melt)]);
+        fx.reactions_landed(&[(0, Pos::new(2, 4), &melt)]);
         assert_eq!(fx.mark_until_hit(UnitId(4)), None);
         assert_eq!(fx.reaction_on(UnitId(4)).map(|r| r.ms), Some(0));
         fx.reactions[0].t = REACTION_S;

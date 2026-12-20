@@ -5,11 +5,11 @@ type: bug
 milestone: M3 Battle UI
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: done
 blocked_by: []
 blocks: ["1064"]
 nick_input: none
-completed:
+completed: 2026-12-19
 ---
 
 # 1548 — A reaction that fells its unit plays on the map with animations off
@@ -73,11 +73,11 @@ unit's fade or fall with animations off; new art.
 
 ## Acceptance criteria
 
-- [ ] A test: with combat animations off before the command, a melt that
+- [x] A test: with combat animations off before the command, a melt that
       fells the brigand shows its burst and name on its tile for
       `REACTION_MS`, then stops.
-- [ ] 1546's tests still pass.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] 1546's tests still pass.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -86,3 +86,29 @@ unit's fade or fall with animations off; new art.
   beside the skin.
 
 ## Completion notes
+
+- `MapReaction` keeps the tile its blow struck (`Playback::reactions_landed`
+  now gives each reaction its blow's `pos`). While a kept reaction plays
+  and its unit is neither standing nor down on the map, the battle's view
+  lists it in `BattleView::reactions` as `(Pos, ReactionView)`; a reaction
+  whose unit is on the map stays on the unit (1546).
+- Both skins paint from that list as from a unit's: the picture skin's
+  bursts (`map_view/sprite/reactions.rs`, through `MapOver::reactions` and
+  `SpriteUnits`) and the glyph name (`paint_reaction_names`).
+- Deviation from step 3: the list sits on the battle's view beside its
+  scene, through `MapOver`, as 1334's touches do, not on the scene itself:
+  the scene is the kit's `MapScene`, which has no slot for it (1316's
+  engine-friction note on `TouchView`; the same shape, no new marker).
+- Tests: `with_combat_animations_off_a_melt_that_fells_its_unit_plays_on_its_tile`
+  and `a_fallen_units_reaction_names_itself_over_its_tile` (`reaction_tests.rs`,
+  the brigand at its own HP, animations off before the cast),
+  `a_melt_that_puts_its_unit_down_plays_on_the_unit_not_its_tile` (a unit
+  that goes down stays on the map, so its reaction stays on it), and
+  `a_reaction_on_a_fallen_units_tile_plays_there` beside the sprite skin.
+- GDD: no system change.
+
+### For the Act 1 playtest (1064)
+
+- *The agent's starting rule:* with combat animations off, a reaction
+  that fells its unit plays its burst and rising name on the tile the
+  unit stood on, the same way as on a unit, with no unit drawn there.

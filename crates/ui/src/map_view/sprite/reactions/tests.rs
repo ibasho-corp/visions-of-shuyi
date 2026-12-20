@@ -169,6 +169,32 @@ fn a_melt_thaws_under_its_unit_and_a_brittle_shatters_over_it() {
     assert_eq!(sheet_sprites(&c, &all(reacting("no_such", 0))), []);
 }
 
+/// Ticket 1548: a reaction on the tile of a unit that fell to it plays
+/// there as on a unit, with no unit on the tile.
+#[test]
+fn a_reaction_on_a_fallen_units_tile_plays_there() {
+    let c = marks_ctx(GraphicsTier::Full);
+    let melt = ReactionView {
+        id: "melt".into(),
+        name: "MELT".into(),
+        element: Element::Fire,
+        ms: 140,
+    };
+    let scene = scene(&c, 0, marked(None));
+    let mut buf = blank();
+    let skin = MapSkin::sprite(c.game.content.tilesets["test_auto"].clone());
+    let over = crate::map_view::MapOver {
+        reactions: &[(p(2, 2), melt)],
+        ..Default::default()
+    };
+    skin.paint_battle(&c, &scene, None, over, Rect::new(0, 0, 10, 4), &mut buf);
+    let thaw = sheet_sprites(&c, buf.items());
+    // Its third frame, its anchor (12, 20) on the feet of tile (2, 2).
+    assert_eq!(thaw.len(), 1);
+    assert_eq!(thaw[0].1.dest, Rect::new(32 + 8 - 12, 32 + 15 - 20, 24, 24));
+    assert_eq!(thaw[0].1.src.x, 2 * 24);
+}
+
 #[test]
 fn a_reactions_burst_plays_only_at_full() {
     let c = marks_ctx(GraphicsTier::Reduced);
