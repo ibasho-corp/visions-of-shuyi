@@ -7,7 +7,7 @@
 //! the map scene, never from cells.
 
 use trpg_core::element::Mark;
-use trpg_core::{BattleState, CastTarget, Command, Element, Objective, SpellId, UnitId};
+use trpg_core::{BattleState, CastTarget, Command, Element, Objective, Pos, SpellId, UnitId};
 
 use super::glyph::REACTION_RISE_PX;
 use super::magic::cast;
@@ -25,15 +25,18 @@ const MAGE: UnitId = UnitId(8);
 const BRIGAND: UnitId = UnitId(4);
 
 /// The mage at (0, 4), the brigand two tiles right of it marked with Ice
-/// (out of its axe's reach: no counter) and tough enough to live through
-/// the melt and the follow-up, everyone else out of the way.
-fn field() -> BattleState {
+/// (out of its axe's reach: no counter), `tough` enough to live through
+/// the melt and the follow-up or at its own HP, everyone else out of the
+/// way.
+fn field(tough: bool) -> BattleState {
     let c = ctx();
     let (map, mut units) = quick_units(&c);
     units[7].pos = p(0, 4);
     units[3].pos = p(2, 4);
-    units[3].stats.hp += 20;
-    units[3].hp = units[3].stats.hp;
+    if tough {
+        units[3].stats.hp += 20;
+        units[3].hp = units[3].stats.hp;
+    }
     units[3].mark = Some(Mark {
         element: Element::Ice,
         phases_left: 1,
@@ -43,10 +46,15 @@ fn field() -> BattleState {
     battle_with(&c, map, units, Objective::Rout { turn_limit: None })
 }
 
-/// The mage's Fire sent on the brigand, combat animations `on` or off,
-/// as the player's setting has them when it is sent (1546).
+/// The mage's Fire sent on the tough brigand, combat animations `on` or
+/// off, as the player's setting has them when it is sent (1546).
 fn melt(on: bool) -> Harness {
-    let mut screen = BattleScreen::new(field());
+    melt_on(field(true), on)
+}
+
+/// [`melt`] on `field`.
+fn melt_on(field: BattleState, on: bool) -> Harness {
+    let mut screen = BattleScreen::new(field);
     screen.show_fights = on;
     screen.send(&Command::Act {
         unit: MAGE,
@@ -153,6 +161,57 @@ fn with_combat_animations_off_a_melt_plays_over_its_unit_on_the_map() {
 
 /// The look of the name: the battle screen paints it a row over its unit,
 /// bold, in the hit's element's colour, rising as it shows.
+#[test]
+fn with_combat_animations_off_a_melt_that_fells_its_unit_plays_on_its_tile() {
+    let mut h = melt_on(field(false), false);
+    let seen = frames(&mut h, |h| {
+        let view = battle(h).view(h.game().ctx());
+        let on_unit = view.scene.units.iter().any(|u| u.id == BRIGAND);
+        (on_unit, view.reactions)
+    });
+    // The brigand has gone from the map: the melt plays on its tile, with
+    // no unit there, its time running, for REACTION_S, then stops.
+    assert!(seen.iter().skip(1).all(|(on_unit, _)| !on_unit));
+    let first = seen
+        .iter()
+        .position(|(_, r)| !r.is_empty())
+        .expect("the melt");
+    assert!(first <= 1, "{first}");
+    let playing: Vec<&(Pos, ReactionView)> =
+        seen[first..].iter().map_while(|(_, r)| r.first()).collect();
+    assert!(
+        playing
+            .iter()
+            .all(|(pos, r)| *pos == p(2, 4) && r.id == "melt")
+    );
+    assert_eq!(playing[0].1.name, "MELT");
+    assert!(playing.windows(2).all(|w| w[0].1.ms < w[1].1.ms));
+    #[allow(clippy::cast_precision_loss)] // a second or so
+    let shown_s = playing.len() as f32 * FRAME_DT;
+    assert!((shown_s - REACTION_S).abs() <= 2.0 * FRAME_DT, "{shown_s}");
+    assert!(
+        seen[first + playing.len()..]
+            .iter()
+            .all(|(_, r)| r.is_empty())
+    );
+}
+
+#[test]
+fn a_fallen_units_reaction_names_itself_over_its_tile() {
+    let mut h = melt_on(field(false), false);
+    h.wait(FRAME_DT);
+    let (screen, c) = (battle(&h), h.game().ctx());
+    assert!(!screen.view(c).reactions.is_empty(), "the melt");
+    let buf = render(screen, c);
+    let (x, y) = tile_cell(screen, c, p(2, 4)).expect("on screen");
+    let name: String = (0..4)
+        .filter_map(|i| buf.get(x + i, y - 1))
+        .map(|c| c.glyph)
+        .collect();
+    assert_eq!(name, "MELT");
+    assert!(buf.glyph_style(x, y - 1).bold);
+}
+
 #[test]
 fn a_reactions_name_rises_over_its_unit_in_its_hits_colour() {
     let mut h = melt(false);

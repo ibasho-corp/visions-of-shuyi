@@ -20,6 +20,7 @@ use super::units::place;
 use super::{side, src_rect};
 use crate::glyph_buffer::{GlyphBuffer, Layer, PxRect, Rect, Sprite};
 use crate::screen::Ctx;
+use trpg_core::Pos;
 
 /// Where a burst at `spot` goes on a tile, in the tile's art pixels: the
 /// feet at the middle of its bottom row, else its middle.
@@ -51,19 +52,26 @@ pub fn frames<'a>(
         .collect()
 }
 
-/// Paints the bursts of the reactions playing on `scene`'s units, those at
+/// Paints the bursts of the reactions playing on `scene`'s units and
+/// `on_tiles`, on the tiles of units that fell to them (1548), those at
 /// their feet (`feet`, under the pictures) or the rest (over them), cut to
 /// the grid's view.
-pub fn paint(ctx: &Ctx, scene: &MapScene, grid: &Grid, feet: bool, buf: &mut GlyphBuffer) {
+pub fn paint(
+    ctx: &Ctx,
+    (scene, on_tiles): (&MapScene, &[(Pos, ReactionView)]),
+    grid: &Grid,
+    feet: bool,
+    buf: &mut GlyphBuffer,
+) {
     let table = &ctx.game.content.effects.bursts;
-    for unit in &scene.units {
-        let Some(reaction) = &unit.reaction else {
-            continue;
-        };
-        let Some(place) = place(scene, grid, unit) else {
-            continue;
-        };
-        let tile = place.tile;
+    let on_units = scene.units.iter().filter_map(|unit| {
+        let reaction = unit.reaction.as_ref()?;
+        Some((place(scene, grid, unit)?.tile, reaction))
+    });
+    let on_tiles = on_tiles
+        .iter()
+        .filter_map(|(pos, reaction)| Some((grid.rect(*pos)?, reaction)));
+    for (tile, reaction) in on_units.chain(on_tiles) {
         for (id, frame, (x, y)) in frames(table, reaction, feet, grid.art_tile()) {
             let Some(sheet) = table.sheets.get(id) else {
                 continue;

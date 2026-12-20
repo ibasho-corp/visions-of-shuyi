@@ -652,8 +652,9 @@ impl Playback {
     }
 
     /// Each pair reaction with its strike's place among
-    /// [`landed`](Self::landed)'s blows (1546).
-    pub fn reactions_landed(&self) -> Vec<(usize, &Reacted)> {
+    /// [`landed`](Self::landed)'s blows (1546) and the tile it struck
+    /// (1548).
+    pub fn reactions_landed(&self) -> Vec<(usize, Pos, &Reacted)> {
         let landed = self.landed_strikes();
         self.reactions
             .iter()
@@ -661,7 +662,7 @@ impl Playback {
                 let at = landed
                     .iter()
                     .position(|(bs, ..)| *bs == (r.bout, r.strike))?;
-                Some((at, r))
+                Some((at, landed[at].1, r))
             })
             .collect()
     }

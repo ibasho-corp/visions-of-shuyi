@@ -98,6 +98,7 @@ pub fn paint(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
     let over = MapOver {
         drift: view.drift.as_ref(),
         touches: &view.touches,
+        reactions: &view.reactions,
     };
     ctx.game
         .map_skin
@@ -419,20 +420,17 @@ fn paint_popups(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
 pub const REACTION_RISE_PX: i32 = 8;
 
 /// Paints the name of each pair reaction playing on the map (1536,
-/// combat animations off) a row over its unit, rising
+/// combat animations off) a row over its unit (or its tile, once it fell
+/// to it: 1548), rising
 /// [`REACTION_RISE_PX`] as it shows, bold, in the colour of the hit's
 /// element (its mark's, *the agent's starting rule*) on black, as the heal
 /// numbers are.
 fn paint_reaction_names(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
-    for unit in &view.scene.units {
-        let Some(r) = &unit.reaction else {
-            continue;
-        };
-        let Some(tile) = ctx
-            .game
-            .map_skin
-            .tile_cells(&view.scene, MAP_VIEW, unit.pos)
-        else {
+    let on_units = view.scene.units.iter();
+    let on_units = on_units.filter_map(|u| Some((u.pos, u.reaction.as_ref()?)));
+    let on_tiles = view.reactions.iter().map(|(pos, r)| (*pos, r));
+    for (pos, r) in on_units.chain(on_tiles) {
+        let Some(tile) = ctx.game.map_skin.tile_cells(&view.scene, MAP_VIEW, pos) else {
             continue;
         };
         let ink = crate::map_view::states::mark_color(r.element);

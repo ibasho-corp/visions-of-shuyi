@@ -2177,6 +2177,13 @@ impl BattleScreen {
         }
     }
 
+    /// Whether unit `id` is on the map, standing or down: a reaction
+    /// plays on it there, and on its tile once it has fallen (1548).
+    fn on_map(&self, id: UnitId) -> bool {
+        let down = self.state.down().iter().any(|u| u.id == id);
+        down || self.state.unit(id).is_some()
+    }
+
     /// [`add_units`](Self::add_units), those in the dark among them.
     fn add_all_units(&self, scene: &mut MapScene, notes_t: f32, own: OwnElements) {
         if !self.playing() {
@@ -2316,6 +2323,7 @@ impl BattleScreen {
             map: Some(self.state.map().tiles.clone()),
             drift: battle.and_then(|b| Drift::of_battle(ctx, b)),
             touches: self.touches(ctx),
+            reactions: self.effects.reactions_on_tiles(|id| self.on_map(id)),
             help,
             debug_hint: super::debug_hint(ctx),
             forecast,

@@ -47,7 +47,7 @@ use super::banner::BannerKind;
 use super::layout::HELP_BAR;
 use super::stage::view::StageView;
 use crate::map_view::MapScene;
-use crate::map_view::scene::TouchView;
+use crate::map_view::scene::{ReactionView, TouchView};
 use crate::map_view::sprite::drift::Drift;
 use crate::tips::{LessonView, LessonsEndView, TipView};
 use crate::widgets::AskView;
@@ -70,6 +70,10 @@ pub struct BattleView {
     /// left, a heal's crosses, a level up's rays, the hit star with combat
     /// animations off. The map skin paints them with the scene.
     pub touches: Vec<TouchView>,
+    /// The pair reactions playing on the tiles of units that fell to
+    /// them, with combat animations off (1548): the map skin paints them
+    /// as it paints a unit's, with no unit there.
+    pub reactions: Vec<(Pos, ReactionView)>,
     /// The menu open, if any: a unit's action menu or a list it opened,
     /// the map menu, or the unit list.
     pub menu: Option<BattleMenuView>,
