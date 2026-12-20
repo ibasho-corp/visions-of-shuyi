@@ -1,0 +1,8 @@
+---
+source: crates/ui/src/map_view/glyph/critters/tests.rs
+expression: "rows(&painted(&c, &critters)).join(\"\\n\")"
+---
+.......'..
+..Br......
+"....*....
+........°.

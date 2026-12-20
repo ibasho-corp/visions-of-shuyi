@@ -216,6 +216,66 @@ map: (
 | `hit_star` | `1_combat/impact/light/impact_light_holy_16px` |
 | the heal | the `heal` sheet above |
 
+## Critters
+
+The creatures on the battle map (ticket 1547, `docs/design/look-and-feel.md`,
+*Moving tiles and effects* and *Creatures on the map*): ByteWright's
+*Ambient Critters*, one table, `assets/data/critters.ron`, loaded by
+`trpg_content::effect::critters` into `Content::effects.critters`. A new
+critter is a row. The sheets are bought art, in
+`assets-private/game/effects/critters/` (credit `bytewright_ambient_critters`);
+a build without them shows the glyph look's mark only in the glyph look,
+and nothing in the picture look.
+
+```ron
+"rabbit": (
+    image: "effects/critters/rabbit.png",          // the pack's sprites/<palette>/<habitat>/<critter>.png
+    idle: [220, 200, 120, 200, 240, 200, 110, 220], // each row's frame times, in ms: the pack's
+    walk: [90, 70, 80, 80, 70, 90, 120, 140],      //   behaviour/<critter>.json, `frames.side`
+    run: [60, 60, 70, 70, 60, 80],
+    startle: [70, 70, 110, 80, 90, 160],           // played once
+    idle_ms: (1500, 4000),                         // how long it stands between walks: its `idle_time`
+    speed: 18, run_speed: 56,                      // art pixels a second: its `speed`, `run_speed`
+    flees: 3,                                      // tiles it runs: its `flee_distance` / 16, rounded up, 2 or 3
+    flies: false,                                  // optional: drawn over the units (butterflies, bees, dragonflies)
+    by_water: false,                               // optional: starts only on plain beside water (the duck)
+    glyph: (marks: "\"", color: "white"),          // the glyph look's mark, its first character
+    motion: (stills: {Reduced: (show: Nothing), Minimal: (show: Nothing)}),
+),
+```
+
+- The sheet is the pack's: 16 × 16 frames, the feet on the frame's row
+  14, ten rows (idle, walk, run, eat, curious, startle, sleep, hurt,
+  death, react) facing the side (right; flipped for left), then the
+  front's ten, then the back's. The game plays idle, walk, run and
+  startle; the loader checks the sheet holds the longest row.
+- A battle names its critters: `critters: {"rabbit": 2, "duck": 1}`
+  (`assets/battles/README.md`). They start on open plain (a `by_water`
+  one on plain beside water or sea), one to a tile, never on or next to
+  a unit's starting tile, from the battle's `seed`: the same places every
+  time.
+- Settled, a critter stands for `idle_ms`, then walks to a spot of its
+  own tile (at most 4 px from its middle) and stands again. A unit
+  stepping onto a tile next to it (across a corner too) startles it: it
+  turns its back to the unit, plays `startle`, then runs `flees` tiles
+  over open plain with no unit on it, to the tile farthest from the unit,
+  and settles there.
+- The battle screen keeps them (`crates/ui/src/screens/battle/critters.rs`)
+  and lists them in its view (`critters`) at the `Full` tier only, none
+  with idle motion off, none on the cursor's tile or a unit's, none a
+  dark floor hides. The picture look paints the frames
+  (`crates/ui/src/map_view/sprite/critters.rs`): those on the ground
+  under the units, fliers over them. The glyph look shows the mark on the
+  cell of the tile its feet are over
+  (`crates/ui/src/map_view/glyph/critters.rs`).
+
+| Id | From the pack (`sprites/forest_autumn/`) |
+| -- | ---------------------------------------- |
+| `rabbit` | `meadow/rabbit` |
+| `songbird` | `meadow/songbird` |
+| `duck` | `pond/duck` |
+| `butterfly` | `meadow/butterfly` |
+
 ## Element states
 
 The element states' pictures on the battle map (ticket 1535,

@@ -1,0 +1,7 @@
+---
+source: crates/ui/src/map_view/sprite/critters/tests.rs
+expression: text
+---
+over  sprite -3,32 16x16  effects/test_states.png 32,32 16x16 flip clip=0,32 13x16
+over  sprite 50,-2 16x16  effects/test_states.png 64,240 16x16 clip=50,0 16x14
+over  sprite 16,12 16x16  effects/test_states.png 96,320 16x16

@@ -571,7 +571,7 @@ fn load_effects(images: Option<&ImageTable>) -> Result<Effects, Vec<ContentError
     let Some(images) = images else {
         return Ok(Effects::default());
     };
-    effect::load(images, &battle::effects())
+    effect::load(images, &battle::effects(), &battle::critters())
 }
 
 /// The supports and the camp events, each loaded or its errors.

@@ -64,6 +64,7 @@ fn items(c: &Ctx, touches: &[TouchView]) -> Vec<Item> {
         drift: None,
         touches,
         reactions: &[],
+        critters: &[],
     };
     skin.paint_battle(c, &scene, None, over, Rect::new(0, 0, 10, 4), &mut buf);
     buf.items().to_vec()
@@ -126,6 +127,7 @@ fn a_steps_dust_plays_its_frame_at_the_tiles_feet_over_the_units() {
             drift: None,
             touches,
             reactions: &[],
+            critters: &[],
         };
         skin.paint_battle(&c, &scene, None, over, Rect::new(0, 0, 10, 4), &mut buf);
         let at = |(x, y)| buf.get(x, y).copied();
@@ -187,6 +189,7 @@ fn the_touches_on_the_sprite_skin_snapshot() {
         drift: None,
         touches: &touches,
         reactions: &[],
+        critters: &[],
     };
     skin.paint_battle(&c, &scene, None, over, Rect::new(0, 0, 10, 4), &mut buf);
     let snapshot = buf.to_snapshot(&c.palette);

@@ -37,6 +37,7 @@ fn painted(c: &Ctx, touches: &[TouchView]) -> GlyphBuffer {
         drift: None,
         touches,
         reactions: &[],
+        critters: &[],
     };
     let area = Rect::new(0, 0, 10, 4);
     MapSkin::glyph().paint_battle(c, &scene, None, over, area, &mut buf);

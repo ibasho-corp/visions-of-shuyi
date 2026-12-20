@@ -30,6 +30,7 @@ pub mod ai_phase;
 pub mod art_list;
 pub mod attack;
 pub mod banner;
+pub mod critters;
 pub mod cursor;
 pub mod dark;
 pub mod doable;
@@ -1600,7 +1601,12 @@ impl BattleScreen {
             dt * settings.game.battle_speed(ai)
         };
         let own_pace = matches!(self.mode, Mode::Moving { .. } | Mode::AiAction(_));
+        let real = dt;
         let dt = if own_pace { dt } else { scaled };
+        // The critters keep real time; those next to a tile a unit steps
+        // onto this frame startle (1547).
+        let entered = self.mode.entered(dt, held).map(|(_, t)| t.to_vec());
+        self.tick_critters(ctx, real, &entered.unwrap_or_default());
         let here = (&self.mode, &self.state);
         self.effects.play_sounds(ctx, here, dt, held);
         let mode = core::mem::take(&mut self.mode);
@@ -2324,6 +2330,7 @@ impl BattleScreen {
             drift: battle.and_then(|b| Drift::of_battle(ctx, b)),
             touches: self.touches(ctx),
             reactions: self.effects.reactions_on_tiles(|id| self.on_map(id)),
+            critters: self.critters(ctx),
             help,
             debug_hint: super::debug_hint(ctx),
             forecast,

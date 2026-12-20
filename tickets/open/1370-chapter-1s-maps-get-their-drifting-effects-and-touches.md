@@ -82,8 +82,13 @@ tests and `frame-png` strips; what's left to judge in play goes on
   Rogue Adventure's red `_s_03` sheets (bought art in the private
   `game/`, through `content-change`; its credit's `private` list
   updated if the path is new).
-- The four creatures' `forest_autumn` sheets imported and credited, if
-  1334 imported other colours.
+- ~~The four creatures' `forest_autumn` sheets imported and credited, if
+  1334 imported other colours.~~ Done by 1547 (2026-12-19): the rabbit,
+  songbird, duck and butterfly are in `assets/data/critters.ron`, their
+  `forest_autumn` sheets in the private `game/effects/critters/`, credited.
+  `ch01.ron` names them as `critters: {"rabbit": 2, "songbird": 1, "duck":
+  1, "butterfly": 1}` (`assets/battles/README.md`); the duck starts on
+  plain beside water by itself (its `by_water`).
 - No story moment (1362 picked none).
 
 Anything on the map goes in the map scene and is painted by the map

@@ -150,6 +150,7 @@ mod tests {
                 "bytewright_weather_overlays",
                 "bytewright_pixel_vfx",
                 "bytewright_spell_circles_runes",
+                "bytewright_ambient_critters",
                 "edermunizz_castle_and_village",
                 "armm1998_tilefantasy_castle",
                 "minifantasy_raided_village",

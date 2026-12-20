@@ -29,10 +29,12 @@ use crate::ron_loader::parse_ron;
 use crate::tileset::ImageRect;
 
 pub mod bursts;
+pub mod critters;
 pub mod states;
 pub mod touches;
 
 pub use bursts::Bursts;
+pub use critters::Critters;
 pub use states::StatePictures;
 
 /// Directory of the effect files inside the asset bundle.
@@ -49,6 +51,9 @@ pub struct Effects {
     pub bursts: Bursts,
     /// The element states' pictures on the battle map (ticket 1535).
     pub states: StatePictures,
+    /// The creatures on the battle map, and those each battle names
+    /// (ticket 1547).
+    pub critters: Critters,
 }
 
 /// One effect: a loop of drawn frames that tiles over the map.
@@ -141,16 +146,19 @@ struct RawEffect {
 }
 
 /// Loads every effect file of the bundle, checked against `images`, and the
-/// effect each of `battles` (battle id to effect id) names.
+/// effect each of `battles` (battle id to effect id) names; and the
+/// critters' table, with those each of `critters` names (ticket 1547).
 pub fn load(
     images: &ImageTable,
     battles: &BTreeMap<String, String>,
+    critters: &BTreeMap<String, critters::BattleCritters>,
 ) -> Result<Effects, Vec<ContentError>> {
     let effects = bundle::load_each(EFFECTS_DIR, "ron", |file| {
         from_source(file.path, file.text, images)
     })?;
     let bursts = bursts::load(images);
     let states = states::load(images);
+    let critters = critters::load(images, critters);
     let mut errors = Vec::new();
     for (battle, id) in battles {
         if !effects.contains_key(id) {
@@ -170,6 +178,10 @@ pub fn load(
         errors.extend(e);
         StatePictures::default()
     });
+    let critters = critters.unwrap_or_else(|e| {
+        errors.extend(e);
+        Critters::default()
+    });
     if !errors.is_empty() {
         return Err(errors);
     }
@@ -178,6 +190,7 @@ pub fn load(
         battles: battles.clone(),
         bursts,
         states,
+        critters,
     })
 }
 
@@ -234,7 +247,8 @@ pub fn from_source(
     })
 }
 
-/// Every effect of `effects` and every sheet of its bursts and states, named as a
+/// Every effect of `effects`, every sheet of its bursts and states and every
+/// critter, named as a
 /// message shows it, with its [`Motion`]: what the stills check reads
 /// (ADR-0131).
 pub fn moving_rows(effects: &Effects) -> Vec<(String, &Motion)> {
@@ -244,6 +258,7 @@ pub fn moving_rows(effects: &Effects) -> Vec<(String, &Motion)> {
         .collect();
     rows.extend(bursts::moving_rows(&effects.bursts));
     rows.extend(states::moving_rows(&effects.states));
+    rows.extend(critters::moving_rows(&effects.critters));
     rows
 }
 

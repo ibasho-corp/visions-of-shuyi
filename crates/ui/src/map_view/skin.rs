@@ -14,7 +14,9 @@ use trpg_core::{Grid, Pos, TerrainId};
 use super::darkness::{InTheDark, Look, Night};
 use super::glyph::{GLYPH, GlyphUnits};
 use super::playdate::{ONE_BIT, OneBitUnits};
-use super::scene::{MapScene, ReactionView, TerrainLooks, TouchView, UnitView, dark, states};
+use super::scene::{
+    CritterView, MapScene, ReactionView, TerrainLooks, TouchView, UnitView, dark, states,
+};
 use super::sprite::SpriteUnits;
 use super::sprite::drift::Drift;
 use super::states::{Grounds, OnTheGround};
@@ -290,21 +292,24 @@ impl MapSkin {
                     grounds: grounds.as_ref(),
                     touches: over.touches,
                     reactions: over.reactions,
+                    critters: over.critters,
                 }),
                 Units::OneBit => paint(&OneBitUnits::new(ctx, area)),
             }
         });
-        // The glyph look's touches: its marks, over the map (1334).
-        if matches!(look, Look::Glyph) && !over.touches.is_empty() {
+        // The glyph look's critters and touches: the font's marks, over
+        // the map (1547, 1334).
+        if matches!(look, Look::Glyph) && !(over.touches.is_empty() && over.critters.is_empty()) {
             let grid = grid.grid(scene, area);
+            super::glyph::critters::paint(ctx, over.critters, &grid, buf);
             super::glyph::touches::paint(ctx, over.touches, (scene, &grid), buf);
         }
     }
 }
 
 /// What the battle paints with its map scene, beside it: the effect
-/// drifting over the map (ticket 1316) and the small touches (ticket
-/// 1334). Nothing by default.
+/// drifting over the map (ticket 1316), the small touches (ticket 1334)
+/// and the critters (ticket 1547). Nothing by default.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct MapOver<'a> {
     /// The effect drifting over the map, if the battle names one.
@@ -313,6 +318,8 @@ pub struct MapOver<'a> {
     pub touches: &'a [TouchView],
     /// The reactions playing on fallen units' tiles (ticket 1548).
     pub reactions: &'a [(Pos, ReactionView)],
+    /// The critters on the map now (ticket 1547).
+    pub critters: &'a [CritterView],
 }
 
 impl MapSkin {

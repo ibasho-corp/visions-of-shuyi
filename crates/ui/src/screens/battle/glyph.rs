@@ -99,6 +99,7 @@ pub fn paint(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
         drift: view.drift.as_ref(),
         touches: &view.touches,
         reactions: &view.reactions,
+        critters: &view.critters,
     };
     ctx.game
         .map_skin
