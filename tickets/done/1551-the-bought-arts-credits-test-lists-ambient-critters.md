@@ -5,10 +5,10 @@ type: bug
 milestone: M3 Battle UI
 model: haiku-4.5 / gpt-6-luna
 effort: low
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-20
 ---
 
 # 1551 — The bought art's credits test lists Ambient Critters
@@ -57,12 +57,12 @@ Expected size: 2 lines of test code, no production code.
 
 ## Acceptance criteria
 
-- [ ] `cargo test -p trpg-content --features private-assets --test it
+- [x] `cargo test -p trpg-content --features private-assets --test it
       private_assets::` passes.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`,
+- [x] The GDD part this changes is updated (`assets-private/gdd/`,
       AGENTS.md rule 11), or the ticket changes no game system. (It
       changes none.)
-- [ ] All gates in the `run-gates` skill pass.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -70,5 +70,12 @@ Expected size: 2 lines of test code, no production code.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+Added `"Ambient Critters"` (with a comment naming ticket 1547) after
+`"Spell Circles & Runes"` in `every_bought_file_has_a_credit`'s expected
+list. The test failed on the list before the row (15 passed, 1 failed)
+and all 16 `private_assets::` tests pass after it. No deviations, no
+follow-up tickets.
+
+GDD: no system change.
+
+Nothing for the playtest: a test's expected list, nothing a player sees.
