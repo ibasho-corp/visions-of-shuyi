@@ -399,7 +399,7 @@
     "key_bindings.action.rewind": "Rewind",
     "key_bindings.action.menu": "Map menu",
     "key_bindings.action.toggle_mount": "Dismount / mount",
-    "key_bindings.action.guide_toggle": "Put away the guide",
+    "key_bindings.action.guide_toggle": "Hide or show Vix",
     "key_bindings.action.own_elements": "Characters' elements",
     "key_bindings.action.zoom_map": "Zoom map",
     // The crank's two (only the Playdate has one, ticket 1045).
@@ -660,8 +660,8 @@
     "battle.hint.dismount": "{ToggleMount} dismount",
     "battle.hint.mount": "{ToggleMount} mount",
     // The guide's box put away to one line and brought back (1517).
-    "battle.hint.guide_away": "{GuideToggle} put away",
-    "battle.hint.guide_back": "{GuideToggle} show",
+    "battle.hint.guide_away": "{GuideToggle} hide Vix",
+    "battle.hint.guide_back": "{GuideToggle} show Vix",
     "battle.status.zoom_x2": "{ZoomMap} zoom: 2×",
     "battle.status.zoom_x4": "{ZoomMap} zoom: 4×",
     "battle.status.danger_on": "{DangerZone} danger zone: ON",

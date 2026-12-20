@@ -161,10 +161,13 @@ impl GuidesScreen {
             Some(Topic::Lesson(l)) => {
                 let text = fill_placeholders(words.lesson_text(l), keys);
                 let mut lines: Vec<String> = text.lines().map(str::to_owned).collect();
-                // The checklist, after a blank line, as plain lines.
+                // The checklist, after a blank line, as plain lines; an
+                // item whose key is unbound is left out (1545).
                 lines.push(String::new());
                 lines.extend(
-                    (0..l.items.len()).map(|i| fill_placeholders(words.lesson_item(l, i), keys)),
+                    (0..l.items.len())
+                        .filter(|&i| !super::lessons::unbound(ctx, l.items[i].done_when))
+                        .map(|i| fill_placeholders(words.lesson_item(l, i), keys)),
                 );
                 (words.lesson_title(l).to_owned(), lines)
             }

@@ -621,6 +621,26 @@ impl Playback {
     fn step(&self, beat: Beat) -> Option<Step> {
         self.steps.iter().find(|s| s.beat == beat).copied()
     }
+
+    /// Each blow that lands, in order (1334): the tile of the fighter it
+    /// strikes and when it lands, in seconds from the start (its result's
+    /// beat, as a hit's flash).
+    pub fn landed(&self) -> Vec<(Pos, f32)> {
+        let mut landed = Vec::new();
+        for (b, bout) in self.bouts.iter().enumerate() {
+            for (s, strike) in bout.strikes.iter().enumerate() {
+                let struck = match strike.by {
+                    Side::Attacker => &bout.defender,
+                    Side::Defender => &bout.attacker,
+                };
+                let beat = Beat::Result { bout: b, strike: s };
+                if let Some(at) = self.step(beat).filter(|_| strike.hit) {
+                    landed.push((struck.pos, at.start));
+                }
+            }
+        }
+        landed
+    }
 }
 
 /// Lays out the beats: per combat an intro, then per strike a flash, the
@@ -830,6 +850,17 @@ mod tests {
     }
 
     const T: Timings = TIMINGS;
+
+    /// 1334: the lord's hit and crit land on the brigand's tile, each at
+    /// its result's beat; the brigand's miss lands nowhere.
+    #[test]
+    fn each_blow_that_lands_is_listed_with_its_tile_and_moment_and_a_miss_is_not() {
+        let pb = playback();
+        let brigand = pb.bouts()[0].defender.pos;
+        let at = |strike| pb.step(Beat::Result { bout: 0, strike }).unwrap().start;
+        assert_eq!(pb.landed(), [(brigand, at(0)), (brigand, at(2))]);
+        assert!(at(0) < at(1) && at(1) < at(2));
+    }
 
     #[test]
     fn no_combat_no_playback() {

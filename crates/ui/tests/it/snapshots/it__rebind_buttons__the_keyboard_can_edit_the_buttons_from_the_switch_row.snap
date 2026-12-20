@@ -1,5 +1,6 @@
 ---
 source: crates/ui/tests/it/rebind_buttons.rs
+assertion_line: 231
 expression: h.snapshot()
 ---
                                                                                                                                                                 
@@ -27,7 +28,7 @@ expression: h.snapshot()
                                 │   Zoom map                RT                ·                 ·                              │                                
                                 │   Map menu                ·                 ·                 ·                 ! not mapped │                                
                                 │   Dismount / mount        ·                 ·                 ·                 ! not mapped │                                
-                                │   Put away the guide      RS                ·                 ·                              │                                
+                                │   Hide or show Vix        RS                ·                 ·                              │                                
                                 │   Characters' elements    X+RT              ·                 ·                              │                                
                                 │                                                                                              │                                
                                 │ In the dialogue log                                                                          │                                

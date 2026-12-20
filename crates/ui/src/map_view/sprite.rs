@@ -24,6 +24,7 @@ pub mod drift;
 pub mod moving;
 pub mod reactions;
 pub mod states;
+pub mod touches;
 pub mod trees;
 pub mod units;
 
@@ -39,7 +40,7 @@ use super::edges::{self, Side};
 use super::glyph::units::HP_BAR_H;
 use super::glyph::{GLYPH, GlyphUnits, cell_of};
 use super::grid::Grid;
-use super::scene::{MapScene, UnitView};
+use super::scene::{MapScene, TouchView, UnitView};
 use super::skin::{MapSkin, Units};
 use super::states::Grounds;
 use crate::color::{UiColor, to_channel};
@@ -63,7 +64,8 @@ impl MapSkin {
     pub(super) fn sprite_on(tileset: Tileset, glyph: GlyphSkin) -> Self {
         let zooms = MapZoom::ALL.map(MapZoom::factor);
         let grid = SpriteSkin::new(tileset.terrain.clone(), glyph, SPRITE_WALK).with_zooms(&zooms);
-        Self::new(Rc::new(grid), Units::Sprite(Rc::new(tileset))).with_sprite_glyph(glyph)
+        let moving = moving::moving_skins(&grid, &tileset.frames);
+        Self::new(Rc::new(grid), Units::Sprite(Rc::new(tileset))).with_sprite(glyph, moving)
     }
 }
 
@@ -88,6 +90,8 @@ pub struct SpriteUnits<'a> {
     pub drift: Option<&'a drift::Drift>,
     /// The element states on the map's tiles, if any (ticket 1535).
     pub grounds: Option<&'a Grounds>,
+    /// The small touches on the map (ticket 1334).
+    pub touches: &'a [TouchView],
 }
 
 impl UnitPainter<UnitView> for SpriteUnits<'_> {
@@ -136,6 +140,9 @@ impl UnitPainter<UnitView> for SpriteUnits<'_> {
         }
         units::paint_marks(self.ctx, scene, grid, buf);
         reactions::paint(self.ctx, scene, grid, false, buf);
+        // The small touches over them all, a step's splash at a wading
+        // unit's feet too (1334).
+        touches::paint(self.ctx, self.touches, grid, buf);
     }
 
     // engine-friction: engine#3203, moves (game 1213 deletes it)

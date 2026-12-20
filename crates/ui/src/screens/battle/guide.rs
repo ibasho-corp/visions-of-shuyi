@@ -245,6 +245,8 @@ impl Guide {
         }
         if self.shown_lesson(m).is_some() {
             self.lessons.toggle_tucked();
+            // The key lesson's item for it ticks (1545).
+            self.notice(DoneWhen::Pressed(Action::GuideToggle));
             return true;
         }
         false
@@ -514,8 +516,8 @@ impl Guide {
         if !LessonState::shows(ctx, lesson.level) {
             return None;
         }
-        let ticked = self.lessons.ticked();
-        let mut view = LessonView::new(ctx, lesson, ticked, clear_of);
+        let (ticked, hidden) = (self.lessons.ticked(), self.lessons.hidden());
+        let mut view = LessonView::new(ctx, lesson, ticked, hidden, clear_of);
         if self.lessons.tucked() {
             view.tucked = Some(ctx.text_styled(GUIDE_BACK, &[]));
         } else {

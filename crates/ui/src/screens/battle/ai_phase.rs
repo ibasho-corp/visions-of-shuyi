@@ -224,7 +224,17 @@ impl AiAction {
     /// How many tiles the unit enters in the next [`tick`](Self::tick)
     /// with the same arguments (for its step sounds).
     pub fn tiles_entered(&self, dt: f32, confirm_held: bool) -> usize {
-        self.steps_at(self.advanced(dt, confirm_held)) - self.steps_at(self.t)
+        self.entered(dt, confirm_held).len()
+    }
+
+    /// The tiles the unit enters in the next [`tick`](Self::tick) with the
+    /// same arguments, in order (for its steps' sounds and touches, 1334).
+    pub fn entered(&self, dt: f32, confirm_held: bool) -> &[Pos] {
+        let (from, to) = (
+            self.steps_at(self.t),
+            self.steps_at(self.advanced(dt, confirm_held)),
+        );
+        self.path.get(from + 1..=to).unwrap_or_default()
     }
 
     /// Where the unit is drawn: along its path.

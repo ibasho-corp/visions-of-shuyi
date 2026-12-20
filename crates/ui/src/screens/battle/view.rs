@@ -47,6 +47,7 @@ use super::banner::BannerKind;
 use super::layout::HELP_BAR;
 use super::stage::view::StageView;
 use crate::map_view::MapScene;
+use crate::map_view::scene::TouchView;
 use crate::map_view::sprite::drift::Drift;
 use crate::tips::{LessonView, LessonsEndView, TipView};
 use crate::widgets::AskView;
@@ -65,6 +66,10 @@ pub struct BattleView {
     /// The effect drifting over the map (ticket 1316), if the battle
     /// names one: the map skin paints it over the scene.
     pub drift: Option<Drift>,
+    /// The small touches on the map now (ticket 1334): what units' steps
+    /// left, a heal's crosses, a level up's rays, the hit star with combat
+    /// animations off. The map skin paints them with the scene.
+    pub touches: Vec<TouchView>,
     /// The menu open, if any: a unit's action menu or a list it opened,
     /// the map menu, or the unit list.
     pub menu: Option<BattleMenuView>,

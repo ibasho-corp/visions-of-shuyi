@@ -1324,7 +1324,7 @@ mod tests {
             [] as [trpg_content::Lesson; 0]
         );
         for lesson in &c.game.content.lessons.lessons {
-            let mut v = LessonView::new(&c, lesson, &[], trpg_core::Pos::new(0, 0));
+            let mut v = LessonView::new(&c, lesson, &[], &[], trpg_core::Pos::new(0, 0));
             v.face = face();
             for picture in [None, Some(picture())] {
                 v.picture = picture;

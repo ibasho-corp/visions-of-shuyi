@@ -72,7 +72,7 @@ fn the_first_battle_shows_the_start_tip_and_confirm_dismisses_it() {
     assert_eq!(s.shown_tip(), Some(TipTrigger::FirstBattleStart));
     assert!(shows(&s, &c, "Your move"));
     // Her box's own key, to put it away (1517).
-    assert_eq!(s.help(&c), "f close · v put away");
+    assert_eq!(s.help(&c), "f close · v hide Vix");
     step(&mut s, &mut c, &[Action::Confirm]);
     assert_eq!(s.shown_tip(), None);
     assert!(!shows(&s, &c, "Your move"));
@@ -557,7 +557,7 @@ fn a_tip_names_the_keys_the_player_has_bound() {
     let mut s = quick();
     step(&mut s, &mut c, &[]);
     assert!(shows(&s, &c, "Move the cursor: w a s d. Pick up a unit: j"));
-    assert_eq!(s.help(&c), "j close · v put away");
+    assert_eq!(s.help(&c), "j close · v hide Vix");
 }
 
 #[test]

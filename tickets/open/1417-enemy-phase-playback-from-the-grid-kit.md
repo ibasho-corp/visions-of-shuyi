@@ -39,6 +39,12 @@ its two hurry clocks as `HurryClock::new().with_delay(0.0)
 .with_factor(…)`, the engine's new constructor, with the same numbers;
 engine 3256 covers it unchanged.
 
+2026-12-19, 1334: `AiAction::entered` lists the tiles the next tick
+enters (the path's slice past the steps taken), so each leaves its touch
+on the map; `tiles_entered` is now its length. Engine 3256's count of
+tiles entered, with the step the walk is on, gives the same slice of the
+game's own path, so it covers this unchanged.
+
 ## Nick input
 
 None.

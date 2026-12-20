@@ -191,7 +191,7 @@ fn openers(h: &mut Harness) {
     assert_eq!(shown(h), Some("cursor"));
     h.keys("Up Down Left Right");
     assert_eq!(shown(h), Some("keys"));
-    h.keys("Right Left");
+    h.keys("Right Left v");
     visit_options(h);
     assert_eq!(shown(h), Some("next_unit"));
     h.keys("s");
@@ -222,11 +222,12 @@ fn the_cursor_lesson_opens_on_turn_one_and_closes_on_the_four_directions() {
     assert_eq!(shown(&h), Some("keys"));
 }
 
-/// Lesson 6, `Short` (so the first at Short): Options closes it; the keys
-/// in its text are the player's. It asks for nothing the cursor lesson
-/// before it at Full did (1306, Nick: moving the cursor again "is dumb").
+/// Lesson 6, `Short` (so the first at Short): Options and hiding Vix's
+/// box close it (1545); the keys in its text are the player's. It asks
+/// for nothing the cursor lesson before it at Full did (1306, Nick:
+/// moving the cursor again "is dumb").
 #[test]
-fn the_keys_lesson_opens_first_at_short_and_closes_after_options() {
+fn the_keys_lesson_opens_first_at_short_and_closes_after_options_and_hiding_her() {
     if skip_without_the_game() {
         return;
     }
@@ -235,10 +236,31 @@ fn the_keys_lesson_opens_first_at_short_and_closes_after_options() {
     let snap = h.snapshot();
     assert!(snap.contains("Played on the keys"), "{snap}");
     assert!(snap.contains("Open Options from the map menu: d"), "{snap}");
+    assert!(snap.contains("Hide my box, bring it back: v"), "{snap}");
     assert!(!snap.contains("Move the cursor"), "{snap}");
-    assert_eq!(battle(&h).lesson_ticks(), [false]);
+    assert_eq!(battle(&h).lesson_ticks(), [false, false]);
+    // V hides her box: the item ticks; V brings it back.
+    h.keys("v");
+    assert_eq!(battle(&h).lesson_ticks(), [false, true]);
+    assert!(battle(&h).help(h.game().ctx()).ends_with(" · v show Vix"));
+    h.keys("v");
+    assert!(battle(&h).help(h.game().ctx()).ends_with(" · v hide Vix"));
+    assert_eq!(battle(&h).lesson_ticks(), [false, true]);
     visit_options(&mut h);
     assert_eq!(done(&h), ["keys"]);
+}
+
+/// The keys lesson at `Full` has the item too, ticked by the key (1545).
+#[test]
+fn the_keys_lesson_at_full_ticks_on_hiding_her_box() {
+    if skip_without_the_game() {
+        return;
+    }
+    let mut h = chapter_1(TutorialLevel::Full, &["cursor"]);
+    assert_eq!(shown(&h), Some("keys"));
+    assert_eq!(battle(&h).lesson_ticks(), [false, false]);
+    h.keys("v");
+    assert_eq!(battle(&h).lesson_ticks(), [false, true]);
 }
 
 /// Lesson 4, `Full`: details first, then the next unit.
@@ -581,7 +603,7 @@ fn short_shows_no_basic_controls_and_none_shows_nothing() {
         let look = |h: &Harness, seen: &mut Vec<String>| seen.extend(shown(h).map(str::to_owned));
         look(&h, &mut seen);
         if level == TutorialLevel::Short {
-            h.keys("Right Left");
+            h.keys("Right Left v");
             visit_options(&mut h);
         }
         go(&mut h, SERGEANT);
@@ -691,7 +713,7 @@ fn the_tutorial_set_to_short_drops_the_full_only_lessons_and_tips() {
     set_tutorial(&mut h, "Right");
     assert_eq!(tip(&h), None);
     assert_eq!(shown(&h), Some("keys"));
-    h.keys("Right Left");
+    h.keys("Right Left v");
     visit_options(&mut h);
     assert_eq!(done(&h), ["keys"]);
     let mut seen = Vec::new();
@@ -738,7 +760,7 @@ fn back_and_wait(h: &mut Harness) {
 /// (Rewind) on turn 2.
 fn finish_short(h: &mut Harness) {
     assert_eq!(shown(h), Some("keys"));
-    h.keys("Right Left");
+    h.keys("Right Left v");
     visit_options(h);
     go(h, SERGEANT);
     assert_eq!(shown(h), Some("threat_arrows"));
@@ -840,7 +862,7 @@ fn the_box_comes_after_the_last_lesson_and_keep_going_closes_it() {
 /// tiles left, and no box comes; then on to turn 3's player phase.
 fn short_to_turn_3_without_tile_spells(h: &mut Harness) {
     assert_eq!(shown(h), Some("keys"));
-    h.keys("Right Left");
+    h.keys("Right Left v");
     visit_options(h);
     go(h, SERGEANT);
     assert_eq!(shown(h), Some("threat_arrows"));

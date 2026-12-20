@@ -39,7 +39,7 @@ use crate::frames;
 use crate::glyph_buffer::{
     BoxStyle, Cell, GlyphBuffer, GlyphStyle, Layer, PanelLook, Rect, Sprite,
 };
-use crate::map_view::MapScene;
+use crate::map_view::{MapOver, MapScene};
 use crate::screen::Ctx;
 use crate::screens::paint_debug_hint;
 use crate::screens::playdate::{to_i32, wrap as wrap_words};
@@ -95,10 +95,13 @@ pub const BANNER_H: i32 = 6;
 pub fn paint(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
     clear(ctx, buf);
     let map = view.map.as_ref();
-    let drift = view.drift.as_ref();
+    let over = MapOver {
+        drift: view.drift.as_ref(),
+        touches: &view.touches,
+    };
     ctx.game
         .map_skin
-        .paint_drifting(ctx, &view.scene, map, drift, MAP_VIEW, buf);
+        .paint_battle(ctx, &view.scene, map, over, MAP_VIEW, buf);
     if let Some(m) = &view.menu
         && let MenuPlace::Beside(tile) = m.place
     {

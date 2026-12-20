@@ -44,7 +44,7 @@ pub use scene::{
     CursorStyle, CursorView, Facing, MapScene, RangeName, STANDING_FRAME, TerrainLooks, ThreatView,
     TileView, UnitEffects, UnitView, range,
 };
-pub use skin::{MapSkin, Units};
+pub use skin::{MapOver, MapSkin, Units};
 
 /// The tileset the game paints its battle maps with when it has it: the
 /// bought art's, which only a build with the private assets has

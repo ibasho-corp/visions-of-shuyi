@@ -272,7 +272,9 @@ So:
 **Different here** (Full and Short; Nick agreed to Claude's list):
 
 - **The keyboard controls**: the cursor on keys, and that every key can be
-  changed in Options.
+  changed in Options. Its lesson (*Played on the keys*) has two items:
+  open Options, and hide her box and bring it back (the key below, 1545);
+  that item is left out where the key is unbound.
 - **Rewind**: undoing turns, with a limited number of charges per map.
   The lesson opens and closes the rewind screen; it doesn't spend a charge.
   *Claude's starting rule.*
@@ -387,20 +389,28 @@ outright skipping it". Shown a one-line box over the map and one in the
 side panel, he picked **V**, "and probably show her face in a small way
 in the more hidden view". So:
 
-- **Put away the guide** (V in both layouts) puts her tip's or lesson's
+- **Hide or show Vix** (V in both layouts) puts her tip's or lesson's
   box away to **one small strip**, and the same key brings the whole box
   back. The strip sits where the box would (at the top of the map, or at
   its bottom when the cursor is under it), at the map's left and as
   narrow as its text: her head small (ears to chin, at the bust's own
   size, three rows tall), the topic's title, a lesson's "x of y done",
-  and the key that shows it again (`v show`). It has no checklist, no
+  and the key that shows it again (`v show Vix`). It has no checklist, no
   picture and no name tab.
 - **Putting it away isn't skipping it**: a lesson put away keeps ticking
   (its count on the strip goes up as the player does its items), and
   nothing is marked seen or done by putting it away. Her voice goes on.
-- The help bar names the key while her box is up: `v put away`, or `v
-  show` while it is put away. It is optional, like Zoom map: the player
-  may rebind it or leave it with no key (then no hint).
+- The help bar names the key while her box is up: `v hide Vix`, or `v
+  show Vix` while it is put away (1545: *put away* named no object). It
+  is optional, like Zoom map: the player may rebind it or leave it with
+  no key (then no hint).
+- She teaches it early (Nick, 2026-12-19: "she should tell you early on
+  you can hide her with V"): the keys lesson, at Chapter 1's start at
+  Full and Short, asks to hide her box and bring it back, ticked by the
+  first press. *Claude's starting rules* (1545), as are the words above.
+- A lesson item whose key is unbound (rebound to nothing, a keymap
+  without it) is left out of her box and of Guides, and the lesson is
+  done without it; a lesson left with no item doesn't open.
 - *Claude's starting rules:*
   - **A lesson** stays put away until the key brings it back or it is
     done; the next lesson opens whole (new words deserve a look). One

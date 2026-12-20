@@ -11,6 +11,7 @@ use core::fmt::Write as _;
 use crate::settings::OwnElements;
 use shuyi_ui::grid::scene::MapUnit;
 use shuyi_ui::grid::skin::{TerrainGlyphs, Terrains};
+use trpg_content::effect::bursts::Spot;
 use trpg_content::terrain::TerrainDisplayTable;
 use trpg_core::skill::TimedMods;
 use trpg_core::{
@@ -365,6 +366,41 @@ pub struct ReactionView {
     pub element: Element,
     /// How long ago it fired, in ms.
     pub ms: u64,
+}
+
+// engine-friction: 1316 (the kit's MapScene has no slot for a look of the game's own over the whole map, so the battle's view carries the touches beside its scene)
+/// A small touch on the battle map (1334; `look-and-feel.md`, *Particles
+/// and small touches*): a sheet of the bursts' table playing on a tile,
+/// at the scene's time. The battle's view carries them beside its scene,
+/// as it carries the drifting effect ([`Drift`](super::sprite::drift::Drift)).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TouchView {
+    /// What it marks.
+    pub kind: TouchKind,
+    /// Its sheet's id in the bursts' table.
+    pub sheet: String,
+    /// The tile it plays on.
+    pub pos: Pos,
+    /// Where on the tile: its feet or its middle.
+    pub at: Spot,
+    /// How long ago it started, in ms.
+    pub ms: u64,
+    /// The one frame of its sheet's first row it holds, if it holds one
+    /// (the map's hit star); else the frame its time reaches.
+    pub frame: Option<u32>,
+}
+
+/// What a [`TouchView`] marks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TouchKind {
+    /// A unit's step onto its tile.
+    Step,
+    /// A heal, as its number shows.
+    Heal,
+    /// A level up, as the EXP bar fills past 100.
+    LevelUp,
+    /// A blow that landed, with combat animations off.
+    Hit,
 }
 
 impl UnitView {

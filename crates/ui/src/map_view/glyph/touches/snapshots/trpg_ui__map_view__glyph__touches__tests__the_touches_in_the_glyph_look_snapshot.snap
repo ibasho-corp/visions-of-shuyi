@@ -1,0 +1,8 @@
+---
+source: crates/ui/src/map_view/glyph/touches/tests.rs
+expression: "rows.join(\"\\n\")"
+---
+..++......
+..Br..**..
+°°........
+........♣♣

@@ -156,7 +156,7 @@ river) → **1359** hills, **1360** the fort and lamps · **More life,
 chapter by chapter** (Nick, 2026-11-23, after Stardew Valley's small
 touches): **1322** ambient sound and **1323** hit particles and map
 touches (with 0096, the palette) → **1332** the ambience player ·
-**1333** hit bursts in the fight · **1334** dust, splashes and creatures
+**1333** hit bursts in the fight · **1334** dust, splashes, heals and level ups → **1547** creatures
 (both after 1316) · **1521** cloud shadows (code-made) → **1550** their
 build, two effects on a map and an Options switch → **1370** ·
 **1362–1369** each chapter's maps picked
@@ -555,13 +555,13 @@ recruit joins outside battle.
   graphics tiers and fallbacks → **1317** the lesser-targets checklist;
   **0096** → **1315** moving tiles · **1316** drifting petals (both also
   after 1314) · **1318** the tileset overhaul → **1359**, **1360** · **1322**, **1323** →
-  **1332**, **1333**, **1334** → **1362–1369** → **1370–1377**
+  **1332**, **1333**, **1334** → **1547**; **1362–1369** → **1370–1377**
   (**1521** → **1550** cloud shadows, before 1370)
   particles and touches chapter by chapter; **1322** → **1324–1331** →
   **1335–1342** (after 1332) sound beds chapter by chapter → **1344** passing calls
   asked again · **0469** → **1321**
   pictures in Vix's tips · **1459** guide pictures framed · **1518**
-  Vix's box a slim strip → **1517** V puts it away · **1460**
+  Vix's box a slim strip → **1517** V puts it away → **1545** she says so and the hint names her · **1460**
   window frames on screen and apart. After their decisions say which battles:
   **0099** → **0336** deep water. On the Act 1 critical path (0097,
   Chapters 3–5): **0337** barricades · **0338** doors and ledges →
@@ -575,7 +575,8 @@ recruit joins outside battle.
   **1478** Vix teaches the elements (after 1440, 1441, 1477) ·
   **1443** powder kegs → **1440** on
   screen (after 1439; decided 2026-12-17) → **1535** the states'
-  pictures · **1536** marks and reaction bursts → **1537** own elements
+  pictures · **1536** marks and reaction bursts (→ **1546** a reaction
+  on the map with combat animations off) → **1537** own elements
   on the map, a setting and key (after 1441) → **1538** the controller's
   trigger layer · **1444** Act 1's battles bring them in, a
   chapter at a time (before 1064). Chapters 6–8's battles (0852–0854)
