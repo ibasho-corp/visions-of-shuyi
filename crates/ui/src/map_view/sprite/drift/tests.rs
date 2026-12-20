@@ -135,7 +135,7 @@ fn the_setting_keeps_only_shade_off_the_units() {
         drifts.iter().map(|d| d.under_units).collect::<Vec<_>>()
     };
     assert_eq!(under(&c), [false, false]);
-    assert!(c.preview_settings(|s| s.game.cloud_shade_on_units = false));
+    assert!(c.preview_settings(|s| s.game.cloud_shade = crate::CloudShade::GroundOnly));
     assert_eq!(under(&c), [true, false]);
     // An effect the content hasn't is no shade.
     let ids = c.game.content.effects.battles.get_mut("quick").unwrap();

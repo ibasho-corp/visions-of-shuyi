@@ -35,6 +35,7 @@ use crate::glyph_buffer::{GlyphBuffer, Layer, Paint, PxRect, Rect, Sprite};
 use crate::map_view::grid::Grid as TileGrid;
 use crate::map_view::scene::MapScene;
 use crate::screen::{Ctx, IdleMotion};
+use crate::settings::CloudShade;
 use trpg_content::ImageId;
 
 use super::{side, src_rect};
@@ -71,7 +72,7 @@ impl Drift {
     /// the player's settings keep it off them.
     pub fn of_battle(ctx: &Ctx, battle: &str) -> Vec<Self> {
         let effects = &ctx.game.content.effects;
-        let off_units = !ctx.settings().game.cloud_shade_on_units;
+        let off_units = ctx.settings().game.cloud_shade == CloudShade::GroundOnly;
         let named = effects.battles.get(battle).into_iter().flatten();
         let drifts = named.map(|id| Self {
             effect: id.clone(),
@@ -86,7 +87,7 @@ impl Drift {
 /// id, a `/` and the effect's, so a battle shows each effect the same way
 /// every time it is played and two effects on one map don't line up.
 pub fn seed_of(battle: &str, effect: &str) -> u64 {
-    let bytes = battle.bytes().chain([b'/']).chain(effect.bytes());
+    let bytes = battle.bytes().chain(*b"/").chain(effect.bytes());
     bytes.fold(0xcbf2_9ce4_8422_2325, |hash, byte| {
         (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
     })

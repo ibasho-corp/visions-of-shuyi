@@ -48,7 +48,7 @@ use crate::map_view::{CursorStyle, has_pictures};
 use crate::screen::{Ctx, Keyboard, ModeSwitch, Shuyi, SkinSet};
 use crate::screens::Skins;
 use crate::settings::{
-    AnimSpeed, AutoAdvance, EnemyPhaseSpeed, LogVoice, MapLook, MapZoom, OwnElements,
+    AnimSpeed, AutoAdvance, CloudShade, EnemyPhaseSpeed, LogVoice, MapLook, MapZoom, OwnElements,
     PortraitStyle, RangeStyle, Settings, ThreatArrows, TownsOpen, UnseenEnemies, WindowLook,
 };
 use crate::tips::reset_tips;
@@ -163,7 +163,7 @@ pub enum Row {
     /// [`ShuyiSettings::own_elements`](crate::ShuyiSettings::own_elements)
     /// (ticket 1537).
     OwnElements,
-    /// [`ShuyiSettings::cloud_shade_on_units`](crate::ShuyiSettings::cloud_shade_on_units)
+    /// [`ShuyiSettings::cloud_shade`](crate::ShuyiSettings::cloud_shade)
     /// (only when the game has pictures; ticket 1550).
     CloudShade,
     /// [`ShuyiSettings::portrait_style`](crate::ShuyiSettings::portrait_style)
@@ -371,13 +371,7 @@ impl Row {
                     },
                 ),
             ),
-            Row::CloudShade => OptionRow::new(
-                self.key(),
-                RowValue::toggle(
-                    |ctx| ctx.settings().game.cloud_shade_on_units,
-                    |ctx, on| ctx.preview_settings(|s| s.game.cloud_shade_on_units = on),
-                ),
-            ),
+            Row::CloudShade => cloud_shade_row(),
             Row::Intro => OptionRow::new(
                 self.key(),
                 RowValue::toggle(
@@ -412,6 +406,24 @@ impl Row {
             row
         }
     }
+}
+
+/// Whether the cloud shadows fall on the units too (ticket 1550).
+fn cloud_shade_row() -> OptionRow {
+    OptionRow::new(
+        Row::CloudShade.key(),
+        RowValue::toggle(
+            |ctx| ctx.settings().game.cloud_shade == CloudShade::OnUnits,
+            |ctx, on| {
+                let shade = if on {
+                    CloudShade::OnUnits
+                } else {
+                    CloudShade::GroundOnly
+                };
+                ctx.preview_settings(|s| s.game.cloud_shade = shade)
+            },
+        ),
+    )
 }
 
 /// The cursor style: one of those offered under the map skin in use.

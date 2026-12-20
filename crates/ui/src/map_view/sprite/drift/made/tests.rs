@@ -190,26 +190,26 @@ fn the_picture_is_made_again_only_when_its_frame_changes() {
 #[test]
 fn the_shade_is_in_the_maps_light_unless_it_glows() {
     let mut c = full();
-    let (skin, d) = (sprite_skin(&c), clouds(1));
+    let (skin, drift) = (sprite_skin(&c), clouds(1));
     let mut s = scene(&c, Pos::new(0, 0), (5, 3), 0);
     let mut buf = blank();
-    paint(&c, &skin, &s, &d, &mut buf);
+    paint(&c, &skin, &s, &drift, &mut buf);
     let plain = revision(&buf, PICTURE);
     "dusk".clone_into(&mut s.look.light);
     let dusk = c.game.content.lighting.get("dusk").expect("the dusk light");
-    let [r, g, b] = dusk.apply([20, 24, 38]);
-    assert_ne!([r, g, b], [20, 24, 38]);
-    paint(&c, &skin, &s, &d, &mut buf);
+    let dusky = dusk.apply([20, 24, 38]);
+    assert_ne!(dusky, [20, 24, 38]);
+    paint(&c, &skin, &s, &drift, &mut buf);
     assert_ne!(revision(&buf, PICTURE), plain);
-    assert_eq!(ink(&c, &buf, &d, 0), [r, g, b, 62]);
+    assert_eq!(ink(&c, &buf, &drift, 0), [dusky[0], dusky[1], dusky[2], 62]);
     // The same light again keeps the picture.
     let lit = revision(&buf, PICTURE);
-    paint(&c, &skin, &s, &d, &mut buf);
+    paint(&c, &skin, &s, &drift, &mut buf);
     assert_eq!(revision(&buf, PICTURE), lit);
     effect_mut(&mut c).glows = true;
-    paint(&c, &skin, &s, &d, &mut buf);
+    paint(&c, &skin, &s, &drift, &mut buf);
     assert_ne!(revision(&buf, PICTURE), lit);
-    assert_eq!(ink(&c, &buf, &d, 0), [20, 24, 38, 62]);
+    assert_eq!(ink(&c, &buf, &drift, 0), [20, 24, 38, 62]);
 }
 
 /// The label tells one picture from another: another drift's (its seed),
@@ -228,23 +228,23 @@ fn a_picture_of_something_else_is_made_again() {
     };
     // The same frame number (the loop held at its first moment) for two
     // seeds whose loops start on the same frame.
-    let e = effect(&c);
-    let first = e.placed(1, 0).frame;
-    let same = (2..).find(|&seed| e.placed(seed, 0).frame == first);
-    let (a, b) = (clouds(1), clouds(same.expect("a seed")));
-    assert_eq!(moved(&c, &a), (true, (32, 33)));
-    assert_eq!(moved(&c, &a), (false, (32, 33)));
-    assert_eq!(moved(&c, &b), (true, (32, 33)));
-    assert_eq!(moved(&c, &b), (false, (32, 33)));
+    let made = effect(&c);
+    let first = made.placed(1, 0).frame;
+    let same = (2..1000).find(|&seed| made.placed(seed, 0).frame == first);
+    let (one, other) = (clouds(1), clouds(same.expect("a seed")));
+    assert_eq!(moved(&c, &one), (true, (32, 33)));
+    assert_eq!(moved(&c, &one), (false, (32, 33)));
+    assert_eq!(moved(&c, &other), (true, (32, 33)));
+    assert_eq!(moved(&c, &other), (false, (32, 33)));
     effect_mut(&mut c).clouds.as_mut().unwrap().alpha = 80;
-    assert_eq!(moved(&c, &b), (true, (32, 33)));
-    assert_eq!(moved(&c, &b), (false, (32, 33)));
+    assert_eq!(moved(&c, &other), (true, (32, 33)));
+    assert_eq!(moved(&c, &other), (false, (32, 33)));
     effect_mut(&mut c).frame_px = (32, 16);
-    assert_eq!(moved(&c, &b), (true, (32, 17)));
-    assert_eq!(moved(&c, &b), (false, (32, 17)));
+    assert_eq!(moved(&c, &other), (true, (32, 17)));
+    assert_eq!(moved(&c, &other), (false, (32, 17)));
     effect_mut(&mut c).frame_px = (16, 34);
-    assert_eq!(moved(&c, &b), (true, (16, 35)));
-    assert_eq!(moved(&c, &b), (false, (16, 35)));
+    assert_eq!(moved(&c, &other), (true, (16, 35)));
+    assert_eq!(moved(&c, &other), (false, (16, 35)));
 }
 
 /// A frame too narrow to hold the label is made each time; one too big
@@ -290,7 +290,7 @@ fn a_frame_too_narrow_or_too_big_for_a_picture() {
 fn a_staged_game_names_its_picture_apart() {
     let mut c = full();
     let d = clouds(1);
-    c.game.staged = true;
+    c.game.staging = crate::screen::Staging::Picture;
     let buf = painted(&c, &d, 0);
     assert!(revision(&buf, STAGED).is_some() && revision(&buf, PICTURE).is_none());
     let drawn = buf.painted_sprites();

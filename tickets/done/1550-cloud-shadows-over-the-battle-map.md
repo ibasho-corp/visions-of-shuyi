@@ -208,7 +208,7 @@ then for the cost to be under 1 ms. It can, so it does (ADR-0147).
 - Step 2's `image` and `columns` are gone from the effect file; it has
   `clouds` instead. A content test of the sheet's size has nothing to
   read, so the tests check the frames.
-- `Shuyi::staged` (new): Guides' pictures stage a small game whose frame
+- `Shuyi::staging` (new): Guides' pictures stage a small game whose frame
   is copied into the player's, and a painted picture is copied by its
   name. A staged game's clouds take a name of their own, so they can't
   replace the battle's under the Guides screen.

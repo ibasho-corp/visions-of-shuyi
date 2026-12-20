@@ -199,7 +199,7 @@ fn a_puff_wider_than_the_frame_counts_each_pixel_once() {
 #[test]
 fn a_frame_of_no_pixels_is_empty() {
     let sky = clouds(0.5, &[still(0.0, 0.0, 6.0)]);
-    assert!(sky.shade(0, 8, (0, 0)).is_empty());
+    assert_eq!(sky.shade(0, 8, (0, 0)), [] as [bool; 0]);
     // A loop of no frames stands still.
     assert_eq!(sky.shade(3, 0, (SIDE, SIDE)), frame(&sky, 0));
 }

@@ -295,7 +295,7 @@ fn every_setting_row_changes_its_own_setting() {
             ),
             (
                 Row::CloudShade,
-                s.game.cloud_shade_on_units != before.game.cloud_shade_on_units,
+                s.game.cloud_shade != before.game.cloud_shade,
             ),
             (
                 Row::PortraitStyle,

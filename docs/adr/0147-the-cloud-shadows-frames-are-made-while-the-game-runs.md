@@ -76,7 +76,7 @@ moves) and no way for a game to run a shader of its own.
    picture between frames but nothing about it.
 4. **A map shows one effect the game makes**: the frame keeps one such
    picture. The loader refuses a battle that names two. A game staged for
-   a Guides picture names its picture apart (`ctx.game.staged`), since
+   a Guides picture names its picture apart (`ctx.game.staging`), since
    its frame is copied into the player's.
 5. **This is the only exception to ADR-0038's rule.** A new picture the
    game makes needs its own decision by Nick (the design's *Motion is

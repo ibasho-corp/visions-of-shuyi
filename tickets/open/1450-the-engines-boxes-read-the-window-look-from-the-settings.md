@@ -36,7 +36,7 @@ place and time, now sits right after `windows_framed` in
 `crates/ui/src/screen.rs`. It is not part of engine#3283 (only the game's
 skins read it) and stays when the copy goes.
 
-2026-12-20 (1550): `Shuyi::staged`, whether the game is one staged for a
+2026-12-20 (1550): `Shuyi::staging`, whether the game is one staged for a
 picture of another's screen, was added to `crates/ui/src/screen.rs` near
 the marked `windows_framed`. It is not part of engine#3283 (the drifting
 effects' skin reads it) and stays when the copy goes.

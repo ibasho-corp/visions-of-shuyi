@@ -7,6 +7,7 @@
 //! What the battle shows is read from its view; the order and the layers
 //! are the sprite skin's look, read from the frame's sprite lines.
 
+use trpg_ui::CloudShade;
 use trpg_ui::harness::Harness;
 use trpg_ui::input::RIGHT_HANDED;
 use trpg_ui::screens::battle::layout::MAP_VIEW;
@@ -34,7 +35,9 @@ fn quick_battle() -> Harness {
 /// The battle's drifting effects: each one's id and whether it lies under
 /// the units.
 fn drifts(h: &Harness) -> Vec<(String, bool)> {
-    let view = h.battle_view().expect("a battle");
+    let Some(view) = h.battle_view() else {
+        panic!("no battle on screen");
+    };
     let drifts = view.drifts.into_iter();
     drifts.map(|d| (d.effect, d.under_units)).collect()
 }
@@ -48,7 +51,9 @@ fn lines_of(h: &Harness, image: &str) -> (usize, usize, &'static str) {
         .enumerate()
         .filter(|(_, l)| l.contains(image))
         .collect();
-    let (first, last) = (at.first().expect(image), at.last().expect(image));
+    let (Some(first), Some(last)) = (at.first(), at.last()) else {
+        panic!("no sprite of {image}");
+    };
     let layer = if first.1.starts_with("under sprite ") {
         "under"
     } else {
@@ -60,10 +65,18 @@ fn lines_of(h: &Harness, image: &str) -> (usize, usize, &'static str) {
     (first.0, last.0, layer)
 }
 
+/// Where the player's settings put the cloud shade.
+fn shade(h: &Harness) -> CloudShade {
+    h.game().ctx().settings().game.cloud_shade
+}
+
 fn switch(h: &mut Harness, on: bool) {
-    let saved = h
-        .ctx_mut()
-        .change_settings(|s| s.game.cloud_shade_on_units = on);
+    let shade = if on {
+        CloudShade::OnUnits
+    } else {
+        CloudShade::GroundOnly
+    };
+    let saved = h.ctx_mut().change_settings(|s| s.game.cloud_shade = shade);
     assert_eq!(saved, Ok(()));
 }
 
@@ -134,7 +147,7 @@ fn with_the_switch_off_the_shade_lies_under_the_units() {
 
 /// The Options row's value, and whether the cursor is on it.
 fn row(h: &Harness) -> Option<(ValueView, bool)> {
-    let screen = h.game().screen::<OptionsScreen>().expect("Options");
+    let screen = h.game().screen::<OptionsScreen>()?;
     let view = screen.view(h.game().ctx());
     view.row(Row::CloudShade)
         .map(|r| (r.value.clone(), r.focused))
@@ -153,7 +166,7 @@ fn says(text: &str) -> ValueView {
 #[test]
 fn options_has_the_switch_and_it_is_kept_and_saved() {
     let mut h = launch_with_pictures(None);
-    assert!(h.game().ctx().settings().game.cloud_shade_on_units);
+    assert_eq!(shade(&h), CloudShade::OnUnits);
     h.to_quick_battle().dismiss_battle_start();
     assert_eq!(drifts(&h)[0], ("test_shade".to_owned(), false));
     // The map menu: Units, Objective, Guides, Options.
@@ -170,7 +183,7 @@ fn options_has_the_switch_and_it_is_kept_and_saved() {
     // Confirm flips a switch.
     h.keys("f");
     assert_eq!(row(&h), Some((says("Off"), true)));
-    assert!(!h.game().ctx().settings().game.cloud_shade_on_units);
+    assert_eq!(shade(&h), CloudShade::GroundOnly);
     // Leaving asks; two left of Back is Keep (0839).
     h.keys("d Left Left f");
     assert_eq!(h.screens().last(), Some(&"battle"));
@@ -183,7 +196,7 @@ fn options_has_the_switch_and_it_is_kept_and_saved() {
     );
 
     let mut h = launch_with_pictures(Some(h.into_storage()));
-    assert!(!h.game().ctx().settings().game.cloud_shade_on_units);
+    assert_eq!(shade(&h), CloudShade::GroundOnly);
     h.to_quick_battle().dismiss_battle_start();
     assert_eq!(drifts(&h)[0], ("test_shade".to_owned(), true));
 }

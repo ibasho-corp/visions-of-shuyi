@@ -14,7 +14,7 @@ use shuyi_ui::frame::painted::{Painted, PaintedId};
 use trpg_content::effect::{Clouds, Effect};
 
 use crate::glyph_buffer::{GlyphBuffer, PxRect, Rect};
-use crate::screen::Ctx;
+use crate::screen::{Ctx, Staging};
 
 use super::{Drift, side};
 
@@ -43,12 +43,15 @@ pub(super) fn picture(
     (frame, ink): (u32, [u8; 3]),
     buf: &mut GlyphBuffer,
 ) -> Option<(PaintedId, PxRect)> {
-    let (w, h) = effect.frame_px;
+    let (wide, high) = effect.frame_px;
     let size = (
-        u16::try_from(w).ok()?,
-        u16::try_from(h.checked_add(1)?).ok()?,
+        u16::try_from(wide).ok()?,
+        u16::try_from(high.checked_add(1)?).ok()?,
     );
-    let id = if ctx.game.staged { STAGED } else { PICTURE };
+    let id = match ctx.game.staging {
+        Staging::Players => PICTURE,
+        Staging::Picture => STAGED,
+    };
     let label = label(drift.seed, frame, ink, clouds.alpha);
     let pictures = buf.pictures_mut();
     let kept = pictures
@@ -57,11 +60,11 @@ pub(super) fn picture(
     if !kept {
         let mut picture = Painted::rgba(size.0, size.1);
         let pixels = picture.pixels_mut();
-        let [r, g, b] = ink;
-        let shade = clouds.shade(frame, effect.frames, (w, h));
-        let shaded = pixels.chunks_exact_mut(RGBA).zip(shade);
-        for (pixel, _) in shaded.filter(|(_, shade)| *shade) {
-            pixel.copy_from_slice(&[r, g, b, clouds.alpha]);
+        let shaded = [ink[0], ink[1], ink[2], clouds.alpha];
+        let shade = clouds.shade(frame, effect.frames, (wide, high));
+        let (all, _) = pixels.as_chunks_mut::<RGBA>();
+        for (pixel, _) in all.iter_mut().zip(shade).filter(|(_, shade)| *shade) {
+            *pixel = shaded;
         }
         // A frame too narrow for the label has none, and is made each time.
         let row = pixels.len() - usize::from(size.0) * RGBA;
@@ -70,7 +73,7 @@ pub(super) fn picture(
         }
         pictures.insert(id, picture);
     }
-    Some((id, Rect::new(0, 0, side(w), side(h))))
+    Some((id, Rect::new(0, 0, side(wide), side(high))))
 }
 
 /// What a picture of `frame` in `ink` at `alpha`, for the drift seeded
