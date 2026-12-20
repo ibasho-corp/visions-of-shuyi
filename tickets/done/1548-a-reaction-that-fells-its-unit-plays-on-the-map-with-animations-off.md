@@ -101,7 +101,9 @@ unit's fade or fall with animations off; new art.
   engine-friction note on `TouchView`; the same shape, no new marker).
 - Tests: `with_combat_animations_off_a_melt_that_fells_its_unit_plays_on_its_tile`
   and `a_fallen_units_reaction_names_itself_over_its_tile` (`reaction_tests.rs`,
-  the brigand at its own HP, animations off before the cast), and
+  the brigand at its own HP, animations off before the cast),
+  `a_melt_that_puts_its_unit_down_plays_on_the_unit_not_its_tile` (a unit
+  that goes down stays on the map, so its reaction stays on it), and
   `a_reaction_on_a_fallen_units_tile_plays_there` beside the sprite skin.
 - GDD: no system change.
 

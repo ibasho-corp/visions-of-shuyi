@@ -7,7 +7,9 @@
 //! the map scene, never from cells.
 
 use trpg_core::element::Mark;
-use trpg_core::{BattleState, CastTarget, Command, Element, Objective, Pos, SpellId, UnitId};
+use trpg_core::{
+    BattleState, CastTarget, Command, Defeat, Element, Objective, Pos, SpellId, Unit, UnitId,
+};
 
 use super::glyph::REACTION_RISE_PX;
 use super::magic::cast;
@@ -29,6 +31,11 @@ const BRIGAND: UnitId = UnitId(4);
 /// the melt and the follow-up or at its own HP, everyone else out of the
 /// way.
 fn field(tough: bool) -> BattleState {
+    field_with(tough, |_| {})
+}
+
+/// [`field`], the brigand then `changed`.
+fn field_with(tough: bool, changed: impl FnOnce(&mut Unit)) -> BattleState {
     let c = ctx();
     let (map, mut units) = quick_units(&c);
     units[7].pos = p(0, 4);
@@ -43,6 +50,7 @@ fn field(tough: bool) -> BattleState {
         slow: 0,
     });
     units[6].pos = p(6, 0);
+    changed(&mut units[3]);
     battle_with(&c, map, units, Objective::Rout { turn_limit: None })
 }
 
@@ -136,8 +144,10 @@ fn a_melt_throws_its_burst_on_the_stage_and_names_itself_in_the_hit_text() {
 fn with_combat_animations_off_a_melt_plays_over_its_unit_on_the_map() {
     let mut h = melt(false);
     let seen = frames(&mut h, |h| {
-        let scene = battle(h).scene(h.game().ctx());
-        let unit = scene.units.iter().find(|u| u.id == BRIGAND).cloned();
+        let view = battle(h).view(h.game().ctx());
+        // On the unit standing there, never on its tile (1548).
+        assert_eq!(view.reactions, []);
+        let unit = view.scene.units.iter().find(|u| u.id == BRIGAND).cloned();
         unit.and_then(|u| u.reaction)
     });
     // The melt is the fight's first blow: it plays as the command
@@ -194,6 +204,20 @@ fn with_combat_animations_off_a_melt_that_fells_its_unit_plays_on_its_tile() {
             .iter()
             .all(|(_, r)| r.is_empty())
     );
+}
+
+#[test]
+fn a_melt_that_puts_its_unit_down_plays_on_the_unit_not_its_tile() {
+    let mut h = melt_on(field_with(false, |u| u.defeat = Defeat::GoesDown), false);
+    let seen = frames(&mut h, |h| {
+        let view = battle(h).view(h.game().ctx());
+        let unit = view.scene.units.iter().find(|u| u.id == BRIGAND);
+        let on_unit = unit.is_some_and(|u| u.reaction.is_some());
+        (on_unit, view.reactions.is_empty())
+    });
+    assert_eq!(battle(&h).state().down().len(), 1, "the brigand went down");
+    assert!(seen.iter().any(|(on_unit, _)| *on_unit), "the melt");
+    assert!(seen.iter().all(|(_, none)| *none), "on its tile");
 }
 
 #[test]
