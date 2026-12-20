@@ -194,6 +194,13 @@ fn a_puff_wider_than_the_frame_counts_each_pixel_once() {
     let at = |x: usize, y: usize| wide[y * 40 + x];
     assert!(at(4, 0) && at(36, 0) && !at(5, 0) && !at(35, 0) && !at(32, 0));
     assert!(at(0, 4) && at(0, 12) && !at(0, 5) && !at(0, 11));
+    // Off the frame's corner and its middle, each pixel is as far from
+    // the puff as it is, round the edge too: 4 pixels away is in shade,
+    // 5 isn't.
+    let aside = clouds(0.5, &[still(10.0, 3.0, 6.0)]).shade(0, 8, (40, 16));
+    let at = |x: usize, y: usize| aside[y * 40 + x];
+    assert!(at(14, 3) && at(6, 3) && !at(15, 3) && !at(5, 3));
+    assert!(at(10, 7) && at(10, 15) && !at(10, 8) && !at(10, 14));
 }
 
 #[test]

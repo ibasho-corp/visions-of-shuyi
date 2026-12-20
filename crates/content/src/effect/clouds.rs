@@ -153,8 +153,8 @@ fn add(row: &mut [f32], values: &[f32], g: f32) {
 /// How far `at` is from `middle` on a line that wraps every `side`: at most
 /// half of it, either way.
 fn wrapped(at: f64, middle: f64, side: f64) -> f64 {
-    let half = side / 2.0;
-    libm::fmod(libm::fmod(at - middle + half, side) + side, side) - half
+    let apart = at - middle;
+    apart - side * libm::round(apart / side)
 }
 
 /// A puff's field along one line of `side` pixels that wraps: `e^(-d²/r²)`
