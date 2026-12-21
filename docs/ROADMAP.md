@@ -31,7 +31,7 @@ folders: `tickets/open/` vs `tickets/done/`.
 | `06xx` | M5 Progression | EXP and class points, level-up screen, promotion and reclass, level-up sounds | 0601–0605 |
 | `07xx` | M6 Story & dialogue | Story bible, dialogue engine, two-portrait scenes, Chapter 1 art + script, lead reply choices | 0701–0708 |
 | `08xx` | M7 Chapter 1 | Full flow, saves, Chapter 1 content, **Nick's playtest**, options, colour themes, music, credits, end-of-battle music, results, title art, chapter card, transitions | 0801–0813 |
-| `09xx` | M8 Release | itch.io, Windows polish, Steam readiness | 0901–0903 |
+| `09xx` | M8 Release | itch.io, Windows polish, Steam readiness; the launch: plan, store pictures, trailer, Steam page, clips, demo for Next Fest, press kit, runbook ([research](research/2026-12-20-ai-disclosed-steam-launches.md)) | 0901–0903, 0939–0947 |
 | `11xx` | The engine | Shuyi Engine, an open-source 2D engine carved out of this codebase; the game built on it ([`docs/engine/`](engine/README.md), [its repository](https://github.com/ibasho-corp/shuyi-engine)) | 1101–1118, 1131, 1151–1153, 1157, 1158–1187 (the rest moved to the engine's repository) |
 
 **Audio** (decided in 0020, [`docs/design/audio.md`](design/audio.md)) runs

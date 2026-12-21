@@ -33,8 +33,12 @@ The title is **Visions of Shuyi** (`docs/design/title.md`, ticket 0012). On
   accepted worst case is a forced rename after a cease-and-desist letter.
 
 This ticket is the check before money and marketing are committed to the
-name. Do it before the Steam store page is created (0903) or any public
-marketing push. It may be done earlier; it must not be skipped.
+name. Do it before the Steam store page is created (0943, which moved
+out of 0903 on 2026-12-21) or any public marketing push. The launch
+research of 2026-12-20
+([`docs/research/2026-12-20-ai-disclosed-steam-launches.md`](../../docs/research/2026-12-20-ai-disclosed-steam-launches.md)) suggests
+the page go up in about February–March 2027 (the date is Nick's, 0939),
+so this check is the first step on that path. It may be done earlier; it must not be skipped.
 
 ## Nick input
 

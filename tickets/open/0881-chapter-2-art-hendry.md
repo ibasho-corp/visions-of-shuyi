@@ -83,7 +83,7 @@ sparingly (Nick accepted it for this character).
   `assets/data/credits.ron`, a new credit for a new artist (the test
   `every_bought_file_has_a_credit` lists the Art group's titles);
   `THIRD_PARTY_ASSETS.md` rows (AI-assisted noted, for the Steam
-  disclosure, 0903).
+  disclosure, 0907 and 0943).
 - The Chapter 1 demo leaves him out, as 0858 did Joss: `art` lines in
   `crates/content/demo/bundle.txt` for his portrait, battler, map sheet
   (if only he uses it) and an `art swap` for his tileset entry, a `swap`

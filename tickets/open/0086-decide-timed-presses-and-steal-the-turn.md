@@ -73,6 +73,15 @@ audition (0766), which has fallen behind the game. Only writing waits
 for the writer now: any battle note, tip or dialogue line this needs
 still waits for 0766 (`AGENTS.md` rule 3).
 
+**Added 2026-12-21 (the launch research,
+[`docs/research/2026-12-20-ai-disclosed-steam-launches.md`](../../docs/research/2026-12-20-ai-disclosed-steam-launches.md)):**
+about 12 of the 17 successful small launches it studied had a hook a
+stranger could see in a 5–30 second clip, and that is what their
+trailers and posts showed (the trailer is 0942, the clips 0944). When
+the options are shown, a mockup of how each would look in a short clip
+of the combat frame helps Nick judge that side too. It is one lens,
+not the deciding one: the choice stays his.
+
 ## Nick input
 
 **Decision** (`ask-nick`): at most three questions per message, as

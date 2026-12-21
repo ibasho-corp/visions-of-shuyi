@@ -31,7 +31,7 @@ for the Act 1 cast*; the sheets in `docs/story/characters/`):
 - **Hedda**: a generator face to match her picture; combat picture elie
   automata's **Battle Axemaiden**
   (<https://elie-automata.itch.io/battle-axemaiden-animated-character-story-art>,
-  free, AI-assisted, so the Steam page discloses it, 0903; the licence
+  free, AI-assisted, so the Steam page discloses it, 0907 and 0943; the licence
   asks for the credit "elie automata"), in her three-quarter pose (0076).
 - **Ragna**: a generator face, no combat picture (she never fights).
 

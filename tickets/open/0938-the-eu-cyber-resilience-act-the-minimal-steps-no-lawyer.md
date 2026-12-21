@@ -46,7 +46,8 @@ for the CRA. That is why this ticket waits on `engine#2846`.
 
 Related, not this ticket's job: 0906 (the title's trademark check). This
 ticket asks 0906's question of no one and asks no lawyer anything.
-0903 (Steam readiness) and 0901 (itch.io) put up the store pages; either
+0943 (the Steam page, moved out of 0903 on 2026-12-21) and 0901
+(itch.io) put up the store pages; either
 order works with them (step 3).
 
 ## Nick input
@@ -110,7 +111,7 @@ there if he picks one that changes this ticket.
 - The engine's own CRA page and SBOM: engine#2846, in the engine's
   repository (AGENTS.md: never write engine code here).
 - The title's trademark (0906) and the store pages themselves (0901,
-  0903).
+  0943).
 - No legal conclusion stated as certain: say what the CRA says and what
   was done.
 
@@ -123,7 +124,7 @@ there if he picks one that changes this ticket.
    requirements), Annex III/IV (important and critical products), Annex
    V and VII, from EUR-Lex. Check the game isn't in Annex III or IV; if
    it is, or anything else here stops being minimal, stop and ask (above).
-3. Store pages: if 0903 or 0901 is done, write the contact line in
+3. Store pages: if 0943 or 0901 is done, write the contact line in
    `docs/release/eu-cra.md` for Nick to paste on that store page (say
    so in the PR's `Nick input:` line); if not, add a line to the open
    ticket's scope saying its store text carries the contact.
@@ -143,7 +144,7 @@ there if he picks one that changes this ticket.
 - [ ] A release dry run's artifacts hold `<folder>.cdx.json` beside each
       package.
 - [ ] The security contact is on each store page's text or the open
-      store ticket's scope (0901, 0903), or in the game.
+      store ticket's scope (0901, 0943), or in the game.
 - [ ] `docs/release/eu-cra.md` holds the self-assessed declaration, the
       technical notes, the support period with its end date, and the
       ENISA reporting lines, each CRA fact with its source.
