@@ -25,6 +25,23 @@ unlabelled machine translation harshly; and Nick credits everyone
 clip (`made_by`), so the credits can be generated, and change by
 themselves when a human replaces something.
 
+**Added 2026-12-21 (the launch research, [`docs/research/2026-12-20-ai-disclosed-steam-launches.md`](../../docs/research/2026-12-20-ai-disclosed-steam-launches.md), *Themes* §7–8):**
+specific disclosures did better than vague ones. Defilade's listed what
+people made (models, voices, music); Survival Log's vague wording drew
+"lying" accusations, and inZOI's list after launch brought a run of
+negative reviews. So the store paragraph names what is human-made as
+well as what is machine-made: the art bought and credited, from human
+artists except any pack `THIRD_PARTY_ASSETS.md` marks AI-assisted (0866
+plans one, Battle Axemaiden; such a pack is disclosed), the story by a human writer once one is hired (0766), the
+code written with AI assistance. The report says Valve's rules of
+January 2026 don't ask about AI-written code or tools; check that on
+Steamworks' current survey before leaving the code out of the survey's
+answer (it can still be said on the page). What the Steam build ships of
+the voices and the Japanese is 0940's answer: either order; if 0940 is
+done, write only what it ships; if not, write it from today's design
+doc and add a line to 0940. The Steam page that pastes this is 0943
+(moved out of 0903).
+
 ## Nick input
 
 **Decision** on the wording (`ask-nick`, before merging): the credits

@@ -66,6 +66,11 @@ asks that he be **sent a link to the game on completion**. When the game's
 page goes public, tell Nick to send it (his itch.io profile,
 <https://krishna-palacio.itch.io/>); the agent sends nothing.
 
+**Added 2026-12-21 (the launch tickets):** the Steam page goes up as
+Coming Soon in 0943, well before release. If this ticket is done by
+then, the itch.io page's text matches 0943's and goes public the same
+day; if not, use 0943's `docs/release/steam-page.md` for the text here.
+
 ## Nick input
 
 **Setup (≈10 minutes):**

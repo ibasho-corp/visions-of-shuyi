@@ -26,7 +26,7 @@ manifest of every file's SHA-256 sealed by its own digest, an
 copy anywhere, by hashes only. The `shuyi-ship` skill's step 9 says how.
 
 The game's first deliberate reveal is its Steam store page and trailer
-footage (0903, after 0906's title check) and the itch.io page going
+footage (0943, moved out of 0903 on 2026-12-21; after 0906's title check) and the itch.io page going
 public (0901). The README's screenshots are already public; the kit
 covers what is approved from here on.
 
@@ -40,7 +40,7 @@ the checklist's line, and record nothing as decided.
 ## Scope
 
 **In:**
-- A `reveal` part in `shuyi.ron`: the store URL once 0903 has one, the
+- A `reveal` part in `shuyi.ron`: the store URL once 0943 has one, the
   approved captures (the trailer and store screenshots, captured from the
   game, ADR-0040 allows them), and `salts` in the private repository's
   checkout outside `content/` (never in this repository). Set the part's
@@ -56,7 +56,7 @@ the checklist's line, and record nothing as decided.
   with 1267 done, a release's `SHA256SUMS` is its builds.
 
 **Out (do not do):**
-- Making the trailer or the store page (0903, 0901).
+- Making the trailer or the store page (0942, 0943, 0901).
 - Deciding copyright registration.
 
 ## Implementation steps

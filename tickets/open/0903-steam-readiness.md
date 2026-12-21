@@ -55,13 +55,21 @@ check those by hand here. Read the job's summary of the build that goes
 to Steam: a FAIL there is a ticket (1529–1533 hold today's), not a step
 of this one.
 
+**Added 2026-12-21 (the launch research, [`docs/research/2026-12-20-ai-disclosed-steam-launches.md`](../../docs/research/2026-12-20-ai-disclosed-steam-launches.md)):** the store page
+no longer waits for this ticket. It goes up much earlier, as Coming Soon,
+so wishlists can start: **0943** owns the Steamworks account setup and
+the real App ID, and the demo's upload is **0945**'s (either order with
+step 2 here: whichever comes first writes `docs/steam.md`'s upload flow,
+the other builds on it). Submit the release build about 6 weeks before
+launch: Valve's review can take two weeks (**0947**'s runbook).
+
 ## Nick input
 
-**Setup (when Nick decides to go for Steam):** register at
-<https://partner.steamgames.com>, pay the app fee, create the app, and share the
-**App ID** and a build account for CI (a dedicated Steam account with 2FA via
-the `steamcmd` guard flow — the session will explain exact steps then).
-Until then this ticket can do everything with Valve's test App ID 480.
+**Setup:** the Steamworks account, the app fee and the App ID are
+0943's. Here Nick only adds a build account for CI if 0945 hasn't (a
+dedicated Steam account with 2FA via the `steamcmd` guard flow — the
+session will explain exact steps then). Until 0943 gives the App ID,
+this ticket can do everything with Valve's test App ID 480.
 
 **One Steam client** (the engine's redundancy sweep of 2026-11-28): engine#3037 (parked) plans the one
 Steam client in `shuyi-app`: start-up that fails gracefully,
