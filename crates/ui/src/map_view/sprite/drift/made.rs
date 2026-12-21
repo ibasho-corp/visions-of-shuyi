@@ -66,6 +66,7 @@ pub(super) fn picture(
         for (pixel, _) in all.iter_mut().zip(shade).filter(|(_, shade)| *shade) {
             *pixel = shaded;
         }
+        // engine-friction: engine#4151, moves (game 1552 deletes it)
         // A frame too narrow for the label has none, and is made each time.
         let row = pixels.len() - usize::from(size.0) * RGBA;
         if let Some(place) = pixels.get_mut(row..row + LABEL) {
@@ -86,6 +87,7 @@ fn label(seed: u64, frame: u32, [r, g, b]: [u8; 3], alpha: u8) -> [u8; LABEL] {
     label
 }
 
+// engine-friction: engine#4151, moves (game 1552 deletes it)
 /// The label `picture` carries: the start of its last row, if that row is
 /// long enough.
 fn label_of(picture: &Painted) -> Option<&[u8]> {
