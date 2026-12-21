@@ -445,6 +445,8 @@ fn every_bought_file_has_a_credit() {
             "Pixel VFX & SFX Mega Pack",
             // The element marks over units (ticket 1536).
             "Spell Circles & Runes",
+            // The critters on the battle map (ticket 1547).
+            "Ambient Critters",
             // The house, the throne and the burning wood's flames (0460).
             "Castle and Village",
             "Tile Fantasy: Castle",
