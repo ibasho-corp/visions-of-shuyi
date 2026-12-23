@@ -6,7 +6,7 @@ milestone: M8 Release
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
 status: todo
-blocked_by: ["engine#2846"]
+blocked_by: []
 nick_input: decision
 completed:
 ---
@@ -42,7 +42,13 @@ EU". So:
 The parts list (SBOM) comes from the engine: engine ticket 2846 makes
 `shuyi export` write a CycloneDX SBOM beside each package
 (`<folder>.cdx.json`), and its page says what the engine gives a game
-for the CRA. That is why this ticket waits on `engine#2846`.
+for the CRA. Only that one piece needs the engine, so it gets a small
+ticket of its own (step 6) and this one doesn't wait: the contact, the
+support period, the declaration and the reporting lines need only Nick's
+two answers, and the store pages want the contact.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)): no longer
+waits for engine#2846; keeping the parts list moved to its own ticket.
 
 Related, not this ticket's job: 0906 (the title's trademark check). This
 ticket asks 0906's question of no one and asks no lawyer anything.
@@ -75,39 +81,38 @@ there if he picks one that changes this ticket.
 ## Scope
 
 **In:**
-1. **The parts list.** Each release keeps the SBOM `shuyi export` writes
-   beside each package (engine#2846): `.github/workflows/release.yml`
-   uploads `<folder>.cdx.json` with the package's other files, so every
-   released build has its SBOM kept.
-2. **A security contact** the player can find: on the store pages'
+1. **A security contact** the player can find: on the store pages'
    text (or in the game's credits or about screen if a store page
    has no room), as Nick chose.
-3. **Security fixes during the support period**: a short paragraph in
+2. **Security fixes during the support period**: a short paragraph in
    `docs/release/eu-cra.md` saying known security holes in the game are
    fixed in updates until the support period ends (its end date written
    out), and that the weekly advisory checks (`security.yml`) are how we
    hear of holes in dependencies.
-4. **A self-assessed EU declaration of conformity** and **brief technical
+3. **A self-assessed EU declaration of conformity** and **brief technical
    notes**, in `docs/release/eu-cra.md` (or a second file under
    `docs/release/` it links): the default category, self-assessment
    (module A, no notified body); the product, the version, the
    seller; the risks of an offline single-player game in a few lines
    (what it reads: save files, mods if any, and what it reaches over
-   the network, if anything); the SBOM; the contact; the support period.
+   the network, if anything); the parts list, which is `NOTICES.txt` in
+   each package until the SBOM ticket of step 6 lands; the contact; the support period.
    Keep it short: a page or two, from the CRA's Annex V (declaration)
    and Annex VII (technical notes).
-5. **Reporting**: a few lines in the same file: only if a hole **in the
+4. **Reporting**: a few lines in the same file: only if a hole **in the
    game** is actively exploited, Nick reports it on ENISA's single
    reporting platform, within its deadlines (early warning in 24 hours,
    a notification in 72 hours, a final report later), with the link.
    Nothing to report otherwise.
+5. **A small ticket for the parts list** (step 6).
 - `docs/ROADMAP.md`'s release-work list names 0938.
 
 **Out (do not do):**
 - No lawyer, no paid service, no paid security scan, no security team,
   no outside assessment. If one is needed, stop and ask (above).
 - No change to the game's rules, screens or saves beyond the contact
-  line of step 2.
+  line of step 3.
+- Uploading the SBOM with each release (step 6's ticket).
 - The engine's own CRA page and SBOM: engine#2846, in the engine's
   repository (AGENTS.md: never write engine code here).
 - The title's trademark (0906) and the store pages themselves (0901,
@@ -128,21 +133,24 @@ there if he picks one that changes this ticket.
    `docs/release/eu-cra.md` for Nick to paste on that store page (say
    so in the PR's `Nick input:` line); if not, add a line to the open
    ticket's scope saying its store text carries the contact.
-4. In `release.yml`, upload the SBOM beside each package (after the
-   game's engine pin includes engine#2846). A dry run of the release
-   workflow shows it in the artifacts.
-5. Write `docs/release/eu-cra.md`: the steps above, the declaration, the
+4. Write `docs/release/eu-cra.md`: the steps above, the declaration, the
    technical notes, the reporting lines, the support period's end date,
    and the date and source of each CRA fact.
-6. Add 0938 to `docs/ROADMAP.md`'s release-work list.
+5. Add 0938 to `docs/ROADMAP.md`'s release-work list.
+6. File the parts-list ticket (`write-ticket`): `release.yml` uploads the
+   SBOM the export writes, `<folder>.cdx.json`, beside each package's
+   other files, a dry run's artifacts show it, and the technical notes
+   name it in place of `NOTICES.txt`. It is `blocked_by`
+   `engine#2846` unless the pin already has that, and due before
+   **2027-12-11**.
 
 ## Acceptance criteria
 
 - [ ] Nick's two answers (support period, contact) are in
       `docs/release/eu-cra.md`, or his answer to the stop-and-ask, with
       what follows from it.
-- [ ] A release dry run's artifacts hold `<folder>.cdx.json` beside each
-      package.
+- [ ] The parts-list ticket exists, with its 2027-12-11 due date, and the
+      technical notes say the parts list is `NOTICES.txt` until it lands.
 - [ ] The security contact is on each store page's text or the open
       store ticket's scope (0901, 0943), or in the game.
 - [ ] `docs/release/eu-cra.md` holds the self-assessed declaration, the
@@ -155,8 +163,7 @@ there if he picks one that changes this ticket.
 
 ## Tests required
 
-- None beyond the release workflow's dry run (a document and a workflow
-  upload). Gates still run.
+- None (a document). Gates still run.
 
 ## Completion notes
 

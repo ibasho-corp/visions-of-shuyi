@@ -15,37 +15,50 @@ completed:
 
 ## Context
 
-2026-11-27 (1238): `credits/glyph.rs`' box now goes through `GlyphBuffer::panel` with its title; the engine's credits screen is unaffected. No gap in the engine ticket.
-
-The game/engine boundary audit of 2026-11-03 found that the credits
-screen (0808; `crates/ui/src/screens/credits.rs`, `credits/view.rs`,
-`credits/glyph.rs`, about 270 production lines, with 643 lines of unit
-tests) names no game concept. It reads the engine's
-`shuyi_assets::credits::Credits`. Its only game inputs are
-`TITLE_MUSIC` and the wrap widths 91/89/87, hard-coded for the PC
-console (`credits.rs:60-66`). `docs/engine/boundary.md` lists
-`screens/credits` as game code with no reason given (line 208). Engine
-2223 had left an engine credits screen out "until a game asks".
+The game's credits screen (`crates/ui/src/screens/credits.rs`, with
+`credits/view.rs` and `credits/glyph.rs`, about 300 lines of code, and
+650 of unit tests) is a rolling list of the works the game uses. It reads the
+engine's `shuyi_assets::credits::Credits` and names almost nothing of
+this game, so
 [engine#3201](https://github.com/ibasho-corp/shuyi-engine/blob/main/tickets/open/3201-a-credits-screen-the-rolling-list-of-a-games-credits.md)
-ports it to `shuyi_ui::screens::credits`, using the same text keys and
-the same rolling (Nick, PR 148: it auto-scrolls, and manual scrolling
-can be toggled on). This ticket deletes the game's copy
-(`engine-change` skill §7; ADR-0092).
+ports it to `shuyi_ui::screens::credits`, with the same text keys and the
+same rolling (Nick, PR 148: it auto-scrolls, and manual scrolling can be
+toggled on). This ticket deletes the game's copy (`engine-change` skill
+§7; ADR-0092).
 
-2026-11-25 (ticket 0237): every other wrap in the game now measures text
-in the language's cells (`Ctx::widths`, the frame's `buf.widths()`), so
-Chinese wraps at two cells a character; the credits list still wraps
-with `CellWidths::NARROW` (`credits.rs`, `rows`), left alone because
-this code moves. engine#3201's Scope doesn't say which widths its
-`word_wrap` gets: the engine screen should take `ctx.widths()`. Check
-that when porting, or add it to 3201.
+What is still the game's:
 
-**2026-11-29 (1381):** the credits' panel (`screens/credits/glyph.rs`,
-marked for engine#3201) now draws in 1380's picture frame
-(`frames::framed`, the `panel` frame, its title on the plate) when
-*Window look* is on pictures. engine#3201 copies the glyph look only; the
-engine's screens take a game's frame by kind once engine#3280 lands, so
-the engine's credits screen keeps the frame through that hook.
+- **The voices' credits (0722).** After the Art group, only when the game
+  has voice clips (`ctx.has_voices()`), `rows()` adds a Voices section:
+  its heading (`credits.group.voices`), the line saying the voices are
+  AI-generated (`credits.voices.ai`), a second plain line
+  (`credits.voices.cast`), then an entry per tool of
+  `trpg_content::credits::voice_tools()`. The game must keep saying this,
+  and it carries the tools' license credits. Only one test checks it,
+  `the_voices_are_credited_only_when_there_are_clips` in
+  `credits/tests.rs`, a file this ticket deletes.
+- **The music:** `TITLE_MUSIC`.
+- **The panel's frame.** In the picture look the panel wears the game's
+  `panel` frame with its title on the plate (1381).
+
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the Voices
+section, which neither this ticket nor engine#3201 had, and today's
+sizes.
+
+**Needs an engine change (Nick's OK first, the `engine-change` skill).**
+engine#3201 as written builds its rows from `CreditGroup::ALL` alone. It
+needs:
+1. an extra section given by the caller: a heading, plain lines, entries,
+   and the group it follows. It shows there even when that group has no
+   entries;
+2. wrapping by the context's widths (`ctx.widths()`), so Chinese wraps at
+   two cells a character (the game's list still uses
+   `CellWidths::NARROW`);
+3. a `PanelKind` for the credits, asked through `ctx.panel_look`
+   (engine#3280, done), so the picture frame stays.
+
+**Until engine#3201 has the first, this ticket can't start.**
 
 ## Nick input
 
@@ -59,30 +72,35 @@ this and must not change.
 - Move the pin past engine#3201's merge (`engine-change` §7, the
   `engine-pin` skill's review and ledger), unless an open `engine-pin`
   PR has done so.
-- `crates/ui/src/screens/credits.rs` becomes an opener of about 15
+- `crates/ui/src/screens/credits.rs` becomes an opener of about 40
   lines: `pub fn screen(ctx: &Ctx) -> shuyi_ui::screens::credits::CreditsScreen<Shuyi>`,
-  that is `CreditsScreen::new(ctx, &ctx.game.content.credits).with_music(TITLE_MUSIC)`.
+  that is `CreditsScreen::new(ctx, &ctx.game.content.credits)` with
+  `TITLE_MUSIC` and, when `ctx.has_voices()`, the Voices section after
+  `CreditGroup::Art`.
   Delete `credits/view.rs`, `credits/glyph.rs`, `credits/tests.rs` and
   `credits/glyph/tests.rs`.
-- Callers: `title.rs:531` pushes `credits::screen(ctx)`. `screens/mod.rs:29`
-  re-exports the engine's `CreditsScreen`. `title/tests.rs:444` uses
-  `credits::screen(&c)`.
-- `screens/actions.rs`: drop `CREDITS` and its row in `every_screen`'s
-  own table (25 becomes 24). Add
+- Callers: `Item::Credits` in `title.rs` pushes `credits::screen(ctx)`;
+  `screens/mod.rs` re-exports the engine's `CreditsScreen`;
+  `title/tests.rs` uses `credits::screen(&c)`.
+- `screens/actions.rs`: drop `CREDITS` and its row of the game's own
+  table in `every_screen` (33 rows become 32). Add
   `ScreenActions::declared(CreditsScreen::NAME, …)` with the engine's
-  declared actions beside `OptionsScreen`'s. The total stays 32.
+  declared actions beside `OptionsScreen`'s. The total stays 40.
 - `crates/ui/tests/it/credits.rs`: keep the game's tests
   (`the_title_menu_opens_the_credits`, `a_scrolled_page`,
   `cancel_returns_to_the_title`, `every_credit_can_be_scrolled_to`,
-  `every_glyph_drawn_is_in_the_font`, `sounds_and_music`). Move
+  `every_glyph_drawn_is_in_the_font`, `sounds_and_music`). **Move**
+  `the_voices_are_credited_only_when_there_are_clips` here, through the
+  harness, with a voice manifest set as `tests/it/voice.rs` sets one
+  (`test_voices` is private to the crate). Move
   `the_games_credits_show_title_author_license_and_link` here from the
   unit tests. Delete the tests of the engine's rolling and scrolling
   (`the_list_rolls_by_itself`, `confirm_stops_and_restarts_the_rolling`,
   `after_the_last_row_the_list_starts_again_from_the_top`,
   `scrolling_stops_at_both_ends`). engine#3201 tests those.
-- `docs/engine/boundary.md`: take `credits` out of the game row at line
-  208, and add a row saying it moved to `shuyi_ui::screens::credits`
-  (engine#3201, this ticket).
+- `docs/engine/boundary.md`: the `screens/credits` row says it moved to
+  `shuyi_ui::screens::credits` (engine#3201, this ticket); the Voices
+  section stays the game's.
 
 **Either order with 1046:** if 1046 is done, its Playdate credits
 painter becomes the engine screen's `painted_by` painter, with a
@@ -100,48 +118,50 @@ font check and snapshot split read through the engine's readers: keep
 them so as you trim the file; if not, trim it as listed, and 1214
 converts what is left.
 
-**Either order with 1238:** if 1238 is done, `credits/glyph.rs`'s box
-is on `GlyphBuffer::panel`: delete the file as it is; if not, delete it,
-and 1238 skips it.
-
-**Either order with 1233:** if 1233 is done, its row for
-`screens/credits` says "moves with 1211": write it as moved; if not,
-change line 208 as above, and 1233 leaves the row.
-
 **Out (do not do):**
 - The credits file, its loading and the license lists
   (`crates/content/src/credits.rs`, engine 2223).
 - Changing `credits.*` English in `assets/lang/en/ui.ron`: the engine
   uses the same keys, and the game's words stay.
+- The words or the place of the Voices section.
 
 ## Implementation steps
 
 1. Move the pin past engine#3201 (`cargo xtask engine-pin <commit>`).
-2. Replace `credits.rs` with the opener. Delete the four files and
-   fix the callers and `actions.rs`.
+   Check that its screen takes the extra section; if it doesn't, stop.
+2. Move the voices test to `tests/it/credits.rs` first and see it pass on
+   the old screen. Then replace `credits.rs` with the opener, delete the
+   four files and fix the callers and `actions.rs`.
 3. Trim `crates/ui/tests/it/credits.rs` as listed above. Run it: both
    snapshots must be unchanged. A change to a color only (the engine
    paints with `EngineColor` roles) is fixed in the game's palette
    names, never by accepting the snapshot.
 4. Update `boundary.md`. Measure with `cargo xtask code-lines`.
-   Expected: about 255 production lines and about 740 test lines
-   removed, about 20 added.
+   Expected: about 290 production lines and about 700 test lines removed,
+   about 45 added.
 
 ## Acceptance criteria
 
 - [ ] `crates/ui/src/screens/credits/` is gone and `credits.rs` is
-      under 25 lines.
+      under 50 lines.
+- [ ] With a voice manifest set, the screen shows the Voices section
+      after the Art group's place and before Fonts, with both plain lines
+      and every tool of `voice_tools()`; without one it shows none of it
+      (`the_voices_are_credited_only_when_there_are_clips`).
+- [ ] The list wraps at 151, 149 and 147 cells (heading, entry, detail)
+      on the 160 × 45 console, as now.
+- [ ] In the picture look the panel keeps the game's frame.
 - [ ] `it__credits__the_title_menu_opens_the_credits.snap` and
       `it__credits__a_scrolled_page.snap` are unchanged.
 - [ ] `sounds_and_music` still asks for `"title"` music once.
 - [ ] `every_screen_lists_each_screen_once_with_its_actions` passes
-      with 32 screens.
+      with 40 screens.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
 - Integration: the kept `tests/it/credits.rs` tests through the
-  harness, on the game's real credits.
+  harness, on the game's real credits, and the moved voices test.
 - Unit: `actions.rs`'s listing test.
 
 ## Completion notes

@@ -35,6 +35,14 @@ battle's scene data (`crates/tools/src/game_tools/scene.rs`,
 Setting `pause_screen: "battle"` would pass without checking anything
 (AGENTS.md rule 5: never weaken a gate).
 
+Ticket 1531 edits the same `ship:` block of `play.ron`: never work the two
+in parallel. The bar's pause starts from where `ship.play` ends, and today
+that is the lead's element question, not the battle: 1531 adds the missing
+Confirm, so work 1531 first, or add that Confirm here.
+Amended 2026-12-22 (full audit): that order, and who makes the release wait
+on the bar ([report](../../docs/research/2026-12-22-full-audit.md)).
+*Proposal for Nick:* fold this ticket into 1531.
+
 ## Nick input
 
 None.
@@ -51,11 +59,14 @@ None.
   (`pause_screen` left at the engine's default).
 - `play.ron`'s `ship:` written for it; its comment on `pause` updated
   (the comment's "fails (SH2203): ticket 1529" goes).
+- **The release waits on the bar:** the last of 1529, 1531, 1532 and 1533
+  to land makes the `package` job wait on `ship-bar`. See that bullet in
+  1533's Scope; if this ticket is the last, do it here.
 
 **Out (do not do):**
 - Any change to what the map menu holds or how it opens (a design
   question: `docs/design/controls.md`).
-- The bar's other failing parts (1530–1533).
+- The bar's other failing parts (1531, 1532, 1533).
 
 ## Implementation steps
 

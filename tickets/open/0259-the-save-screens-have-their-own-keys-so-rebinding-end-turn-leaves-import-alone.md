@@ -5,8 +5,8 @@ type: feature
 milestone: M7 Chapter 1 & game flow
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: blocked
-blocked_by: ["0184"]
+status: todo
+blocked_by: []
 nick_input: decision
 completed:
 ---
@@ -46,11 +46,13 @@ An action-table macro or derive in the engine would shrink that; it is
 an engine ergonomics change, proposed to Nick separately and not
 needed here.
 
+Amended 2026-12-22 (full audit): it no longer waits on 0184, which only set
+the order of questions ([report](../../docs/research/2026-12-22-full-audit.md)).
+
 ## Nick input
 
 **Decision, asked in this ticket's session before building**
-(`ask-nick`), in the order 0184's queue sets; blocked on 0184 only so
-it isn't asked ahead of that order. 0184 itself doesn't answer it.
+(`ask-nick`). Low priority: ask it only after the questions that gate 1064.
 Default keys and whether an
 action is required or optional are Nick's (`keyboard-input` skill,
 *This game's actions*). The defaults here reuse the keys the save
@@ -86,10 +88,10 @@ playing goes on the Act 1 playtest's checklist (1064).
   and the declared actions in `screens/actions.rs` (~:217) match them.
 - The help lines and any tip `how` that names these keys use the new
   placeholders: `assets/lang/en/ui.ron`, the test pack
-  (`assets-test/lang/test/ui.ron`, unless 0258 has made it derived),
-  and `assets/data/tips.ron`. If the private repository's
-  `content/` names them too (`grep -rn "{EndTurn} import\|{Info} export\|{WorldFind} open" assets-private/content`),
-  change it there with the `content-change` skill.
+  (`assets-test/lang/test/ui.ron`, unless 0258 has made it derived), and
+  `assets/data/tips.ron`. If the private repository's `content/` names them
+  too (`grep -rn "{EndTurn} import\|{Info} export\|{WorldFind} open"
+  assets-private/content`), change it there with the `content-change` skill.
 - `docs/design/controls.md` (the new group's table, as Nick answered)
   and the starting rules in `options.md` rewritten to name the new
   keys.
@@ -117,8 +119,8 @@ playing goes on the Act 1 playtest's checklist (1064).
 
 ## Acceptance criteria
 
-- [ ] `grep -n "Action::EndTurn\|Action::Info\|Action::WorldFind" crates/ui/src/screens/files.rs`
-      finds nothing.
+- [ ] `grep -n "Action::EndTurn\|Action::Info\|Action::WorldFind"
+      crates/ui/src/screens/files.rs` finds nothing.
 - [ ] With End turn rebound to another key, the Load Game list still
       imports on Space and the battle ends the turn on the new key
       (Harness test).

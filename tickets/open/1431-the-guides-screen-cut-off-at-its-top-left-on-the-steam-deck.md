@@ -1,120 +1,118 @@
 ---
 id: "1431"
-title: "The Guides screen cut off at its top left on the Steam Deck"
+title: "The pointing hand is cut in half at the screen's left edge (Guides, Loadouts)"
 type: bug
 milestone: M3 Battle UI
 model: sonnet-5 / gpt-6.1-terra
-effort: medium
+effort: low
 status: todo
 blocked_by: []
 nick_input: none
 completed:
 ---
 
-# 1431 — The Guides screen cut off at its top left on the Steam Deck
+# 1431 — The pointing hand is cut in half at the screen's left edge (Guides, Loadouts)
 
 ## Context
 
-Nick, 2026-11-29, playing the Linux package on a Steam Deck (engine ticket
-3032's listening copy: this game's `main` at 2a4ab1af on the scratch branch
-`scratch/engine-3032-listen`): "the Guides screen cuts off at top left even
-though its not filling the viewport".
+Nick, 2026-11-29, playing the Linux package on a Steam Deck: "the Guides screen
+cuts off at top left even though its not filling the viewport".
 
-The Guides list (0458, `crates/ui/src/screens/battle/guides.rs`) is pushed
-over the battle and painted by the battle skin in a fixed box
-(`crates/ui/src/screens/battle/glyph/guides.rs`: `AREA`, `LIST_X`,
-`TEXT_X`, `PICTURE`). Since 0469 the highlighted topic's picture plays under
-its text (`guides/picture.rs`): a staged game whose map is cropped around a
-cell (`Picture::centre`) into `PICTURE`. On the Deck the frame was drawn at
-× 1 in a 1280 × 800 screen (0935 is that), so "not filling the viewport" is
-the frame's border; what is cut off is inside the frame.
+**Two things were cut there.** 1460 fixed one: the list's title plate stood on
+the screen's top row, and the box is now a row lower (`AREA_FRAMED`,
+`crates/ui/src/screens/battle/glyph/guides.rs`). The other is still cut, on
+every platform: **the white hand that points at the focused topic is half off
+the screen.**
 
-Not known yet: whether it is the list's box, the text or the picture that
-loses its top-left, in which topic, and whether it happens off the Deck too.
-Two likely places: the picture's crop near the map's top-left corner (a
-centre whose crop would start at a negative cell), or something painted in
-window coordinates rather than the frame's at a window bigger than the frame
-(an engine placement problem, which then goes to the engine with the
-`engine-change` skill).
+**Cause.** In the picture look `focus_row` (`crates/ui/src/frames/cursor.rs`)
+draws the hand left of the focused row: `hand_dest` puts its 14 pixels at
+`row.x - 15`. The Guides list starts at column 2 (`LIST_X`) and its focused row
+one column before it, at pixel 8. So the hand starts at x = -7, and half of it
+is cut (its nudge toward the row shows at most 2 pixels more). Seen in a
+picture of Guides at 1280 × 720 on 2026-12-22. It may not be what Nick saw:
+his report is older than the hand (1382, 2026-12-03), so the title plate is
+the other candidate, and one look on the Deck settles it (below).
 
-2026-12-03: 1459 replaces the picture's centre cell with a region and
-fits it to each box (Nick: important parts cut off in the pictures), and
-1460 keeps every window's frame on screen and apart. Either order: if one
-of them lands first, reproduce this on its result and say here whether
-the cut is still there.
+**The same arithmetic holds in Loadouts** (Preparations): the units list's box
+starts at column 0 (`LOADOUT_BOXES_FRAMED` in
+`crates/ui/src/screens/preparations/glyph.rs`) and its focused row at column 1.
+Read from the code, not yet seen in a picture. A row must start at column 2 or
+later. The shop's and the save screen's rows do.
 
-2026-12-03 (1459 done): the picture's frame now starts at
-`frame_at(region, box, screen)`, clamped onto the staged screen (a
-property test: every region that fits is whole and the frame is on the
-screen), so a crop starting at a negative cell, the first suspect
-above, can't happen for the picture. The Deck reproduction itself
-wasn't run (no Deck in 1459's session); on the PC at × 1 the
-Guides screen's pictures (`frame-png`) show no top-left cut. Still to
-check on the Deck: the list's box and the text.
+The console is 160 × 45 cells, a 1280 × 720 picture; the Deck shows it at × 1
+with a bar of 40 pixels above and below (ADR-0145). So what the PC shows at
+scale 1 is what the Deck shows, and no Deck is needed to work on this.
 
-2026-12-03, 1460: in the picture look the Guides box was on the screen's
-top row and its title's plate ("Guides", at its top left) was cut by the
-screen, at every window size. 1460 moves the box a row down there
-(`glyph::guides::AREA_FRAMED`, its list as long). If what Nick saw was
-that plate, this ticket may be done by 1460: reproduce it on the Deck
-first.
-
-2026-12-15 (ticket 0267): the console is now 114 × 32 cells, a 912 × 512
-picture (16:9, ADR-0145); on the Steam Deck it is drawn at × 1.40 with thin
-bars at the top and bottom, and the Guides box spans the 114 columns. Check
-the repro on the new grid before building anything.
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the cause found on the
+PC; the stale console sizes and the search on the Deck dropped.
 
 ## Nick input
 
-None. The session reproduces it with `cargo shuyi frame-png` at the Deck's
-size (1280 × 800, the `desktop` target), every topic in turn. Only if no
-picture shows it does it ask Nick for a Deck screenshot (Steam + R1 in Game
-Mode) of what is cut off.
+None. A plain bug.
 
 ## Scope
 
 **In:**
-- Reproduce: Guides open on each topic, at 1280 × 800 and at the frame's own
-  800 × 512, as pictures.
-- Find the cause and fix it in the game, so the whole screen (box, list,
-  text and picture) is inside the frame at every topic.
-- A test that fails before the fix: a snapshot of the topic that was cut, or
-  a test that every topic's picture crop stays inside the map and `PICTURE`.
+- Guides and Loadouts in the picture look: the hand whole, at rest and through
+  its nudge.
+- A guard over every screen that draws the hand.
 
 **Out (do not do):**
-- The frame's size on the Deck (0935) or the Deck's full screen (engine
-  ticket 3012).
-- New topics or pictures (1427).
-- An engine fix: if the cause is the engine's placement, write the engine
-  ticket with the `engine-change` skill and leave this ticket waiting on it.
+- The glyph look: it has no hand, so its layout and snapshots stay as they are.
+- The hand's size and nudge at each window scale (1454), the cursor on the
+  engine's own screens (1453), the frame's size on the Deck (0935, done).
+- Moving the hand itself (inside the row or over the text): 1379 decided where
+  it points from.
 
 ## Implementation steps
 
-1. Take `frame-png` pictures of Guides on every topic at 1280 × 800 and
-   800 × 512 (the battle with its map menu open, then Guides).
-2. Find which part is cut off and why; check `Picture`'s crop against the
-   map's edges and the skin's rectangles against the frame.
-3. Fix it, add the test, and put the before and after pictures in the PR.
+About 20 production lines, 150 changed with tests.
+
+1. **The guard first, failing.** In `problems`
+   (`crates/ui/src/frames/guard_tests.rs`), which most screens' tests already
+   call through `assert_apart`, add: every `ui/hand.png` sprite's `dest` lies
+   inside `buf.pixel_bounds()`. Guides' test
+   (`crates/ui/src/screens/battle/glyph/guides.rs`) must fail by it. In the
+   Loadouts test the units list must be the one with the cursor
+   (`ListState::Focused`, not `Chosen`), or no hand is drawn there.
+2. List the callers of `focus_row` (`frames.rs`' menus, Guides, Rewind, the
+   shop, Preparations, the save screen). Give each one without an
+   `assert_apart` test on a focused row one. Fix any other row the guard finds
+   in the same way as below.
+3. **Guides:** in the picture look move the list one column right, by a `dx`
+   beside the existing `dy` (`frames::place(ctx, 0, 1)`), for the topics, the
+   focused row, the divider, the text and the picture with its frame. The
+   constants stay for the glyph look. The text's 60 letters still fit.
+4. **Loadouts:** move the three framed boxes one column right, the stock a
+   column narrower. They must stay two columns apart (1460's rule), which the
+   guard checks. The stock needs 46 cells and has far more.
+5. Look at both with `cargo shuyi frame-png`, at 1280 × 720 and at the Deck's
+   1280 × 800: Guides on every topic, for anything else cut at an edge, and
+   Loadouts with the cursor in the units list. The pictures aren't committed
+   (ADR-0146). The tests in `glyph/guides.rs` already hold the box, the text's
+   width, the long list, the frame and the plate; add a test that a part lies
+   inside `PC_SCREEN` only for one they don't hold.
+6. The guard's module doc still gives an old console (114 × 32 cells,
+   912 × 512): correct it to 160 × 45 and 1280 × 720.
 
 ## Acceptance criteria
 
-- [ ] Pictures at 1280 × 800 show every topic's Guides screen whole.
-- [ ] A test that failed before the fix passes.
-- [ ] The cause is named in the completion notes (the game's, or an engine
-      ticket's number).
+- [ ] The guard fails on Guides before the fix and passes after, on every
+      screen that calls `focus_row`.
+- [ ] In Guides and Loadouts the hand's left edge is on the screen in the
+      picture look, and the topic's text and picture are whole.
+- [ ] The glyph look's snapshots of both screens are unchanged.
+- [ ] No Guides topic has anything cut, at 1280 × 720 and 1280 × 800.
+- [ ] The completion notes have one line under `### For the Act 1 playtest
+      (1064)`: on the Deck, does anything on the Guides screen still look cut?
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- Unit: the crop stays inside the map and the picture's rectangle for every
-  topic, if that is the cause.
-- Snapshot: the Guides screen on the topic that was cut.
-
-## Amended by the 2026-12-04 retro
-
-From the [retro of PRs #846–#956](../../docs/research/retro-2026-12-04-prs-846-956.md).
-
-Re-check this on the Steam Deck after #982 (1460) before building anything (T1). The Deck shows the same 100×32 console, and #982 fixed about 20 windows cut at the top or overlapping and added a geometry guard. If #982 fixed it, close this with that evidence.
+- Unit: the guard itself finds a hand painted for a row at column 1, and none
+  for one at column 2 (beside the module's other `found` tests).
+- The guard on Guides, Loadouts and every other screen with the hand.
 
 ## Completion notes
 

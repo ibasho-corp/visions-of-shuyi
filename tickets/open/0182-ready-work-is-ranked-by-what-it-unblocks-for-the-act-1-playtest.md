@@ -15,234 +15,183 @@ completed:
 
 ## Context
 
-The retro of PRs #616–#735 ([report](../../docs/research/retro-2026-11-17-prs-616-735.md),
-T3) found that nothing ranks ready tickets against the Act 1 playtest
-(1064). Sessions took whatever was filed last: 47 of 100 PRs went to
-privacy, release, legal and writer work, and 2 went to the critical
-path. Ready path tickets such as 0852–0854, 1065, 1090 and 0606 sat
-idle all week. `work-ticket` §1 says only "prefer the lowest number on
-the Act 1 critical path", and picking by hand from 243 open files is
-error-prone.
+Nothing ranks ready tickets against the Act 1 playtest (1064), so sessions
+take whatever was filed last or is named. Four retros in a row found the
+same battles idle
+([the first](../../docs/research/retro-2026-11-17-prs-616-735.md), T3;
+[the last](../../docs/research/retro-2026-12-14-prs-958-1026.md)). Picking
+by hand from almost 500 open files is error-prone.
 
-The retro also found the backlog contradicting the ROADMAP: 1068 is on
-the path (1064 and 0512 list it) but was blocked by 1170, which
-`docs/ROADMAP.md` lists under *Off the path*. Nothing checks that. The
-data fix for 1068 (`blocked_by: []`, an either-order note on 1170) is
-made when this ticket is filed; if 1068 still lists 1170, step 6 makes
-it. This ticket adds the check so it can't come back.
+**1064's chain.** 1064's own `blocked_by` is empty and stays so (ticket
+1352). Its blockers say `blocks: ["1064"]` in their own files, and each may
+wait on others. The chain is therefore every open ticket reached from 1064
+by following `blocked_by` and, the other way round, `blocks`. A walk over
+`blocked_by` alone finds nothing. On 2026-12-22 the chain held about 130
+open tickets, 103 of them naming 1064 themselves.
 
-Readiness is already defined (`tickets/README.md`, *Picking the next
-ticket*); this ticket uses that rule as is.
+`OpenTicket` and `open_ticket()` in `crates/engine-watch/src/lib.rs`, which
+this ticket builds on, read only the id and `blocked_by`. The lint's own
+`TicketFields` (`crates/xtask/src/tickets.rs`) already reads both.
 
-2026-11-17 friction sweep ([report](../../docs/research/friction-2026-11-17.md),
-bucket B5 with 1180, 1207, 0173, 1170 and 1294):
-- **1064's blocker list is kept by hand.** It held 163 ids on `adb04590`
-  (more are being added) and 42 commits have edited it, so parallel sessions conflict on one line.
-  The ROADMAP's lane lists are hand-kept the same way. Steps 8–9 derive
-  both from a `path:` field.
-- **Playdate order is a ranking call.** Speed tickets 1057 and 1068 (both
-  on 1064) and 1078 land on Playdate code that 1170 disconnects, and
-  1170 is listed *Off the path*. Ranking by what a ticket unblocks would
-  put 1170 before them, which reverses the retro's choice to take 1170
-  off 1068's `blocked_by`. Which comes first on the Act 1 gate is
-  Nick's ranking call, not this tool's: the output shows the question
-  (step 10) and never reorders it.
+A ticket is **ready** by the rule of `tickets/README.md`, *Picking the next
+ticket*: `status: todo`, every `blocked_by` done, and named in no open
+ticket's `blocks`.
 
-**Amended by the [feedback-latency retro](../../docs/research/feedback-latency-2026-11-24.md) (2026-11-24).** Ready work was passed
-over for a day to two weeks with no decision in the way (0485, 0488,
-0491: about 362 h; 1311: about 46 h; 0528 about a day after it was
-unblocked). Rank the newest feedback round's ready tickets first (today
-1311, 1320 once its engine ticket lands, 0528, 0610, 0485, 0488, 0491),
-then the clean-ups that block a feedback build (0335, which 0334 has
-waited on about 160 h since its decision). Tag value-only tweaks when
-filing so they go first, in one PR per round.
+What is there today: 1429 put a pick rule in `work-ticket` §1. With no
+ticket named, a session takes the oldest ready ticket with
+`blocks: ["1064"]` and `nick_input: none`. That rule can't see a ticket
+that gates 1064 only through another one, such as 0337 and 0338 (both hold
+up 1474), and it says nothing to a session started on a named ticket.
 
-2026-12-03 (ticket 0877): `cargo xtask act1-coverage` prints what each
-Act 1 chapter still lacks (art, voices, seals, supports and the rest).
-When this ticket's ranking output is built, add one line to it naming
-that command, beside the ranked list.
-
-2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): priority raised to high. Fourth window with the same idle battles: 0852, 0853, 0854, 1065 and 1090 had no commit since #985 (12-04) or earlier. The interim rule 1429 put in `work-ticket` §1 (`.claude/skills/work-ticket/SKILL.md:22–25`) applies only when no ticket is named, so a session started on a named ticket never meets it. 44 tickets in 1064's `blocked_by` are ready; 18 of them are `nick_input: none`. Do the interim first (step 0), then the rest. 0852 hides Nick work, a parts-list face for Oriel (its line 145); building with a placeholder face is fine. Siblings: 1508 asks Nick for the intended Act 1 share, which step 0 then reports against.
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the chain follows
+`blocks` too, the `path:` field and the generated lane lists are gone (1352
+and 1752 made them pointless), and the command has one name, `next-tickets`.
 
 ## Nick input
 
-None to build it. The tool surfaces one open ranking question (step 10):
-does Playdate speed work (1057, 1068, 1078) wait for 1170? It goes to
-Nick with his other questions (0184), and this ticket doesn't answer it.
+None to build it. The tool shows one open ranking question: does Playdate
+speed work (1057, 1068, 1078) wait for 1170? It is question 9 of 0184, and
+this ticket doesn't answer it.
 
 ## Scope
 
 **In:**
-- The interim (step 0), done before the rest: every
-  "what's next" answer leads with the oldest ready `nick_input: none`
-  1064 blockers and states the Act 1 share of the last 20 merged PRs,
-  and the `work-ticket` rule also reaches a session started on a named
-  ticket.
-- `cargo xtask ready-tickets`: the ready tickets in 1064's transitive
-  `blocked_by`, ranked (steps 2–3). Named so it is not confused with
-  0131's `ticket-next` (the next free number).
-- `ticket-lint`: an error when a ticket the ROADMAP's *Off the path*
-  paragraph names is in 1064's transitive `blocked_by`.
-- `work-ticket` §1 and `tickets/README.md` *Picking the next ticket*:
-  with no ticket named, take the top of `ready-tickets`.
-- A `path:` frontmatter field (`act1`, optional, with an optional
-  `lane:` letter), 1064's `blocked_by` derived from it, and the
-  ROADMAP's lane lists generated from the same fields (steps 8–9).
-- A printed note when a ready chain ticket edits code that a ready
-  off-path ticket retires (step 10).
+- The interim rule (step 0), first.
+- `cargo xtask next-tickets`: the ready tickets on 1064's chain, ranked.
+  (`ticket-next` is another command: the next free number.)
+- Two checks in `ticket-lint` over `docs/ROADMAP.md` (step 5).
+- `work-ticket` §1 and `tickets/README.md`: with no ticket named, take the
+  top row.
+- A printed note when a ready chain ticket edits code that another ticket
+  retires (step 8).
 
 **Out (do not do):**
 - Deciding whether Playdate speed work waits for 1170, or whether the
-  Playdate is on the 1064 gate at all: Nick's calls (0184).
-- `status: blocked` against `blocked_by` (0147 does it). The `parked`
-  status (0181): it isn't `todo`, so a parked ticket is never ready.
-- Ranking Nick's decisions and stating their cost (0184). Here
-  decision tickets are only counted.
-- Whether a ready `engine#NNNN` is past the pin (`work-ticket` §1
-  keeps that check; this tool never uses the network).
-- Rules on which kinds of off-path work may run (adoptions: 1287;
-  writer tooling: 0773).
-- Changing any ticket's scope or priority.
+  Playdate is on the 1064 gate: Nick's (0184).
+- Ranking his decisions or stating their cost (0184, 1742): here they are
+  only counted. The intended Act 1 share is 1508's.
+- `status: blocked` against `blocked_by` (0147). A parked ticket (0181) is
+  `blocked`, so it is never ready.
+- Whether a ready `engine#NNNN` is past the pin: `work-ticket` §1 keeps
+  that check, and this tool never uses the network.
+- Writing or generating any part of the ROADMAP (1752).
+- Changing a ticket's scope, priority or blockers.
 
 ## Implementation steps
 
-0. **Interim, done first** (2026-12-14 retro). If steps 1–10 won't
-   land in the same session, split them into a new ticket
-   (`write-ticket`) so this step merges now on its own. In
-   `work-ticket` §1 (lines 21–25):
-   - Any answer to "what's next" lists first the oldest ready
-     `nick_input: none` tickets in 1064's `blocked_by` (the retro
-     named 0852, 0853, 0854, 1065, 1090), then anything else, and gives the
-     Act 1 share of the last 20 merged PRs (how many closed a ticket on
-     1064's chain).
+0. **Interim, first.** If the rest won't land in the same session, move
+   steps 1–8 to a new ticket so that this merges alone. In `work-ticket`
+   §1:
+   - The pick rule reads: a ready `nick_input: none` ticket that says
+     `blocks: ["1064"]`, **or that is in the `blocked_by` of an open ticket
+     that does**. Name today's examples after checking them: 0337, 0338 and
+     1065.
+   - Name the chapter chain, which the rule alone misses because each
+     battle now has questions for Nick: **0852** heads it, then 0853, 0854
+     and 0512, each needing the one before for its arriving army. 1090's
+     skirmishes go beside 0852 (best after 1711's answer, which they don't
+     wait for). When 0852 is the
+     oldest work left, the session starts by asking its questions.
+   - Every answer to "what's next" leads with those tickets and gives the
+     Act 1 share of the last 20 merged PRs: how many closed a ticket on
+     1064's chain.
    - When the user names a ticket off the chain, say in one line which
      ready chain ticket it passes over, then work the named one.
-   Mirror it in `tickets/README.md` and run
-   `pwsh -File scripts/sync-agent-skills.ps1`. Step 7 later replaces
-   the hand-picked list with `ready-tickets`' top row.
-1. In `crates/xtask/src/tickets.rs`, add `title` and `nick_input`
-   reads to `TicketFields` (filled in `parse_ticket`; `completed` is
-   read already), and a `pub(crate) fn load(repo_root: &Path) ->
-   (Vec<Ticket>, Vec<String>)` (tickets, folder read errors) that does
-   the folder loop now at the top of `run`, so `run` and the new module
-   share it. Make `Ticket`, `Folder` and `TicketFields` `pub(crate)`.
-2. New module `crates/xtask/src/ready.rs`:
-   - The chain is `trpg_engine_watch::act1_chain(open: &[OpenTicket])
-     -> HashSet<String>` (xtask already depends on the crate): open ids
-     reached from `"1064"` through `blocked_by`, skipping `engine#` ids
-     (done ids are not in `open`). **Either order with 1287**, which
-     needs the same walk for the pin issue: if 1287 is done, call it;
-     if not, add it to `crates/engine-watch/src/lib.rs` here, with its
-     unit test, and 1287 reuses it.
-   - Ready = `status: todo`, and every `blocked_by` id is a done game
-     ticket. Any `engine#` id means not ready.
-   - Rank the ready chain tickets by, in order: (a) how many open chain
-     tickets wait on it, directly or not, most first; (b) ready since:
-     the latest `completed` date among its blockers, oldest first (no
-     blockers counts as oldest); (c) id.
-   - Leave `nick_input: decision` tickets out of the list. Print one
-     line under it instead: `N decision tickets on the path wait for
-     Nick (ask-nick)`.
-   - Print another line naming chain tickets held only by `engine#` ids
-     (today that would have shown 1170 under 1068).
-3. Output: one row per ticket with rank, id, the count from (a), the
-   ready-since date, `setup` when `nick_input: setup`, and the title.
-   `--all` adds the ready tickets that are not on the chain, below a
-   heading, sorted by id.
-4. Wire it in `crates/xtask/src/main.rs`: a `Some("ready-tickets")`
-   arm in `dispatch` (beside `code-lines`, line 110) and a line in
-   `USAGE`.
-5. The lint: in `tickets::run`, read `docs/ROADMAP.md`. Take the text
-   from `**Off the path**` to the next `\n## `. Collect bold ids
-   `**NNNN**` and bold ranges (`**1211**–**1229**` and `**1203–1206**`
-   both occur; en dash or hyphen), and keep those that are game ticket
-   ids. Report each one in `act1_chain`: "`<path>`: on the Act 1 path
-   (1064 waits on it through `<blocker>`) but listed Off the path in
-   docs/ROADMAP.md", where `<blocker>` is 1064 or a chain ticket whose
-   `blocked_by` names it.
-   A missing ROADMAP or paragraph is an error too.
-6. In the same PR, bold every game ticket id in that paragraph that is
-   plain today (0042, 0043, 0045, 0054, 0236, 0237, 0239, 0718–0726, 0825,
-   0826, 0901, 0903, 0906, 0907, 0908, 1011–1024, 1048, 1049,
-   1052–1054, 1183–1187). Leave engine numbers and "after
-   1064" plain. If the lint fails on `main`, fix the data, never the
-   rule (1068 → 1170 is the one case found when this was written).
-7. Edit `.claude/skills/work-ticket/SKILL.md` §1, the "Otherwise list
-   candidates" bullet: run `cargo xtask ready-tickets`, take the top
-   row, and say in one sentence why. A ticket off the chain is worked
-   only when the user names it. Mirror it in `tickets/README.md` and
-   run `pwsh -File scripts/sync-agent-skills.ps1 -Check`.
-8. **`path: act1`.** Add `path` and `lane` to `TicketFields` (optional;
-   `path` is `act1` or absent, `lane` one capital letter). In this PR,
-   set `path: act1` on every ticket in 1064's `blocked_by` when this
-   ticket starts (163 on `adb04590`), and `lane:` where the ROADMAP's *Act 1 critical path* puts it
-   in a lane. `cargo xtask ticket-lint --fix-path` rewrites 1064's
-   `blocked_by` as the sorted ids of open and done tickets with
-   `path: act1`; plain `ticket-lint` fails when they differ. A new path
-   ticket then edits only its own file. Say so in `write-ticket` and
-   1064's Context.
-9. **ROADMAP lanes.** Between `<!-- lane X: generated -->` and
-   `<!-- /lane X -->` markers, the same `--fix-path` writes each lane's
-   tickets (bold id, title, ~~struck~~ when done) in `blocked_by` order.
-   The prose around a list stays hand-written. The lint fails on a
-   stale list. Convert the lanes whose lists are plain ids; leave a lane
-   whose order is written in prose for a later pass and name it in the
-   completion notes.
-10. **Retiring code.** Read an optional `retires:` list of paths on a
-    ticket (1170 gets `crates/playdate/src/pd/`; 1204–1206 their
-    paths). Under the list, print one line per ready chain ticket whose
-    Scope names a retired path: `1068 edits code 1170 retires; which
-    goes first is Nick's ranking call (0184)`. Never change the rank.
 
-Expected size: about 180 production lines (`ready.rs` about 130, the
-lint about 50) and 200 lines of tests, plus about 120 production and
-120 test lines for steps 8–10 and one frontmatter line on each of those tickets.
+   Put the pick rule in `tickets/README.md`, *Picking the next ticket*, too.
+   Run `pwsh -File scripts/sync-agent-skills.ps1`.
+1. In `crates/xtask/src/tickets.rs`, add `title` and `nick_input` to
+   `TicketFields` if they aren't read yet, and a `pub(crate) fn load(repo_root)`
+   with the folder loop now at the top of `run`, so `run` and the new
+   module share it.
+2. **The chain**, `act1_chain` in `crates/engine-watch/src/lib.rs`. **Either
+   order with 1287**, which needs the same function: if it is there, call
+   it; if not, write it here:
+   - add `blocks: Vec<String>` to `OpenTicket`, read in `open_ticket()`
+     beside `blocked_by` (the line may end in a `#` comment);
+   - `pub fn act1_chain(open: &[OpenTicket]) -> Result<HashSet<String>, String>`:
+     start at `"1064"` and repeat until nothing new. Add each open id a
+     reached ticket names in `blocked_by` (no `engine#` ids), and each open
+     ticket that names a reached id in `blocks`;
+   - while 1064 is open, a chain with no other ticket is an **error**, so no
+     check can pass on an empty list.
+3. **New module `crates/xtask/src/ready.rs`.**
+   - Ready is the rule above; any `engine#` id in `blocked_by` means not
+     ready. **Either order with 1483**, whose `tickets ready` needs the same
+     rule: one function, written by whichever lands first.
+   - Rank the ready chain tickets by (a) how many open chain tickets wait on
+     each, directly or not, most first; (b) ready since: the latest
+     `completed` date among its blockers, oldest first (none counts as
+     oldest); (c) id.
+   - Leave `nick_input: decision` and `answer-first` tickets out, and count
+     them in one line: `N questions on the path wait for Nick (ask-nick)`.
+   - A second line names the chain tickets held only by `engine#` ids.
+   - The summary gives the chain's open count and names
+     `cargo xtask act1-coverage`, which prints what each chapter lacks.
+4. **Output and wiring.** One row a ticket: rank, id, the count from (a),
+   the ready-since date, `setup` when `nick_input: setup`, the title.
+   `--all` adds the ready tickets off the chain, by id. A
+   `Some("next-tickets")` arm in `dispatch` and a line in `USAGE`
+   (`crates/xtask/src/main.rs`).
+5. **The lint**, in `tickets::run`, over `docs/ROADMAP.md`:
+   - **Off the path** (an error). Take the text from `**Off the path**` to
+     the next `## ` heading, and collect the bold ids and bold ranges
+     (`**1211**–**1229**`, `**1203–1206**`) that are game tickets. One that
+     is in `act1_chain` is reported: "on the Act 1 path (1064 waits on it
+     through `<blocker>`) but listed Off the path". `<blocker>` is the chain
+     ticket at the other end of the edge: the one that names it in
+     `blocked_by`, or the one it names in `blocks`. A missing ROADMAP or
+     paragraph is an error.
+   - **Finished work** (a warning). A bold id under *Act 1 critical path*
+     that is in `done/` and not struck through.
+6. In the same PR, bold every plain game ticket id in the *Off the path*
+   paragraph, but not engine numbers or "after 1064" (1752 does this if it
+   lands first). If the lint fails on `main`, fix the data, never the rule.
+7. **The skill.** `work-ticket` §1 replaces step 0's hand-picked names with:
+   run `cargo xtask next-tickets`, take the top row and say in one sentence
+   why. A ready ticket from Nick's newest feedback round goes before it,
+   value-only tweaks first and together in one PR. A ticket off the chain is
+   worked only when the user names it. The same in `tickets/README.md`; sync
+   the skills.
+8. **Retiring code.** Read an optional `retires:` list of paths on a ticket
+   (1170 gets `crates/playdate/src/pd/`; 1204–1206 their paths). Print one
+   line for each ready chain ticket whose Scope names such a path:
+   `1068 edits code 1170 retires; which goes first is Nick's ranking call
+   (0184)`. Never change the rank for it.
+
+**Estimated size:** about 200 production lines and 200 of tests.
 
 ## Acceptance criteria
 
-- [ ] Step 0's interim lands first (alone, if the rest is split), and `work-ticket` §1
-      says what a named-ticket session does and asks for the Act 1
-      share of the last 20 PRs.
-- [ ] `cargo xtask ready-tickets` on `main` lists only tickets that are
-      ready and in 1064's transitive `blocked_by`. The PR body shows
-      the output.
-- [ ] No `nick_input: decision` ticket is in the list, and the
-      decision count line is printed.
-- [ ] `cargo xtask ticket-lint` fails on a fixture where an on-path
-      ticket is blocked by a ticket in *Off the path* (the 1068/1170
-      case), and passes on `main`.
+- [ ] Step 0 has landed, first or in the same PR, in `work-ticket` §1 and
+      `tickets/README.md`.
+- [ ] On a fixture where 1064 has `blocked_by: []` and one ticket says
+      `blocks: ["1064"]`, the chain holds that ticket and its own blockers.
+      An empty chain while 1064 is open is an error.
+- [ ] A ticket that an open ticket names in `blocks` is not listed as ready.
+- [ ] `cargo xtask next-tickets` on `main` lists only ready tickets on
+      1064's chain, with no question for Nick among them, and prints the
+      count of those. The PR shows the output.
+- [ ] `cargo xtask ticket-lint` fails on a fixture where a chain ticket is
+      in *Off the path*, whichever key put it on the chain, warns on a done
+      ticket named as open, and passes on `main`.
+- [ ] A ticket named by step 8's line ranks the same with and without it.
 - [ ] `work-ticket` §1 and `tickets/README.md` name the command, and
-      `sync-agent-skills.ps1 -Check` passes.
-- [ ] 1064's `blocked_by` equals the `path: act1` tickets, `ticket-lint`
-      fails on a fixture where they differ or a generated lane list is
-      stale, and `--fix-path` makes both pass again.
-- [ ] On `main` the output prints the 1170 line for 1057 and 1068 (or
-      says why not) and their rank is the same with and without it.
+      `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
+- [ ] The ticket changes no game system (no GDD part to update).
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- Unit (`ready.rs`, and `act1_chain` in engine-watch if added here):
-  the chain skips done and `engine#` ids; an
-  `engine#` blocker makes a ticket not ready; ranking by count, then
-  ready-since, then id; decision tickets left out and counted.
-- Unit (`tickets.rs`): bold ids and both kinds of range are read from
-  a fixture paragraph; plain numbers and engine numbers are not; the
-  off-path error names the chain blocker; a missing paragraph is an
-  error; `path`/`lane` read and rejected when malformed; 1064's list
-  and a lane block regenerated from fixture tickets.
-
-## Amended by the 2026-11-28 retro
-
-From the [retro of PRs #736–#844](../../docs/research/retro-2026-11-28-prs-736-844.md).
-
-Second window with the same untouched content tickets (0852–0854, 1065, 1090). Add an interim line to work-ticket §1, deleted when `next-tickets` ships: without a named ticket, take the oldest ready ticket with `blocks: ["1064"]` and `nick_input: none` (23 today, led by 0610, 0534 and 0852). The ranking must surface open process tickets that unblock 1064 (0184, 0181) ahead of newly filed ones. Add ROADMAP drift as a lint case: ROADMAP:460–463 says 0531 shipped 8 recorded wins, it shipped 24 (ADR-0130); 13 done tickets are struck by hand.
-
-## Amended by the 2026-12-04 retro
-
-From the [retro of PRs #846–#956](../../docs/research/retro-2026-12-04-prs-846-956.md).
-
-Third window with Chapters 6–8's battles idle (PRIO-1). The interim line above was never applied; it moves to 1429, which lands it in work-ticket §1, so this ticket only deletes it when `next-tickets` ships. More ROADMAP drift for the lint case: lines 215 and 618 still list 0825 (merged #846, 11-26), and lines 510 and 622 still list 0532 (merged #873, 11-27). The chain's open count went 95 → 101 in the window (29 joined, 23 closed): report it in `next-tickets`' summary.
+- Unit (`engine-watch`): `blocks` read with and without a comment; the chain
+  over both keys; done and `engine#` ids skipped; the empty-chain error.
+- Unit (`ready.rs`): readiness with an `engine#` blocker and with a
+  `blocks`-only blocker; the ranking by count, date and id; questions left
+  out and counted; the retiring line.
+- Unit (`tickets.rs`): bold ids and both forms of range; plain and engine
+  numbers ignored; the error names the blocker for each key; a missing
+  paragraph; the finished-work warning.
 
 ## Completion notes
 

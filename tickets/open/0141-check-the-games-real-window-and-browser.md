@@ -1,122 +1,125 @@
 ---
 id: "0141"
-title: Check the game's real window and browser build with the engine's capture mode
+title: CI opens the exported web game in a real browser and fails when it doesn't boot
 type: infra
 milestone: M0 Foundation
-model: opus-5.5 / gpt-6.1-sol
-effort: high
+model: sonnet-5 / gpt-6.1-terra
+effort: medium
 status: todo
-blocked_by: ["engine#2018", "engine#2019"]
+blocked_by: []
 nick_input: none
 completed:
 ---
 
-# 0141 — The game's real window and browser checked
+# 0141 — CI opens the exported web game in a real browser and fails when it doesn't boot
 
 ## Context
 
-The 2026-11-01 audit of the last 60 PRs in each repository found that
-engine PRs #171 and #173 shipped native capture plans and Chromium boot
-and capture checks. Game PR #482 passed both, but its ledger classified
-them as nothing for the game. This game's CI still builds the web version
-and uploads it without opening it. Raster and scene tests cannot prove
-that this game's loader boots or its real window shows the same frame.
-No actual rendering defect or broken current build is asserted here.
+CI builds the web game and never opens it. The `export` job
+(`.github/workflows/ci.yml`) makes the release web package on every code
+PR and uploads it as the artifact `export-web`; only the `bench` job
+downloads it, to measure its size. Raster and scene tests can't show that
+the page's loader boots. No broken build is known today.
 
-The facilities are already at the game's pin. Reuse
-`shuyi-app/capture`, `shuyi_platform::capture::Plan` and the pinned
-engine's `tools/web-check/check.py`; do not fork their implementation.
-The engine's ADR-0052 describes the comparison and tolerance.
+This is wanted soon because Nick plays Act 1 on the web build (1064): a
+page that doesn't start should be caught on the PR that breaks it.
+
+The engine already has the checker, at the game's pin:
+`tools/web-check/check.py` (engine 2018 and 2019, both done; its header
+documents each mode). `boot <dir>` serves the folder, opens it in headless
+Chromium and fails on a console error, a page error, a failed request, a
+canvas of one color, or a right click or side button the browser acts on.
+Don't copy or fork it. The engine's own `web-render` CI job is the pattern.
+
+The `export` job checks out neither the private content nor the bought
+art (`--without private-assets`), so its package and pictures of it may
+be public artifacts (ADR-0117, ADR-0146).
+
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): split. This
+ticket is the boot check, on the package CI already exports; the capture
+builds and their comparisons are a second ticket, which step 6 files.
 
 ## Nick input
 
-None. Tests and CI verify the result; no new accounts, secrets, bought
-art or check after merge. This is validation infrastructure, independent
-of the remaining Act 1 content.
+None. No new account, secret or check after merge.
 
 ## Scope
 
 **In:**
-- An opt-in `capture` feature of `trpg-app`, forwarding
-  `shuyi-app/capture`, and the corresponding allowed web-build flag in
-  `shuyi.ron`. Ordinary builds leave it off.
-- Short deterministic plans for the title, a battle and the existing test
-  world map, using public placeholder assets and the debug-tools build.
-- Linux native captures under Xvfb/Mesa and web boot/capture checks in
-  Chromium, failing on the engine checker's errors and mismatches.
-- A checkout of engine tooling at exactly `shuyi-engine.rev` in the CI
-  job's temporary folder, without enabling the local engine patch.
-- Failure artifacts, a bounded timeout and the game's gate instructions.
+- A CI job `web-boot` that needs `export`, downloads `export-web` and runs
+  the pinned engine's checker on it, in `boot` mode at 1280x720.
+- The checker taken from exactly the commit in `shuyi-engine.rev`.
+- A proof that the job fails on a broken loader.
+- Its failure picture and console log as an artifact, and a timeout.
+- The second ticket (step 6).
 
 **Out (do not do):**
-- New renderer, browser checker, screenshot comparator or capture protocol.
-- Bought assets, real Act 1 maps, audio correctness and Playdate captures.
-- Changing game content, gameplay or the engine's tolerance to hide a miss.
-- Cross-architecture replay hashes (0142) and scene-data expansion (1202).
-  Either can land independently; these plans use existing input and images.
-- What a finished game has (title, menus, pause, settings, HUD, win, lose,
-  restart, levels, audio, credits, no placeholder, a web build that
-  exports): `play.ron`'s ship bar, checked by `cargo shuyi verify
-  --complete` in the release workflow (1527). These captures check that
-  the real window and browser show the frames, not those parts.
+- Building a web version again: the artifact is the build.
+- The `capture` feature, capture plans, and native or web picture
+  comparisons (the second ticket).
+- A new browser checker, or an entry in the checker's allowed errors to
+  hide a miss.
+- The private content or art in this job, and any picture from a build
+  that holds them.
+- Replay hashes (0142); the ship bar (`cargo shuyi verify --complete`).
 
 ## Implementation steps
 
-1. Verify engine 2018 and 2019 are done and present at the pin; they were
-   included by game #482. If the checkout has moved backwards, move the
-   pin first with `engine-pin`, including its review and ledger section.
-2. Read the engine's native `render` and `web-render` jobs and Hello,
-   Grid's capture feature/plans. Add only the game's forwarding feature,
-   web flag and plans. Reach the test world map through its current debug
-   menu; do not require unfinished story content.
-3. In `.github/workflows/ci.yml`, use the existing code-change predicate
-   and an always-reporting result job. Resolve `shuyi-engine.rev`, check
-   out that exact engine commit below a job-temporary path with no saved
-   credentials, and verify its HEAD. Run its checker directly and install
-   its hash-pinned Python requirements. Do not call `cargo xtask engine`,
-   change the lock, read tools from moving main or copy the checker here.
-4. Build native with `--features capture,debug-tools` on `trpg-app` and
-   set `SHUYI_CAPTURE`/`SHUYI_CAPTURE_OUT` for each plan under Xvfb. Boot a
-   normal web build first, then build with `--capture --debug-tools` and
-   place the chosen plan as `capture.ron` in a disposable capture folder.
-   Use the engine checker's boot and capture modes at the game's console
-   size. Never add a plan to a public export or weaken clean web staging.
-5. Keep logs and screenshots on failure. Exercise a deliberately broken
-   loader and a failing capture in disposable test output, requiring a
-   nonzero result; record the commands and failure evidence in the PR.
-6. Add the local commands and CI-only dependencies to `run-gates` and the
-   appropriate existing development guide; use the `document` workflow
-   if the repository has acquired one by then.
+1. Read the `export` job and confirm what `export-web` contains: no
+   `private-assets` action step, no bought art. If that has changed,
+   upload no picture and no log from this job, and say so in the PR.
+2. Add `web-boot` to `ci.yml`: `needs: [changes, export]`, the same
+   `code == 'true'` condition, `timeout-minutes`, `ubuntu-latest`.
+   Download `export-web` as `bench` does.
+3. Check out `ibasho-corp/shuyi-engine` at the commit read from
+   `shuyi-engine.rev`, below a job-temporary path, with
+   `persist-credentials: false`, and verify its HEAD equals the pin. Don't
+   run `cargo xtask engine`, and never read tools from the engine's
+   `main`. Install the checker's hash-pinned `requirements.txt` and its
+   browser with `install-browser.sh`, as the engine's job does.
+4. Run `check.py fixtures`, then `check.py boot <package folder>
+   --size 1280x720 --out <folder>`. The size matters: the default is an
+   engine example's. Upload the `--out` folder when the job fails.
+5. Prove the failure: in a disposable copy of the package, break the
+   loader (rename the `.wasm`), run `boot`, and require a nonzero exit.
+   Keep it as a step of the job if it is quick; otherwise record the
+   command and output in the PR.
+6. Add the job to `ci-result`'s `needs` and the local command to
+   `run-gates` in one or two lines (0189's budget). Then file the second
+   ticket with `write-ticket`, `blocked_by: ["0141"]`: an opt-in `capture`
+   feature of `trpg-app` forwarding `shuyi-app/capture`, and its flag in
+   `shuyi.ron`'s web `features`; three short plans
+   (`shuyi_platform::capture::Plan`) for the title, a battle and the test
+   world map; Linux captures under Xvfb and web captures in Chromium,
+   each compared with the same frame's raster within the engine's
+   tolerance (engine ADR-0052). It builds on public placeholder files
+   only, because its failure pictures are public artifacts.
 
-Expected size: about 100–180 workflow/feature lines and three small plans,
-under 1,000 changed lines including tests, docs and this ticket's move.
+If `boot` fails on today's package, that is a real finding: fix it here
+when it is small, else file a bug that blocks 1064 and say so.
+
+Expected size: about 60–100 workflow lines and a few lines of docs.
 
 ## Acceptance criteria
 
-- [ ] CI boots the game's ordinary web build in Chromium and fails on a
-      console/page error, failed request or blank canvas as the engine's
-      checker specifies; a deliberately broken loader proves failure.
-- [ ] Native and web capture plans reach title, battle and test world
-      map, compare their actual pixels with the same-frame raster, and
-      pass within the engine's documented tolerance. A failing capture
-      proves the gate returns failure without an allowlist exception.
-- [ ] Checker files come from exactly `shuyi-engine.rev`; the job fails
-      if that revision cannot be checked out. No divergent checker copy
-      or local Cargo engine patch is introduced.
-- [ ] A normal game/export has no capture feature or `capture.ron`.
-      CI saves useful logs/pictures even when a check fails or times out.
+- [ ] On a code PR, `web-boot` opens the `export` job's own package in
+      Chromium at 1280x720, and `ci-result` needs it.
+- [ ] A deliberately broken loader fails the check (output in the PR).
+- [ ] The checker comes from exactly `shuyi-engine.rev`; the job fails if
+      that commit can't be checked out. No copy of the checker is here.
+- [ ] A failing run uploads the picture and the console log, from a
+      package without the private content and art.
+- [ ] The second ticket exists and is named in the Completion notes.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- Integration: the real native and browser runs above on public assets.
-- Negative integration: broken loader and failing capture must be caught;
-  use the pinned checker's fixtures as well, rather than retesting its
-  parsing or pixel arithmetic in game unit tests.
-- Gate wiring: the new jobs are included in the CI result, with their
-  skip condition and timeouts exercised as existing CI jobs require.
+- Integration: the real browser run in CI.
+- Negative: the broken loader, and the checker's own `fixtures` mode.
+- Gate wiring: skipped on a docs-only PR without failing `ci-result`.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: commands, actual
-captures and negative checks, deviations and follow-ups.)*
+*(Filled in by the session that completes the ticket: commands, the
+negative check, the job's time, deviations and follow-ups.)*

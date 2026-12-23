@@ -166,9 +166,9 @@ new ticket blocked by this one.
    hunt (`WorldEvent` and the place cleared). With the three-way window
    open, the same battle has the column's soldiers added (an enemy
    wave of the hunt's data). Whatever the hunt itself gives (a track's find, the
-   beast's drop) goes through `Campaign::gain_material` (1099; either
-   order: if 1099 isn't done, leave that reward out and add a line to
-   1099).
+   beast's drop) goes through `Campaign::gain_material` (1098; either
+   order: if 1098 isn't done, leave that reward out and add a line to
+   1098).
 8. **Test data** on `assets-test/worldmaps/test_world.ron`: a hunt from
    one of its towns, two track places, a three-floor test delve and a
    column two story battles away.

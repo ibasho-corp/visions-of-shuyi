@@ -46,6 +46,27 @@ bot-wins` (`crates/tools/src/bot_wins.rs`) and the search moved to
 own copy of that search for the UI's 11 `record` tests, since `trpg-ui`
 may not depend on `trpg-bots` (`crates/xtask/src/main.rs` checks it).
 
+Amended 2026-12-22 ([full audit](../../docs/research/2026-12-22-full-audit.md)): what goes from `playthrough.rs` and
+what stays, the known differences between the two copies, and a wrong
+score in both.
+
+The two copies of the search have drifted. The bots' (`record.rs`) is the
+one kept, and it differs from the UI's in three ways, so a win recorded
+again may come out different:
+
+- `worth` moves toward every unit hostile to the player, beasts included;
+  the UI's looks only at `Faction::Enemy`.
+- `seize_walk` uses the unit's own movement type, so a mounted lord counts
+  as mounted; the UI's `seize_field` uses the class's.
+- `try_phase` stops after 1,000 commands (`MOST_COMMANDS`); the UI's has
+  no stop.
+
+Both copies of `worth` share a bug: the last `else` takes 200 + 3 x HP off
+for every standing unit that isn't the player's, so a green ally
+(`Faction::Ally`) counts as an enemy and the search prefers plays where it
+dies. No story battle has a green unit today, only
+`assets-test/battles/test_green.ron`.
+
 ## Nick input
 
 None.
@@ -60,9 +81,23 @@ None.
   the world map's guards and side quests) and replays each by id. What a
   win must leave (joins, items, houses, nobody lost) goes in the
   fixture's header or is read from the data, not a module per battle.
-  The army each battle starts with is built by one function (the
-  campaign after the earlier recorded wins, as the game applies them),
-  shared by the replay test and the recorder.
+  The army each battle starts with is built by one function, shared by
+  the replay test and the recorder. A battle on the story path (the
+  chapters, and `aldwater` and `salt_road`) starts from the campaign
+  after the earlier recorded wins, as the game applies them. The other
+  four (`millhaven_road`, `smugglers_cove`, `side_company_ledger`,
+  `side_letters_home`) start from the army their battle's `bots_army`
+  describes, as `side_quests.rs` `army_for` does today.
+- **Where the function lives:** in `trpg-ui`, under its `harness` feature
+  (beside `crates/ui/src/harness.rs`). The UI's tests and `trpg-tools`
+  both see it there; `trpg-bots` must not depend on `trpg-ui`, nor the
+  other way round. 1760 needs it from `trpg-tools` too.
+- **The walks through the real game stay covered.** The chapter modules
+  also play New Game through each chapter on screen
+  (`chapter_2_plays_from_new_game_into_chapter_3` and its like), and check
+  who joined, the roster's size and the items won. Keep one walk from New
+  Game to "To be continued" that makes the same checks after each battle,
+  and the side battles' in-game tests. No check is dropped.
 - A battle on the story path with no fixture is reported by its id, not
   skipped silently.
 - **`cargo xtask record-wins [<battle>|--all]`**: runs the `record` step
@@ -70,8 +105,20 @@ None.
   the ones before it leave), so a re-record after a balance change is
   one command. One `record` entry point, not 11 `#[ignore]` tests: it
   uses `trpg_bots::record` from the game's tool program, beside
-  `bot-wins` (one command for both is fine), and the UI's copy of the
-  search in `playthrough.rs` goes.
+  `bot-wins` (one command for both is fine). It takes `--out <dir>`, as
+  `bot-wins` does. Each battle keeps its seed, its header and what its win
+  must do (`millhaven_road`'s recruit beaten, today `record_where`'s
+  `wanted`) as one table entry.
+- **The recording half of `playthrough.rs` goes**: `Wanted`, `worth`,
+  `seize_field`, `try_phase`, `plans`, `record` and `record_where`, about
+  225 lines. `play`, `play_others` and `lost` are kept, with `commands` and
+  the `play_in_game` helpers: the UI's replay tests use them, and `trpg-ui`
+  may not depend on `trpg-bots`. Those the army function needs move beside
+  it.
+- **`worth` in `crates/bots/src/record.rs` counts only hostile units**: the
+  200 + 3 x HP comes off only for a unit where
+  `is_hostile_to(Faction::Player)` is true. A standing green unit costs
+  nothing. No recorded win should change.
 - **Relations, not tuned numbers, in public tests.** The replay test
   reads what it expects from the loaded data (the campaign's gold
   equals the battle's `clear_gold`, the fallen equal the enemies at the
@@ -85,12 +132,12 @@ None.
 
 **Out (do not do):**
 - The bots' arrival army (0531).
-- Reaching a battle through one Harness call (1289). **Either order**;
-  if 1289 is done and its helper fits, the table test uses it.
+- Reaching a battle through one Harness call: 1289 did it. Use its helper
+  where it fits.
 - Moving public value tests outside the recorded wins (for example
   `crates/content/tests/it/skills.rs`).
-- Retuning anything; re-recording a fixture beyond the one check run
-  below.
+- Retuning anything; committing re-recorded fixtures. The ones there
+  still replay, and new ones would add thousands of lines to the PR.
 
 ## Implementation steps
 
@@ -101,11 +148,17 @@ None.
    lines (mostly deletions).
 3. Write the shared army function and the table test; move the
    per-battle expectations to fixture headers or relations.
-4. Delete the per-battle modules; add `record-wins` (xtask, or the
+4. Fix `worth` in `record.rs`, its test first. Check that no recorded win
+   changes: run `cargo xtask bot-wins ch01 --lines 1 --out <scratch
+   folder>` before and after the fix and compare the two folders (not with
+   `crates/bots/wins/`, which may be older than the rules).
+5. Delete the per-battle modules and the recording half of
+   `playthrough.rs`; add `record-wins` (xtask, or the
    game's tool program, ADR-0129).
-5. Run `cargo xtask record-wins --all` once and check that every fixture
-   replays (or that its recording is unchanged if the search is
-   deterministic).
+6. Run `cargo xtask record-wins --all --out <scratch folder>` once and
+   check that every battle is won with nobody lost. A recording may differ
+   from the committed fixture, by the three differences in Context or
+   because the rules moved since; leave the committed one.
 
 ## Acceptance criteria
 
@@ -113,10 +166,17 @@ None.
       `ls crates/ui/tests/it/ch0*_winnable.rs` finds nothing.
 - [ ] A test shows a story battle with no fixture is reported by its id.
 - [ ] `cargo xtask record-wins --all` re-records every fixture in story
-      order, and `cargo xtask record-wins ch03` one battle.
+      order, and `cargo xtask record-wins ch03` one battle; `--out` writes
+      them elsewhere.
+- [ ] One Harness test walks New Game to "To be continued" on the recorded
+      wins, with the checks the chapter modules made.
 - [ ] `grep -rn "gold, 1000" crates/ui/tests/it` finds nothing: the
       replay test reads tuned values from the data, and any exact pin
       left is under the private `content/tests/`.
+- [ ] `grep -nE "fn (worth|seize_field|try_phase|plans|record)"
+      crates/ui/tests/it/playthrough.rs` finds nothing.
+- [ ] The score of a state with a green unit is no higher once that unit is
+      gone (test), and step 4's two recordings are the same.
 - [ ] `docs/playtesting.md` and the fixtures' headers say how to record
       a win.
 - [ ] All gates in the `run-gates` skill pass.
@@ -127,12 +187,14 @@ None.
   missing-fixture report.
 - Unit: the shared army function (the same content and fixtures give
   the same army).
+- Unit, `crates/bots/src/record.rs`: `worth` with one green unit standing
+  and without it.
 
 ## Amended by the 2026-11-28 retro
 
 From the [retro of PRs #736–#844](../../docs/research/retro-2026-11-28-prs-736-844.md).
 
-Its only blocker (0531) is done: clear the stale `blocked_by`/`status` and work it. About 4 functions are duplicated between `crates/ui/tests/it/playthrough.rs` and `crates/bots/src/record.rs` (`worth`, `seize_field`, `try_phase`, `plans`); of the 2 later PRs that edited the search, #888 changed both copies and #892 only `record.rs`.
+Its only blocker (0531) is done: clear the stale `blocked_by`/`status` and work it. The search is duplicated between `crates/ui/tests/it/playthrough.rs` and `crates/bots/src/record.rs` (the list is in Scope); of the 2 later PRs that edited the search, #888 changed both copies and #892 only `record.rs`.
 
 ## Amended by the 2026-12-04 retro
 

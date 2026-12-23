@@ -5,8 +5,8 @@ type: design-decision
 milestone: M6 Story & dialogue
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
-status: todo
-blocked_by: ["0043", "0750"]
+status: blocked
+blocked_by: ["0043", "0750", "0766", "0940"]
 nick_input: decision
 completed:
 ---
@@ -17,7 +17,19 @@ completed:
 
 0043 cast Chapter 1's speakers and Vix, and left later chapters' characters
 "their own round when they are written". Chapter 8's script is 0750, the last of
-the eight.
+the eight. All eight and the two side quests' are written.
+
+**Don't start before 0184's question on the voices after Chapter 1 is
+answered** (voice Chapters 2 to 8 on the current script, after the writer's
+rewrite, or not for the playtest). The casting is several listening rounds
+of Nick's time and a large batch of clips, and two open tickets could waste
+it: the writer (0766) may reword or reshape any speaker, and 0940 asks
+whether AI voices ship on Steam at all. So this waits for both.
+If Nick answers 0184's voice question with voicing Chapters 2-8 on the
+current script, take 0766 out here and in 0757.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+waits for 0766 and 0940, and the side quests' speakers are in scope.
 
 ## Nick input
 
@@ -26,8 +38,9 @@ a two-sentence bio per character. Nick asked for those in 0043's casting round.
 
 ## Scope
 
-**In:** every speaking character in `ch02`–`ch08` who has lines worth a voice of
-their own; which minor speakers share a voice; the listening page; the cast table
+**In:** every speaking character in `ch02`–`ch08` and in the two side quests
+(`side_ledger`, `side_letters`) who has lines worth a voice of their own;
+which minor speakers share a voice; the listening page; the cast table
 in `docs/design/voices-languages-and-script.md` and their clips in
 `assets-src/audio/voice-refs/`.
 
@@ -36,8 +49,9 @@ candidates; imitating any real person or character.
 
 ## Implementation steps
 
-1. List the speakers in `assets/dialogue/ch02.dlg`–`ch08.dlg` with their line
-   counts, and read each one's voice card.
+1. List the speakers in `assets-private/content/dialogue/` (`ch02.dlg` to
+   `ch08.dlg`, `side_ledger.dlg`, `side_letters.dlg`) with their line counts,
+   and read each one's voice card.
 2. For each, design three candidates (`assets-src/audio/voice-refs/README.md`)
    and generate them on both readers. Check each voice's pitch first, so a man's
    part never gets a woman's voice, which happened in 0043.

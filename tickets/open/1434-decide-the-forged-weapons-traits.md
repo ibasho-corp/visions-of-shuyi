@@ -6,7 +6,7 @@ milestone: Design decisions
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
 status: todo
-blocked_by: []
+blocked_by: ["0086"]
 nick_input: decision
 completed:
 ---
@@ -47,6 +47,26 @@ The list 0087 showed him (numbers tunable):
 11. **Far Counter:** counters at range 1–2.
 12. **Hush:** the target can't counter this attack.
 
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+this waits for 0086 (timed presses), because two traits change who strikes
+or counters, and **seven of the twelve repeat something that is built**
+(`docs/design/combat-arts.md`; Shove also in `progression.md`):
+
+| Trait | What it repeats | What that costs or adds today |
+| ----- | --------------- | ----------------------------- |
+| Riposte | the sword art **Riposte**: same name, same effect | rank C, 4 durability, a stance |
+| Far Counter | the spear art **Spear Wall**: counters at range 1–2 | rank B, 4 durability, a stance; its counters also get hit +15 |
+| Hush | the sword art **Guard Break**: no counter | rank D, 4 durability; also hit +10 |
+| Mark (+15 hit) | the bow art **Marked Shot**: hit +20 and crit +10 | rank A, 6 durability |
+| Sunder (Def −3) | the bow art **Rending Arrow**: Def −5 for the same time | rank C, 4 durability |
+| Shove | the Grappler's active **Shove** | an action, 8 uses a battle |
+| Reach | the arts **Long Thrust** (spear) and **Hurl** (axe): range 1–2 | ranks C and B, 3 and 4 durability, hit −10 |
+
+A trait would give the same thing free, on every hit. Rime, Ember,
+Beastbane, Leech and Swift Step have no direct copy among the arts. They
+were not compared with every class passive or with the elements' reactions:
+step 1 does that.
+
 ## Nick input
 
 **Decision** (`ask-nick`): grow or cut the list, and settle each trait's
@@ -55,6 +75,25 @@ against what exists (weapon kinds' own traits, Combat Arts, skills,
 0085's element states, 0086's timing) so no trait copies one, and against
 the slots by tier (which traits stack, which may share a weapon). Mockups
 where a trait shows on screen (the forecast, the unit info).
+
+**The first question is the overlap**, with the table above. Example: a
+forged axe with Hush would stop every counter for free, while a sword
+fighter pays 4 durability for each Guard Break.
+
+- **A. A trait may repeat an art, weaker and always on**, as Mark's +15
+  beside Marked Shot's +20. Downside: Riposte, Far Counter and Hush are yes
+  or no, so they have no weaker version without a new limit.
+- **B. A trait may only strengthen the matching art when it is used** (Guard
+  Break costs less, Marked Shot lasts longer). Downside: such a trait does
+  nothing on a weapon whose wielder can't use that art.
+- **C. Drop the seven repeats** and grow the list from things no art does.
+  Downside: five traits are left until new ones are found.
+- **Or describe your own.**
+
+*Recommendation:* C, then A for any repeat he wants back: a forged weapon
+should do something new. *Cost:* A and C about the same per trait (1099
+builds them); B needs a hook in each art. Whatever he picks, the Riposte
+trait needs another name if it stays, because the art keeps it.
 
 ## Scope
 
@@ -67,6 +106,9 @@ where a trait shows on screen (the forecast, the unit info).
 
 **Out (do not do):**
 - Building anything (1099).
+- Whether an art or a class skill pushes on a hit, and what happens when the
+  tile behind the target is taken: 1699. A Shove trait uses its rule; if this
+  ticket is answered first, 1699 starts from the rule given here.
 - The beasts' materials and which beast gives which trait (each beast's
   content ticket, 1280 for the frost wyrm).
 
@@ -75,7 +117,8 @@ where a trait shows on screen (the forecast, the unit info).
 1. Read `weapons-and-items.md` (*Weapon types and traits*, *Forging*),
    `combat-arts.md`, `progression.md` (*Skills*), `magic.md`, `beasts.md`,
    and 0085's and 0086's answers.
-2. Run the questions with `ask-nick`.
+2. Run the questions with `ask-nick`: the overlap first, then each trait
+   that is left, at most three questions a message.
 3. Write the docs and the follow-up changes, and move this ticket to
    `done/` in the same PR.
 
@@ -83,6 +126,8 @@ where a trait shows on screen (the forecast, the unit info).
 
 - [ ] `weapons-and-items.md` has the trait list with Nick's words and
       each trait's rule.
+- [ ] The overlap's answer is recorded, and no trait shares its name with an
+      art or an active.
 - [ ] 1099, 1275 and 1276 match the answers.
 - [ ] `cargo xtask ticket-lint` passes.
 

@@ -30,9 +30,12 @@ before anything is built for the game:
   on a world map (FE Sacred Stones). On Q3 Nick said recruitable
   wanderers "might be inside towns?", which is the one place walking
   around was hinted at.
-- 1007 builds the world map as nodes and menus, and 1003 builds camp as
-  screens.
-
+- The world map and its towns (1007) and the camp (1003) are built, as
+  nodes, menus and screens.
+- Nick, later, on 1007's PR (`world-structure.md`, *Not in this system*):
+  "probably eventually we will literally allow movement inside a town
+  (special towns)". So he already leans toward walking in some towns, one
+  day; start the question from there.
 - Nick, 2026-11-16 (the hook research that filed 0085–0088): exploration
   "like Legend of Zelda", with secrets opened by fire, ice or a push,
   belongs to "overworld free roam stuff… not part of any specific
@@ -40,11 +43,22 @@ before anything is built for the game:
   stay grid floors whatever this ticket decides. Show this as part of
   option C or D below.
 
-Why it matters beyond the game: the engine's free-movement mode
-(engine ADR-0003; engine tickets 1119–1125, parked in [Shuyi
-Engine](https://github.com/ibasho-corp/shuyi-engine/blob/main/docs/ROADMAP.md)) is paid for by the game only if
-the game uses it. If the answer is "never", that work stays parked until
-the engine reaches parity with the game (plan B).
+Why it matters beyond the game: free movement is engine work (engine
+ADR-0003, engine tickets 1119–1125 in [Shuyi
+Engine](https://github.com/ibasho-corp/shuyi-engine/blob/main/docs/ROADMAP.md)),
+and the game pays for it only if the game uses it. At the pin `702605f1`
+none of it is built:
+
+- 1119 (movement in fixed steps), 1120 (a camera that follows) and 1122
+  (collision) are **parked by Nick**, on 2026-12-16, until Shuyi Crew and
+  Shuyi Studio are fully ready (engine `docs/decisions.md`, D-2026-12-16.6).
+- 1121, 1124 and 1125 (analog input, Tiled and LDtk maps, the walkable town
+  example) are to do, and wait for those. 1123 (Aseprite sheets) is to do.
+
+Read their state again on the day.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)): 1007 and 1003 are done, so an answer
+becomes new tickets, and the engine tickets' state is today's.
 
 ## Nick input
 
@@ -55,11 +69,13 @@ on 2026-10-21.
 
 ## Scope
 
-**In:** the questions below; the answer recorded in `world-structure.md`
-(a *Walking around* part) and its `docs/design/README.md` row; changes to
-1007 and 1003 that the answer calls for (for example 1007 gains a town
-scene that is walked through, or nothing changes), and unparking engine
-tickets 1119–1125 if the answer is B–D.
+**In:**
+- The questions below, and the answer recorded in `world-structure.md` (a
+  *Walking around* part) and its `docs/design/README.md` row. That file's
+  "Walking inside a town" bullet points to this ticket and its answer.
+- If the answer is B–D: a new game ticket for the first walked-through
+  place, building on the shipped town and camp screens; and, with Nick's
+  OK, the engine pull request of step 5.
 
 **Out (do not do):** building any of it; changing the world map's node
 design (that is 0008's answer and stays unless Nick changes it here).
@@ -78,6 +94,9 @@ design (that is 0008's answer and stays unless Nick changes it here).
         Strategy's exploration before a battle: walk the lead around a
         small place, talk to people, find items, then back to nodes and
         battles.
+        **A variant: only some special towns**, as Nick put it on 1007's
+        PR; every other town and the camp stay menus. The least to build
+        of B–D, and each walked-through town needs its own map and people.
       - **C. Towns, camp and some dungeons or fields** — FE Echoes'
         dungeons: walk through a place, touching an enemy starts a grid
         battle on that ground.
@@ -95,20 +114,28 @@ design (that is 0008's answer and stays unless Nick changes it here).
       linear, 0008), so the earliest is the first world map (after
       Chapter 3).
 3. Record Nick's words verbatim and the rules in `world-structure.md`.
-4. Update 1007 and 1003 (a walked-through town or camp, or no change),
-   and the *Game styles* table in `docs/engine/feasibility.md` (whether
-   the game uses free movement). If the answer is B–D:
-   - unpark engine tickets 1119–1125 in Shuyi Engine, with a small PR
-     there that follows its `tickets/README.md`, *Parked tickets*;
-   - write the game ticket for the first walked-through place, waiting
-     for 1131 and noting the engine tickets it needs.
+4. Update the *Game styles* table and the lines about 0060 in
+   `docs/engine/feasibility.md` (whether the game uses free movement).
+5. If the answer is B–D:
+   - write new game tickets for the first walked-through place
+     (`write-ticket`), building on the shipped town and camp screens, and
+     name the engine tickets it needs in `blocked_by` (`engine#1119` and so
+     on);
+   - tell Nick that the engine tickets it needs are paused by his own
+     decision of 2026-12-16, and ask whether this lifts it. Only with his
+     OK: an engine pull request (the `engine-change` skill) that records
+     it, unparks the needed ones of 1119, 1120 and 1122 (their status,
+     their "Parked:" titles) and raises the needed ones' tier, as the
+     engine's `tickets/README.md` says. Without it, the game tickets wait.
 
 ## Acceptance criteria
 
 - [ ] Nick's answer, verbatim, is in `world-structure.md`.
-- [ ] 1007, 1003, `docs/engine/feasibility.md` and (if B–D) the engine
-      tickets 1119–1125 match the answer; `cargo xtask ticket-lint`
-      passes.
+- [ ] `docs/engine/feasibility.md` matches the answer, and
+      `world-structure.md`'s "Walking inside a town" bullet names 0060.
+- [ ] If B–D: the new game ticket exists and names its engine blockers, and
+      Nick's answer on the paused engine tickets is recorded.
+- [ ] `cargo xtask ticket-lint` passes.
 
 ## Tests required
 

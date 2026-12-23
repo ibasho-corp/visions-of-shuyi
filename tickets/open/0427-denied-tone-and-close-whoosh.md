@@ -28,6 +28,9 @@ Ticket 0425 left placeholders:
   (`BattleScreen::update` in `crates/ui/src/screens/battle/mod.rs`: the
   `shown_tip`, `progress_key` and `banner` branches).
 
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+letting the highlight stop on greyed-out items needs no engine change.
+
 ## Nick input
 
 None. Nick no longer checks gameplay tickets after merge (Nick,
@@ -48,11 +51,18 @@ it):
   `cargo xtask sfx`, add the cues to `assets/audio/audio.ron` with
   `credit: Own`.
 - `MenuSound::Denied` → the new cue.
-- Wherever 0031's Q2 says the tone plays. If that changes battle input
-  (Confirm on an acted unit), do that here. If it changes the menu widget
-  (the highlight landing on greyed-out items), that is the engine's
-  widget: follow the `engine-change` skill (an engine PR first, then this
-  ticket moves the pin).
+- Wherever 0031's Q2 says the tone plays:
+  - **a)** the places that already ask for `MenuSound::Denied` get the new
+    cue by the line above; nothing else to do.
+  - **b)** the menus that still skip greyed-out items call the engine's
+    existing `Menu::browsing_disabled()`, as
+    `crates/ui/src/screens/battle/magic.rs` does; no engine change.
+  - **c)** b, and the presses on the battle map that do nothing:
+    `step_sound` in `crates/ui/src/screens/battle/sounds.rs` returns
+    `None` when `before == after` with no effect. Return
+    `MenuSound::Denied` there for the Confirm presses 0031 lists, and
+    keep every other key silent. A menu's own Denied must not play twice
+    (the widget already queues it for a greyed-out item).
 - The close whoosh on the closings 0031 lists (skip if Nick dropped it).
 
 **Out (do not do):**

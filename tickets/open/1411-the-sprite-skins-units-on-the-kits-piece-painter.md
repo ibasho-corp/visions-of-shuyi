@@ -46,18 +46,36 @@ that into the grid kit as `grid::pieces`. The marked items carry
   cover this pass, and needn't: it stays the game's, built on the kit's
   `outline_dests` and placement when `pieces::paint` takes the rest.
 
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+the map zooms since 1522 (2026-12-16), after engine#3250 was written.
+`units.rs` works out a unit's picture, its four outline copies, its HP bar
+and its marks at the art's own size (`Grid::art_tile`) and places them with
+`Grid::zoomed`. engine#3250's text never mentions zoom: built as written,
+`pieces::paint` would draw unscaled units with a one-pixel outline on a
+zoomed map.
+
 ## Nick input
 
-None. Nothing the player sees changes: the sprite look's frames are the
-same.
+None for the look: nothing the player sees changes, and the sprite look's
+frames are the same. One engine step waits for Nick's OK (the
+`engine-change` skill): engine#3250, still open, must place and outline
+pieces at the grid's zoom, which any zoomed tile map needs:
+
+- `foot_dest` and `outline_dests` work on the art tile; a picture's size,
+  `foot_px` and the outline's one pixel are art pixels;
+- `pieces::paint` and `pieces::place` scale them by the grid's zoom, and a
+  piece's walking offset stays in console pixels;
+- a unit test at zoom 2.
 
 ## Scope
 
 **In:**
+- Check that engine#3250, as built, scales by the grid's zoom (*Nick
+  input*). If it doesn't, stop: the ticket stays blocked.
 - Move the pin past engine 3250, if it isn't already (`engine-change`
   skill §7, with the `engine-pin` skill's review).
-- `paint_pictures` builds one `PieceLook` per unit and calls
-  `pieces::paint`. The kit's functions replace:
+- `paint_pictures` (its loop is `paint_units`) builds one `PieceLook` per
+  unit and calls `pieces::paint`. The kit's functions replace:
   - `unit_dest`, `outline_dests`, `offset_px` and `toward`;
   - `Place` and `place`;
   - the three opacities.
@@ -66,7 +84,9 @@ same.
   - the picture lookup (`picture_ids`, the lead by gender);
   - `unit_frame` (facing × walking frame);
   - `outline_color`;
-  - the HP bar and the effect marks with their bounce.
+  - the HP bar, the effect marks with their bounce and the element marks,
+    placed with `Grid::zoomed` as today;
+  - `paint_outlines`, the pass over the steam.
 
 **Out (do not do):**
 - the glyph and Playdate skins' units (they draw letters, not tall
@@ -76,8 +96,10 @@ same.
 
 ## Implementation steps
 
-1. Write the estimate: about 160 lines removed, 40 added (building
-   `PieceLook`s).
+1. Measure `units.rs` again before coding (`cargo xtask code-lines`):
+   1522, 1535, 1536 and 1537 changed it since the 292 and 162 lines above.
+   Then write the estimate: on the old count, about 160 lines removed, 40
+   added (building `PieceLook`s).
 2. Move the pin, then swap the marked items for the kit's one at a time,
    keeping `map_view/sprite/units.rs`'s tests green.
 3. Tests that call the deleted helpers directly (`place_*`,
@@ -90,6 +112,10 @@ same.
 - [ ] `grep -n "engine#3250" crates/ui/src` finds nothing.
 - [ ] The sprite skin's frame snapshots in `crates/ui/src/map_view/`
       don't change.
+- [ ] The sprite frames at 2× and 4× are unchanged:
+      `at_each_zoom_units_and_their_marks_are_that_many_times_the_size`
+      passes unchanged, and so do the `it__map_zoom__` snapshots of
+      `crates/ui/tests/it/snapshots/`.
 - [ ] The engine-friction line is in the PR body.
 - [ ] All gates in the `run-gates` skill pass.
 

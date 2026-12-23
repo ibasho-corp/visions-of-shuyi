@@ -26,67 +26,109 @@ field felt right:
 
 > "that's a chapel? I don't get that ambience whatsoever"
 
-So the place behind the talk doesn't show a chapel, or doesn't read as
-one. Look at what the view around (3, 12) shows today in the bought-art
-look and the glyph look before proposing anything.
+**What the frame shows** (`ch01_prebattle` with the bought art, rendered
+2026-12-22): grass, dirt roads, the river, two lamps and a ring of cliff,
+under a caption that names the chapel. The place doesn't read as a chapel
+because there is none:
 
-**Waits for the engine carve and the Playdate port** (Nick, 2026-10-16),
-so `blocked_by` has 1118 and 1050.
+- The battle map has no chapel tile. The one building near the start is the
+  fort tile at (2, 12), drawn as a small ruined stone tower
+  (`look-and-feel.md`: "a small round stone tower"). 1318 redrew the map's
+  art after Nick's comment, so his answer was about older art.
+- The tower sits behind the left portrait. The view stops at the map's edges
+  (`Place::scene` in `crates/ui/src/map_view/place.rs`), and here it is
+  already at the left and bottom ones, so no other centre in the `@place`
+  line brings the tower out.
+- No chapel picture has been found yet in the owned packs. Rogue Adventure's
+  village sheet has plain houses, and its sanctuary sheet stone platforms and
+  stairs. The other packs weren't searched.
 
-**Re-gated 2026-10-21 (0129):** the carve is done and 1050 was folded
-into the Act 1 playtest (1064), so neither 1118 nor 1050 is in
-`blocked_by` any more.
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): what the frame
+shows, and options that can be built. Either order with 1370; once that is
+done, the frames have its autumn trees.
 
-**Since 0160** the game's battles, maps, chapters, scripts and data are
-in the private repository's `content/` (`assets-private/content/`,
-ADR-0117): this ticket's changes to them go through the
-`content-change` skill, a pull request there first, then this
-ticket's, which moves `assets-private.rev`.
+The map, the script and the place maps are in the private repository's
+`content/` (`assets-private/content/`, ADR-0117): this ticket's changes to
+them are a private branch and pull request, and its pin file in this
+ticket's PR (`cargo xtask assets-pin --add`, the `content-change` skill).
 
 ## Nick input
 
 **Decision** (`ask-nick`), on real frames of the game with the bought
-art, darkened as in the game. Options, for example:
+art, picture look only, darkened as in the game. Before offering A or B, find
+a chapel picture in the owned packs (step 2); if there is none, say so and
+offer the nearest building that can carry it. Options:
 
-- A. Centre the view so the chapel building on the battle map is in it
-  (if the map has one), and make it read as a chapel (a bell, a door, a
-  yard).
-- B. Add a chapel to the battle map near the start (changes the map:
-  terrain under it, the playtest bots' numbers).
-- C. A place of its own for the talk, like the yard (0733): the chapel
-  green, drawn from the tileset.
-- D. Don't call it a chapel: change the script's and beat sheet's words
-  instead (needs Nick's OK, it's a story place).
-- E. Describe your own.
+- **A. The same field, with the building in sight as a small chapel.** Move
+  the view so that the building isn't behind a portrait, and draw that one
+  tile as a small chapel. It changes the look only: the tile stays a fort, and
+  the bots' numbers stay. Downside: the building sits near the map's edge, so
+  the view must be allowed past it in a talk, with something to fill the
+  ground beyond, and the tower Nick picked for Harrowby goes. Cost: small to
+  medium.
+- **B. A place of its own**, as the yard has (0733): a chapel front, with its
+  door, a bell and a low wall. Downside: it isn't the field the player then
+  fights on. Cost: medium, one small map.
+- **C. A chapel building on the battle map.** The player sees it in the fight
+  too. Downside: it changes the terrain, so the battle is measured again with
+  the bots. Cost: the largest, its own ticket.
+- **D. Keep the place and change only the caption**, so that the picture isn't
+  announced as a chapel. **Words: needs Nick's OK during the writing pause
+  (0766).** The lines that mention the chapel stay the writer's. Cost: one
+  line.
+- **E. Describe your own.**
+
+Recommendation: B if a chapel picture is found, since the view can be built
+around it with nothing behind a portrait; D if none is.
 
 ## Scope
 
-**In:** the question; building the answer if it's A or C (a place map,
-`ch01.dlg`'s `@place` line); if B, write the map change as its own ticket
-blocked by this one (it touches the battle and the bots).
+**In:** the question; building the answer if it's A (the view and one tile's
+look), B (a place map and the scene's `@place` line in
+`assets-private/content/dialogue/ch01.dlg`) or D (the caption, in the words
+Nick OKs); if C, writing the map change as its own ticket (it touches the
+battle and the bots). A new bought picture needs its credit
+(`assets/data/credits.ron`, `THIRD_PARTY_ASSETS.md`).
 
-**Out (do not do):** the script's text (0737); other scenes' places
-(0738).
+**Out (do not do):** any spoken line of the script (paused, 0766); other
+scenes' places; the battle's rules or terrain; the autumn trees (1370);
+buying art without asking Nick.
 
 ## Implementation steps
 
-1. Render `ch01_prebattle`'s first frame (both looks) and look for the
-   chapel.
-2. Make the option frames; ask Nick; record the answer in
-   `look-and-feel.md` (*Places behind conversations*).
-3. Build A or C (the 0733 way for C), or write B's ticket.
+1. Render the scene as it is:
+
+   ```
+   cargo run -p trpg-tools --features private-assets -- shuyi frame-png <out> --scene ch01_prebattle --wait 3
+   ```
+
+2. `cargo shuyi private-assets --library`; look through
+   `assets-private/library/` for a chapel (or a small stone building with a
+   door, plus a bell) that sits well beside Rogue Adventure's ground.
+3. Make the option frames; ask Nick; record the answer in
+   `look-and-feel.md` (*Places behind conversations*). Option frames and the
+   PR's pictures go in the private repository's `pictures/pr/0741/`
+   (ADR-0146).
+4. Build A or B (B the 0733 way) or D, or write C's ticket. For A, the tile's
+   picture can be a prop of the map's look (`props`, `assets/maps/README.md`),
+   if a prop can cover the fort's tower.
 
 ## Acceptance criteria
 
 - [ ] Nick picked an option; it's recorded.
-- [ ] Built (A, C) with a test that the scene's place/view is the new one,
-      or the follow-up ticket written (B).
+- [ ] Built: A or B with a test that the scene's place and view are the new
+      ones and the building isn't behind a portrait; D with the caption Nick
+      OKed; or C's ticket written.
+- [ ] No spoken line changed, and no picture is committed in this
+      repository.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- Integration: the scene's place and centre, read from the scene, not
-  from cells (ADR-0038).
+- Integration (A, B): the scene's place and centre, and the building's tile
+  clear of the portraits, read from the scene, not from cells (ADR-0038;
+  `crates/ui/tests/it/places.rs` tests the places today).
 
 ## Completion notes
 

@@ -39,6 +39,9 @@ So the bar is fixed on both sides:
 Nick asked for the options to be explored before he picks, so this ticket
 does a short study first.
 
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+added crafting materials; the bots can measure rewards now.
+
 ## Nick input
 
 **Decision**, after a written comparison. Run with the `ask-nick` skill.
@@ -66,6 +69,8 @@ anything a player must have to finish the campaign.
    - gold (most FE paralogues);
    - rare items: Reclass Seals, unique weapons or accessories (FE
      paralogue rewards);
+   - crafting materials (1099, which leaves "materials as rewards for
+     stars or visions" to this ticket);
    - a star currency spent in a special shop (Advance Wars' Battle Maps
      shop; Into the Breach's coins);
    - unit cosmetics: palettes, titles shown on the info screen;
@@ -78,7 +83,7 @@ anything a player must have to finish the campaign.
      `setting-and-tone.md`.
 3. Measure the risk where it can be measured: what the Hardcore bot's win
    rate does on the next story battle if it carries a given reward (0505's
-   report), if 0506 is done; otherwise say it can't be measured yet.
+   report; 0506's persona bots are done).
 4. **Ask Nick**, in this order:
    1. **What stars pay**, from the comparison.
    2. **What Visions pay**, and how that differs from stars (Nick:

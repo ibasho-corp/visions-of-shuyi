@@ -42,6 +42,12 @@ Worked before or after 0181, this ticket now does only that part.
 
 2026-12-15: 1507 changed only the template's *Harness problems* section, to say it is written only when there is one (as `work-ticket` §6 says). The rewrite keeps that.
 
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+**proposal for Nick: close this ticket into 0148.** The closing-line check
+is 0181's, and all that is left here is a stale PR template of about 20
+lines. 0148 already edits `work-ticket`, so it can rewrite or delete the
+template in the same PR.
+
 ## Nick input
 
 None.

@@ -1,95 +1,88 @@
 ---
 id: "0759"
-title: "A dialogue line whose text starts with ( prints and parses back unchanged"
+title: "The line-id test's text may start with a bracket again"
 type: bug
 milestone: M6 Story & dialogue
-model: opus-5.5 / gpt-6.1-sol
-effort: medium
+model: sonnet-5 / gpt-6.1-terra
+effort: low
 status: todo
-blocked_by: ["engine#2256"]
+blocked_by: []
 nick_input: none
 completed:
 ---
 
-# 0759 — A dialogue line whose text starts with ( prints and parses back unchanged
+# 0759 — The line-id test's text may start with a bracket again
 
 ## Context
 
-Found while working 0474: `print_parse_round_trip` in
-`crates/content/src/dialogue/tests.rs` failed once on `main` (proptest,
-random seed). Its shrunk case is a narration step whose text is `():0`. The
-engine's `print_scene` (`shuyi-engine`, `crates/assets/src/dialogue.rs`)
-writes it as is. Then the engine's parser (`crates/assets/src/dialogue/parse.rs`,
-`direction`) reads the leading `( )` as the line's voice direction (0752)
-and reports `a line's ( ) has no direction in it`. A non-empty `(...)` at
-the start of a line's text would be read as a direction instead and
-silently dropped from the text.
+A dialogue line whose text started with `()` didn't survive being printed
+and parsed back: the parser read the brackets as the line's voice direction
+(0752). The engine's half is done: engine#2256 fixed it, with its own
+property test, and the game's pin has it. The game's own round-trip test,
+`print_parse_round_trip`, which first caught it, was removed by 1231.
 
-The shrunk case was:
+What is left here is the workaround. While the bug was open, PR #557
+narrowed the random text of the game's tests with
+`.prop_filter("a direction", …)`. A copy of that filter still sits in
+`arb_text` in `crates/content/src/dialogue/tests/line_ids.rs`. It feeds only
+`inserting_a_line_never_changes_another_id`, which builds scenes in memory
+and never prints or parses them, so the filter protects nothing and hides
+text that starts with a bracket from the test.
 
-```
-cc 550d4aa78a16178e28897005f4406b8c09f9b9c4236ec55397aa2e1cb45aa89d # shrinks to scenes = [Scene { id: "a", steps: [If { character: CharacterId("a"), then: [], otherwise: [If { character: CharacterId("a"), then: [], otherwise: [Choice { options: [ChoiceOption { tone: "a", text: "a", line: LineId("a_000e2ebc"), steps: [If { character: CharacterId("a"), then: [], otherwise: [If { character: CharacterId("a"), then: [Narrate { text: "():0", direction: None, line: LineId("a_ac09d2fc") }], otherwise: [] }] }] }] }] }] }] }]
-```
+`crates/content/proptest-regressions/dialogue/tests.txt` also still holds
+one seed (`cc 280ef6e9…`), whose shrunk case is the old round-trip bug.
+proptest reads that file for the tests of
+`crates/content/src/dialogue/tests.rs`, where the one property test left,
+`the_games_directives_print_and_parse_back`, makes directives and no line
+text.
 
-The engine's own round-trip test never puts `(` in text (its `arb_text` is
-letters and `,.!?`), so only the game's wider `arb_text` (any printable
-ASCII) can hit it.
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the engine's
+half is done and the test this ticket named is gone, so only the leftover
+filter and seed remain.
 
-The engine's half is engine#2256 (2026-11-08, from the retro of the last
-60 PRs). Meanwhile pin PR #557 (commit b8e413d0) narrowed this crate's
-`arb_text` with `prop_filter("a direction", …)`
-(`crates/content/src/dialogue/tests.rs`), which this ticket's *Out*
-forbids. This ticket removes that filter once the pin brings 2256.
+For Nick: this is a few lines, so it could ride along with the next
+engine-pin PR instead of having its own.
 
 ## Nick input
 
-None. Verified by the property test; nothing to judge by playing.
+None. Nothing the player sees changes.
 
 ## Scope
 
 **In:**
-- Text that starts with `(` survives print → parse: either `print_scene`
-  writes it so the parser reads it as text (an escape the `.dlg` format
-  already has, or a new one documented in the format), or the parser
-  rule is narrowed so that it can't be read as a direction. Pick
-  whichever keeps written scripts unchanged.
-- That regression case as a fixed test, in the engine and in
-  `crates/content/proptest-regressions/dialogue/tests.txt`.
+- `crates/content/src/dialogue/tests/line_ids.rs`: remove the
+  `"a direction"` `prop_filter` from `arb_text`, and the half of its doc
+  comment that explains it ("no `(…):` that would read as a direction").
+- `crates/content/proptest-regressions/dialogue/tests.txt`: delete the
+  stale `cc 280ef6e9…` seed if no remaining test there uses it. It is the
+  file's only seed, so delete the file with it.
 
 **Out (do not do):**
-- Narrowing the game's `arb_text` to avoid `(`: that hides the bug.
-- Changing what a voice direction is or how it is written (0752).
+- Any engine change; what a voice direction is or how it is written (0752).
+- Any other filter of the dialogue tests (`"reserved"` in `tests.rs` is
+  needed).
 
 ## Implementation steps
 
-1. Reproduce: add the `cc` line above to
-   `crates/content/proptest-regressions/dialogue/tests.txt` and run
-   `cargo test -p trpg-content --lib print_parse_round_trip`.
-2. The printer and parser are the engine's: follow the `engine-change`
-   skill (an engine PR in `ibasho-corp/shuyi-engine` with a test in its
-   `crates/assets/src/dialogue/tests.rs` for text starting with `(` and
-   `()`, and the engine's `arb_text` widened to include `(` and `)`),
-   then move the pin here.
-3. Check no script in `assets/` or `assets-test/` changes meaning:
-   `cargo test --workspace` (the scripts load) and grep the `.dlg` files
-   for a line's text starting with `(`.
+1. Make the two edits above.
+2. Run `cargo test -p trpg-content --lib line_ids`. If the property fails
+   without the filter, the test has found a real bug in the line ids: keep
+   the failing seed and say so in the PR; never put the filter back.
+3. Run the `run-gates` skill.
 
 ## Acceptance criteria
 
-- [ ] The `prop_filter("a direction", …)` #557 added is gone from
-      `crates/content/src/dialogue/tests.rs`.
-
-- [ ] `print_parse_round_trip` passes with the regression file holding the
-      case above.
-- [ ] The engine's round-trip property covers text with `(` and `)`.
+- [ ] No `"a direction"` filter is left in `crates/content`.
+- [ ] No seed of the old round-trip bug is left in
+      `crates/content/proptest-regressions/`.
+- [ ] `cargo test -p trpg-content --lib line_ids` passes.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- Property: the round-trip in the engine and in `trpg-content`, with the
-  saved regression case.
-- Unit: text starting with `()` and with `(soft) word` prints and parses
-  back as text.
+- None new: `inserting_a_line_never_changes_another_id` now covers text that
+  starts with a bracket.
 
 ## Completion notes
 

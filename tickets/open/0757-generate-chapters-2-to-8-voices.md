@@ -34,10 +34,15 @@ this ticket while 0766 is open without asking Nick.
 bucket B1): 0766 is now in `blocked_by`, so the guard above is in the
 ticket graph too. Whether the Act 1 playtest (1064) is voiced past
 Chapter 1 is asked in 0184; if Nick answers that it should be, on the
-scripts that exist, take 0766 out of `blocked_by` then. 0180 is in
+scripts that exist, take 0766 out of `blocked_by` here and in 0077 then. 0180 is in
 `blocked_by` as well: each clip is a hand-written line in `shuyi.ron`'s
-disclosure lists (383 `voice` lines today for 123 clips), and about
+disclosure lists (374 `voice` lines on 2026-12-22 for 120 clips), and about
 1,000 more clips would add over 3,000 lines by hand; 0180 writes them.
+
+Amended 2026-12-22 (full audit): waits for 1640 too (1640 names this
+ticket in its `blocks`, so it isn't repeated in `blocked_by`). It makes
+the tool catch a take that drops a "not", gives `generate` a real
+`--retake`, and keeps finished clips when a line fails.
 
 ## Nick input
 
@@ -58,7 +63,12 @@ Chapter 1; write a ticket for more); chapters after 8.
    Chapter 1 (ADR-0109): adding one later makes that line again.
 1. Follow 0722's steps 1–5, one chapter per commit in the private repository. A
    rewrite of a script after this makes its lines stale, and `cargo xtask voice
-   generate` redoes only those.
+   generate` redoes only those. Read the report's warnings and `audit`'s
+   `heard:` lines, which show where a take's words differ from the script.
+   Make a clip that sounds wrong again with `cargo xtask voice generate
+   --retake <clip file>` (1640, `docs/voice.md`); don't remove its manifest
+   entry. A line with no letters or digits (only `...`) needs no clip: the
+   tool plans none.
 2. Check the private repository's size after each chapter, and split this ticket
    if the audio makes a chapter's commit unreasonable.
 
@@ -66,6 +76,7 @@ Chapter 1; write a ticket for more); chapters after 8.
 
 - [ ] `cargo xtask voice status` reports no missing or stale clip for `ch02`–`ch08`, besides lines listed as left silent.
 - [ ] Every clip is OGG Vorbis, 44.1 kHz, mono, loudness-matched.
+- [ ] The GDD says which chapters are voiced (`assets-private/gdd/`, *Chapters voiced* in part 01).
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required

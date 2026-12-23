@@ -1,6 +1,6 @@
 ---
 id: "1386"
-title: "Decide: a text font for the picture look, today's font the frontrunner"
+title: "Decide: the size of the conversation's words, and a text font for the picture look (today's the frontrunner)"
 type: design-decision
 milestone: Design decisions
 model: opus-5.5 / gpt-6.1-sol
@@ -11,7 +11,7 @@ nick_input: decision
 completed:
 ---
 
-# 1386 — Decide: a text font for the picture look
+# 1386 — Decide: the size of the conversation's words, and a text font for the picture look (today's the frontrunner)
 
 ## Context
 
@@ -31,32 +31,68 @@ text-font`. Only the glyph look and the map stay on the cell grid. So
 lower-case pixel fonts that are not 8 px wide are candidates too. The title card's Cinzel (0812) shows that a font may differ in one
 place (*"a titlecard is fine to break from our established one font"*).
 
-**The kits are in the private repository from commit `b68863cc` on**
-(its PR #42, `library/barely-games/`, `library/tiopalada/`,
-`library/opengameart/`, `library/untied/`, `library/hypnobius/`). When
-1379 merged, `assets-private.rev` was older (moving it then would have
-carried other tickets' unmerged content), and `cargo shuyi private-assets
---library` checks out the pinned commit. So first check that the pin is at
-or past `b68863cc`; if not, check out the private repository's `main` in
-`assets-private/` and move the pin (`cargo shuyi private-assets --pin`) in
-this ticket's PR, once no open public PR still needs an older pin for its
-private content.
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the size and
+width of the conversation's words are asked here too, first, so that Nick
+isn't asked twice about the same box. A line of dialogue wraps at 92 letters
+(`BOX_WIDTH` in `crates/content/src/dialogue.rs`), chosen when the console
+was 100 columns wide. 0267 made it 160 and stretched the box to the edges,
+but not the words: they stop at pixel 768 of 1280 and leave about 60 columns
+empty. The letters are 8 × 16 pixels beside large portraits. About 40% of
+the script's lines take one row and half take two, so most boxes show a
+little small text on the left of a wide box.
+
+**The kits are in `library/` at the current pin** (`cargo shuyi
+private-assets --library`): `barely-games/`, `tiopalada/`, `opengameart/`,
+`untied/` and `hypnobius/`. A file this ticket adds to the private
+repository goes on a private branch, with its pin file in this PR (`cargo
+xtask assets-pin --add`, ADR-0135; the `content-change` skill).
+
+1386, 1387 and 1388 mock up the same windows from the same kits: rebuild
+the compositor once, from 1379's completion notes, and ask the three in one
+sitting once 1714 (text size) is answered, this one (the font) first.
 
 ## Nick input
 
 **Decision**, with the `ask-nick` skill over rendered mockups of the
 picture look (memory: picture look only): the unit menu, the side panel,
 the forecast and a long dialogue line, today's font beside each
-candidate, in the windows 1379 chose. 1379's local compositor
-(`target/ui-audit/tools/mock.py` and `fontmock.py` in its worktree; if
-gone, rebuild from its completion notes) shows how: lay the font in the
+candidate, in the windows 1379 chose. The compositor lays the font in the
 8×16 cells over a `frame-png`. Mockups made from bought art stay local
 (ADR-0040).
 
-The questions:
-1. Keep today's font, or a candidate, for all window text?
-2. If a candidate: also for the dialogue box, or only menus and panels?
-3. A display font only for titles and name plates (Kingsrune, Crypt or a
+**Message 1: the size of the conversation's words**, as pictures of one
+real conversation with its portraits, at 720p and at 1080p, in today's font:
+
+1. How big are the words, and how wide is a line?
+   - **A. Letters twice the size** (16 × 32), about 76 a line on three
+     rows, in a slightly taller box. Closest to the Game Boy Advance
+     tactics games: a few short lines of large letters. Easiest to read on a
+     TV, a Steam Deck and in a web page. Downside: some lines take one row
+     more. *Cost:* the most. It needs an engine change (Nick's OK first,
+     the engine-change skill): the shared text box drawing its words in a
+     font size the game picks.
+   - **B. Letters half again bigger** (12 × 24). 92 letters are 1104 pixels,
+     which fit today's box, so no line or page break changes. They match the
+     menus if 1714 made those 12 × 24. Downside: smaller than A on a TV.
+     *Cost:* the same engine change as A, but no script is paged again.
+   - **C. The same size in a narrower, centered box.** Downside: the words
+     stay small. 92 letters are 736 pixels, which leaves 272 on each side,
+     and a framed portrait needs about 358, so the portraits need smaller
+     frames or a place above the box. *Cost:* medium.
+   - **D. The same size at the box's full width**, about 150 letters a line.
+     Downside: lines that long are hard to follow, and most boxes would show
+     one row. *Cost:* the least.
+   - Or describe your own.
+
+   Recommendation: **A**, or **B** if 1714's menus are 12 × 24 and he likes
+   them matching.
+
+**Message 2: the font**, mocked up at the size picked:
+
+2. Keep today's font, or a candidate, for all window text?
+3. If a candidate: also for the dialogue box, or only menus and panels?
+4. A display font only for titles and name plates (Kingsrune, Crypt or a
    candidate), or none? (Baked by `cargo shuyi text-font` and drawn as a
    `TextLabel` in the plate's rectangle, with the outline and drop shadow
    GBA name plates use, engine #905/#916; on the Playdate the one-bit
@@ -70,11 +106,24 @@ The questions:
   BOOTH: lower and upper case, the Latin accents the language packs use,
   and a medieval or fantasy feel, hand-made (no AI-assisted fonts).
   Menus and panels take any pixel size; a font for the dialogue box is
-  drawn to fit 8×16 (or 8×16 with spacing) if question 2 says the box
-  stays in cells.
-- Mockups and the `ask-nick` rounds until the three questions are answered.
+  drawn to fit 8×16 (or 8×16 with spacing) if question 3 says the box
+  stays in cells, at the size question 1 picks.
+- Mockups and the `ask-nick` rounds until the four questions are answered.
 - `docs/design/look-and-feel.md`, *Windows (the picture look)*, question 6:
-  the answer and Nick's words.
+  the answers and Nick's words.
+- **A build ticket for the size** (`write-ticket`), whichever option he
+  picks, listing what follows from it: `BOX_WIDTH` and `LIMITS`
+  (`crates/content/src/dialogue.rs`), `TEXT_W` and its stale comment ("the
+  box less a 3-cell margin each side") in
+  `crates/ui/src/screens/dialogue.rs`, the skip question, the reply menu,
+  the title's talk shots (`crates/content/src/cinematic.rs` checks its lines
+  against the same width), the story preview, and the Chinese font at that
+  size. It counts how many lines page differently, and changes no script
+  line (0766). For A or B it says that the engine change comes first. The
+  Playdate keeps its own width (`PLAYDATE_TEXT_W`).
+- GDD Part 7's lists of what is undecided name the text font: take it off,
+  and write the answer there (`assets-private/gdd/`, the `content-change`
+  skill).
 - If a new font is picked: its licence in `assets/fonts/`, its row in
   `THIRD_PARTY_ASSETS.md`, and a build ticket (`write-ticket`) that adds it
   to the font atlas (`cargo shuyi font-atlas`; a TTF or OTF pixel font
@@ -85,20 +134,23 @@ The questions:
   with `TextLabel`, not the cell atlas. The picture window look swaps
   `frames.rs`'s `menu_glyph::size`/`paint_with` for
   `menu::text::size`/`paint`, with the frame drawn around it as `framed`
-  does today (the text look draws a plain Panel rectangle while engine
-  2338 is open, and has no `active` while 2355 is open).
+  does today. The text look lays the game's own menu frame since engine 2338;
+  it can't yet show a menu as inactive (engine 2355, open at the pin of
+  2026-12-22).
 
 **Out (do not do):**
-- Building the font into the game (the build ticket above).
+- Building the size or the font into the game (the build tickets above).
 - The Chinese set (Fusion Pixel stays).
 - The glyph look's font (it keeps today's).
 
 ## Acceptance criteria
 
 - [ ] The candidates and their licences listed in the completion notes.
-- [ ] The three questions answered by Nick, his words quoted in
+- [ ] The four questions answered by Nick, his words quoted in
       `look-and-feel.md`.
-- [ ] A build ticket filed if a new font was picked.
+- [ ] A build ticket filed for the size of the words, and one if a new font
+      was picked.
+- [ ] GDD Part 7 (`assets-private/gdd/`, AGENTS.md rule 11) has the answers.
 - [ ] `cargo xtask ticket-lint` passes.
 
 ## Tests required

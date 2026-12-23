@@ -6,7 +6,7 @@ milestone: M3 Battle UI
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
 status: todo
-blocked_by: ["0469"]
+blocked_by: ["1461", "1462"]
 nick_input: none
 completed:
 ---
@@ -42,13 +42,25 @@ turn 1 of that battle doesn't have:
   `export_profile`): not in a battle at all. A picture today must name a
   battle.
 
-2026-12-03 (1459, done first): a picture's rows name a *region* of the
-staged screen (`show: (x: .., y: .., w: .., h: ..)`, and `Show(..)` for
-a later one) instead of a centre cell, so both Vix's box and Guides
-keep the topic's important part in frame. Write these rows' regions in
-that format, each fitting Vix's box (22 × 12 cells) at 1:1, as the
-loader's test `every_topics_picture_frames_its_whole_region_in_both_boxes`
-checks (1461 lets a bigger one show at half size).
+**Write the rows in 1461's and 1462's format.** Each row names the *region*
+of the staged screen its topic is about (`show`, and `Show` for a later
+one). 1461 sets how big a region may be and adds the optional smaller one
+for Vix's box; 1462 makes a region on the map name tiles, not cells. Both
+come first, so these rows are picked once.
+
+**Every file in `content/battles/` is played as a balance battle.** The
+Playtest workflow lists the `.ron` files there and gives each a job of 100
+tries (`.github/workflows/playtest.yml`, *List the battles*). `shuyi
+playtest` and `shuyi autobalance` offer every battle of the content, and
+`baseline_bot_plays_a_battle_to_the_end` (`crates/bots/tests/baseline.rs`)
+plays each with 5 seeds. A battle set up with a badly hurt unit beside an
+enemy would fail those bands or mean nothing in them.
+
+1478 (Vix teaches the elements) later extends this staged battle with
+element states for its own pictures.
+
+Amended 2026-12-22 (full audit): the order with 1461 and 1462 and the
+balance runs were added ([report](../../docs/research/2026-12-22-full-audit.md)).
 
 ## Nick input
 
@@ -59,16 +71,24 @@ there.
 ## Scope
 
 **In:**
-- A battle staged for these topics in the private repository's
-  `content/battles/` (the `content-change` skill), e.g. `guide_stage`:
+- A battle staged for these topics in the private repository's content
+  (the `content-change` skill), e.g. `guide_stage`:
   Chapter 1's map with the party and enemies placed so each topic happens
   within 8 seconds. For example, an enemy next to the lead (swapping
   weapons), a hurt unit and a weak enemy (low HP, level up, the keeper's Heal), a forest in
   the heretic's reach (spells), a rider in the retainer's reach (weapon
   kinds). Or steps that play the turns up to it, if they stay under 8
-  seconds. The battle must never show in the game's flow: check how
-  `battles/` are listed (the debug Quick Battle list, chapters) and keep
-  it out.
+  seconds.
+- **The staged battle is only for guide pictures.** It never shows in the
+  game's flow, and no balance tool plays it. Two ways; pick one:
+  - **a folder of its own**, for example `content/guide_battles/`, loaded
+    into its own table that only the guide pictures read (the loader's
+    check in `crates/content/src/guide_picture.rs`, and `start_on_battle`
+    as `guides/picture.rs` calls it). No other list needs a filter. This
+    looks smaller.
+  - **a new `BattleKind`** (`crates/core/src/campaign.rs`) that the tools
+    leave out. The workflow then asks the tool program for its list instead
+    of reading file names, and the baseline test skips the kind.
 - Rewind: a loop that ends the turn and then opens Rewind, or a staged
   battle that starts with history, whichever the rewind screen allows.
 - The export tips: a picture of a screen other than a battle (the load
@@ -92,12 +112,16 @@ there.
 
 - [ ] Every lesson and tip has a picture, or the design doc says why not.
 - [ ] The staged battle never shows in play.
+- [ ] The Playtest job's battle list is unchanged by this PR.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- Integration: 0469's test plays each new picture; a test that the
-  staged battle isn't listed where players pick battles.
+- Integration: 0469's test plays each new picture, and 1461's region test
+  covers the new rows; a test that the staged battle isn't listed where
+  players pick battles.
+- Unit: the staged battle is not among those that the playtest plan,
+  `shuyi autobalance` and the baseline test offer.
 
 ## Completion notes
 

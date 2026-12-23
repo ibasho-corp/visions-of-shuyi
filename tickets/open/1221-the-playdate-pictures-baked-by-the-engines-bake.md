@@ -18,9 +18,8 @@ completed:
 From the game/engine boundary audit of 2026-11-03. ADR-0085 made the
 Playdate's one-bit pictures at build time with the engine's
 `bitmap::convert`, by a game table: `crates/content/src/playdate_images.rs`
-(265 production lines: `KINDS`, the style methods, `Lift`, `with_rim`,
-`make`, `jobs`), called by `crates/content/build.rs`
-(`convert_pictures`) and by `cargo xtask playdate-images`. The engine's
+(`KINDS`, the style methods, `Lift`, `with_rim`, `make`, `jobs`), called
+by `crates/content/build.rs` (`convert_pictures`) and by `cargo xtask playdate-images`. The engine's
 3007 bake couldn't express it (pin ledger row #190: no scale, styles,
 lift or rim; other ditherers), so the machinery stayed here.
 [engine#2245](https://github.com/ibasho-corp/shuyi-engine/blob/main/tickets/open/2245-the-one-bit-bake-takes-styles-scale-a-lift-and-a-rim.md)
@@ -37,12 +36,22 @@ playdate`): if 1170 is done, its adapter calls this module; move it onto
 same files from the `.meta` data. If not, nothing more to do here:
 1170's adapter starts from the `.meta` data this ticket writes.
 
-**2026-11-26, ticket 0831:** `kind_of` reads a language's copy of a
-picture, `lang/<tag>/files/<path>` (the engine's `localized_path`), as
-of its picture's kind, so the Game Over words' copy is a lettering. The
-engine's bake covers it with no gap (engine#2245): a copy gets its own
-`.meta` beside it (`lang/<tag>/files/title/game_over.png.meta`, which a
-pack may hold), so write one for each copy as for its picture.
+Two kinds are outside `KINDS`:
+
+- **`LETTERING`** (1044): `title/logo.png`, `title/game_over.png` and a
+  language's copy of either (`lang/<tag>/files/title/game_over.png`,
+  0831). The game's own `lettering()` makes them: solid blocks, white
+  letters, a black shadow and rim, not dithered. engine#2245 has nothing
+  that makes a lettering, so **letterings stay the game's**. With
+  conversion turned off instead, a PNG stays a PNG and the Playdate draws
+  a gray box where the logo or the Game Over words were.
+- **`MARK`** (0470): `images/kill_mark.png`, at its own size in style A.
+  This is plain settings and becomes `.meta` data.
+
+A language's copy of any picture is made as its picture is (`copy_of`).
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+letterings stay on the game's path and the kill mark gets its settings.
 
 ## Nick input
 
@@ -54,11 +63,17 @@ byte for byte the same (below), so nothing on screen can.
 **In:**
 - Move the pin past engine#2245 (`engine-change` skill §7, with its
   `engine-pin` ledger row), unless an open `engine-pin` PR has.
-- `KINDS` and `NOT_BACKDROPS` as `.meta` data: `_folder.meta` in
+- `KINDS` and `MARK` as `.meta` data: `_folder.meta` in
   `assets/portraits`, `battlers`, `battlebacks` and `title`, and
-  `(convert: ())` in `title/logo.png.meta` and `title/game_over.png.meta`.
-- `playdate_images.rs` keeps only what reads game data: the battler
-  sidecars' scale (doubled), `jobs`, `touched_up`/`touch_ups`.
+  `assets/images/kill_mark.png.meta`. The letterings get none.
+- `playdate_images.rs` keeps what reads game data (the battler sidecars'
+  scale, doubled; `jobs`; `touched_up`/`touch_ups`) and the letterings:
+  `lettering`, `LETTERINGS`, `LETTER_BLOCK`, `SHADOW_BELOW` and
+  `copy_of`.
+- A `Job` holds either a `ConvertSettings` or a lettering. Whether a path
+  is a lettering is asked **before** the `.meta` lookup, because
+  `title/_folder.meta` would match those files too. A language's copy is
+  looked up at its picture's path (`copy_of`), so it needs no `.meta`.
 - `build.rs`, the xtask tool, `bundle.rs`'s and the battle stage's tests
   on the engine's types.
 
@@ -69,10 +84,9 @@ byte for byte the same (below), so nothing on screen can.
   they stay as they are, and `cargo xtask playdate-images`, the tool
   1042 converts with, keeps its command and its output.
 
-**Either order with 1233:** if 1233 is done, its `bundle.rs`/`build.rs`
-row (`docs/engine/boundary.md:165`) says the one-bit pictures move with
-1221: write them as moved; if not, change that row's words here, and
-1233 leaves them.
+When done, change the words of the `bundle.rs`, `build.rs` row of
+`docs/engine/boundary.md`: the one-bit pictures have moved, the
+letterings stay.
 
 ## Implementation steps
 
@@ -86,30 +100,34 @@ row (`docs/engine/boundary.md:165`) says the one-bit pictures move with
    `a-lines`, `levels: 5`), `g` (`levels: 4`); battlers style `a`, `rim:
    2`; battlebacks `scale: (25, 21)`, `lift: Some((scale: 600, floor:
    120))`, style `a` with `stretch: 0`; title `scale: (25, 21)`, style
-   `a` with `curve: 800`.
-4. **Code:** delete `Kind`, `Style`, `style`, `Scale`, the `STYLE_*`,
-   `LINES`, `LIGHTER`, `BACKDROP`, `BATTLE_*`, `SCREEN_WIDE`,
-   `FIGHTER_RIM`, `NOT_BACKDROPS`, `kind_of`, `Lift`, `make`, `with_rim`.
-   `Job` holds a `ConvertSettings` read by `import_settings::nearest`
-   (the private folder first, then `assets/`), its `scale` set from the
-   sidecar for `battlers/`. `build.rs` calls `job.settings.make`; the
-   xtask names style files by `ConvertStyle::name`; `bundle.rs`'s test
-   asks whether a path's settings are on; the stage tests use the
+   `a` with `curve: 800`; the kill mark `scale: (1, 1)`, style `a`.
+4. **Code:** delete `Kind`, `Style`, `style`, `Scale`, `KINDS`, `MARK`,
+   `MARKS`, `LETTERING` (the `Kind`), the `STYLE_*`, `LINES`, `LIGHTER`,
+   `BACKDROP`, `BATTLE_BACKDROP`, `BATTLE_LIFT`, `SCREEN_WIDE`,
+   `FIGHTER_RIM`, `kind_of`, `Lift`, `make`, `with_rim`. A `Job`'s
+   settings are read by `import_settings::nearest` (the private folder
+   first, then `assets/`), its `scale` set from the sidecar for
+   `battlers/`. `build.rs` calls `settings.make` or `lettering`; the
+   `playdate-images` tool names style files by `ConvertStyle::name` (a
+   lettering's is `a`, as now); `bundle.rs`'s test asks whether a path's
+   settings are on **or it is a lettering**; the stage tests use the
    engine's `with_rim` and the battlers' `rim`.
 5. **Compare** the SHA-256 lists: identical. Add a dated note to
    ADR-0085 that the machinery is the engine's (engine#2245).
 6. **Measure** with `cargo xtask code-lines`.
 
-Expected size: about 170 production lines removed, about 30 added, and
-about 45 lines of `.meta` data; about 100 test lines removed.
+Expected size: about 140 production lines removed (the lettering code
+stays), about 40 added, and about 50 lines of `.meta` data; about 100
+test lines removed.
 
 ## Acceptance criteria
 
 - [ ] `shuyi-engine.rev` is at or past the commit that closed engine#2245.
 - [ ] The before and after SHA-256 lists of step 2 are identical (public
       pictures always; the bought ones when checked out); the
-      Completion notes give the file count and the list's own hash.
-- [ ] `grep -n "fn with_rim\|struct Lift\|KINDS" crates/content/src`
+      Completion notes give the file count and the list's own hash. The
+      list has the logo, the Game Over words and the kill mark.
+- [ ] `grep -rn "fn with_rim\|struct Lift\|KINDS" crates/content/src`
       finds nothing.
 - [ ] `crates/content/src/formats/tests.rs` lists the `convert` section.
 - [ ] All gates in the `run-gates` skill pass, including the CI
@@ -118,7 +136,8 @@ about 45 lines of `.meta` data; about 100 test lines removed.
 ## Tests required
 
 - Unit: `jobs` (a battler's scale from its sidecar, a portrait's four
-  styles in order, the logo off), touch-ups as now.
+  styles in order, the kill mark at its own size; the logo and a
+  language's Game Over copy are letterings), touch-ups as now.
 - Integration: the Playdate table test in `bundle.rs`; the stage tests.
 
 ## Completion notes

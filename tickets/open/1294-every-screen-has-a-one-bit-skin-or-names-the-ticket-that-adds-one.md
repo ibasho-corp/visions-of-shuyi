@@ -23,24 +23,32 @@ lands with a glyph skin only, and the one-bit gap shows up weeks later
 as a catch-up ticket (1046, 1058, 1060, 1062, 1067, 1069, 1075, 1076).
 About one catch-up PR follows every two or three PC visual PRs.
 
-Re-counted on `main` (`adb04590`) for this ticket: 21 screen modules under
-`crates/ui/src/screens/` (`actions.rs`, `files/` and `playdate/` are
-shared helpers and the one-bit kit). They hold 24 `impl Screen<Shuyi>
-for` types; options, key bindings and the layout picker have none,
-since each returns one of the engine's ready-made screens from a
-`screen()`, `first()` or `change()` function.
-11 draw on the Playdate through a `Skins` (ADR-0091) or the skin set:
-battle (with rewind and the shop), dialogue, familiarity (mode select's
-skins), key bindings, lead select, mode select, options, profile,
-title, town (the battle shop's skin) and the world map. 10 have no
-one-bit skin: camp, class change, credits, game over (and To be
-continued), layout picker, preparations, results, save, save import
-and the voices question. The sweep's "12 of 20" counted folders.
+Counted on `main` on 2026-12-22: 24 screen modules under
+`crates/ui/src/screens/`. (`actions.rs`, `backdrop.rs`, `files`, `playdate`
+and `shop.rs` hold no screen: shared helpers, the one-bit kit and the shop
+flow three screens share.) They hold 27 `impl Screen<Shuyi> for` types;
+options, key bindings and the layout picker have none, since each returns
+one of the engine's ready-made screens from a `screen()`, `first()` or
+`change()` function.
 
-Of those 10, 1046 covers preparations, results, game over, save and
-credits, and 1067 covers camp and class change. Save import is never
-offered on the Playdate (`ImportScreen::can_open`). The layout picker
-and the voices question have no ticket.
+12 draw on the Playdate through a `Skins` (ADR-0091) or the skin set:
+battle (with rewind, the guides and its shop), chapter card, dialogue,
+familiarity (mode select's skins), key bindings, lead select, mode select,
+options, profile, title, town and the world map. The other 12 have no
+one-bit skin:
+
+- **1046:** results, game over (with To be continued and the demo's end),
+  save (the prompt and the slot picker), credits, and the three other
+  screens that share the save prompt's painter (`paint_prompt`): the
+  element question, the voices question and the language list.
+- **1746:** Preparations, its Shop tab included.
+- **1067:** camp and class change.
+- **Save import** is never offered on the Playdate
+  (`ImportScreen::can_open`).
+- **The layout picker** has no ticket.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+the counts and the tickets each screen waits for are today's.
 
 Related: ADR-0038 (graphics are a skin), ADR-0054 (view and skin),
 ADR-0083 (the skin set), ADR-0091 (the Playdate's screen skins), 1077
@@ -60,7 +68,7 @@ None. Tooling and a test; nothing the player sees changes.
 
 **In:**
 - A table in `crates/ui/src/screens/looks.rs`: one row per screen
-  module under `crates/ui/src/screens/` (21 today), listing the
+  module under `crates/ui/src/screens/` (24 today), listing the
   module's `impl Screen<Shuyi> for` types (none for the three engine
   screens), with three columns:
   - `glyph`: `Own` (the game's `glyph.rs`) or `Engine` (the engine's
@@ -76,7 +84,7 @@ None. Tooling and a test; nothing the player sees changes.
 - A dated note in ADR-0091 saying a new screen adds its row.
 
 **Out (do not do):**
-- Painting any one-bit skin. 1046 and 1067 own theirs.
+- Painting any one-bit skin. 1046, 1067 and 1746 own theirs.
 - Deciding which screens the Playdate shows. `NotOnPlaydate` only
   records what the code already does; it never becomes a way to skip
   a skin.
@@ -96,27 +104,27 @@ docs, and the ticket move: under 300 changed lines.
    differ (game over and To be continued, save prompt and slot picker),
    they share the row's values. Declare the module in `screens/mod.rs`.
 2. Fill the rows from the code on `main`. Today's one-bit values:
-   - `Own` or `Shared`: the 11 screens in Context (their modules' extra
+   - `Own` or `Shared`: the 12 screens in Context (their modules' extra
      types, such as `RewindScreen`, `ShopScreen` and `GuidesScreen`, go
      in the row's `types`).
-   - `Pending("1046")`: preparations, results, game over, To be
-     continued, save prompt and slot picker, credits.
+   - `Pending("1046")`: results, game over (with To be continued and the
+     demo's end), save (prompt and slot picker), credits, element question,
+     voices question, language list.
+   - `Pending("1746")`: preparations.
    - `Pending("1067")`: camp, class change.
    - `NotOnPlaydate("ImportScreen::can_open")`: save import.
    - Layout picker: `NotOnPlaydate` only if the code never opens it
      without a keyboard (ADR-0091 §6 leaves `Layout` out of Options;
-     check the first-launch path too). If it can open, file a ticket
-     with `write-ticket` and name it.
-   - Voices question: `Pending("1048")` if 1048's scope shows the
-     question on the device; if not, file a ticket and name it. Whether
-     the Playdate asks it at all follows the voice decisions already in
-     `docs/design/`; if they don't say, write the ticket's question as
-     open for Nick, never decided here.
+     check the first-launch path too: `game.rs` pushes it behind
+     `Keyboard::Present` and from the first-key hook). If it can open, file
+     a ticket with `write-ticket` and name it.
+   - A ticket done by then: its screens are `Own` or `Shared`.
 3. Test `every_screen_has_a_looks_row` (in `crates/ui/src/screens/looks.rs`'s
    tests, reading the sources with `CARGO_MANIFEST_DIR`): every screen
-   module under `src/screens/` (all but `mod.rs`, `actions.rs`, `files`
-   and `playdate`) has exactly one row; every `impl Screen<Shuyi> for X`
-   is in its own module's `types`; and no row names a module or type
+   module under `src/screens/` (all but `mod.rs` and the helpers
+   `actions.rs`, `backdrop.rs`, `files`, `playdate` and `shop.rs`) has
+   exactly one row; every `impl Screen<Shuyi> for X` is in its own module's
+   `types`; and no row names a module or type
    that is gone. A new module that returns an engine screen gets a row
    too, so the test doesn't rely on the `impl`.
 4. Test `one_bit_rows_match_the_code`:
@@ -137,8 +145,8 @@ docs, and the ticket move: under 300 changed lines.
 ## Acceptance criteria
 
 - [ ] `SCREEN_LOOKS` has one row per screen module on `main`, with the
-      values in step 2 (or the tickets filed for the layout picker and
-      the voices question, named in the completion notes).
+      values in step 2 (and a ticket filed for the layout picker if it can
+      open without a keyboard, named in the completion notes).
 - [ ] Deleting the Playdate painter from `mode_select`'s `SKINS` (tried,
       noted) or adding a screen module or type with no row fails a test that says
       what to do.

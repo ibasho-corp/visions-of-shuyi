@@ -31,9 +31,11 @@ Load Game's export already tells the player, with the game's own words and keys 
 
 This matters for the Windows demo (`ITCH_DEMO_DESKTOP_PROJECT`, `docs/releasing.md`, *The demo's itch.io pages*, ticket 0915). The writer trial (0766) uses the web demo only (Nick, 2026-11-14), so this doesn't block the trial. It should land before a Windows demo key is handed out. Found by the demo audit of 2026-11-19.
 
+Amended 2026-12-22 (full audit): the order with 1415, and pictures in the picture look only ([report](../../docs/research/2026-12-22-full-audit.md)).
+
 ## Nick input
 
-**Decision**, asked before building with the `ask-nick` skill. Show each option as a `cargo shuyi frame-png` mockup in both looks (glyphs and pictures). No real map: reuse the title. Then record the answer in `docs/design/demo.md` with his words.
+**Decision**, asked before building with the `ask-nick` skill. Show each option as a `cargo shuyi frame-png` mockup in the picture look (`docs/design/look-and-feel.md`, *Which look the game is*). No real map: reuse the title. Then record the answer in `docs/design/demo.md` with his words.
 
 *In the Windows demo, after you pick* Yes *on "Export save?", how do you learn where the file went, or that it couldn't be written?*
 
@@ -50,7 +52,7 @@ Whichever he picks, the line shows on the desktop when the file was written or f
 - The `ask-nick` question above with mockups, and its answer in `docs/design/demo.md`.
 - The demo's *Yes* keeps the file it offered (an `ExportNotice`, as `ProfileScreen` and `SlotPickerScreen` do). `save_files::hear` hands the platform's answer to the screen of Nick's option.
 - That screen's view carries the notice. Its skin paints it in the look Nick picked, with Load Game's existing text keys. For options 1 and 2 the open-folder hint and action work as on Load Game.
-- A Harness test and `frame-png` pictures in the PR.
+- A Harness test and `frame-png` pictures, linked from the PR.
 
 **Out (do not do):**
 - New words for the line. Reuse `save_files.written` and `save_files.failed`, unless Nick's own option (4) asks for others.
@@ -58,6 +60,7 @@ Whichever he picks, the line shows on the desktop when the file was written or f
 - The web demo's download behavior beyond what Nick's answer says.
 - The package, README and voice checks: 0929.
 - Hosting or pushing the demo (0915's workflow).
+- Moving the export code to the engine: **1415**'s, which deletes the game's `ExportNotice`. Either order: if 1415 is done, use the engine's export notice in place of `ExportNotice` below; if not, use the game's and add the demo's screen to 1415's list of callers.
 
 ## Implementation steps
 
@@ -83,7 +86,7 @@ Whichever he picks, the line shows on the desktop when the file was written or f
    - `hear` routes to it.
 5. **Option 3:** a notice in the title's view with a time it was shown, painted by the skin and faded by the time alone (`shuyi-animate`). The rules never hold the time.
 6. Follow ADR-0054: the screen's logic builds the view, the skin paints it, and tests read the view. Keys only through the player's keymap (`keyboard-input` skill): the hint names `{WorldFind}`, never a key.
-7. Pictures with `cargo shuyi frame-png` of the chosen screen after a written export and after a failed one, in both looks. Crop them to the panel and put them in the PR.
+7. Pictures with `cargo shuyi frame-png` of the chosen screen after a written export and after a failed one, in the picture look. Crop them to the panel, put them in the private repository's `pictures/pr/0930/` and link them from the PR (ADR-0146).
 
 ## Acceptance criteria
 
@@ -93,14 +96,16 @@ Whichever he picks, the line shows on the desktop when the file was written or f
 - [ ] On the web (`Downloaded`), the view shows what Nick's answer says (by default, no new line).
 - [ ] For options 1 and 2, the view's help names the open-folder action, and taking it asks the platform to open the exports folder (the Harness records the request, as Load Game's tests do).
 - [ ] 0914's existing demo tests still pass: *No* returns to the title with no file and no line; the full game still asks "Save your progress?" after Chapter 1.
-- [ ] `frame-png` pictures of the written and failed cases, in both looks, are in the PR.
+- [ ] `frame-png` pictures of the written and failed cases, in the picture look, are in the private repository's `pictures/pr/0930/` and linked from the PR, never in this one.
+- [ ] Both skins paint the line: a glyph text snapshot, and a test of the picture look.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
 - Unit: `ExportNotice` on the chosen screen (offered, heard, cleared), as `save_files/tests.rs` covers it.
 - Integration: the Harness play of the demo's end with `Written`, `Failed` and `Downloaded` answers (`crates/ui/tests/it/demo.rs`).
-- Pictures: `cargo shuyi frame-png` of the line in both looks, in the PR. A text snapshot of the look only if the screen already has snapshot tests.
+- Pictures: `cargo shuyi frame-png` of the line in the picture look, in the private repository.
+- Snapshot: a glyph text snapshot of the screen with the line, and a test that the picture skin paints it.
 
 ## Completion notes
 

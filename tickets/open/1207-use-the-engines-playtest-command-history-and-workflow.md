@@ -1,264 +1,210 @@
 ---
 id: "1207"
-title: "Use the engine's playtest command history and workflow"
+title: "The engine's playtest command plays the three personas, the baseline in both modes, the checks and the summary"
 type: feature
 milestone: "Engine: carve"
 model: sonnet-5 / gpt-6.1-terra
 effort: high
 status: todo
-blocked_by: ["1180", "1404", "engine#2532", "engine#2533", "engine#2021"]
+blocked_by: ["1180", "engine#2532", "engine#2533", "engine#2021"]
 nick_input: none
 completed:
 ---
 
-# 1207 — Use the engine's playtest command, history and workflow
+# 1207 — The engine's playtest command plays the three personas, the baseline in both modes, the checks and the summary
 
 ## Context
 
-This is the command/workflow half of 1180, split by the 2026-11-01 PR
-review before implementation. 1180 moves weighted personas, targets,
-threats and candidate order onto the engine, preserving the game's
-semantic hooks and seeded behavior. It leaves the old xtask command
-working so this ticket has a baseline to compare with.
-
-Engine 2532 already owns playtest plans, entrant groups, threads, defaults,
-timing and reports; 2533 owns summaries and history; 2021 owns the reusable
-workflow. All three shipped before the game's 2026-10-25 engine pin move
-to `b4591a81`, and the current pin has passed them. The game still copies
-those responsibilities in `crates/tools/src/playtest.rs` (664 lines) and
-its tests (641 lines), plus a workflow loop. This ticket removes those
-copies, as the original 1180 required
+The bots' balance runs are played by the game's own command
+(`cargo xtask playtest <battle>`, `crates/tools/src/playtest.rs`), which
+copies what the engine's `cargo shuyi playtest` already does: options,
+threads, timing, history and the report
 ([ADR-0095](../../docs/adr/0095-playtest-personas-plan-their-turn-and-score-what-a-player-sees.md)).
+The engine's command runs on this game too, but its plan
+(`plays::plan`, `crates/tools/src/game_tools/plays.rs`, ticket 1240) has
+one entrant, the `baseline` bot in Classic, and no checks or summary.
 
-2026-11-17 friction sweep ([report](../../docs/research/friction-2026-11-17.md),
-bucket B5 with 1180, 0173, 1170, 0182 and 1294): the copy keeps
-growing. `playtest.rs` is now 747 lines and its tests 733;
-`playtest.yml` is 251 (it was 94). Order: 1180, then this.
-Nick chose on 2026-11-18 to land 0173 as built (PR #747) rather than
-wait for this ticket, so its levers, report reuse and seed-range split
-are on `main` already, on the game's workflow: this ticket carries them
-over to the engine's workflow rather than building them.
+This ticket grows that plan until it gives the same tries and verdicts as
+the old command. The old command and the Playtest workflow stay as they
+are. **1747** then moves the workflow onto the engine's command and
+deletes `playtest.rs` (1,203 lines), `playtest/sure.rs` (178) and
+`playtest/tests.rs` (1,112).
 
-**The hook chain** (2026-11-16, either order): if 1276 (the grinder bot) lands first, carry its grinder entrants and margin over from `crates/tools/src/playtest.rs`.
+What is there to build on: 1180's personas and targets are the engine's
+types; `trpg_bots::BattleEntrant` plays one; `Targets::checks_of(tier,
+kind, hold, names)` gives a battle's checks; `Trpg::playtest_stages`
+lists every battle and `playtest_defaults` is 100 tries, seed 1, 60
+turns (`crates/tools/src/game_tools.rs`).
 
-**2026-12-03, ticket 0537:** `crates/tools/src/playtest.rs` now plays the
-tries from one shared queue, the persona that thinks most first
-(`work_order`, an `AtomicUsize` over the list), defaults `--threads` to
-five sixths of the cores (`default_threads`, from 0537's threads table)
-and has `--until-sure` (`playtest/sure.rs`: a 99% Wilson interval every
-10 tries from 20 on, the stop the same on any thread count; the report's
-`stopped at 40 of 100 (sure: outside)`, `Played::stopped` in the JSON).
-The engine's playtest runner (engine#2532) carries all three over,
-through the `engine-change` skill with Nick's OK, or this ticket keeps
-them on the game's side.
-
-**2026-11-27, ticket 1395:** `crates/tools/src/playtest.rs`'s import of the
-playtest runner moved from `shuyi_core::bots::playtest` to the engine's
-prelude, `shuyi_platform::prelude::test` (the same items). A `use` line
-only: engine#2532 needs no change for it.
-
-**2026-12-11, ticket 1180:** a persona is now the engine's
-`shuyi_core::Persona<PersonaGame>` (its mode in `game`, its weights a map
-by feature name), which isn't `Copy`: `crates/tools/src/playtest.rs`
-clones it into `BattleEntrant::persona`. `targets.ron` is the engine's
-`Targets<Difficulty>` (kinds `skirmish` and `hold`, the old `faster` as
-a `medians` entry), read by the game's `Targets::from_ron`. A clone and
-a type only: engine#2532 needs no change for it. What 1180 leaves for
-this ticket: the command, its history and summary lines, the workflow
-and the xtask wrapper, all unchanged by 1180.
-
-2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): `.github/playtest-inputs.sh` hashes all of `crates/core`, `crates/content` and `crates/bots`, test files included, so a test-only push misses the report cache and replays every battle. Four test-only commits did in the window (c64767df, 2a71e160, f36de35e, 6704db1e), roughly 250 job-minutes. `playtest-levers.sh` already skips `*/tests/*`, `*/tests.rs` and `*_tests.rs` (its line 71). When this ticket rewrites the hash's file list, leave those out too. A few lines; the plan stays within its 2,000.
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): split in two.
+This half needs neither the engine's `--merge` (engine#3447) nor 1404,
+so it can start now.
 
 ## Nick input
 
-None. Reports and seeded results are verified against the existing
-command, not by a new gameplay sign-off.
+No design question: the results are compared with the old command's, try by
+try. The engine steps below (its shared queue, and an early stop if
+`--until-sure` is kept) need his OK before anyone files or builds them: ask
+once, and finish this ticket without waiting for the answer.
 
 ## Scope
 
 **In:**
-- `Trpg::playtest_plan` in `crates/tools/src/game_tools.rs`, reusing its
-  existing `playtest_stages` and `playtest_defaults` (100 tries, seed 1,
-  turn cap 60). Stage ids are the battles in `assets/battles/`; build a
-  `BattleStage` from that battle's player slots and the same lead/army
-  initialization the old command uses.
-- Entrants `baseline`, `casual`, `normal`, `hardcore`, with modes as their
-  labels; `all` means the three personas, default entrant is `baseline`.
-  The baseline's `--mode classic|casual` remains a game option; personas
-  keep their own modes. Use 1180's `BattleEntrant` and targets' checks
-  for the stage's difficulty.
-- Declare the old report lines as engine summary items over the same
-  named measures: won, deaths in Classic or retreats in Casual per try,
-  most fallen unit, items median/max and turns median, and 0527's units
-  table (a line per player unit at the start, `Record::units`: its
-  level, `can hurt h/n`, the medians of `dealt`, `kills` and `levels`,
-  its share of the army's EXP and its flags, `trpg_bots::flags`). The engine
-  supplies seconds per try, `was ...`, previous date/commit, history,
-  report serialization, `--brief`, groups and threads.
-- Delete the old `crates/tools/src/playtest.rs` and its generic wrapper
-  tests, the module/dispatch/help in `main.rs`, and the old command's
-  direct CLI tests there. Retain game-specific construction and semantic
-  regression coverage through the new plan and `crates/xtask/tests/cli.rs`.
-  Do not relocate a runner, worker pool, history reader or formatter.
-  `playtest::stage` (the `BattleStage` builder, about 20 lines) is the
-  exception: `game_tools/plays.rs` calls it for `bots` and `replay`, so
-  it moves beside the plan rather than going with the file.
-- `.github/workflows/playtest.yml` calls the engine's reusable workflow
-  pinned to `shuyi-engine.rev`, with the game's lever script
-  `bash .github/playtest-levers.sh`, required macroquad system packages,
-  release tool build and `cargo shuyi playtest --every-stage --entrant
-  all --brief`. Missing plans are errors, not `allow-no-plan` successes.
-  Preserve 0514's lever filtering and 0515's concurrency: each push runs
-  to completion; a newer PR commit may cancel its previous run.
-  Preserve what 0172 and 0174 added, if done: the lever expansion from
-  the `assets-private.rev` pins (0172; if not done, whichever lands
-  second merges the other's lever-script lines); the draft skip and
-  `ready_for_review` (0174).
-- **From 0173 (done, PR #747):** keep `.github/playtest-levers.sh`
-  (the narrower code levers, the comment/test-only stripping) and its
-  unix-only test `playtest_levers_skip_comments_tests_and_presentation`;
-  `.github/playtest-inputs.sh` and the report reuse in `detect` (the
-  cache, and the merged PR's run on `main`); and the seed-range split
-  of `SPLIT_BATTLES` with its `merge` job. Rewrite the hash's file list
-  against the plan's paths, not the deleted
-  `crates/tools/src/playtest.rs`, leaving out test files (`*/tests/*`,
-  `*/tests.rs`, `*_tests.rs`, as `playtest-levers.sh` does; `testkit.rs`
-  too only if nothing outside tests compiles it), and put `--merge` (today in that file)
-  where the engine's playtest command can join parts, or ask the engine
-  for it.
-  Preserve 0530's split too: one job per battle (all its personas in
-  one run) and a job that gathers their summaries, since one job
-  playing every stage in turn runs out of time. If the engine's
-  reusable workflow can't split by stage, that is an engine ticket
-  first (the 2026-11-17 sweep found it can't yet, a per-battle matrix;
-  ask Nick before filing it, the `engine-change` skill).
-- Replace the deleted wrapper's path in `.github/playtest-levers.sh`
-  with the plan's new paths. Ensure `engine-pin` moves the reusable
-  workflow's engine SHA with the dependency pin, using its existing
-  pin-update mechanism and regression tests.
-- Update `docs/playtesting.md`, ADR-0095's ownership notes,
-  `docs/engine/boundary.md`, command references and this ticket's
-  friction row. Keep 1180's before/after counts to verify the original
-  combined reduction across `trpg-bots` and `xtask`.
+- **The stage.** `playtest::stage` (the `BattleStage` builder: a
+  battle's `bots_army`, the armies the chapters before it leave, or fresh
+  characters) moves to `game_tools/plays.rs` or a module beside it, with
+  what its other callers import from `playtest.rs`: `LEAD_NAME`, `army`,
+  `PERSONAS_FILE` and `TARGETS_FILE` (`bot_wins.rs`,
+  `game_tools/balance.rs`). `army` returns `Army`, so `Army`, `ArmyLine`
+  and `mean_levels` go with it. The old command calls it there. The personas
+  and targets are read from under the repository's root, as
+  `balance::plan` reads them.
+- **The new home is a balance lever.** Add the file that now holds
+  `stage` to `.github/playtest-levers.sh` and
+  `.github/playtest-inputs.sh`, beside `crates/tools/src/playtest.rs`.
+  Without that, an edit to the armies would play nothing and reuse old
+  reports.
+- **The entrants.** The three personas (`casual`, `normal`, `hardcore`,
+  each in its own mode, which is its label) from `personas.ron`, and the
+  baseline in both modes, as two entrants: `baseline` (Classic) and
+  `baseline-casual`. Two entrants rather than a `--mode` option, because
+  a game's options are one list shared with `frame-png`. The group `all`
+  is the three personas; `default_entrants` is `baseline`.
+- **The checks:** `Targets::checks_of` with the battle's difficulty, kind
+  and `is_hold`, given the names that play.
+- **The summary items** (`Summary`), in each entrant's order: won; deaths
+  per try 0, 1, 2, 3+ (Classic) or retreats (Casual); the unit that fell
+  most (`Summary::most("fell ")`, skipping the suffix `" turn"`); items
+  median and max; turns median. The engine adds seconds per try,
+  `was ...` and the previous run.
+- **The army line and the units table.** The title is one line (the
+  engine's workflow finds a stage's block by it): the battle, its tier
+  and where the army comes from (`campaign after ch01, 24 lines`). A
+  unit's medians (damage dealt, kills, levels) can be `Summary::Median`
+  items labeled with its name. Its share of the army's EXP, its flags
+  (`trpg_bots::flags`) and the full army lines can't be said by a
+  `Summary` or a one-line title. Build them as a function of the stage
+  and an entrant's tries that both commands can call, move the old
+  command onto it, and record what the engine's report still can't
+  print (*For 1747*).
+- **The play record.** Move `PlayRecord` and the battle's id into
+  `trpg-bots`, so `BattleEntrant` writes its own record, and drop the
+  `Recorded` wrapper, which forwards four methods only to add it.
+- **Decide `--until-sure`** (`playtest/sure.rs`: a persona stops once its
+  share of successes is clearly inside or outside its band). The engine's
+  command has no such stop. Either it is kept, which needs an engine
+  change (Nick's OK first, the `engine-change` skill): *stop an entrant's
+  tries early once its check is clear, the same stop on any thread
+  count*; or it is dropped with its section of `docs/playtesting.md`.
+  Look for real uses first (`docs/playtesting.md`, *Trying a variant
+  cheaply*). Write the choice and the reason in 1747.
 
-**Out (do not do):**
-- 1180's bot/helper migration, which is needed first. No persona tuning,
-  new bands/floors, success rules or measure names.
-- Training a bot (0507), human calibration (0508), campaign play (0512)
-  or the modkit (1021), beyond adapting an already-shipped consumer to
-  the same report. Their own feature work remains theirs.
-- Reimplementing shipped engine APIs, a new engine feature, or a ticket
-  only to move the engine pin.
+**Out (do not do), all 1747's:**
+- `.github/workflows/playtest.yml`, `--merge` and joining split battles.
+- Deleting `playtest.rs`, `sure.rs`, their tests, the dispatch and the
+  help text in `main.rs`.
 
-**From 1240 (done):** `Trpg::playtest_plan` exists (`plays::plan` in
-`crates/tools/src/game_tools/plays.rs`) with the plain `baseline` run in
-Classic, no checks, and its play record written by the `Recorded`
-entrant's `record`: grow that plan with the stages, personas, checks and
-summary here, keeping its record. The `Recorded` wrapper forwards four
-methods only to add the record (friction log, 2026-11-07): when the plan
-grows, write the record from `trpg_bots::BattleEntrant` itself (its
-battle and `PlayRecord` moved into `trpg-bots`) and drop the wrapper.
+**Also out:** tuning a persona, a band or a floor; new measures; training
+a bot (0507), human calibration (0508), campaign play (0512, 1744).
 
-**Either order with 0507, 0508, 0512 and 1021:** if one is done, migrate
-its command/report use to `cargo shuyi playtest` here, preserving its
-output (`playtest-compare` still reads personas through 1180's engine
-`Persona`); if not, update its ticket to use the engine command when it
-lands. 1180 independently owns the shared bot-type adaptation. 0509's
-autobalance already shipped: preserve its report and plan integration;
-do not resurrect its deleted private search command.
+**Either order with 1276** (the grinder bot): if it is done, its entrants
+and margin join the plan; if not, 1276 adds them to the plan.
 
-**Either order with 0520:** if it is done, reuse its shared campaign-army
-provider for the plan/stage adapter and preserve its carried levels,
-resources, pack setup and Chapter 2 reports. If not, retain the existing
-starting-army behavior here and leave 0520 the active plan/provider paths
-and engine command syntax. Do not restore a fresh-army setup over 0520's
-correction or make that balance correction wait for this cleanup.
+**Either order with 1624:** it speeds up the bots and gives the same
+picks; if both are open, compare on one commit.
 
-**Either order with 1233:** if 1233 is done, its xtask `playtest` row
-(`docs/engine/boundary.md:270`) says "moves with 1207": write it as
-moved with the rest of this ticket's `boundary.md` change; if not,
-change that row here, and 1233 leaves it.
+**The engine's thread pool** (not needed to finish this ticket, needed
+before 1747 deletes the game's queue). The engine CLI's `run_until`
+(`crates/cli/src/pool.rs`) deals tries out by a fixed stride: thread `w`
+takes items `w`, `w + threads`, and so on. The list goes seed by seed, each
+persona in turn, so with 3 personas on 24 threads (Nick's PC) each thread
+plays only one persona, and most sit idle while the slowest finishes.
+Simulated from 0537's times per try, 100 tries each take 105 s that way and
+50 s from one queue; that is not a timed run. The fix needs an engine change
+(Nick's OK first, the `engine-change` skill): **the pool's threads take the
+next item from a shared queue, the answers still in the list's order**.
+Optional in the same change: the slowest entrant's tries first, and a
+default of five sixths of the cores (0537's). It also speeds up
+`autobalance` and the MCP playtest, which use the same pool. Ask him in this
+ticket. Until it is in the pin, the game keeps its own queue
+(`crates/tools/src/playtest.rs`), which this ticket leaves alone.
+
+## For 1747
+
+Before finishing, fill in 1747's *From 1207* paragraph:
+- the `--until-sure` decision;
+- which lines of the old report the engine can't print, and the generic
+  engine feature that would (*a plan adds a block of text of its own
+  under an entrant, made from its tries*; Nick's OK first);
+- how the engine's default threads and try order compare with the old
+  command's (five sixths of the cores, the slowest persona's tries
+  first), with the times of one battle, and whether the engine's shared
+  queue (above) is in the pin: until it is, 1747 doesn't delete the game's;
+- the comparison's numbers, as its baseline.
 
 ## Implementation steps
 
-1. Before changes, save the old command's Chapter 1 persona and baseline
-   reports (20 tries, seed 1, turn cap 60) outside the repository. Include
-   both baseline modes and representative test battles. Keep per-try
-   measures, checks/verdicts and displayed summary numbers; timing is
-   recorded but cannot be compared for exact equality.
-2. Read the engine's current `GameTools::playtest_plan`, `PlaytestPlan`,
-   `Summary` and reusable workflow contract. Implement the small plan
-   adapter from the game's existing `BattleStage`, entrants and targets.
-3. Run matching `cargo shuyi playtest --stage <id> --entrant all --tries
-   20 --seed 1 --turns 60 --report <file>` and baseline cases. Compare
-   normalized per-try measures and verdicts, not JSON formatting. Find
-   any behavior difference; do not retune the personas to conceal it.
-4. Remove the old wrapper and replace direct CLI coverage with tests of
-   the engine command via the game's tool program; retain only tests of
-   game-owned semantics and adapters in the game.
-5. Replace the workflow loop, preserve lever/concurrency behavior and pin
-   updates, then update docs and consumer references. Exercise the
-   reusable workflow on this PR and record its run.
-6. Measure production lines and PR size, write the friction row and
-   completion evidence, and run the gates including
-   `cargo xtask ticket-lint --check-engine`.
+1. Save the old command's `--json` for `ch01`, one later chapter battle,
+   one skirmish and one battle with a `bots_army`: `--bot all`, and the
+   baseline with `--mode classic` and `--mode casual`; 20 tries, seed 1,
+   turn cap 60, outside the repository.
+2. Move `stage`, and add its file to the two scripts and to the lever
+   test (`playtest_levers_skip_comments_tests_and_presentation`,
+   `crates/xtask/src/main.rs`).
+3. Grow the plan: entrants, group, default, checks, summary, title.
+4. Run `cargo shuyi playtest --stage <id> --entrant all --tries 20
+   --seed 1 --turns 60 --report <file>`, and the two baselines. That alias
+   builds in debug, where a try takes 8 to 10 times as long (0537): run
+   `cargo run --release -p trpg-tools -- shuyi playtest ...` instead. Compare
+   each try's measures and each check's verdict, not the JSON's shape.
+   A difference is a bug in the plan: find it, never retune a persona.
+5. Move `PlayRecord`; drop `Recorded`. Records written before still
+   replay (`VERSION` stays 1).
+6. Update `docs/playtesting.md` (the engine's command beside the old
+   one), ADR-0095's note on who owns what, `docs/engine/boundary.md`'s
+   `playtest` row ("the plan is done; the command and workflow move with
+   1747") and the `engine-friction` markers naming 1207 in `playtest.rs`,
+   which become 1747's.
 
-**Expected size:** about 80–100 new production lines for the plan and
-about 2,050 deleted wrapper/test lines (measured on 2026-11-28: `playtest.rs` 1,063 and
-`playtest/tests.rs` 988; 1,305 when written, 1,480 later), plus a small replacement workflow,
-focused CLI tests, dispatch removal, docs and the ticket move. Plan about
-1,950–2,000 total changed lines, including deletions and tests, rather
-than counting added production lines alone. Re-estimate before coding;
-if the full diff no longer fits, split a standalone piece without
-dropping any acceptance requirement (ADR-0101). Carrying 0173's
-levers, reuse and split over is mostly moving lines, not writing them.
+**Expected size:** about 150 production lines added and 170 moved (a moved
+line counts twice), about 200 lines of tests; with docs, under 1,000
+changed lines. Measure
+`trpg-bots` plus `trpg-tools` with `cargo xtask code-lines`.
 
 ## Acceptance criteria
 
-- [ ] The pin is past the three named engine tickets and the plan runs;
-      `cargo xtask ticket-lint --check-engine` passes.
-- [ ] `crates/tools/src/playtest.rs` and its wrapper tests are gone;
-      `cargo xtask playtest` reports unknown command or xtask usage.
-- [ ] New-command persona and baseline runs on the same seeds give the
-      old command's per-try measures and check verdicts, including both
-      baseline modes; no persona settings or decoded target values change.
-- [ ] Every original summary metric listed in Scope has the same number
-      and mode meaning. Seconds per try is still reported; the second
-      matching run shows `was ...` and previous date/commit from history.
-- [ ] `--threads 1` and the default give the same ordered tries,
-      measures, verdicts and summary values, ignoring only measured
-      wall-clock timing and history timestamp/commit metadata.
-- [ ] `all` selects exactly the three personas, the default is baseline,
-      and an unknown stage/entrant or invalid mode gives a clear error.
-- [ ] The PR's Playtest workflow uses the engine reusable workflow and
-      passes, with every battle's table in its job summary; a missed
-      band is reported and only a floor/tool failure fails the run.
-- [ ] The lever regression tests still skip art/dialogue-only changes
-      and play for the new plan's changes; push runs cannot cancel one
-      another, and the next pin update moves the workflow SHA too.
-- [ ] 0173's levers, report reuse and split still work on the engine's
-      workflow: its lever test passes, a docs-only push reuses from
-      cache, and ch03 still plays in two parts joined into one report.
-- [ ] `playtest-inputs.sh` gives the same hash before and after a change
-      to a `tests.rs` file only (shown in the PR body).
-- [ ] Against 1180's recorded pre-migration baseline, combined
-      `trpg-bots` and `xtask` production lines are down by at least 700,
-      measured with `cargo xtask code-lines`, with no relocated copies.
-- [ ] The friction log has this step's measured row, and completion
-      notes name the engine PRs and link the workflow and comparisons.
+- [ ] For the battles of step 1, each try's measures and each check's
+      verdict are the same from both commands, for the three personas and
+      the baseline in both modes (a table in the completion notes).
+- [ ] The won, deaths or retreats, most fallen, items and turns numbers
+      are the old report's, with the right word for the mode.
+- [ ] `--entrant all` plays exactly the three personas, no `--entrant`
+      plays `baseline`, and an unknown stage or entrant is a clear error.
+- [ ] 1747 says what Nick answered about the engine's shared queue (with
+      the engine change's number if there is one), or that the question is
+      still open.
+- [ ] `--threads 1` and the default give the same tries and verdicts.
+- [ ] `cargo xtask playtest` and the Playtest workflow work as before.
+- [ ] A change to the file that holds `stage` plays the bots (the lever
+      test) and changes `playtest-inputs.sh`'s hash.
+- [ ] A record written before this ticket still replays.
+- [ ] 1747 holds every point of *For 1747*.
+- [ ] The ticket changes no game system, so the GDD stays as it is.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- Integration: the game tool program exposes the plan; the CLI tests
-  invoke `cargo shuyi playtest` on test battles, including modes/groups,
-  bad options, threads and history's second-run comparison.
-- Behavior: preserve `crates/bots/tests/baseline.rs`; keep a small seeded
-  per-try measure/verdict fixture if it runs within a minute.
-- Workflow: lever-script and pin-update regressions, plus the real PR run
-  through the reusable workflow and its complete stage summary.
+- Unit: the plan of a test battle has the entrants, group, default,
+  checks and summary above; the title is one line.
+- Parity: a quick test battle, a few tries, one persona and the baseline
+  in both modes: the plan's measures equal `playtest::play`'s. 1747
+  replaces it when it deletes the old command.
+- Integration: `cargo shuyi playtest` on a test battle in
+  `crates/tools/tests/cli.rs`: the group, a bad stage, a bad entrant, and
+  a second run that shows `was ...`.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: comparisons,
-engine PRs, workflow run, line counts, deviations and friction evidence.)*
+*(Filled in by the session that completes the ticket: the comparison,
+the `--until-sure` decision, line counts, deviations.)*

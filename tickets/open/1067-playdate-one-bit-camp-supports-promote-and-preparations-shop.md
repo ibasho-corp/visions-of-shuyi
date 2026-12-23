@@ -1,18 +1,18 @@
 ---
 id: "1067"
-title: "Playdate: camp, supports, promotion and the Preparations shop in one bit"
+title: "Playdate: camp, supports and promotion in one bit"
 type: feature
 milestone: Post–Chapter 1
 model: sonnet-5 / gpt-6.1-terra
 effort: high
-status: todo
-blocked_by: ["1003", "0606", "0443", "1046", "1073"]
+status: blocked
+blocked_by: ["0606", "1046", "1073"]
 blocks: ["1064"]
 nick_input: none
 completed:
 ---
 
-# 1067 — Playdate: camp, supports, promotion and the Preparations shop
+# 1067 — Playdate: camp, supports and promotion
 
 ## Context
 
@@ -23,28 +23,29 @@ Between Act 1's battles the PC game gets screens Chapter 1 never had:
   menu.
 - **0606**: promote and reclass from the between-battle menu (where it
   lives is 0606's question to Nick).
-- **0443**: the Preparations screen's shop tab.
 
 Nick plays Act 1 on his Playdate in 1064, so each needs a one-bit paint
 (ADR-0054, ADR-0070), at 50 × 15 cells, in 1038's window style, as
-1046 did for Preparations, results, saves and the ending screens. The
+1046 does for results, saves and the ending screens. The
 support and camp conversations themselves play on the dialogue screen
 (1043).
 
 2026-11-17 friction sweep
 ([`docs/research/friction-2026-11-17.md`](../../docs/research/friction-2026-11-17.md),
-bucket B1): three of the four screens have no content yet, so their
-one-bit paints are parked until it exists. `supports.ron` has
+bucket B1): these screens have no content yet, so their one-bit
+paints wait until it exists. `supports.ron` has
 `pairs: []` and `camp.ron` `events: []` (the game skips camp when it
 has nothing, `flow.rs`), and their content is 1073, which waits on the
-writer (0766): 1073 is now in `blocked_by`. No seal is given anywhere in
+writer (0766). No seal is given anywhere in
 Act 1, so the promote screen can't be reached; whether Act 1 promotes is
 asked in 0184 (see 0606). If Nick answers that it doesn't, drop the
 promote and reclass paint from the Scope and 0606 from `blocked_by`.
-The Preparations shop tab has its content today: if 1064 needs it on
-the Playdate before 1073 is done (for example if 0184's answer takes
-1073 off 1064), split the shop paint into its own ticket with
-`write-ticket` and leave this one parked.
+If 0184's writer answer takes 1073 off 1064, this ticket comes off 1064
+and off 0512's `blocked_by` with it.
+
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): Preparations, its
+shop tab included, is 1746's, so it doesn't wait for the writer.
 
 ## Nick input
 
@@ -55,28 +56,28 @@ checklist.
 ## Scope
 
 **In:**
-- One-bit paints for Supports, Camp, the promote / reclass screens and
-  the Preparations shop tab, chosen by `SkinSet`.
+- One-bit paints for Supports, Camp and the promote / reclass screens,
+  chosen by `SkinSet`.
 - "What's new" marks (1003) told apart without colour (`playdate.md`,
   *Telling things apart without colour*).
 - Look tests with the Playdate skin; behaviour tests read the views.
 
 **Out (do not do):**
+- Preparations and its shop tab (1746).
 - The world map, towns and their shop (1066).
 - The conversations' dialogue screen (1043).
 - Any PC change.
 
 ## Implementation steps
 
-1. Read the four screens' views and PC skins, 1046's paints and
+1. Read the screens' views and PC skins, 1046's paints and
    `playdate.md`.
-2. Estimate first (ADR-0092): about 250 production lines, by
+2. Estimate first (ADR-0092): about 200 production lines, by
    comparison with 1046.
 3. One paint at a time with its look test.
 4. `frame-png --playdate` pictures of each for the PR.
 5. Simulator: open Camp and Supports, read a conversation, promote a
-   unit (with the debug tools' class change unit if needed), buy in the
-   Preparations shop.
+   unit (with the debug tools' class change unit if needed).
 
 ## Acceptance criteria
 
@@ -91,7 +92,7 @@ checklist.
 
 - Unit (look, Playdate skin): each screen.
 - Integration (harness, Playdate skin set): camp → supports → a
-  conversation; promote; Preparations shop buy → deploy.
+  conversation; promote.
 
 ## Completion notes
 

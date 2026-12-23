@@ -27,9 +27,13 @@ How a Classic player of the demo is told, or helped, is how the game's rule work
 
 Not a blocker for the writer trial (0766): a writer sees the Preparations message only by opening Game mode in Options.
 
+**The mode easier than Casual (0098).** If 0098 is decided first, the switch covers its easier mode too: a player on Casual could then step down as well, and the texts name every mode below theirs. If this ticket is first, write the rule as "to an easier mode", so that 0098 only adds one.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)): asked together with 0098's question on stepping down, mockups in the picture look only, and how B blocks the playtest.
+
 ## Nick input
 
-**Decision**, asked before building with the `ask-nick` skill. The answer goes into `docs/design/death-and-difficulty.md` (*Mode changes*) and `docs/design/demo.md`.
+**Decision**, asked before building with the `ask-nick` skill. If 0098 is still open, ask it in the same message as 0098's question 4 (can a player step down where there is no Preparations screen?), and write the answer into both tickets. The answer goes into `docs/design/death-and-difficulty.md` (*Mode changes*) and `docs/design/demo.md`.
 
 > In the Chapter 1 demo there is no Preparations screen, so a player who picks Classic can never switch to Casual, and the Options screen tells them to do it at Preparations. Which do you want?
 >
@@ -56,8 +60,8 @@ The exact wording of any new line is proposed in the question and kept as Nick a
 
 ## Implementation steps
 
-1. Run the decision with `ask-nick`, render the mode screen and the Options row for each option with `cargo shuyi frame-png` in both looks (glyphs and pictures), and record the answer.
-2. **If B (or C):** the full game's Chapter 1 changes too, so add 0927 to 1064's `blocked_by` and to the Act 1 critical path in `docs/ROADMAP.md`.
+1. Run the decision with `ask-nick`, render the mode screen and the Options row for each option with `cargo shuyi frame-png` in the picture look only (`docs/design/look-and-feel.md`, *Which look the game is*), and record the answer.
+2. **If B (or C):** the full game's Chapter 1 changes too, so add `blocks: ["1064"]` to this ticket's own frontmatter (1064's `blocked_by` stays empty).
 3. **If A (or C):** in `crates/ui/src/screens/mode_select.rs`, add the new line to `ModeSelectView` when `ctx.game.demo`, painted by both skins (`glyph`, `playdate`). In `options.rs`, `switch_mode` refuses with a new `MODE_FIXED_IN_DEMO_MESSAGE` key when `ctx.game.demo`, and keeps `MODE_AT_PREP_MESSAGE` otherwise. Add both keys to `ui.ron`. Expected size: about 30 production lines (one view field, two paint lines, one branch).
 4. **If B (or C):** open the switch while a battle without Preparations is on the player's first turn and no player unit has acted. The battle screen sets `ctx.game.mode_switch = ModeSwitch::Open` there and `Closed` after the first action, read from the battle's state, never from cells. A yes on the question writes Casual into the campaign and the running battle, as `switch_to_casual` does at Preparations (see Out on 0857). `Restart battle` reopens it. The closed-switch message for such a battle names restarting the battle (a new key). Expected size: about 80 production lines, judged against the Preparations switch in `flow.rs` / `screen.rs`. Measure with `cargo xtask code-lines` (ADR-0092).
 5. Update the doc comments in `options.rs` (module doc, `game_mode_row`, `can_switch_mode`, `switch_mode`) and `flow.rs` `push_next` to the new rule.

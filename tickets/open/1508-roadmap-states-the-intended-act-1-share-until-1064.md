@@ -37,6 +37,16 @@ What the retro measured (from `git` and `gh`):
   `grep -l '^blocks:.*"1064"' tickets/open/*.md | wc -l`.
 - 18 of those blockers are ready and need nothing from Nick.
 
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the share alone can look healthy while the playtest gets no closer. Measured
+that day:
+
+- 6 of the last 20 merged PRs closed a ticket that blocks 1064 (30%).
+- Of the 90 blockers open on 2026-12-14, only one (1334) has closed; 89
+  blockers were open on 2026-12-22. The other blockers closed in between
+  were filed after 2026-12-14.
+- The chapter battles 0852, 0853 and 0854 are still open.
+
 Nothing written says how much of the work should go to Act 1 before its
 playtest. `work-ticket` §1 picks the oldest ready 1064 ticket only when a
 session starts with no ticket named, and most sessions start with one.
@@ -48,8 +58,15 @@ The agent never answers it.
 
 **Decision** (`ask-nick`, asked before anything is written). One
 question: until the Act 1 playtest (1064), what share of sessions goes to
-tickets that block it? Show the numbers above in plain words, and offer
-options such as these (the session may reword or add options, but never
+tickets that block it, and how is that counted? Show two numbers with the
+question, in plain words:
+
+- the share: how many of the last 20 merged PRs closed a ticket that blocks
+  1064;
+- the queue: of the blockers that were open 20 merged PRs ago, how many are
+  closed now.
+
+Offer options such as these (the session may reword or add options, but never
 picks one):
 
 - **A. No set share:** as today; sessions take what is named, and the
@@ -59,6 +76,9 @@ picks one):
 - **C. Act 1 first:** only 1064 blockers, plus fixes for a red `main`,
   Nick's own requests and security; everything else waits for the
   playtest.
+- **D. A share of the queue as it stands:** a share (he names it) counted
+  only on blockers that were already in the queue. New polish filed along
+  the way is free to do, but doesn't count.
 - **Or describe your own** (a different share, a share per week, or a
   share by kind of work).
 
@@ -72,13 +92,13 @@ The answer is a planning rule, not a game system: it goes in
   (its examples from real games don't apply: use the measured numbers
   instead).
 - Write his answer as one short paragraph near the top of *Act 1
-  critical path* in `docs/ROADMAP.md`: the share, how it is counted
-  (merged PRs that close a ticket with `blocks: ["1064"]`, out of all
-  merged PRs, over the last 20), and what does not count against it.
+  critical path* in `docs/ROADMAP.md`: the share, how it is counted, as
+  Nick's answer says, and what does not count against it.
 - If the amended 0182's interim has landed (every "what's next" answer
   gives the Act 1 share of the last 20 merged PRs), add to that line
-  the target from ROADMAP, in the same sentence. If it hasn't, add a
-  line to 0182 saying its share is compared with this paragraph.
+  the second number (how many of the blockers open 20 merged PRs ago are
+  closed now) and the target from ROADMAP. If it hasn't, add a line to 0182
+  saying that it reports both numbers and compares them with this paragraph.
 
 **Out (do not do):**
 - Never choose or suggest a default for Nick; with no answer the ticket
@@ -90,9 +110,10 @@ The answer is a planning rule, not a game system: it goes in
 
 ## Implementation steps
 
-1. Recount the numbers above at the time of asking (the share of the
-   last 20 merged PRs and the 1064 blocker count) so Nick sees current
-   ones.
+1. Recount both numbers at the time of asking, so Nick sees current ones.
+   For the queue, list the blockers at the commit before the 20th last
+   merged PR (`git grep -l '^blocks:.*"1064"' <commit> -- tickets/open`)
+   and count those that are in `tickets/done/` now.
 2. Ask with the question pop-up or an artifact page, as `ask-nick` says.
 3. Write the ROADMAP paragraph in his terms (AGENTS.md: write decisions as
    the rule, not "Nick said").
@@ -102,7 +123,7 @@ The answer is a planning rule, not a game system: it goes in
 
 - [ ] Nick's answer is recorded in `docs/ROADMAP.md`, *Act 1 critical
       path*, with how the share is counted.
-- [ ] 0182 (open or done) refers to that paragraph.
+- [ ] 0182 (open or done) refers to that paragraph and reports both numbers.
 - [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system. (It changes none.)
 - [ ] All gates in the `run-gates` skill pass.
 

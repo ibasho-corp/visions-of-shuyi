@@ -37,8 +37,10 @@ review (`docs/engine/friction.md`, 2026-12-02) left two pieces of glue:
    feature.* Leak test: names no game concept; any game with Tiled's
    animated water or lava tiles wants it unchanged.
 
-Both are engine#3807 (Nick's OK, 2026-12-02; its PR
-ibasho-corp/shuyi-engine#790), and marked
+Both are engine#3807 (Nick's OK, 2026-12-02). Amended 2026-12-22 (full
+audit, [report](../../docs/research/2026-12-22-full-audit.md)): it is **not
+built yet**; ibasho-corp/shuyi-engine#790 only filed the ticket. Both are
+marked
 `// engine-friction: engine#3807, moves (game 1451 deletes it)` in the
 importer.
 
@@ -58,18 +60,23 @@ None.
 **Out (do not do):**
 - The picture edits (1406), the game's tileset format.
 - Re-importing or changing any bought art.
+- Splitting `tileset_import.rs` (below).
 
 ## Implementation steps
 
 1. Move the pin past engine#3807 (`engine-change` §7) if needed.
-2. Replace the marked items; keep the importer's output byte for byte.
+2. Replace the marked items (about 130 lines deleted); keep the importer's output byte
+   for byte, but for the packed tileset's header line: correct its old
+   `crates/xtask` path (`tileset_import.rs` and its test).
 3. Run `cargo xtask tileset-import` (with `cargo shuyi private-assets
    --library`) and compare with the committed tileset files.
 
 ## Acceptance criteria
 
 - [ ] `grep -rn "engine#3807" crates/` finds nothing.
-- [ ] The importer writes the committed tileset files unchanged.
+- [ ] The importer writes the committed tileset files unchanged, but for
+      the packed tileset's header line, whose old `crates/xtask` path is
+      corrected here (1235 leaves it to this ticket).
 - [ ] `tileset_import`'s tests pass.
 - [ ] All gates in the `run-gates` skill pass.
 
@@ -77,11 +84,19 @@ None.
 
 - The existing importer tests.
 
-## Amended by the 2026-12-04 retro
+## The file's split is its own ticket
 
-From the [retro of PRs #846–#956](../../docs/research/retro-2026-12-04-prs-846-956.md).
+The [retro of PRs #846–#956](../../docs/research/retro-2026-12-04-prs-846-956.md)
+(D2) asked for `crates/tools/src/tileset_import.rs` to be split here. It is
+not part of this ticket: the split needs nothing from the engine, and moving
+thousands of lines in the same PR would hide a rewrite that must not change
+the output. On 2026-12-22 the file has 2,393 lines and its tests 2,834.
 
-Fold the split of `crates/tools/src/tileset_import.rs` into this ticket (D2): one module per layer kind (corners, faces, trees, props, frames), with its tests beside it, as `sprites.rs` already is. In the window the file grew from 1,197 to 2,333 lines and its tests from 1,351 to 2,667, over 7 art PRs that each added a layer kind. 1405 took off 11–21 lines against about 320 planned.
+Whoever next works in the importer files the split with `write-ticket`:
+moves only, one module per layer kind (corners, faces, trees, props, the
+`.tsx` reader, the packer) with its tests beside it, as `sprites.rs` already
+is, and the output byte for byte the same. Either order works; the split
+first is easier.
 
 ## Completion notes
 

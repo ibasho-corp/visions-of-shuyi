@@ -6,7 +6,7 @@ milestone: Later
 model: sonnet-5 / gpt-6.1-terra
 effort: low
 status: todo
-blocked_by: ["0185", "1248", "1285"]
+blocked_by: ["0185", "1248", "1472"]
 nick_input: none
 completed:
 ---
@@ -27,6 +27,10 @@ and it is left out of `ci-result`, the one required check. 0185 makes
 by `cargo xtask bench-gate`; this ticket deletes the list once it is
 empty.
 
+Amended 2026-12-22 (full audit): 1247 and 1249 are done. The list has five
+Playdate numbers now: the cursor sweep is 1472's, the other four are 1248's
+([report](../../docs/research/2026-12-22-full-audit.md)).
+
 ## Nick input
 
 None.
@@ -34,7 +38,7 @@ None.
 ## Scope
 
 **In:**
-- Once 1248 and 1285 have emptied `bench/known-over.txt` and the
+- Once 1248 and 1472 have emptied `bench/known-over.txt` and the
   `bench` job has no warnings on `main`: delete the file and its
   known-over handling in `crates/xtask/src/bench_gate.rs`, and the
   comments about it.

@@ -49,12 +49,43 @@ The enemy AI's per-command replanning is **1051**'s (a pause before each
 enemy acts). This ticket is the rest: the steady cost of a battle frame
 in the player's phase, and spikes that aren't the AI.
 
+**These numbers are old.** Since October, 1247, 1251 and 1259 removed most
+of the path searches behind the unit menu and the threat arrows, and the
+drawing got faster (1261, engine#3056). So a fresh baseline on the current
+pin comes first. 1620 removes more repeats and names this ticket in its
+`blocks`, so Nick sideloads once, after it.
+
+**Suspects, not causes** (from reading the code):
+- Path searches in `Mode::cursor_moved` (`battle/mode.rs`), with a unit
+  selected and the cursor stepping onto another unit (1620 removes them).
+- The lessons' check of what a unit left can still do
+  (`battle/doable.rs`), only while a lesson is open (1620 too).
+- `shown_units` (`battle/mod.rs`) copying every unit twice a frame during
+  a walk, a fight or an enemy action (1620 too).
+
+They could explain some spikes. None explains the steady 18 ms on frames
+that change nothing, so the profile still leads.
+
+**A cost the timers miss:** after every call into the game,
+`pd/game_stack.rs`'s `run` walks the whole unused stack byte by byte
+(about 34,000 to 42,000 bytes) to learn whether its lowest 256 bytes were
+touched. That is outside `Game::frame`'s timer. An unmeasured estimate is
+0.5 to 1.5 ms a frame.
+
+Amended 2026-12-22 (full audit): suspects, the stack check, one shared
+device run, and a goal for frames that change
+([report](../../docs/research/2026-12-22-full-audit.md)).
+
 ## Nick input
 
-**Setup** (a measurement, not a check): sideload the release build as in 1033/1055 and paste the
-Simulator console after a minute in Chapter 1's first battle, moving the
-cursor around and opening a menu. The battle should run near 30 frames a
-second.
+**Setup** (a measurement, not a check): sideload the bench build as in
+1033/1055 and paste the Simulator console after a few minutes in Chapter
+1's first battle: move the cursor over a selected unit's range, walk units,
+open menus, play a few fights and let the enemy take two turns. One run
+serves 1051, 1057 and 1078. Ask for it in the same sitting as 1078's, if
+1078 is still open: one sideload and one console paste, with at least a
+minute of moving the cursor (this ticket's numbers) and a minute of
+fights (1078's).
 
 ## Scope
 
@@ -74,18 +105,38 @@ second.
   clock of its own (ADR-0004 holds: the clock is the front end's). The
   report logs the `FrameRecord`s. Record the numbers in the completion
   notes.
+- **Spans** around `cursor_moved`, `settle_lessons` (`battle/guide.rs`)
+  and `shown_units`, besides the parts above.
+- **One shared bench run, on the current pin.** The report keeps frames
+  that changed the picture apart from idle ones, and splits the changed
+  ones by what was going on: cursor over a move range, walk, fight, menu,
+  enemy turn. For each: `Game::frame`, render and copy, and their sum (min
+  / avg / max and how many). It also logs what 1051 needs (each enemy
+  phase's thinking time in all, and its slowest decision) and 1078 (the
+  fight's render phases).
+- **The stack check:** `stack::overflowed` (`crates/playdate/src/stack.rs`)
+  takes the stack's bytes and checks only the lowest `RED_ZONE` ones, as
+  the engine's `shuyi-playdate` copy does; `game_stack::run` calls that.
+  `high_water()` stays for the load report and the once-a-minute line. Drop
+  this step if 1170 lands first: it brings the engine's version.
+- Log the whole update callback's time beside `Game::frame`, so that work
+  outside the game's own timers shows.
 - Cut the biggest costs where the numbers point, without changing what
   any screen shows or what the game decides (snapshots and play records
   unchanged).
 - Find what the 432 ms spike was (log the slowest frame's parts) and fix
   it, or name the ticket that owns it.
-- **Goal:** `Game::frame` in a battle's player phase at most 10 ms on
-  average on the device, the minute's frame rate at least 28. If it
-  can't be reached, record the best reached and what is left in a
-  follow-up ticket.
+- **Goal:** a frame that changes the picture takes at most 33 ms on
+  average on the device (`Game::frame`, render and copy together), in each
+  of the kinds above but the fight (1078's) and the enemy turn (1051's).
+  Idle frames are reported apart and count for nothing here: only 9 of
+  about 1,640 frames changed in October's minute, so an average over all
+  frames can pass while each cursor step stays slow. If the goal can't be
+  reached, record the best reached and what is left in a follow-up ticket.
 
 **Out (do not do):**
-- The enemy AI's planning (1051).
+- The enemy AI's planning (1051), the fight's drawing (1078), and the
+  repeats 1620 removes.
 - The render (1055, done) and the loading time (1036).
 - Changing the refresh rate (1059 takes the battle map to 50 after
   this), any skin or what a screen shows.
@@ -107,8 +158,9 @@ wait for the optional migration or recreate a game SDK/driver afterward.
    test like 1055's probe, through the Harness on `ConsoleSpec::PLAYDATE`
    in the first battle, with a real clock by `Harness::set_clock` and
    the records from `Harness::perf`) to know where to put the spans.
-3. Add the spans and the bench build's clock, build it, ask Nick to sideload and
-   paste the console (one Nick turn: also hand him the normal build).
+3. Add the spans, the split report, the stack check and the bench build's
+   clock, build it, ask Nick to sideload and paste the console (one Nick
+   turn: also hand him the normal build).
 4. Cut the biggest parts; keep every test and snapshot as it is.
 5. Measure on the device again; put before / after in the completion
    notes and the PR.
@@ -117,15 +169,23 @@ wait for the optional migration or recreate a game SDK/driver afterward.
 
 - [ ] The device numbers per part of a battle frame, before and after,
       are in the completion notes and the PR.
-- [ ] `Game::frame` in the battle averages at most 10 ms on Nick's
-      Playdate, or the notes say what was reached and name the
-      follow-up ticket.
+- [ ] Changed frames are reported apart from idle ones, by kind, and
+      average at most 33 ms on Nick's Playdate for the cursor, a walk and a
+      menu, or the notes say what was reached and name the follow-up ticket.
+- [ ] The stack check reads `RED_ZONE` bytes a frame (or 1170 landed
+      first), and the whole callback's time is in the report.
+- [ ] The run's enemy-phase and fight numbers are in the notes, for 1051
+      and 1078.
 - [ ] No snapshot, play record or bot result changes.
 - [ ] All gates in the `run-gates` skill pass, and the CI `playdate` job.
 
 ## Tests required
 
-- Unit: any new timing report lines (`crates/playdate/src/report.rs`).
+- Unit: any new timing report lines (`crates/playdate/src/report.rs`),
+  changed and idle frames kept apart.
+- Unit: `the_red_zone_is_the_bottom_of_the_stack` (`stack.rs`) checks byte
+  counts today; replace its body with the engine's: a byte used just above
+  the zone is no overflow, one inside it is.
 - Property / integration: whatever replaces work done each frame (a
   cache, work done once) gives the same result as before, over the
   Harness's battle frames.

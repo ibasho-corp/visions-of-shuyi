@@ -1,41 +1,84 @@
 ---
 id: "1248"
-title: The Playdate's one-bit drawing within a frame's budget
+title: "The Playdate's frames that stay over budget: the enemy's choice, the danger zone and a portrait's first frame"
 type: infra
 milestone: Later
 model: opus-5.5 / gpt-6.1-sol
 effort: high
 status: todo
-blocked_by: ["1247"]
+blocked_by: ["1622"]
 nick_input: none
 completed:
 ---
 
-# 1248 — The Playdate's one-bit drawing within a frame's budget
+# 1248 — The Playdate's frames that stay over budget
 
 ## Context
 
-`cargo shuyi bench` (ticket 1244, `docs/targets.md`) plays each scenario
-on the Playdate with every frame drawn in one bit, as its build draws it
-(the engine's `shuyi_ui::frame::onebit`, ADR-0074). Against the
-Playdate's budget of 2 million instructions a frame (provisional, the
-engine profile's), PR #558's first run found:
+`cargo shuyi bench` (ticket 1244, `docs/targets.md`) counts each frame's
+instructions on every target. The Playdate's budget is 2 million a frame
+(provisional, the engine profile's). A count of x86-64 instructions is a
+proxy for the device's (engine ADR-0081); engine tickets 3011 and 3013
+measure the device and may set another budget, but a budget only moves with
+a device measurement.
 
-| Scenario | Costliest frame | Mean | Of that, one-bit drawing |
-| --- | ---: | ---: | --- |
-| battle-idle | 1.89 M | 1.88 M | about 1 M a frame (`onebit::Target::run`, `draw_glyph`, `render_marked_with`) |
-| battle-cursor-sweep | 3.11 M | 1.91 M | as idle, plus the cursor's reach (`movement::reachable`, `attack_tiles`) |
-| battle-enemy-turn | 4.53 M | 1.97 M | as idle, plus the enemy's choice (`ai::Planner::decide`, `reachable`) |
-| dialogue-portrait | 4.74 M | 2.44 M | 2.7 M in `onebit::Columns::bits`, drawing the lead's portrait |
-| options-menu | 1.88 M | 0.84 M | (within) |
+Amended 2026-12-22 (full audit): this ticket was about one-bit drawing
+taking half the budget on every frame. Most of that is the bench redrawing
+the whole screen for each frame, which the device doesn't do: it draws only
+the parts that changed (`onebit::render_changed`, ADR-0077), and nothing on a
+frame that didn't change ([report](../../docs/research/2026-12-22-full-audit.md)).
+1622 makes the bench do the same, so this ticket starts from its numbers.
+As history, the first run (PR #558) had 4.53 M for the enemy turn, 4.74 M for
+the portrait and 3.11 M for the cursor sweep.
 
-The colour targets' runs of the same frames are 1.1 M (idle), 2.2 M,
-3.7 M and 2.1 M: the one-bit drawing alone takes about half the
-Playdate's budget on every frame, and a picture drawn in one bit (the
-portrait) takes more than the budget by itself. A count of x86-64
-instructions is a proxy for the device's (engine ADR-0081); engine
-tickets 3011 and 3013 measure the device and may set another budget, but
-a budget only moves with a device measurement.
+CI's costliest frames on `main` (run 50699918159, 2026-12-21), **before 1622**, the whole screen
+redrawn each frame. Step 1 replaces the last column:
+
+| Scenario | Costliest frame | What is on top of the drawing | After 1622 |
+| --- | ---: | --- | ---: |
+| battle-enemy-turn | 5.14 M | the enemy's choice (`ai::Planner::decide`), about 3.3 M: 1051's | |
+| battle-danger-zone | 3.33 M | showing the danger zone, about 1.5 M over an idle frame | |
+| battle-attack | 2.84 M | the unit menu and the attack's first move | |
+| dialogue-portrait | 2.55 M | the first frame that shows a portrait (`onebit::Columns::bits`) | |
+| battle-cursor-sweep | 2.05 M | 1472's | |
+| battle-idle | 1.84 M | (within) | |
+
+**The portrait.** 1761, which comes first too (its `blocks`), makes the
+bench's stand-in portraits the size of the real ones. That may bring
+`dialogue-portrait` under by itself.
+
+**The danger zone.** `danger_tiles` (`crates/ui/src/screens/battle/threat.rs`)
+searches every enemy's moves on each showing, and again after every command
+while the zone is shown. `ThreatDisplay` already keeps the same searches for
+the threat arrows (`ThreatAreas`, 1259), and `threat_of`
+(`battle/mode.rs`) searches one enemy once more on Confirm. 1259 didn't
+share them because the zone then counted enemies that never move
+differently; 0450 ended that, so on a lit map the zone is exactly the union
+of the kept areas. The searches are at most about 0.9 M of the 1.5 M.
+
+**The colour targets do the same work.** On desktop and web the enemy turn's
+costliest frame is 5,135,971 instructions, nearly the Playdate's 5,142,103,
+and the danger zone's is 3,969,149. Both are far under those targets' budget
+of 20 million. The 3.3 M for the enemy's choice is the frame less an idle
+one, not a profile: frame 63's dump wasn't opened.
+
+**Heap is nearly full too.** The Playdate's peak heap is 9.6 MB of 10 in every
+battle scenario (1300 lowers it), so a fix that keeps areas, pictures or
+columns reports its heap as well.
+
+**The search itself.** One enemy's threat area was measured at about 67,000
+instructions (1259's bench, before 1180 and engine#2183 made the strike area
+cheaper; measure again). Suspects read in the code, not profiled:
+
+- `search` (`crates/core/src/movement.rs`) builds the occupied, closed and
+  stopping sets from all units again for each enemy, though they are nearly
+  the same for a whole side.
+- Each step's cost (`BattleMap::move_cost`, then `element.rs`) looks in two
+  or three `BTreeMap`s, one keyed by a string.
+- The engine's search fills whole-map grids each time (engine 2198 and
+  2199, both open).
+- `threat_ranges` builds its lists again for each enemy, through the class,
+  skill, item and art tables.
 
 ## Nick input
 
@@ -44,49 +87,86 @@ None.
 ## Scope
 
 **In:**
-- Run the `engine-friction` skill on the finding ("a performance budget
-  missed because of the engine"). The drawing is the engine's, so the
-  fix is likely an engine change (the `engine-change` skill): a picture's
-  one-bit columns made once and kept, not per frame; the unchanged
-  rows of a frame not drawn again; or what the review finds.
-- The game's own share: the battle's per-frame reach and AI work in the
-  cursor-sweep and enemy-turn frames, if it is still over after the
-  drawing's fix (a ticket of its own if it is big). The cursor's threat
-  arrows, a path search per enemy on each cursor move, are 1251's (a
-  selected unit) and 1259's (a hovered one).
-- Every Playdate scenario's costliest frame under 2,000,000 instructions,
-  or a ticket for each that isn't, naming what is slow.
-
-- **From 1504 (done):** `battle-danger-zone`, added by 1504, was over
-  from its first run (PR #1039's `bench`): on the Playdate its costliest
-  frame took 3,376,078 instructions (frame 9, a showing of the danger
-  zone; mean 2,395,933), against 3,246,437 on desktop and web and about
-  1.8 M for `battle-idle`'s frames. The danger zone (`danger_zone` over
-  fifteen enemies, then its tiles marked) adds about 1.5 M to a frame.
-  It is in CI's `KNOWN_OVER` (Nick, 2026-12-14); take it out once it is
-  under.
+- The table above filled in from the first bench run after 1622 and 1761, and in
+  `docs/targets.md` (*Over budget*).
+- **The danger zone from the kept areas** (small, needs no profile): on a lit
+  map, `toggle_danger`, `battle_changed` and Confirm on an enemy read
+  `ThreatAreas`, made once for the battle as it stands and kept. A showing
+  after the first is then a union of tile sets. A dark floor keeps its own
+  path (`danger_tiles` counts only the units the player sees there).
+- **The search's cost:** only what the Callgrind dumps show is large, once
+  1051 is done (it changes how many searches there are). A ticket of its
+  own if it is big.
+- **The portrait's first frame** and **`battle-attack`:** if still over, read
+  their dumps and name what is slow, here or in a ticket each.
+- `KNOWN_OVER` (`.github/workflows/ci.yml`; `bench/known-over.txt` once 0185
+  is done) loses each scenario that comes under. The comments beside it in
+  `ci.yml`, and the *Over budget* list in `docs/targets.md`, say what is
+  still over and which ticket owns it.
 
 **Out (do not do):**
 - Raising the budget (only a device measurement changes one).
-- The unit menu's spike (1247, first).
+- The enemy's choice (1051), the cursor sweep (1472), and where the device's
+  own frame time goes (1057).
+- The one-bit renderer, unless 1622's numbers still show drawing as the
+  largest part of an over-budget frame: then run the `engine-friction` skill
+  on that finding, and any engine change needs Nick's OK first
+  (`engine-change`).
+- Keeping the areas of enemies a command didn't affect from one command to
+  the next (a follow-up if the numbers ask for it).
+- Moving the search or the threat types onto the engine (1419, 1420).
 
 ## Implementation steps
 
-1. Read the Callgrind dumps of the `bench-report` artifact of the latest
-   `bench` run (`runs/<scenario>-playdate/callgrind.out.<frame + 1>`).
-2. Run `engine-friction`; follow its outcome (`engine-change` for an
-   engine fix, then move the pin).
-3. Re-run the bench and record the numbers in `docs/targets.md`.
+Expected size: about 60 production lines and 100 of tests for the danger
+zone; the rest depends on the profile.
+
+1. Fill in the table from the latest `bench` run on `main`, and read the
+   Callgrind dumps of its `bench-report` artifact for each scenario still
+   over (`runs/<scenario>-playdate/callgrind.out.<frame + 1>`).
+2. **The danger zone.** Beside `ThreatAreas` in `movement.rs` add two
+   game-side helpers over the kept areas: their union, and one enemy's area.
+   In `ThreatDisplay` make the areas in one place, only when first asked for,
+   and let the zone, the arrows and Confirm on an enemy read them.
+   `battle_changed` drops them before it works the zone out again.
+   Confirm's search is in `mode.rs` (`threat_of`, called by the mode's step),
+   which sees only the battle's state: pass it the kept areas, or a closure
+   that reads them. The areas hold only units hostile to the player; for any
+   other unit (an ally) keep `threat_of`'s own search. If 1420
+   is done, the areas are the engine's type: 1420 and this ticket keep the
+   helpers in the game, whose closures do each search and give the ranges,
+   so nothing new is asked of engine#2152.
+3. The first showing with no areas kept still pays every search, so
+   `battle-danger-zone`'s costliest frame may not move. Don't take it out of
+   `KNOWN_OVER` unless the bench says so.
+4. **The search**, after 1051: write each function's share in the completion
+   notes, then fix only the large ones. Likely cheap: the side's sets built
+   once and passed in, with the mover left out by a check; a terrain's own
+   extra step cost worked out when the table loads.
+5. Run the bench again and record the numbers in `docs/targets.md`.
 
 ## Acceptance criteria
 
-- [ ] The `engine-friction` review is recorded (`docs/engine/friction.md`).
+- [ ] The numbers in this ticket and in `docs/targets.md` are from a bench
+      run after 1622 and 1761, and *Over budget* no longer blames the one-bit drawing
+      for work the device doesn't do.
+- [ ] On a lit map, showing, hiding and showing the danger zone, then
+      Confirm on an enemy, searches each enemy once (a test with the
+      `search-count` feature).
 - [ ] Every Playdate scenario's costliest frame is under 2,000,000
       instructions, or each one over has a ticket naming what is slow.
+- [ ] The PR gives the Playdate's peak heap before and after, under 10 MB in
+      every scenario.
+- [ ] This changes no game system, so the GDD stays as it is.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
+- Unit: over the existing property test's random battles, the union of the
+  kept areas equals `danger_zone`, and one enemy's area equals
+  `threat_tiles`; on a dark floor the zone still counts only the units the
+  player sees; after a command the zone is the new battle's.
+- Unit: the search count above.
 - CI: the `bench` job's table.
 
 ## Completion notes

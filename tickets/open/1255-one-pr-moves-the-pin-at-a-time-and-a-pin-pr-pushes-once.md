@@ -22,6 +22,7 @@ The retro of 2026-11-08 found four things in the game's pin moves:
   their own PR number into the `docs/engine/pins.md` heading. Each
   second push cancels a full CI run (24–140 minutes) and causes the
   false `codeql-result` reds. #547 guessed #541 and had to correct it.
+  It still happens: #1043, #1061 and #1071 each have a commit only for it.
 - **Two PRs moved the pin at once.** Ticket 1240's PR #574 moved it in
   its first commit (8af6ff08), 11 minutes after engine-pin PR #572
   opened. It redid all 17 engine PRs: the same bots fold, the same break
@@ -29,7 +30,8 @@ The retro of 2026-11-08 found four things in the game's pin moves:
   two also wrote the same new ticket as 1252 and 1251.
 - **"Unblocks NNNN" without the status change.** #547 wrote "unblocks
   1170" in the ledger and left `status: blocked`. #557 struck 1228's pin
-  step and left it blocked. The skill's step 5 asks for the change.
+  step and left it blocked. A `blocked` ticket is never picked as
+  ready, and the skill's step 5 doesn't ask for the change.
 - **A failure that happens at either pin was hidden in a pin PR.** #557's
   commit b8e413d0 narrowed the proptest generator with `prop_filter` to
   get past a flaky print/parse failure "at either pin". Open ticket
@@ -38,15 +40,20 @@ The retro of 2026-11-08 found four things in the game's pin moves:
 The retro of PRs #616–#735 (2026-11-17,
 `docs/research/retro-2026-11-17-prs-616-735.md`, T6) found the second push
 still there (#624, #638, #641, #700, #706, #732: 6 of 10 pin PRs in 7
-days) and two more costs:
+days) and one more cost:
 
 - **Pins move about once a day.** `engine-watch.yml` runs hourly (`cron:
   "17 * * * *"`) and on every engine `main` push, and files an issue as
   soon as any PR changes the public API. 10 pin PRs in 7 days, each a
   full CI and Playtest run; issue #733 opened 4 minutes after #732
   merged.
-- **The ledger is 64 KB.** `docs/engine/pins.md` is 442 lines; 60 rows
-  say `nothing to change`, and 42 lines run past 400 characters.
+
+Amended 2026-12-22 (full audit): `--check` already accepts a heading with no
+PR number, so only the texts that ask for one change; the ledger's
+compaction leaves this ticket (see *Out*); the playtest measurement is
+dropped, because 1621 gives a battle a key that a pin move changes only when
+the engine's `crates/core` changed
+([report](../../docs/research/2026-12-22-full-audit.md)).
 
 **Amended by the [feedback-latency retro](../../docs/research/feedback-latency-2026-11-24.md) (2026-11-24).** When a feedback item's
 engine PR merges, the game PR of that item moves the pin to that merge
@@ -62,15 +69,27 @@ None.
 ## Scope
 
 **In:**
-- `engine-pin --check` accepts a ledger heading without a PR number (or
-  a `#this-pr` placeholder that CI fills in on merge), so the first push
-  is the only one.
+- **No PR number in the ledger's heading**, so the first push is the only
+  one. The check needs no change: `heading()` in
+  `crates/engine-watch/src/ledger.rs` reads only the day and the two
+  commits. The `engine-pin` skill's step 6 and the header of
+  `docs/engine/pins.md` stop asking for the number (the squash commit's
+  title has it), and a unit test keeps such a heading parsing.
 - A CI check that fails a PR changing `shuyi-engine.rev` while another
   open PR also changes it, unless it is based on that PR's branch.
   `work-ticket` and `engine-change` §7 say to stack on an open pin PR,
-  never pin again.
+  never pin again, and the `engine-pin` skill's *Two pin moves open at
+  once* says the same.
+- **A feedback item's PR goes first** (the 2026-11-24 amendment): when the
+  engine PR of a feedback item merges, that item's game PR moves the pin to
+  its merge commit at once. It is then the one PR that pins, and an open
+  batched pin PR stacks on it. The check's message names the PR that pins
+  and says which one stacks on which. `engine-change` §7 and the
+  `engine-pin` skill say how a PR shows it is a feedback item's (a line in
+  its body, which the check reads).
 - `engine-pin --check` fails a ledger "unblocks NNNN" whose ticket is
-  still `blocked`, or still lists the pinned `engine#` id.
+  still `status: blocked` with no other open blocker, and the skill's step
+  5 asks for `status: todo`.
 - The `engine-pin` skill: a failure that also happens at the old pin is
   not a break. Name its ticket and leave it; never narrow a generator or
   a test in the pin PR. A diff adding `prop_filter` or `prop_assume`
@@ -81,36 +100,35 @@ None.
   rule goes in `classify` (`crates/engine-watch/src/lib.rs`) beside the
   48-hour wait, whichever trigger ran; the hourly cron stays a backstop.
   ADR-0096 §2 amended (`write-adr`).
-- A compact ledger: an engine PR that needs nothing from the game takes
-  one short line (or joins the `Nothing for the game: N PRs` count),
-  and details are written only where the game acts (`fixed:` with a
-  change, `adopt →`, `unblocks`). `engine-pin --check` fails a row over
-  about 200 characters in the newest section. The existing sections are
-  compacted once, and the format at the top of `pins.md` and the
-  `engine-pin` skill's example say so.
 
 **Out (do not do):**
 - The watcher's report (1254): its sections and wording. Only the rule
   for when an issue is filed changes here.
-- Undoing #557's `prop_filter` (0759 does it).
+- Undoing #557's `prop_filter` (0759 does it; engine#2256, the parser's
+  fix, is done at the pin).
+- **A compact ledger.** `docs/engine/pins.md` is 200 KB (877 lines), and 175
+  of the 199 rows in its last 9 sections are over 200 characters. 1287
+  changes the forms a row may take, so shortening it is filed as its own
+  ticket once 1287 is done. A likely way: move the older sections to an
+  archive file instead of rewriting them, after checking that the report of
+  adoption ages, which reads old sections, still finds them.
 
 ## Implementation steps
 
-1. Change the heading rule in `crates/xtask/src/engine.rs`'s `--check`,
-   and the skill's step 6.
+1. Take the PR number out of the skill's step 6 (its example and its last
+   sentence) and out of the form in `pins.md`'s header, and add the unit
+   test to `ledger.rs`. Old headings keep theirs.
 2. Add the two-PRs-move-the-pin check to the tickets job (`gh pr list
-   --state open --json number,files,baseRefName`).
-3. Add the "unblocks" check over `pins.md`'s newest section.
+   --state open --json number,files,baseRefName,headRefName,body`), with the
+   feedback item's rule. Its judgment is a pure function over that JSON.
+3. Add the "unblocks" check over `pins.md`'s newest section, and the status
+   change to the skill's step 5.
 4. Add the `prop_filter`/`prop_assume` check.
 5. Update `engine-pin`, `work-ticket` and `engine-change`, then run
    `pwsh -File scripts/sync-agent-skills.ps1`.
 6. Add the once-a-day batch to `classify` (an unblock still files at
    once), with unit tests in `crates/engine-watch/src/tests.rs`, and
    amend ADR-0096 §2.
-7. Teach the ledger rules (`crates/engine-watch/src/ledger.rs`) the
-   short "needs nothing" line and the row-length cap, compact
-   `docs/engine/pins.md` once, and update its format note, ADR-0096 §6
-   and the `engine-pin` skill.
 
 ## Acceptance criteria
 
@@ -121,20 +139,14 @@ None.
 - [ ] A second public API change within a day of the last `engine-pin`
       issue files nothing; an engine PR that unblocks a game ticket
       files at once (unit tests).
-- [ ] `docs/engine/pins.md` keeps no `nothing to change` row with a
-      long explanation, and a newest-section row over the cap fails
-      `--check`.
+- [ ] With a feedback item's PR and a batched pin PR both open, the check
+      names the feedback item's PR as the one that pins, and passes the
+      batched one once it is based on that PR's branch (unit test).
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
 - Unit: each check over fixtures.
-
-## Amended by the 2026-11-28 retro
-
-From the [retro of PRs #736–#844](../../docs/research/retro-2026-11-28-prs-736-844.md).
-
-Measure first: the 9 pin PRs in the window spent 1,467 job-minutes in Playtest, and #821 and #844 changed no game code. Before skipping plays on pins, diff the 9 pins' engine paths against the crates the rules and bots build on; skip only if most pins touch none of them.
 
 ## Completion notes
 

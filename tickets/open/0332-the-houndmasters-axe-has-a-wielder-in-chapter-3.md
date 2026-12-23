@@ -25,12 +25,12 @@ Nick played the Act 1 build (Chapters 1 to 4) on 2026-11-08:
 
 What the game does today:
 
-- **The axe.** `assets/data/items.ron:68`, id `houndmasters_axe`: Axe,
+- **The axe.** `assets-private/content/data/items.ron`, id `houndmasters_axe`: Axe,
   rank D, Mt 10, Hit 70, Crit 5, Wt 7, Rng 1, Dur 25, price 900,
-  `arts: ["pack_hunt"]` (Pack Hunt, `assets/data/arts.ron:192`: might +2
+  `arts: ["pack_hunt"]` (Pack Hunt, `pack_hunt` in `arts.ron` there: might +2
   for each other ally next to the target, up to +6, costs 3 durability),
   `special: true` with no personal wielder. Hendry, the Chapter 2 boss,
-  carries it; `assets/battles/ch02.ron:66` (`clear_items`) puts it in the
+  carries it; `assets-private/content/battles/ch02.ron` (`clear_items`) puts it in the
   party's stock when Chapter 2 is won (`Campaign::apply_result`,
   `crates/core/src/campaign.rs` ~:586). Design: `docs/design/combat-arts.md`
   ~:538–552, *Special weapons*.
@@ -39,11 +39,12 @@ What the game does today:
   (`class.weapon(kind)`), the unit's rank in it must be at least the
   weapon's (D), and a personal weapon only its owner. A unit's own
   `weapon_ranks` can't add a kind its class lacks.
-- **The Chapter 3 army** (`assets/battles/ch03.ron` `player_slots`):
+- **The Chapter 3 army** (`player_slots` in
+  `assets-private/content/battles/ch03.ron`):
   lead (Exile, Sword), Hollis `retainer` (Guard, Spear), Tamsin
   `sergeant` (Rider, Sword and Spear), Aske `poacher` (Archer, Bow), Maud
   `keeper` (Cleric, Gauntlet), Rue `heretic` (Mage, Sword), Joss
-  `defector` (Swordsman, Sword) (`assets/data/classes.ron` ~:44–116). No
+  `defector` (Swordsman, Sword) (`assets-private/content/data/classes.ron`). No
   tier-1 class of theirs has axes. The tier-2 classes with axes are
   Grappler (from Brawler), Bulwark (from Guard), Iron Rider (from Guard or
   Rider) and Vanguard (from Raider); promotion is only in the debug menu
@@ -53,6 +54,9 @@ What the game does today:
 
 So the axe Chapter 2 hands over is dead weight for the rest of Act 1.
 **0079** asks Nick which way to fix it; this ticket builds the answer.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+only the paths, which moved to the private repository.
 
 ## Nick input
 
@@ -74,7 +78,7 @@ where each goes):
   a class's `weapons`), read by `can_wield` and by weapon-rank growth
   (`WeaponExpGained` / `WeaponRankUp` in `crates/core/src/battle.rs`, the
   max rank coming from that field). Data: the unit 0079 named, in
-  `assets/data/characters.ron`.
+  `assets-private/content/data/characters.ron`.
 - **B. A class gains axes.** A data change to that class's `weapons` in
   `classes.ron` (every unit of that class, enemies too: say so in the
   completion notes and check the enemy loadouts still pick what they
@@ -95,11 +99,14 @@ where each goes):
   purchases); this ticket names them in its completion notes and in
   `blocked_by` if the join needs the scene first.
 - In every case: `docs/design/combat-arts.md` *Special weapons* (and the
-  character sheet in `docs/story/characters/` if it lists weapons) say who
+  character sheet in `assets-private/story/characters/` if it lists weapons) say who
   can wield the axe.
 - The bots on Chapters 3 and 4 inside their bands after the change
   (`cargo xtask playtest ch03 --bot all`, then `ch04`), both seed ranges,
   as 0849 and 0850 ran them.
+
+- Every private data, battle and story edit goes through the
+  `content-change` skill (a private pull request and its pin file).
 
 **Out (do not do):**
 - Changing the axe's numbers or Pack Hunt.
@@ -119,7 +126,8 @@ where each goes):
    `crates/content/src/character.rs`; every caller (Preparations'
    `usable`, the shop, the arts list, the AI's `arms`, the bots' army)
    then follows without changes.
-3. Data in `assets/data/characters.ron` or `classes.ron` as decided.
+3. Data in `assets-private/content/data/characters.ron` or `classes.ron` as
+   decided.
 4. Add the test below; run the Chapter 2 and 3 winnable tests. If the
    change moves a recorded playthrough (a unit's stats or class changed),
    record it again on purpose as the test's header says

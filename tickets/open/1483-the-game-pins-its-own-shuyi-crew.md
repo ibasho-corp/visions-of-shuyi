@@ -60,15 +60,20 @@ so the game installs the release with `cargo install --locked
 shuyi-crew --version =X.Y.Z --root target/shuyi-crew/X.Y.Z`. The
 engine's `shuyi-crew.ron` is the model for the profile.
 
-**The first pin is 0.2.0**, the newest release on 2026-12-20 (the
-session takes the newest when it works this ticket and says which in its
-notes). Shuyi Crew 0.2.0 needs Rust 1.100; the game is on 1.100.
+**The newest release on 2026-12-22 is 0.3.0**: the session takes the
+newest when it works this ticket and says which in its notes. Shuyi Crew
+0.3.0 needs Rust 1.100; the game is on 1.100.
 
-**Either order with crew#0002** (Shuyi Crew reads `shuyi-crew.ron` and
-runs its commands). The CI job runs what the pinned release offers. If
-0002 isn't in it, the job installs the program and runs `shuyi-crew
---version` (or its nearest), so the install and the cache are proved,
-and the job grows when a Crew pin move brings 0002.
+**A profile must name four commands.** In 0.3.0 `items`, `footprint`,
+`conflicts` and `checks` are required, `footprint` must hold `{id}` and
+`conflicts` `{ids}`; a profile without them is a config error, exit 1. The
+game has only `checks` today, so this ticket adds small commands for the
+other three.
+
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the
+three commands are part of this ticket, because the profile doesn't load
+without them.
 
 ## Nick input
 
@@ -97,21 +102,37 @@ None.
     `THIRD_PARTY_ASSETS.md` (ADR-0013 covers what ships).
 - **`shuyi-crew.ron`** at the root: the game's profile, in the schema of
   Shuyi Crew's `docs/shuyi-crew-ron.md` at the pinned release (its
-  `v<version>` tag), naming the game's own commands: `new_id:
-  Some("cargo xtask next-id ticket {block}")` and `checks: ["cargo xtask
-  gates --fast"]` exist today. The game has no command today for the
-  schema's `items` (the ready tickets, one a line, id first),
-  `footprint` and `conflicts` (JSON). The session writes the profile
-  with the commands the game has, files one game ticket for the ones it
-  lacks (`write-ticket`; `items` from the rule in `tickets/README.md`,
-  *Picking the next ticket*), and names it in `Follow-ups:`. Until it
-  lands the CI job asks nothing of those three.
+  `v<version>` tag), naming the game's own commands:
+  - `items: "cargo xtask tickets ready"`, with `items_none: Some(...)`
+    holding the exact line that command prints when nothing is ready;
+  - `footprint: "cargo xtask tickets footprint {id}"`;
+  - `conflicts: "cargo xtask tickets conflicts {ids}"`;
+  - `checks: ["cargo xtask gates --fast"]`;
+  - `new_id: Some("cargo xtask next-id ticket {block}")` (1647 removes it).
+- **Three commands in `crates/xtask`**, which read only the checkout (no
+  network):
+  - **`cargo xtask tickets ready`**: the ready tickets by the rule in
+    `tickets/README.md`, *Picking the next ticket* (`status: todo`, every
+    `blocked_by` id in `done/`, and no open ticket naming it in `blocks`),
+    one a line, the id first, then the title, sorted by id. A ticket with an
+    `engine#` blocker counts as not ready, since telling needs the network.
+    When there is none it prints one fixed line.
+  - **`cargo xtask tickets footprint {id}`**: valid footprint v1 JSON with
+    nothing in it, `{"paths": [], "resources": []}`. An id with no open
+    ticket is an error.
+  - **`cargo xtask tickets conflicts {ids}`**: conflicts v1 JSON with a row
+    for every pair of the ids, `together: false`, `trusted: true` and a
+    reason saying that the game computes no footprints.
+
+  The last two are a deliberate placeholder, and their `--help` says so:
+  Shuyi Crew then never runs two of the game's tickets side by side on a
+  footprint nobody computed.
 - **CI's `crew` job** in `.github/workflows/ci.yml`, on every PR and on
   `main`, never skipped by the `changes` filter (like `tickets`): `cargo
   xtask crew --version`, `actions/cache` of `target/shuyi-crew/<version>/`
   keyed on it, `cargo xtask crew`, then the program on the game's
-  profile: what the pinned release offers (crew#0002's reading of the
-  file and its commands, when it is there; above). Not the profile's
+  profile: `shuyi-crew items`, `shuyi-crew footprint` on one ready ticket
+  and `shuyi-crew conflicts` on two. Not the profile's
   `checks`, which CI already runs as its own jobs. It joins
   `ci-result`'s `needs`. Red here is the game's to fix: by the profile,
   by keeping a command's output readable, or by a Crew pin move.
@@ -161,8 +182,10 @@ None.
 - Anything in Shuyi Crew or the engine: crew#0006 (its
   `notify-dependents.yml` and `pinned-by`), crew#0005 (its release),
   engine 4062 (the engine's recommendation of Shuyi Crew).
-- The game's `items`, `footprint` and `conflicts` commands for the
-  profile: the follow-up ticket above.
+- Real footprints and conflicts, worked out from what a ticket touches: a
+  follow-up ticket, filed only if someone wants Shuyi Crew to run the
+  game's tickets side by side.
+- Ranking the ready tickets (0182).
 - Keeping an old schema version of a game command answerable for an
   older Shuyi Crew (*Context*).
 - Running the game's sessions through Shuyi Crew, or any skill step
@@ -171,29 +194,39 @@ None.
 - A `cargo shuyi doctor` check of the install: `doctor` is the engine's
   (its Shuyi Crew line, engine 4062, is a suggestion and reads no pin).
 
-**Estimated size:** about 750 lines by `cargo xtask pr-size`: code 150
-(`crew.rs`, `main.rs`'s commands), tests 150, CI 40, the watcher 90,
-docs 80 (the `crew-pin` skill, `tickets/README.md`, `AGENTS.md`), the
-profile and version 20, and this ticket's own file about 230 when it
-moves to `done/`.
+**Neighbors:**
+- **0182** (either order): its `next-tickets` ranks what `tickets ready`
+  lists. The readiness rule is one function in `crates/xtask`, written by
+  whichever lands first and used by both.
+- **1423** (either order): it moves the ticket lint and other process tools
+  to the engine's crate and leaves `tickets ready` alone.
+- **1647** waits for this ticket, and takes `new_id` out of the profile.
+
+**Estimated size:** about 950 lines by `cargo xtask pr-size`: code 260
+(`crew.rs`, the three `tickets` commands, `main.rs`'s wiring), tests 230,
+CI 40, the watcher 90, docs 80 (the `crew-pin` skill, `tickets/README.md`,
+`AGENTS.md`), the profile and version 20, and this ticket's own file about
+230 when it moves to `done/`.
 
 ## Implementation steps
 
-1. Read crew#0002 if it is done, Shuyi Crew's `docs/shuyi-crew-ron.md`
-   and `CHANGELOG.md` at the release you pin, and the engine's `cargo
-   xtask crew` (engine ADR-0232) as the model for the install and
+1. Read Shuyi Crew's `docs/shuyi-crew-ron.md` (the schema, and the
+   footprint and conflicts JSON, version 1) and `CHANGELOG.md` at the
+   release you pin, and the engine's `cargo xtask crew` (engine ADR-0232) as the model for the install and
    `--check`.
 2. `shuyi-crew.version`.
 3. `crates/xtask/src/crew.rs`: the version file's reader and its
    errors; `install(root, version)` with the cargo command built as
    arguments so a test checks it; and `check`. Wire `cargo xtask crew
    [--version | --check]` in `main.rs`, with its `--help` text.
-4. `shuyi-crew.ron`.
+4. The three `cargo xtask tickets` commands, beside the ticket reading in
+   `crates/xtask/src/tickets.rs`, then `shuyi-crew.ron`.
 5. CI's `crew` job and its cache; `crew` in `ci-result`'s `needs`.
 6. `.github/workflows/crew-watch.yml` and the `crew-pin` label (made by
    the workflow if missing, as the `engine-pin` label is).
 7. The `crew-pin` skill; `tickets/README.md`'s exceptions; `AGENTS.md`.
-8. File the follow-up ticket for the profile's missing commands.
+8. File a ticket for real footprints and conflicts only if it is wanted;
+   otherwise say `none` in `Follow-ups:`.
 9. The `run-gates` skill; zizmor on `ci.yml` and `crew-watch.yml`.
 
 ## Acceptance criteria
@@ -210,15 +243,18 @@ moves to `done/`.
       for `shuyi-crew`, and the engine-pin report and its check are
       unchanged.
 - [ ] The root `Cargo.toml` and `Cargo.lock` name no Shuyi Crew package.
-- [ ] CI's `crew` job runs the installed program on the game's profile on
-      this ticket's PR, and is in `ci-result`'s `needs`.
+- [ ] CI's `crew` job runs the installed program's `items`, `footprint`
+      and `conflicts` on the game's profile on this ticket's PR, and is in `ci-result`'s `needs`.
 - [ ] `crew-watch.yml`, run by hand as a dry run on this ticket's PR
       branch, prints the newest release and what it would do with the
       `crew-pin` issue.
 - [ ] zizmor (`--min-severity medium`, as CI runs it) has no findings on
       `ci.yml` and `crew-watch.yml`.
-- [ ] The follow-up ticket for `items`, `footprint` and `conflicts` is
-      in `tickets/open/` and named in `Follow-ups:`.
+- [ ] `cargo xtask tickets ready` lists exactly the ready tickets by
+      `tickets/README.md`'s rule, and `shuyi-crew items` prints the same
+      ids.
+- [ ] `shuyi-crew footprint <id>` and `shuyi-crew conflicts <id> <id>`
+      accept the game's answers, and the pair is `together: false`.
 - [ ] The GDD part this changes is updated (`assets-private/gdd/`,
       AGENTS.md rule 11), or the ticket changes no game system. (It
       changes none: development tooling.)
@@ -230,6 +266,11 @@ moves to `done/`.
   range or a leading `=`, each error naming the file); the install path
   for a version; `--check`'s comparison (installed, not installed,
   another version).
+- Unit (`tickets ready`): an open blocker, a done one, an `engine#` one,
+  an open ticket's `blocks`, a status other than `todo`, and no ready
+  ticket at all (the fixed line, equal to the profile's `items_none`).
+- Unit (`tickets footprint` and `conflicts`): the JSON's fields; an unknown
+  id; three ids give three rows.
 - Unit (the watcher's decision, if it is Rust; otherwise a test of the
   script on fed crates.io answers): newest equal to the pin (close any
   issue), newer (open or edit), a yanked or pre-release newest skipped.

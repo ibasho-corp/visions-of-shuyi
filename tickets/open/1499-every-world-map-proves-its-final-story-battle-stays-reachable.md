@@ -31,6 +31,14 @@ battle runs through such a place is a softlock the static check misses:
 0512's "a node that can't be entered", found today only by bots playing
 Act 1.
 
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the check must allow for places that aren't built yet. On Act 1's map the
+`final_node` and the chain of places before it are `kind: Empty` with
+`NotBuilt` in `opens_when`. `WorldMap::holds` makes `NotBuilt` always false,
+and `Campaign::clear_node` ignores a place that isn't a battle, so a plain
+check would answer `DeadEnd` at the start. That is content still to come,
+not a bug.
+
 ## Nick input
 
 None.
@@ -43,7 +51,20 @@ None.
   conditions read. Commands: travel, enter, win the battle here, set a
   flag either way, lose a side quest's character. Every battle is
   assumed won when entered; a flag or a character's survival is a choice
-  explored both ways; the goal is the map's final story battle won.
+  explored both ways; the goal is the map's `final_node` cleared.
+- **A place that isn't built counts as a battle still to come.** When a
+  place's `opens_when` holds `NotBuilt`, the wrapper drops that one
+  condition, keeps the others, and lets entering the place clear it,
+  whatever its kind. Once the place's own ticket removes `NotBuilt`, its
+  real kind is used, so the test gets stricter by itself.
+- **Chapters move as in the game.** A `StoryBattle` opens only while
+  `campaign.chapter` is its own chapter (`WorldMap::is_open`). Winning one
+  sets the campaign's chapter to that chapter's `next`, as the flow does
+  through `clear_node`'s `chapter` argument; a chapter with no `next` leaves
+  it as it is.
+- **The key leaves out what nothing reads**: a cleared place that no
+  condition and no guarding battle depends on, so that optional places don't
+  multiply the states.
 - A content test running `check_no_dead_ends_keyed` on every world map
   file (public and, when checked out, `assets-private/content/`),
   failing on `DeadEnd` with its line of places and on `LimitReached`.
@@ -53,6 +74,8 @@ None.
 **Out (do not do):**
 - Battles: their state space (rolls, many units) is too big for the
   check.
+- Checking single conditions when a map loads (a place that can never
+  open): 1641. This ticket checks the whole route; either order works.
 
 ## Implementation steps
 
@@ -60,9 +83,11 @@ None.
    search.
 2. Write the wrapper in a test module of `trpg-content` (or `trpg-core`
    if the rules crate is the better home; no I/O either way); expected
-   about 120 lines of code, 100 of tests, 30 of docs.
+   about 150 lines of code, 140 of tests, 30 of docs.
 3. Run it on every map; a real dead end found is a content bug: file it
-   (`write-ticket`), don't change the map here.
+   (`write-ticket`), don't change the map here. An empty line in `DeadEnd`
+   means that the start itself can't reach the goal: check the wrapper
+   before you file a content bug.
 
 ## Acceptance criteria
 
@@ -70,12 +95,17 @@ None.
   ticket and an allow entry naming it.
 - [ ] A test map built to close its only road (a side quest's character
   lost) fails with the line of places.
+- [ ] Act 1's map passes with its unbuilt places as they are, with no allow
+  entry for `NotBuilt`.
 - [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the ticket changes no game system.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
 - Unit: the wrapper on a hand-built dead-end map and a good one.
+- Unit: a map whose final place is `NotBuilt` passes when its other
+  conditions can hold, and fails when they can't.
+- Unit: a second chapter's story battle opens only after the first is won.
 - Integration: every world map file.
 
 ## Completion notes

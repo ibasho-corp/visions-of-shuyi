@@ -23,8 +23,10 @@ without ever running. In the week of the retro
 #694 added story-kit's web leg with no run on its branch, the nightly
 failed, and #699 found a second shipped bug in it: `sed | head -1` under
 `set -euo pipefail` (`head` closes the pipe, `sed` gets SIGPIPE, the step
-fails). The same pipe is still at `story-kit.yml:85`. Pages was red on
-20 pushes in a row for the same reason; it is gone now (ADR-0127).
+fails). `story-kit.yml` still has three pipes of that shape: one `sed … |
+head -1` in `plan`, and two `find … | head -1` in "The program holds no
+script line". Pages was red on 20 pushes in a row for the same reason; it is
+gone now (ADR-0127).
 
 `demo.yml` already shows the pattern: a path-filtered `pull_request`
 trigger that builds and checks, and uploads nothing. A second `[[bin]]`
@@ -32,7 +34,27 @@ in `trpg-app` is already caught by #690's xtask test
 (`every_export_without_a_bin_can_pick_its_program`), so the export
 targets are not part of this ticket.
 
-2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): one more workflow write merged untried. #996 made `private-land.yml` push the packed tileset straight to the private repository's `main`, whose ruleset takes pull requests only; its test pushed nothing. Issue #1000 stayed open 6.6 days until #1005 (124 lines) sent the pack through a pull request, and #1005 added no guard. Added step 7: a dry check of every step that writes to the private `main`. The private branch push (`private-land.yml:203`) and the public fold pushed by the bypass token (`private-land.yml:268`) differ, and the check must tell them apart. Bucket sibling: 1507 part (a), "the real permission of any remote a workflow writes to".
+All three are on `ci_rules::LIGHT` (`crates/xtask/src/ci_rules.rs`, 0174):
+`changes.yml` counts a change to one as docs, so it doesn't start the whole
+CI. `ci_rules::light_problems` therefore fails when such a workflow's
+`pull_request` trigger names any path but its own file or another light one.
+So each new trigger below names only the workflow's own file. What that gives
+up: a change to a shared action or script (`.github/actions/private-assets`,
+`binaryen`, `butler`, `scripts/check-release-package.sh`) still starts none
+of these three. A PR that needs that too takes the workflow off `LIGHT` and
+off `changes.yml`'s `workflow, tested by xtask` line, in the same PR; this
+ticket doesn't.
+
+The 2026-12-14 retro
+([report](../../docs/research/retro-2026-12-14-prs-958-1026.md)) added one
+more case: #996 made `private-land.yml` push straight to the private
+repository's `main`, which takes pull requests only, and nothing had tried
+it. This PR's own runs can't try that workflow (its token's environment is
+`main`'s alone), so its check is a ticket of its own (see **Out**).
+
+Amended 2026-12-22 (full audit): the trigger paths, the list of workflows
+and the private-land check
+([report](../../docs/research/2026-12-22-full-audit.md)).
 
 ## Nick input
 
@@ -44,102 +66,99 @@ None.
 - `story-kit.yml`, `playtest-itch.yml` and `release.yml` run on a
   `pull_request` that changes them: they build and check, and push,
   upload or attest nothing.
-- The `sed | head -1` at `story-kit.yml:85`.
+- The three `| head -1` pipes of `story-kit.yml`.
 - An xtask test: every workflow runs on a PR that changes it, or is on an
   allowlist with a reason.
-- `private-land.yml`: a ruleset read or `git push --dry-run` for each
-  step that writes to the private repository's `main` (step 7).
 
 **Out (do not do):**
+- **The check of `private-land.yml`'s writes.** The session that works this
+  ticket files it as its own (`write-ticket`): before a step writes to the
+  private repository's `main`, read that branch's rules (`gh api
+  repos/<assets>/rules/branches/main`) or run `git push --dry-run`, and fail
+  with a clear message if the write would be refused. Key it on the remote,
+  so the public fold, which the token may push, is left alone. A by-hand run
+  shows it.
 - Exporting every target and edition on PRs (#690's test covers the bin
   case; the retro dropped the rest).
-- Running `private_assets::` on PRs that change the content (0177, a
-  `ci.yml` job of its own). Here `playtest-itch.yml`'s PR trigger is its
+- Running `private_assets::` on PRs that change the art or the content
+  (1741, a `ci.yml` job of its own). Here `playtest-itch.yml`'s PR trigger is its
   own files only.
 - Linting `$?` and `PIPESTATUS` in run blocks, and checking for a dispatch
   run on a PR's head SHA (dropped by the retro's verifier).
-- The `rust-cache` steps' cache settings: 0171 owns them. Either order
-  works: if 0171 is done, keep its guard on story-kit's `build` and
-  `preview`; if not, leave the steps as they are (0171's table names them).
+- The `rust-cache` steps' cache settings (0171): keep them as they are.
 - The itch.io push in `release.yml` (0901). Either order: 0901's push
   steps key on `dry_run == 'false'`, so a PR run pushes nothing.
 - The web preview's itch.io push in `story-kit.yml`: 0775 moves it to
-  `demo.yml`'s by-hand run. Either order: if 0775 is done, there are no
-  itch steps left to skip on `pull_request`; if not, skip them as
-  written (step 2) and 0775 deletes them.
+  `demo.yml`'s by-hand run. Either order: today its push already runs only
+  by hand (0778); if 0775 is done, those steps are gone.
 
 ## Implementation steps
 
-1. **The pipe.** At `story-kit.yml:85` replace `| head -1` with
-   `| awk 'NR == 1'`, as the preview step does at lines 212–216 (ticket
-   0769), with the same one-line comment.
+1. **The pipes.** In `story-kit.yml`, replace each of the three `| head -1`
+   (`built=`, `program=` and `pack=`) with `| awk 'NR == 1'`, as the script
+   line's `sed` does (0769), with the same short comment once.
 2. **story-kit.yml.**
-   - `on:` gets `pull_request: paths:` for `.github/workflows/story-kit.yml`
-     and the local actions it uses (`.github/actions/private-assets/**`,
-     `binaryen/**`, `butler/**`).
+   - `on:` gets `pull_request: paths:` with
+     `.github/workflows/story-kit.yml` alone, and a comment that says why
+     (`light_problems`, 0174).
    - `plan`: on `pull_request`, skip the mirror query (no
      `STORY_MIRROR_TOKEN` is needed), print `build=true` and the previews
      without macOS. On a fork's PR (`github.event.pull_request.head.repo.fork`)
      print `build=false` with a notice: the content key isn't there.
-   - `build`: skip "Upload to the release kit" (line 124) on
-     `pull_request`.
-   - `preview`: skip "Zip and upload to the release kit" (line 225) and
-     the itch steps from line 245 on `pull_request`. "The program holds no
-     script line" still runs.
-   - `publish` (line 278): `if: github.event_name != 'pull_request'`.
-   - `concurrency` (line 41): PR runs get their own group per ref and
+   - `build`: skip "Upload to the release kit" on `pull_request`.
+   - `preview`: skip "Zip and upload to the release kit" on
+     `pull_request`. The butler and itch steps already run only by hand.
+     "The program holds no script line" still runs.
+   - `publish`: `if: github.event_name != 'pull_request'`.
+   - `concurrency`: PR runs get their own group per ref and
      cancel in progress; the nightly and by-hand runs keep `story-kit`
      with `cancel-in-progress: false` (they write to the mirror).
    - Update the header comment: what a PR run does.
 3. **playtest-itch.yml.** `on:` gets `pull_request: paths:` for its own
-   file and `.github/actions/private-assets/**` and `butler/**`. The job
-   is skipped on a fork's PR (job-level `if`). "Can it publish?" prints
-   `ready=false` on `pull_request`, so the content test and the web build
-   run and nothing is pushed. Concurrency is already per ref. Update the
-   header comment.
-4. **release.yml.** `on:` gets `pull_request: paths:` for
-   `.github/workflows/release.yml`, `scripts/check-release-package.sh` and
-   `scripts/upload-debug-file.sh` (not the shared actions: the macOS leg
-   costs ten times the minutes). In `check-version` (line 79) a dry
-   run is any event but `push`: `if [ "$EVENT_NAME" != push ]`. The rest
-   already keys on `dry_run`: the debug-file upload and `attest` are
-   skipped, and `private-assets` is not `required`, so a fork builds with
+   file alone. The job is skipped on a fork's PR (job-level `if`). "Can it
+   publish?" prints `ready=false` on `pull_request`, so the content test and
+   the web build run and nothing is pushed. Concurrency is already per ref.
+   Update the header comment.
+4. **release.yml.** `on:` gets `pull_request: paths:` for its own file
+   alone. In `check-version` a dry run is any event but `push`:
+   `if [ "$EVENT_NAME" != push ]`. The rest already keys on `dry_run`: the
+   debug-file upload and `attest` are skipped, and `private-assets` is not `required`, so a fork builds with
    the public files. Add one line to `docs/releasing.md`, "A dry run": a
-   PR that changes the workflow or its scripts runs one.
-5. **The test.** In `crates/xtask/src/main.rs`'s tests, beside
-   `every_markdown_file_the_code_reads_is_tested` (line 1073, which reads
-   a workflow as text the same way), add
-   `every_workflow_runs_on_the_prs_that_change_it`. For each
-   `.github/workflows/*.yml`: if its `on:` has `pull_request:` with a
-   `paths:` list, the list names the file itself; if it has
-   `pull_request:` with no `paths:`, it passes; otherwise the file is in
-   a `const NOT_ON_PRS: &[(&str, &str)]` of (file, reason). Fill the list
-   from today's files with no PR trigger (`changes.yml`, `engine-watch.yml`,
-   `scorecard.yml`, `sonar-triage.yml`, `story-mirror.yml`), one reason
-   each (for example `changes.yml` is called by `ci.yml`). If one has no
-   honest reason, file a ticket for its dry run with `write-ticket` and
-   name it in the reason. The failure names the file. A second test feeds
-   it two made-up workflows (one dispatch-only, one with a `paths:` list
-   that leaves itself out) and expects both to fail.
+   PR that changes the workflow runs one; a change to its scripts alone is
+   tried by hand.
+5. **The test.** In `crates/xtask/src/ci_rules.rs`, beside
+   `light_problems`, add a function that takes the workflows as (path, text)
+   and names each one no pull request that changes it would run, built on
+   the file's `pull_request_trigger` and `trigger_paths`:
+   - with a `pull_request:` that has `paths:`, the list must name the file
+     itself; with no `paths:`, it passes;
+   - otherwise the file must be in a
+     `const NOT_ON_PRS: &[(&str, &str)]` of (file, reason).
+
+   Fill the list with today's files that have no such trigger, one honest
+   reason each: `changes.yml` (`ci.yml` and others call it),
+   `engine-watch.yml`, `long-run.yml` (too long for a PR),
+   `private-land.yml` (its token is for `main` alone),
+   `proptest-explore.yml` (random seeds, on `main`), `scorecard.yml`,
+   `sonar-triage.yml` and `story-mirror.yml`. If one has no honest reason,
+   file a ticket for its dry run and name it in the reason. An entry whose
+   file is gone, or now has the trigger, fails too. Whichever of this ticket,
+   0176 (`main-health.yml`) and 0190 (`sonar-triage.yml` goes) lands later
+   updates the list.
+   The test over the real files,
+   `every_workflow_runs_on_the_prs_that_change_it`, sits beside the one that
+   calls `light_problems`. A second test gives the function two made-up
+   workflows (one by hand only, one whose `paths:` leaves itself out) and
+   expects both to be named.
 6. **Run them.** This ticket's PR changes all three files, so each runs.
    Check in each run's log that every upload, push and attest step is
    skipped.
 
-7. **Private-land writes.** In `private-land.yml`, before any step
-   pushes to the assets repository, read its `main` ruleset (`gh api
-   repos/<assets>/rules/branches/main`) or run `git push --dry-run` to
-   the ref it will write, and fail with a clear message if that write
-   would be refused (a direct push to a pull-requests-only `main`).
-   Key the check on the remote, the assets repository, so the public
-   fold at line 268, which the bypass token pushes, is left alone. A
-   `workflow_dispatch` dry run on this PR shows the check's line.
-
-Expected size: about 60 lines of workflow, 70 of test, 5 of docs, plus
-about 25 of workflow for step 7.
+Expected size: about 60 lines of workflow, 90 of check and tests, 5 of docs.
 
 ## Acceptance criteria
 
-- [ ] `story-kit.yml` has no `| head -1` after a `sed`.
+- [ ] `story-kit.yml` has no `| head -1` in a command.
 - [ ] The PR's checks show Story kit, Playtest page and Release runs on
       the `pull_request` event, all green; the Completion notes link them.
 - [ ] In those runs no step that uploads to the mirror, pushes to itch.io,
@@ -147,9 +166,10 @@ about 25 of workflow for step 7.
 - [ ] `cargo test -p xtask every_workflow_runs_on_the_prs_that_change_it`
       passes, and fails when `pull_request:` is taken off `story-kit.yml`
       (tried, said in the notes).
-- [ ] A dry run of `private-land.yml` prints the private-main write
-      check, and it refuses a direct push to the private `main` (tried
-      on a scratch step, said in the notes).
+- [ ] `light_workflows_are_called_by_no_pull_request_workflow` passes
+      unchanged, and `ci_rules::LIGHT` still lists the three.
+- [ ] The ticket for `private-land.yml`'s write check is filed and named in
+      the notes.
 - [ ] `zizmor` (`security.yml`) passes on the changed workflows.
 - [ ] All gates in the `run-gates` skill pass.
 

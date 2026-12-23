@@ -1,17 +1,17 @@
 ---
 id: "0508"
-title: "Record human playthroughs and calibrate the persona bots against them"
+title: "The persona bots are compared with Nick's Act 1 play and calibrated against it"
 type: feature
 milestone: M4 Enemy AI
 model: opus-5.5 / gpt-6.1-sol
 effort: high
 status: todo
-blocked_by: ["0506", "0802", "1064"]
+blocked_by: ["1743", "1064"]
 nick_input: setup
 completed:
 ---
 
-# 0508 — Record human play and calibrate the bots
+# 0508 — The persona bots are compared with Nick's play and calibrated
 
 ## Context
 
@@ -20,44 +20,50 @@ settings chosen from descriptions, not from real players. Studios that make
 bots play "like humans" learn from human games: Maia Chess (McIlroy-Young et
 al., 2020) was trained on human games in each rating band, and King's
 Candy Crush bot learned from real players' moves (Gudmundsson et al., 2018).
-We don't have that volume, but every battle already keeps its full command
-list (`BattleHistory`, `crates/core/src/history.rs`), and replaying it
-rebuilds the battle exactly (ADR-0007 layer 5). So Nick's own play, and
-later testers', can be recorded at almost no cost and measured with the same
-numbers as the bots (0505's `BattleMeasures`).
+We don't have that volume, but a battle's commands replayed from its first
+state rebuild it exactly (ADR-0007 layer 5), so Nick's own play, and later
+testers', can be measured with the same numbers as the bots
+(`BattleMeasures`, `crates/bots/src/measures.rs`).
 
-This ticket records play in the **playtest page's build only** (debug
-tools on, ADR-0023; GitHub Pages is off since 0920). The shipped game records nothing.
+**1743 records the play:** builds with the debug tools keep every battle,
+and the F2 menu exports the records. A record holds the battle's first
+state, with the army the player really brought, and its commands
+(`trpg_ui::crash::BattleRecord`), with the result, the rewinds used, the
+restarts before it and the play time beside them. `docs/playtesting.md`
+describes the format. This ticket reads those files.
 
-**Either order with 1180:** if 1180 is done, the personas file is
-read through the engine's `Persona` (engine#2130); if not, use the
-existing reader and 1180 adapts it when it lands. The game's recorded
-measure names and comparison behavior stay unchanged.
+1180 is done: the personas are the engine's `Persona`, read by
+`personas_from_ron` (`crates/bots/src/persona.rs`).
 
 **Either order with 1207:** if 1207 is done, `playtest-compare` runs
 beside `cargo shuyi playtest` and reuses the game's playtest plan; if
-not, use the current xtask runner and 1207 moves that integration when
-it lands, preserving the human/bot comparison's report.
+not, use the current runner (`crates/tools/src/playtest.rs`) and 1207 (or
+1747, which deletes that file) moves that integration, preserving the
+comparison's report.
+
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the recorder and the
+export moved to 1743, because they must exist before the one play-through
+they record (1064).
 
 ## Nick input
 
-**Setup:** the recordings come from Nick's Act 1 playtest (1064), so
-this ticket waits for it: Nick plays on the playtest page's build, exports the
-recordings from the debug menu, and says which of Casual / Normal /
-Hardcore he played as. No separate play-through is asked for this
+**Setup:** the recordings come from Nick's Act 1 playtest: at the end of
+1064 he exports the play records from the F2 menu and says which of Casual /
+Normal / Hardcore he played as. No separate play-through is asked for this
 ticket (Nick, 2026-10-21: no spot checks of gameplay tickets).
 
 ## Scope
 
 **In:**
-- Recording each finished or abandoned battle (win, loss, restart, quit) in
-  debug-tools builds.
-- Exporting recordings from the F2 debug menu (0211).
-- `cargo xtask playtest-compare <folder>`: replays recordings, measures them,
-  and prints them next to the persona bots on the same battle.
+- `cargo xtask playtest-compare <folder>`: replays exported records,
+  measures them, and prints them next to the persona bots on the same
+  battles.
 - One calibration pass on the persona settings.
 
 **Out (do not do):**
+- Recording, storing and exporting play (1743). If a field the comparison
+  needs is missing from the record, file a ticket.
 - Recording in shipped builds, telemetry, or sending anything anywhere.
 - Imitation learning (training on human moves); a follow-up ticket if 0507
   says go and there is enough data.
@@ -65,61 +71,65 @@ ticket (Nick, 2026-10-21: no spot checks of gameplay tickets).
 
 ## Implementation steps
 
-1. **Record** (`trpg-ui`, battle screen): when a battle ends, is restarted or
-   is left, and `ctx.debug_tools` is on, write a `PlayRecord` through the
-   `Storage` trait (`crates/ui/src/storage.rs`) under key
-   `playrec-<battle>-<n>` (keys must match `^[a-z0-9_-]{1,64}$`): battle id,
-   game mode, the battle's starting seed, the surviving command list
-   (`BattleHistory` after rewinds), rewinds used, restarts before this try,
-   result, and play time in seconds (from the frame driver's clock, which
-   only `app` owns; pass it in through the existing context, don't read a
-   clock in `ui`). RON, with a `version` field. Document the format in
-   `docs/playtesting.md`. A record holds **nothing about the look**
-   (ADR-0038, rule 5): no cell or pixel coordinates, no map skin, no
-   theme. It must replay the same whatever graphics the game has by then.
-2. **Export** (F2 debug menu): "Export play records". Native: writes every
-   `playrec-*` to a `playrecs/` folder next to the save folder and shows the
-   path. Web: downloads one `.ron` bundle through the web shell (0206). File
-   access stays in `trpg-app` (ADR-0004). Also "Delete play records".
-3. **Compare**: `cargo xtask playtest-compare <folder> [--runs 100]`: for
-   each record, rebuild the battle from its file and seed, replay the
-   commands, fill `BattleMeasures` (check the replay reaches the recorded
-   result; if not, report the record as broken, don't guess). Then run the
-   three persona bots on the same battle and print one table: rows = Nick's
-   tries and each bot; columns = result, turns, fallen, items, rewinds,
-   restarts, time.
-4. **Calibrate once**: with Nick's answer to "which type did you play as",
+Expected size: about 250 production lines, 600 changed in all.
+
+1. **Compare.** `cargo xtask playtest-compare <folder> [--runs 100]`, a
+   command of `trpg-tools` with its name in `FORWARDED`
+   (`crates/xtask/src/lib.rs`, ADR-0129). It takes a folder of a PC's
+   exported files, or the web's one file that holds them all. For each
+   record:
+   - replay the commands from the record's first state, sharing the code
+     `cargo shuyi replay` uses (`crates/tools/src/game_tools/plays.rs`),
+     and fill `BattleMeasures`;
+   - check that the replay reaches the recorded result. If not, report the
+     record as broken (a build with other rules made it, say); don't guess;
+   - a battle suspended and continued left two records with the same first
+     state: drop the first.
+2. **The bots beside him.** Run the three persona bots from the record's own
+   first state, with Nick's army and in his mode, on `--runs` seeds. The
+   bots' usual stage builds a reference army from a `BattleSetup`
+   (`BattleStage`, `crates/bots/src/playtest.rs`), so starting from a
+   recorded state is the new piece. Print one table per battle: rows = each
+   of Nick's tries and each bot's median; columns = result, turns, fallen,
+   items, rewinds, restarts, time (bots never rewind, restart or take time:
+   leave those cells empty).
+3. **Calibrate once.** With Nick's answer to "which type did you play as",
    adjust only that persona's search settings in `crates/bots/personas.ron`
    (budget, lookahead, temperature, scoring weights) until its median turns,
    fallen and items are within ±20% of Nick's, or record why that isn't
    reachable. Write before/after settings and tables in
    `docs/playtesting.md`. Other personas keep their settings unless Nick
    says the gap between types looked wrong.
+4. **What the calibration moves.** The personas judge every battle's band, so
+   the PR's playtest runs all of them again. List each battle that left its
+   band in the PR and file a tuning ticket for it (`write-ticket`); tune no
+   battle here.
 
 ## Acceptance criteria
 
-- [ ] In a debug-tools build, finishing, restarting or leaving a battle
-      writes a `playrec-*` entry; in a build without debug tools it doesn't
-      (ui test with `MemoryStorage` for both).
-- [ ] Integration test `a_recorded_battle_replays_to_its_result`: a scripted
-      harness battle (with one rewind in it) is recorded, exported to
-      `MemoryStorage`, and `playtest-compare`'s replay reaches the same
-      result and measures.
-- [ ] Export works on native (folder) and web (download); manual check noted
-      in Completion notes.
-- [ ] If the sprite map skin (0433) is done: the replay test also passes
-      with the battle recorded under that skin.
-- [ ] Nick's recordings and the comparison table are in Completion notes,
+- [ ] `playtest-compare` on a folder of exported records prints one table per
+      battle, with Nick's tries and the three personas.
+- [ ] Integration test `a_recorded_battle_compares_to_its_result`: a record
+      of a scripted harness battle with a carried army and one rewind in it
+      replays to its result, and its measures are the battle's.
+- [ ] A record whose replay reaches another result is reported as broken, and
+      the other records are still compared.
+- [ ] The bots start from the record's first state (a test compares their
+      army with the record's).
+- [ ] The comparison table from Nick's recordings is in the Completion notes,
       with his answer to the one question and the calibration before/after.
+- [ ] Every battle the calibration moved out of its band has a ticket.
+- [ ] The ticket changes no game system (no GDD part).
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- Unit: `PlayRecord` round-trips through RON; record keys are valid storage
-  keys.
+- Unit: reading a folder of files and the web's single file; dropping the
+  first of a suspended pair; the table's layout on fixed measures.
+- Integration: the replay test above, and the broken record.
 - Property: none new.
-- Snapshot / integration: the replay test above; a debug-menu snapshot with
-  the two new entries.
 
 ## Completion notes
 
+*(Filled in by the session that completes the ticket: what was done, deviations,
+follow-up tickets created, notes for Nick.)*

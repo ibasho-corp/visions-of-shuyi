@@ -1,6 +1,6 @@
 ---
 id: "0862"
-title: "Chapter 4 art: Gil's face and combat picture, Dace's combat picture"
+title: "Chapter 4 art: Gil's face and combat picture"
 type: content
 milestone: Post–Chapter 1
 model: opus-5.5 / gpt-6.1-sol
@@ -12,38 +12,35 @@ nick_input: setup
 completed:
 ---
 
-# 0862 — Chapter 4 art: Gil's face and combat picture, Dace's combat picture
+# 0862 — Chapter 4 art: Gil's face and combat picture
 
 ## Context
 
-0850 built Chapter 4's story battle at Veyne Hall and made Dace Marr
-(`rival`) and Gil Parrow (`prizefighter`) units, but not their art, for
-the reasons 0848 and 0849 split theirs off into 0858 and 0861: Gil's
-face waits on Nick (he builds generator faces himself, 0070), Gil's
-combat picture on a purchase, and all of it goes through the private
-repository in one push (`CLAUDE.md`, *Bought art*; ADR-0040). Until this
-lands, Gil speaks with an empty portrait frame, and both are drawn by
-their class's map sprite and combat picture (Brawler; Shadowblade, which
-has none of its own yet, so the default).
+0850 built Chapter 4's story battle at Veyne Hall and made Gil Parrow
+(`prizefighter`) a unit, but not his art, for the reasons 0848 and 0849
+split theirs off into 0858 and 0861: his face waits on Nick (he builds
+generator faces himself, 0070), his combat picture on a purchase, and it
+goes through the private repository (`CLAUDE.md`, *Bought art*;
+ADR-0040). Until this lands, Gil speaks with an empty portrait frame and
+is drawn by his class's (Brawler's) map sprite and combat picture, which
+0878 adds; before 0878, by the defaults.
+
+Dace's combat picture moved to 0878.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+Gil's art only, and the pin file (ADR-0135) in place of the old pin steps.
 
 The picks (`docs/design/look-and-feel.md`, *Faces and combat pictures
 for the Act 1 cast*, and the table under *Fighters with no Tiny Tales
-art*; the sheets in `docs/story/characters/`):
+art*; the sheets in `assets-private/story/characters/`):
 
 - **Gil**: generator face **B** (slicked-back black hair, a scar over one
   eye, a goatee); combat picture Sagak Art's **"8-Bit Heroes 2:
   Fighter"** (<https://sagak-art-pururu.itch.io/8bitheroes-fighter>),
   bare-chested, gold fist wraps, red sash, drawn at **1.75×** (0070).
-- **Dace**: his face is done (0706: `portraits/rival` in the private
-  repository); his combat picture is Shironejiya's **dark knight**
-  (`m_s_darkknight`, black horned armour, closed helm, red cape) at
-  **1.25×** (0040). It is already in the private repository's
-  `library/shironejiya/monster_s/m_s_darkknight.png`, with that site's
-  credit text (`look-and-feel.md`, *Fighters with no Tiny Tales art*).
-  His map picture is 0735's, not this ticket's.
 
-0858 and 0861 go through the same tools; one session may do several of
-them in one push of the private repository.
+0858 and 0861 (both done) went through the same tools: follow them. One
+session may do 0866 with this ticket.
 
 ## Nick input
 
@@ -70,18 +67,18 @@ no check after merge (the Act 1 playtest, 1064, covers the look).
 
 **In:**
 - Gil's generator face (`cargo xtask portrait-import --generator`).
-- Gil's combat picture at 1.75× and Dace's at 1.25× (`cargo xtask
-  battler-import`).
+- Gil's combat picture at 1.75× (`cargo xtask battler-import`).
 - Credits: each file's path in its credit's `private` list in
-  `assets/data/credits.ron`, the packs and artists added (Sagak Art,
-  Shironejiya) if 0858 or 0861 hasn't; `THIRD_PARTY_ASSETS.md` rows.
-- Push the private repository, `cargo shuyi private-assets --pin`,
-  commit `assets-private.rev`.
+  `assets/data/credits.ron`, the pack and its artist (Sagak Art) added;
+  `THIRD_PARTY_ASSETS.md` rows.
+- Push the private branch, `cargo xtask assets-pin --add`, commit
+  `assets-private.d/<branch>.rev` (ADR-0135; the `content-change` skill
+  has the private pull request around it).
 
 **Out (do not do):**
 - Drawing any face or picture (recolours and small edits only, the
   `ascii-art` skill).
-- Dace's map picture (0735); anyone else's art; any change to the
+- Dace's combat picture (0878) and map picture (0735); anyone else's art; any change to the
   battle, units or script (0850's, 1071's).
 
 ## Implementation steps
@@ -90,31 +87,31 @@ no check after merge (the Act 1 playtest, 1064, covers the look).
    cast*), the `ascii-art` skill, 0858 and 0861, and how 0706/0413
    imported Chapter 1's art (`tickets/done/`).
 2. `cargo shuyi private-assets --library`.
-3. Gil's face; the two combat pictures.
-4. Credits and `THIRD_PARTY_ASSETS.md`; push; pin.
-5. Render a fight with Dace at Veyne Hall and Gil's join scene
-   (`ch04_millhaven_road_victory`, once 1071 has wired it; else his
-   death line, `ch04_death_prizefighter`) with `cargo shuyi frame-png`
+3. Gil's face; his combat picture.
+4. Credits and `THIRD_PARTY_ASSETS.md`; push the private branch; add the
+   pin file.
+5. Render a fight with Gil at Millhaven Road and his join scene
+   (`ch04_millhaven_road_victory`, wired by 1071, done) with `cargo shuyi frame-png`
    built with `--features private-assets`, look at them, and fix what
    looks wrong.
 
 ## Acceptance criteria
 
 - [ ] With the private assets, Gil has a face in every scene he speaks
-      in, and Gil and Dace their own combat pictures.
-- [ ] The private-assets tests resolve their character-specific
+      in, and his own combat picture.
+- [ ] The private-assets tests resolve his character-specific
       portrait and battler ids; substituting a class default or omitting
       a portrait fails. Ordinary gates stay independent of the bought
       files.
-- [ ] `cargo shuyi private-assets --pin` passes (every new file has a
-      credit).
+- [ ] The credits test `every_bought_file_has_a_credit` passes, and the
+      pin file is in the PR.
 - [ ] All gates in the `run-gates` skill pass, the private-assets tests
       included.
 
 ## Tests required
 
 - The private-assets tests (`crates/content/tests/it/private_assets.rs`)
-  load the new portrait and battlers.
+  load the new portrait and battler.
 
 ## Completion notes
 
