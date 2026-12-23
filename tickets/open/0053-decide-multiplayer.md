@@ -24,9 +24,16 @@ hard to make it work in a good way", and then:
 > options and their tradeoffs etc. before implementation details. and this
 > will all be much after single-player launch anyway."
 
-**Blocked until the single-player game has launched** (0903, Steam
-readiness, is the last release ticket today; if a later launch ticket is
-written, move this ticket's `blocked_by` to it).
+**Blocked until the single-player game has launched.** `blocked_by` names
+0903 (Steam readiness) only until the launch-day ticket exists: 0903 closes
+weeks before the game is on sale. 0947 files that launch-day ticket and puts
+it in this ticket's `blocked_by` in place of 0903. If 0903 is done and that
+hasn't happened, this ticket is still not ready: check that the game is on
+sale.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)): the blocker moves to the launch-day
+ticket, and one table of the engine's networking replaces the notes of each
+pin move.
 
 His first reactions to the five options the agent listed:
 
@@ -43,80 +50,34 @@ deterministic (ADR-0004, ADR-0019), so a match is its start plus a list of
 commands. Two machines only send each other moves (lockstep), never game
 state, and a replay is free.
 
-**The engine's networking (added by 1101, 2026-10-14).** engine ADR-0006 plans
-networking as engine layers, built as engine work and never in front of
-the game: an in-memory network and lockstep (1140), a relay server with
-room codes (1141), the browser through our own JS plugin (1142), LAN
-play (1143), Steam lobbies and relayed P2P (1144), sessions and a lobby
-screen (1145), a referee server that holds the seed and the fog for
-ranked play (1146), real-time rollback (1147), accounts, matchmaking and
-Glicko-2 ratings (1148), and chat channels with moderation tools (1149).
-Use it in the comparison: it changes the size of each option (for
-example, live PvP over lockstep and the relay is a few game tickets once
-1140–1145 exist; ranked play needs 1146 and 1148 and a server we run).
-Global chat is a decision about moderation and legal duties
-(engine ADR-0006 §8, 1150), so add it as a question if Nick wants chat at all.
+**What the engine has for online play** (at the pin `702605f1`;
+**re-read `shuyi-engine.rev`, `docs/engine/pins.md` and these engine tickets
+on the day**). Networking is engine work, in layers (engine ADR-0006), and
+it sets the size of each option:
 
-**What the engine has built so far (the pin move of 2026-11-27,
-`docs/engine/pins.md`):** `shuyi-net` (feature `net`), split out of 1140:
-the `Transport` trait every network goes through, and an in-memory
-network of seats (engine PR #608, 2613) whose `Unreliable` messages can be
-lost, duplicated and reordered, and every delivery delayed, from a seed
-(#614, 2620), so a match's lockstep can be tested on bad links without a
-machine. Engine ADR-0155 plans real-time rooms. Lockstep itself (the rest
-of 1140), the relay and the other layers above aren't built: say so in
-the size of each option.
+| Part | State | What it means for the options |
+| ---- | ----- | ----------------------------- |
+| Lockstep for turns (engine 1140, ADR-0215) | Built, over the in-memory network only | Works over `TurnRules`, which the game's `BattleState` implements. Commits each roll and reveals it after the move, catches up a peer that comes back, finds a desync by hash, refuses another build. About 78 KB in a web build |
+| In-memory network with seeded faults (2613, 2620, 2639) | Built | Tests a match with lost, late or cut links on one machine |
+| WebSocket client, `shuyi::net::connect` (2617 native, 1142 web) | Built | Windows and web players can reach the same server. The `net` feature is off by default; about 1.6 MB more in a desktop game |
+| `shuyi-server`: rooms, quick play, bots in empty seats (2614–2616, 2621, 2623) | Built, for **tick games only** | A turn match can't run on a room as it stands; the shape a relay or referee of ours would take |
+| Relay with invite codes (1141) | To do, not built, not parked | Options 2 and 5 between friends need it, or Steam's relay |
+| LAN play (1143) | To do, not built, not parked | Two machines in one house |
+| Sessions and a lobby screen (1145) | To do, not built | Needs 1141 |
+| Referee server: hidden seed and fog (1146) | To do, not built | Ranked play needs it, and a server we run |
+| Real-time rollback (1147) | To do, not built | No option here needs it |
+| Steam networking and lobbies (1144) | **Parked**; it says it comes back early only if this ticket picks an online mode | Steam's relay instead of ours |
+| Accounts, matchmaking, ratings (1148), chat (1149), large-scale play (1150) | **Parked** | Ranked play needs 1148. Chat brings moderation and legal duties (engine ADR-0006 §8): ask about it only if Nick wants chat |
 
-**Since the pin move of 2026-11-29 (`230080db` → `4a7b556f`):** the
-real-time rooms are built, for games that run on a fixed tick
-(`TickSim`), not for turns: a server-authoritative room with bots in its
-empty seats and players dropping in and out (#642, 2614), a client that
-follows a room's frames behind a jitter buffer, checks its hash and
-resyncs (#658, 2621), and a quick-play director that seats a player in a
-room with a free seat (#669, 2615). A turn-based match doesn't run on a
-room as they stand; name them in an option only as what the engine has
-for real-time games, and the bot-in-an-empty-seat idea as one a
-co-op or PvP option could borrow (the game's own bots, `crates/bots`,
-already play a side).
+Unparking or raising any of them needs Nick's OK first (the
+`engine-change` skill).
 
-**Since the pin move of 2026-12-01 (`4a7b556f` → `81ff016f`):** a
-desktop game can reach a server: `shuyi::net::connect(url)` gives a
-`Transport` over a WebSocket (`ws://` or `wss://`), behind `shuyi`'s
-`net` feature, off by default, about 1.6 MB more in a game that
-connects; on the web it says unsupported until engine 1142 (#760,
-2617). Unlike the rooms it isn't tied to `TickSim`, so a lockstep match
-of turns could send its commands over it once a relay (1141) or a
-server of ours exists: count it in the size of options 2 and 5. The
-real-time rooms now bound their catch-ups and let a player go whose
-game keeps diverging, its seat to a bot (#725, 2623); still for tick
-games only.
-
-**Since the pin move of 2026-12-04 (`81ff016f` → `0839c3e5`):** the web
-build reaches a server too: `shuyi::net::connect` dials the browser's
-WebSocket through the engine's own JS plugin (#824, 1142), so web and
-desktop players can share a relay once one exists. `shuyi-server`, a
-headless library, runs a director's rooms over WebSocket on one port,
-with limits per connection and address, a health check and a clean stop
-(#796, 2616): the server of a real-time room, still for tick games, but
-the shape a relay or referee of ours would take. The in-memory network
-now stalls and cuts links, the reliable channel included (#787, 2639),
-so a turn match's drop and reconnect can be tested without machines.
-None of it is lockstep for turns or a relay (1140's rest, 1141): count
-those in options 2 and 5 as before.
-
-**Since the pin move of 2026-12-13 (`670e4f93` → `c9b95f1a`):** lockstep
-for turns is built (#909, 1140, engine ADR-0215) over `TurnRules`, which
-the game's `BattleState` already implements (`docs/engine/boundary.md`,
-item 7). It commits each roll and reveals it after the move, catches up
-a peer that comes back, finds a desync by hash and refuses another
-build. It costs about 78 KB in a web build (#932). It plays only over
-the in-memory network today: the relay (1141) and LAN play (1143) are
-still parked, so options 2 and 5 still count a relay or Steam's relay as
-unbuilt. A command must hold no float, no skipped field and no untagged
-enum. The game's `Command::Act` skips its `mount` field when `None` (so
-older play records read the same), so an online option's tickets need a
-small change there (send `mount` always, or a lockstep-only command
-form): count it in the size of options 2 and 5.
+**One change the game itself needs.** A lockstep command must hold no
+float, no skipped field and no untagged enum. The game's `Command::Act`
+skips its `mount` field when it is `None`, so that older play records read
+the same (`crates/core/src/battle.rs`). An online option's tickets need a
+small change there (send `mount` always, or a lockstep-only form of the
+command): count it in the size of options 2 and 5.
 
 What Steam gives (Nick: "doesn't steam provide servers somehow"), as told
 to him on 2026-10-05; **re-check against Valve's Steamworks documentation
@@ -133,8 +94,7 @@ on the day**:
 - **Other costs:** a modded game could compute the dice before a move is
   committed, so each roll needs a secret part from both sides that is only
   revealed after the move is locked in. The engine's lockstep does this
-  commit-reveal (since the pin move of 2026-12-13), so it is no longer a
-  cost on the game. The web
+  commit-reveal, so it is no longer a cost on the game. The web
   build can't use Steam, so web ↔ Steam play needs a relay of our own.
 
 ## Nick input
@@ -149,7 +109,7 @@ and "describe your own".
 - A written comparison of the five options: what each costs to build and
   run (networking, servers, anti-cheat, balance, content), what it needs
   from the single-player game, and what players get. Re-check the Steam
-  facts above.
+  facts above, and re-read what the engine has at the pin of the day.
 - The questions below; the answers in `replayability.md` (*Multiplayer*)
   or a new `docs/design/multiplayer.md` if it grows; the
   `docs/design/README.md` row.
@@ -192,6 +152,7 @@ launch.
 
 - [ ] The comparison exists, covers all five options, and its Steam facts
       are re-checked with a source link.
+- [ ] The comparison's engine facts name the pin they were read at.
 - [ ] Every question above has Nick's answer, verbatim, in the design doc.
 - [ ] The first mode's implementation tickets exist; `cargo xtask
       ticket-lint` passes.

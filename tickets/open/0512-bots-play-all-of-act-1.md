@@ -1,12 +1,12 @@
 ---
 id: "0512"
-title: "The bots play all of Act 1: softlocks, balance bands, saves at every node, and a Playdate run"
+title: "The bots play all of Act 1: the full run that certifies its battles, and the Playdate measurements"
 type: feature
 milestone: M4 Enemy AI
 model: opus-5.5 / gpt-6.1-sol
-effort: high
+effort: medium
 status: todo
-blocked_by: ["0506", "0509", "0319", "0330", "0521", "1051", "1065", "0743", "0744", "0745", "0746", "0747", "0748", "0749", "0750", "0848", "0849", "0850", "0851", "0852", "0853", "0854", "1070", "1071", "1090", "1072", "1083", "1084", "1073", "1066", "1067", "1068", "1069", "0332", "0333", "0334", "0528", "0610", "0870", "0867", "0868"]
+blocked_by: ["0852", "0853", "0854", "1065", "1073", "1083", "1084", "1090", "0332", "0333", "0867", "0868", "0870", "0538", "1444", "1474", "1693", "1625", "1628", "1051", "1067", "1068", "1069"]
 blocks: ["1064"]
 nick_input: setup
 completed:
@@ -23,40 +23,37 @@ campaign, with the army carried from battle to battle, on the PC and on
 the Playdate.
 
 Each chapter ticket already balanced its own battle against a fresh
-army (0509's `cargo shuyi autobalance`). What none of them checks:
+army (0509's `cargo shuyi autobalance`), and 1744 builds the campaign
+runner: a persona plays from New Game on, by a fixed route, with the army,
+losses and stock it really has, saving and loading at every place, and
+reports softlocks with a seed and a record. 1744 runs it on the chapters
+built by then. This ticket is the full run, once every battle is what Nick
+will play:
 
-- **The campaign as a whole:** a Casual, Normal and Hardcore bot
-  (0506) playing Chapters 1–8 in a row, with the levels, losses and
-  stock they really have by then, visiting towns, fixed skirmishes and
-  side quests by a simple route.
-- **Softlocks:** a battle no bot can finish, a node that can't be
-  entered, a scene that never ends.
-- **Saves:** a save and load at every world-map node and after every
-  chapter gives the same game (the same state, the same next choice).
+- **Chapters 1-8 in a row** for the Casual, Normal and Hardcore bots
+  (0506), judged against the bands in `docs/design/playtest-bots.md`.
 - **The Playdate:** memory (1068's margin) and timing (the slowest enemy
   phase, frame times) over Act 1's biggest battles, on the device.
 
-0330 and 0521 are required first: the run must exercise corrected
-first-hit combat effects and AI technique reach/Cascade scoring, not
-certify the old mechanics. Record the tested game/engine revisions and
-rerun the relevant acceptance reports after either fix changes those
-revisions. 0753's Classic knowledge repair arrives through 0854's blocker;
-dialogue continuity is verified by its rendered-path tests, not inferred
-from a persona's win rate.
+**Every open ticket that changes an Act 1 battle, map or enemy rule goes in
+`blocked_by`.** A later one that does re-runs the affected chapter's report.
+(1477, the elements' flasks, and the other element tickets come in through
+1444.) So before starting, look through 1064's open blockers
+(`grep -l '^blocks:.*"1064"' tickets/open/*.md`) for one this list misses.
 
-**Either order with 1180:** if 1180 is done, the campaign entrants use
-its engine-backed personas and targets; if not, use the existing game
-types and 1180 adapts their shared interfaces when it lands.
+**If 0184's question 4 is answered "web first"** (the Playdate after the Act
+1 playtest): 1051, 1067, 1068 and 1069 leave `blocked_by`, the device run
+goes to its own ticket (`write-ticket`), and `nick_input` becomes `none`.
 
-**Either order with 1207:** if 1207 is done, the campaign run is
-a stage or an option of `cargo shuyi playtest`; if not, of `cargo
-xtask playtest`, and 1207 moves it. Either way, write the campaign as
-engine#2532's shape already allows (2026-10-22, from the retro of the
-last 50 PRs): one try of an entrant is one whole campaign from one seed,
-the per-chapter numbers are named measures (engine#2533's summary
-lines), and the runner's options, threads and history are not
-touched. Then 1207's move is mechanical and the engine needs nothing
-new for a campaign.
+1180 is done: use its engine-backed personas and `Targets`.
+
+**Either order with 1207 and 1747** (the playtest on the engine's command):
+the campaign is run by whatever command 1744 left, or 1207 moved it to.
+
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the runner, its
+report and the save check moved to 1744, and the tickets that still change
+Act 1's battles were added to `blocked_by`.
 
 ## Nick input
 
@@ -66,40 +63,43 @@ new for a campaign.
 ## Scope
 
 **In:**
-- `cargo xtask playtest --campaign act1 --bot all` (or the name that
-  fits 0505's runner): plays New Game to "Act 1 ends" (1065) with each
-  persona, choosing a route on the world map (story battles, the
-  guarding skirmishes, and the optional nodes by a fixed rule), with
-  the persona's usual rewinds.
-- The report: per chapter and persona, win rate, turns, units lost,
-  levels and gold on arrival, against the bands in
-  `docs/design/playtest-bots.md`; every softlock with its seed and a
-  replay; the act's total time per persona.
-- **Saves:** at every node visit and every chapter end, save, load, and
-  check the loaded state equals the saved one and the next command
-  gives the same result (a property-style run over the campaign).
+- **The run:** 1744's command (`cargo xtask playtest --campaign`) from
+  Chapter 1 to "Act 1 ends" (1065) for each persona, with as many campaigns
+  as the time per campaign allows. Give the number, and don't call a band met
+  or missed on fewer tries than the bands' own rule asks for.
+- **The report**, per chapter and persona, judged against the bands, with the
+  act's total time per persona. Name the game's and engine's revisions.
+- **Softlocks and saves:** every finding of the runner's checks, with its seed
+  and record. The world map's own proof that no node is cut off is 1499's
+  test (every map's final story battle stays reachable); the run covers what
+  that test can't, such as a battle nobody can win.
 - **The Playdate run:** the slowest phases and frames of Act 1's
   battles in a device build (a debug entry or a bench, as 1026 and 1051
   did), plus the heap per chapter (1068's numbers).
 - Fixing what the run finds is **not** in this ticket: each finding
-  becomes a ticket (`write-ticket`), added to 1064's `blocked_by` when
-  it would spoil the playtest.
+  becomes a ticket (`write-ticket`), with `blocks: ["1064"]` when it
+  would spoil the playtest.
 
 **Out (do not do):**
+- The runner, its route, its report code, the save check and the test act
+  (1744). A fault in them gets a ticket, or a small fix here if the run can't
+  go on without it.
 - Tuning battles (the chapter tickets, or new tuning tickets).
+- The newcomer bot's campaign, for the mode easier than Casual (0536).
 - New bot personas, the trained bot (0507), calibrating against Nick's
   play (0508).
 
 ## Implementation steps
 
-**Size (0135, ADR-0101):** about 2,000-3,000 changed lines. The natural cut, if it runs over: the
-campaign runner, its report and the save check here; the Playdate run in a
-new ticket blocked by this one.
+Expected size: a few hundred changed lines (the device bench's entry, the
+docs, the tickets filed), well under 2,000. The run itself takes hours of
+the PC, not of code.
 
-1. Read 0505/0506/0509's runner and reports, `playtest-bots.md`, 1007's
-   campaign state, 0802's save format, 1068's measurements.
-2. The campaign runner and its route rule; the report.
-3. The save/load check.
+1. Read `docs/playtesting.md` (1744's command, rules and report),
+   `docs/design/playtest-bots.md` and 1068's measurements.
+2. Run one campaign per persona first and look at the findings and the time.
+   A softlock found here is filed before the long run.
+3. The full run; compare each chapter with its band.
 4. The Playdate run; sideload (Nick); record the numbers.
 5. File tickets for the findings; put the report in the PR and
    `docs/playtesting.md`.
@@ -107,25 +107,25 @@ new ticket blocked by this one.
 ## Acceptance criteria
 
 - [ ] All three personas reach "Act 1 ends", or each failure is a filed
-      ticket in 1064's `blocked_by`.
+      ticket with `blocks: ["1064"]`.
 - [ ] No softlock left unfiled.
-- [ ] Campaign reports name the tested revisions, include 0330/0521's
-      completed fixes, and are regenerated after a change to those combat
-      or AI paths; pre-fix balance results are not used as certification.
-- [ ] Save → load at every node and chapter end gives the same state
-      (the run's check passes).
+- [ ] The report names the tested revisions, covers all eight chapters, and
+      was made after the last ticket in `blocked_by` landed; earlier results
+      are not used as certification. If a combat, AI or battle change lands
+      before the PR merges, the affected chapters are run again.
+- [ ] Each chapter and persona outside its band has a filed ticket.
+- [ ] Save and load at every place and chapter end gave the same game (1744's
+      check reports nothing over the whole act).
 - [ ] Device numbers for Act 1 (heap per chapter, slowest phase, frame
       times) are in the PR.
-- [ ] The command and how to read its report are in
-      `docs/playtesting.md`.
+- [ ] The report's summary, with its date, is in `docs/playtesting.md`.
+- [ ] The ticket changes no game system (no GDD part).
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- Integration: the campaign runner on a two-chapter test act in
-  `assets-test/` (fast, in the gates); the full Act 1 run is a command,
-  not a gate.
-- Property: save/load equality over the test act.
+- None for the run: it is a command, not a gate, and 1744 tests the runner.
+- Unit or integration for any code the Playdate measurement adds.
 
 ## Completion notes
 

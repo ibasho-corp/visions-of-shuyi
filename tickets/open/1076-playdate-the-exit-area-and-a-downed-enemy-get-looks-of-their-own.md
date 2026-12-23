@@ -22,7 +22,7 @@ objective and the boss who can't die) and the Playdate battle skin 1038
 marks that reuse a look that already means something:
 
 1. **The exit area looks like an enemy.** `assets/data/palettes/playdate.ron`
-   sets `exit_area` to `grey`, the same 50% checker as
+   sets `exit_area` to `#808080`, the same 50% checker as
    `map_enemy_tile`, which is how the Playdate tells enemies apart
    without colour (`docs/design/playdate.md`, *Telling things apart
    without colour*: "Enemies: the two letters on a grey tile"). The
@@ -38,12 +38,23 @@ Neither look is in `playdate.md`. Nick's rule (Q3 E) is that the
 one-bit map tells these things apart without colour; Chapter 6 (0852)
 is an escape map, so both show in Act 1 on the device Nick plays it on.
 
-The inks are the game's (`trpg_content::ink`, since engine ADR-0107
-took them out of the engine: white, black, black_edged, grey, dots,
-diagonals, dashes, invert, each drawn by its patterns in
-`playdate@onebit.ron`), and dots,
-diagonals, dashes and grey are taken by the ranges, the danger zone and
-the enemy tiles.
+Since 1263 a role (`exit_area`) is an RGB value in `playdate.ron`, which is
+only a name for a look, and `playdate@onebit.ron` beside it says how each
+role is drawn; roles with the same value must have the same patterns (a
+content test). `exit_area` and `map_enemy_tile` are both `#808080`
+(`Dither50`). Taken by other marks of the map: `Dots` (move range),
+`DiagonalDown` (attack and heal range), `Checker2` (danger zone), `VLines`
+(`seize_point`), `Dither75` (`map_beast_tile`), `Dither25` (`map_unlit`)
+and `HLines` (`map_glow`).
+
+The pattern map's `distinct` groups name roles that must stay apart, and
+`the_pattern_map_covers_every_role` (`crates/content/src/playdate_palette.rs`)
+runs the engine's check of them. Today they hold the unit tiles in one
+group and three ranges in another, so nothing compares `exit_area` with
+an enemy's tile.
+
+Amended 2026-12-22 (full audit): names the palette files as they are
+since 1263, and checks the marks added since ([report](../../docs/research/2026-12-22-full-audit.md)).
 
 ## Nick input
 
@@ -60,34 +71,40 @@ sees them on his Playdate.
   order of preference: (a) a mark that isn't a fill, e.g. a border
   drawn round the area's edge in a style no range uses, or a glyph in
   each exit tile's corner, like the map's other marks in
-  `map_view/playdate/marks.rs`; (b) a new look in the pattern map
-  (`playdate@onebit.ron`: any of the engine's patterns, edged or
-  inverted), with a new ink in `trpg_content::ink` while the palette
-  still names inks (1263 takes them out; either order works). Pick the one that reads at 1× on the
-  device's 400 × 240 screen.
+  `map_view/playdate/marks.rs`; (b) a new RGB value for `exit_area` in
+  `playdate.ron` with its own row in `playdate@onebit.ron` (any of the
+  engine's patterns no other mark uses, edged or inverted). Either way
+  `exit_area` no longer shares the enemy tile's value. Pick the one that
+  reads at 1× on the device's 400 × 240 screen.
 - A look for a **downed unit** that keeps its side: a downed enemy keeps
   the grey tile (or its letters' edge) and adds what says "down" (the
   outline, a glyph, letters without the edge); a downed player unit (if
-  any battle downs one) likewise keeps its black tile's meaning.
-- A test that the map's marks differ: for every pair of map roles in the
-  Playdate palette that can be on screen at once (the `map_*` entries,
-  `move_range`, `attack_range`, `heal_range` aside as decided,
-  `danger_zone`, `exit_area`), their inks (or tile/letters/outline
-  triples, for units) are not the same. `heal_range` = `attack_range` is
-  decided (1037) and stays allowed.
+  any battle downs one) likewise keeps its black tile's meaning, and a
+  downed beast its dark grey tile.
+- A test that the map's marks differ: every pair of fills that can be on
+  the map at once is drawn by different patterns: `map_player_tile`,
+  `map_enemy_tile`, `map_beast_tile`, `map_acted_tile`, `move_range`,
+  `attack_range`, `danger_zone`, `exit_area`, `seize_point`, `map_unlit`
+  and `map_glow`. One `distinct` group in `playdate@onebit.ron` can hold
+  them all. `map_eyes` is a glyph's colour, not a fill, so compare it with
+  the other glyph colours. Name each allowed pair beside its reason:
+  `heal_range` = `attack_range` is decided (1037), and `map_eyes` shares
+  black edged in white with `map_enemy_letters` and `map_marked_glyph`
+  (its glyph tells it apart). If the test finds another clash, give the
+  later mark a look of its own the same way.
 - `playdate.md`: both looks under *the agent's starting rules from building
   the map*, with this ticket's number.
 - The snapshot changes, reviewed.
 
 **Either order with 1178:** if 1178 (the arrows at the map's edges on
-the Playdate) is done, its arrows' ink is in the distinct-marks test;
+the Playdate) is done, its arrows' role is in the distinct-marks test;
 if not, 1178 adds it.
 
-**Either order with 1213:** if 1213 is done, the danger zone's edge is
-the kit's `RangeOutline` on `ONE_BIT` (`map_view/playdate/marks.rs` is
-gone): an exit-area border is `range::EXIT` added to that outline (or a
-painter of its own if its thickness or ink must differ); if not, draw it
-in `map_view/playdate/marks.rs`, and 1213 moves it onto the outline.
+**1213** (the danger zone's edge from the kit's skins) is blocked by
+engine#3203, so an exit-area border is drawn in
+`map_view/playdate/marks.rs`, beside `danger_edges`; 1213 moves it onto
+the kit's outline with the danger zone's. If 1213 is done after all,
+`marks.rs` is gone: add `range::EXIT` to that outline.
 
 **Out (do not do):**
 - The PC skins (they have colour: the exit area's tint there is fine).
@@ -96,14 +113,16 @@ in `map_view/playdate/marks.rs`, and 1213 moves it onto the outline.
 
 ## Implementation steps
 
-1. **Read** `assets/data/palettes/playdate.ron`, `map_view/playdate/units.rs`
+1. **Read** `assets/data/palettes/playdate.ron` and `playdate@onebit.ron`,
+   `map_view/playdate/units.rs`
    (`look`, `Inks`), `map_view/playdate/marks.rs`, the map scene's
    `range::EXIT`, `docs/design/playdate.md` (*Telling things apart
    without colour*, the 1037 starting rules) and the snapshots in
    `crates/ui/src/map_view/playdate/snapshots/`.
-2. **The distinct-marks test first** (`map_view/playdate/tests.rs`): it
-   fails today on `exit_area` = `map_enemy_tile`, and on a downed enemy's
-   look = an acted player unit's.
+2. **The tests first**: the distinct marks (the pattern map's group, or a
+   test in `map_view/playdate/tests.rs`) fail today on `exit_area` =
+   `map_enemy_tile`; a test on `look` fails on a downed enemy's look = an
+   acted player unit's.
 3. Make the exit area's look; make `look` keep the side for a downed
    unit.
 4. Pictures: `test_escape` (the exit area beside an enemy) and
@@ -117,16 +136,17 @@ mark), plus the test.
 ## Acceptance criteria
 
 - [ ] The distinct-marks test passes, and fails if `exit_area` is set
-      back to `grey`.
-- [ ] A downed enemy and an acted player unit look different (a test on
-      `look`).
-- [ ] Both pictures are in the PR.
+      back to `#808080`.
+- [ ] A downed enemy, a downed beast and an acted player unit all look
+      different (a test on `look`).
+- [ ] Both pictures are linked from the PR (private repository,
+      `pictures/pr/1076/`, ADR-0146).
 - [ ] `playdate.md` lists both looks as *the agent's starting rules*.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- Unit: `look` for a downed enemy; the distinct-marks test.
+- Unit: `look` for a downed enemy and a downed beast; the distinct-marks test.
 - Snapshot: the Playdate map snapshots with the exit area and a downed
   unit.
 

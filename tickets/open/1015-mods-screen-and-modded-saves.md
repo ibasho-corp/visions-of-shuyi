@@ -20,18 +20,21 @@ need a screen to turn mods on and off and order them, and to see why a mod
 didn't load. 1011's ADR says a save records the mods it was made with, and
 0054 decides whether modded saves are marked or kept apart.
 
+A save of another `SAVE_VERSION` is refused, not migrated (ADR-0039 §4,
+`crates/core/src/save.rs`), so raising the version would lose every
+player's saves. A field left out at its default needs no new version:
+`Campaign::tutorial`, `lessons_done` and `world` were added to version 2
+that way.
+
+Amended 2026-12-22 (full audit): no save version bump, no migration.
+Found by the full audit of 2026-12-22
+([report](../../docs/research/2026-12-22-full-audit.md)).
+
 ## Nick input
 
-None. Nick no longer checks gameplay tickets after merge (Nick,
-2026-10-21: "I will save all my checking for either design (i.e. 00
-tickets) or for the full act 1 playtest itself"). Verification is by
-tests, `cargo shuyi frame-png` pictures in the PR and the playtest bots
-(0506, 0509). What the old sign-off asked goes on the checklist of
-Nick's next playtest (1064, the Act 1 playtest, if this lands before
-it):
-
-> Nick installs the example mod (1023) or a test mod, turns it
-> on from the Mods screen, restarts, and says whether the screen is clear.
+None. Verified by tests and `cargo shuyi frame-png` pictures in the PR.
+What is left to judge by playing goes on 1023's list for the next playtest
+after 1064: is the Mods screen clear when turning a mod on?
 
 ## Scope
 
@@ -41,9 +44,12 @@ it):
 - A Mods screen: every installed mod (name, version, author), on or off,
   moved up and down, problems from 1014 shown under the mod; saving writes
   storage key `mods`; a line says changes apply at the next launch.
-- `SaveFile` (`crates/core/src/save.rs`) records `mods: Vec<(id,
-  version)>`; old saves load as unmodded (bump the save version per
-  ADR-0039 and keep the guard test, 0821, passing).
+- `SaveFile` (`crates/core/src/save.rs`) gains `mods`, the ids and versions
+  of the enabled mods in load order, as `Vec<ModStamp>` (engine#2147's
+  `shuyi_core::made::ModStamp`), with `#[serde(default,
+  skip_serializing_if = "Vec::is_empty")]`. `SAVE_VERSION` stays 2. An
+  unmodded save is written byte for byte as today, and a save without the
+  field loads as unmodded.
 - Loading a save whose mods differ from the enabled ones asks first,
   naming what's missing or changed.
 - Whatever 0054 decided for modded saves (a mark on the slot, or a separate
@@ -61,7 +67,9 @@ mods; Workshop (1024); the web build.
    problem list and 0054's answers.
 2. The screen in `crates/ui/src/screens/mods.rs`, following an existing
    list screen (the save slot screen in `screens/save.rs` is the closest).
-3. Save changes as above, with the version bump and a migration test.
+3. Save changes as above. Add the field to the *Versions* note at the top
+   of `save.rs`. Don't touch the golden saves
+   (`crates/core/tests/fixtures/save_v2_*.ron`).
 4. Snapshot the screen with two test mods, one with a problem.
 
 ## Acceptance criteria
@@ -72,14 +80,17 @@ mods; Workshop (1024); the web build.
       `MemoryStorage` (Harness test).
 - [ ] A save made with a mod records it; loading it without the mod asks
       first (Harness test).
-- [ ] An old save loads (guard test).
+- [ ] A version 2 save without the field loads as unmodded, and the golden
+      saves are unchanged (`crates/core/tests/it/save_format.rs`).
 - [ ] No hard-coded key or literal screen text (`cargo xtask check-keys`,
       `cargo xtask check-text`).
+- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md
+      rule 11), or the ticket changes no game system.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- Unit: save round trip with mods.
+- Unit: save round trip with mods, and without (no `mods` in the text).
 - Snapshot / integration: the Mods screen; Harness flows above.
 
 ## Completion notes

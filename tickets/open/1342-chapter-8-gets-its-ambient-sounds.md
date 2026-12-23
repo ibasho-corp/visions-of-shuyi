@@ -16,7 +16,7 @@ completed:
 
 ## Context
 
-1331 records Nick's picks for Chapter 8's places (Saltmere Docks (0854): a dock held while the ship loads, against Hounds from three streets; the closing scene, where Hollis dies; and the chapter's other scenes): each
+1331 records Nick's picks for Chapter 8's places (Saltmere Docks (0854): a dock held while the ship loads, against Hounds from three streets; the closing scene (see the chapter's beat sheet); and the chapter's other scenes): each
 place's sound bed (no passing calls, 1322), whether it follows the light,
 and any story moment that changes it. The player is built by 1332; this
 ticket only sets Chapter 8's data.
@@ -28,6 +28,10 @@ The chapter's battles, maps and scripts are in the private repository's
 `content/` (ADR-0117), so the data changes go through the
 `content-change` skill: a pull request there first, then this ticket's,
 which moves `assets-private.rev`.
+
+Amended 2026-12-22 (full audit): story detail left to the beat sheet; the
+places and steps are brought up to date when 1331's answer is recorded
+([report](../../docs/research/2026-12-22-full-audit.md)).
 
 ## Nick input
 

@@ -18,13 +18,18 @@ completed:
 Split from 1020 by ticket 0135 (the two together are about 3,500 changed
 lines, past the limit of about 3,000 for one PR; ADR-0101). 1020 gives the
 editor units, a saved battle file (with its writer) and `Play`; this ticket
-adds the rest of the battle file (`assets/battles/README.md`, ADR-0030,
-ADR-0035).
+adds reinforcements, the objective, triggers and talk pairs
+(`assets/battles/README.md`, ADR-0030, ADR-0035).
+
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the battle file has
+about 16 more fields than the editor's tickets cover, now named under *Out*.
 
 ## Nick input
 
-None. Verified by tests and `cargo shuyi frame-png` pictures in the PR; what
-is left to judge by playing goes on the Act 1 playtest's checklist (1064).
+None. Verified by tests and `cargo shuyi frame-png` pictures in the PR.
+What is left to judge by playing goes in 1023's list for the next playtest
+after 1064: this ticket can't land before 1064 is over.
 
 ## Scope
 
@@ -37,7 +42,11 @@ is left to judge by playing goes on the Act 1 playtest's checklist (1064).
 
 **Out (do not do):** writing dialogue (scenes are named, not written;
 0723's tools cover writing); the bots' balance report (1021); chapters and
-campaigns (1022).
+campaigns (1022); the battle's settings and map extras (`RawBattle` in
+`crates/content/src/battle.rs`: music, difficulty, preparations, rewards,
+battle notes, elements, light, ambience, the village, kegs, tile states,
+the dark, effects, critters). Those are a later ticket, filed with
+`write-ticket` when this one is done if modders are to have them.
 
 ## Implementation steps
 

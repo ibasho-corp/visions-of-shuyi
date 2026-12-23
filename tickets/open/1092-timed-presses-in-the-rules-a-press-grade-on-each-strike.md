@@ -47,13 +47,22 @@ What exists today:
   `crates/core/src/item.rs`).
 - `crates/core/src/battle.rs`: every combat goes through
   `BattleState::clash` (an attack's combat, an art's extra strikes, an
-  Overwatch shot during an enemy's move). `Command` has `Act`, `Equip`,
-  `MoveAfter`, `Talk`, `EndPhase`; about 200 places build a
-  `Command::Act`, most of them tests.
+  Overwatch shot during an enemy's move). All of these happen inside a
+  `Command::Act`. `Command` has `Act`, `Equip`, `MoveAfter`, `Talk`,
+  `SetMount`, `PickElement` and `EndPhase`.
+- An act is built with `Command::act(unit, dest, action)`, never by
+  literal (1503), and a field added to `Act` gets its default there and a
+  setter of its own. `mount` is the model: `#[serde(default,
+  skip_serializing_if = "Option::is_none")] mount: Option<bool>` with the
+  setter `Command::mount`, so older play records still read.
 - The AI (`next_command`, `crates/core/src/ai.rs`), the playtest bots
   (`crates/bots/src/`), the title cinematic's fight
   (`crates/content/src/cinematic/combat.rs`) and the battle screen
   (`crates/ui/src/screens/battle/mod.rs`, `apply`) all send commands.
+
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the presses are a
+field of `Act`, not a wrapper command, now that acts have a builder.
 
 ## Nick input
 
@@ -108,13 +117,20 @@ rehearsal) and an ADR. Comparable: 0326 (stances that react, in
    crit rolls are taken as today, before the grade is read, so a grade
    **never turns a miss into a hit** and changes no roll before its own
    strike. The grade then changes the damage, blocks the blow or adds
-   what 0086 says. Update the module docs' rules block.
-5. **The command.** Add `Command::Pressed { presses: Vec<Press>,
-   command: Box<Command> }` rather than a field on `Act`, so the ~200
-   existing `Act`s and every old play record stay as they are. Only an
-   `Act` may be wrapped (`CommandError::PressesOnAct` otherwise, and
-   for a `Pressed` in a `Pressed`). The battle reads the list in strike
-   order across the whole command (every `clash`, Overwatch shots
+   what 0086 says. Update the module docs' rules block. 1627 (either
+   order) makes one shared strike step of the copies of this loop: if it is
+   done, the press goes in that step.
+5. **The command.** Add `presses: Vec<Press>` to `Command::Act`
+   (`#[serde(default, skip_serializing_if = "Vec::is_empty")]`), empty in
+   `Command::act`, with a setter `Command::presses` beside
+   `Command::mount`. The sites that build acts and every old play record
+   stay as they are. Not a wrapper around the act: code that matches
+   `Command::Act { .. }` to learn who acted (`BattleScreen::apply_ai`, the
+   rewind list in `rewind.rs`, `battle/elements.rs`, the bots' `record.rs`
+   and `persona.rs`) would miss a wrapped one. Take a wrapper only if the
+   ADR finds a reason the field can't work. Presses on an act that strikes
+   nobody are ignored, like leftover ones. The battle reads the list in
+   strike order across the whole command (every `clash`, Overwatch shots
    included); a strike due a press with no entry left counts as Good;
    entries left over are ignored. A press whose kind isn't the one the
    strike allows counts as Miss. Keep the feed as a transient,
@@ -125,13 +141,13 @@ rehearsal) and an ADR. Comparable: 0326 (stances that react, in
    from a copy. Document the promise 1093 builds on: the events up to
    and including strike *k* depend only on presses 1..*k*.
 7. **Everyone else** sends what they send today: the AI, the bots, the
-   cinematic and the battle screen send unwrapped commands, so every
+   cinematic and the battle screen send acts without presses, so every
    press is Good. If 0086 makes Good the same as today's numbers, the
    forecast (`forecast`, `AttackPreview`), the AI's scoring and the
    bots' bands don't change; if not, the forecast shows Good's numbers
    and the PR says how the bands moved.
 8. **The ADR** (`write-adr`): presses in the command, Good by default,
-   the prefix promise, why a wrapper and not a field.
+   the prefix promise, and why the presses are a field of `Act`.
 
 ## Acceptance criteria
 
@@ -141,9 +157,11 @@ rehearsal) and an ADR. Comparable: 0326 (stances that react, in
 - [ ] Unit tests for each grade of each press kind 0086 defines (for
       example `a_perfect_parry_blocks_the_blow`,
       `a_good_dodge_halves_the_damage`), reading `Strike::press`.
-- [ ] `missing_presses_count_as_good` and `an_unwrapped_act_fights_as_today`
-      (the outcome equals today's `resolve` for the same seed).
-- [ ] A `Pressed` around anything but an `Act` is refused.
+- [ ] `missing_presses_count_as_good` and
+      `an_act_without_presses_fights_as_today` (the outcome equals today's
+      `resolve` for the same seed).
+- [ ] `an_act_record_without_presses_reads_and_writes_back_unchanged`,
+      and presses on an act that strikes nobody change nothing.
 - [ ] `rehearse` then `apply` with the same presses give equal events
       (property test over generated battles).
 - [ ] Rewind replays a battle with presses to the same state
@@ -155,7 +173,8 @@ rehearsal) and an ADR. Comparable: 0326 (stances that react, in
 
 ## Tests required
 
-- Unit: each grade's effect; `press_due`; the command checks.
+- Unit: each grade's effect; `press_due`; presses left over or on
+  an act that strikes nobody.
 - Property: the two promises above; determinism of a replay with
   random presses.
 - Integration: rewind and replay with presses; a play record from

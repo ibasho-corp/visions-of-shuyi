@@ -6,7 +6,7 @@ milestone: Post–Chapter 1
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
 status: blocked
-blocked_by: ["0903", "0054", "1015", "1016"]
+blocked_by: ["0903", "0054", "1015", "1016", "1023"]
 nick_input: setup
 completed:
 ---
@@ -20,19 +20,37 @@ click; Steam downloads them and tells the game where they are. Whether the
 game uses it, and from when, is 0054's answer: if Nick said "never", close
 this ticket with a note. It needs the Steamworks integration from 0903 (an
 optional `steamworks` cargo feature; the default build never needs Steam).
+The mod uploaded to try it is 1023's example mod.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)): it
+waits for the example mod, and only Nick uploads from his account.
 
 ## Nick input
 
-**Setup:** in the Steamworks partner site, on the game's app: Workshop →
-enable it, and set its visibility as 0054 decided. The ticket's session
-gives the exact clicks from Valve's current documentation on the day.
+**Setup (about 20 minutes, once the code is ready).** The session gives the
+exact commands, and the clicks from Valve's documentation re-read on the day:
+
+1. In the Steamworks partner site, on the game's app: Workshop → enable it,
+   and set its visibility as 0054 decided.
+2. With Steam running and signed in, run
+   `vos-modkit publish --dry-run examples/mods/example_mod`, read what it
+   would create, then run `vos-modkit publish examples/mods/example_mod`.
+   The item is created **hidden**.
+3. From a second Steam account that has the game (a testing key, if Valve's
+   rules on the day allow one) and that can see the hidden item, subscribe
+   to it and start the game: the mod shows on the Mods screen with its
+   Workshop mark, and loads.
+4. Tell the session what happened. The item stays hidden or is deleted.
+
+The agent never uploads: publishing is from Nick's own account.
 
 ## Scope
 
 **In:**
 - `vos-modkit publish <mod folder>`: checks the mod (1016), then creates or
   updates its Workshop item (title, description, preview image, tags,
-  version note), storing the Workshop id in `mod.ron`.
+  version note), storing the Workshop id in `mod.ron`. A new item is created
+  hidden; making it public is the mod's author's step on Steam.
 - In the game (Steam builds only): subscribed items' install folders are
   added to the folders 1014 scans; they show on the Mods screen (1015)
   with a Workshop mark.
@@ -57,8 +75,10 @@ does that); paid mods (`LICENSE` forbids them unless Nick changes it).
 - [ ] `vos-modkit publish --dry-run` prints the item it would create
       (test).
 - [ ] A build without the feature has no Steam code (`cargo tree`).
-- [ ] Nick (or the agent with his account's build user) uploads the example
-      mod once and subscribes to it from a second account, and it loads.
+- [ ] A new item's visibility is hidden (test of the metadata).
+- [ ] Nick runs `vos-modkit publish` on the example mod with the item
+      hidden, subscribes from a second account that has the game, and it
+      loads (*Nick input*, Setup).
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required

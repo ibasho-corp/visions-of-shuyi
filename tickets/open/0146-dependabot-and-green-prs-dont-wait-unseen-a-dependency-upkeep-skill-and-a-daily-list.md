@@ -15,23 +15,24 @@ completed:
 
 ## Context
 
-The retro of 2026-11-08 found PRs that waited with nobody looking:
+Pull requests wait with nobody looking:
 
-- **#561 (the actions group)** had been blocked for 2 days. Its
-  `playdate` job timed out after 8 minutes at "Install the ARM compiler"
-  (an `apt-get` step the bump doesn't touch), and nobody re-ran it.
-  #487, the previous actions group, was all green and sat unmerged for 7
-  days until Dependabot closed it as superseded. #560 (ron) was merged in
-  passing, with no record.
-  - The game has no `dependency-upkeep` skill.
-  - Its `AGENTS.md` has no exception for Dependabot PRs. The engine has
-    both (engine ADR-0037).
-- **Green ticket PRs were skipped** in a merge batch with nothing to say
-  why. #570 was green and free of conflicts from 2026-11-07. #569 was
-  green, then conflicted twice in `game_tools/plays.rs` as other PRs
-  merged around it.
+- **Dependabot's.** #984 (the actions group) was closed as superseded
+  after 7 days, #1001 took 5 days, and #1079 (serde) and #1080 (actions)
+  have been open since 2026-12-18. The game has no `dependency-upkeep`
+  skill, and its `AGENTS.md` has no exception for Dependabot PRs. The
+  engine has both (engine ADR-0037).
+- **Green ticket PRs** were once skipped in a merge batch with nothing to
+  say why (#569, #570).
 
-The engine's twin is engine#2057.
+The engine's twin, engine 2057, is done at the pin. Its
+`.github/workflows/dependabot-waiting.yml` already keeps one daily issue:
+the 24-hour cutoff, the failing jobs of each PR, and closing the issue
+when the list is empty. Start from it.
+
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): copy
+the engine's workflow, and current examples.
 
 **Amended by the [feedback-latency retro](../../docs/research/feedback-latency-2026-11-24.md) (2026-11-24).** The retro measured
 about 10 h between a PR going green and Nick merging it when it lands
@@ -53,10 +54,14 @@ Nick, asked for both repositories.
   with the game's gates. It re-runs a job once when the failure is in a
   step the bump doesn't touch. `AGENTS.md` gets the exception in hard
   rule 1.
-- A scheduled workflow (daily) keeping one issue labelled `pr-waiting`.
-  It lists Dependabot PRs open more than 24 hours, and ticket PRs green
-  for more than 12 hours with no `held:` comment, with their failing
-  jobs or merge state. It closes the issue when the list is empty.
+- A scheduled workflow (daily) keeping one issue labelled `pr-waiting`,
+  with two lists; it closes the issue when both are empty:
+  - Dependabot PRs open more than 24 hours, with their failing jobs;
+  - **for information only**, ticket PRs green for more than 12 hours that
+    aren't drafts and have no `held:` comment, with their merge state. The
+    issue says the wait is fine and never asks Nick to merge.
+- A PR whose ticket waits on Nick is a draft (as #696 is) or has a
+  `held: <why>` comment, so it isn't listed every day.
 - `work-ticket`'s "choose the ticket" step reads that issue first.
 
 **Out (do not do):**
@@ -67,21 +72,29 @@ Nick, asked for both repositories.
 
 1. Copy and adapt the engine's skill into `.claude/skills/dependency-upkeep/`,
    then run `pwsh -File scripts/sync-agent-skills.ps1`.
-2. Write `.github/workflows/pr-waiting.yml` with `schedule` and
-   `workflow_dispatch`, least permissions, and zizmor clean.
-3. Update `AGENTS.md` and `work-ticket`.
+2. Copy the engine's `dependabot-waiting.yml` at the pin to
+   `.github/workflows/pr-waiting.yml`. Rename the workflow, its label and
+   its concurrency group to `pr-waiting`; the `gh label create --force`
+   step creates the label. Add the second list. Titles stay in backticks,
+   so a scoped package's name mentions nobody. Keep the least permissions
+   and zizmor clean.
+3. Update `AGENTS.md` (rule 1's exceptions) and `work-ticket` (one line,
+   0189's budget).
 
 ## Acceptance criteria
 
 - [ ] `.claude/skills/dependency-upkeep/SKILL.md` exists, and its loader
       passes `-Check`.
 - [ ] A dispatch run writes the issue listing the waiting PRs (link in
-      the notes).
+      the notes), and the label `pr-waiting` exists.
+- [ ] A draft and a PR with a `held:` comment aren't listed (#696 today),
+      and the issue's text asks nobody to merge a ticket PR.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- Workflow: one dispatch run.
+- Workflow: one dispatch run. The lists' `jq` filters over a saved
+  `gh pr list` answer with a draft, a held, a red and a green PR.
 
 ## Completion notes
 

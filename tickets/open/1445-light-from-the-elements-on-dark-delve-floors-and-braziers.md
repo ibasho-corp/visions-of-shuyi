@@ -40,6 +40,14 @@ refused attacks (`CommandError::Unseen`) and the screen's dark
 (`screens/battle/dark.rs`) all follow. 1458 asks the tactics kit for a
 per-tile light: if it lands first, the lit tiles' look uses it.
 
+Amended 2026-12-22 (full audit): **a generated floor is bare stone.** The
+generator (1277) places only floor, walls and closed doors, and bare floor
+doesn't burn. So on a delve floor a burning tile's light needs something
+that burns first: oil from a flask (1477), a spell or an Oil unit's art,
+then Fire. 1703 asks Nick
+whether some floors come with more (forest, oily ground, kegs). Either
+order: this ticket reads the tile states, whatever put them there.
+
 ## Nick input
 
 None: the rules are decided (0085). A brazier's picture comes from the
@@ -79,7 +87,9 @@ Expected size (ADR-0092): about **250 production lines**: `core` ~150
 3. Braziers: a tile kind in the floor generator and the battle file;
    lit by a Fire cast or hit through 1091's `react`.
 4. The scene shows lit tiles; each skin paints them.
-5. A `frame-png` picture of a burning tile lighting an enemy on a dark
+5. Test the light on a **generated** floor too, not only on a hand-made
+   one: put oil on a floor tile, set it on fire, and check the lit tiles.
+6. A `frame-png` picture of a burning tile lighting an enemy on a dark
    floor, cropped to the panel (ADR-0118).
 
 ## Acceptance criteria
@@ -89,12 +99,18 @@ Expected size (ADR-0092): about **250 production lines**: `core` ~150
       `water_on_a_fire_puts_its_light_out`,
       `a_lit_brazier_lights_three_tiles_for_the_visit`,
       `enemies_see_by_the_same_light`.
+- [ ] `burning_oil_lights_a_generated_floor`: on a floor from the
+      generator, an oily tile set on fire lights the tiles within 2, and
+      they go dark when it burns out.
 - [ ] A snapshot of the scene's text on a dark floor with a burning tile.
+- [ ] The GDD's text on delves and on elements says what light does now
+      (`assets-private/gdd/`, AGENTS.md rule 11; the `content-change` skill),
+      or it was already right.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- Unit: the lit set.
+- Unit: the lit set, on a hand-made and on a generated floor.
 - Property: a replay gives the same events twice.
 - Snapshot: the scene.
 

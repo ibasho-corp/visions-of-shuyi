@@ -5,8 +5,8 @@ type: feature
 milestone: M1 Engine
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
-status: todo
-blocked_by: ["0239", "0825"]
+status: blocked
+blocked_by: ["0726"]
 nick_input: none
 completed:
 ---
@@ -30,6 +30,18 @@ found*; `assets/fonts/README.md`, *Chinese (Simplified)*). Unifont has a
 16×16 glyph, so it fills the two cells; Fusion Pixel's 12×12 one leaves
 space around it, which is why only Unifont needs the spaced lines.
 
+**Why it is blocked.** The row shows only while the language is Chinese,
+and 0726 makes the Chinese pack. Before it, no player could reach the row,
+and the second font would only make every download bigger.
+
+**The engine can't switch the font yet.** It takes a language's wide set
+from the pack alone (`wide_font` in `lang.ron`, read by the engine's
+`Ctx::widths`), so a player's setting has no way to pick another. No
+setting for the space between wrapped lines was found in the engine either.
+
+Amended 2026-12-22 ([full audit](../../docs/research/2026-12-22-full-audit.md)):
+the blocker, and the engine change it needs, named up front.
+
 ## Nick input
 
 None: 0045 decided both fonts and that B is the Options choice. The
@@ -52,6 +64,10 @@ change to any Latin glyph.
 
 ## Implementation steps
 
+Expected size: about 150 production lines in the game (the setting and its
+migration, the row, the places whose text no longer fits). The font's
+files and the engine's half aren't counted.
+
 1. Download GNU Unifont 18.0.01 (or the release current on the day) from
    https://unifoundry.com/pub/unifont/; read `LICENSE.txt` again and
    quote it in `assets/fonts/README.md` (move the row from *chosen, not
@@ -61,15 +77,19 @@ change to any Latin glyph.
    `assets/data/credits.ron`.
 2. A second Chinese set in `shuyi.ron`'s `font_atlas` (e.g. `zhhans16`
    beside 0239's `zhhans`), holding the same characters as the default
-   set, so a pack's text can draw from either. Regenerate the atlas. If
-   the engine's wide sets (engine#2303) can't switch a language's set at
-   run time, follow the `engine-change` skill.
+   set, so a pack's text can draw from either. Regenerate the atlas.
+   The switch needs an engine change (Nick's OK first, the
+   `engine-change` skill): a run-time choice of the wide glyph set for a
+   language, and optional extra line spacing that text boxes honor. Look
+   first for a way the engine's pin already has. Once that engine ticket is
+   filed, add its id to `blocked_by` here.
 3. `Settings` (0805) gains the Chinese font choice, default the Fusion
    Pixel set; a settings-version bump and migration as 0825 did for the
    language.
 4. The Options row, shown only while the language is Chinese. Changing
-   it takes effect at once.
-5. Spaced lines: while Unifont is picked, every place that draws wrapped
+   it takes effect at once. If 1549 (tabs for Options) is done, put the row
+   on the tab it names.
+5. Spaced lines, by the engine's line spacing from step 2: while Unifont is picked, every place that draws wrapped
    Chinese text over several lines (the dialogue box, tips, descriptions,
    help) leaves one blank row between lines. A place whose text no
    longer fits (fewer lines fit) is listed by `cargo shuyi lang-status
@@ -83,6 +103,7 @@ change to any Latin glyph.
 - [ ] The Options row shows only while the language is Chinese, and the choice survives a restart (Harness test).
 - [ ] Old saved settings load with the Fusion Pixel default (unit test).
 - [ ] The same character draws from Unifont with the choice on and from Fusion Pixel with it off (a frame PNG test against two references).
+- [ ] The PR gives the size of the web and Windows downloads before and after.
 - [ ] Unifont's licence is shipped, listed and credited.
 - [ ] All gates in the `run-gates` skill pass.
 

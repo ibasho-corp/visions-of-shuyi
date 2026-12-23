@@ -7,7 +7,6 @@ model: sonnet-5 / gpt-6.1-terra
 effort: low
 status: todo
 blocked_by: ["0028"]
-blocks: ["1064"]
 nick_input: none
 completed:
 ---
@@ -22,10 +21,18 @@ ticket also asked for the `shop` music cue, but the track is chosen by
 0028 (`docs/design/audio.md`), which was still open when 0409 was
 worked. This ticket does that part once 0028 is answered.
 
+It does not hold up the Act 1 playtest (1064): no Act 1 map built so far
+has a shop on it, so no player could hear this music there. **If a
+Chapter 6–8 map (0852–0854) gets a shop tile, put `blocks: ["1064"]` back
+in this ticket.**
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+no longer blocks 1064; town shops and the Preparations tab corrected.
+
 ## Nick input
 
-None. The track is 0028's decision. Verified by tests; how it sounds
-goes on the Act 1 playtest's checklist (1064).
+None. The track is 0028's decision, made by ear there. Verified by
+tests.
 
 ## Scope
 
@@ -43,9 +50,12 @@ goes on the Act 1 playtest's checklist (1064).
 
 **Out (do not do):**
 - Choosing the track (0028).
-- The Preparations shop tab (0443) and town shops (1007): they reuse the
-  screen's lists; if they open `ShopScreen` itself they get the music
-  with it, otherwise their own tickets play it.
+- Town shops (1007): the town's own cue plays while the town is open, its
+  shops included (`docs/design/audio.md`; `WorldMapScreen::town_music` in
+  `crates/ui/src/screens/world_map.rs`). Leave that alone.
+- The Preparations shop tab (0443): it keeps Preparations' music unless
+  0028's answer says otherwise. If it does, file that change with the
+  `write-ticket` skill.
 
 ## Implementation steps
 
@@ -57,7 +67,8 @@ goes on the Act 1 playtest's checklist (1064).
    `Opened::Shop`, call `ctx.audio.play_music("shop")` before pushing the
    screen. In `uncovered`, on a `ShopVisit`, play `self.music` again if it
    is `Some`.
-4. About 10 production lines, besides the data.
+4. Update this ticket's rows in `docs/ROADMAP.md`.
+5. About 10 production lines, besides the data.
 
 ## Acceptance criteria
 

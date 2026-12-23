@@ -26,36 +26,50 @@ The game has music and sound cues: `assets/audio/audio.ron`. The engine's
 check (`crates/cli/src/contract/verify/ship.rs`, `fn audio`, at the pin)
 reads `shuyi_ui::basic::AUDIO_RON`, `"audio.ron"` at the root of the
 game's baked files, the short path's place for it, and finds nothing
-there. An engine assumption the game doesn't share.
+there. An engine assumption the game doesn't share, and the engine's `ship:`
+section has no field for it.
+
+Ticket 1533 needs a second small field in the same engine file, so both are
+asked for in **one** engine request: one OK from Nick, one engine PR, one
+pin move. Amended 2026-12-22 (full audit): the engine route only, asked for
+together with 1533 ([report](../../docs/research/2026-12-22-full-audit.md)). *Proposal for Nick:* merge
+this ticket into 1533.
 
 ## Nick input
 
-None.
+No design question. The engine change waits for his OK (below).
 
 ## Scope
 
 **In:**
-- Make the part read the game's manifest, by one of:
-  1. an engine change: the bar's audio part asks the game's tools where
-     its audio manifest is (or takes a `ship:` field naming it), for
-     every game whose manifest isn't at the root; or
-  2. game-side: the manifest at the root of the baked files, if moving it
-     is small and nothing else reads `audio/audio.ron`.
-  Judge it with the `engine-friction` skill (an engine assumption is a
-  signal); the engine route follows `engine-change` and waits for Nick's
-  OK before the engine ticket or PR.
-- `play.ron`'s `ship:` written for it if the route adds a field.
+- **The engine's half.** Needs an engine change (Nick's OK first, the
+  `engine-change` skill): an optional `ship:` field naming the audio
+  manifest's path in the baked files, `audio.ron` without it. Ask for it in
+  one request with 1533's field. Once the engine ticket exists, its
+  `engine#NNNN` goes in this ticket's `blocked_by` and `status` becomes
+  `blocked`.
+- **The game's half**, once the pin has the field: one line in `play.ron`'s
+  `ship:`, naming `audio/audio.ron`.
+- **The release waits on the bar:** the last of 1529, 1531, 1532 and 1533
+  to land makes the `package` job wait on `ship-bar`. See that bullet in
+  1533's Scope; if this ticket is the last, do it here.
 
 **Out (do not do):**
 - Changing any cue, sound or music.
-- The bar's other failing parts (1529–1531, 1533).
+- Moving the manifest to the root of the baked files. It isn't small:
+  `AUDIO_PATH` (`crates/content/src/audio.rs`), two tests in
+  `crates/content/src/bundle.rs`, four lists in `shuyi.ron` and the private
+  repository's copy would all move, only to suit a check.
+- The bar's other failing parts (1529, 1531, 1533).
 
 ## Implementation steps
 
-1. Read the engine's `fn audio` and how `GameTools::bake` names the
-   game's files; grep the game for `audio/audio.ron`.
-2. Pick the route with the estimate (ADR-0092).
-3. Run `cargo shuyi verify --complete` and record the `audio` line.
+1. Read the engine's `fn audio` and `struct Ship` at the pin. If the field
+   is already there, go to step 3.
+2. Ask Nick for the engine change, together with 1533's; stop here until
+   the pin has it.
+3. Add the line to `play.ron`'s `ship:`. Run `cargo shuyi verify
+   --complete` and record the `audio` line.
 
 ## Acceptance criteria
 

@@ -15,7 +15,7 @@ completed:
 
 ## Context
 
-Maps are plain text today (`assets/maps/README.md`: a grid of legend
+Maps are plain text (format: `assets/maps/README.md`, a grid of legend
 characters, tile features, a `look` header). Writing one by hand is how the
 game's own maps are made, but modders (and the agent, for new chapters) work
 faster painting with the same cursor and keys as the battle map. Nick asked
@@ -26,18 +26,20 @@ entry (1015) or, until that exists, the debug menu (ADR-0023). It writes
 `.map` files into a mod folder through `app` (only `app` touches files,
 ADR-0004).
 
+The public `assets/maps/` holds only that README. The game's maps are in
+`assets-private/content/maps/` and the test files' in `assets-test/maps/`.
+`map::load_all()` gives both, so tests go through it, never through a folder.
+
+Amended 2026-12-22 (full audit): the round trip is tested on the loaded
+maps, through `write_back`.
+Found by the full audit of 2026-12-22
+([report](../../docs/research/2026-12-22-full-audit.md)).
+
 ## Nick input
 
-None. Nick no longer checks gameplay tickets after merge (Nick,
-2026-10-21: "I will save all my checking for either design (i.e. 00
-tickets) or for the full act 1 playtest itself"). Verification is by
-tests, `cargo shuyi frame-png` pictures in the PR and the playtest bots
-(0506, 0509). What the old sign-off asked goes on the checklist of
-Nick's next playtest (1064, the Act 1 playtest, if this lands before
-it):
-
-> Nick paints a small map, saves it, and says whether the
-> controls feel like the battle map's.
+None. Verified by tests and `cargo shuyi frame-png` pictures in the PR.
+What is left to judge by playing goes on 1023's list for the next playtest
+after 1064: do the editor's controls feel like the battle map's?
 
 ## Scope
 
@@ -49,8 +51,7 @@ it):
 - The map is drawn **through the map scene and the map skins** like the
   battle map (ADR-0038), so it looks the same in the glyph look and the
   sprite look.
-- Saving writes a valid `.map` (the same writer is used by tests: parse →
-  write → parse gives the same map) into `mods/<chosen mod>/maps/`. A map
+- Saving writes a valid `.map` into `mods/<chosen mod>/maps/`. A map
   opened from a file is written back over its own text with the engine's
   `MapText::write_back` (engine#2273, in the pin since 2026-12-14), so its
   comments, header order and layout survive the edit; a new map is printed
@@ -73,8 +74,8 @@ it):
    `source`, keeping its comments; `WriteError::CommentLost` when an edit
    would drop one). Add `MapDef::write_back(&self, source)` beside
    `print_map` in `crates/content/src/map.rs`, over the registered
-   `MapText`, with a round trip property test (parse → edit → write back →
-   parse), and write no `.map` printer of the game's own.
+   `MapText` (`map::text_format`), with the property test of the first
+   criterion, and write no `.map` printer of the game's own.
 3. Build the editor screen in `crates/ui/src/screens/map_editor/`; the
    editor's own state (tool, brush, undo stack) is plain data with unit
    tests; the screen only draws and maps Actions to edits.
@@ -85,20 +86,25 @@ it):
 
 ## Acceptance criteria
 
-- [ ] Parse → write → parse of every map in `assets/maps/` gives the same
-      `MapDef` (property / integration test).
+- [ ] For every map `load_all()` gives (the content and the test files), one
+      tile edited then `MapDef::write_back` over the map's own source parses
+      to the edited map and keeps every comment line (property test). The
+      test asserts `test_small` is among the maps, so an empty listing
+      fails. `every_map_round_trips` (`crates/content/src/map.rs`) stays.
 - [ ] Painting, line, rectangle, undo and redo change the map as expected
       (unit tests on the editor state).
 - [ ] The editor draws through the map scene (tests read the scene, not
       cells, per ADR-0038), with a snapshot per look.
 - [ ] No hard-coded keys or literal screen text (`check-keys`,
       `check-text`).
+- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md
+      rule 11), or the ticket changes no game system.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
 - Unit: editor state.
-- Property: the `.map` writer round trip.
+- Property: `MapDef::write_back` over every loaded map.
 - Snapshot / integration: the editor screen in both looks; a Harness test
   that paints and saves to `MemoryStorage` or a test writer.
 

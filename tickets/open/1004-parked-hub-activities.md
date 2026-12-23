@@ -6,7 +6,7 @@ milestone: Post–Chapter 1
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
 status: blocked
-blocked_by: ["1003"]
+blocked_by: [] # only Nick unparks it
 nick_input: decision
 completed:
 ---
@@ -21,6 +21,13 @@ that they risk bloat and "dating sim vibes": "Hub activities we can add much
 later when we've refined the core loop. It should be a ticket in the far
 future or maybe never implemented due to scope explosion." This ticket keeps
 the idea on record. **Do not start it** until Nick asks for it.
+
+**Parked: only Nick unblocks this ticket, by asking for it.** The ticket it
+waited for (1003) is done, so nothing else holds it; it stays
+`status: blocked` so no session picks it up.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)): the finished blocker
+removed, and who unparks it written down.
 
 ## Nick input
 

@@ -38,11 +38,23 @@ This ticket supersedes ADR-0096 §5 and its *Adopt in the pin PR*
 alternative. Related: 0182 ranks ready work by 1064's chain, and with it
 a ticket off that chain is worked only when someone names it. Either
 order works (step 5). 1255 also edits the `engine-pin` skill and
-`pins.md`'s header: either order, merge the text.
+`pins.md`'s header: merge the text. 1255's ledger compaction waits for the
+row forms set here, so its step 7 comes after this ticket.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+the chain follows `blocks` too, because 1064's own `blocked_by` is empty
+since 1352 and a walk over `blocked_by` alone finds nothing; the triage names
+today's adoption tickets, not the 12 of November.
+
+**The adoption tickets today:** 38 open tickets (about 10% of the backlog's
+lines) only move the game onto an engine piece that isn't at the pin yet.
+None is on 1064's chain. Their steps quote line numbers that move under them.
 
 ## Nick input
 
-None.
+None to start. The PR body proposes dropping four tickets too small to be
+tickets (step 6). They are closed only after Nick says yes; without an answer
+they stay, parked like the rest.
 
 ## Scope
 
@@ -61,14 +73,17 @@ None.
 - `engine-pin --check` accepts `adopted here:` and `available:`.
 - The issue's adoption list shows only tickets on 1064's chain (with
   age and *idle*). The others become one count line.
-- One triage of today's 12 idle tickets, in the PR body.
+- One triage of the 38 tickets that wait on engine work not at the pin, in
+  the PR body: each parked, or proposed for dropping (step 6).
 
 **Out (do not do):**
 - Stale `engine#` blockers such as 1228 on engine#2109, and a lint for
   them (0147). "Unblocks NNNN" left `blocked` (1255).
 - The watcher's cadence and the pin PR's single push (1255).
 - Ranking ready tickets, and `work-ticket` §1's pick rule (0182).
-- Doing any of the 12 adoptions.
+- Doing any of the 38 adoptions.
+- The lint for `Parked:` tickets and the stub rule (0181). Only its form is
+  used here.
 
 ## Implementation steps
 
@@ -81,13 +96,19 @@ None.
    with `adopted here:` or `available:`. `gains_undecided`'s message
    (line 233) names all four forms. `adopted` (line 122) must keep
    ignoring `adopted here:`. Add a test for that.
-3. **Chain** (`crates/engine-watch/src/lib.rs`). Add
-   `pub fn act1_chain(open: &[OpenTicket]) -> HashSet<String>`: the open
-   ids reached from `"1064"` through `blocked_by`, without `engine#` ids.
-   If 0182 is done, it added this function already: use it. In `fetch::watch` (`fetch.rs`, about line 400), store it in a new
-   `Watch` field. Pass it to `render` (`render.rs`, line 116) beside
-   `open_ids`, and update both callers (`main.rs` line 55 and
-   `crates/xtask/src/engine.rs` line 272).
+3. **Chain** (`crates/engine-watch/src/lib.rs`). 0182 needs the same
+   function: whichever lands first writes it, the other calls it. If 0182 is
+   not done, add `blocks: Vec<String>` to `OpenTicket`, read in
+   `open_ticket` beside `blocked_by` (the line may end in a `#` comment), and
+   `pub fn act1_chain(open: &[OpenTicket]) -> Result<HashSet<String>, String>`:
+   start at `"1064"` and repeat until nothing new: add each open id a reached
+   ticket names in `blocked_by` (no `engine#` ids), and each open ticket that
+   names a reached id in `blocks`. While 1064 is open, a chain with no ticket
+   but 1064 is an error ("the Act 1 chain is empty: is `blocks` read?"), so
+   nothing passes on an empty list. In `fetch::watch` (`fetch.rs`), store it
+   in a new `Watch` field. Pass it to `render` (`render.rs`) beside
+   `open_ids`, and update both callers (`main.rs` and `watch_report` in
+   `crates/xtask/src/engine.rs`).
 4. **The issue** (`render.rs`). In `adoptions` (line 218), list only
    chain tickets as now. End with `N more off the Act 1 path, worked
    when someone names them: <ids>`, or nothing when N is 0. Update the
@@ -108,17 +129,42 @@ None.
    `work-ticket` §1: "an adoption ticket off 1064's chain is worked
    only when someone names it." Run
    `pwsh -File scripts/sync-agent-skills.ps1`.
-6. **Triage, once.** For each of 1180, 1057, 1068, 1182, 1078, 1170,
-   1241, 0236, 0237, 0825, 1228 and 1017, write one line in the PR body:
-   on 1064's chain or not, and whether it is still wanted. Today 1057 and
-   1068 are in 1064's `blocked_by`. Close a ticket only when another
-   ticket or engine piece already does its whole job: move it to
-   `done/`, say so in its completion notes, and name what does the job.
-   Leave the rest as they are.
+6. **Triage, once.** Check the list again first: open tickets whose
+   `blocked_by` names an engine ticket that is not in the engine's
+   `tickets/done/` at the pin, and that only move the game onto that piece.
+   On 2026-12-22:
+   - 1168, 1184, 1186, 1211, 1212, 1213, 1214, 1217, 1218, 1221, 1223, 1224,
+     1226, 1401, 1402, 1404, 1406, 1407, 1409, 1411, 1412, 1413, 1414, 1415,
+     1416, 1417, 1418, 1419, 1420, 1423, 1425, 1450, 1451, 1458;
+   - and four small ones: 1215, 1225, 1227, 1552.
 
-Expected size: about 70 production lines (ledger about 10, chain and
-render about 60), 100 lines of tests, and about 150 lines of ADR, skill
-and header text.
+   Write one line for each in the PR body: on 1064's chain or not, still
+   wanted or not.
+   - **Kept ones are parked** in 0181's form: a `Parked:` title prefix (front
+     matter and heading), `status: blocked`, and under the heading
+     `> **Parked** (who, date): waits for engine#N`.
+   - **Then cut to stubs:** what the engine piece replaces, the marked files,
+     the estimate, and any decision about the look. The steps are written
+     when the engine ticket reaches the pin; git keeps the old text. Cutting
+     34 tickets is about 2,800 changed lines, so file it as a docs-only
+     ticket of its own (`write-ticket`) and do only the parking here.
+   - **The four small ones are a proposal to Nick to drop them.** By rule 1
+     each is a pin PR's own work: 1215 removes about 45 production lines and
+     adds 10; 1227 removes about 20; 1552 removes about 35 and adds 15; 1225
+     changes about 15, not none as it says, because the `draw` of
+     `profile.rs` (two paints) and of `chapter_card.rs` (paints a stored
+     view) break the planned lint. On his yes, for each: change its code
+     markers from `engine#N, moves (game NNNN deletes it)` to plain
+     `engine#N`, add "adopt in the pin PR: `<files>`, about N lines" to its
+     row in `docs/engine/friction.md`, and move it to `done/` with a note
+     saying so.
+   - **1239 comes before that drop:** its check fails the pin PR that passes
+     engine#N while a marker is left, which is the reminder the ticket gave.
+     If 1239 isn't done, leave the four parked and say so in the PR body.
+
+Expected size: about 85 production lines (ledger about 10, chain and
+render about 75), 120 lines of tests, about 150 lines of ADR, skill
+and header text, and about 150 lines of parking.
 
 ## Acceptance criteria
 
@@ -126,8 +172,11 @@ and header text.
       for a PR in both *Breaking* and *New for games* passes
       `gains_undecided` (unit test).
 - [ ] `adopted("adopted here: x")` is empty (unit test).
-- [ ] `act1_chain` follows `blocked_by` through game ids and skips
-      `engine#` ids (unit test; 0182's, if it added the function).
+- [ ] `act1_chain` follows `blocked_by` and the reverse of `blocks`, and
+      skips `engine#` ids: a fixture where 1064 has `blocked_by: []` and one
+      ticket says `blocks: ["1064"]` gives that ticket and its own blockers
+      (unit test; 0182's, if it added the function).
+- [ ] An empty chain while 1064 is open is an error (unit test).
 - [ ] The adoption list over a fixture names an on-chain idle ticket
       with its age, and puts an off-chain one only in the count line
       (unit test in `crates/engine-watch/src/tests.rs`).
@@ -135,7 +184,10 @@ and header text.
 - [ ] The ADR exists, ADR-0096's status line and the index name it, and
       the skill and `pins.md` header give the four decision forms.
       `sync-agent-skills.ps1 -Check` passes.
-- [ ] The PR body has one triage line for each of the 12 tickets.
+- [ ] The PR body has one triage line for each ticket of step 6, each kept
+      one is parked, and the ticket that cuts them to stubs is filed.
+- [ ] None of the four small tickets is closed without Nick's yes and 1239
+      done; each closed one left a plain marker and a friction row.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required

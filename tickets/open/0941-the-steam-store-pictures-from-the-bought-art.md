@@ -6,7 +6,7 @@ milestone: M8 Release
 model: fable-5.2 / gpt-6-astra
 effort: high
 status: todo
-blocked_by: ["0906", "0939", "1064"]
+blocked_by: ["0906", "0939", "1064", "1760"]
 nick_input: decision
 completed:
 ---
@@ -45,10 +45,19 @@ uploads them to Steamworks.
 
 Waits for the title's trademark check (0906: the logo carries the
 title), the launch plan (0939: whether a Chinese page needs a Chinese
-logo) and the Act 1 playtest (1064: the screenshots show the game as it
-will look). The hook decisions (0086 and the others) are either order:
-if one is decided and built, at least one screenshot shows it; if not,
-the screenshots show what Act 1 has.
+logo), the Act 1 playtest (1064: the screenshots show the game as it
+will look) and 1760, whose `--clean` takes a picture with no debug hint.
+**0939's question 2 may remove 1064:** this ticket then names the
+chapters whose pictures may be shown, and 0878 and 0881 (Act 1's missing
+fighters and faces), reached only through 1064 today, join `blocked_by`.
+
+1757 decides which moment leads the page, and the hook decisions (0086
+and the others) are either order: if one is decided and built, at least
+one screenshot shows it; if not, the screenshots show what Act 1 has.
+
+Amended 2026-12-22 (full audit): screenshots come from 0942's shot list,
+and the launch plan is private
+([report](../../docs/research/2026-12-22-full-audit.md)).
 
 ## Nick input
 
@@ -65,10 +74,18 @@ pictures, wants several options, and says plainly what to change.
   text-heavy screenshots, the capsule's logo rules).
 - Checking each used pack's licence for promotional use.
 - 3–4 capsule candidates composed from bought art and the title art, at
-  every capsule size; library hero and logo; 10 screenshot candidates
-  taken with `cargo shuyi frame-png` from scenarios of Act 1 (the
-  `shuyi-ship` skill, *store pictures*), at 1920×1080 or the game's
-  pixel-sharp scale.
+  every capsule size; library hero and logo.
+- 10 screenshot candidates **from 0942's *Shot list*, under its rules**,
+  taken with `cargo shuyi frame-png --clean` (the `shuyi-ship` skill, *store
+  pictures*):
+  - at most two combat close-ups while the fights share one background
+    (1759 decides the outdoor ones);
+  - none shows a debug hint, the gray stand-in fighter or an empty portrait
+    frame. Look at each picture for all three.
+  - The game's picture is 1280×720 times a whole number, so 1920×1080 isn't
+    a native size: capture at a whole scale (`--scale 2` is 2560×1440) and
+    fit to the size Steam takes, keeping the pixels even
+    (`docs/release/trailer.md`, 1745, says how).
 - The files in the private repository's `pictures/store/`, through its
   pull request and pin file (`content-change`).
 - `docs/release/store-pictures.md`: which file is which asset, which
@@ -90,9 +107,10 @@ pictures, wants several options, and says plainly what to change.
 3. Compose the capsule candidates (title art and logo from 0811, bought
    portraits, battlers and battlebacks), pixel-sharp at whole-number
    scales.
-4. Take the screenshot shortlist from scenarios that show the game at
-   its best: a combat close-up, a crit, a full battle map, a story
-   scene, a menu that shows depth.
+4. Read the launch plan, `assets-private/launch/plan.md` (0939). Take the
+   screenshot shortlist from 0942's *Shot list*, then add what it lacks:
+   a full battle map, a story scene whose speakers all have a face, and a
+   menu that shows depth.
 5. Publish the candidates as a private page for Nick (bought art may be
    shown on a private page, never committed); iterate.
 6. Put the chosen files in the private `pictures/store/`, with the pin
@@ -103,6 +121,7 @@ pictures, wants several options, and says plainly what to change.
 - [ ] `docs/release/store-pictures.md` lists every Steam asset with its size, its file in the private `pictures/store/`, and the packs it uses.
 - [ ] Each pack used has its licence checked for promotional use, recorded in that file.
 - [ ] Nick picked the capsule and the screenshots (his words in the PR).
+- [ ] At most two screenshots are combat close-ups while the fights share one background, and none shows a debug hint, the stand-in fighter or an empty portrait frame.
 - [ ] `cargo xtask check-leaks` passes: no picture is tracked here.
 - [ ] All gates in the `run-gates` skill pass.
 

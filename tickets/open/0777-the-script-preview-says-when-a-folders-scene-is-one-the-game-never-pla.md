@@ -44,6 +44,20 @@ This also helps the hired writer later. A new scene that nothing plays
 yet is legitimate in the mirror, so this is a note, not a problem: it
 never fails `story-check`.
 
+**Some of the game's own scenes are named by nothing today** (counted
+2026-12-22, exact ids in the content's `.ron` files): 115 of 308.
+
+- 107 are in `ch06.dlg`, `ch07.dlg` and `ch08.dlg`, whose chapter and
+  battle files don't exist until 0852–0854. They are not slips, and the note
+  must not show for them.
+- 8 are in the two side quests' scripts: the `death` and `retreat` scenes of
+  `prizefighter` and `shieldbearer` in `side_ledger.dlg` and
+  `side_letters.dlg`. Either a battle trigger is missing or the scenes can't
+  be reached.
+
+Amended 2026-12-22 ([full audit](../../docs/research/2026-12-22-full-audit.md)):
+a script whose chapter isn't built gives no note, and the 8 known hits.
+
 This is not a blocker for the writer trial (0766): the brief already
 tells applicants to keep each scene's id, so the note only catches a
 slip.
@@ -59,7 +73,12 @@ frame-png` picture in the PR. No check after merge.
 **In:**
 - `SomeScripts` gains the folder's scenes that no file of the game
   names: `unnamed: BTreeSet<String>` (the scene ids in the scripts loaded
-  minus every scene a file names).
+  minus every scene a file names). **A script named `chNN.dlg` counts only
+  when `chapters/chNN.ron` is loaded**; every other file always counts. So
+  each of 0852–0854's chapters joins the check when its file lands, with no
+  edit there.
+- Finding out what the 8 side-quest scenes are (Context), and a ticket for
+  them (`write-ticket`): a missing trigger, or scenes nothing can reach.
 - `named.rs` records every scene a file names during a load of only some
   scripts, whether present or not, beside `not_here`.
 - The preview's view gains a note naming those scenes, for example "No
@@ -95,13 +114,14 @@ frame-png` picture in the PR. No check after merge.
    `!scene_missing`), `support.rs`, `trigger.rs` and `worldmap.rs`. Also
    look for scenes played from code or by an id built at run time
    (`grep -rn "scene" crates/ui/src crates/content/src` for literal ids
-   and `format!` ids). Record any such path too, so that the full game
-   has no unnamed scene (the all-scripts test under Acceptance
+   and `format!` ids). Record any such path too, so that no built
+   chapter has an unnamed scene (the all-scripts test under Acceptance
    criteria).
 3. In `crates/content/src/lib.rs`, `SomeScripts` gains `unnamed`: the ids
    of the scenes in `scripts` (from the loaded `Content`'s dialogue
    table, or from the parsed scripts when the load failed) that no file
-   named.
+   named, less those of a `chNN.dlg` whose chapter isn't loaded. The file
+   names are in the `scripts` argument of `load_with_some_scripts`.
 4. In `crates/ui/src/story_preview.rs`: `ShuyiPreview::problems` already
    runs `load_with_some_scripts`, so keep `unnamed` in a `Cell` /
    `RefCell` as `not_here` is kept, expose it as `scenes_not_played()`,
@@ -121,14 +141,17 @@ frame-png` picture in the PR. No check after merge.
       named and absent is in both. A strict load records nothing.
 - [ ] Test in `crates/content`: `load_with_some_scripts` on **all** of
       the game's own scripts (as `load_embedded` reads them) gives an
-      empty `unnamed` and an empty `not_here`. This guards against false
-      notes. The test runs on whatever content is embedded: the public
+      empty `not_here`, and an `unnamed` that is empty for every script
+      whose chapter is built, but for the 8 side-quest scenes if their
+      ticket isn't done: the test names them beside that ticket's number.
+      This guards against false notes. The test runs on whatever content is embedded: the public
       stand-ins locally without the private checkout, the real game in
-      CI (ADR-0117). If a real scene is legitimately named by nothing,
-      the session lists each such scene in the Completion notes, then
-      either records how the game plays it (step 2) or files a content
-      ticket for it (`write-ticket`); never a silent allow-list in the
-      test.
+      CI (ADR-0117). Any other real scene named by nothing is listed in the
+      Completion notes, then either the way the game plays it is recorded
+      (step 2) or a content ticket is filed for it (`write-ticket`); never a
+      silent allow-list in the test.
+- [ ] Test in `crates/content`: a script `ch99.dlg` with no chapter file
+      gives no `unnamed` scene; the same scene in `side_x.dlg` does.
 - [ ] Test in `crates/content`: Chapter 1's script with one `@scene` id
       renamed (e.g. `ch01_intro` → `ch01_intro_x`) gives
       `unnamed == {"ch01_intro_x"}` and `ch01_intro` in `not_here`.
@@ -143,9 +166,9 @@ frame-png` picture in the PR. No check after merge.
 ## Tests required
 
 - Unit: `named.rs`'s recording of named scenes; `SomeScripts::unnamed`.
-- Property: for any subset of the game's embedded scripts, `unnamed` is
-  empty (every real scene is named by some file; the same rule as the
-  all-scripts test for a scene that legitimately isn't).
+- Property: for any subset of the game's embedded scripts, `unnamed` holds
+  nothing the all-scripts test doesn't allow (a script whose chapter isn't
+  built gives none).
 - Snapshot / integration: the Harness test reading `StoryPreviewView`,
   not cells. A `frame-png` picture for the look.
 

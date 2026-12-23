@@ -31,16 +31,27 @@ At 50 a frame has **20 ms** for everything. Today, on Nick's Playdate
   frames whose picture doesn't change;
 - drawing and copying a changed frame (ADR-0077): 17.6 avg / 25.7 max ms.
 
-1057 cuts `Game::frame` in the battle's player phase to 10 ms on average
-at most, for a steady 30. This ticket goes on from there to 50, on the
-battle map first: moving the cursor, walking a unit, opening a menu. The
-game's motions are timed by `dt`, not by frames, so they keep their speed
-at any rate; only their smoothness changes. A quick press is never lost
-at any rate (`crates/playdate/src/pads.rs`).
+1057 brings a battle frame that changes to 33 ms on average, for a steady
+30, and reports changed frames apart from idle ones. This ticket goes on
+from there to 50, on the battle map first: moving the cursor, walking a
+unit, opening a menu.
+
+**Start only when 1057 reports changed frames near 20 ms.** Drawing one
+alone averaged about 17 ms, which leaves the game about 3. If 1057's
+numbers are far from that, say so to Nick, set `status: blocked` and work
+something else. Whether the Act 1 playtest needs this at all is part of
+question 4 in 0184; don't ask it here.
+
+The game's motions are timed by `dt`, not by frames, so they keep their
+speed at any rate; only their smoothness changes. A quick press is never
+lost at any rate (`crates/playdate/src/pads.rs`).
 
 Running faster costs battery: the update callback runs 50 times a second
 instead of 30 even when nothing moves. The SDK pushes only rows that
 changed, so a still screen costs the game's own work, not the screen's.
+
+Amended 2026-12-22 (full audit): when to start, and a goal measured on
+changed frames ([report](../../docs/research/2026-12-22-full-audit.md)).
 
 ## Nick input
 
@@ -56,8 +67,8 @@ drain is acceptable go on the Act 1 playtest's checklist (1064; Nick,
 **In:**
 - **Measure first, on the device:** with 1057's bench marks, a battle
   minute at a refresh rate of 50 (frames a second, `Game::frame` and
-  render-and-copy min / avg / max, frames drawn). Record it in the
-  completion notes.
+  render-and-copy min / avg / max, frames drawn), changed frames apart from
+  idle ones as 1057's report has them. Record it in the completion notes.
 - **Cut** what stands between those numbers and 20 ms a frame, where the
   numbers point: e.g. work done every frame that only needs doing when
   something changed, the render of a frame where only the cursor or one
@@ -71,8 +82,11 @@ drain is acceptable go on the Act 1 playtest's checklist (1064; Nick,
   `ui`, ADR-0004). If it can't, keep 30 and record the best reached.
 - Update `crates/playdate/README.md` (*The frame loop*) and ADR-0070 or
   ADR-0077 with the rate chosen and why.
-- **Goal:** the battle's player phase averages at least 48 frames a
-  second over Nick's minute, with no visible hitch when the cursor moves.
+- **Goal:** at a refresh rate of 50, a frame that changes the picture in
+  the battle's player phase takes at most 20 ms on average (`Game::frame`,
+  render and copy together), with no visible hitch when the cursor moves.
+  A minute's average frame rate is no proof: over 99% of its frames can be
+  idle ones.
 
 **Out (do not do):**
 - The enemy AI's planning pauses (1051).
@@ -111,9 +125,9 @@ on the optional port or rebuild a parallel frontend after it.
 
 - [ ] The device numbers at 50, before and after, are in the completion
       notes and the PR.
-- [ ] The battle's player phase averages at least 48 frames a second on
-      Nick's Playdate, or the notes say what was reached, the rate stays
-      30, and a follow-up ticket names what is left.
+- [ ] Changed frames of the battle's player phase average at most 20 ms on
+      Nick's Playdate at 50, or the notes say what was reached, the rate
+      stays 30, and a follow-up ticket names what is left.
 - [ ] `crates/playdate/README.md` names the rate chosen.
 - [ ] No snapshot, play record or bot result changes.
 - [ ] The 50-or-30 and battery questions are in the Completion notes

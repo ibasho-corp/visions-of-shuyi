@@ -38,6 +38,8 @@ its own. This ticket makes the next loss diagnosable.
 
 2026-12-14: Amended by the 2026-12-14 retro (docs/research/retro-2026-12-14-prs-958-1026.md): one loss now has a known cause. In #962's run 46845149450, `mutants (diff, shard 1)` ran 51 minutes and lost its runner: a mutated hand-written search in the delve code queued tiles forever and ate the memory (commit cfec1ebc, which moved it onto the engine's flow field). The 720 s per-mutant timeout (`mutants.yml:324`) didn't catch it, because the runner died first. Added step 4: cap each test's memory, and prefer the engine's bounded searches. The sampler stays, for losses with other causes.
 
+Amended 2026-12-22 (full audit): added step 5, a time limit per test ([report](../../docs/research/2026-12-22-full-audit.md)). The `mutants` nextest profile has no `slow-timeout`, so a mutant that makes a test loop forever waits out cargo-mutants' `--timeout 720` and is reported TIMEOUT, not caught. The shard and `mutants (diff)` go red though a test noticed, and since the `save` job keeps only the caught and unviable lists, the next push spends the 720 s again. In run 50567399937 one such mutant took 12 of the 24 minutes its shard needed for 4 mutants. In the unmutated `trpg-ui` run no test took more than about 14 s.
+
 ## Nick input
 
 None.
@@ -52,13 +54,17 @@ None.
 - A memory cap per test process in the `pr` job (step 4), so a mutant
   that allocates without bound fails as caught instead of killing the
   runner.
+- A time limit per test in the `mutants` nextest profile (step 5), so a
+  mutant that hangs a test is caught in about two minutes.
 - One line in the `run-gates` skill's mutation section: a search over
   tiles uses the engine's bounded searches (flow field, paths) rather
   than a hand-written queue.
 
 **Out (do not do):**
-- Any change to what is tested (`--timeout`, `--jobs`, the nextest
-  profile, the shard rule): ADR-0100.
+- Any other change to what is tested or how (`--timeout`, `--jobs`, the
+  shard rule, the rest of the nextest profile): ADR-0100. Step 5's
+  `slow-timeout` and its exemptions, and step 4's wrapper if it needs the
+  profile, are the only lines of the profile this ticket changes.
 - A fix for losses other than the unbounded search before the sampler
   has shown their cause; when it has, write the fix as its own ticket.
 
@@ -89,6 +95,25 @@ and 1425 carries it into the inputs.
    the unmutated `baseline` job's peak (measure it there first) and
    below the runner's memory shared by `--jobs 2`. Add the bounded-search
    line to `run-gates` and run `pwsh -File scripts/sync-agent-skills.ps1`.
+5. **Time limit per test.** In `.config/nextest.toml`'s
+   `[profile.mutants]`, add
+   `slow-timeout = { period = "60s", terminate-after = 2 }`: a test still
+   running after 120 s is ended and counts as failed, so the mutant is
+   caught.
+   - Exempt the tests that are slow **unmutated** with a
+     `[[profile.mutants.overrides]]` of their own with a longer
+     `slow-timeout`. Read the times in the latest `baseline` job's log
+     and exempt every test over about 40 s, since two mutants build and
+     test beside each other: the bots' long tests (up to 55 s alone), and
+     `a_moved_command_answers_through_xtask` (300 to 495 s) unless 1601
+     has made it quick. 1608 shortens others.
+   - Keep `--timeout 720` as the outer limit, for a hang outside a test.
+   - `baseline` uses the same profile, so it fails if an exemption is
+     missing. Fix the exemption, not the limit: a slow test ended here
+     would count its mutant as caught when no assertion failed.
+   - Add to the `run-gates` skill's mutation section: a mutant that hangs
+     a test counts as caught.
+   - Add a dated note to ADR-0073, which describes the profile.
 
 ## Acceptance criteria
 
@@ -100,12 +125,19 @@ and 1425 carries it into the inputs.
 - [ ] A throwaway test that allocates without bound fails under the cap
       with a memory error, and the runner survives (link the run, then
       revert it).
+- [ ] On a throwaway commit, a small `trpg-ui` function whose mutant loops
+      forever (for example a counter's `+=`) has that mutant in
+      `caught.txt`, not `timeout.txt`, within about 2 minutes of its tests
+      starting (link the run, then revert it). If cargo-mutants reports a
+      run that nextest ended this way as anything but caught, leave step 5
+      out and say so in the Completion notes.
+- [ ] The unmutated `baseline` job passes with the limit.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- None in Rust: a workflow change. The shards only run on a PR with
-  Rust changes, so either work this ticket's PR on top of a small Rust
+- None in Rust: a workflow and nextest configuration change. The shards
+  only run on a PR with Rust changes, so either work this ticket's PR on top of a small Rust
   change of its own ticket, or check the sampler's output on the next
   PR with mutants and say so in the Completion notes.
 

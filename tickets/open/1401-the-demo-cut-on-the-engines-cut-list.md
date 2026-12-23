@@ -6,7 +6,7 @@ milestone: "Engine: carve"
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
 status: blocked
-blocked_by: ["1288", "engine#3444"]
+blocked_by: ["engine#3444"]
 nick_input: none
 completed:
 ---
@@ -25,24 +25,47 @@ game's. Engine ticket 3444 adds that cut list to `shuyi_embed`, with a
 hook for a game's own rules. The file is marked
 `// engine-friction: engine#3444, moves (game 1401 deletes it)`.
 
-**Needed first: 1288**, which makes `demo_bundle::Plan` the one parser
-for every edition (the Playdate's `playdate-bundle.txt` included). That
-leaves this ticket one parser to move, not two.
+`demo_bundle::Plan` is the one parser for every edition since 1288, the
+Playdate's `playdate-bundle.txt` included.
 
-2026-11-28, 1288: added `Plan::only_leaves_out`, which refuses a `keep`
-or `swap` line in a list that only leaves files out (the Playdate's, the
-preview's, the trial's); build.rs calls it on those three. engine#3444's
-Scope doesn't cover it: keep it game-side here (a check of the parsed
-plan, or of the list's lines before the engine parses them), unless the
-engine ticket gains a way to ask a plan whether it cuts anything.
+**What the cut needs from engine#3444.** Its Scope today gives the game's
+rule only `left_out(path, &Plan)` and `rewrite(path, text, &Plan)`. The
+language-pack cut needs more:
+
+- **(a) A public filter of a RON file's entries** that takes a predicate
+  and the name of the key field. `Plan::cut_pack` keeps entries by a
+  closure, and by the struct field `key`, not `id` (`keep_by`).
+- **(b) Read access on a plan**: to a file's kept keys, and to whether the
+  list alone leaves a path out, before any game rule. `holds_data_key`
+  reads the first (`self.keeps`), and it, `hold` and `leaves_out` the
+  second (`listed_out`).
+- **(c) A way to pass over a game's own kinds of line** (`art ...`) with
+  the right line numbers in errors.
+- **(d) Whether a plan cuts anything**, for `Plan::only_leaves_out`: it
+  refuses a `keep` or `swap` line in the lists that only leave files out
+  (the Playdate's, the preview's, the trial's).
+
+(c) and (d) can stay in the game: `build.rs` blanks the `art` lines
+instead of removing them, so the numbers hold, and looks at the lists'
+lines itself. **Without (a) and (b) this ticket isn't worth doing.** The
+game would keep `keep_by`, `runs`, `Shape`, `block_end`, `quoted_end` and
+`string_at`, about 250 lines of RON scanning, beside the engine's own copy,
+and the acceptance below couldn't pass.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+added (a) to (d), from reading `demo_bundle.rs` against engine#3444's text.
 
 ## Nick input
 
-None.
+None for the move. Adding (a) and (b) to engine#3444, still open, is an
+engine step: it waits for Nick's OK (the `engine-change` skill). Both are
+generic: an edition's own rule for trimming a data file.
 
 ## Scope
 
 **In:**
+- Check that engine#3444, as built, has (a) and (b). If either is
+  missing, stop: say so in the ticket and leave it blocked.
 - Move the pin past engine 3444 if it is behind (`engine-change` §7).
 - `crates/content/build.rs` cuts each edition with
   `shuyi_embed::cut::Plan`, through the engine's hook.
@@ -51,7 +74,8 @@ None.
     demo's files);
   - `dialogue/<file>.ron` going with its `.dlg`;
   - the scenes a dialogue file keeps;
-  - the `art` lines.
+  - the `art` lines, and the check that a list only leaves files out,
+    where the engine doesn't take (c) and (d).
 - The list files (`crates/content/demo/bundle.txt`, the preview's, the
   trial's and the Playdate's) keep their syntax. Where the engine's
   syntax differs, rewrite the lists, and note it in the completion
@@ -66,7 +90,8 @@ None.
 ## Implementation steps
 
 1. Write the engine-friction estimate: about 80 lines kept (the hook),
-   about 390 removed.
+   plus about 30 for the `art` lines and the leave-out check if they stay;
+   the rest removed.
 2. Move the pin, if needed.
 3. Write the hook. Point `build.rs` at the engine's plan. Delete the
    generic parts of `demo_bundle.rs` and their tests (the engine has
@@ -78,8 +103,13 @@ None.
 
 - [ ] Each edition's embedded files (path and hash) are the same before
       and after (the comparison is in the completion notes).
-- [ ] `demo_bundle.rs` has no RON comment stripper, no `keep` or
-      `swap` parser, and no folder matcher.
+- [ ] `demo_bundle.rs` has no RON comment stripper, no scanner of RON
+      entries (`keep_by`, `runs`, `Shape`), no `keep` or `swap` parser,
+      and no folder matcher.
+- [ ] A wrong line below an `art` line of a list is reported by its own
+      line number (a test).
+- [ ] A `keep` or `swap` line in the Playdate's, the preview's or the
+      trial's list still stops the build.
 - [ ] All gates in the `run-gates` skill pass, the WASM and Playdate
       builds included.
 

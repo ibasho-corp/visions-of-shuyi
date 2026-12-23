@@ -25,7 +25,11 @@ happens:
 - **Said:** the map menu's Suspend shows `Save storage error:
   localStorage is turned off or blocked in this browser`. Since 0445
   this shows in a warning box over the map's bottom left. Changing an
-  Option shows `Couldn't save: the change lasts until you quit`.
+  Option and answering Keep on the way out shows `Couldn't save: the
+  change lasts until you quit`. **That is false today**: the screen
+  stays open, every later Keep fails the same way, and the only answer
+  that closes it is Discard, which undoes the change. So such a player
+  can't change the volume or the language even for one visit.
 - **Silent, on purpose (1266's call, not Nick's):**
   - the layout picker (`crates/ui/src/game.rs` pushes
     `layout_picker::first` while no layout is kept);
@@ -45,6 +49,11 @@ So on every visit the player:
 - answers "How familiar are you?" again (it belongs to the campaign,
   `docs/design/tutorial.md`, so it returns because the campaign is
   lost).
+
+Amended 2026-12-22 ([full audit](../../docs/research/2026-12-22-full-audit.md)): the Options message is corrected
+above, making it true is in Scope, and step 3 no longer offers
+`profiles::keep_set_up` as the check at start: with storage refused the
+title never calls it. Mockups are in the picture look only.
 
 What a player is told is look and feel and player text, so it is
 Nick's (`AGENTS.md`, *Who decides what*).
@@ -82,11 +91,12 @@ browser that keeps nothing (this ticket's notice).
 ## Nick input
 
 **Decision, before building**, with the `ask-nick` skill and the
-question pop-up. Render real frames of each option on the title, in both
-looks (glyphs and pictures), with a storage that refuses everything.
+question pop-up. Render real frames of each option on the title, in the
+picture look (`docs/design/look-and-feel.md`, *Which look the game is*),
+with a storage that refuses everything.
 These are the agent's suggestions; Nick may want another. No check after
-merge. It is verified by tests and `cargo shuyi frame-png` pictures in
-the PR, and what is left to judge by playing goes on 1064's checklist.
+merge. It is verified by tests and pictures (in the private repository),
+and what is left to judge by playing goes on 1064's checklist.
 
 **Q1. What does the game say when it can't keep anything?**
 - (a) As today: nothing until a save the player asked for fails (the
@@ -116,6 +126,12 @@ the PR, and what is left to judge by playing goes on 1064's checklist.
   nothing*, with Nick's answers, the date and his words.
 - Knowing at start that storage is refused, and building what Nick
   picked for Q1 and Q2.
+- Making the Options message true. This needs an engine change (Nick's OK
+  first, the `engine-change` skill): after a Keep whose save fails, the
+  options screen treats the settings as kept for the session, so the next
+  Cancel closes it with them in use. The rest of this ticket doesn't wait
+  for it (step 6). If he says no, say in the notes that the message is
+  still false.
 - The new text in `assets/lang/en/ui.ron` (and whatever `cargo shuyi
   check-text` requires of the `test` pack).
 - Updating 1266's refusing-storage test
@@ -139,20 +155,22 @@ the PR, and what is left to judge by playing goes on 1064's checklist.
 1. **Frames for Nick.** Use a `Storage` whose every call answers
    `StorageError::Backend` with the engine's text (as 1266's test
    does). Render the title with each Q1 option and the start with each
-   Q2 option, in the glyph look and the picture look. The notice is
+   Q2 option, in the picture look. The notice is
    mocked up as plain view data, not built. Ask Nick (`ask-nick`).
    Build nothing before he answers.
 2. Record his answers in `docs/design/options.md` (*When the browser
    keeps nothing*).
-3. **Know it at start.** Set a flag in the game's context when the
-   start-up's storage write fails: `profiles::keep_set_up` as the title
-   shows, or a write and delete of a key of the game's own at start (the
-   agent picks). Read it from `Ctx`, never from the platform: it is the
+3. **Know it at start.** In `game::start` (`crates/ui/src/game.rs`), write
+   and delete a key of the game's own, and set a flag in the game's context
+   when the write fails. Don't rely on `profiles::keep_set_up`: the title
+   calls it only when it can read data of an earlier visit, so never with
+   storage refused. Read the flag from `Ctx`, never from the platform: it is the
    storage's answer, so it works the same on every target. *Starting
    rule (the agent's, listed in the notes):* a storage that is full at
    start counts the same as one that refuses.
 4. **Build Q1** as Nick picked. A notice is a screen whose logic builds
-   a view and whose skin paints it (ADR-0054), with its text by key; a
+   a view and whose skins, glyphs and pictures, both paint it
+   (ADR-0054), with its text by key; a
    line on the title goes in the title's view (`crates/ui/src/screens/title.rs`).
    Any key it names comes from the player's keymap (`keyboard-input`
    skill). Expected size: about 120 production lines, judged by a
@@ -160,7 +178,18 @@ the PR, and what is left to judge by playing goes on 1064's checklist.
    flag.
 5. **Build Q2** in `crates/ui/src/game.rs` where `layout_picker::first`
    is pushed, as Nick picked.
-6. Update 1266's test and the title snapshots, and read the changed
+6. **Options.** With Nick's OK, change `leave_with` in the engine's
+   `crates/ui/src/screens/options.rs`: when `keep_settings` fails, show the
+   message and stay as now, but take the current settings, and the rows
+   that aren't settings, as the ones the screen opened with
+   (`opened_with`, `opened_unsaved`). `changed` is then false until the
+   player changes something else. Extend the engine's test
+   `a_failed_save_keeps_the_change_says_so_and_stays` with the second
+   Cancel. Nick merges the engine PR, and the pin moves in a session of its
+   own once he says so. If the pin has it before this ticket's PR is ready,
+   add the Harness test here. If not, ship without it and file a small
+   follow-up (`write-ticket`), `blocked_by` that engine ticket, for the test.
+7. Update 1266's test and the title snapshots, and read the changed
    ones.
 
 ## Acceptance criteria
@@ -177,12 +206,19 @@ the PR, and what is left to judge by playing goes on 1064's checklist.
       unchanged.
 - [ ] A unit test: the flag is set when the start-up write is refused or
       full, and not set when it succeeds.
+- [ ] A Harness test over a storage that refuses writes: change a row in
+      Options, Cancel, Keep, the message shows; Cancel again, the screen
+      closes and the setting is still changed. Or, if the pin doesn't have
+      the engine change yet, the follow-up ticket that adds it is filed; or
+      Nick said no, and the notes say so.
 - [ ] `a_storage_that_refuses_everything_still_plays_and_says_why_it_cant_save`
       passes (updated only for the new screen, if there is one).
 - [ ] `cargo shuyi check-text` and `cargo shuyi check-keys` pass. No key
       is written as a literal.
-- [ ] The PR has `cargo shuyi frame-png` pictures of the result with a
-      refusing storage, in both looks.
+- [ ] Pictures of the result with a refusing storage, in the picture look, are in
+      the private repository's `pictures/` (ADR-0146), never in this one.
+- [ ] Both skins paint the notice or the title line: a glyph text snapshot,
+      and a test of the picture look.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
@@ -192,7 +228,9 @@ the PR, and what is left to judge by playing goes on 1064's checklist.
 - Snapshot / integration:
   - Harness tests of Q1 and Q2 over a refusing and a working storage;
   - 1266's walk updated;
-  - a snapshot of the notice or the title line in each skin, read.
+  - leaving Options after a Keep that couldn't save (step 6);
+  - a glyph text snapshot of the notice or the title line, read, and a test
+    that the picture skin paints it.
 
 ## Completion notes
 

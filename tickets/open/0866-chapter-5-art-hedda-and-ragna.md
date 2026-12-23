@@ -26,7 +26,7 @@ empty portrait frame, and Hedda is drawn by the Raider's map sprite and
 combat picture.
 
 The picks (`docs/design/look-and-feel.md`, *Faces and combat pictures
-for the Act 1 cast*; the sheets in `docs/story/characters/`):
+for the Act 1 cast*; the sheets in `assets-private/story/characters/`):
 
 - **Hedda**: a generator face to match her picture; combat picture elie
   automata's **Battle Axemaiden**
@@ -34,6 +34,9 @@ for the Act 1 cast*; the sheets in `docs/story/characters/`):
   free, AI-assisted, so the Steam page discloses it, 0907 and 0943; the licence
   asks for the credit "elie automata"), in her three-quarter pose (0076).
 - **Ragna**: a generator face, no combat picture (she never fights).
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+the pin file (ADR-0135) in place of the old pin steps.
 
 0858, 0861 and 0862 go through the same tools; one session may do
 several of them in one push of the private repository. The Hound
@@ -71,8 +74,9 @@ no check after merge (the Act 1 playtest, 1064, covers the look).
 - Credits: each file's path in its credit's `private` list in
   `assets/data/credits.ron`, the pack and artist (elie automata) added;
   `THIRD_PARTY_ASSETS.md` rows.
-- Push the private repository, `cargo shuyi private-assets --pin`,
-  commit `assets-private.rev`.
+- Push the private branch, `cargo xtask assets-pin --add`, commit
+  `assets-private.d/<branch>.rev` (ADR-0135; the `content-change` skill
+  has the private pull request around it).
 
 **Out (do not do):**
 - Drawing any face or picture (recolours and small edits only, the
@@ -87,7 +91,8 @@ no check after merge (the Act 1 playtest, 1064, covers the look).
    imported Chapter 1's art (`tickets/done/`).
 2. `cargo shuyi private-assets --library`.
 3. The two faces; Hedda's combat picture.
-4. Credits and `THIRD_PARTY_ASSETS.md`; push; pin.
+4. Credits and `THIRD_PARTY_ASSETS.md`; push the private branch; add the
+   pin file.
 5. Render a fight with Hedda at the Envoy's House and the attack scene
    (`ch05_prebattle`) with `cargo shuyi frame-png` built with
    `--features private-assets`, look at them, and fix what looks wrong.
@@ -100,8 +105,8 @@ no check after merge (the Act 1 playtest, 1064, covers the look).
       portrait and battler ids; substituting a class default or omitting
       a portrait fails. Ordinary gates stay independent of the bought
       files.
-- [ ] `cargo shuyi private-assets --pin` passes (every new file has a
-      credit).
+- [ ] The credits test `every_bought_file_has_a_credit` passes, and the
+      pin file is in the PR.
 - [ ] All gates in the `run-gates` skill pass, the private-assets tests
       included.
 

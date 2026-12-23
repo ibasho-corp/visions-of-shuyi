@@ -82,34 +82,87 @@ the options are shown, a mockup of how each would look in a short clip
 of the combat frame helps Nick judge that side too. It is one lens,
 not the deciding one: the choice stays his.
 
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)): question 0,
+the baseline, comes first, because the rest can't be judged without it.
+Question 1 offered a dodge that halves the damage, while question 3 counts
+every press as Good when timing is off. Together they would halve every hit
+on the player's army with timing off, in auto-resolve and in the bots' runs,
+and every battle tuned with the bots would get easier. Question 9 is Nick's
+own: deciding 0087 he sent it here (`docs/design/beasts.md`, *Open
+sub-questions*).
+
 ## Nick input
 
 **Decision** (`ask-nick`): at most three questions per message, as
 player situations with numbers, with options from real games plus
 "describe your own". Mockups in the picture look; the rough animation's
 staging can be shown as stills. The answers go into a new
-`docs/design/timing.md`.
+`docs/design/timing.md`. (Other tickets cite these questions by number:
+keep the numbers.)
 
 **Timed presses**
 
+0. **The baseline: what is a Good press worth?** It is what Off,
+   auto-resolve and the bots get. Show one hit of 12 damage on your unit
+   under each (the numbers are examples):
+
+   | | Miss | Good | Perfect | With timing off |
+   | --- | --- | --- | --- | --- |
+   | A. Good is today's damage, a miss is the same | 12 | 12 | 0 | 12 |
+   | B. Good is today's damage, a miss is worse | 15 | 12 | 0 | 12 |
+   | C. Good is better than today, enemies are re-tuned | 12 | 6 | 0 | 6 |
+
+   - A. Nobody is punished for a late press or a slow browser, and every
+     tuned battle stays as it is. Downside: presses can only help, so the
+     game gets easier for a player who is good at them, and a Good press
+     feels like nothing.
+   - B. A press is a real risk. Downside: a player who misses is worse off
+     than one who turned timing off.
+   - C. Every press matters. Downside: every enemy in Act 1 is tuned again.
+   - D. Describe your own.
+   - *Recommended:* A. *Build:* A and B are part of 1092; C adds a new
+     balance pass over every battle.
+   - Under A and B only a *perfect* press can lower damage, so word
+     question 1's options by his answer here.
 1. **What a press changes.** The hit roll always happens first, and a
    press never turns a miss into a hit.
    - A. Attack: a perfect press adds a bonus, such as +2 damage or a
      guaranteed follow-up link. Defence: a dodge (wide window) halves the
      damage, and a parry (narrow window) blocks it and does something
-     extra. Like Expedition 33.
+     extra. The two kinds of defence are Expedition 33's, but there a dodge
+     avoids the whole hit and a parry also sets up a counter; halving on a
+     dodge is ours.
    - B. Defence only. Attacks never need a press, like Paper Mario's
      guard without its attack commands.
-   - C. Describe your own.
+   - C. As A, but the perfect attack press adds **crit chance from Dex**
+     instead. Today a crit (×3 damage) almost never happens: over every
+     Act 1 battle built so far, the party's average shown crit is 1 to 6%
+     (lead and archer 3%, guard 1%, the gauntlet user 6%). Dex would then
+     matter to a player who presses well, and enemies would crit no more
+     often than now. Downside: a well-timed press can still give nothing,
+     and big hits make the game easier for skilled players. *Build:* the
+     crit roll must then read the grade, so 1092's step 4 (both rolls before
+     the grade) and its context ("the crit rolls stay as they are") change.
+   - D. Describe your own.
 2. **Which blows prompt?** An enemy phase can hold 20 attacks.
    - A. Every blow on your units.
    - B. Only big ones: a blow that would kill, one over a share of max
      HP, and every beast or boss blow. The rest auto-resolve as Good.
    - C. Describe your own.
+   - Also: when your unit strikes back on the enemy's turn, does that
+     counter get an attack press, or only the block before it?
 3. **The options:** Timing On, Assisted (wider windows) and Off (every
    press counts as Good, as Nick said). Should Off be the default for
    Casual? Should the bots always play Good? Is there a lag-calibration
    step for the web build and TVs?
+   - What does **Combat animations Off** do? With it the combat frame, where
+     the press lives, isn't shown. Either every press counts as Good
+     (nothing interrupts, but no perfect presses, so no Steal the Turn),
+     or a blow due a press
+     still opens the combat frame (the setting then hides only the other
+     fights). *Recommended:* every press counts as Good, the way the player
+     asked for fights to pass. 1615 may add settings for some fights only;
+     the same answer covers those.
 4. **The indicator:** a ring closing on the defender, a bar with good and
    perfect zones, or both, as in the animation. Which key is the press,
    for example the same Action as Confirm? Any key can be rebound, and
@@ -143,6 +196,18 @@ staging can be shown as stills. The answers go into a new
 8. **Rewind and permadeath:** a missed press is part of the recorded
    action, so rewinding past it costs a charge like any undo. Confirm
    this, or choose another rule.
+9. **Against a beast, does a perfect parry also damage the part that
+   attacked?** (Nick, deciding the beasts: "you can add this question in the
+   0086 ticket".)
+   - A. No: the stolen turn is the reward. Downside: the parry never helps
+     break the part you just turned aside. *Build:* nothing.
+   - B. A small fixed chip (the number is tunable). Downside: a player who
+     parries well breaks parts sooner, so beasts are tuned with that in mind.
+   - C. A chip only when that part is already exposed or damaged. Downside:
+     one more condition to learn. *Build:* B or C is a small rule in 1096's
+     parts.
+   - D. Describe your own.
+   - *Recommended:* A: the stolen move may already go at that part (question 7).
 
 Also confirm the look: one inverted frame on the hit, the world drained
 to grey with only the acting unit in color, and a "their turn, your
@@ -154,12 +219,21 @@ move" banner. Ask about a reduced-flash option.
 - Running the questions and recording the answers, with every number
   *tunable*, in `docs/design/timing.md`, and the `docs/design/README.md`
   row.
-- Bringing 1092–1094's text in line with the answers.
+- Bringing 1092–1094's text in line with the answers: question 0 settles
+  1092's step 7 (is Good today's damage?) and its example test
+  `a_good_dodge_halves_the_damage`; question 3, 1093's rule for Combat
+  animations Off.
+- One thing not asked: a strike that the Deflect stance will turn aside
+  (`combat-arts.md`). Whether it shows the ring is a starting rule 1092
+  picks and marks as the agent's.
+- Question 9's answer in `docs/design/beasts.md` (*The parry*, and off its
+  *Open sub-questions* list), in the GDD's part 5 (*Whether a perfect parry
+  chips the beast part*, through the `content-change` skill), and in 1096 if
+  the answer is B or C.
 
 **Out (do not do):**
 - Building anything (1092–1094).
-- Beast-specific rules, such as parrying a claw and breaking its part
-  (0087).
+- Any other beast rule (`beasts.md`, decided by 0087).
 
 ## Implementation steps
 
@@ -167,15 +241,24 @@ move" banner. Ask about a reduced-flash option.
    `combat-arts.md` (Overwatch and the defensive arts),
    `death-and-difficulty.md` (rewind), `options.md` and the
    `keyboard-input` skill (how a key is named in text).
-2. Run the questions with `ask-nick`.
-3. Write `timing.md`, the README row and the follow-up changes, and move
+2. Optional, if stills don't settle the windows: a small private web page,
+   never committed, with the ring, the bar and one key, sliders for the good
+   and perfect windows, and the result in milliseconds. He has only watched
+   the timing, never pressed it.
+3. Run the questions with `ask-nick`, question 0 before question 1.
+4. Write `timing.md`, the README row and the follow-up changes, and move
    this ticket to `done/` in the same PR.
 
 ## Acceptance criteria
 
 - [ ] `docs/design/timing.md` exists with Nick's words verbatim and the
       derived rules for presses, the options and Steal the Turn.
+- [ ] It says what a Good press is worth against today's damage, with one
+      worked hit, and what Combat animations Off does.
+- [ ] `beasts.md`'s open sub-question on the parry is closed with the answer.
 - [ ] 1092–1094 match the answers.
+- [ ] The GDD part this changes is updated (`assets-private/gdd/`,
+      AGENTS.md rule 11: parts 1, 3 and 5), or the ticket changes no game system.
 - [ ] `cargo xtask ticket-lint` passes.
 
 ## Tests required

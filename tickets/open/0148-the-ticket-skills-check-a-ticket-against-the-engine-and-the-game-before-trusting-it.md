@@ -43,17 +43,32 @@ need judgement rather than a lint, so they belong in the skills:
   scripts behind ADR-0109 (#524) exist only in `D:\voice-lab\`.
 - **Art waiting on Nick inside a chapter ticket's Scope In:** deferred
   three times (0848, 0849, 0850 → 0862).
-- **Pictures linked at the head branch**, which is deleted on merge:
-  #516, #531, #534 and #555 have dead links.
-- **A 2-line, `effort: low` engine fix sent down "Ticket and
-  follow-up".** Engine #305 then #313 took 24 hours where "Doing it now"
-  fits.
+- **Engine steps Nick has objected to.** `engine-change` step 3.2 says a
+  change of a few lines "needs no engine ticket"; Nick on one such PR
+  (engine #294): "the engine fix should have a ticket written for it and
+  closed in same PR." Its steps 2, 3.6 and 7 have the game ticket's own
+  session move the pin; after engine #393 he asked that a pin move be a
+  session of its own, once he says both sides are ready. These two rules
+  are in one harness's memory only, so other sessions follow the skill.
+- **A stale PR template.** `.github/pull_request_template.md` still has
+  "Sign-off", which Nick dropped, and lacks the lines `work-ticket` §6
+  asks for.
 
-The engine's twin is engine#2584.
+The engine's twin, engine 2584, is done at the pin: its `work-ticket` and
+`write-ticket` (*Check the claims against the code*) hold finished wording.
+
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the engine
+steps say what Nick asked for, and the picture-link rule is gone (game
+pictures live in the private repository, ADR-0146). Proposal for Nick:
+this ticket takes 0151's only leftover, the PR template, and 0151 closes
+with it.
 
 ## Nick input
 
-None.
+None before the work. The PR body states the two changed engine rules in
+plain words, so he can veto them: every engine PR has its own engine
+ticket, and the game's pin moves in a session of its own after his word.
 
 ## Scope
 
@@ -72,32 +87,61 @@ None.
   - a calibration or tuning ticket that meets a bot fault stops, files
     the fault, and blocks on it;
   - a PR whose engine blocker hasn't merged opens as a draft;
-  - before moving onto a pin, grep for `engine-friction: engine#NNNN`
-    markers the pin ends, and remove them in the same PR or say why not;
+  - a ticket about to build a workaround first checks that the pin
+    doesn't already end it; link `engine-pin` step 5 (*Workarounds the pin
+    ends*) for the markers instead of restating it;
   - scripts and data behind a decision are committed (under `tools/` or
     `docs/`), never left on a local disk.
 - `write-ticket`: art Nick must build or buy goes in its own blocked
   ticket, not a chapter's Scope In.
-- `work-ticket` §6: pictures link at a commit
-  (`…/blob/<sha>/…`), not at the branch.
-- `engine-change`: a small, low-effort engine fix goes "Doing it now",
-  as one engine PR holding its ticket and the fix.
+- `engine-change`, `work-ticket` and `engine-pin`:
+  - every engine PR, however small, carries its own engine ticket, written
+    and closed in that PR, after Nick's OK. The no-ticket escape in
+    `engine-change` step 3.2 goes;
+  - the game's pin moves in a session of its own (the `engine-pin` skill),
+    once Nick says both sides are ready. The game ticket waits for that
+    move or ships its marked workaround. Change `engine-change` steps 2,
+    3.6, 3.7, 4 and 7, `work-ticket` §1 (the "`behind` or `diverged`" case)
+    and §3 where it touches this, and `engine-pin`'s note that a ticket
+    may move the pin itself. `AGENTS.md` rule 1's last sentence follows.
+- `.github/pull_request_template.md`: deleted, since `work-ticket` §6
+  describes the PR body; or, if something reads it, cut to §6's headings,
+  with no Sign-off and 1507's *Harness problems* wording kept (written only
+  when there is one). Say which and why.
 
 **Out (do not do):**
-- Lints for these (0143, 0144, 0147 and 0151 do the deterministic
+- Lints for these (0143, 0144, 0147 and 0181 do the deterministic
   ones).
-- The engine's skills (engine#2584).
+- The engine's skills, its `write-ticket`'s own small-change escape
+  included (an engine step, with Nick's OK).
+- The PR-body check (0181).
+
+**Order:** 0189 (the rules' line budget) comes first; its `blocks` line says
+so. Each new rule here replaces a line or goes in a file under
+`references/`, so that its budgets hold.
 
 ## Implementation steps
 
-1. Edit `write-ticket`, `work-ticket`, `engine-change` and
-   `engine-friction` under `.claude/skills/`, each rule in its section
-   with its one-line reason and the PR it comes from.
-2. Run `pwsh -File scripts/sync-agent-skills.ps1` and `-Check`.
+1. Read the engine's `work-ticket` and `write-ticket` at the pin and copy
+   the wording that fits.
+2. Edit `write-ticket`, `work-ticket`, `engine-change`,
+   `engine-friction` and `engine-pin` under `.claude/skills/`, each rule
+   in its section with a one-line reason. Read `engine-change` whole
+   afterwards: no step may still say a game ticket's session runs `cargo
+   xtask engine-pin`, or that an engine PR needs no ticket.
+3. Search the repository for readers of the PR template, then delete or
+   cut it. If 0151 is still open, propose closing it in the PR.
+4. Run `pwsh -File scripts/sync-agent-skills.ps1` and `-Check`.
 
 ## Acceptance criteria
 
 - [ ] Each bullet of *In* is a rule or step in its skill, with its reason.
+- [ ] `engine-change`, `work-ticket` and `engine-pin` agree: an engine
+      ticket for every engine PR, and the pin moved only in its own
+      session. The PR body says both in plain words.
+- [ ] The PR template is gone, or matches `work-ticket` §6 with no
+      Sign-off.
+- [ ] `work-ticket` and `write-ticket` are within 0189's budgets.
 - [ ] `pwsh -File scripts/sync-agent-skills.ps1 -Check` passes.
 - [ ] All gates in the `run-gates` skill pass.
 

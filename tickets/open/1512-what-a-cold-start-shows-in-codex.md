@@ -7,7 +7,7 @@ model: sonnet-5 / gpt-6.1-terra
 effort: low
 status: todo
 blocked_by: []
-nick_input: none
+nick_input: setup
 completed:
 ---
 
@@ -22,15 +22,22 @@ results are in `docs/engine/README.md` (the MCP server's entry):
 - no progress reached the agent;
 - a second call sent beside it went out only after it answered.
 
-Codex couldn't be checked: the session had no Codex to run. The engine
-reports progress (engine PR #935): a task's `statusMessage`, and
+**Only a Codex session can work this ticket; a Claude Code session skips
+it.** Codex couldn't be checked by 1494: that session had no Codex to run.
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the Codex desktop app is on Nick's machine now (its package folders are there).
+It wasn't started, so whether it is signed in and loads the repository's
+`.mcp.json` is unchecked.
+
+The engine reports progress (engine PR #935): a task's `statusMessage`, and
 `notifications/progress` to a call that sent `_meta.progressToken`. It
 answers a client without tasks only when the call ends, and meanwhile
 answers its other requests.
 
 ## Nick input
 
-None.
+**Setup:** open a Codex chat on a fresh worktree and tell it to work ticket
+1512.
 
 ## Scope
 
@@ -38,9 +45,12 @@ None.
 - In a Codex session in a fresh worktree, run one cold `start`. Record
   whether Codex sends a `progressToken`, shows the progress, and sends
   a second `shuyi` call beside it. Record the answer's
-  `build_seconds` and `cold_build`.
+  `build_seconds`, `cold_build` and `server_seconds` (how long the
+  worktree's own server took to start, its build included; left out when the
+  call didn't wait for one).
 - Add a **Codex** line next to the Claude Code lines in
-  `docs/engine/README.md`, replacing the "not checked" line. Change
+  `docs/engine/README.md`, replacing the line that says it was
+  not checked because this machine had no Codex to run. Change
   `work-ticket` §4 only if Codex behaves differently.
 
 **Out (do not do):**

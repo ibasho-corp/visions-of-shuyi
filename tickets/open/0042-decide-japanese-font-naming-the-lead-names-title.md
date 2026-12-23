@@ -33,6 +33,17 @@ Pixel 12px, with Unifont 16px in Options: Fusion Pixel has Japanese
 shapes too (`ja`), the cheapest way to make the two languages look
 alike, so render it among the candidates.
 
+**Ask 0940's question 2 first, or together with this one:** whether the
+Steam build ships the unchecked Japanese. If it leaves Japanese out, this
+ticket can wait until after launch, unless Nick wants Japanese in the
+itch.io build sooner (0940 asks that too).
+
+**Either order with 0907** (the credits and the store text), which no
+longer waits for this ticket.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)): the order
+with 0940 and 0907.
+
 Nobody on the project reads Japanese, Nick included. So he judges the
 *look* from rendered screens, and the wording questions are put to him in
 English with what Japanese players are used to.
@@ -89,7 +100,10 @@ translating anything (0719). No mockup made with bought art is committed
 4. Record each answer verbatim and as a rule. If an answer needs work no
    ticket covers (a kana name-entry grid), write that ticket (`write-ticket`)
    and add it to 0719's `blocked_by` if Chapter 1 in Japanese needs it.
-5. Update 0718 and 0825 where an answer changes their text. The
+5. If 0907 is done and its `docs/release/store-disclosure.md` has no
+   Japanese lines, add them (the label is 0045's), and the Japanese
+   subtitle if Nick chose one, once a release is to ship Japanese.
+   Update 0718 and 0825 where an answer changes their text. The
    Japanese font goes in the atlas as the set `ja`: in 0236 or 0239 if
    either is still open (add the step there), otherwise in a ticket of
    its own (`write-ticket`) that 0719 waits for. Both closed before this

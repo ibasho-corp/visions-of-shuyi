@@ -5,8 +5,8 @@ type: design-decision
 milestone: Design decisions
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
-status: blocked
-blocked_by: ["1332", "1333", "1334", "1547", "1315", "1316", "1335"]
+status: todo
+blocked_by: ["1370"]
 nick_input: decision
 completed:
 ---
@@ -33,13 +33,29 @@ loops. Nick heard them on the listening page over two rounds, from one every
 So battles never get calls, and nothing else gets them until this ticket
 asks again, once the game has more of its "life" built: the ambience
 player and Chapter 1's beds (1332, 1335), the moving tiles and drifting
-effects (1315, 1316) and the hit bursts and map touches (1333, 1334).
+effects (1315, 1316) and the hit bursts and map touches (1333, 1334). All of
+those are built; what is left is Chapter 1's maps using them (1370), so this
+ticket waits for that one only.
+
+Not on the playtest's chain; ask after the questions that gate 1064.
+
 The calls heard (authors, pages, licenses) are listed in `audio.md`,
 *Ambience*. The 1322 page's source is gone (throwaway); the published
 page (https://claude.ai/artifact/T6YeygJ9ubs3apgU1Hmx4e) still plays them.
 
+Two more ideas for sounds over a bed wait here. They were in the lists of
+Chapters 6 and 7 (1329, 1330) and were taken out, because 1332's player holds
+one looped bed at a time and plays neither:
+
+- a sound that plays only while something is on screen (such as a low roar
+  while a fire elemental shows);
+- step sounds with a reverb in a cave or a crypt.
+
 The 13xx block holds this game's "more life" tickets (1322–1377), so
 this decision takes a 13xx number (`tickets/README.md`, *Numbering*).
+
+Amended 2026-12-22 (full audit): the finished blockers replaced by 1370, and
+the two ideas above moved here ([report](../../docs/research/2026-12-22-full-audit.md)).
 
 ## Nick input
 
@@ -59,12 +75,17 @@ Options to hear, checked against the game before they are shown:
 Then, for the picked option: where (scenes, world map, towns, camp), how
 loud against the bed, and the Playdate (the same, or none).
 
+In the same round, the two ideas from Context, each yes or no: a sound while
+something is on screen, and steps with a reverb. Neither is a passing call
+(nothing is random), but both would play in a battle, so say that, and say
+that each needs building, with a rough cost worked out first.
+
 ## Scope
 
 **In:** the listening page (throwaway, never committed); the answer in
 `audio.md` (*Ambience*: replace "No passing calls, for now", and the open
-sub-question); a feature ticket to build it (`write-ticket`) if Nick
-picks any calls.
+sub-question), with his answer on the two other ideas; a feature ticket to
+build (`write-ticket`) for each thing he picks.
 
 **Out (do not do):** calls in a battle (Nick: "not in a battle"); building
 anything; changing a bed or its volume (1322); a chapter's own picks
@@ -86,8 +107,9 @@ anything; changing a bed or its volume (1322); a chapter's own picks
 - [ ] `docs/design/audio.md`, *Ambience*, says what passing calls are now
       (or that there are none), with Nick's words quoted.
 - [ ] Every call Nick picked has its author, page and license recorded.
-- [ ] If he picked calls, a feature ticket builds them, blocked by this
-      one.
+- [ ] His answer on a sound while something is on screen, and on steps with
+      a reverb, is recorded there too.
+- [ ] A feature ticket builds each thing he picked, blocked by this one.
 - [ ] `cargo xtask ticket-lint` passes.
 
 ## Tests required

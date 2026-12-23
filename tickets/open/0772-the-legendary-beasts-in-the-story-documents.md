@@ -78,7 +78,8 @@ skill):
 - A list for the writer: the rumor and lore lines 1279 and 1280 will
   need (count, where shown, length limits). The lines themselves are
   the writer's.
-- Moving `assets-private.rev` here in the same PR (`content-change`).
+- The private PR's pin file in this PR (`cargo xtask assets-pin --add`,
+  the `content-change` skill).
 
 **Out (do not do):**
 - Dialogue, `.dlg` scripts, beat sheets or character sheets (paused).

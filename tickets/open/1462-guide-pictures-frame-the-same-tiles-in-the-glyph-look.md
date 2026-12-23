@@ -39,6 +39,15 @@ but a picture's map is staged at 2× whatever it is (`PICTURE_ZOOM`,
 `crates/ui/src/screens/battle/guides/picture.rs`), so "the map at its 2×
 zoom, a tile 4 × 2 cells" still holds for the pictures.
 
+**This goes first.** 1461 (a bigger picture in Guides) and 1427 (the
+topics turn 1 can't stage) write rows of the same private file, so both
+should use this ticket's region format.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+the order is settled. *Proposal for Nick:* merge this ticket into 1461 (the
+same loader, private rows and test), for one private pull request instead
+of two.
+
 ## Nick input
 
 None. Verified by `frame-png` pictures in both looks on the public Quick
@@ -62,10 +71,10 @@ Battle.
 - 1459's integration test runs in both looks.
 
 **Out (do not do):**
-- Half-size pictures: 1461. **Either order with 1461:** if 1461 is done
-  first, its grown regions are rewritten as tiles here where they are
-  on the map; if not, nothing to do (1461 writes its regions in this
-  ticket's format, tiles on the map).
+- Bigger regions and a bigger picture in Guides: 1461, which waits for
+  this ticket. Here each region keeps the part of the map it frames today,
+  and still fits Vix's box (22 × 12 cells).
+- New topics' rows: 1427.
 - The Playdate: no pictures there.
 
 ## Implementation steps

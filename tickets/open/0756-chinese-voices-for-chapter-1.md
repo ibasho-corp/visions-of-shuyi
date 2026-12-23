@@ -41,6 +41,18 @@ yet (`assets-private/story/zh/README.md`, *Tokens*): whichever of 0755
 and this ticket comes first makes the pack accept it and the voice tool
 read it, before any clip of such a line is made.
 
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the clips and the
+commands use the pack's own code, `zhhans`, and the voice tool turns it
+into the readers' code.
+
+**The two codes don't meet today.** `cargo xtask voice --lang <code>` uses
+one code for the folder (`assets-private/voice/<code>/`) and for the voice
+lab (`Tools::lab` in `crates/tools/src/voice/synth.rs` passes it on as it
+is). `tools/voice/lab.py` knows Chinese as `zh` only (its `LANGUAGES`
+table), so `--lang zhhans` stops with a `KeyError`, and `--lang zh` would
+write a folder that doesn't match the language pack the game loads.
+
 ## Nick input
 
 **Decision:** one listening round before generating, as in 0755, of each Chapter
@@ -49,32 +61,50 @@ wrong get newly designed voices (no pitch shifting).
 
 ## Scope
 
-**In:** the listening round; `voice/zh/` clips, manifest and cast in the private
-repository; a pin. The language folder's name follows what 0725 uses.
+**In:**
+- The listening round.
+- The voice tool maps the pack's code to the reader's and transcriber's
+  (`zhhans` to `zh`; any other code as it is), with a unit test, unless
+  0755's code already does it. The folder, manifest and `--lang` keep
+  `zhhans`.
+- `voice/zhhans/` clips, manifest and cast in the private repository, and
+  its pin file here.
 
 **Out (do not do):** Traditional Chinese; later chapters; a voice language
 setting.
 
 ## Implementation steps
 
-1. Make the round's page. Keep its source in `assets-src/audio/`.
-2. Record any changed voices in `assets-src/audio/voice-refs/` as `<id>.zh.flac`,
-   and add them to the design doc's cast table.
-3. `cargo xtask voice generate --lang zh`. Transcribe each clip with a Mandarin
+1. The code mapping, where the job for `lab.py` is written
+   (`crates/tools/src/voice/synth.rs`), and its test.
+2. Make the round's page. Keep its source in `assets-src/audio/`.
+3. Record any changed voices in `assets-src/audio/voice-refs/` as
+   `<id>.zhhans.flac`, and add them to the design doc's cast table.
+4. Check that the Whisper model that will transcribe Mandarin hears it well,
+   before generating: `lab.py`'s `WHISPER` table names one for English only,
+   and every other language gets `base`, which is untested on Mandarin. Try it
+   on a few clips whose words are known, and set a better model for `zh` if it
+   mishears them (in the table, or in the models file 0755 makes). A bigger
+   model is a download: tell Nick its source and size and get his yes first.
+5. `cargo xtask voice generate --lang zhhans`. Transcribe each clip with a Mandarin
    speech-to-text model and compare with `spoken`; list mismatches. Regenerate
    bad ones; a line that fails three times stays silent and is listed in the
    notes. Apply 0045's answer on checking.
-4. Commit to the private repository and pin.
+6. A private branch and pull request with the clips, and its pin file in this
+   ticket's PR (`cargo xtask assets-pin --add`, the `content-change` skill).
 
 ## Acceptance criteria
 
 - [ ] Nick's answers are in the design doc, verbatim.
-- [ ] `cargo xtask voice status --lang zh` reports nothing missing for `ch01`, besides lines listed as left silent.
+- [ ] `cargo xtask voice status --lang zhhans` reports nothing missing for `ch01`, besides lines listed as left silent.
+- [ ] The clips are in `voice/zhhans/`, and no `voice/zh/` folder exists.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- None new; 0755's test covers the language.
+- Unit: the job written for `--lang zhhans` has the language `zh`, and `en`
+  and `ja` stay as they are.
+- 0755's test covers which language's clips the game plays.
 
 ## Completion notes
 

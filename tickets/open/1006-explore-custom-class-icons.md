@@ -6,7 +6,7 @@ milestone: Post–Chapter 1
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
 status: blocked
-blocked_by: ["0401", "0021", "0110", "0711", "0433", "0039"]
+blocked_by: [] # only Nick unblocks it: icons he did not ask for
 nick_input: decision
 completed:
 ---
@@ -30,12 +30,12 @@ still-battler class: offer those as well as agent-drawn one-colour icons,
 and say honestly that agent-drawn icons may clash in the same way the
 portraits did. A 16×20 sprite is taller than a 16×16 tile; show how that
 looks. Showing the bought map sprites on the real battle screen needs the
-bought files (0110) and the PNG drawing (0711): both were added to
-`blocked_by` on 2026-10-01.
+bought files (0110) and the PNG drawing (0711): both are
+done.
 
 **Changed 2026-10-01 (ADR-0038):** units on the map are painted by a map
 skin (0432), and pictures on the map come from a tileset file through the
-sprite skin (0433, added to `blocked_by`). So the versions shown to Nick
+sprite skin (0433, done). So the versions shown to Nick
 are skins or tileset files, not new drawing code in the battle screen:
 initials (the glyph skin), bought map sprites over glyph terrain, and
 agent-drawn one-colour icons. How a sprite unit shows its side, that it
@@ -52,9 +52,15 @@ tiles in 0437; a sprite unit shows its side by a coloured outline and
 "acted" by going grey (decided the same day, built in 0436); the effect
 mark is an up or down arrow (ticket 0039). **What is left of this ticket** is only the agent-drawn
 one-colour class icons, which Nick didn't ask for and which may clash as
-The agent-drawn portraits did. Don't start it unless Nick asks for icons
+the agent-drawn portraits did. Don't start it unless Nick asks for icons
 (for example as a mark on the glyph look, which players may pick in
-Options: tickets 0039 and 0824). `status: blocked` until then; Nick unblocks it by asking.
+Options: tickets 0039 and 0824). `status: blocked` until then; only Nick
+unblocks it, by asking.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)): the six finished
+blockers removed. **Proposal for Nick:** close this ticket as overtaken by
+the bought map sprites (0038, 0436), and file a new one if he ever wants
+icons for the glyph look.
 
 ## Nick input
 
@@ -77,7 +83,7 @@ both ways for Nick; if chosen, making it a setting or the default.
    pictures while terrain stays glyphs, add that as a skin that paints
    terrain with the glyph skin and units with the sprite skin.
 2. Render the Quick Battle screen each way (with HP bars) with
-   `cargo xtask frame-png` (0232, if done) and ask Nick with `ask-nick`.
+   `cargo shuyi frame-png` and ask Nick with `ask-nick`.
 3. Record the answer in `look-and-feel.md`; implement if chosen.
 
 ## Acceptance criteria

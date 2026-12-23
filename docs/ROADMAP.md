@@ -582,6 +582,19 @@ recruit joins outside battle.
   trigger layer · **1444** Act 1's battles bring them in, a
   chapter at a time (before 1064). Chapters 6–8's battles (0852–0854)
   take them in either order.
+- **N. What the full audit found** (2026-12-22,
+  [report](research/2026-12-22-full-audit.md)). Rules: **1625** units
+  felled by a hit's own reaction · **1626** the forecast counts
+  reactions · **1628** roots and charged tiles hold · **1629** each
+  campaign its own seed. Screens: **1650** Cancel keeps the new game ·
+  **1683** what a battle won is shown · **1684** the map goes to what
+  happened · **1685** the first hour's screens and words · **1723** the
+  panel names elements and marks. Before the elements are balanced in
+  **1444**: **1627**, **1630**, **1638**, **1653**, **1654**, **1681**,
+  **1682**, **1692** (Nick), **1749**. **1693** Chapter 1 back in its
+  bands · **1743** the debug build records every battle, before the
+  playtest is played · **1726** (Nick) the tileset of the later chapters,
+  before their moving tiles are picked.
 
 **Phase 3: content.** **0743** the new cast's character sheets (after
 0736) → the scripts, one chapter at a time because the ledger makes

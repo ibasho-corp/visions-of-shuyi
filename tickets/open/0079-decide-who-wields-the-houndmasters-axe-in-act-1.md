@@ -22,12 +22,12 @@ Nick played the Act 1 build (Chapters 1–4) on 2026-11-08:
 > add the speciality to one of our units or add an axe unit or convert a
 > unit to an axe wielding class"
 
-**The axe.** `houndmasters_axe` (`assets/data/items.ron:68`): Axe, rank
-D, Mt 10, Hit 70, Crit 5, Wt 7, Rng 1, Dur 25, price 900, special, with
-its art **Pack Hunt** (`arts.ron` ~:192: this combat, might +2 for each
+**The axe.** `houndmasters_axe` (`assets-private/content/data/items.ron`): Axe,
+rank D, Mt 10, Hit 70, Crit 5, Wt 7, Rng 1, Dur 25, price 900, special, with
+its art **Pack Hunt** (`arts.ron`, `pack_hunt`: this combat, might +2 for each
 other ally next to the target, up to +6; 3 durability). Hendry carries it
-in Chapter 2; winning gives it to the party (`assets/battles/ch02.ron`
-`clear_items`, `crates/core/src/campaign.rs` ~:586). Design:
+in Chapter 2; winning gives it to the party (`clear_items` in
+`assets-private/content/battles/ch02.ron`; `crates/core/src/campaign.rs` ~:586). Design:
 `docs/design/combat-arts.md` (*Special weapons*, ~:538–560).
 
 **Why nobody can use it.** `Unit::can_wield` (`crates/core/src/item.rs`
@@ -45,26 +45,26 @@ weapon narrows who may use it; it never adds a kind to a class.
 | Rue (`heretic`) | Mage (5) | Sword E–D, spells | no |
 | Joss (`defector`, joins after Ch2) | Swordsman (5) | Sword D–C | no |
 
-Tier-2 classes with axes (`assets/data/classes.ron`): Grappler (from
+Tier-2 classes with axes (`assets-private/content/data/classes.ron`): Grappler (from
 Brawler), Bulwark (from Guard), Iron Rider (from Guard or Rider), Vanguard
 (from Raider). Promotion needs a mastered class (class level 10) and a
 Tier 2 Seal; in Act 1 it is reachable only from the debug menu (0606 is
 open) and no seal is placed in Act 1's data. So promotion can't put the
 axe in anyone's hands by Chapter 3.
 
-The tier-1 **Raider** (`classes.ron` ~:62: Axe D–C, Mov 5, up to Chain
+The tier-1 **Raider** (`classes.ron`, `raider`: Axe D–C, Mov 5, up to Chain
 armour, base 22/7/0/3/4/4/0) is playable, not enemy-only. A **Reclass
-Seal** (`items.ron` ~:97) can take any unit to any tier-1 class between
+Seal** (`items.ron`, `reclass_seal`) can take any unit to any tier-1 class between
 battles (`progression.md`, *Reclass*), but it is "a rare resource, never
 sold in Chapter 1", and none is placed in Act 1 either.
 
 **The first axe user in the story** is Hedda Ravn (`shieldbearer`,
-Raider), who joins in **Chapter 5** (`docs/story/characters/
-shieldbearer.md`; 0851).
+Raider), who joins in **Chapter 5** (`assets-private/story/
+characters/shieldbearer.md`; 0851).
 
 **Why it matters beyond the reward.** An axe is this game's answer to
-armour: every axe hit does at least 5 (`AxeMinDamage(5)`, `items.ron:51`),
-and an axe user at rank D knows **Armor Cleave** (`arts.ron` ~:122: ×2
+armour: every axe hit does at least 5 (`AxeMinDamage(5)`, the `kinds` list of `items.ron`),
+and an axe user at rank D knows **Armor Cleave** (`arts.ron`, `armor_cleave`: ×2
 might against Armored, 4 durability). A Chapter 3 guard (Lv 6, HP 24,
 Def 15) shrugs off every weapon the party has today (ticket 0080). With
 this axe, a Str 8 unit does `8 + 10 − 15 = 3`, raised to **5**; with
@@ -74,6 +74,9 @@ question; the two tickets may be asked together.
 Nick paused AI story writing on 2026-11-08 until a human writer is hired
 (ticket 0766). Any option that needs new dialogue or a new named
 character says so: its words wait for the writer.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+only the paths, which moved to the private repository.
 
 ## Nick input
 
@@ -129,7 +132,9 @@ really does.
 **In:** the question, the worked numbers, the answer recorded with
 Nick's words in `docs/design/combat-arts.md` (*Special weapons*), and in
 `progression.md` if a class's weapon kinds change; the `docs/design/
-README.md` row; 0332's text updated with what to build.
+README.md` row; 0332's text updated with what to build. Any beat-sheet, map
+or battle edit goes through the `content-change` skill (a private pull
+request and its pin file).
 
 **Out (do not do):**
 - Building it: ticket **0332**.
@@ -151,8 +156,9 @@ README.md` row; 0332's text updated with what to build.
 
 1. Read `combat-arts.md` (*Special weapons*), `progression.md`
    (*Reclass*, the class tree), `weapons-and-items.md` (weapon kinds),
-   `classes.ron`, `characters.ron`, the character sheets of Hollis,
-   Tamsin, Joss and Hedda.
+   `classes.ron` and `characters.ron` (`assets-private/content/data/`), the
+   character sheets of Hollis, Tamsin, Joss and Hedda
+   (`assets-private/story/characters/`).
 2. Work out each option's numbers for the unit who would hold the axe:
    damage a hit and with Armor Cleave against a Chapter 3 guard (Lv 6:
    HP 24, Def 15; Def 18 on the gate) and against Chapter 3's other

@@ -1,95 +1,88 @@
 ---
 id: "0059"
-title: "Decide: is the grid-tactics kit open in Shuyi Engine, and who may contribute code to it?"
+title: "Decide: confirm that the grid-tactics kit is open in Shuyi Engine, and close the question"
 type: design-decision
 milestone: Design decisions
 model: opus-5.5 / gpt-6.1-sol
-effort: medium
+effort: low
 status: todo
 blocked_by: []
 nick_input: decision
 completed:
 ---
 
-# 0059 — Decide: the tactics kit, and who may contribute
+# 0059 — Decide: confirm that the grid-tactics kit is open, and close the question
 
 ## Context
 
-Ticket 1101 studied splitting an open-source engine out of the game
-(`docs/engine/feasibility.md`, ADR-0063). On 2026-10-14 Nick answered
-most of what this ticket first asked. His words are recorded in the
-engine repository's [`docs/decisions.md`](https://github.com/ibasho-corp/shuyi-engine/blob/main/docs/decisions.md):
+This ticket asked two questions about the engine the game was split from
+(`docs/engine/feasibility.md`, ADR-0063). Both have been overtaken, and what
+is left is one confirmation.
 
-- **Plan:** B.
-- **Name:** **Shuyi Engine**. It is not registered as a trademark.
-- **Repository:** `github.com/ibasho-corp/shuyi-engine`, **public** now.
-- **License:** **MIT OR Apache-2.0**.
+- **Is the tactics kit open?** In practice, yes. The grid, paths, turns,
+  history and threat code is in the public engine's `crates/core`, and the
+  grid map scene and its skins are in its `crates/ui` (1114–1116, 1118 and
+  1131, all done). The engine is public under MIT OR Apache-2.0, and code
+  already published that way can't be called back. There is no recorded word
+  of Nick's on it, only the plan's assumption.
+- **Who may send code to the engine?** Outside pull requests stay closed at
+  the first release (Nick, 2026-11-01, engine `docs/decisions.md`,
+  D-2026-11-01.12; its `CONTRIBUTING.md` says so). Who may contribute later
+  is not decided: engine ticket 1132, parked by Nick until the engine gets
+  traction, asks it.
 
-Two questions are still open. They decide what the carve (1103–1118)
-moves and what the engine repository's `CONTRIBUTING.md` says before the
-first public release.
+The engine's `docs/decisions.md` still lists both under *Still open*, "From
+the game's ticket 0059", and `docs/ROADMAP.md` still lists 0059 as a
+question.
+
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)): the two option lists are gone.
+**Proposal for Nick:** close this ticket once he confirms.
 
 ## Nick input
 
-**Decision.** Run with the `ask-nick` skill. Options come from real
-projects, with a recommendation and "describe your own". Say plainly
-that these are licensing and community choices, not game design.
+**Decision**, one confirmation (the `ask-nick` skill). Say that it is a
+licensing matter, not game design:
+
+> The grid, movement and turn code has been public in Shuyi Engine since
+> October. The game's own stats, classes, magic and enemy AI stay closed.
+> Outside contributions wait for engine ticket 1132. OK to record that?
+
+In the same question, ask his OK for the small engine pull request that
+records it (step 2). If he says no to any part, record his words here, stop,
+and say what it would take.
 
 ## Scope
 
-**In:** the two questions below. The answers are recorded in the engine
-repository's `docs/decisions.md` (Nick's words, then the rule), through a
-small PR there.
+**In:**
+- Nick's confirmation, recorded in the engine's `docs/decisions.md`: his
+  words, then the rule.
+- That page's *Still open* list: the kit's bullet goes, and the
+  contribution bullet points at engine 1132 instead of 0059.
+- `docs/ROADMAP.md`: the two lines that list 0059 as an open question go.
 
 **Out (do not do):**
-- editing this repository's `LICENSE`;
-- any code.
+- Any code, and this repository's `LICENSE`.
+- Deciding who may contribute later: don't record it as closed for good.
+- Moving the engine pin.
 
 ## Implementation steps
 
-1. Read `docs/engine/feasibility.md`, ADR-0063, `docs/engine/boundary.md`
-   (what the tactics kit is), and the engine repository's
-   `CONTRIBUTING.md` and engine ADR-0002.
-2. Ask:
-   1. **The tactics kit.** These parts would be MIT OR Apache-2.0 in the
-      engine:
-      - the grid and pathfinding;
-      - movement and attack ranges;
-      - the `TurnRules` trait;
-      - the battle cursor;
-      - the grid map scene and its skins.
-
-      This game's rules (stats, Combat Arts, classes, magic, AI weights)
-      stay the game's either way. Options:
-      - **A. Open, in the engine** — like Halley, the open engine under
-        the tactics game Wargroove. Other tactics games can start from
-        it.
-      - **B. Kept in the game** — the engine has no grid-tactics parts.
-        Other tactics developers build their own.
-
-      Recommendation: **A**. Grid tactics is the engine's best first
-      showcase, and the parts are mechanics no one can own. The game's
-      look and rules stay closed either way.
-   2. **Outside code.** Options:
-      - **A. Issues and discussions only, until the first public
-        release** — SQLite works this way.
-      - **B. Pull requests welcome under a Developer Certificate of
-        Origin** — a sign-off line on each commit, as Linux and GitLab
-        ask.
-      - **C. Pull requests under a Contributor License Agreement** —
-        contributors grant Nick the right to relicense; Qt asks this.
-
-      Recommendation: **A** now, then **B** at the first public release
-      (engine ticket 1132).
-3. Record the answers in the engine repository's `docs/decisions.md`.
-   If the answer to question 1 is B, update 1114–1116 here: the kit's
-   parts stay in the game's crates.
+1. Ask the confirmation above.
+2. With his OK, open the engine's docs-only pull request, with its engine
+   ticket (needs an engine change, Nick's OK first, the `engine-change`
+   skill: a decision recorded and two lines of the open-questions list).
+   Engine 1132's Context names 0059 too: point it at the new record.
+   Nick merges it.
+3. Remove 0059 from `docs/ROADMAP.md` (search `**0059**`).
 
 ## Acceptance criteria
 
-- [ ] Both answers are in the engine repository's `docs/decisions.md`,
-      verbatim.
-- [ ] 1114–1116 match the first answer; `cargo xtask ticket-lint` passes.
+- [ ] Nick's confirmation is in the engine's `docs/decisions.md`, verbatim,
+      with its rule.
+- [ ] The engine's *Still open* list no longer names 0059, and the
+      contribution question points at 1132.
+- [ ] `docs/ROADMAP.md` no longer lists 0059 as open; `cargo xtask
+      ticket-lint` passes.
 
 ## Tests required
 

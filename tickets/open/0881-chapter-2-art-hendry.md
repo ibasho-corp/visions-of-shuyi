@@ -2,7 +2,7 @@
 id: "0881"
 title: "Chapter 2 art: Hendry's combat picture looked at again, then his face, map sprite and combat picture"
 type: content
-milestone: Post–Chapter 1
+milestone: M7 Chapter 1 & game flow
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
 status: todo
@@ -44,6 +44,12 @@ already called "ok" as sold, not recoloured. Shironejiya's own bandits
 (`library/shironejiya/monster_s/`) are the generic Brigand, Raider and
 red captain, so not his.
 
+0858 is done, so this is ready: the first step is the `ask-nick` round below.
+
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): its pictures
+go in the private repository, and its private files land by a pin file.
+
 ## Nick input
 
 **Decision** (before building): a new round of candidates for Hendry's
@@ -53,7 +59,8 @@ allows, on the fields backdrop facing Joss's combat picture at the game's
 size, with the Bandit Brigand and cogabushi's Captain among the options so
 he compares against them. Include packs released since 2026-10-28 and
 side or three-quarter poses that show the face. AI-assisted art only
-sparingly (Nick accepted it for this character).
+sparingly (Nick accepted it for this character). The candidate mockups go in
+the private repository's `pictures/pr/0881/` (ADR-0146).
 
 **Setup** (after the pick):
 
@@ -76,7 +83,11 @@ sparingly (Nick accepted it for this character).
 - His map sprite (`crates/tools/src/map_sprite_import.rs`'s `SPRITES`,
   `For::Character("hound_lieutenant")`, then `cargo xtask
   map-sprite-import` and `cargo xtask tileset-import`) from the chosen
-  pack if it has one, else a Tiny Tales sprite that matches it.
+  pack if it has one, else a Tiny Tales sprite that matches it. The portraits,
+  the combat picture and the unit sheet under `assets-private/game/` are
+  committed there; only the packed `tilesets/tiny_tales.png` and `.ron` that
+  `tileset-import` writes stay uncommitted, because the land packs them
+  (ADR-0141).
 - His combat picture (`crates/tools/src/battler_import.rs`'s `BATTLERS`,
   then `cargo xtask battler-import`), recoloured only if Nick asks.
 - Credits: the files' paths in their credit's `private` list in
@@ -92,10 +103,8 @@ sparingly (Nick accepted it for this character).
 - `("hound_lieutenant", "<his class>", "units/<sheet>.png")` added to
   `named_characters_resolve_their_own_face_map_sprite_and_battler` in
   `crates/content/tests/it/private_assets.rs`.
-- The private repository's pull request, then `cargo shuyi private-assets
-  --pin` and `assets-private.rev` (the `content-change` skill, *The game's
-  CI reads the new content before either merges*, for the pin while both
-  are open).
+- A private branch and pull request, and its pin file in this PR (`cargo
+  xtask assets-pin --add`, the `content-change` skill, ADR-0135).
 
 **Out (do not do):**
 - Drawing any face or picture (ADR-0018: recolours and small edits only).
@@ -112,12 +121,13 @@ sparingly (Nick accepted it for this character).
 3. After Nick's setup: `cargo shuyi private-assets --library`, then the
    face, map sprite and combat picture as in Scope.
 4. Credits, `THIRD_PARTY_ASSETS.md`, the test; the private pull request;
-   the pin.
+   the pin file (`cargo xtask assets-pin --add`).
 5. Render `ch02_refusal` (`cargo run -p trpg-tools --features
    private-assets -- shuyi frame-png <out> --scene ch02_refusal --wait 2`)
    and a fight with Hendry (a throwaway `assets/battles/zz_*.ron`, never
    committed; crop to the combat stage, no map: ADR-0118), look at them,
-   and fix what looks wrong.
+   and fix what looks wrong. Put them in the private repository's
+   `pictures/pr/0881/`.
 
 ## Acceptance criteria
 
@@ -127,11 +137,11 @@ sparingly (Nick accepted it for this character).
 - [ ] `named_characters_resolve_their_own_face_map_sprite_and_battler`
       covers him; substituting a class default or omitting a portrait
       fails. Ordinary gates remain independent of the bought files.
-- [ ] Completion notes link screenshots of the running refusal scene and
-      Hendry's fight from the pinned private build, with neither raw
-      bought files nor extracted sprite sheets committed or attached.
-- [ ] `cargo shuyi private-assets --pin` passes (every new file has a
-      credit).
+- [ ] Pictures of the refusal scene, Hendry's fight and the candidate
+      mockups are in the private repository's `pictures/pr/0881/`, linked
+      from the PR body; none is committed here (ADR-0146).
+- [ ] The PR has the private branch's pin file, which commits neither packed
+      tileset file, and `every_bought_file_has_a_credit` passes.
 - [ ] All gates in the `run-gates` skill pass, the private-assets tests
       included.
 

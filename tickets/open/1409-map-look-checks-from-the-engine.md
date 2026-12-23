@@ -39,6 +39,9 @@ None.
   `tileset.terrain.looks` (with `DEFAULT_TILES` falling back to
   `terrain.look`, as `check_props` does), and 1219 keeps the call
   working when it changes the type.
+- **Either order with 1223:** if 1223 is done, `light_error` uses its
+  shared `not_a_light` message: delete that use with the function. If not,
+  1223 leaves `light_error` out.
 
 **Out (do not do):**
 - Other map checks (shops, chests, blocked tiles): game rules, they stay.

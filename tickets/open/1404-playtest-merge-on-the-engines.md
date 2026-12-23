@@ -25,8 +25,18 @@ last piece 1207 (the game's playtest command on the engine's) lacks.
 Engine ticket 3447 adds `--merge`. Both items are marked
 `engine-friction: engine#3447, moves (game 1404 deletes it)`.
 
-1207 is blocked by this ticket: it deletes the rest of `playtest.rs`
-once the workflow no longer needs the game's merge.
+Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
+**proposal for Nick: drop this ticket, as folded into 1747.** It can't be
+done on its own. The game's `--json` parts (`Record`: battle, tier, army,
+units, played) and the engine's report (`PlaytestOutput`: stage, title,
+entrants, unknown fields refused) have different shapes, so the last case
+of the Scope's second point applies, and this ticket would write a
+converter into the file 1747 deletes. 1747 waits on engine#3447, moves the
+parts and their merge to the engine's command together, and carries this
+ticket's check that a dispatched run of a split battle reports the same
+checks as before. If it is dropped, the two markers in `playtest.rs` and
+row 22 of `docs/engine/friction.md`'s sweep table name 1747 instead.
+1207 no longer waits for this ticket.
 
 ## Nick input
 

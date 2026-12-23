@@ -28,22 +28,25 @@ needs an icon that reads at 16×16 beside the font, in the style of the
 map's art (ELV Rogue Adventure, Tiny Tales) and the chosen windows
 (Barely Games' Pixel Quest panels).
 
-**The kits are in the private repository from commit `b68863cc` on**
-(its PR #42, `library/barely-games/`, `library/tiopalada/`,
-`library/opengameart/`, `library/untied/`, `library/hypnobius/`). When
-1379 merged, `assets-private.rev` was older (moving it then would have
-carried other tickets' unmerged content), and `cargo shuyi private-assets
---library` checks out the pinned commit. So first check that the pin is at
-or past `b68863cc`; if not, check out the private repository's `main` in
-`assets-private/` and move the pin (`cargo shuyi private-assets --pin`) in
-this ticket's PR, once no open public PR still needs an older pin for its
-private content.
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): 1382 is done, so the answer goes
+to a build ticket of its own, and the kits no longer need a pin move.
+
+**The kits are in `library/` at the current pin** (`cargo shuyi
+private-assets --library`): `barely-games/`, `tiopalada/`, `opengameart/`,
+`untied/` and `hypnobius/`. A file this ticket adds to the private
+repository goes on a private branch, with its pin file in this PR (`cargo
+xtask assets-pin --add`, ADR-0135; the `content-change` skill).
+
+1386, 1387 and 1388 mock up the same windows from the same kits: rebuild
+the compositor once, from 1379's completion notes, and ask the three in one
+sitting once 1714 (text size) is answered, 1386 (the font) first.
 
 ## Nick input
 
 **Decision**, with the `ask-nick` skill over mockups of the side panel
 (and the stat screen if one exists) in the picture look, as 1379 drew
-them (its local compositor; mockups from bought art stay local,
+them (mockups from bought art stay local,
 ADR-0040). Questions:
 1. Which icon set (or mix), one icon per stat?
 2. Which stats get one: the seven core stats, HP, the weapon lines too?
@@ -60,17 +63,17 @@ ADR-0040). Questions:
   words in `look-and-feel.md`, *Windows (the picture look)*, question 5.
 - Any purchase sorted into the private repository's `library/` with its
   licence and recorded in `THIRD_PARTY_ASSETS.md` (price, date, artist).
-- The build: if 1382 is still open, add the stat icons to its scope and
-  acceptance criteria; if it is done, file a build ticket (`write-ticket`).
+- A build ticket for the stat icons (`write-ticket`), beside 1382's item icons
+  (done).
 
 **Out (do not do):**
-- Building the icons (1382 or the filed ticket).
+- Building the icons (the filed ticket).
 - Weapon and item icons (decided by 1379).
 
 ## Acceptance criteria
 
 - [ ] Both questions answered by Nick, quoted in `look-and-feel.md`.
-- [ ] 1382 updated, or a build ticket filed.
+- [ ] The build ticket filed.
 - [ ] Any purchase recorded and sorted.
 - [ ] `cargo xtask ticket-lint` passes.
 

@@ -25,6 +25,11 @@ same after a pin move, so the engine now does it:
 adds `shuyi skills [--check]`. `cargo shuyi` runs `shuyi-cli` at the pin,
 so the copy stays the pin's, as ADR-0097 §2 requires.
 
+Amended 2026-12-22 (full audit): the command's code is in `crates/tools`
+since 0188, and `crates/xtask` still names it in four places
+([report](../../docs/research/2026-12-22-full-audit.md)).
+`cargo xtask skill-pack` only forwards to `trpg-tools` now.
+
 ## Nick input
 
 None.
@@ -35,21 +40,22 @@ None.
 - Move the pin past engine#2578 (`engine-change` skill §7, `engine-pin`
   skill), unless an open `engine-pin` PR has already done so.
 - `cargo shuyi skills [--check]` replaces `cargo xtask skill-pack
-  [--check]` everywhere; `skill_pack.rs` and its tests go.
+  [--check]` everywhere, the local gate list included; `skill_pack.rs` and
+  its tests go.
 - The one test that checks the real repository's copy stays, on the
   engine's `shuyi_cli::skills::install::problems`. **Either order with
   0176:** if 0176 is done, that test is gone (the `tickets` job's pack
   check covers it): delete `skill_pack.rs` with nothing moved.
 - **Either order with 1235:** if 1235 is done, `skill-pack` is routed
-  through its report helper in `main.rs`: delete that call and its row
-  too; if not, delete the arm and `fn skill_pack` as they are, and 1235
-  routes what is left.
+  through its report helper: delete that call and its row too; if not,
+  delete the arm, `fn skill_pack` and `fn skill_pack_in` as they are, and
+  1235 routes what is left.
 
 **Out (do not do):**
 - Editing a `shuyi-*` skill, or the game's own skills beyond the command's
   name.
 - The `.agents/skills/` loaders' generator (`scripts/sync-agent-skills.ps1`)
-  stays the game's; only its comment changes.
+  stays the game's and doesn't change: it never names the command.
 
 ## Implementation steps
 
@@ -58,19 +64,33 @@ None.
    `shuyi-net`, a module's, is kept because its folder is there). If it
    changes a file, the copy was behind the new pin: commit what it writes
    and run `pwsh -File scripts/sync-agent-skills.ps1`.
-2. `crates/xtask/src/main.rs`: delete `mod skill_pack`, the `skill-pack`
-   usage line, the `Some("skill-pack")` arm and `fn skill_pack`.
+2. `crates/tools/src/main.rs`: delete `mod skill_pack`, the `skill-pack`
+   usage line, the `Some("skill-pack")` arm, `fn skill_pack`,
+   `fn skill_pack_in` and the test
+   `skill_pack_writes_checks_and_rejects_bad_arguments`.
+   Then `crates/xtask`, which still names the command:
+   - `src/lib.rs`: `"skill-pack"` and its comment leave `FORWARDED`;
+   - `src/main.rs`: `skill-pack` leaves the usage text;
+   - `src/gates.rs`: the `shuyi-checks` gate runs `cargo shuyi skills
+     --check` in place of `cargo xtask skill-pack --check`. Missed, the
+     local gates call a command that is gone;
+   - `src/engine.rs`: the message after a pin move says `cargo shuyi
+     skills`.
+   If 1601 is done, the comment in `crates/xtask/tests/cli.rs` names
+   `cargo xtask skill-pack --check` as a forwarded command CI runs: drop it
+   there.
 3. Delete `crates/tools/src/skill_pack.rs`. Unless 0176 deleted it,
    keep its test `the_real_repo_has_the_pinned_engine_s_pack` (skipped when
-   `crate::engine::PATCH_FILE` exists) as a test in `main.rs`'s tests or
-   a small `crates/xtask/src/skills_copy_tests.rs`, asserting
-   `shuyi_cli::skills::install::problems(...)` is empty.
+   the local engine checkout is on, as it is now) in the tests of
+   `crates/tools/src/main.rs` or a small
+   `crates/tools/src/skills_copy_tests.rs`, asserting
+   `shuyi_cli::skills::install::problems(...)` is empty. Never in
+   `crates/xtask`: it builds without the game's tools and `shuyi-cli`.
 4. Rename the command in: `.github/workflows/ci.yml` (*Check the engine's
    skill pack*), the `run-gates` skill (the gate list and the pin-move
-   paragraph), the `engine-pin` skill (steps 3 and 7), `AGENTS.md` (the
-   *Shared instructions* paragraph and the `.claude/skills/` row),
-   `docs/engine/README.md` (*The skill pack*), the comment at the top of
-   `scripts/sync-agent-skills.ps1`, and `docs/adr/README.md`'s 0097 row.
+   paragraph), the `engine-pin` skill (steps 3 and 7),
+   `docs/engine/README.md` (*The skill pack*) and `docs/adr/README.md`'s
+   0097 row.
 5. `docs/adr/0097-…`: in Decision §2 and §3, the command is `cargo shuyi
    skills [--check]`, the engine's since engine#2578 (1224); its reasons
    are unchanged.
@@ -84,10 +104,12 @@ None.
 
 - [ ] `shuyi-engine.rev` is at or past the commit that closed
       engine#2578.
-- [ ] `crates/tools/src/skill_pack.rs` is gone; `cargo xtask skill-pack`
-      prints xtask's usage.
+- [ ] `crates/tools/src/skill_pack.rs` is gone; `cargo xtask skill-pack` is
+      an unknown command (it prints xtask's usage and fails).
+- [ ] `cargo xtask gates` runs `cargo shuyi skills --check` in its
+      `shuyi-checks` gate.
 - [ ] `grep -rn "xtask skill-pack" --exclude-dir=done --exclude-dir=target .`
-      finds nothing outside `shuyi-engine/`.
+      finds nothing outside `shuyi-engine/` and `tickets/`.
 - [ ] `cargo shuyi skills --check` passes, in CI and locally, and the
       real-repository test passes (if 0176 isn't done).
 - [ ] All gates in the `run-gates` skill pass, including

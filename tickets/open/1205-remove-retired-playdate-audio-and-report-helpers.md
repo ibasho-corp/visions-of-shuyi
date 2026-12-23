@@ -19,8 +19,20 @@ completed:
 engine and disconnects the old modules. 1204 removes retired SDK/storage;
 this bounded final frontend cleanup removes the remaining runtime audio,
 report and bench helpers. The 2026-11-01 audit moved the original 1170
-criterion, a physical frontend under 200 production lines, here so it
-cannot disappear behind an incomplete migration or dead-file count.
+criterion, a small physical frontend, here so it cannot disappear behind an
+incomplete migration or dead-file count.
+
+**The target is 350 production lines, not the 200 of that audit.** What
+1170 says must stay was already about 210 lines on 2026-12-22, before any
+new code: `boot.rs` 119, `start.rs` 44, `card.rs` 29 and `lib.rs` 19.
+`boot.rs` is the staged start (ticket 1086, ADR-0111): the data alone took
+15,351 ms on the device, and the Playdate ends a game whose update takes 10
+seconds, so its steps stay, given to the engine's `App::load_steps`. 350 is
+an estimate; step 1 resets it from the count 1170 records after its cutover.
+
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): that target, and
+`boot.rs` among the survivors.
 
 ## Nick input
 
@@ -35,7 +47,9 @@ no repeated setup or new gameplay sign-off is requested.
   `pd/bench.rs`, and any remaining helper paths explicitly assigned here
   by 1170. Remove obsolete tests of those implementations.
 - The physical frontend's production-line measurement and ownership
-  check: game config/context/start/card/skin choices remain; SDK, driver,
+  check: game config/context, the start (`start.rs`), the load steps
+  (`boot.rs`), the card (`card.rs`), `lib.rs`, the pack adapter and skin
+  choices remain; SDK, driver,
   storage, shared audio rules and generic reporting live in the engine.
 - Tests of the active game's cue/music selection, loading card/config,
   Chapter 1 skins and old-save compatibility remain on the new path.
@@ -51,7 +65,10 @@ no repeated setup or new gameplay sign-off is requested.
 
 ## Implementation steps
 
-1. Check 1170's before/after audio/report evidence and exact retired list.
+1. Check 1170's before/after audio/report evidence, exact retired list and
+   its line count after the cutover. Take what this ticket and 1204 delete
+   from that count: if the rest is above 350, or well under it, set the
+   criterion's number from it and say so in the notes.
    Verify every path is disconnected from all supported Cargo features,
    not merely unused in one build profile.
 2. Remove those sources and old unit tests. Keep game integration checks
@@ -74,9 +91,12 @@ no new production implementation is expected here.
 - [ ] All assigned retired audio/report/bench sources and obsolete
       modules/features are physically gone; no moved or renamed copies
       remain in the game.
-- [ ] `crates/playdate` is under 200 production lines, counted by the
-      existing code-lines tool, and the completion notes inventory every
-      surviving source and explain its game-owned purpose.
+- [ ] The completion notes list every surviving file of `crates/playdate`
+      with its line count and its game-owned reason. No SDK, driver,
+      storage, audio-player or report code remains there.
+- [ ] The total is at most 350 production lines by `cargo xtask code-lines`
+      (or the number step 1 set), or the notes say which file is over and
+      why. No code moves to another crate to reach it.
 - [ ] Active game audio selection/gains, loading/read/minute/stack/bench
       report availability, old saves and Chapter 1 host/skin tests still
       pass. Report deletion cannot be excused by Simulator build success.
