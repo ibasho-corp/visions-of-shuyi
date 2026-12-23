@@ -307,5 +307,5 @@ back: 0766 is being worked in draft PR #696, whose branch conflicts with
 - Not audited: the engine's own code beyond what the game calls, the
   Chinese and Japanese text, real devices (Playdate, Steam Deck, phones),
   and how anything sounds.
-- The story's scripts: Chapter 1's dialogue is being tried separately and
-  is not part of this change.
+- The story's scripts. Dialogue stays paused until a human writer is hired
+  (0766).
