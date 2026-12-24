@@ -167,7 +167,9 @@ look on the map. Measure with `cargo xtask code-lines`; at 3× run
    estimate, run `engine-friction` (a kit-wide drain is generic).
 11. **Reduced flash** (if 0086 decides it): a setting and its Options
     row as 1093's Timed presses row, which turns the perfect parry's
-    veil into a soft one.
+    veil into a soft one. Use the engine's `Settings::flashing` and
+    `OptionRow::flashing()` (engine 2340, in the pin), not a setting of the
+    game's own, unless 0093 decided otherwise; `SettingsFile` must save it.
 
 ## Acceptance criteria
 

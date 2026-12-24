@@ -120,79 +120,79 @@ over  513,350 14x2  hp_high
 over  513,302 14x2  hp_high
 over  529,398 7x2  hp_high
 over  449,382 14x2  hp_high
-over  524,308 5x4  black
-over  524,308 3x4  black
-over  523,309 3x4  black
-over  524,305 3x3  black
-over  524,306 3x3  black
-over  523,307 5x3  black
-over  523,308 5x3  black
-over  522,309 7x3  black
-over  521,310 8x3  black
-over  527,311 3x3  black
-over  519,331 4x6  black
-over  519,328 4x6  black
-over  519,326 4x5  black
-over  519,324 4x5  black
-over  519,322 4x5  black
-over  519,320 4x5  black
-over  519,318 4x5  black
-over  519,316 4x5  black
-over  519,315 4x4  black
-over  519,313 3x3  black
-over  519,314 3x3  black
-over  518,315 5x3  black
-over  518,316 5x3  black
-over  517,317 7x3  black
-over  516,318 9x3  black
-over  519,303 4x5  black
-over  516,302 9x3  black
-over  517,303 7x3  black
-over  518,304 5x3  black
-over  518,305 5x3  black
-over  519,306 3x3  black
-over  519,307 3x3  black
-over  525,309 3x2  enemy
-over  525,309 1x2  enemy
-over  524,310 1x2  enemy
-over  525,306 1x1  enemy
-over  525,307 1x1  enemy
-over  524,308 3x1  enemy
-over  524,309 3x1  enemy
-over  523,310 5x1  enemy
-over  522,311 6x1  enemy
-over  528,312 1x1  enemy
-over  520,332 2x4  enemy
-over  520,329 2x4  enemy
-over  520,327 2x3  enemy
-over  520,325 2x3  enemy
-over  520,323 2x3  enemy
-over  520,321 2x3  enemy
-over  520,319 2x3  enemy
-over  520,317 2x3  enemy
-over  520,316 2x2  enemy
-over  520,314 1x1  enemy
-over  520,315 1x1  enemy
-over  519,316 3x1  enemy
-over  519,317 3x1  enemy
-over  518,318 5x1  enemy
-over  517,319 7x1  enemy
-over  520,304 2x3  enemy
-over  517,303 7x1  enemy
-over  518,304 5x1  enemy
-over  519,305 3x1  enemy
-over  519,306 3x1  enemy
-over  520,307 1x1  enemy
-over  520,308 1x1  enemy
-over  533,291 3x11  black
-over  517,323 5x11  black
-over  517,275 5x11  black
-over  534,292 2x6  text_highlight
-over  534,299 2x2  text_highlight
-over  518,324 3x6  text_highlight
-over  518,331 3x2  text_highlight
-over  518,276 3x6  text_highlight
-over  518,283 3x2  text_highlight
+over  524,308 5x4  black sort=300,0,0
+over  524,308 3x4  black sort=300,0,0
+over  523,309 3x4  black sort=300,0,0
+over  524,305 3x3  black sort=300,0,0
+over  524,306 3x3  black sort=300,0,0
+over  523,307 5x3  black sort=300,0,0
+over  523,308 5x3  black sort=300,0,0
+over  522,309 7x3  black sort=300,0,0
+over  521,310 8x3  black sort=300,0,0
+over  527,311 3x3  black sort=300,0,0
+over  519,331 4x6  black sort=300,0,0
+over  519,328 4x6  black sort=300,0,0
+over  519,326 4x5  black sort=300,0,0
+over  519,324 4x5  black sort=300,0,0
+over  519,322 4x5  black sort=300,0,0
+over  519,320 4x5  black sort=300,0,0
+over  519,318 4x5  black sort=300,0,0
+over  519,316 4x5  black sort=300,0,0
+over  519,315 4x4  black sort=300,0,0
+over  519,313 3x3  black sort=300,0,0
+over  519,314 3x3  black sort=300,0,0
+over  518,315 5x3  black sort=300,0,0
+over  518,316 5x3  black sort=300,0,0
+over  517,317 7x3  black sort=300,0,0
+over  516,318 9x3  black sort=300,0,0
+over  519,303 4x5  black sort=300,0,0
+over  516,302 9x3  black sort=300,0,0
+over  517,303 7x3  black sort=300,0,0
+over  518,304 5x3  black sort=300,0,0
+over  518,305 5x3  black sort=300,0,0
+over  519,306 3x3  black sort=300,0,0
+over  519,307 3x3  black sort=300,0,0
+over  525,309 3x2  enemy sort=300,0,0
+over  525,309 1x2  enemy sort=300,0,0
+over  524,310 1x2  enemy sort=300,0,0
+over  525,306 1x1  enemy sort=300,0,0
+over  525,307 1x1  enemy sort=300,0,0
+over  524,308 3x1  enemy sort=300,0,0
+over  524,309 3x1  enemy sort=300,0,0
+over  523,310 5x1  enemy sort=300,0,0
+over  522,311 6x1  enemy sort=300,0,0
+over  528,312 1x1  enemy sort=300,0,0
+over  520,332 2x4  enemy sort=300,0,0
+over  520,329 2x4  enemy sort=300,0,0
+over  520,327 2x3  enemy sort=300,0,0
+over  520,325 2x3  enemy sort=300,0,0
+over  520,323 2x3  enemy sort=300,0,0
+over  520,321 2x3  enemy sort=300,0,0
+over  520,319 2x3  enemy sort=300,0,0
+over  520,317 2x3  enemy sort=300,0,0
+over  520,316 2x2  enemy sort=300,0,0
+over  520,314 1x1  enemy sort=300,0,0
+over  520,315 1x1  enemy sort=300,0,0
+over  519,316 3x1  enemy sort=300,0,0
+over  519,317 3x1  enemy sort=300,0,0
+over  518,318 5x1  enemy sort=300,0,0
+over  517,319 7x1  enemy sort=300,0,0
+over  520,304 2x3  enemy sort=300,0,0
+over  517,303 7x1  enemy sort=300,0,0
+over  518,304 5x1  enemy sort=300,0,0
+over  519,305 3x1  enemy sort=300,0,0
+over  519,306 3x1  enemy sort=300,0,0
+over  520,307 1x1  enemy sort=300,0,0
+over  520,308 1x1  enemy sort=300,0,0
+over  533,291 3x11  black sort=300,0,0
+over  517,323 5x11  black sort=300,0,0
+over  517,275 5x11  black sort=300,0,0
+over  534,292 2x6  text_highlight sort=300,0,0
+over  534,299 2x2  text_highlight sort=300,0,0
+over  518,324 3x6  text_highlight sort=300,0,0
+over  518,331 3x2  text_highlight sort=300,0,0
+over  518,276 3x6  text_highlight sort=300,0,0
+over  518,283 3x2  text_highlight sort=300,0,0
 
 === forecast ===
 ╔═════════ Forecast ═════════╗

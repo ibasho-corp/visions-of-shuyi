@@ -158,11 +158,11 @@ over  sprite 522,333 7x7  images/effect_marks.png 7,0 7x7
 over  513,302 14x2  hp_high
 over  529,398 14x2  hp_high
 over  449,382 14x2  hp_high
-over  511,368 3x1  cursor
-over  511,368 1x3  cursor
-over  525,368 3x1  cursor
-over  527,368 1x3  cursor
-over  511,381 3x1  cursor
-over  511,379 1x3  cursor
-over  525,381 3x1  cursor
-over  527,379 1x3  cursor
+over  511,368 3x1  cursor sort=300,0,0
+over  511,368 1x3  cursor sort=300,0,0
+over  525,368 3x1  cursor sort=300,0,0
+over  527,368 1x3  cursor sort=300,0,0
+over  511,381 3x1  cursor sort=300,0,0
+over  511,379 1x3  cursor sort=300,0,0
+over  525,381 3x1  cursor sort=300,0,0
+over  527,379 1x3  cursor sort=300,0,0

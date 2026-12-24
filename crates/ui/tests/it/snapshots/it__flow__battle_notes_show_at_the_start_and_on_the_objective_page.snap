@@ -120,11 +120,11 @@ under 480,352 1x16  #53a7a7
 over  449,366 14x2  hp_high
 over  449,382 14x2  hp_high
 over  529,334 14x2  hp_high
-over  447,352 3x1  cursor
-over  447,352 1x3  cursor
-over  461,352 3x1  cursor
-over  463,352 1x3  cursor
-over  447,365 3x1  cursor
-over  447,363 1x3  cursor
-over  461,365 3x1  cursor
-over  463,363 1x3  cursor
+over  447,352 3x1  cursor sort=300,0,0
+over  447,352 1x3  cursor sort=300,0,0
+over  461,352 3x1  cursor sort=300,0,0
+over  463,352 1x3  cursor sort=300,0,0
+over  447,365 3x1  cursor sort=300,0,0
+over  447,363 1x3  cursor sort=300,0,0
+over  461,365 3x1  cursor sort=300,0,0
+over  463,363 1x3  cursor sort=300,0,0

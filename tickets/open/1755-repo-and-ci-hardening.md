@@ -110,7 +110,8 @@ Expected size: about 120 lines, half of them tests and docs.
    sets `INSTA_OUTPUT: minimal`.
 4. **The SDK** (`ci.yml`, job `playdate`). Add `PLAYDATE_SDK_SHA256` beside
    `PLAYDATE_SDK_VERSION`. Download to a file with `--proto '=https'
-   --tlsv1.2`, check it with `sha256sum --check --strict`, then unpack, as
+   --tlsv1.2 --retry 40 --retry-delay 10 --retry-all-errors` (a runner's
+   network blip of a few minutes then doesn't fail it), check it with `sha256sum --check --strict`, then unpack, as
    the binaryen action does. Put the checksum in the cache key. The comment
    says how to get a new one: Panic's own if it publishes it, else the same
    from two downloads on two networks.

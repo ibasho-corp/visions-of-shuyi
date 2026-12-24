@@ -134,7 +134,12 @@ player unit's fall.
 2. On a throwaway branch, build each option as changed constants or a
    small patch, and render with `cargo shuyi clip`. It has no sound: the
    page plays each sound at its cue's time (`Playback::cues`). If 1691 is
-   done, the feel numbers are in a data file and reload live.
+   done, the feel numbers are in a data file and reload live. For option C's
+   jolt, the engine at the pin has `Ctx::shake(Shake)` (engine 4153): it
+   moves the whole frame, plates and help bar included, dies away by itself
+   and follows the player's shake strength and Reduced motion (0093). Show
+   it beside a jolt of the stage's pictures alone, which the game would draw
+   itself. `Ctx::flash(Flash)` is the same for a flash over the whole frame.
 3. Ask round 1, then 2. Record, file the builds, update 0086 and 1093.
 4. For question 4, check the pinned engine first. Its `AudioRequest` has
    play and stop for music, but no pause or resume and no dip without a

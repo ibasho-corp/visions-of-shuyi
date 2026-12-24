@@ -33,15 +33,15 @@ one it hands on*), `D-2026-12-20.2`:
 It revises `D-2026-12-12.4` (*The game runs the Shuyi Crew its pinned
 engine pins*), which this ticket was first written for. Under
 `D-2026-12-20.1` the engine hands its Shuyi Crew on to no project: where
-the engine pins Shuyi Crew, and in what form (today `shuyi-crew =
-"=0.2.0"` in its `crates/xtask/Cargo.toml` and `Cargo.lock`), is no
+the engine pins Shuyi Crew, and in what form (since
+2026-12-22 `shuyi-crew = "=0.3.0"` in `tools/crew/`, a workspace of its own
+outside the engine's lock, engine ADR-0255), is no
 longer a promise to the game. So:
 
 - **The game's Shuyi Crew is a crates.io release named in a file of its
   own**, `shuyi-crew.version` at the root (one line, `X.Y.Z`), as
   `shuyi-engine.rev` names the engine. Nothing in the game reads the
-  engine's `Cargo.lock`, its `crates/xtask/Cargo.toml` or its
-  `Crew pin:` PRs.
+  engine's `tools/crew/` or its `Crew pin:` PRs.
 - **A move is a game PR** that changes `shuyi-crew.version`, titled
   `Crew pin: <from> → <to>`, and changes whatever the new release needs
   of the game (its profile, a command's output). An engine pin move
@@ -108,7 +108,12 @@ None.
   - `footprint: "cargo xtask tickets footprint {id}"`;
   - `conflicts: "cargo xtask tickets conflicts {ids}"`;
   - `checks: ["cargo xtask gates --fast"]`;
-  - `new_id: Some("cargo xtask next-id ticket {block}")` (1647 removes it).
+  - `new_id: Some("cargo xtask next-id ticket {block}")` (1647 removes it);
+  - and, beside `commands`, `deadlines: (network_git_secs: 300)`: Shuyi Crew
+    stops a push after 60 seconds by default, and the game's pre-push hook
+    (`cargo xtask gates --fast`) can take longer on a busy machine. It cut
+    off three of the engine's landings on 2026-12-23 (engine #1130, engine
+    ticket 4088). 0.3.0 reads the field.
 - **Three commands in `crates/xtask`**, which read only the checkout (no
   network):
   - **`cargo xtask tickets ready`**: the ready tickets by the rule in
@@ -166,7 +171,7 @@ None.
 
 **Out (do not do):**
 - Reading the engine's Shuyi Crew pin in any form: its `Cargo.lock`,
-  its `crates/xtask/Cargo.toml`, `git show <pin>:…` in `shuyi-engine/`,
+  its `tools/crew/`, `git show <pin>:…` in `shuyi-engine/`,
   or `gh api` for the engine's files. `D-2026-12-20.1` takes that
   promise away.
 - Anything about Shuyi Crew in the engine-pin report, `cargo xtask
@@ -174,7 +179,7 @@ None.
   `Crew pin:` moves the engine's own Shuyi Crew and is *Nothing for the
   game* like any other engine tooling PR.
 - No `shuyi-crew` in any game `Cargo.toml` or `Cargo.lock` (the engine's
-  `check-siblings` refuses one outside its own xtask), and no git
+  `check-siblings` refuses one outside its `tools/crew`), and no git
   revision pin (`shuyi-crew.rev`): the pin is a crates.io release.
 - A commit status from the game on a Shuyi Crew commit, and any token or
   environment for one; a dispatch from Shuyi Crew's releases to the
@@ -185,6 +190,10 @@ None.
 - Real footprints and conflicts, worked out from what a ticket touches: a
   follow-up ticket, filed only if someone wants Shuyi Crew to run the
   game's tickets side by side.
+- The profile's optional `graph` command, every open ticket as JSON, which
+  `shuyi-crew course` needs to run a whole milestone (the engine's is `cargo
+  xtask tickets graph --json`, engine 4063): a follow-up, filed only if
+  someone wants to run a course on the game.
 - Ranking the ready tickets (0182).
 - Keeping an old schema version of a game command answerable for an
   older Shuyi Crew (*Context*).
@@ -239,8 +248,8 @@ CI 40, the watcher 90, docs 80 (the `crew-pin` skill, `tickets/README.md`,
       installs nothing; `--check` fails when that version isn't
       installed.
 - [ ] Nothing in the game reads the engine's Shuyi Crew pin: no game
-      file reads the engine's `Cargo.lock` or `crates/xtask/Cargo.toml`
-      for `shuyi-crew`, and the engine-pin report and its check are
+      file reads the engine's `tools/crew/`, `Cargo.lock` or
+      `crates/xtask/Cargo.toml` for `shuyi-crew`, and the engine-pin report and its check are
       unchanged.
 - [ ] The root `Cargo.toml` and `Cargo.lock` name no Shuyi Crew package.
 - [ ] CI's `crew` job runs the installed program's `items`, `footprint`

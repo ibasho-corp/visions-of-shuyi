@@ -130,7 +130,14 @@ fix them there, or in a small ticket of their own, and strike them here.
    position (`Paint::Shaded` for a picture, `Light::apply` for a cell).
    `paint_steam` uses the same helper.
 5. In the glow, skip a sprite of opacity 0 and multiply the glow's
-   strength by the sprite's own opacity.
+   strength by the sprite's own opacity. Weigh first one rectangle a tile,
+   in the glow's color at its strength (`Overlay::with_opacity`, engine
+   2337, in the pin since 2026-12-24), in place of a solid copy of every
+   picture there: then neither fault can happen, and no recolored copy is
+   made. Check two things: the copies add up today where pictures overlap,
+   so compare the look; and the trees read the ground's washes as
+   `Paint::Solid` sprites (`ground_tints` in `map_view/sprite/trees.rs`),
+   so they must take the rectangle too.
 
 ## Acceptance criteria
 

@@ -196,11 +196,11 @@ adapter starts from its `.meta` `convert` data and `ConvertSettings::make`
 files; if not, wire the adapter to `playdate_images` as now, and 1221
 moves it.
 
-**Either order with 1227:** if 1227 is done, `crates/playdate/src/start.rs`
-already calls `PlatformFacts::builtin("playdate")` (engine#3091): keep
-that call, or the engine backend's own facts; if not, keep whatever
-`trpg_ui::platform::playdate_facts` call the new start still needs, and
-1227 replaces it.
+**Either order with 1227:** it changes only where
+`trpg_ui::platform::playdate_facts` reads the profile (the engine's
+`target::builtin("playdate")` instead of a copy). Here, keep whatever call of
+it the new start still needs, or take the engine backend's own facts; if no
+call is left, delete it.
 
 ## Implementation steps
 

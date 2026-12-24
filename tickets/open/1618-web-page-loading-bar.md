@@ -39,7 +39,7 @@ question), its ticket does.
 
 ## Nick input
 
-**Decision**, both asked together, before any work:
+**Decision**, all three asked together, before any work:
 
 1. **OK to work engine#3052 now**, instead of after the engine's MVP? It
    is one engine pull request in a session of its own (the
@@ -58,6 +58,16 @@ question), its ticket does.
      on black, and the page needs its own copy of the picture. Needs an
      option in the engine and about a day more.
    - Or describe your own.
+3. **Does the game's own loading card count the pack in?** After the page's
+   panel, the card ("Visions of Shuyi", white on black) stays up while the
+   rest of the pack arrives, and today it doesn't move. Show the card both
+   ways, and ask 1170's question about the same bar on the Playdate's card
+   with it if that is still open.
+   - **A. A bar under the title** that fills as the game's folders arrive.
+     The engine draws it (its `Arrivals`, in the pin since 2026-12-24); about
+     15 lines here.
+   - **B. The card as it is.** Quieter. Downside: on a slow link nothing on
+     it moves.
 
 ## Scope
 
@@ -66,7 +76,13 @@ question), its ticket does.
   the pin moved past it (`engine-change` §7).
 - The page checked with the real game (steps below), and what the checks
   find fixed: in the game here, in the engine by its own pull request.
-- The pick recorded in `docs/design/look-and-feel.md`.
+- If he picks the card's bar (question 3): `when_files_arrived`
+  (`crates/ui/src/start.rs`, which the story preview shares) polls
+  `shuyi_platform::Arrivals::whole(bundle::install())`, made when the load
+  begins, in place of `bundle::arrived()` and `Progress::Wait`. It needs no
+  engine step, so it can be done without his OK to question 1. A build whose
+  files are all there shows no bar.
+- The picks recorded in `docs/design/look-and-feel.md`.
 
 **Out (do not do):**
 - Making the wait shorter: 1616, 1617 and 1614. Either order with each.
@@ -77,7 +93,9 @@ question), its ticket does.
 
 ## Implementation steps
 
-1. Ask Nick the two questions (`ask-nick` skill) and record the look.
+1. Ask Nick the three questions (`ask-nick` skill) and record the looks.
+   If he picks the card's bar (question 3), build it first: it waits for
+   nothing.
 2. With his OK, engine#3052 gets its session (`engine-change` §6). If
    this session ends before it has merged, set `status: blocked` and
    `blocked_by: ["engine#3052"]` here, with his answers written under
@@ -115,8 +133,11 @@ engine's API needs more, `engine-pin`'s rules apply.
 
 ## Acceptance criteria
 
-- [ ] Both answers are recorded: the OK in the Completion notes, the look
+- [ ] The answers are recorded: the OK in the Completion notes, the looks
       in `docs/design/look-and-feel.md`.
+- [ ] With the card's bar picked, `crates/ui/tests/it/streamed_pack.rs` also
+      asserts that the card's count grows as the pack arrives and that a
+      pack already whole shows none.
 - [ ] Each check of step 4 passes, with its result in the Completion notes.
 - [ ] No start that fails leaves the page black: a missing `.wasm` shows
       a sentence and a Reload button, and a missing pack shows a sentence.

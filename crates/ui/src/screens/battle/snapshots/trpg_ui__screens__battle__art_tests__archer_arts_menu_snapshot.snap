@@ -122,87 +122,87 @@ over  513,350 14x2  hp_high
 over  513,302 14x2  hp_high
 over  529,398 14x2  hp_high
 over  449,382 14x2  hp_high
-over  528,340 5x4  black
-over  530,340 3x4  black
-over  531,341 3x4  black
-over  530,337 3x3  black
-over  530,338 3x3  black
-over  529,339 5x3  black
-over  529,340 5x3  black
-over  528,341 7x3  black
-over  528,342 8x3  black
-over  527,343 3x3  black
-over  525,304 3x4  black
-over  526,305 3x4  black
-over  526,305 4x5  black
-over  526,307 4x4  black
-over  527,309 3x4  black
-over  527,309 4x4  black
-over  528,311 3x4  black
-over  528,311 4x5  black
-over  528,313 4x4  black
-over  529,315 3x4  black
-over  529,315 4x5  black
-over  529,317 4x4  black
-over  530,319 4x4  black
-over  530,320 4x4  black
-over  531,322 3x4  black
-over  531,322 4x6  black
-over  531,325 4x4  black
-over  532,327 3x4  black
-over  532,327 4x4  black
-over  533,329 4x4  black
-over  533,330 4x6  black
-over  533,333 4x4  black
-over  534,335 4x4  black
-over  536,333 3x3  black
-over  530,334 8x3  black
-over  531,335 7x3  black
-over  532,336 5x3  black
-over  533,337 4x3  black
-over  534,338 3x3  black
-over  529,341 3x2  enemy
-over  531,341 1x2  enemy
-over  532,342 1x2  enemy
-over  531,338 1x1  enemy
-over  531,339 1x1  enemy
-over  530,340 3x1  enemy
-over  530,341 3x1  enemy
-over  529,342 5x1  enemy
-over  529,343 6x1  enemy
-over  528,344 1x1  enemy
-over  526,305 1x2  enemy
-over  527,306 1x2  enemy
-over  527,306 2x3  enemy
-over  527,308 2x2  enemy
-over  528,310 1x2  enemy
-over  528,310 2x2  enemy
-over  529,312 1x2  enemy
-over  529,312 2x3  enemy
-over  529,314 2x2  enemy
-over  530,316 1x2  enemy
-over  530,316 2x3  enemy
-over  530,318 2x2  enemy
-over  531,320 2x2  enemy
-over  531,321 2x2  enemy
-over  532,323 1x2  enemy
-over  532,323 2x4  enemy
-over  532,326 2x2  enemy
-over  533,328 1x2  enemy
-over  533,328 2x2  enemy
-over  534,330 2x2  enemy
-over  534,331 2x4  enemy
-over  534,334 2x2  enemy
-over  535,336 2x2  enemy
-over  537,334 1x1  enemy
-over  531,335 6x1  enemy
-over  532,336 5x1  enemy
-over  533,337 3x1  enemy
-over  534,338 2x1  enemy
-over  535,339 1x1  enemy
-over  517,323 5x11  black
-over  517,275 5x11  black
-over  518,324 3x6  text_highlight
-over  518,331 3x2  text_highlight
-over  518,276 3x6  text_highlight
-over  518,283 3x2  text_highlight
+over  528,340 5x4  black sort=300,0,0
+over  530,340 3x4  black sort=300,0,0
+over  531,341 3x4  black sort=300,0,0
+over  530,337 3x3  black sort=300,0,0
+over  530,338 3x3  black sort=300,0,0
+over  529,339 5x3  black sort=300,0,0
+over  529,340 5x3  black sort=300,0,0
+over  528,341 7x3  black sort=300,0,0
+over  528,342 8x3  black sort=300,0,0
+over  527,343 3x3  black sort=300,0,0
+over  525,304 3x4  black sort=300,0,0
+over  526,305 3x4  black sort=300,0,0
+over  526,305 4x5  black sort=300,0,0
+over  526,307 4x4  black sort=300,0,0
+over  527,309 3x4  black sort=300,0,0
+over  527,309 4x4  black sort=300,0,0
+over  528,311 3x4  black sort=300,0,0
+over  528,311 4x5  black sort=300,0,0
+over  528,313 4x4  black sort=300,0,0
+over  529,315 3x4  black sort=300,0,0
+over  529,315 4x5  black sort=300,0,0
+over  529,317 4x4  black sort=300,0,0
+over  530,319 4x4  black sort=300,0,0
+over  530,320 4x4  black sort=300,0,0
+over  531,322 3x4  black sort=300,0,0
+over  531,322 4x6  black sort=300,0,0
+over  531,325 4x4  black sort=300,0,0
+over  532,327 3x4  black sort=300,0,0
+over  532,327 4x4  black sort=300,0,0
+over  533,329 4x4  black sort=300,0,0
+over  533,330 4x6  black sort=300,0,0
+over  533,333 4x4  black sort=300,0,0
+over  534,335 4x4  black sort=300,0,0
+over  536,333 3x3  black sort=300,0,0
+over  530,334 8x3  black sort=300,0,0
+over  531,335 7x3  black sort=300,0,0
+over  532,336 5x3  black sort=300,0,0
+over  533,337 4x3  black sort=300,0,0
+over  534,338 3x3  black sort=300,0,0
+over  529,341 3x2  enemy sort=300,0,0
+over  531,341 1x2  enemy sort=300,0,0
+over  532,342 1x2  enemy sort=300,0,0
+over  531,338 1x1  enemy sort=300,0,0
+over  531,339 1x1  enemy sort=300,0,0
+over  530,340 3x1  enemy sort=300,0,0
+over  530,341 3x1  enemy sort=300,0,0
+over  529,342 5x1  enemy sort=300,0,0
+over  529,343 6x1  enemy sort=300,0,0
+over  528,344 1x1  enemy sort=300,0,0
+over  526,305 1x2  enemy sort=300,0,0
+over  527,306 1x2  enemy sort=300,0,0
+over  527,306 2x3  enemy sort=300,0,0
+over  527,308 2x2  enemy sort=300,0,0
+over  528,310 1x2  enemy sort=300,0,0
+over  528,310 2x2  enemy sort=300,0,0
+over  529,312 1x2  enemy sort=300,0,0
+over  529,312 2x3  enemy sort=300,0,0
+over  529,314 2x2  enemy sort=300,0,0
+over  530,316 1x2  enemy sort=300,0,0
+over  530,316 2x3  enemy sort=300,0,0
+over  530,318 2x2  enemy sort=300,0,0
+over  531,320 2x2  enemy sort=300,0,0
+over  531,321 2x2  enemy sort=300,0,0
+over  532,323 1x2  enemy sort=300,0,0
+over  532,323 2x4  enemy sort=300,0,0
+over  532,326 2x2  enemy sort=300,0,0
+over  533,328 1x2  enemy sort=300,0,0
+over  533,328 2x2  enemy sort=300,0,0
+over  534,330 2x2  enemy sort=300,0,0
+over  534,331 2x4  enemy sort=300,0,0
+over  534,334 2x2  enemy sort=300,0,0
+over  535,336 2x2  enemy sort=300,0,0
+over  537,334 1x1  enemy sort=300,0,0
+over  531,335 6x1  enemy sort=300,0,0
+over  532,336 5x1  enemy sort=300,0,0
+over  533,337 3x1  enemy sort=300,0,0
+over  534,338 2x1  enemy sort=300,0,0
+over  535,339 1x1  enemy sort=300,0,0
+over  517,323 5x11  black sort=300,0,0
+over  517,275 5x11  black sort=300,0,0
+over  518,324 3x6  text_highlight sort=300,0,0
+over  518,331 3x2  text_highlight sort=300,0,0
+over  518,276 3x6  text_highlight sort=300,0,0
+over  518,283 3x2  text_highlight sort=300,0,0

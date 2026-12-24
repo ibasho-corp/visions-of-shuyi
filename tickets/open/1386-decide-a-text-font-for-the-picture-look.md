@@ -131,7 +131,13 @@ real conversation with its portraits, at 720p and at 1080p, in today's font:
   before, so a candidate needs no converting), blocked by 1380. A picked
   display or window font goes into the game's `FontTable`
   (`GameData::fonts`), and titles, name plates and panel labels are drawn
-  with `TextLabel`, not the cell atlas. The picture window look swaps
+  with `TextLabel`, not the cell atlas. Bake a pixel font without
+  `--smooth`: `text-font` then also writes its outline page,
+  `<stem>_0_outline.png` (engine 4128, in the pin since 2026-12-24), and an
+  outlined, shadowed glyph is 3 sprites instead of 10, with the same
+  pixels. Check that page in beside the font's, where the image table finds
+  it. A smooth font (`--smooth`) has no outline page and keeps the 10. The
+  picture window look swaps
   `frames.rs`'s `menu_glyph::size`/`paint_with` for
   `menu::text::size`/`paint`, with the frame drawn around it as `framed`
   does today. The text look lays the game's own menu frame since engine 2338;

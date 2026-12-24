@@ -71,11 +71,22 @@ Today the only way to avoid the first three is *Combat animations: Off*,
 which removes the whole fight scene. (Rates are worked out from the
 constants, not measured with a photosensitivity tool.)
 
-**The engine now has the settings.** Its PR #1101 (engine 2340, on its
-`main`, not yet at the game's pin) adds three player settings, each with a
+**The engine now has the settings.** Its PR #1101 (engine 2340, in the
+game's pin since the move to d71b3ed3) adds three player settings, each with a
 ready-made Options row: motion (`Settings::motion`: Full or Reduced, read
 with `Ctx::shows_idle_motion()`), shake strength (0 to 100) and flashing (on
-or off). The game can use them once its pin passes that PR.
+or off). Its PR #1107 (engine 4153, in the pin too) makes them rule what the
+engine itself plays: `Ctx::shake` and `Ctx::flash`, a shake or a flash of the
+whole frame. With flashing off such a flash is not gone but faint (at most 64
+of 255), and at most three start in any second. On Reduced nothing shakes,
+and a wipe or a dissolve between screens plays as a fade.
+
+The settings don't reach the game's own drawing by themselves. The fight's
+shake, white shape and white sheet are the game's, so the build reads
+`shake_strength` and `flashing` there; the places that read
+`ctx.idle_motion` change to `Ctx::shows_idle_motion()`; and `SettingsFile`
+(`crates/ui/src/settings.rs`) must save the new fields, which it doesn't
+today.
 
 Amended 2026-12-22 (full audit): the fight's flashes and shaking and a
 second question were added; Steal the Turn's reduced flash (0086, 1094) is
@@ -139,8 +150,8 @@ lights up steadily; no white sheet or white shape. The ranges' sweeping band
 goes with the idle motion (they look as *Still* does).
 
 Rough cost: about 120 production lines plus the Options rows, which are the
-engine's. No further engine change is needed; the build waits for the pin to
-pass engine PR #1101.
+engine's. No further engine change is needed, and the pin has the engine's
+half.
 
 Show it with `cargo shuyi frame-png` pictures of the title and a battle
 frame at two moments with motion on, plus the still frame with it off.
@@ -194,9 +205,9 @@ points here.
    the fire and the embers; the forecast's blinking bar), 0922's and
    0830's completion notes, `crates/ui/src/screen.rs` (`loop_clock_s`)
    and the uses of `ctx.idle_motion` (`git grep idle_motion crates`).
-2. Check whether the game's pin holds engine PR #1101 yet, and read engine
-   ticket 2377 for option C. Say in the question when each could ship; don't
-   build anything.
+2. Read engine ticket 2377 for option C (the pin has held engine PR #1101
+   since the move to d71b3ed3). Say in the question when each could ship;
+   don't build anything.
 3. Render the pictures (a throwaway `zz_` battle file and a `frame-png`
    at two clock times with idle motion On, one with it Off; a critical hit at
    its white frame and just after), then revert.

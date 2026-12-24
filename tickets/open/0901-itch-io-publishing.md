@@ -58,7 +58,8 @@ name in kanji.
 by hand. Its `package` jobs build and check each package and upload no
 package; the run keeps the reports and `SHA256SUMS`, and the debug files go
 to the private assets repository. This ticket adds the push to the store's
-channels in each package job.
+channels in each package job. If 0948 (each desktop package started once with
+no window) is done, the push goes after its step.
 
 **From 0915 (done):** reuse `BUTLER_API_KEY` and
 `.github/actions/butler` (butler pinned and checked by its SHA-256, Linux

@@ -5,8 +5,8 @@ type: infra
 milestone: "Engine: carve"
 model: haiku-4.5 / gpt-6-luna
 effort: low
-status: blocked
-blocked_by: ["engine#3091"]
+status: todo
+blocked_by: []
 nick_input: none
 completed:
 ---
@@ -25,8 +25,16 @@ parses it, and `the_playdates_facts_are_the_engines`
 (`crates/tools/src/game_tools/tests.rs`) exists only to keep the copy
 equal to the engine's at the pin.
 [engine#3091](https://github.com/ibasho-corp/shuyi-engine/blob/main/tickets/open/3091-built-in-target-profiles-readable-from-no-std.md)
-adds `shuyi_assets::target::builtin(id)` and
+asked for `shuyi_assets::target::builtin(id)` and
 `shuyi_ui::PlatformFacts::builtin(id)`, readable from `no_std`.
+
+**Unblocked by the pin move of 2026-12-24** (`d71b3ed3`, engine PR #1135,
+engine 4247): it moved the engine's profiles into `shuyi-assets` and added
+`target::builtin(id)`, so the copy can go now. `PlatformFacts::builtin`
+isn't there (engine#3091 is still open), and this ticket doesn't wait for
+it: `playdate_facts` stays as a few lines over `target::builtin`, so its
+callers don't change. The game's own `targets/playdate.ron` (ticket 0140),
+which the tools and the bench read, is another file and stays.
 
 Users of `playdate_facts`: `crates/playdate/src/start.rs:27`,
 `crates/ui/tests/it/playdate.rs:41`, `crates/tools/src/game_tools.rs:332`
@@ -35,8 +43,8 @@ and the test above.
 **Either order with 1170** (the Playdate front end on the engine's
 backend, which rewrites `crates/playdate/src/start.rs`): if 1170 is
 done, its start may take the facts from the engine's backend already;
-change whatever call of `playdate_facts` is left. If not, change
-`start.rs:27`, and 1170 keeps the engine's call.
+keep `playdate_facts` for whatever call of it is left, and delete it if
+none is. If not, nothing changes in `start.rs`.
 
 ## Nick input
 
@@ -45,13 +53,14 @@ None.
 ## Scope
 
 **In:**
-- Move the pin past engine#3091 (`engine-change` skill §7, with its
-  `engine-pin` ledger row), unless an open `engine-pin` PR has.
-- Delete `crates/ui/src/playdate_target.ron` and `crates/ui/src/platform.rs`
-  (and `pub mod platform;` in `crates/ui/src/lib.rs`); each user calls
-  `PlatformFacts::builtin("playdate")`.
+- ~~Move the pin past engine#3091~~ (done by the pin move of 2026-12-24,
+  engine PR #1135).
+- Delete `crates/ui/src/playdate_target.ron`; `playdate_facts` in
+  `crates/ui/src/platform.rs` reads `shuyi_assets::target::builtin("playdate")`.
 - Delete `the_playdates_facts_are_the_engines`; keep `engine_facts`,
   which other tests use.
+- Delete both `engine-friction: engine#3091` markers (`platform.rs` and
+  `crates/tools/src/game_tools/tests.rs`).
 - The ticket and doc lines that name `playdate_target.ron`
   (`grep -rn playdate_target docs crates`).
 
@@ -61,21 +70,19 @@ None.
 
 ## Implementation steps
 
-1. **Pin** past engine#3091.
-2. Replace the three calls with `PlatformFacts::builtin("playdate")`,
-   through `trpg_ui::PlatformFacts` (re-exported in `crates/ui/src/lib.rs`)
-   where a crate has no `shuyi-ui` dependency; the error type stays
-   `String`, so `?` still works.
-3. Delete the two files, the module line and the test.
-4. **Measure** with `cargo xtask code-lines`: about 20 production lines
-   and 41 lines of data removed, 3 changed.
+1. ~~**Pin** past engine#3091.~~ Done by the pin move of 2026-12-24.
+2. In `playdate_facts`, replace `TargetProfile::from_source(…)` and
+   `PLAYDATE_PROFILE` with `shuyi_assets::target::builtin("playdate")`; its
+   error is the same `Vec<ContentError>`, so the function's type stays.
+3. Delete the copied file, the test and the two markers.
+4. **Measure** with `cargo xtask code-lines`: about 5 production lines
+   and 41 lines of data removed.
 
 ## Acceptance criteria
 
-- [ ] `shuyi-engine.rev` is at or past the commit that closed engine#3091.
-- [ ] `grep -rn "playdate_target\|playdate_facts" crates` finds nothing.
+- [ ] `grep -rn "playdate_target\|engine#3091" crates` finds nothing.
 - [ ] The Playdate tests in `crates/ui/tests/it/playdate.rs` pass
-      unchanged apart from the call.
+      unchanged.
 - [ ] All gates in the `run-gates` skill pass, including the CI
       `playdate` and no-std builds.
 

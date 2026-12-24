@@ -45,11 +45,11 @@ over  sprite 26,17 7x7  images/effect_marks.png 0,0 7x7
 over  17,46 14x2  hp_high
 over  sprite 26,33 7x7  images/effect_marks.png 7,0 7x7 dimmed
 over  49,46 14x2  hp_high
-over  31,32 3x1  cursor
-over  31,32 1x3  cursor
-over  45,32 3x1  cursor
-over  47,32 1x3  cursor
-over  31,45 3x1  cursor
-over  31,43 1x3  cursor
-over  45,45 3x1  cursor
-over  47,43 1x3  cursor
+over  31,32 3x1  cursor sort=300,0,0
+over  31,32 1x3  cursor sort=300,0,0
+over  45,32 3x1  cursor sort=300,0,0
+over  47,32 1x3  cursor sort=300,0,0
+over  31,45 3x1  cursor sort=300,0,0
+over  31,43 1x3  cursor sort=300,0,0
+over  45,45 3x1  cursor sort=300,0,0
+over  47,43 1x3  cursor sort=300,0,0

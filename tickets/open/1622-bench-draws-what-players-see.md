@@ -86,7 +86,10 @@ Expected size: about 450 lines, half of them tests and docs.
 1. **The helper.** In `crates/ui/src/onebit.rs` add a small type or function
    holding the last buffer shown. For the next buffer: none shown yet,
    `render`; equal, draw nothing; else `render_changed`, then
-   `clone_from`. It returns whether it drew. It needs a way to forget the
+   `clone_from` (since the pin move of 2026-12-24, engine #1055, it copies
+   into the last buffer's own memory, so keep that buffer and never
+   replace it with a `clone`). It returns whether it drew. It needs a way
+   to forget the
    last buffer, as `entry.rs` does when the portrait style changes. Use it
    in `entry.rs` and in `session_on`'s present hook. The compare and the
    copy stay inside the hook, so they are counted as on the device.

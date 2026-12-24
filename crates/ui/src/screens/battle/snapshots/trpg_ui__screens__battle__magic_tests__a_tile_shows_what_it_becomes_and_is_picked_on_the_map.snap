@@ -128,14 +128,14 @@ over  513,350 14x2  hp_high
 over  513,302 14x2  hp_high
 over  417,350 14x2  hp_high
 over  401,350 14x2  hp_high
-over  415,352 3x1  cursor
-over  415,352 1x3  cursor
-over  429,352 3x1  cursor
-over  431,352 1x3  cursor
-over  415,365 3x1  cursor
-over  415,363 1x3  cursor
-over  429,365 3x1  cursor
-over  431,363 1x3  cursor
+over  415,352 3x1  cursor sort=300,0,0
+over  415,352 1x3  cursor sort=300,0,0
+over  429,352 3x1  cursor sort=300,0,0
+over  431,352 1x3  cursor sort=300,0,0
+over  415,365 3x1  cursor sort=300,0,0
+over  415,363 1x3  cursor sort=300,0,0
+over  429,365 3x1  cursor sort=300,0,0
+over  431,363 1x3  cursor sort=300,0,0
 
 === message ===
  Forest → Burning (1 round)                                                                                                                                     

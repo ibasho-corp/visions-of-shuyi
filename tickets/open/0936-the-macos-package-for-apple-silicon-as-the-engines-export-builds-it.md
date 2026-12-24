@@ -56,6 +56,9 @@ as an option, and stops.
   package, and ADR-0009 says so.
 
 **Out (do not do):**
+- Starting the package without a window (0948, either order). If its step is
+  already in `release.yml`, this ticket's dry run is the first to reach it on
+  macOS: say in the Completion notes that it passed.
 - Moving the pin (an `engine-pin` issue does that).
 - Any change to the engine.
 

@@ -51,6 +51,21 @@ buttons are keys a keymap binds (`MouseRight`, `MouseMiddle`, `MouseBack`,
 four engine screens, already takes a right or middle click into a slot.
 That is part of today's partial state too.
 
+The pin move `702605f1` → `d71b3ed3` passed engine PRs #1087 and #1088
+(engine tickets 2430 and 2431). **The mouse cursor now shows more.** On a
+screen whose painter records hit areas, the system's cursor no longer
+hides after 2 seconds of rest or in fullscreen, and it turns into a hand
+over a row. The game's own menus and questions are painted by the
+engine's painters (`frames::paint_menu_in` in `crates/ui/src/frames.rs`,
+`ask::glyph::paint_in`), so they record hit areas too: on the title's
+menu, camp, saves and the battle's menus the hand shows over rows that a
+click does nothing on. With no menu or question up, the cursor hides as
+before. `Ctx::set_cursor` asks for another shape for one frame, and
+`GlyphBuffer::clear_hits` after a painter forgets its hit areas, which
+ends the hand and lets the cursor hide. #1088 adds a held press that
+repeats, a double click and the sideways wheel (`PointerInput::repeats`,
+`double_clicked`, `wheel_x`).
+
 **What each answer costs.**
 
 - **Menus.** The game's own menus take keys at 13 places
@@ -93,8 +108,14 @@ menu row lit under the pointer). The options to start from:
 
 - **A. Keyboard only, everywhere** (as decided in 0015): the mouse does
   nothing on any screen, as in NetHack or the classic Dwarf Fortress.
-  Building it needs an engine change (Nick's OK first, the `engine-change`
-  skill): a switch for a game to take no pointer. Then a small game change.
+  Try it in the game first: `GlyphBuffer::clear_hits` after the engine's
+  painters should leave a click, a hover and the wheel nothing to land on,
+  and let the cursor hide (check it on all four engine screens, the game's
+  menus and its questions; `assert_menus_framed` in
+  `crates/ui/src/frames/tests.rs` reads the hit areas and would need
+  another way to find a menu's box). Only if that falls short does it need
+  an engine change (Nick's OK first, the `engine-change` skill): a switch
+  for a game to take no pointer.
   Keyboard only also means the Key bindings screen refuses mouse-button
   keys, which needs the same engine switch or a game filter on
   `Key::is_mouse`.
@@ -109,7 +130,9 @@ menu row lit under the pointer). The options to start from:
   - **C1. A click moves the cursor to the tile, a second click there
     confirms**; hovering moves nothing. It takes two clicks, but it can't
     drag the view, and it is the only one that also works by touch (a
-    finger has no hover).
+    finger has no hover). The engine also reports a double click on one
+    hit area (`PointerInput::double_clicked`), if he wants that to
+    confirm instead.
   - **C2. Hovering moves the cursor, a click confirms**, as in Into the
     Breach on PC. Faster, but that game's board fits its screen: ours would
     have to scroll only at the very edge for the mouse, a rule of its own.
@@ -121,7 +144,8 @@ do anything besides scroll a long menu, such as zoom the battle map (C
 only)? 0847 already asks whether it opens the dialogue log.
 
 Say plainly that today (since the pin move) it is only the engine's four
-screens, which is neither A, B nor C.
+screens, which is neither A, B nor C, and that the game's own menus show a
+hand over rows a click does nothing on.
 
 ### 2. What does the title answer to a click or a tap?
 
@@ -149,8 +173,8 @@ Show `cargo shuyi frame-png` mockups of the title in the picture look.
   (a new subsection under *Rules*) and, if it changes the title's rule,
   `docs/design/title-screen.md`.
 - File the build tickets the answer needs (`write-ticket`): for A, the
-  game's ticket, and the engine's for the switch only once Nick has said yes
-  to it (`engine-change`); for B, the game's own menus on the
+  game's ticket, and the engine's for the switch only if `clear_hits` falls
+  short and once Nick has said yes to it (`engine-change`); for B, the game's own menus on the
   engine's pointer (`Menu::point_with_sound`, the `shuyi-input` skill's
   rule 9); for C, B's ticket and one for the battle map. For question 2,
   the title's line, and the notice as a ticket of its own once Nick has

@@ -18,7 +18,8 @@ completed:
 A music cue can name a loop region (`loop_start_ms`, `loop_end_ms`, both or
 neither; engine ADR-0137): the track plays from its start to the region's end
 once, then goes round the region, and the music clock follows it. The game's
-sound has run on the backend that plays regions (`in-house-sound`) since 1241.
+sound has run on the backend that plays regions since 1241, and it is the
+engine's only one since the pin move of 2026-12-24 (engine #1115).
 No cue uses one yet.
 
 Two tracks' sources give a loop point (`docs/design/audio.md` and the credit
