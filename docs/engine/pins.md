@@ -876,7 +876,7 @@ Nothing for the game: 20 PRs (#997, #1001, #1002, #1005, #1006, #1008, #1012, #1
 
 Nothing for the game: 6 PRs (#1039, #1040, #1041, #1043, #1044, #1047). They are the engine's own sound gates and their latency cells on its in-house backend, which change only its probes, CI cells and tickets and leave both backends as the game plays them (#1039, #1041, #1047), its macOS recording job and macOS queue in its own CI (#1040, #1043), and its flaky ledger and nextest pin (#1044).
 
-## 2026-12-24: 702605f1 → d71b3ed3 (85 engine PRs), #PRNUM
+## 2026-12-24: 702605f1 → d71b3ed3 (85 engine PRs), #1104
 
 | Engine PR | Ticket | What | Decision |
 | --- | --- | --- | --- |
