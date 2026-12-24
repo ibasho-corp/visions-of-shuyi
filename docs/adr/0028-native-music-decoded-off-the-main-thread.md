@@ -1,6 +1,6 @@
 # ADR-0028: Native music is decoded on a worker thread, in its own quad-snd context
 
-- **Status:** Accepted
+- **Status:** Superseded by the engine's own sound output, which the game plays through since ticket 1241 (engine ADR-0075); quad-snd left the build with the pin move of 2026-12-24 (engine ADR-0252)
 - **Date:** 2026-09-29
 - **Related tickets:** 0215 (this), 0212, 0214
 

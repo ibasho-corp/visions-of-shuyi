@@ -2,7 +2,7 @@
 //! song's own clock while it sounds, the frame clock while it doesn't, and
 //! the song's silent ending counted out after a skip.
 //!
-//! quad-snd can't seek (ADR-0037), and a skip doesn't need to: the song
+//! The music can't seek (ADR-0037), and a skip doesn't need to: the song
 //! ends in silence, so "jump to the silence" is "stop the song, wait the
 //! silence out, start it again".
 

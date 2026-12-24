@@ -32,7 +32,11 @@ the pin; its `crates/script/README.md` and engine ADR-0093). It runs Rhai
 with integers only, an operation limit and size limits, and no clock, luck,
 files or network. Scripts compile once at load; errors name file and line;
 a script reads a view the game hands it and returns plain values; a limit
-or an error gives an error value, never a panic. This ticket is the game's
+or an error gives an error value, never a panic. Since engine 4322 (engine
+ADR-0257, in the pin since 2026-12-24) the operation limit, 100,000 by
+default, counts what a script's closures do too (`map`, `sort` and the
+like), and a script has no `sleep`, `exit`, `take`, `parse_json`, value tags
+or closure `name`. This ticket is the game's
 half: its view types, `PassiveEffect::Script`, turning the values into
 effects, and wiring it into the battle.
 

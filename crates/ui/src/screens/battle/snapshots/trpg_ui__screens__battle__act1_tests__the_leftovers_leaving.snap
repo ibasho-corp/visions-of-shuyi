@@ -116,11 +116,11 @@ over  449,382 14x2  hp_high
 over  513,398 14x2  #2d331a
 over  513,286 14x2  #26361a
 over  529,398 14x2  #2d331a
-over  527,304 3x1  cursor
-over  527,304 1x3  cursor
-over  541,304 3x1  cursor
-over  543,304 1x3  cursor
-over  527,317 3x1  cursor
-over  527,315 1x3  cursor
-over  541,317 3x1  cursor
-over  543,315 1x3  cursor
+over  527,304 3x1  cursor sort=300,0,0
+over  527,304 1x3  cursor sort=300,0,0
+over  541,304 3x1  cursor sort=300,0,0
+over  543,304 1x3  cursor sort=300,0,0
+over  527,317 3x1  cursor sort=300,0,0
+over  527,315 1x3  cursor sort=300,0,0
+over  541,317 3x1  cursor sort=300,0,0
+over  543,315 1x3  cursor sort=300,0,0

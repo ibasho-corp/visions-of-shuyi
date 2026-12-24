@@ -277,9 +277,10 @@ game's copies of them go:
 macroquad APIs in use: window and loop (`Conf`, fullscreen, DPI,
 `next_frame`, frame time), textured quads (`draw_texture_ex`,
 `Texture2D::from_image`, `Camera2D` for the backdrop viewport), keyboard
-(`get_keys_pressed`/`released`, `is_key_down`, `get_char_pressed`), audio
-(`macroquad::audio`), files (`load_file`), coroutines, and logging. Native
-music uses quad-snd. Controllers use gilrs plus a web JS plugin.
+(`get_keys_pressed`/`released`, `is_key_down`, `get_char_pressed`), files
+(`load_file`), coroutines, and logging. Sound is the engine's own output
+(CPAL on the desktops, a Web Audio worklet in the browser; ticket 1241), and
+macroquad's `audio` feature is off. Controllers use gilrs plus a web JS plugin.
 
 **What is missing for other kinds of games:** mouse and touch input, and
 analog sticks (today they are four digital directions).

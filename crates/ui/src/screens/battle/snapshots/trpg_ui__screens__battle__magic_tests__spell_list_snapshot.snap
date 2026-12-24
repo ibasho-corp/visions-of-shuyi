@@ -112,26 +112,26 @@ over  401,366 14x2  hp_high
 over  513,302 14x2  hp_high
 over  417,350 7x2  hp_high
 over  401,350 14x2  hp_high
-over  412,340 5x4  black
-over  412,340 3x4  black
-over  411,341 3x4  black
-over  412,337 3x3  black
-over  412,338 3x3  black
-over  411,339 5x3  black
-over  411,340 5x3  black
-over  410,341 7x3  black
-over  409,342 8x3  black
-over  415,343 3x3  black
-over  413,341 3x2  enemy
-over  413,341 1x2  enemy
-over  412,342 1x2  enemy
-over  413,338 1x1  enemy
-over  413,339 1x1  enemy
-over  412,340 3x1  enemy
-over  412,341 3x1  enemy
-over  411,342 5x1  enemy
-over  410,343 6x1  enemy
-over  416,344 1x1  enemy
-over  421,323 3x11  black
-over  422,324 2x6  text_highlight
-over  422,331 2x2  text_highlight
+over  412,340 5x4  black sort=300,0,0
+over  412,340 3x4  black sort=300,0,0
+over  411,341 3x4  black sort=300,0,0
+over  412,337 3x3  black sort=300,0,0
+over  412,338 3x3  black sort=300,0,0
+over  411,339 5x3  black sort=300,0,0
+over  411,340 5x3  black sort=300,0,0
+over  410,341 7x3  black sort=300,0,0
+over  409,342 8x3  black sort=300,0,0
+over  415,343 3x3  black sort=300,0,0
+over  413,341 3x2  enemy sort=300,0,0
+over  413,341 1x2  enemy sort=300,0,0
+over  412,342 1x2  enemy sort=300,0,0
+over  413,338 1x1  enemy sort=300,0,0
+over  413,339 1x1  enemy sort=300,0,0
+over  412,340 3x1  enemy sort=300,0,0
+over  412,341 3x1  enemy sort=300,0,0
+over  411,342 5x1  enemy sort=300,0,0
+over  410,343 6x1  enemy sort=300,0,0
+over  416,344 1x1  enemy sort=300,0,0
+over  421,323 3x11  black sort=300,0,0
+over  422,324 2x6  text_highlight sort=300,0,0
+over  422,331 2x2  text_highlight sort=300,0,0

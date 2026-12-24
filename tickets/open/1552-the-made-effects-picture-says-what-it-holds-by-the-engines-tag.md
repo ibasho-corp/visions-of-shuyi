@@ -5,8 +5,8 @@ type: infra
 milestone: "Engine: carve"
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: blocked
-blocked_by: ["engine#4151"]
+status: todo
+blocked_by: []
 nick_input: none
 completed:
 ---
@@ -50,8 +50,7 @@ below, and nothing is left to judge by playing.
 ## Scope
 
 **In:**
-- Move the pin past engine 4151 if it is behind (`engine-change` §7),
-  or wait for the open `engine-pin` PR that passes it.
+- ~~Move the pin past engine 4151~~ (done by the pin move of 2026-12-24).
 - `made.rs`: the picture is exactly the frame's size, with no row under
   it. `picture` asks the table with the engine's
   `tagged_or_insert_with`. The tag is the label's bytes and the
@@ -80,10 +79,11 @@ below, and nothing is left to judge by playing.
 
 1. Write the engine-friction estimate first: about 15 lines added and
    about 35 removed in `made.rs`, a net below zero.
-2. Check the blocker (`work-ticket` §1): engine 4151 is in the engine's
-   `tickets/done/` and the pin is at or past its commit. Read its
-   completion notes for the names it landed, which may differ from the
-   ones above.
+2. ~~Check the blocker~~ (in the pin since 2026-12-24). The names landed as
+   above: `Painted::tag`, `set_tag` and `tagged`, and
+   `PaintedTable::tagged_or_insert_with(id, tag, make)`, which tags what
+   `make` returns itself. An empty tag matches nothing, so `make` would run
+   at every frame.
 3. Rewrite `picture` on the engine's tag. Delete what the Scope lists.
 4. Update the tests in `crates/ui/src/map_view/sprite/drift/made/tests.rs`:
    - `the_picture_is_the_frames_shade_in_the_clouds_colour` and

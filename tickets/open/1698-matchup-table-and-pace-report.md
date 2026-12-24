@@ -130,6 +130,14 @@ Expected size: about 550 production lines (matchups 250, enemies 180, pace
    unit's `UnitMoved` event (there is none if it stayed).
 7. If 1207 (the engine's playtest command) lands first, add the measures and
    lines where it put the game's own.
+8. **Spread, not only a median.** For the turn of the first blow, the quiet
+   turns and an enemy's first action, print the 10th, 50th and 90th
+   percentile with the engine's `shuyi_core::bots::playtest::quantiles`
+   (engine 4050, in the pin since 2026-12-24). Don't write another
+   percentile. `cargo shuyi playtest --json` already gives the three for
+   every measure (`quantiles`), so make each number a measure of
+   `BattleMeasure`. The engine's `Check::quantile` can hold one in a band,
+   but that is a gate: out of this ticket.
 
 ## Acceptance criteria
 

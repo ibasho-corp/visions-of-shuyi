@@ -56,24 +56,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "audir-sles"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ea47348666a8edb7ad80cbee3940eb2bccf70df0e6ce09009abe1a836cb779f5"
-
-[[package]]
-name = "audrey"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "58b92a84e89497e3cd25d3672cd5d1c288abaac02c18ff21283f17d118b889b8"
-dependencies = [
- "dasp_frame",
- "dasp_sample",
- "hound",
- "lewton",
-]
-
-[[package]]
 name = "autocfg"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -355,15 +337,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453"
 dependencies = [
  "hybrid-array",
-]
-
-[[package]]
-name = "dasp_frame"
-version = "0.11.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b2a3937f5fe2135702897535c8d4a5553f8b116f76c1529088797f2eee7c5cd6"
-dependencies = [
- "dasp_sample",
 ]
 
 [[package]]
@@ -867,7 +840,6 @@ dependencies = [
  "macroquad_macro",
  "miniquad",
  "quad-rand",
- "quad-snd",
 ]
 
 [[package]]
@@ -1289,31 +1261,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
 
 [[package]]
-name = "quad-alsa-sys"
-version = "0.3.2"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=702605f1bb8d5a405411dab57c3c92d341477e5e#702605f1bb8d5a405411dab57c3c92d341477e5e"
-dependencies = [
- "alsa-sys",
-]
-
-[[package]]
 name = "quad-rand"
 version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5a651516ddc9168ebd67b24afd085a718be02f8858fe406591b013d101ce2f40"
-
-[[package]]
-name = "quad-snd"
-version = "0.2.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cba0c4943fc67147fbe9d1eb731fb9e678bfc9d926507eebbbfe0103e154e5b0"
-dependencies = [
- "audir-sles",
- "audrey",
- "libc",
- "quad-alsa-sys",
- "winapi",
-]
 
 [[package]]
 name = "quick-error"
@@ -1633,7 +1584,7 @@ checksum = "dc6fe69c597f9c37bfeeeeeb33da3530379845f10be461a66d16d03eca2ded77"
 [[package]]
 name = "shuyi"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=702605f1bb8d5a405411dab57c3c92d341477e5e#702605f1bb8d5a405411dab57c3c92d341477e5e"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=d71b3ed30052a420bc510175517f4f4deb99b1a3#d71b3ed30052a420bc510175517f4f4deb99b1a3"
 dependencies = [
  "shuyi-app",
  "shuyi-assets",
@@ -1647,19 +1598,18 @@ dependencies = [
 [[package]]
 name = "shuyi-alloc-count"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=702605f1bb8d5a405411dab57c3c92d341477e5e#702605f1bb8d5a405411dab57c3c92d341477e5e"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=d71b3ed30052a420bc510175517f4f4deb99b1a3#d71b3ed30052a420bc510175517f4f4deb99b1a3"
 
 [[package]]
 name = "shuyi-app"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=702605f1bb8d5a405411dab57c3c92d341477e5e#702605f1bb8d5a405411dab57c3c92d341477e5e"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=d71b3ed30052a420bc510175517f4f4deb99b1a3#d71b3ed30052a420bc510175517f4f4deb99b1a3"
 dependencies = [
  "getrandom",
  "gilrs",
  "image 0.25.10",
  "log",
  "macroquad",
- "quad-snd",
  "ron",
  "sapp-jsutils",
  "serde",
@@ -1677,7 +1627,7 @@ dependencies = [
 [[package]]
 name = "shuyi-assets"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=702605f1bb8d5a405411dab57c3c92d341477e5e#702605f1bb8d5a405411dab57c3c92d341477e5e"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=d71b3ed30052a420bc510175517f4f4deb99b1a3#d71b3ed30052a420bc510175517f4f4deb99b1a3"
 dependencies = [
  "libm",
  "lz4_flex",
@@ -1694,7 +1644,7 @@ dependencies = [
 [[package]]
 name = "shuyi-cli"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=702605f1bb8d5a405411dab57c3c92d341477e5e#702605f1bb8d5a405411dab57c3c92d341477e5e"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=d71b3ed30052a420bc510175517f4f4deb99b1a3#d71b3ed30052a420bc510175517f4f4deb99b1a3"
 dependencies = [
  "ab_glyph_rasterizer",
  "addr2line",
@@ -1727,7 +1677,7 @@ dependencies = [
 [[package]]
 name = "shuyi-core"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=702605f1bb8d5a405411dab57c3c92d341477e5e#702605f1bb8d5a405411dab57c3c92d341477e5e"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=d71b3ed30052a420bc510175517f4f4deb99b1a3#d71b3ed30052a420bc510175517f4f4deb99b1a3"
 dependencies = [
  "schemars",
  "serde",
@@ -1736,7 +1686,7 @@ dependencies = [
 [[package]]
 name = "shuyi-ecs"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=702605f1bb8d5a405411dab57c3c92d341477e5e#702605f1bb8d5a405411dab57c3c92d341477e5e"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=d71b3ed30052a420bc510175517f4f4deb99b1a3#d71b3ed30052a420bc510175517f4f4deb99b1a3"
 dependencies = [
  "serde",
  "shuyi-assets",
@@ -1746,12 +1696,12 @@ dependencies = [
 [[package]]
 name = "shuyi-embed"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=702605f1bb8d5a405411dab57c3c92d341477e5e#702605f1bb8d5a405411dab57c3c92d341477e5e"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=d71b3ed30052a420bc510175517f4f4deb99b1a3#d71b3ed30052a420bc510175517f4f4deb99b1a3"
 
 [[package]]
 name = "shuyi-embed-macros"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=702605f1bb8d5a405411dab57c3c92d341477e5e#702605f1bb8d5a405411dab57c3c92d341477e5e"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=d71b3ed30052a420bc510175517f4f4deb99b1a3#d71b3ed30052a420bc510175517f4f4deb99b1a3"
 dependencies = [
  "shuyi-embed",
 ]
@@ -1759,7 +1709,7 @@ dependencies = [
 [[package]]
 name = "shuyi-platform"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=702605f1bb8d5a405411dab57c3c92d341477e5e#702605f1bb8d5a405411dab57c3c92d341477e5e"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=d71b3ed30052a420bc510175517f4f4deb99b1a3#d71b3ed30052a420bc510175517f4f4deb99b1a3"
 dependencies = [
  "ron",
  "schemars",
@@ -1774,7 +1724,7 @@ dependencies = [
 [[package]]
 name = "shuyi-procgen"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=702605f1bb8d5a405411dab57c3c92d341477e5e#702605f1bb8d5a405411dab57c3c92d341477e5e"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=d71b3ed30052a420bc510175517f4f4deb99b1a3#d71b3ed30052a420bc510175517f4f4deb99b1a3"
 dependencies = [
  "serde",
  "shuyi-core",
@@ -1783,7 +1733,7 @@ dependencies = [
 [[package]]
 name = "shuyi-sound"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=702605f1bb8d5a405411dab57c3c92d341477e5e#702605f1bb8d5a405411dab57c3c92d341477e5e"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=d71b3ed30052a420bc510175517f4f4deb99b1a3#d71b3ed30052a420bc510175517f4f4deb99b1a3"
 dependencies = [
  "claxon",
  "hound",
@@ -1795,7 +1745,7 @@ dependencies = [
 [[package]]
 name = "shuyi-sound-out"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=702605f1bb8d5a405411dab57c3c92d341477e5e#702605f1bb8d5a405411dab57c3c92d341477e5e"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=d71b3ed30052a420bc510175517f4f4deb99b1a3#d71b3ed30052a420bc510175517f4f4deb99b1a3"
 dependencies = [
  "cpal",
  "shuyi-sound",
@@ -1806,7 +1756,7 @@ dependencies = [
 [[package]]
 name = "shuyi-ui"
 version = "0.1.0"
-source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=702605f1bb8d5a405411dab57c3c92d341477e5e#702605f1bb8d5a405411dab57c3c92d341477e5e"
+source = "git+https://github.com/ibasho-corp/shuyi-engine?rev=d71b3ed30052a420bc510175517f4f4deb99b1a3#d71b3ed30052a420bc510175517f4f4deb99b1a3"
 dependencies = [
  "libm",
  "ron",

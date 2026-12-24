@@ -1,6 +1,6 @@
 # ADR-0037: A music clock: `app` reports what is sounding, `ui` wraps it at the track's length
 
-- **Status:** Accepted
+- **Status:** Accepted; what it says of quad-snd is history: the engine's own sound output plays the music since ticket 1241, and quad-snd is gone with the pin move of 2026-12-24 (engine ADR-0252)
 - **Date:** 2026-10-01
 - **Related tickets:** 0227 (this), 0036, 0817–0820 (the title cinematic that reads it), 0212, 0215
 

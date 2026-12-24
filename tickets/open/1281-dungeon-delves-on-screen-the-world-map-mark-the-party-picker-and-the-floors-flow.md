@@ -333,7 +333,9 @@ these notes:
    are `DelveState::left_behind` after `finish_floor`. Fast and skip work as in
    other battle moments. On the Reduced and Minimal tiers, and with idle motion
    off, nothing shakes and the last frame shows (0093's switch too, if it
-   exists). Drawn frames only: never bend, slide or crumble a still by code.
+   exists). The shake is the engine's `Ctx::shake` (engine 4153, in the pin):
+   it already obeys idle motion and the player's settings, but not the
+   graphics tier, so ask for it only on the Full tier. Drawn frames only: never bend, slide or crumble a still by code.
 4. **The cave bed:** an optional `ambience` in the delve file (`RawDelve`,
    `crates/content/src/delve.rs`), checked like a battle file's, that reaches
    the battle screen for a floor's battle (its id is `<delve>_floor_<n>`).

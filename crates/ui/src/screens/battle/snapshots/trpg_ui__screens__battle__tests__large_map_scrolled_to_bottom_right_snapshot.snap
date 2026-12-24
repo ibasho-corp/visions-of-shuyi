@@ -102,11 +102,11 @@ i = fg:enemy bg:mountain_bg
 --- overlays ---
 over  129,46 14x2  hp_high
 over  1025,686 14x2  hp_high
-over  1023,672 3x1  cursor
-over  1023,672 1x3  cursor
-over  1037,672 3x1  cursor
-over  1039,672 1x3  cursor
-over  1023,685 3x1  cursor
-over  1023,683 1x3  cursor
-over  1037,685 3x1  cursor
-over  1039,683 1x3  cursor
+over  1023,672 3x1  cursor sort=300,0,0
+over  1023,672 1x3  cursor sort=300,0,0
+over  1037,672 3x1  cursor sort=300,0,0
+over  1039,672 1x3  cursor sort=300,0,0
+over  1023,685 3x1  cursor sort=300,0,0
+over  1023,683 1x3  cursor sort=300,0,0
+over  1037,685 3x1  cursor sort=300,0,0
+over  1039,683 1x3  cursor sort=300,0,0

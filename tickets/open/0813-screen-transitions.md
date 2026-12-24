@@ -81,7 +81,10 @@ If he picks A, record it and close the ticket with no code.
 - The chapter card's own look (0812), and what stands behind New Game's
   questions (0860).
 - A setting that turns motion off (0093). The engine already plays a cut
-  when idle motion is off.
+  when idle motion is off, and once 0093's setting exists it plays a wipe
+  or a dissolve as a fade of the same length for a player on
+  `Motion::Reduced` (engine 4153, in the pin). A fade plays as asked. So
+  nothing is built here for it.
 
 ## Implementation steps
 

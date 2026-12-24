@@ -31,10 +31,10 @@ rows. More are coming: 0261's Chinese font, 1093's Timed presses, 1094's
 reduced flash if 0086 decides it, 0093's idle-motion switch if it is
 decided, 1619's *Frame rate* row, and a color-blind row if 1729 decides
 one. 1714 decides the text size, which sets how many rows fit: read its
-answer before drawing the mockups. The engine's main also has
+answer before drawing the mockups. The engine at the pin also has
 ready-made rows for reduced motion, shake strength and flashing (engine
-2340) and for the picture, sharp pixels or fill the screen (engine 3240);
-the game can offer them once its pin passes them.
+2340; 0093 decides whether the game shows them) and for the picture, sharp
+pixels or fill the screen (engine 3240; 0886 decides).
 
 This ticket decides how the screen splits into tabs. It is a look and
 layout decision, so it is Nick's (`ask-nick`). Building the tabs is a

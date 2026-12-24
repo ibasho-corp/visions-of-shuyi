@@ -139,14 +139,6 @@ over  513,350 14x2  hp_high
 over  513,302 14x2  hp_high
 over  529,398 14x2  hp_high
 over  449,382 14x2  hp_high
-over  527,304 3x1  cursor
-over  527,304 1x3  cursor
-over  541,304 3x1  cursor
-over  543,304 1x3  cursor
-over  527,317 3x1  cursor
-over  527,315 1x3  cursor
-over  541,317 3x1  cursor
-over  543,315 1x3  cursor
 over  1050,53 1x1  text_highlight
 over  1052,53 1x1  text_highlight
 over  1049,54 2x1  text_highlight
@@ -157,3 +149,11 @@ over  1049,56 2x1  text_highlight
 over  1052,56 2x1  text_highlight
 over  1050,57 1x1  text_highlight
 over  1052,57 1x1  text_highlight
+over  527,304 3x1  cursor sort=300,0,0
+over  527,304 1x3  cursor sort=300,0,0
+over  541,304 3x1  cursor sort=300,0,0
+over  543,304 1x3  cursor sort=300,0,0
+over  527,317 3x1  cursor sort=300,0,0
+over  527,315 1x3  cursor sort=300,0,0
+over  541,317 3x1  cursor sort=300,0,0
+over  543,315 1x3  cursor sort=300,0,0

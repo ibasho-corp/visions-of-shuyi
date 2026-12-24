@@ -34,10 +34,18 @@ that into the grid kit as `grid::pieces`. The marked items carry
   draw order by a sort key (engine 3282, PR #822): `Sprite::with_sort`
   and `Sprite::sorted_by_foot` (the bottom row of `base`, else `dest`)
   place a sprite in its layer as it is added. `paint_pictures`' own
-  `units.sort_by_key(… place.row …)` is that order: if
-  `pieces::paint` doesn't take it over, key each unit's sprites by
-  their foot (`base` is already the tile) and drop the sort, with the
-  snapshots unchanged.
+  `units.sort_by_key(… place.row …)` is that order.
+- 2026-12-24, the pin move to `d71b3ed3`: a keyed sprite is now put in
+  order once a frame, by `GlyphBuffer::seal` (engine 4120), not as it is
+  added. If `pieces::paint` doesn't take the row order over, keep the sort,
+  and don't key the units' sprites. A key
+  by the foot, or in the band `SortKey::UNITS` (engine 3289), is above the
+  default key, so the units would be drawn over what is added after them
+  at the default: the path's arrowhead (the kit's own), the HP bars and
+  marks, the touches, the critters and the drifting effects. Every unit's
+  snapshot line would gain ` sort=` too. If `pieces::paint` keys its
+  pieces itself, check those same items before taking it. The kit's cursor
+  and threat marks are keyed `SortKey::UI` and stay on top either way.
 - 2026-12-17, 1535: `paint_pictures` became `paint_units`, which with a
   set of tiles and a mask (`paint_outlines`) draws only the outlines of
   the units there, over the steam drawn on them since: each unit's

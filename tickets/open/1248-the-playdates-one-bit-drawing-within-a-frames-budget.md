@@ -121,7 +121,10 @@ None.
 Expected size: about 60 production lines and 100 of tests for the danger
 zone; the rest depends on the profile.
 
-1. Fill in the table from the latest `bench` run on `main`, and read the
+1. Fill in the table from the latest `bench` run on `main` (one after the
+   pin move of 2026-12-24, whose engine #1059 cuts the sprites under a
+   `fill_rect` in place and #1055 copies a frame into kept memory, so the
+   numbers above are older than both), and read the
    Callgrind dumps of its `bench-report` artifact for each scenario still
    over (`runs/<scenario>-playdate/callgrind.out.<frame + 1>`).
 2. **The danger zone.** Beside `ThreatAreas` in `movement.rs` add two

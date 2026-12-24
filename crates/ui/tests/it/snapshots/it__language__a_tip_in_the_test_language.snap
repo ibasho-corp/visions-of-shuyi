@@ -129,11 +129,11 @@ over  513,350 14x2  hp_high
 over  513,302 14x2  hp_high
 over  529,398 14x2  hp_high
 over  449,382 14x2  hp_high
-over  511,336 3x1  cursor
-over  511,336 1x3  cursor
-over  525,336 3x1  cursor
-over  527,336 1x3  cursor
-over  511,349 3x1  cursor
-over  511,347 1x3  cursor
-over  525,349 3x1  cursor
-over  527,347 1x3  cursor
+over  511,336 3x1  cursor sort=300,0,0
+over  511,336 1x3  cursor sort=300,0,0
+over  525,336 3x1  cursor sort=300,0,0
+over  527,336 1x3  cursor sort=300,0,0
+over  511,349 3x1  cursor sort=300,0,0
+over  511,347 1x3  cursor sort=300,0,0
+over  525,349 3x1  cursor sort=300,0,0
+over  527,347 1x3  cursor sort=300,0,0

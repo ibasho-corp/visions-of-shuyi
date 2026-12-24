@@ -45,6 +45,11 @@ Where it differs from the game's:
 - It doesn't read `cache-workspace-crates`. A private job's `rust-cache`
   step passes with `cache-targets: false` or the literal
   `save-if: false`, as in the game (0198).
+- Since engine 4052 (engine PR #1102) it also fails a tracked file that is
+  byte-equal to a private file of 256 bytes or more (both paths named), and
+  searches for the strings of private `lang/<tag>/*.ron` packs and of the
+  tables `leaks.text` names. The game's check has neither. On 2026-12-24 no
+  tracked file was such a copy, and the private repository had no pack.
 
 Four checks in the files this ticket empties are the game's own, and the
 engine has none of them. They stay:
@@ -85,6 +90,11 @@ is needed, waits for Nick's OK.
 - Set `private_assets.leaks` in `shuyi.ron` to today's values:
   - phrase 7, short 4, row 12;
   - unsearched `tickets/`;
+  - no `text`: most public stand-ins of the data tables are close copies
+    of the private ones on purpose (ADR-0121), so a search for the
+    tables' strings fails on `assets/data/lessons.ron`,
+    `assets/data/tips.ron` and the snapshots that show them. Say so in a
+    comment beside the setting;
   - `action: "./.github/actions/private-assets"` (without it no job is
     read as private, and the workflows half passes on nothing);
   - `uploads`: every upload of a job with the private files, by its
@@ -193,6 +203,8 @@ is needed, waits for Nick's OK.
    `tickets/` and `git add` it (only tracked files are searched; never
    commit it). It must fail, naming the place, not the words. Then unstage
    and delete the file.
+   Plant a copy of a private file of 256 bytes or more the same way: it
+   must fail, naming both paths. Unstage and delete it.
    Plant an upload of `target/` in a private job (a scratch edit): it
    must fail, naming the workflow, the job and the step. Revert it.
    Then, once `check-pictures` is in, `git add` a small `.png` under
@@ -211,8 +223,8 @@ is needed, waits for Nick's OK.
 - [ ] In CI, the `cargo shuyi check-leaks` step takes under about 5 s once
       built, or the completion notes give its time and the engine ticket
       Nick agreed to (or that he was asked).
-- [ ] The planted quote and upload of step 5 fail it locally (noted in the
-      completion notes).
+- [ ] The planted quote, copy and upload of step 5 fail it locally (noted in
+      the completion notes).
 - [ ] A tracked `.png` under `docs/` still fails the tickets' checks, in
       the local gates and in CI's `tickets` job (`cargo xtask
       check-pictures`; its two moved tests pass).

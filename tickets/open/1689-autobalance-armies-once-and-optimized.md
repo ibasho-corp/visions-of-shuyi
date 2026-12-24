@@ -99,7 +99,11 @@ edits.
    `Arc<OnceLock<Result<BattleStage, String>>>`. Hold the mutex only to
    fetch or replace the entry, never while building or playing. Build the
    `fielded` line from the same stage. `skirmish new` uses `tuned_plan`
-   too and must keep working.
+   too and must keep working. Play each try with
+   `shuyi_core::bots::playtest::play_try_lean` in place of `play_try`
+   (engine 4050, in the pin since 2026-12-24): a search keeps no record, and
+   `BattleMeasure` never reads the report's commands, so the results are
+   the same and no try holds its commands in memory.
 5. **`crates/bots/src/arrival/tests.rs`.** A test-only walk plays the
    story once per line and keeps each battle's setup before winning it,
    from `steps`, `recruit`, `setup` and `win`. Use it in

@@ -42,11 +42,11 @@ d = fg:map_enemy_letters bg:seize_point
 over  137,142 14x2  black
 over  137,158 14x2  black
 over  217,110 14x2  white
-over  135,128 3x1  cursor
-over  135,129 1x2  cursor
-over  149,128 3x1  cursor
-over  151,129 1x2  cursor
-over  135,141 3x1  cursor
-over  135,139 1x2  cursor
-over  149,141 3x1  cursor
-over  151,139 1x2  cursor
+over  135,128 3x1  cursor sort=300,0,0
+over  135,129 1x2  cursor sort=300,0,0
+over  149,128 3x1  cursor sort=300,0,0
+over  151,129 1x2  cursor sort=300,0,0
+over  135,141 3x1  cursor sort=300,0,0
+over  135,139 1x2  cursor sort=300,0,0
+over  149,141 3x1  cursor sort=300,0,0
+over  151,139 1x2  cursor sort=300,0,0

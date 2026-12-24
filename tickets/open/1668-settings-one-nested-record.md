@@ -27,9 +27,10 @@ last three are 165 lines that only copy. This costs:
 
 - **Work.** A new setting touches all five places and usually gets its own
   round-trip test; eight near-identical ones exist.
-- **A field was lost.** The engine's `Settings::frame_cap` is neither
+- **Fields were lost.** The engine's `Settings::frame_cap` is neither
   written nor read, and no test noticed. It does no harm until a row sets it
-  (1619).
+  (1619). The same holds for the four fields the pin's move to d71b3ed3
+  added: `motion`, `shake_strength`, `flashing` (0093) and `scale` (0886).
 - **One bad value costs everything.** The enums are read as they are, so a
   value this build doesn't know (a look later renamed or removed) makes
   `ron::from_str` fail. The engine then loads every default (`load_settings`,
@@ -71,7 +72,10 @@ Measure with `cargo xtask code-lines`.
    `ShuyiSettings` with `#[serde(default)]`, and on `LogVoice`,
    `AutoAdvance`, `CloudShade` and `TownsOpen`, which have none yet.
    `SettingsFile` keeps `version`, the engine's fields and
-   `game: ShuyiSettings`. Add `frame_cap` to the engine's fields. Every game
+   `game: ShuyiSettings`. Add `frame_cap`, `motion`, `shake_strength` (at
+   most `MAX_SHAKE_STRENGTH`), `flashing` and `scale` to the engine's fields;
+   `scale` is an `Option`, `None` until the player picks, so step 2's helper
+   isn't used on it as it is. Every game
    setting is written out by name, `window_look` included, with no
    `Some(..)` left.
 2. **Unknown values.** One helper, about 25 lines, used as
