@@ -405,18 +405,38 @@ fn check_report(found: Result<String, Vec<String>>) -> u8 {
     }
 }
 
+/// What `engine-pin` was asked for.
+#[derive(Debug, PartialEq, Eq)]
+enum PinJob<'a> {
+    Check,
+    CheckOffline,
+    Report,
+    /// To a version, a commit, or the local checkout's commit.
+    Move(Option<&'a str>),
+}
+
+fn pin_job(args: &[String]) -> Option<PinJob<'_>> {
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    match args[..] {
+        ["--check"] => Some(PinJob::Check),
+        ["--check", "--offline"] => Some(PinJob::CheckOffline),
+        ["--report"] => Some(PinJob::Report),
+        [wanted] if !wanted.starts_with('-') => Some(PinJob::Move(Some(wanted))),
+        [] => Some(PinJob::Move(None)),
+        _ => None,
+    }
+}
+
 /// `engine-pin [<version> | <commit> | --check [--offline] | --report]`:
 /// what the game builds the engine from.
 fn engine_pin(args: &[String]) -> u8 {
-    match args {
-        [flag] if flag == "--check" => check_report(engine::check_with_gains(&repo_root())),
-        [flag, offline] if flag == "--check" && offline == "--offline" => {
-            check_report(engine::check(&repo_root()))
-        }
-        [flag] if flag == "--report" => report(engine::watch_report(&repo_root())),
-        [wanted] if !wanted.starts_with('-') => report(engine::pin(&repo_root(), Some(wanted))),
-        [] => report(engine::pin(&repo_root(), None)),
-        _ => {
+    let root = repo_root();
+    match pin_job(args) {
+        Some(PinJob::Check) => check_report(engine::check_with_gains(&root)),
+        Some(PinJob::CheckOffline) => check_report(engine::check(&root)),
+        Some(PinJob::Report) => report(engine::watch_report(&root)),
+        Some(PinJob::Move(wanted)) => report(engine::pin(&root, wanted)),
+        None => {
             eprintln!("{}", engine::USAGE);
             2
         }
@@ -1279,8 +1299,19 @@ mod tests {
     fn engine_pin_check_passes_on_the_real_repo() {
         assert_eq!(check_report(engine::check(&repo_root())), 0);
         assert_eq!(check_report(Err(vec!["a problem".to_owned()])), 1);
+        assert_eq!(engine_pin(&args(&["--check", "--offline"])), 0);
+        assert_eq!(engine_pin(&args(&["main"])), 1);
         assert_eq!(engine_pin(&args(&["--bogus"])), 2);
         assert_eq!(engine_pin(&args(&["a", "b"])), 2);
+        for (given, job) in [
+            (&["--check"][..], PinJob::Check),
+            (&["--check", "--offline"], PinJob::CheckOffline),
+            (&["--report"], PinJob::Report),
+            (&["0.2.0"], PinJob::Move(Some("0.2.0"))),
+            (&[], PinJob::Move(None)),
+        ] {
+            assert_eq!(pin_job(&args(given)), Some(job), "{given:?}");
+        }
         assert_eq!(engine(&args(&["--bogus"])), 2);
         assert_eq!(engine(&args(&["--off", "x"])), 2);
     }

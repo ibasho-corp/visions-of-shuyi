@@ -352,8 +352,14 @@ fn commit_pin(rev: String, manifest: &str) -> Result<Pin, String> {
     })
 }
 
-/// What `engine-pin <wanted>` moves to.
-fn wanted_pin(root: &Path, wanted: Option<&str>) -> Result<Pin, String> {
+/// What `engine-pin <wanted>` moves to. `on_main` says whether the engine's
+/// `main` holds a commit, `manifest_at` gives its root manifest there.
+fn wanted_pin(
+    root: &Path,
+    wanted: Option<&str>,
+    on_main: impl Fn(&str) -> Result<bool, String>,
+    manifest_at: impl Fn(&str) -> Result<String, String>,
+) -> Result<Pin, String> {
     let rev = match wanted {
         Some(version) if parse_version(version).is_some() => {
             return Ok(Pin::Release(version.to_owned()));
@@ -365,12 +371,12 @@ fn wanted_pin(root: &Path, wanted: Option<&str>) -> Result<Pin, String> {
     };
     // A squash merge leaves the PR branch's commits off `main`, and the
     // branch may be deleted: only a commit on `main` stays fetchable.
-    if !fetch::holds("main", &rev)? {
+    if !on_main(&rev)? {
         return Err(format!(
             "commit {rev} isn't on the engine's main: merge its PR and pin the commit that leaves on main"
         ));
     }
-    let manifest = fetch::engine_file("Cargo.toml", &rev)?;
+    let manifest = manifest_at(&rev)?;
     commit_pin(rev, &manifest)
 }
 
@@ -427,7 +433,12 @@ pub fn pin(root: &Path, wanted: Option<&str>) -> Result<String, String> {
                 .to_owned(),
         );
     }
-    let to = wanted_pin(root, wanted)?;
+    let to = wanted_pin(
+        root,
+        wanted,
+        |rev| fetch::holds("main", rev),
+        |rev| fetch::engine_file("Cargo.toml", rev),
+    )?;
     move_to(root, &to, relock)?;
     Ok(format!(
         "the game builds on Shuyi Engine {}: run `cargo xtask skill-pack` (it builds with the new \
@@ -802,6 +813,8 @@ mod tests {
         move_to(&dir, &release("0.2.0"), relocked(REGISTRY.to_owned())).unwrap();
         assert!(!dir.join(REV_FILE).exists());
         assert_eq!(fetch::pin(&dir), Ok(release("0.2.0")));
+        // From a release there is no rev file to take away.
+        move_to(&dir, &release("0.2.0"), relocked(REGISTRY.to_owned())).unwrap();
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -947,7 +960,90 @@ mod tests {
             err.contains("40-character") && err.contains("X.Y.Z"),
             "{err}"
         );
-        assert_eq!(wanted_pin(&dir, Some("0.2.0")), Ok(release("0.2.0")));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// An engine checkout at `root`'s [`CHECKOUT`], its own `origin`, whose
+    /// one commit has the version 0.1.0 and its tag.
+    fn engine_at(root: &Path) -> impl Fn(&[&str]) -> String {
+        let dir = root.join(CHECKOUT);
+        fs::create_dir_all(&dir).unwrap();
+        let run = move |args: &[&str]| git(&dir, args).unwrap();
+        run(&["init", "--quiet"]);
+        for (key, value) in [
+            ("user.name", "test"),
+            ("user.email", "test"),
+            ("commit.gpgsign", "false"),
+            ("core.hooksPath", "none"),
+            ("remote.origin.url", "."),
+        ] {
+            run(&["config", key, value]);
+        }
+        engine_version(root, "0.1.0");
+        run(&["add", "Cargo.toml"]);
+        run(&["commit", "--quiet", "-m", "one"]);
+        run(&["tag", "v0.1.0"]);
+        run
+    }
+
+    fn engine_version(root: &Path, version: &str) {
+        let manifest = format!("[workspace.package]\nversion = \"{version}\"\n");
+        fs::write(root.join(CHECKOUT).join("Cargo.toml"), manifest).unwrap();
+    }
+
+    #[test]
+    fn a_move_goes_to_a_version_a_commit_on_main_or_the_checkout_s() {
+        let dir = temp("wanted");
+        let engine = engine_at(&dir);
+        let head = engine(&["rev-parse", "HEAD"]);
+        let to = |wanted, on_main| {
+            wanted_pin(
+                &dir,
+                wanted,
+                |_| Ok(on_main),
+                |_| Ok("[workspace.package]\nversion = \"0.3.0\"\n".to_owned()),
+            )
+        };
+        assert_eq!(to(Some("0.2.0"), false), Ok(release("0.2.0")));
+        assert_eq!(to(Some(REV), true), Ok(commit(REV, "0.3.0")));
+        assert_eq!(to(None, true), Ok(commit(&head, "0.3.0")));
+        let err = to(Some(REV), false).unwrap_err();
+        assert!(err.contains("isn't on the engine's main"), "{err}");
+        engine_version(&dir, "0.2.0");
+        let err = to(None, true).unwrap_err();
+        assert!(err.contains("aren't committed"), "{err}");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_checkout_builds_the_game_only_at_the_version_it_asks_for() {
+        let dir = temp("checkout");
+        fs::create_dir_all(dir.join(".cargo")).unwrap();
+        // Cargo writes a lock only for a workspace with a package.
+        fs::create_dir_all(dir.join("src")).unwrap();
+        fs::write(dir.join("src/lib.rs"), "").unwrap();
+        let package = "[package]\nname = \"game\"\nedition = \"2024\"\n\n";
+        fs::write(dir.join("Cargo.toml"), package.to_owned() + &manifest()).unwrap();
+        let engine = engine_at(&dir);
+        let patch = dir.join(PATCH_FILE);
+        let said = checkout(&dir, false).unwrap();
+        assert!(said.contains("is at the pin, 0.1.0"), "{said}");
+        assert_eq!(fs::read_to_string(&patch).unwrap(), patch_file());
+        assert!(checkout(&dir, true).unwrap().contains("on its pin again"));
+        assert!(!patch.exists());
+        // Work past the pin stays where it is.
+        engine(&["commit", "--quiet", "--allow-empty", "-m", "two"]);
+        let said = checkout(&dir, false).unwrap();
+        assert!(said.contains("left as it is (the pin is 0.1.0)"), "{said}");
+        fs::remove_file(&patch).unwrap();
+        // Another version's checkout would be left unused by Cargo.
+        engine_version(&dir, "0.2.0");
+        let err = checkout(&dir, false).unwrap_err();
+        assert!(
+            err.contains("version 0.2.0 and the game asks for 0.1.0"),
+            "{err}"
+        );
+        assert!(!patch.exists());
         let _ = fs::remove_dir_all(&dir);
     }
 }
