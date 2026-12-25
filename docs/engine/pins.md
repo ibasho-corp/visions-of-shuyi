@@ -927,3 +927,16 @@ Nothing for the game: 6 PRs (#1039, #1040, #1041, #1043, #1044, #1047). They are
 | #1142 | 4055 | `shuyi repos` makes a new game's `Cargo.lock` before its first commit. Behaviour: it then needs cargo, and its `git` line and `new`'s closing note changed | fixed: nothing to change (no game script, test or workflow runs `repos` or `new`: searched `crates/`, `scripts/`, `.github/`); not for the game: it acts only on a folder with no commit yet, and the game's repository has its history and its committed `Cargo.lock` |
 
 Nothing for the game: 40 PRs (#1045, #1046, #1050, #1053, #1056, #1062, #1063, #1065, #1066, #1067, #1069, #1070, #1073, #1074, #1075, #1079, #1080, #1082, #1083, #1085, #1089, #1092, #1093, #1096, #1097, #1098, #1099, #1105, #1111, #1114, #1117, #1120, #1121, #1122, #1124, #1125, #1129, #1132, #1134, #1143). They are its sound gate and that gate's recordings on its own backend (#1045, #1050, #1053, #1062, #1063, #1122, #1132, #1134), its own CI jobs, its tests' ports and its CI's dependency bumps (#1066, #1073, #1082, #1083, #1067, #1093, #1046, #1065), its tickets, decisions and research (#1069, #1074, #1075, #1089, #1092, #1105, #1111, #1120, #1125, #1129), its README, website and `llms-full.txt` (#1079, #1085, #1098), its releases, version and security policy (#1080, #1114, #1117, #1143), Shuyi Crew in its own tooling (#1096, #1097, #1099, #1121, #1124; what 1483 reads of them is in its text), the folders of a game made by `shuyi new` (#1070), and one glyph lookup less a pass in text runs, which the game doesn't draw yet (#1056).
+
+## 2026-12-25: d71b3ed3 → b8ca28e8 (5 engine PRs), #1105
+
+Moved before the watcher asked: `b8ca28e8` is the commit the engine means to
+release as 0.1.0, and its release waits for the game's green report there
+(engine#3551).
+
+| Engine PR | Ticket | What | Decision |
+| --- | --- | --- | --- |
+| #1144 | 4592 | The debug heap counter counts by thread, so threads that allocate at once no longer slow each other. Behaviour: the heap's peak is exact while one thread allocates between two readings, otherwise within 64 KiB for each thread that does; each allocating thread takes 8 KiB, uncounted, in a debug build | fixed: takes the engine's, nothing to change (no code of the game reads the counter itself: searched `crates/`, `bench/`, `scripts/`, `.github/`, `shuyi.ron` and the `Cargo.toml`s for `alloc_count`, `heap_peak`, `peak_bytes`, `live_bytes`; the Playdate has its own allocator, `crates/playdate/src/pd/allocator.rs`; `cargo shuyi bench` does read the peak, against budgets that stay as they are and CI's `bench` job checks; nothing sets `shuyi_no_heap_count`) |
+| #1140 | 4724 | The texts a release freezes. Behaviour: a new game's `Cargo.toml` has another comment over the engine's crates, and the `shuyi-new-game` and `shuyi-net` skills other words | fixed: nothing to change (the game wasn't made by `shuyi new`; the two skills' new words came with the skill pack) |
+
+Nothing for the game: 3 PRs (#1141, #1145, #1146). They are a ticket's text, the introduction to 0.1.0 on the engine's website, and its pages, comments and own checks that no longer name an unreleased game.
