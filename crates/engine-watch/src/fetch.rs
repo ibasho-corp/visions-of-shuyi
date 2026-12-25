@@ -13,7 +13,8 @@ use std::process::Command;
 use serde_json::Value;
 
 use crate::ledger::{self, Section};
-use crate::{ENGINE_REPO, EnginePr, Gap, Marker, OpenTicket, PrFile, PrMarker, Report};
+use crate::pin::{self, Pin};
+use crate::{ENGINE_REPO, EnginePr, Gap, Marker, OpenTicket, Place, PrFile, PrMarker, Report};
 
 /// The most commits GitHub's compare lists.
 const MAX_COMMITS: u64 = 250;
@@ -48,7 +49,7 @@ fn json(text: &str) -> Result<Value, String> {
 }
 
 /// A file of the engine at `commit`, as text.
-fn engine_file(path: &str, commit: &str) -> Result<String, String> {
+pub fn engine_file(path: &str, commit: &str) -> Result<String, String> {
     gh(&[
         "api",
         &format!("repos/{ENGINE_REPO}/contents/{path}?ref={commit}"),
@@ -73,7 +74,7 @@ fn engine_pr(number: u32, merge_sha: &str) -> Result<EnginePr, String> {
         "--repo",
         ENGINE_REPO,
         "--json",
-        "title,body,mergedAt,labels",
+        "title,body,labels",
     ])?)?;
     let text = |key: &str| view[key].as_str().unwrap_or_default().to_owned();
     let labels = view["labels"]
@@ -110,7 +111,6 @@ fn engine_pr(number: u32, merge_sha: &str) -> Result<EnginePr, String> {
     Ok(EnginePr {
         number,
         title,
-        merged_at: text("mergedAt"),
         merge_sha: merge_sha.to_owned(),
         tickets,
         body: text("body"),
@@ -162,17 +162,67 @@ fn numbered_commits(from: &str, to: &str) -> Result<Numbered, String> {
     Ok((numbered, notes))
 }
 
-/// The engine commits between `pin` and its `main`, with their PRs.
-pub fn gap(pin: &str) -> Result<Gap, String> {
-    let main = gh(&[
-        "api",
-        &format!("repos/{ENGINE_REPO}/commits/main"),
-        "--jq",
-        ".sha",
-    ])?
-    .trim()
-    .to_owned();
-    let (numbered, notes) = numbered_commits(pin, &main)?;
+/// The commit a tag, a branch or a commit of the engine names.
+fn commit_of(git_ref: &str) -> Result<String, String> {
+    let path = format!("repos/{ENGINE_REPO}/commits/{git_ref}");
+    gh(&["api", &path, "--jq", ".sha"]).map(|sha| sha.trim().to_owned())
+}
+
+/// Whether the engine's `to` holds the commit `from`.
+pub fn holds(to: &str, from: &str) -> Result<bool, String> {
+    let path = format!("repos/{ENGINE_REPO}/compare/{from}...{to}");
+    let status = gh(&["api", &path, "--jq", ".status"])?;
+    Ok(["ahead", "identical"].contains(&status.trim()))
+}
+
+/// A crate's file of the crates.io index. `curl`, which every runner and
+/// Windows have, so the watcher needs no HTTP crate.
+fn index(name: &str) -> Result<String, String> {
+    // The index's folders for a name of four letters or more.
+    let url = format!(
+        "https://index.crates.io/{}/{}/{name}",
+        &name[..2],
+        &name[2..4]
+    );
+    let output = Command::new("curl")
+        .args(["-fsSL", "--retry", "4", "--max-time", "60", &url])
+        .output()
+        .map_err(|e| format!("spawn curl: {e}"))?;
+    if !output.status.success() {
+        let said = String::from_utf8_lossy(&output.stderr);
+        return Err(format!("curl {url}: {}", said.trim()));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+/// Where the game is, where the engine is and where a move would go.
+fn place(pin: &Pin) -> Result<Place, String> {
+    let indexes = pin::CRATES
+        .iter()
+        .map(|(name, _)| index(name))
+        .collect::<Result<Vec<_>, _>>()?;
+    let newest = pin::newest_release(&indexes).unwrap_or_default();
+    let (version, held) = match pin {
+        Pin::Release(version) => (Some(version.clone()), false),
+        Pin::Commit { rev, .. } => (None, !newest.is_empty() && holds(&pin::tag(&newest), rev)?),
+    };
+    Ok(Place {
+        pin: commit_of(&pin.git_ref())?,
+        version,
+        main: commit_of("main")?,
+        release: pin::next_release(pin, &newest, held),
+        newest,
+    })
+}
+
+/// The engine commits between the pin and where a move goes, with their PRs.
+pub fn gap(pin: &Pin) -> Result<Gap, String> {
+    let place = place(pin)?;
+    let to = place
+        .release
+        .as_deref()
+        .map_or_else(|| place.main.clone(), pin::tag);
+    let (numbered, notes) = numbered_commits(&place.pin, &to)?;
     let mut prs = Vec::new();
     for chunk in numbered.chunks(AT_ONCE) {
         let fetched: Vec<Result<EnginePr, String>> = std::thread::scope(|scope| {
@@ -192,12 +242,7 @@ pub fn gap(pin: &str) -> Result<Gap, String> {
             prs.push(pr?);
         }
     }
-    Ok(Gap {
-        pin: pin.to_owned(),
-        main,
-        prs,
-        notes,
-    })
+    Ok(Gap { place, prs, notes })
 }
 
 /// Which of the engine PRs `numbers` the report would list under both
@@ -236,7 +281,10 @@ pub fn unrowed_marked(section: &Section) -> Result<Vec<u32>, String> {
         return Ok(Vec::new());
     }
     let rowed = ledger::row_prs(section);
-    let (numbered, _) = numbered_commits(&section.from, &section.to)?;
+    let (numbered, _) = numbered_commits(
+        &ledger::git_ref(&section.from),
+        &ledger::git_ref(&section.to),
+    )?;
     let mut marked = Vec::new();
     for (number, sha) in numbered.iter().filter(|(n, _)| !rowed.contains(n)) {
         if !crate::breaks(&engine_pr(*number, sha)?).is_empty() {
@@ -387,18 +435,18 @@ pub fn ledger(root: &Path) -> Result<Vec<Section>, String> {
     ledger::parse(&text)
 }
 
-/// The pin, from `shuyi-engine.rev`.
-pub fn pin(root: &Path) -> Result<String, String> {
-    let text = fs::read_to_string(root.join("shuyi-engine.rev"))
-        .map_err(|e| format!("shuyi-engine.rev: {e}"))?;
-    Ok(text.trim().to_owned())
+/// The pin, from the root `Cargo.toml`.
+pub fn pin(root: &Path) -> Result<Pin, String> {
+    let text =
+        fs::read_to_string(root.join("Cargo.toml")).map_err(|e| format!("Cargo.toml: {e}"))?;
+    pin::of_manifest(&text).map_err(|problems| problems.join("\n"))
 }
 
 /// Everything the report needs, fetched and sorted. `now` is in seconds
 /// since 1970.
 pub fn watch(root: &Path, now: i64) -> Result<Watch, String> {
     let mut gap = gap(&pin(root)?)?;
-    let (dirs, note) = api_dirs(&gap.main);
+    let (dirs, note) = api_dirs(&gap.place.main);
     gap.notes.extend(note);
     let open = open_tickets(root)?;
     let open_ids = open.iter().map(|t| t.id.clone()).collect();
@@ -455,6 +503,6 @@ mod tests {
                 .all(|m| m.engine_id.len() == 4 && m.path.starts_with("crates/") && m.line > 0)
         );
         assert_ne!(ledger(root()).unwrap(), [] as [crate::ledger::Section; 0]);
-        assert_eq!(pin(root()).unwrap().len(), 40);
+        assert!(pin(root()).is_ok());
     }
 }

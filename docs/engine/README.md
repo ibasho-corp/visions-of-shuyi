@@ -8,16 +8,29 @@ under MIT OR Apache-2.0: [`ibasho-corp/shuyi-engine`](https://github.com/ibasho-
 The engine's code was carved out in this repository's `engine/` folder
 (tickets 1102–1118 and 1154) and moved to the engine's repository with
 its history on 2026-10-19 (ticket 1131). This repository has no engine
-code now: the game depends on the engine's crates by a git revision.
+code now: the game depends on the engine's crates from crates.io, since
+their first release, 0.1.0 (ticket 1766).
 
 ## Working with two repositories
 
-- **The pin.** `shuyi-engine.rev` names the engine commit the game builds
-  with. The same commit is the `rev` of each `shuyi-*` crate in the root
-  `Cargo.toml`'s `[workspace.dependencies]`, and the source of each in
-  `Cargo.lock`. `cargo xtask engine-pin <commit>` moves all three (and
-  with no commit, pins the commit the local checkout is at, once it is
-  on the engine's `main`). CI's `cargo xtask engine-pin --check` fails when they disagree.
+- **The pin** is what the game builds the engine from (ADR-0148):
+  - normally **a release**: each engine crate in the root `Cargo.toml`'s
+    `[workspace.dependencies]` asks for the same exact version, and
+    `Cargo.lock` takes it from crates.io. `cargo xtask engine-pin 0.2.0`
+    moves it;
+  - between two releases, when a ticket needs an engine change that isn't
+    out or a break should be fixed now, **a commit** of the engine's
+    `main`: a `[patch.crates-io]` at the end of `Cargo.toml` takes the
+    crates from git, and `shuyi-engine.rev` names the commit. `cargo xtask
+    engine-pin <commit>` writes both (with no argument, for the commit the
+    local checkout is at). The next release ends them.
+
+  CI's `cargo xtask engine-pin --check` fails when the files disagree.
+- **The report to the engine.** An engine release waits for the game's
+  green `visions-of-shuyi` status on its commit (engine#3551). Each push to
+  `main` sets it on what `main` builds on. For a commit that isn't out yet,
+  `gh workflow run engine-report.yml -f commit=<commit>` runs the game's CI
+  on it, commits nothing and sets the status, green or red.
 - **The skill pack** (ADR-0097, ticket 1192). The engine's skills
   (`shuyi-*`, its `skills/`) are copied into `.claude/skills/` at the
   pin, beside the game's own: `cargo xtask skill-pack` writes the pack
@@ -27,19 +40,18 @@ code now: the game depends on the engine's crates by a git revision.
 - **The engine watcher** (ADR-0096, ticket 1190) moves the pin at a pace
   everyone can see. `.github/workflows/engine-watch.yml` runs when the
   engine's `main` moves (the engine dispatches it, engine#2031) and
-  hourly as a backstop. It lists the engine PRs past the pin
+  hourly, which also sees a release. It lists the engine PRs a move passes
   (`crates/engine-watch`; `cargo xtask engine-pin --report` runs it
   here) and sorts them into *Breaking*, *Unblocks*, *New for games* and
-  *Nothing for the game*. **A move is due** when one of them changes the
-  public API (the engine's `api:` label, engine#2030, or else a `pub`
-  line in a public crate's `src/`, or a `Breaking:` line), unblocks a
+  *Nothing for the game*. **A move is due** when a newer release is on
+  crates.io, or when one of the PRs breaks the public API (a `Breaking:`
+  line, or the engine's `api: breaking` label, engine#2030) or unblocks a
   game ticket (it moves an engine ticket an open game ticket's
   `blocked_by` or an `// engine-friction:` marker names into the
-  engine's `tickets/done/`), or changed engine code more than 48 hours
-  ago. It then keeps one open issue labelled `engine-pin`, which is its
+  engine's `tickets/done/`). It then keeps one open issue labelled `engine-pin`, which is its
   own ticket, worked by the
   [`engine-pin`](../../.claude/skills/engine-pin/SKILL.md) skill: one PR
-  that pins the engine's `main`, fixes the breaks on the game side,
+  that pins the release (or, with none, the engine's `main`), fixes the breaks on the game side,
   decides each *New for games* row (`adopt → NNNN` or `not for the game`)
   and writes the move's section in **the ledger,
   [`pins.md`](pins.md)**. `engine-pin --check` fails when the ledger's
@@ -61,7 +73,8 @@ code now: the game depends on the engine's crates by a git revision.
   game PRs merged since `engine/` existed changed it (29%; 24 of all 332
   merged PRs in those 30 days), so the engine's API is still moving and
   one working copy should edit both sides (ADR-0063 §8):
-  - `cargo xtask engine` clones the engine at the pin into `shuyi-engine/`
+  - `cargo xtask engine` clones the engine at the pin (the release's tag or
+    the commit) into `shuyi-engine/`
     (git-ignored; a checkout that is there already is fetched and left
     where it is) and writes `.cargo/engine-patch.toml`, a `[patch]` that
     `.cargo/config.toml` includes when it exists. The game then builds on

@@ -85,7 +85,9 @@ A ticket of Shuyi Engine's repository is written `engine#NNNN` in
 `blocked_by` (for example `["0302", "engine#2007"]`), the mirror of the
 engine's `game#NNNN`. It is done when it is in the engine's
 `tickets/done/` and the game's pin is at or past the commit that closed it
-(`work-ticket` §1). `cargo xtask ticket-lint` checks only its form (four
+(`work-ticket` §1): the release the game builds on holds that commit, or the
+patch's commit does (ADR-0148). An older ticket's "`shuyi-engine.rev` is at
+or past" means the pin, whether that file is there or not. `cargo xtask ticket-lint` checks only its form (four
 digits) so the gates never need the network; `cargo xtask ticket-lint
 --check-engine` also looks it up, in `shuyi-engine/tickets/` when the local
 checkout is there and on GitHub otherwise. How such tickets come about:
@@ -130,11 +132,11 @@ is its own ticket, worked in one PR with no ticket file.
   **`sonar-fix`** skill
   ([ADR-0071](../docs/adr/0071-sonar-backlog-becomes-batched-github-issues.md)).
 - `engine-pin`: the engine watcher (`.github/workflows/engine-watch.yml`)
-  files it when the engine's `main` has moved past the pin far enough
-  that a move is due (its public API changed, a game ticket is unblocked,
-  or engine code has waited 48 hours). It is worked on an
-  `engine-pin/<8 hex>` branch with the **`engine-pin`** skill
-  ([ADR-0096](../docs/adr/0096-a-watcher-on-the-engines-main-moves-the-pin-when-its-public-api-changes.md)).
+  files it when a move is due (a newer release is on crates.io, or an
+  engine PR past the pin breaks the public API or unblocks a game ticket).
+  It is worked on an `engine-pin/<version or 8 hex>` branch with the **`engine-pin`** skill
+  ([ADR-0096](../docs/adr/0096-a-watcher-on-the-engines-main-moves-the-pin-when-its-public-api-changes.md),
+  [ADR-0148](../docs/adr/0148-the-game-builds-on-the-engines-releases-and-on-a-commit-only-between-two.md)).
   So no ticket is written only to move the pin.
 
 ## Nick input legend

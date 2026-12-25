@@ -1,17 +1,18 @@
 name: Engine watch
 
 # Watches Shuyi Engine's `main` and files the one open issue labelled
-# `engine-pin` when a pin move is due: an engine PR past the pin changed the
-# public API, unblocks a game ticket, or changed engine code more than 48
-# hours ago (ADR-0096, ticket 1190). The `engine-pin` skill works the issue.
+# `engine-pin` when a pin move is due: a newer release of the engine is on
+# crates.io, or an engine PR past the pin breaks the public API or unblocks a
+# game ticket (ADR-0096, ADR-0148). The `engine-pin` skill works the issue.
 #
 # The engine starts this on every push to its `main` (engine#2031), passing
 # `engine_sha`, with a token that can only run workflows here. The hourly
-# schedule is the backstop for a dispatch that never came. From the Actions
+# schedule sees a release, and is the backstop for a dispatch that never
+# came. From the Actions
 # tab it is a dry run unless `dry_run` is unticked.
 #
-# Stage 1 asks GitHub, with no checkout and no Rust, whether anything moved
-# since the issue's marker (or the pin, with no issue open), and stops if
+# Stage 1 asks GitHub and the crates.io index, with no checkout and no Rust,
+# whether anything moved since the issue's marker (or the pin, with no issue open), and stops if
 # not. Stage 2 builds `trpg-engine-watch`, which needs neither the engine
 # nor macroquad, and syncs the issue.
 on:
@@ -55,7 +56,7 @@ jobs:
       # (ticket 1254).
       pull-requests: read
     steps:
-      - name: Has the engine's main moved?
+      - name: Has the engine moved?
         id: check
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -75,8 +76,22 @@ jobs:
           fi
           read -r main main_date < <(gh api repos/ibasho-corp/shuyi-engine/commits/main \
             --jq '.sha + " " + .commit.committer.date')
-          pin=$(gh api "repos/$GH_REPO/contents/shuyi-engine.rev" \
-            -H "Accept: application/vnd.github.raw" | tr -d '[:space:]')
+          # What the game builds on: a patch's commit, or a release and its
+          # tag's commit (`cargo xtask engine-pin` writes the lines).
+          manifest=$(gh api "repos/$GH_REPO/contents/Cargo.toml" -H "Accept: application/vnd.github.raw")
+          version=$(sed -nE 's/^shuyi = \{ version = "=([0-9.]+)".*/\1/p' <<<"$manifest")
+          pin=$(sed -nE 's/^shuyi = \{ git = .*rev = "([0-9a-f]{40})".*/\1/p' <<<"$manifest")
+          if [ -z "$pin" ]; then
+            pin=$(gh api "repos/ibasho-corp/shuyi-engine/commits/v$version" --jq .sha)
+            seen_release=$version
+          else
+            # Whether a release holds the patch's commit is stage 2's to say.
+            seen_release=
+          fi
+          # The newest release, neither yanked nor a pre-release.
+          release=$(curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors https://index.crates.io/sh/uy/shuyi \
+            | jq -rs '[.[] | select(.yanked | not) | .vers | select(test("^[0-9]+[.][0-9]+[.][0-9]+$"))]
+                | sort_by(split(".") | map(tonumber)) | last')
           # The newest engine-pin issue, open or closed: its marker says what
           # the last run saw, and whether a dispatch ever reached here.
           newest() { gh issue list --label engine-pin --state all --limit 1 --json number,state,body --jq "$1"; }
@@ -90,7 +105,7 @@ jobs:
           if [ "$trigger" = dispatch ]; then seen=true; dispatched=$main; fi
           [ "$seen" = true ] || seen=false
           if [ -n "$issue" ]; then
-            seen_main=$(field main); seen_pin=$(field pin)
+            seen_main=$(field main); seen_pin=$(field pin); seen_release=$(field release)
           else
             seen_main=$pin; seen_pin=$pin
           fi
@@ -107,9 +122,9 @@ jobs:
           if [ -n "$issue" ] && grep -q "dispatch didn't reach the game" <<<"$body"; then had_missed=true; fi
           go=true
           if [ "$trigger" != manual ] && [ "$main" = "$seen_main" ] && [ "$pin" = "$seen_pin" ] \
-            && [ "$missed" = "$had_missed" ]; then
+            && [ "$release" = "$seen_release" ] && [ "$missed" = "$had_missed" ]; then
             go=false
-            echo "Nothing moved: the engine's main is $main and the pin $pin, as the last run saw."
+            echo "Nothing moved: the engine's main is $main, its newest release $release and the pin $pin, as the last run saw."
           fi
           {
             echo "go=$go"; echo "trigger=$trigger"; echo "apply=$apply"; echo "issue=$issue"
@@ -163,7 +178,7 @@ jobs:
           {
             echo "## Engine watch"
             echo
-            echo "$behind engine PRs past the pin; move due: ${due:-no}."
+            echo "$behind engine PRs in the next move; move due: ${due:-no}."
             echo
             if [ -n "$title" ]; then echo "### $title"; echo; cat "$RUNNER_TEMP/body.md"; fi
           } >> "$GITHUB_STEP_SUMMARY"
@@ -173,15 +188,9 @@ jobs:
             cat "$RUNNER_TEMP/body.md"
             exit 0
           fi
-          if [ "$behind" = 0 ]; then
-            if [ -n "$ISSUE" ]; then
-              gh issue close "$ISSUE" --comment "The pin is at the engine's main: nothing to move."
-            fi
-            exit 0
-          fi
           if [ -z "$due" ]; then
             if [ -n "$ISSUE" ]; then
-              gh issue close "$ISSUE" --comment "No move is due any more: the pin passed the engine PRs that made one due. The rest wait for the next."
+              gh issue close "$ISSUE" --comment "No move is due any more: the game is past what made one due. $behind engine PRs wait for the next."
             fi
             exit 0
           fi

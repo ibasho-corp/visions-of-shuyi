@@ -226,8 +226,8 @@ changes.
 The parts that aren't about this game (drawing, input, audio, screens,
 cinematics, the turn-based grid kit, the bots and the testing tools) are
 [**Shuyi Engine**](https://github.com/ibasho-corp/shuyi-engine), open source
-under MIT or Apache-2.0. The game pins one of its commits
-(`shuyi-engine.rev`); [`docs/engine/`](docs/engine/README.md) says how the
+under MIT or Apache-2.0. The game builds on one of its releases from
+crates.io, or on one commit between two; [`docs/engine/`](docs/engine/README.md) says how the
 two work together.
 
 | Where | What |

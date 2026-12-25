@@ -38,7 +38,9 @@ discipline here is the whole quality system.
   ```bash
   gh api repos/ibasho-corp/shuyi-engine/contents/tickets/done --jq '.[].name' | grep '^NNNN-'
   gh api "repos/ibasho-corp/shuyi-engine/commits?path=tickets/done/<that file>" --jq '.[-1].sha'
-  gh api "repos/ibasho-corp/shuyi-engine/compare/<that sha>...$(cat shuyi-engine.rev)" --jq .status
+  # The pin: the patch's commit, or the release's tag (ADR-0148).
+  pin=$(cat shuyi-engine.rev 2> /dev/null || sed -nE 's/^shuyi = .*"=([0-9.]+)".*/v\1/p' Cargo.toml)
+  gh api "repos/ibasho-corp/shuyi-engine/compare/<that sha>...$pin" --jq .status
   ```
 
   `ahead` or `identical`: the pin has it. `behind` or `diverged`: the

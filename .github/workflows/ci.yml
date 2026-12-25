@@ -7,6 +7,18 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
+  # engine-report.yml: `main` on an engine commit no release has (ADR-0148).
+  # `engine` is empty on a pull request and a push.
+  workflow_call:
+    inputs:
+      engine:
+        description: "The engine commit to build the game on, 40 hex digits; it saves no cache"
+        type: string
+        default: ""
+    secrets:
+      PRIVATE_ASSETS_KEY:
+        description: "The private repository's read-only deploy key"
+        required: true
 
 permissions:
   contents: read
@@ -15,8 +27,8 @@ concurrency:
   # A push to main is never cancelled: each push diffs only its own commits
   # (ticket 0174), so a cancelled run's change would go unchecked. Keyed by
   # the commit on push, as playtest.yml is (ticket 0515). A PR's newer commit
-  # supersedes its older one.
-  group: ci-${{ github.event_name == 'push' && github.sha || github.ref }}
+  # supersedes its older one. A run on an engine commit is its own.
+  group: ci-${{ inputs.engine || (github.event_name == 'push' && github.sha) || github.ref }}
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
@@ -32,6 +44,8 @@ env:
   # (ticket 0150). `proptest-explore.yml` tries random seeds on main and
   # files an issue with the case it finds.
   PROPTEST_RNG_SEED: "150"
+  # The rust-toolchain action builds the game on it when it isn't empty.
+  ENGINE_COMMIT: ${{ inputs.engine }}
 
 jobs:
   changes:
@@ -60,7 +74,7 @@ jobs:
         with:
           # Restore only, except on main: a pull request's caches evicted
           # main's, past the 10 GB cap (ticket 0174).
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && !inputs.engine }}
       - run: cargo fmt --all --check
 
   clippy:
@@ -88,7 +102,7 @@ jobs:
         with:
           # Restore only, except on main: a pull request's caches evicted
           # main's, past the 10 GB cap (ticket 0174).
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && !inputs.engine }}
           cache-targets: false
       - name: Install macroquad system libraries
         run: |
@@ -200,7 +214,7 @@ jobs:
   deps-cache:
     name: deps-cache
     needs: changes
-    if: github.event_name == 'push' || needs.changes.outputs.workflows == 'true'
+    if: ${{ !inputs.engine && (github.event_name == 'push' || needs.changes.outputs.workflows == 'true') }}
     strategy:
       fail-fast: false
       matrix:
@@ -231,7 +245,7 @@ jobs:
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: deps-${{ matrix.deps }}
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && !inputs.engine }}
       - name: Install macroquad system libraries
         if: steps.cache.outputs.cache-hit != 'true' && matrix.os == 'ubuntu-latest'
         run: |
@@ -297,7 +311,7 @@ jobs:
         with:
           # Restore only, except on main: a pull request's caches evicted
           # main's, past the 10 GB cap (ticket 0174).
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && !inputs.engine }}
           cache-targets: false
       - name: Install macroquad system libraries
         run: |
@@ -334,7 +348,7 @@ jobs:
         with:
           # Restore only, except on main: a pull request's caches evicted
           # main's, past the 10 GB cap (ticket 0174).
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && !inputs.engine }}
           cache-targets: false
       # No artifact of it: it embeds the private content, and a public
       # repository's artifacts can be downloaded by anyone (ADR-0117).
@@ -372,7 +386,7 @@ jobs:
         with:
           # Restore only, except on main: a pull request's caches evicted
           # main's, past the 10 GB cap (ticket 0174).
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && !inputs.engine }}
           cache-targets: false
       - run: cargo build -p trpg-core --no-default-features --target thumbv7em-none-eabihf --locked
       - run: cargo build -p trpg-content --no-default-features --target thumbv7em-none-eabihf --locked
@@ -415,7 +429,7 @@ jobs:
         with:
           # Restore only, except on main: a pull request's caches evicted
           # main's, past the 10 GB cap (ticket 0174).
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && !inputs.engine }}
           cache-targets: false
       # The ARM compiler's packages come from the Actions cache (ticket
       # 0192): the Ubuntu mirror a runner draws sometimes trickles, and
@@ -522,7 +536,7 @@ jobs:
         with:
           # Restore only, except on main: a pull request's caches evicted
           # main's, past the 10 GB cap (ticket 0174).
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && !inputs.engine }}
           cache-targets: false
       - name: Install macroquad system libraries
         run: |
@@ -536,7 +550,7 @@ jobs:
   sonar:
     name: sonar
     needs: [clippy, test]
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ !github.event.pull_request.draft && !inputs.engine }}
     runs-on: ubuntu-latest
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -561,9 +575,11 @@ jobs:
   # gated on `needs.changes`; ADR-0014) rather than being skipped on
   # docs-only PRs, which is exactly the case it needs to check. Only xtask's
   # own checks: xtask builds without the game in seconds (ADR-0129); the
-  # checks that run the game's tool program are `shuyi-checks` below.
+  # checks that run the game's tool program are `shuyi-checks` below. Not on
+  # a run with an engine commit: main's own run checked the same files.
   tickets:
     name: tickets
+    if: ${{ !inputs.engine }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -600,7 +616,7 @@ jobs:
         with:
           # Restore only, except on main: a pull request's caches evicted
           # main's, past the 10 GB cap (ticket 0174).
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && !inputs.engine }}
           cache-targets: false
       # A warning on a PR past about 3,000 changed lines; never a failure,
       # and only the number on an engine-pin/ or sonar/ PR (ADR-0101).
@@ -655,9 +671,9 @@ jobs:
       # read from the content checked out above (ADR-0118).
       - name: Check that no public file shows the content
         run: cargo xtask check-leaks
-      # The engine's pinned commit is the same in shuyi-engine.rev,
-      # Cargo.toml and Cargo.lock, and the lock isn't the local checkout's
-      # (ADR-0063 §8, ticket 1131).
+      # Cargo.toml and Cargo.lock build on one release of the engine, or on
+      # the one commit shuyi-engine.rev names, and the lock isn't the local
+      # checkout's (ADR-0148, ticket 1131).
       - name: Check the engine's pin
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -697,15 +713,17 @@ jobs:
         with:
           # Restore only, except on main: a pull request's caches evicted
           # main's, past the 10 GB cap (ticket 0174).
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && !inputs.engine }}
           cache-targets: false
       # No key hard-coded in game code or player text (keyboard-input skill).
       - name: Check for hard-coded keys
         run: cargo shuyi check-keys
       # .claude/skills/shuyi-* is the pinned engine's skill pack (ADR-0097),
       # which trpg-tools embeds with the engine's tools: xtask runs it there
-      # (ADR-0129).
+      # (ADR-0129). A run with an engine commit has main's copy: the pack is
+      # the pin move's to take.
       - name: Check the engine's skill pack
+        if: ${{ !inputs.engine }}
         run: cargo xtask skill-pack --check
       # Every skill in .claude/skills keeps the engine's skill rules (ADR-0097).
       - name: Check the skills
@@ -762,7 +780,7 @@ jobs:
         with:
           # Restore only, except on main: a pull request's caches evicted
           # main's, past the 10 GB cap (ticket 0174).
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && !inputs.engine }}
           key: export
       - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
@@ -795,7 +813,8 @@ jobs:
   bench:
     name: bench
     needs: [changes, export]
-    if: needs.changes.outputs.code == 'true'
+    # Not in `ci-result`, so an engine commit isn't judged by it.
+    if: ${{ !inputs.engine && needs.changes.outputs.code == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -897,61 +916,36 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/ci-result.sh
 
-  # Tells the engine whether the game is green at the engine commit it pins
-  # (ticket 1426): a commit status on that commit, red runs included. The
-  # context `visions-of-shuyi` is the one the engine's release check reads
-  # (`cargo xtask game-green`, engine#3551:
-  # https://github.com/ibasho-corp/shuyi-engine/blob/main/tickets/open/3551-a-release-waits-for-the-games-green-report.md);
-  # rename it on both sides or not at all. Only a push to main: a PR's pin
-  # may never merge. The token is ENGINE_STATUS_TOKEN, a fine-grained token
-  # with only Commit statuses: write on ibasho-corp/shuyi-engine, a secret of the
-  # `engine-status` environment, which only main may deploy to.
+  # Tells the engine whether the game is green on what `main` builds on, a
+  # release or a commit (tickets 1426 and 1766): the commit status
+  # `visions-of-shuyi`, red runs included (scripts/engine-status.sh, which
+  # engine-report.yml runs too, for a commit it was started with). Only a
+  # push to main: a PR's pin may never merge. The token is
+  # ENGINE_STATUS_TOKEN, a fine-grained token with only Commit statuses:
+  # write on ibasho-corp/shuyi-engine, a secret of the `engine-status`
+  # environment, which only main may deploy to.
   engine-status:
     name: engine-status
     needs: [ci-result]
     if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: engine-status
-    permissions: {}
+    permissions:
+      contents: read
     steps:
-      # Everything goes in through env, never into the script itself. A
-      # failure to report is a warning, never a red main.
-      - name: Set the status on the pinned engine commit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /Cargo.toml
+            /scripts/engine-status.sh
+          sparse-checkout-cone-mode: false
+      # A failure to report is a warning, never a red main.
+      - name: Set the status on the engine commit
         env:
           STATUS_TOKEN: ${{ secrets.ENGINE_STATUS_TOKEN }}
-          READ_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
           RESULT: ${{ needs.ci-result.result }}
-          REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          if [ -z "$STATUS_TOKEN" ]; then
-            echo "::notice::No ENGINE_STATUS_TOKEN in the engine-status environment; the engine is not told (ticket 1426's setup)."
-            exit 0
-          fi
-          if ! pin=$(GH_TOKEN="$READ_TOKEN" gh api -H "Accept: application/vnd.github.raw" \
-              "repos/$REPO/contents/shuyi-engine.rev?ref=$SHA" 2>&1); then
-            echo "::warning::Could not read shuyi-engine.rev at $SHA: $(printf '%s' "$pin" | tr '\n' ' ')"
-            exit 0
-          fi
-          pin=$(printf '%s' "$pin" | tr -d '[:space:]')
-          if ! printf '%s' "$pin" | grep -Eq '^[0-9a-f]{40}$'; then
-            echo "::warning::shuyi-engine.rev at $SHA is not a full commit: $pin"
-            exit 0
-          fi
-          if [ "$RESULT" = "success" ]; then
-            state=success
-            words="green"
-          else
-            state=failure
-            words="red (ci-result: $RESULT)"
-          fi
-          description="visions-of-shuyi ${SHA:0:12} on main is $words at this pin"
-          if out=$(GH_TOKEN="$STATUS_TOKEN" gh api --method POST \
-              "repos/ibasho-corp/shuyi-engine/statuses/$pin" \
-              -f state="$state" -f context=visions-of-shuyi \
-              -f target_url="$RUN_URL" -f description="$description" 2>&1); then
-            echo "Set visions-of-shuyi: $state on ibasho-corp/shuyi-engine@$pin ($description)"
-          else
-            echo "::warning::Could not set the status on ibasho-corp/shuyi-engine@$pin: $(printf '%s' "$out" | tr '\n' ' '). If the token expired, make a new one as ticket 1426's setup says and replace the secret in the engine-status environment."
-          fi
+        run: bash scripts/engine-status.sh

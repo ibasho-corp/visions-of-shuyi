@@ -6,7 +6,10 @@
   how that fits. **Code moved on 2026-10-19** (1131): the game pins the
   engine by revision (`shuyi-engine.rev`, `cargo xtask engine-pin`), with
   the local checkout of §8 (`cargo xtask engine`); §4's gate retired, as
-  the boundary is the repository wall now.
+  the boundary is the repository wall now. **§8 amended by
+  [ADR-0148](0148-the-game-builds-on-the-engines-releases-and-on-a-commit-only-between-two.md)**
+  (1766): the game builds on the engine's releases, and on a revision only
+  between two.
 - **Date:** 2026-10-14
 - **Related tickets:** 1101 (the study), 0059 (license, name, going
   public), 0060 (free movement in the game), 1102 (the boundary gate),

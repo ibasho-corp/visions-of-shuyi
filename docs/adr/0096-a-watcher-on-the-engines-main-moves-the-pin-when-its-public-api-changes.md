@@ -1,6 +1,8 @@
 # ADR-0096: A watcher on the engine's `main` files a pin move when it is due, and each move reviews what the engine gives
 
-- **Status:** Accepted
+- **Status:** Accepted; §1, §2 and §6 amended by
+  [ADR-0148](0148-the-game-builds-on-the-engines-releases-and-on-a-commit-only-between-two.md)
+  (1766): the pin is a release or a commit, and other things make a move due
 - **Date:** 2026-10-25
 - **Related tickets:** 1190 (this), 1177, 1188 and 1189 (the last pin
   tickets), engine#2030 (the `api:` label), engine#2031 (the dispatch on

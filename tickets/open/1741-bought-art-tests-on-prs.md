@@ -68,7 +68,7 @@ None.
    one arm sets `content=true` and appends the path to `content_paths` for:
 
    ```text
-   assets-private.rev|assets-private.d/*|THIRD_PARTY_ASSETS.md|assets/*|assets-test/*|crates/content/*|shuyi.ron|shuyi-engine.rev|Cargo.lock
+   assets-private.rev|assets-private.d/*|THIRD_PARTY_ASSETS.md|assets/*|assets-test/*|crates/content/*|shuyi.ron|Cargo.lock
    ```
 
    (`*` crosses `/` in a shell `case`.) Keep the literal words

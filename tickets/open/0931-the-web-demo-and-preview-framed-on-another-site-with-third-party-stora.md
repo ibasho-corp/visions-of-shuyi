@@ -126,8 +126,8 @@ the notes say which name was checked.
 1. Read 1266's completion notes (`tickets/done/1266-...md`). Then
    read the test `a_storage_that_refuses_everything_still_plays_and_says_why_it_cant_save`
    (`crates/ui/tests/it/save.rs`), and the engine's
-   `crates/app/src/storage/local_storage.rs` (in Shuyi Engine at the pin
-   `shuyi-engine.rev`, not in this repository; it answers `BLOCKED = -2`
+   `crates/app/src/storage/local_storage.rs` (in Shuyi Engine at the pin,
+   not in this repository; it answers `BLOCKED = -2`
    when the browser refuses storage).
 2. Make the two web builds, the framing page and two static servers (one
    per site).

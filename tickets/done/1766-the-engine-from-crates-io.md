@@ -5,10 +5,10 @@ type: infra
 milestone: "Engine: carve"
 model: opus-5.5 / gpt-6.1-sol
 effort: high
-status: todo
+status: done
 blocked_by: []
 nick_input: none
-completed:
+completed: 2026-12-25
 ---
 
 # 1766 — The game builds on the engine's released versions
@@ -140,24 +140,24 @@ versions after it.
 
 ## Acceptance criteria
 
-- [ ] `Cargo.toml` names the eight engine crates at one exact version, and
+- [x] `Cargo.toml` names the eight engine crates at one exact version, and
       every engine package in `Cargo.lock` comes from crates.io.
-- [ ] The desktop, web and Playdate builds pass, and no snapshot or record
+- [x] The desktop, web and Playdate builds pass, and no snapshot or record
       changes.
-- [ ] `cargo xtask engine-pin --check` passes on versions and on a patch,
+- [x] `cargo xtask engine-pin --check` passes on versions and on a patch,
       and fails on two versions, on a patch that misses a crate, on a lock
       that names a checkout, and on `shuyi-engine.rev` with no patch.
-- [ ] `engine-pin <commit>` works for a commit whose workspace version isn't
+- [x] `engine-pin <commit>` works for a commit whose workspace version isn't
       the game's (a test, with a fake manifest).
-- [ ] The workflow, run by hand on a commit of the engine's `main` that isn't
+- [ ] (Left to 1767, see the notes.) The workflow, run by hand on a commit of the engine's `main` that isn't
       released, sets `visions-of-shuyi` there, and the engine's `cargo xtask
       game-green <commit>` reads the game's part as green (the run linked).
-- [ ] The watcher's dry run names a newer release as a reason to move, and
+- [x] The watcher's dry run names a newer release as a reason to move, and
       still names an engine PR that breaks the API.
-- [ ] No skill or page says that the game can only build on a git revision.
-- [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md
+- [x] No skill or page says that the game can only build on a git revision.
+- [x] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md
       rule 11), or the ticket changes no game system. (It changes none.)
-- [ ] All gates in the `run-gates` skill pass.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -169,5 +169,31 @@ versions after it.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+The game builds on Shuyi Engine 0.1.0 from crates.io, the code it had at
+`b8ca28e8`: `cargo tree` differs in the engine crates' source alone, and no
+snapshot or record changed. How it works now is ADR-0148, and
+`docs/engine/README.md` for using it.
+
+- **Left to 1767:** the report's status on the engine and `game-green`
+  reading it. GitHub starts a workflow by hand only when `main` has its
+  file, and the `engine-status` environment lets only `main` in. A branch
+  with a temporary `push` trigger ran the rest on the engine's unreleased
+  `9cf83846` (linked in the PR). 1767 goes before the engine's next release,
+  which waits for this report.
+- **The watcher's dry run:** from the pin of 2026-12-19 (`702605f1`) it says
+  "0.1.0 is out; #1061 breaks the public API" and names an unblocked marker.
+  The workflow's own dry run passed on a runner.
+- **What makes a move due** is now a release, a break or an unblocked ticket,
+  as the Scope says. A public API that only grew, and 48 hours of waiting, no
+  longer do (ADR-0148 §6).
+- **Size:** about twice the estimate, and past the 2,000 lines at which the
+  ticket asked for a split. The report builds on `engine-pin <commit>`
+  writing a patch, so landing it first meant writing it for the old
+  revisions, then again. It stayed one PR.
+- **Open tickets edited:** 0053, 0141, 0147, 0148, 0776, 0931, 1224, 1255,
+  1425, 1483, 1604, 1741. 1637 and 1644 needed nothing. The others that ask
+  for "`shuyi-engine.rev` at or past a commit" are covered by a line in
+  `tickets/README.md`.
+- **Follow-up:** 1767.
+
+GDD: no system change.

@@ -234,8 +234,10 @@ mod tests {
     fn the_real_repo_has_the_pinned_engine_s_pack() {
         let root = crate::repo_root();
         // With the local checkout on (`cargo xtask engine`, which writes
-        // xtask's `engine::PATCH_FILE`), this embeds the checkout's pack.
-        if root.join(".cargo/engine-patch.toml").exists() {
+        // xtask's `engine::PATCH_FILE`), this embeds the checkout's pack; in
+        // a CI run on another engine commit (engine-report.yml), that one's.
+        let other_commit = std::env::var_os("ENGINE_COMMIT").is_some_and(|c| !c.is_empty());
+        if other_commit || root.join(".cargo/engine-patch.toml").exists() {
             return;
         }
         assert_eq!(problems(&root, &Pack::embedded()), Vec::<String>::new());

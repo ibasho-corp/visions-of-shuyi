@@ -3,8 +3,8 @@ use std::collections::HashSet;
 use super::*;
 use crate::ledger;
 
-const HOUR: i64 = 3600;
-const MERGED: &str = "2026-10-23T20:23:14Z";
+/// When the reports are made.
+const NOW: &str = "2026-10-23T20:23:14Z";
 
 fn file(path: &str, diff: &str) -> PrFile {
     PrFile {
@@ -17,7 +17,6 @@ fn pr(number: u32, title: &str, files: Vec<PrFile>) -> EnginePr {
     EnginePr {
         number,
         title: title.to_owned(),
-        merged_at: MERGED.to_owned(),
         merge_sha: format!("{number:040}"),
         tickets: ticket_ids(title),
         files,
@@ -34,14 +33,19 @@ fn dirs() -> Vec<String> {
     fallback_api_dirs()
 }
 
-fn merged() -> i64 {
-    epoch_seconds(MERGED).unwrap()
+fn now() -> i64 {
+    epoch_seconds(NOW).unwrap()
 }
 
 fn gap(prs: Vec<EnginePr>) -> Gap {
     Gap {
-        pin: "3f2256d46ac066ee4656489d6d63d007990eb8be".to_owned(),
-        main: "6e7f71fd10e6ef49bc0c6f0f2250a9527c29a1e8".to_owned(),
+        place: Place {
+            pin: "3f2256d46ac066ee4656489d6d63d007990eb8be".to_owned(),
+            version: Some("0.1.0".to_owned()),
+            main: "6e7f71fd10e6ef49bc0c6f0f2250a9527c29a1e8".to_owned(),
+            newest: "0.1.0".to_owned(),
+            release: None,
+        },
         prs,
         notes: Vec::new(),
     }
@@ -206,7 +210,7 @@ fn the_api_label_wins_over_the_patch() {
         &dirs(),
         &[],
         &[],
-        merged(),
+        now(),
     );
     assert_eq!(
         kinds(&report),
@@ -215,7 +219,7 @@ fn the_api_label_wins_over_the_patch() {
             vec![Kind::Breaking(vec!["the `api: breaking` label".to_owned()])]
         )]
     );
-    assert_eq!(report.due, Some(Why::PublicApi(2)));
+    assert_eq!(report.due, [Why::Breaks(2)]);
 }
 
 #[test]
@@ -281,7 +285,7 @@ fn breaking_lines_are_listed_once_across_the_body_and_the_notes() {
 fn a_breaking_pr_that_also_adds_and_unblocks_is_in_breaking_and_new_for_games() {
     let mut pr = finishes_2131(vec![api_change()]);
     pr.body = "Breaking: shuyi-core: threat moved\n".to_owned();
-    let report = classify(gap(vec![pr]), &dirs(), &open_1180(), &[], merged());
+    let report = classify(gap(vec![pr]), &dirs(), &open_1180(), &[], now());
     assert_eq!(
         kinds(&report),
         [(
@@ -342,7 +346,7 @@ fn a_pr_that_doesn_t_break_goes_in_the_first_other_section_that_fits() {
         ),
         pr(79, "[2012] The pinned Rust", vec![internal_change()]),
     ];
-    let report = classify(gap(prs), &dirs(), &open_1180(), &[], merged());
+    let report = classify(gap(prs), &dirs(), &open_1180(), &[], now());
     assert_eq!(
         kinds(&report),
         [
@@ -363,9 +367,9 @@ fn only_a_ticket_moved_to_done_unblocks() {
         "Ticket 2131: Threat areas",
         vec![file("tickets/open/2131-threat-areas.md", "+")],
     );
-    let report = classify(gap(vec![filed]), &dirs(), &open_1180(), &[], merged());
+    let report = classify(gap(vec![filed]), &dirs(), &open_1180(), &[], now());
     assert_eq!(kinds(&report), [(94, vec![Kind::Nothing])]);
-    assert_eq!(report.due, None);
+    assert_eq!(report.due, []);
     // A friction marker waits as a ticket does.
     let report = classify(
         gap(vec![finishes_2131(vec![])]),
@@ -375,70 +379,106 @@ fn only_a_ticket_moved_to_done_unblocks() {
             marker("crates/ui/src/a.rs", 3, "2131"),
             marker("crates/ui/src/b.rs", 9, "2131"),
         ],
-        merged(),
+        now(),
     );
     let marker = "the `engine-friction: engine#2131` marker".to_owned();
     assert_eq!(
         kinds(&report),
         [(102, vec![Kind::Unblocks(vec![marker.clone()])])]
     );
-    assert_eq!(report.due, Some(Why::Unblocks(marker)));
+    assert_eq!(report.due, [Why::Unblocks(marker)]);
+}
+
+/// The gap with a newer release to move to.
+fn released(mut gap: Gap, version: &str) -> Gap {
+    gap.place.newest = version.to_owned();
+    gap.place.release = Some(version.to_owned());
+    gap
+}
+
+/// A PR that breaks the API, by its `Breaking:` line.
+fn breaks_88() -> EnginePr {
+    let mut breaking = pr(88, "[2013] Public types", vec![internal_change()]);
+    breaking.body = "Breaking: shuyi-ui: BoxPlace".to_owned();
+    breaking
 }
 
 #[test]
-fn a_move_is_due_for_an_api_change_an_unblock_or_code_that_waited() {
-    let due = |prs: Vec<EnginePr>, open: &[OpenTicket], now: i64| {
-        classify(gap(prs), &dirs(), open, &[], now).due
-    };
+fn a_move_is_due_for_a_release_a_break_or_an_unblock() {
+    let due = |gap: Gap, open: &[OpenTicket]| classify(gap, &dirs(), open, &[], now()).due;
     let api = pr(78, "[2511] A prelude", vec![api_change()]);
     let internal = pr(79, "[2012] The pinned Rust", vec![internal_change()]);
-    let tickets_only = pr(
-        75,
-        "Tickets 2741-2768: x",
-        vec![file("tickets/open/2741-x.md", "+")],
-    );
-    let soon = merged() + 47 * HOUR;
-    let later = merged() + 49 * HOUR;
+    // What only adds, or changes the inside, waits for the release.
+    let added = labelled(api.clone(), "api: added");
+    assert_eq!(due(gap(vec![api, added, internal.clone()]), &[]), []);
+    // A change of behaviour alone isn't a break.
+    let mut behaves = internal.clone();
+    behaves.body = "Behaviour: shuyi-ui: a default".to_owned();
+    assert_eq!(due(gap(vec![behaves]), &[]), []);
+    let label = labelled(pr(90, "[2024] x", vec![]), "api: breaking");
+    assert_eq!(due(gap(vec![label]), &[]), [Why::Breaks(90)]);
     assert_eq!(
-        due(vec![internal.clone(), api], &[], soon),
-        Some(Why::PublicApi(78))
+        due(gap(vec![internal, finishes_2131(vec![])]), &open_1180()),
+        [Why::Unblocks("1180".to_owned())]
     );
+    // A release is a reason with no PR past the pin: a patch's own commit
+    // came out.
     assert_eq!(
-        due(
-            vec![internal.clone(), finishes_2131(vec![])],
-            &open_1180(),
-            soon
-        ),
-        Some(Why::Unblocks("1180".to_owned()))
+        due(released(gap(vec![]), "0.2.0"), &[]),
+        [Why::Release("0.2.0".to_owned())]
     );
-    assert_eq!(due(vec![internal.clone()], &[], soon), None);
-    // More than 48 hours: exactly 48 isn't yet.
-    assert_eq!(due(vec![internal.clone()], &[], merged() + 48 * HOUR), None);
-    assert_eq!(
-        due(vec![internal], &[], later),
-        Some(Why::Waited("2026-10-23".to_owned()))
-    );
-    assert_eq!(
-        due(vec![tickets_only.clone()], &[], merged() + 100 * HOUR),
-        None
-    );
-    let mut docs = tickets_only;
-    docs.files = vec![
-        file("docs/adr/0039-x.md", "+pub fn"),
-        file(".github/workflows/ci.yml", "+"),
-    ];
-    assert_eq!(due(vec![docs], &[], later), None);
 }
 
 #[test]
-fn the_api_reason_comes_before_an_unblock_and_a_wait() {
-    let prs = vec![
-        pr(79, "[2012] The pinned Rust", vec![internal_change()]),
-        finishes_2131(vec![]),
-        pr(78, "[2511] A prelude", vec![api_change()]),
-    ];
-    let report = classify(gap(prs), &dirs(), &open_1180(), &[], merged() + 49 * HOUR);
-    assert_eq!(report.due, Some(Why::PublicApi(78)));
+fn a_move_names_every_reason_once_the_release_first() {
+    let second = labelled(pr(91, "[2025] y", vec![]), "api: breaking");
+    let prs = vec![finishes_2131(vec![]), breaks_88(), second];
+    let report = classify(
+        released(gap(prs), "0.2.0"),
+        &dirs(),
+        &open_1180(),
+        &[],
+        now(),
+    );
+    assert_eq!(
+        report.due,
+        [
+            Why::Release("0.2.0".to_owned()),
+            Why::Breaks(88),
+            Why::Unblocks("1180".to_owned())
+        ]
+    );
+    let (title, body) = render(&report, &[], &HashSet::new(), &run()).unwrap();
+    assert_eq!(
+        title,
+        "Engine pin: 3 engine PRs behind (0.2.0 is out; public API broken in #88; unblocks 1180)"
+    );
+    assert!(body.contains(" release=0.2.0 "), "{body}");
+    assert!(body.contains("The game builds on Shuyi Engine 0.1.0 (`3f2256d4`). Shuyi Engine 0.2.0 is on crates.io, 3 engine PRs ahead; the engine's `main` is [`6e7f71fd`]"), "{body}");
+    assert!(body.contains("**A move is due:** 0.2.0 is out; [#88](https://github.com/ibasho-corp/shuyi-engine/pull/88) breaks the public API; it unblocks 1180."), "{body}");
+    assert!(
+        body.contains("then `cargo xtask engine-pin 0.2.0`\n"),
+        "{body}"
+    );
+}
+
+#[test]
+fn a_release_of_the_patch_s_own_commit_is_a_move_with_no_pr() {
+    let mut at = released(gap(vec![]), "0.2.0");
+    at.place.version = None;
+    let report = classify(at, &dirs(), &[], &[], now());
+    let rendered = render(&report, &[], &HashSet::new(), &run()).unwrap();
+    assert_eq!(rendered.0, "Engine pin: 0 engine PRs behind (0.2.0 is out)");
+    assert!(
+        rendered
+            .1
+            .contains("The game builds on the unreleased engine commit `3f2256d4`, with a patch. "),
+        "{}",
+        rendered.1
+    );
+    let json: serde_json::Value = serde_json::from_str(&json(&report, Some(&rendered))).unwrap();
+    assert_eq!(json["behind"], 0);
+    assert_eq!(json["due"], "0.2.0 is out");
 }
 
 #[test]
@@ -561,7 +601,7 @@ fn run() -> Run {
 
 #[test]
 fn an_empty_gap_renders_no_issue() {
-    let report = classify(gap(vec![]), &dirs(), &[], &[], merged());
+    let report = classify(gap(vec![]), &dirs(), &[], &[], now());
     assert_eq!(render(&report, &[], &HashSet::new(), &run()), None);
     let json: serde_json::Value = serde_json::from_str(&json(&report, None)).unwrap();
     assert_eq!(json["behind"], 0);
@@ -585,14 +625,14 @@ fn the_issue_lists_every_pr_in_its_section() {
         labelled(pr(75, "Tickets 2741-2768: x", vec![]), "api: none"),
         pr(76, "Bump a tool", vec![]),
     ];
-    let report = classify(gap(prs), &dirs(), &open_1180(), &[], merged());
+    let report = classify(gap(prs), &dirs(), &open_1180(), &[], now());
     let (title, body) = render(&report, &[], &HashSet::new(), &run()).unwrap();
     assert_eq!(
         title,
-        "Engine pin: 5 engine PRs behind (public API changed in #88)"
+        "Engine pin: 5 engine PRs behind (public API broken in #88; unblocks 1180)"
     );
     assert!(body.starts_with(
-        "<!-- engine-pin:v1 main=6e7f71fd10e6ef49bc0c6f0f2250a9527c29a1e8 pin=3f2256d46ac066ee4656489d6d63d007990eb8be trigger=dispatch dispatch_seen=true dispatched=6e7f71fd10e6ef49bc0c6f0f2250a9527c29a1e8 -->\n"
+        "<!-- engine-pin:v1 main=6e7f71fd10e6ef49bc0c6f0f2250a9527c29a1e8 pin=3f2256d46ac066ee4656489d6d63d007990eb8be release=0.1.0 trigger=dispatch dispatch_seen=true dispatched=6e7f71fd10e6ef49bc0c6f0f2250a9527c29a1e8 -->\n"
     ));
     let section = |name: &str| {
         let start = body.find(&format!("### {name}\n")).unwrap();
@@ -616,7 +656,7 @@ fn the_issue_lists_every_pr_in_its_section() {
 fn a_pr_that_breaks_and_adds_is_listed_in_both_sections() {
     let mut both = pr(152, "[2111] Stamped records", vec![api_change()]);
     both.body = "Breaking: shuyi-core: Record gains a stamp\n".to_owned();
-    let report = classify(gap(vec![both]), &dirs(), &[], &[], merged());
+    let report = classify(gap(vec![both]), &dirs(), &[], &[], now());
     let (_, body) = render(&report, &[], &HashSet::new(), &run()).unwrap();
     let (breaking, new) = body.split_at(body.find("### New for games").unwrap());
     assert!(breaking.contains("[#152]"), "{breaking}");
@@ -627,27 +667,25 @@ fn a_pr_that_breaks_and_adds_is_listed_in_both_sections() {
 }
 
 #[test]
-fn the_title_says_why_a_move_is_due() {
-    let title = |prs, open: &[OpenTicket], now| {
-        let report = classify(gap(prs), &dirs(), open, &[], now);
-        render(&report, &[], &HashSet::new(), &run()).unwrap().0
-    };
+fn a_gap_with_nothing_due_says_so() {
     let internal = pr(79, "[2012] x", vec![internal_change()]);
-    assert_eq!(
-        title(vec![internal.clone()], &[], merged()),
-        "Engine pin: 1 engine PR behind (no move due yet)"
+    let mut none = gap(vec![internal]);
+    none.place.newest = String::new();
+    let report = classify(none, &dirs(), &[], &[], now());
+    let (title, body) = render(&report, &[], &HashSet::new(), &run()).unwrap();
+    assert_eq!(title, "Engine pin: 1 engine PR behind (no move due yet)");
+    assert!(
+        body.contains("No move is due yet: no newer release"),
+        "{body}"
     );
-    assert_eq!(
-        title(vec![internal.clone()], &[], merged() + 49 * HOUR),
-        "Engine pin: 1 engine PR behind (oldest merged 2026-10-23)"
+    assert!(body.contains(" release=none "), "{body}");
+    assert!(
+        body.contains("6e7f71fd10e6ef49bc0c6f0f2250a9527c29a1e8), 1 engine PR ahead."),
+        "{body}"
     );
-    assert_eq!(
-        title(
-            vec![internal, finishes_2131(vec![])],
-            &open_1180(),
-            merged()
-        ),
-        "Engine pin: 2 engine PRs behind (unblocks 1180)"
+    assert!(
+        body.contains("with a patch: `cargo xtask engine-pin <commit>`\n"),
+        "{body}"
     );
 }
 
@@ -663,7 +701,7 @@ fn the_issue_lists_open_adoptions_and_a_missed_dispatch() {
         &dirs(),
         &[],
         &[],
-        merged(),
+        now(),
     );
     report
         .notes
@@ -688,21 +726,24 @@ fn the_issue_lists_open_adoptions_and_a_missed_dispatch() {
 #[test]
 fn the_json_carries_what_the_workflow_reads() {
     let report = classify(
-        gap(vec![pr(78, "[2511] x", vec![api_change()])]),
+        gap(vec![labelled(
+            pr(78, "[2511] x", vec![api_change()]),
+            "api: breaking",
+        )]),
         &dirs(),
         &[],
         &[],
-        merged(),
+        now(),
     );
     let rendered = render(&report, &[], &HashSet::new(), &run());
     let json: serde_json::Value = serde_json::from_str(&json(&report, rendered.as_ref())).unwrap();
     assert_eq!(json["behind"], 1);
-    assert_eq!(json["due"], "public API changed in #78");
-    assert_eq!(json["main"], report.main);
-    assert_eq!(json["pin"], report.pin);
+    assert_eq!(json["due"], "public API broken in #78");
+    assert_eq!(json["main"], report.place.main);
+    assert_eq!(json["pin"], report.place.pin);
     assert_eq!(
         json["title"],
-        "Engine pin: 1 engine PR behind (public API changed in #78)"
+        "Engine pin: 1 engine PR behind (public API broken in #78)"
     );
     assert!(
         json["body"]
@@ -731,7 +772,7 @@ fn behaviour_lines_come_from_the_body_and_the_notes_and_go_under_breaking() {
         ]
     );
     assert_eq!(breaking_lines(&changed), [] as [String; 0]);
-    let report = classify(gap(vec![changed]), &dirs(), &[], &[], merged());
+    let report = classify(gap(vec![changed]), &dirs(), &[], &[], now());
     assert_eq!(
         kinds(&report),
         [(
@@ -743,7 +784,7 @@ fn behaviour_lines_come_from_the_body_and_the_notes_and_go_under_breaking() {
         )]
     );
     // A behaviour change alone doesn't change the public API.
-    assert_eq!(report.due, None);
+    assert_eq!(report.due, []);
     // Breaking lines come first; the label stands in for none.
     let mut both = labelled(pr(88, "[2013] x", vec![]), "api: breaking");
     both.body = "Behaviour: shuyi-ui: a default\n".to_owned();
@@ -818,7 +859,7 @@ fn the_report_lists_behaviour_lines_and_the_workarounds_the_pin_ends() {
     );
     voice.ticket_notes =
         Some("Breaking: none\nBehaviour: shuyi-ui: a clip's end comes as an event\n".to_owned());
-    let mut report = classify(gap(vec![voice]), &dirs(), &[], &markers, merged());
+    let mut report = classify(gap(vec![voice]), &dirs(), &[], &markers, now());
     assert_eq!(report.passed, ["2255"]);
     assert_eq!(
         report.markers,
@@ -877,7 +918,7 @@ fn the_report_lists_behaviour_lines_and_the_workarounds_the_pin_ends() {
         &dirs(),
         &[],
         &markers,
-        merged(),
+        now(),
     );
     let (_, body) = render(&report, &[], &HashSet::new(), &run()).unwrap();
     let ends = between(&body, "### Workarounds the pin ends", "### The work");
@@ -896,7 +937,7 @@ fn the_adoption_list_names_each_ticket_once_with_its_age_and_marks_the_idle() {
         &dirs(),
         &[],
         &[],
-        merged(),
+        now(),
     );
     let (_, body) = render(&report, &ledger, &open, &run()).unwrap();
     let list = between(&body, "### Adoption tickets still open", "### Workarounds");

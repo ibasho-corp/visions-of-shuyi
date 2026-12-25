@@ -51,7 +51,7 @@ commands. Two machines only send each other moves (lockstep), never game
 state, and a replay is free.
 
 **What the engine has for online play** (at the pin `702605f1`;
-**re-read `shuyi-engine.rev`, `docs/engine/pins.md` and these engine tickets
+**re-read the pin in the root `Cargo.toml`, `docs/engine/pins.md` and these engine tickets
 on the day**). Networking is engine work, in layers (engine ADR-0006), and
 it sets the size of each option:
 

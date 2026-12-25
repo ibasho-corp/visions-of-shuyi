@@ -1,6 +1,6 @@
 ---
 name: engine-pin
-description: Use when pointed at a GitHub issue labelled engine-pin, asked to move or bump the engine pin, or when a ticket moves the pin itself (engine-change §3.6 and §7). Covers moving the game's Shuyi Engine pin to the engine's main and reviewing what the engine PRs it passes give the game. Not for making an engine change (engine-change).
+description: Use when pointed at a GitHub issue labelled engine-pin, asked to move or bump the engine pin, or when a ticket moves the pin itself (engine-change §3.6 and §7). Covers moving the game's Shuyi Engine pin to a newer release, or to the engine's main with a patch, and reviewing what the engine PRs it passes give the game. Not for making an engine change (engine-change).
 metadata:
   version: "1.0"
 ---
@@ -13,7 +13,15 @@ the second exception to "work one ticket at a time from `tickets/open/`"
 ADR-0096),
 like a `sonar` issue. There is no ticket file to write or move.
 `.github/workflows/engine-watch.yml` files the issue and keeps it up to
-date as the engine's `main` moves.
+date as the engine's `main` moves and its releases come out.
+
+**The pin is a release** (`=0.2.0` from crates.io), or, between two
+releases, **a commit** of the engine's `main` through a committed patch
+(ADR-0148). A move goes to the newer release when there is one. It goes to
+`main` only when no release holds what makes it due: an engine PR that
+breaks the API (fix it now, while its author remembers) or one that
+unblocks a game ticket. The next release then ends the patch, in a move of
+its own.
 
 **Model:** `opus-5.5 / gpt-6.1-sol`, effort `medium` (`tickets/README.md`).
 
@@ -27,10 +35,22 @@ review that needs a design call goes to a ticket (`write-ticket`; the
 A game ticket that moves the pin itself (`engine-change` §3.6 and §7)
 does steps 4 to 7 for the engine PRs its move passes, in its own PR.
 
-A pin move that lands green on `main` reports to the engine on its own:
-CI's `engine-status` job sets a `visions-of-shuyi` status on the pinned
-engine commit (ticket 1426), and an engine release waits for a green one
-(engine#3551).
+A pin move that lands on `main` reports to the engine on its own: CI's
+`engine-status` job sets a `visions-of-shuyi` status on the pinned engine
+commit, or on the release's (ticket 1426).
+
+**An engine release waits for a green report on its commit** (engine#3551),
+which the game can't give from its own `main` while it builds on the last
+release. Ask for one, once the commit is on the engine's `main`:
+
+```bash
+gh workflow run engine-report.yml -f commit=<the engine's full commit>
+```
+
+It runs the game's CI on that commit, commits nothing, and sets the status
+green or red. A red one is told, not hidden: read the run, then move the
+game onto that commit with this skill, whose PR fixes the break and reports
+green when it lands.
 
 ## Steps
 
@@ -40,22 +60,22 @@ engine commit (ticket 1426), and an engine release waits for a green one
    days: name it in the PR body so it gets picked up, the pin PR doesn't
    do it), and the workarounds the pin ends.
 
-2. **Re-run the report.** The engine's `main` may have moved since the
-   issue was written, so pin the newest:
+2. **Re-run the report.** The engine may have moved since the issue was
+   written, so move to the newest:
 
    ```bash
    git switch main && git pull --ff-only
    cargo xtask engine-pin --report
    ```
 
-   Work from this report, not the issue's, and note `main`'s commit.
-   Then, still on `main` (the call sites are searched in the code as it
+   Work from this report, not the issue's. Its last part names what to
+   move to: a release's version, or `main`'s commit. Then, still on `main` (the call sites are searched in the code as it
    is, so this runs before the pin moves), read the engine's change feed
-   up to that commit and keep the answer beside the report:
+   up to there and keep the answer beside the report:
 
    ```bash
-   cargo shuyi changes --to <main's full commit> --json > target/changes.json
-   cargo shuyi changes --to <main's full commit>
+   cargo shuyi changes --to <version, or main's full commit> --json > target/changes.json
+   cargo shuyi changes --to <version, or main's full commit>
    ```
 
    It exits 1 whenever something is new (`ok: false`, no `error`): that
@@ -64,7 +84,7 @@ engine commit (ticket 1426), and an engine release waits for a green one
    game holds its `find` strings (ticket 1446). An entry marked
    `Partial` straddles the old pin, so some of it is already in.
 
-   The feed is published after the engine's `main` moves, so it can end
+   For a commit, the feed is published after the engine's `main` moves, so it can end
    a few commits before the `main` the report pins (the move of
    2026-12-14, `c9b95f1a → 5307ffc5`: the feed ended two PRs short).
    Three answers say so, each with nothing listed:
@@ -89,16 +109,20 @@ engine commit (ticket 1426), and an engine release waits for a green one
      the commit isn't on the engine's `main`. Pin only `main`'s commit
      from the report; re-run step 2.
 
-3. **Branch, pin, build.** With `<8 hex>` the first eight of that
-   commit:
+3. **Branch, pin, build.** The branch is `engine-pin/<version>`, or
+   `engine-pin/<8 hex>` with the first eight of the commit:
 
    ```bash
-   git switch -c engine-pin/<8 hex>
+   git switch -c engine-pin/<version or 8 hex>
    cargo xtask engine --off
-   cargo xtask engine-pin <main's full commit>
+   cargo xtask engine-pin <version, or main's full commit>
    cargo xtask skill-pack
    pwsh -File scripts/sync-agent-skills.ps1
    ```
+
+   `engine-pin` writes `Cargo.toml` and `Cargo.lock`, and for a commit the
+   patch at the end of `Cargo.toml` and `shuyi-engine.rev`; a version takes
+   those two away. Never edit them by hand.
 
    `skill-pack` builds with the new pin and copies its skill pack into
    `.claude/skills/shuyi-*` (ADR-0097); commit what it changes. When a
@@ -197,10 +221,10 @@ engine commit (ticket 1426), and an engine release waits for a green one
    a pin that already had engine 2255's end-of-clip report).
 
 6. **The ledger section**, appended to `docs/engine/pins.md` (its header
-   says the form):
+   says the form; each side of the arrow is a version or 8 hex digits):
 
    ```markdown
-   ## 2026-10-26: 3f2256d4 → 6e7f71fd (27 engine PRs), #430
+   ## 2026-10-26: 0.1.0 → 6e7f71fd (27 engine PRs), #430
 
    | Engine PR | Ticket | What | Decision |
    | --- | --- | --- | --- |
@@ -225,8 +249,9 @@ engine commit (ticket 1426), and an engine release waits for a green one
    and the PRs without a row), `cargo xtask skill-pack --check` and `cargo xtask
    ticket-lint`.
 
-8. **Commit and PR.** Commit as `Engine pin: <old 8> → <new 8>`. The PR
-   is titled `Engine pin: <old 8> → <new 8> (N engine PRs)`, and its body
+8. **Commit and PR.** Commit as `Engine pin: <old> → <new>`, each a
+   version or 8 hex digits. The PR
+   is titled `Engine pin: <old> → <new> (N engine PRs)`, and its body
    has `Closes #<issue>`, the ledger section, the tickets written or
    changed, and an `Engine friction:` line ("none: no game code" when the
    fixes are only call sites), and a `Harness problems:` line when there
@@ -236,10 +261,11 @@ engine commit (ticket 1426), and an engine release waits for a green one
 
 ## Rules that trip agents up here
 
-- **Pin the engine's `main`**, never a branch commit; `--report` names
-  it.
+- **Pin a release or the engine's `main`**, never a branch commit;
+  `--report` names which. `engine-pin` refuses a commit that isn't on
+  `main`.
 - **Two pin moves open at once:** the second rebases on `main` once the
-  first merges, pins the engine's `main` again and extends its section
+  first merges, runs the report and pins again, and extends its section
   to cover the PRs since the first's pin.
 - **Don't edit the issue body.** The watcher rewrites it; the PR closes
   it.

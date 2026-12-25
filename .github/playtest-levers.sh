@@ -9,7 +9,7 @@
 # Balance levers are what can change how a battle plays out: the battles
 # and maps, the number tables in assets/data, the rules (crates/core), how
 # content becomes a battle (crates/content), the bots and their settings
-# (crates/bots), the engine pin, and the playtest command and this
+# (crates/bots), the engine (its packages in Cargo.lock), and the playtest command and this
 # workflow themselves. A later chapter is played with the armies the earlier
 # ones leave (tickets 0520, 0531), so the chapters, the New Game file, the
 # basic shop and the bots' recorded wins of the earlier chapters
@@ -63,6 +63,17 @@ only_comments_or_tests() {
   [ "$(strip <<< "$before")" = "$(strip <<< "$after")" ]
 }
 
+# The engine's packages in stdin, a Cargo.lock: each one's block.
+engine_packages() { awk -v RS= '/\nname = "shuyi/'; }
+
+# Whether Cargo.lock's engine is another one at HEAD than at BASE (ADR-0148).
+# Without both, it counts as one.
+engine_moved() {
+  [ -n "$base" ] && [ -n "$head" ] || return 0
+  [ "$(git show "$base:Cargo.lock" 2>/dev/null | engine_packages)" \
+    != "$(git show "$head:Cargo.lock" 2>/dev/null | engine_packages)" ]
+}
+
 play=false
 while IFS= read -r path; do
   [ -z "$path" ] && continue
@@ -90,7 +101,7 @@ while IFS= read -r path; do
     crates/content/src/cinematic.rs|crates/content/src/cinematic/*) continue ;;
     crates/content/src/keymap.rs|crates/content/src/keymap/*) continue ;;
     crates/core/src/*|crates/content/src/*|crates/bots/*) ;;
-    shuyi-engine.rev) ;;
+    Cargo.lock) engine_moved || continue ;;
     crates/tools/src/playtest.rs|.github/workflows/playtest.yml|.github/playtest-levers.sh) ;;
     .github/playtest-inputs.sh) ;;
     *) continue ;;

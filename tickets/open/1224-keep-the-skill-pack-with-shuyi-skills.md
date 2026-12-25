@@ -30,6 +30,11 @@ since 0188, and `crates/xtask` still names it in four places
 ([report](../../docs/research/2026-12-22-full-audit.md)).
 `cargo xtask skill-pack` only forwards to `trpg-tools` now.
 
+2026-12-25 (1766): the real repository's test is also skipped when
+`ENGINE_COMMIT` is set, a CI run on an engine commit the game hasn't moved
+to. Keep that condition where the test goes. engine#2578 needs nothing for
+it: the test is the game's.
+
 ## Nick input
 
 None.

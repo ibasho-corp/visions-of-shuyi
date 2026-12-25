@@ -39,8 +39,8 @@ outside the engine's lock, engine ADR-0255), is no
 longer a promise to the game. So:
 
 - **The game's Shuyi Crew is a crates.io release named in a file of its
-  own**, `shuyi-crew.version` at the root (one line, `X.Y.Z`), as
-  `shuyi-engine.rev` names the engine. Nothing in the game reads the
+  own**, `shuyi-crew.version` at the root (one line, `X.Y.Z`), as the
+  root `Cargo.toml` names the engine's release. Nothing in the game reads the
   engine's `tools/crew/` or its `Crew pin:` PRs.
 - **A move is a game PR** that changes `shuyi-crew.version`, titled
   `Crew pin: <from> → <to>`, and changes whatever the new release needs

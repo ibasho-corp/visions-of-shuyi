@@ -103,7 +103,7 @@ in the PR. No check after merge.
 
 1. Read `crates/ui/src/story_preview.rs` (`hear`, `StoryPreviewView`,
    `paint`, `view`) and the engine's `drop_scenes` at the pin
-   (`shuyi-engine.rev`; `~/.cargo/git/checkouts/shuyi-engine-*/<rev>/crates/ui/src/dialogue/preview/folder.rs`).
+   (`~/.cargo/registry/src/*/shuyi-ui-<version>/src/dialogue/preview/folder.rs`).
 2. Add a pure function in `story_preview.rs`, for example
    `fn meant_name(name: &str) -> Meant`. It gives either the name to put
    in the folder (with a flag when it differs from `name`) or "left out"
