@@ -641,8 +641,7 @@ mod push_guard {
         format!("version = 4\n\n[[package]]\nname = \"{name}\"\nversion = \"0.1.0\"\n{source}")
     }
 
-    const PINNED: Option<&str> =
-        Some("git+https://github.com/ibasho-corp/shuyi-engine?rev=abc#abc");
+    const PINNED: Option<&str> = Some("registry+https://github.com/rust-lang/crates.io-index");
 
     #[test]
     fn a_push_to_a_merged_pr_s_branch_is_refused_naming_the_pr() {

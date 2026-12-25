@@ -1,13 +1,14 @@
 //! The watcher on Shuyi Engine's `main` (ADR-0096, ticket 1190).
 //!
-//! The game builds on one engine commit, the pin (`shuyi-engine.rev`). This
-//! crate lists every engine PR between the pin and the engine's `main`,
-//! sorts each into *Breaking*, *Unblocks*, *New for games* or *Nothing for
+//! The game builds on the pin: an engine release, or a commit between two
+//! ([`pin`], ADR-0148). This crate lists every engine PR between the pin and
+//! where a move would go (a newer release, else the engine's `main`), sorts
+//! each into *Breaking*, *Unblocks*, *New for games* or *Nothing for
 //! the game* (a PR that breaks the API and adds to it is in the first and
 //! the third; a `Behaviour:` line, a change the game sees without a break,
-//! puts a PR in the first too, ticket 1254), and says whether a pin move is due: a PR changed the public
-//! API, unblocks a game ticket, or changed engine code more than 48 hours
-//! ago. `.github/workflows/engine-watch.yml` files the answer as the one
+//! puts a PR in the first too, ticket 1254), and says whether a pin move is due: crates.io has a newer
+//! release, a PR breaks the public API, or one unblocks a game ticket.
+//! `.github/workflows/engine-watch.yml` files the answer as the one
 //! open issue labelled `engine-pin`, and the `engine-pin` skill works it.
 //!
 //! Everything here is pure; [`fetch`] asks `gh` and reads the repository.
@@ -16,6 +17,7 @@
 
 pub mod fetch;
 pub mod ledger;
+pub mod pin;
 mod render;
 
 pub use render::{Run, json, markdown, render};
@@ -24,8 +26,6 @@ pub use render::{Run, json, markdown, render};
 pub const ENGINE_REPO: &str = "ibasho-corp/shuyi-engine";
 /// The label of the pin-move issue.
 pub const LABEL: &str = "engine-pin";
-/// How long engine code waits for a move when nothing else makes one due.
-const WAIT_SECS: i64 = 48 * 3600;
 /// The engine's public crates by engine ADR-0038, for when `API_CRATES`
 /// can't be read from its `crates/xtask/src/api.rs`.
 pub const FALLBACK_API_CRATES: [&str; 6] = [
@@ -53,8 +53,6 @@ pub struct EnginePr {
     pub number: u32,
     /// Its title.
     pub title: String,
-    /// When it merged, as GitHub writes it (`2026-10-23T20:23:14Z`).
-    pub merged_at: String,
     /// The commit it left on the engine's `main`.
     pub merge_sha: String,
     /// The engine tickets its title names ([`ticket_ids`]).
@@ -118,12 +116,12 @@ pub enum Kind {
 /// Why a pin move is due.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Why {
-    /// This PR changed the public API.
-    PublicApi(u32),
+    /// crates.io has this release, newer than the game's.
+    Release(String),
+    /// This PR breaks the public API.
+    Breaks(u32),
     /// A PR unblocks this game ticket (or friction marker).
     Unblocks(String),
-    /// Engine code merged on this day has waited more than 48 hours.
-    Waited(String),
 }
 
 /// One engine PR in the report.
@@ -135,13 +133,27 @@ pub struct Row {
     pub kinds: Vec<Kind>,
 }
 
-/// The engine commits between the pin and `main`, as fetched.
+/// Where the game is, where the engine is and where a move would go.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Gap {
-    /// The pinned commit.
+pub struct Place {
+    /// The pin's commit: a release's tag, or the patch's.
     pub pin: String,
+    /// The version the game builds on, or `None` for a commit between two.
+    pub version: Option<String>,
     /// The engine's `main`.
     pub main: String,
+    /// The newest release on crates.io, or empty when there is none.
+    pub newest: String,
+    /// The release a move goes to ([`pin::next_release`]); without one it
+    /// goes to `main`.
+    pub release: Option<String>,
+}
+
+/// The engine commits between the pin and where a move goes, as fetched.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Gap {
+    /// The two ends.
+    pub place: Place,
     /// The PRs between them, oldest first.
     pub prs: Vec<EnginePr>,
     /// What the report should say besides: commits without a PR, a
@@ -152,14 +164,12 @@ pub struct Gap {
 /// The sorted gap and whether a move is due.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Report {
-    /// The pinned commit.
-    pub pin: String,
-    /// The engine's `main`.
-    pub main: String,
+    /// The gap's two ends.
+    pub place: Place,
     /// Every PR, oldest first.
     pub rows: Vec<Row>,
-    /// Why a move is due, or `None`.
-    pub due: Option<Why>,
+    /// Why a move is due, each kind of reason once; empty when none is.
+    pub due: Vec<Why>,
     /// The gap's notes.
     pub notes: Vec<String>,
     /// The time it was made, in seconds since 1970.
@@ -285,6 +295,12 @@ pub fn breaks(pr: &EnginePr) -> Vec<String> {
             .map(|what| format!("Behaviour: {what}")),
     );
     lines
+}
+
+/// Whether a PR breaks the public API: a `Breaking:` line, or the engine's
+/// `api: breaking` label. A `Behaviour:` line alone doesn't.
+fn breaks_api(pr: &EnginePr) -> bool {
+    api_label(pr) == Some("breaking") || !breaking_lines(pr).is_empty()
 }
 
 /// Whether the report lists a PR under both *Breaking* and *New for games*.
@@ -598,7 +614,7 @@ pub fn epoch_seconds(time: &str) -> Option<i64> {
     Some(days * 86_400 + hh * 3600 + mm * 60 + ss)
 }
 
-/// Sorts each PR of the gap and decides whether a move is due (ADR-0096 §2).
+/// Sorts each PR of the gap and decides whether a move is due (ADR-0148 §6).
 pub fn classify(
     gap: Gap,
     api_dirs: &[String],
@@ -607,9 +623,8 @@ pub fn classify(
     now: i64,
 ) -> Report {
     let mut passed: Vec<String> = Vec::new();
-    let mut due_api = None;
+    let mut due_break = None;
     let mut due_unblock = None;
-    let mut due_wait = None;
     let mut rows = Vec::new();
     for pr in gap.prs {
         let public = changes_public_api(&pr, api_dirs);
@@ -620,17 +635,11 @@ pub fn classify(
                 passed.push(id.clone());
             }
         }
-        let code = pr.files.iter().any(|f| f.path.starts_with("crates/"));
-        let waited = epoch_seconds(&pr.merged_at).is_some_and(|t| now - t > WAIT_SECS);
-        if public && due_api.is_none() {
-            due_api = Some(Why::PublicApi(pr.number));
+        if breaks_api(&pr) && due_break.is_none() {
+            due_break = Some(Why::Breaks(pr.number));
         }
         if let (None, Some(first)) = (&due_unblock, waits.first()) {
             due_unblock = Some(Why::Unblocks(first.clone()));
-        }
-        if code && waited && due_wait.is_none() {
-            let day = pr.merged_at.get(..10).unwrap_or(&pr.merged_at).to_owned();
-            due_wait = Some(Why::Waited(day));
         }
         let kinds = if !breaking.is_empty() {
             let mut kinds = vec![Kind::Breaking(breaking)];
@@ -647,11 +656,14 @@ pub fn classify(
         };
         rows.push(Row { pr, kinds });
     }
+    let released = gap.place.release.clone().map(Why::Release);
     Report {
-        pin: gap.pin,
-        main: gap.main,
+        place: gap.place,
         rows,
-        due: due_api.or(due_unblock).or(due_wait),
+        due: [released, due_break, due_unblock]
+            .into_iter()
+            .flatten()
+            .collect(),
         notes: gap.notes,
         now,
         markers: markers

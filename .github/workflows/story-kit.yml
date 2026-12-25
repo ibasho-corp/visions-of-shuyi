@@ -90,7 +90,7 @@ jobs:
           built=$(printf '%s\n' "$notes" | sed -nE 's/^Game-Commit: *([0-9a-f]{40}).*$/\1/p' | head -1)
           if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ -z "$built" ] \
             || ! git cat-file -e "$built^{commit}" 2> /dev/null \
-            || ! git diff --quiet "$built" HEAD -- assets-private.rev assets-private.d assets assets-src/package crates/core crates/content crates/ui crates/app crates/story-preview crates/writer music Cargo.lock shuyi.ron shuyi-engine.rev; then
+            || ! git diff --quiet "$built" HEAD -- assets-private.rev assets-private.d assets assets-src/package crates/core crates/content crates/ui crates/app crates/story-preview crates/writer music Cargo.lock shuyi.ron; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           else
             echo "The kit was built from $built and nothing it is built from changed since."

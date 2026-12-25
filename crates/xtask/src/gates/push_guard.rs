@@ -60,7 +60,10 @@ pub fn decide(prs: &dyn Prs, branch: Option<&str>, patched: bool, lock: &str) ->
             "{} is on: the build reads the local engine checkout, which CI doesn't have. Run `cargo xtask engine --off` and push again",
             engine::PATCH_FILE
         ));
-    } else if engine::lock_sources(lock).iter().any(|(_, s)| s.is_none()) {
+    } else if engine::lock_sources(lock)
+        .iter()
+        .any(|l| l.source.is_none())
+    {
         verdict.refusals.push(
             "Cargo.lock names the local engine checkout: run `cargo xtask engine --off` and commit the lock it writes".into(),
         );

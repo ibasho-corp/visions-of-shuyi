@@ -6,6 +6,11 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # The engine moves by `cargo xtask engine-pin`, with a review of what
+    # changed (ADR-0148): .github/workflows/engine-watch.yml says when.
+    ignore:
+      - dependency-name: "shuyi"
+      - dependency-name: "shuyi-*"
     groups:
       cargo-minor-patch:
         update-types:

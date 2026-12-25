@@ -1,0 +1,74 @@
+name: Engine report
+
+# Answers, for an engine commit no release has yet, "is the game green on
+# it?" (ADR-0148, ticket 1766): builds the game's `main` on that commit, runs
+# every job `ci-result` needs and sets the engine's commit status
+# `visions-of-shuyi`, green or red. The engine's release check waits for
+# that status (`cargo xtask game-green`, engine#3551), and a game that
+# builds on releases can't report on the next one through its own `main`.
+# Nothing is committed: a red answer is told to the engine and leaves the
+# game as it was.
+#
+# Started by hand from the Actions tab or with
+#   gh workflow run engine-report.yml -f commit=<40 hex digits>
+# The commit must be on the engine's `main`. Only `main` may use the
+# `engine-status` environment, so a run from a branch reports nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "The engine commit to build the game on (40 hex digits, on the engine's main)"
+        type: string
+        required: true
+
+run-name: Engine report on ${{ inputs.commit }}
+
+concurrency:
+  # Not ci.yml's own group for this commit, or the two wait for each other.
+  group: engine-report-${{ inputs.commit }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  ci:
+    name: ci
+    uses: ./.github/workflows/ci.yml
+    # What ci.yml's jobs ask for, the skipped ones too: GitHub checks a
+    # called workflow's permissions before any `if:`.
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: read
+      statuses: write
+    with:
+      engine: ${{ inputs.commit }}
+    # By name, not `secrets: inherit` (zizmor's secrets-inherit).
+    secrets:
+      PRIVATE_ASSETS_KEY: ${{ secrets.PRIVATE_ASSETS_KEY }}
+
+  report:
+    name: report
+    needs: ci
+    # Red is an answer too; a run somebody cancelled is none.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    environment: engine-status
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/engine-status.sh
+          sparse-checkout-cone-mode: false
+      - name: Set the status on the engine commit
+        env:
+          ENGINE_COMMIT: ${{ inputs.commit }}
+          MUST_REPORT: "true"
+          STATUS_TOKEN: ${{ secrets.ENGINE_STATUS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.ci.result }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash scripts/engine-status.sh

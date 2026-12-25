@@ -1,11 +1,13 @@
 //! The pin ledger, `docs/engine/pins.md` (ADR-0096 §6): one section per pin
-//! move, newest last, headed `## YYYY-MM-DD: <from 8 hex> → <to 8 hex> (N
-//! engine PRs)`, with a row and a decision for every *Breaking*, *Unblocks*
+//! move, newest last, headed `## YYYY-MM-DD: <from> → <to> (N engine PRs)`,
+//! each side a release (`0.1.0`) or a commit's 8 hex digits, with a row and a decision for every *Breaking*, *Unblocks*
 //! and *New for games* engine PR. `cargo xtask engine-pin --check` fails on
 //! what [`problems`], [`gains_undecided`] and [`missing_rows`] find.
 
 use std::collections::HashSet;
 use std::hash::BuildHasher;
+
+use crate::pin::{self, Pin};
 
 /// The ledger's path from the repository's root.
 pub const PATH: &str = "docs/engine/pins.md";
@@ -28,10 +30,10 @@ pub struct Section {
     pub heading: String,
     /// The day of the move, `YYYY-MM-DD`.
     pub date: String,
-    /// The commit the move started from, as the heading writes it (8 hex
-    /// digits, or `baseline`).
+    /// The pin the move started from, as the heading writes it (a version, 8
+    /// hex digits, or `baseline`).
     pub from: String,
-    /// The commit pinned, as the heading writes it (8 hex digits).
+    /// The new pin, as the heading writes it (a version or 8 hex digits).
     pub to: String,
     /// Its table's rows.
     pub rows: Vec<LedgerRow>,
@@ -44,7 +46,21 @@ fn is_hex(text: &str) -> bool {
             .all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c))
 }
 
-/// A heading's day, the commit it starts from and the commit it pins.
+/// Whether a heading's side names a pin: a release or a commit.
+fn is_pin(text: &str) -> bool {
+    is_hex(text) || pin::parse_version(text).is_some()
+}
+
+/// A heading's side as git names it in the engine's repository.
+pub fn git_ref(side: &str) -> String {
+    if is_hex(side) {
+        side.to_owned()
+    } else {
+        pin::tag(side)
+    }
+}
+
+/// A heading's day, the pin it starts from and the pin it moves to.
 fn heading(text: &str) -> Option<(String, String, String)> {
     let (date, rest) = text.split_once(": ")?;
     let valid_date = date.len() == 10
@@ -57,7 +73,7 @@ fn heading(text: &str) -> Option<(String, String, String)> {
         });
     let (from, to) = rest.split_once(" → ")?;
     let to = to.split([' ', ',', '(']).next()?;
-    (valid_date && is_hex(to)).then(|| (date.to_owned(), from.trim().to_owned(), to.to_owned()))
+    (valid_date && is_pin(to)).then(|| (date.to_owned(), from.trim().to_owned(), to.to_owned()))
 }
 
 /// The ledger's sections, or what is wrong with its form.
@@ -67,7 +83,7 @@ pub fn parse(text: &str) -> Result<Vec<Section>, String> {
         if let Some(title) = line.strip_prefix("## ") {
             let (date, from, to) = heading(title).ok_or_else(|| {
                 format!(
-                    "{PATH}:{}: expected `## YYYY-MM-DD: <from> → <to 8 hex> …`, found `{line}`",
+                    "{PATH}:{}: expected `## YYYY-MM-DD: <from> → <a version or 8 hex> …`, found `{line}`",
                     i + 1
                 )
             })?;
@@ -162,10 +178,10 @@ pub fn pinned_on<'a>(sections: &'a [Section], id: &str) -> Option<&'a str> {
     })
 }
 
-/// Whether a section's move started from a commit (not `baseline`), so its
+/// Whether a section's move started from a pin (not `baseline`), so its
 /// engine PRs can be listed.
 pub fn has_start(section: &Section) -> bool {
-    is_hex(&section.from)
+    is_pin(&section.from)
 }
 
 /// The engine PRs a section's rows name.
@@ -237,21 +253,29 @@ pub fn gains_undecided(section: &Section, both: &[u32]) -> Vec<String> {
         .collect()
 }
 
+/// Whether a section's move went to `pin`.
+fn moves_to(section: &Section, pin: &Pin) -> bool {
+    match pin {
+        Pin::Release(version) => section.to == *version,
+        Pin::Commit { rev, .. } => is_hex(&section.to) && rev.starts_with(&section.to),
+    }
+}
+
 /// What is wrong with the ledger: its last section isn't `pin`, a row has
 /// no decision, or an `adopt → NNNN` names none of `ticket_ids` (the
 /// tickets in `tickets/open/` and `tickets/done/`).
 pub fn problems<S: BuildHasher>(
     sections: &[Section],
-    pin: &str,
+    pin: &Pin,
     ticket_ids: &HashSet<String, S>,
 ) -> Vec<String> {
     let mut out = Vec::new();
     match sections.last() {
         None => out.push(format!("{PATH} has no section: it needs one per pin move (the `engine-pin` skill)")),
-        Some(last) if !pin.trim().starts_with(&last.to) => out.push(format!(
-            "{PATH}: the last section pins {}, but shuyi-engine.rev is {}: write this pin move's section (the `engine-pin` skill)",
+        Some(last) if !moves_to(last, pin) => out.push(format!(
+            "{PATH}: the last section pins {}, but the game builds on {}: write this pin move's section (the `engine-pin` skill)",
             last.to,
-            pin.trim()
+            pin.name()
         )),
         Some(_) => {}
     }
@@ -280,7 +304,14 @@ pub fn problems<S: BuildHasher>(
 mod tests {
     use super::*;
 
-    const PIN: &str = "6e7f71fd10e6ef49bc0c6f0f2250a9527c29a1e8";
+    const REV: &str = "6e7f71fd10e6ef49bc0c6f0f2250a9527c29a1e8";
+
+    fn commit(rev: &str) -> Pin {
+        Pin::Commit {
+            rev: rev.to_owned(),
+            version: "0.1.0".to_owned(),
+        }
+    }
 
     fn ledger(rows: &str) -> String {
         format!(
@@ -314,7 +345,7 @@ mod tests {
         assert_eq!(sections[1].rows[0].pr, "#88");
         assert_eq!(sections[1].rows[1].decision, "adopt → 1191");
         assert_eq!(
-            problems(&sections, PIN, &ids(&["1191"])),
+            problems(&sections, &commit(REV), &ids(&["1191"])),
             [] as [std::string::String; 0]
         );
     }
@@ -337,16 +368,51 @@ mod tests {
     #[test]
     fn the_last_section_must_be_the_pin() {
         let sections = parse("## 2026-10-25: baseline → 3f2256d4\n").unwrap();
-        let found = problems(&sections, PIN, &ids(&[]));
+        let found = problems(&sections, &commit(REV), &ids(&[]));
         assert_eq!(found.len(), 1, "{found:?}");
         assert!(found[0].contains("last section pins 3f2256d4"), "{found:?}");
-        assert!(found[0].contains(PIN), "{found:?}");
+        assert!(found[0].contains(REV), "{found:?}");
         assert_eq!(
-            problems(&sections, "3f2256d46ac066ee\n", &ids(&[])),
+            problems(&sections, &commit("3f2256d46ac066ee"), &ids(&[])),
             [] as [std::string::String; 0]
         );
-        let none = problems(&[], PIN, &ids(&[]));
+        let none = problems(&[], &commit(REV), &ids(&[]));
         assert!(none[0].contains("has no section"), "{none:?}");
+    }
+
+    #[test]
+    fn a_heading_names_a_release_or_a_commit_on_either_side() {
+        let sections = parse(
+            "## 2026-12-25: b8ca28e8 → 0.1.0 (0 engine PRs), #1\n\n\
+             ## 2026-12-28: 0.1.0 → 6e7f71fd (2 engine PRs), #2\n",
+        )
+        .unwrap();
+        assert_eq!(
+            (&*sections[0].from, &*sections[0].to),
+            ("b8ca28e8", "0.1.0")
+        );
+        assert_eq!(
+            (&*sections[1].from, &*sections[1].to),
+            ("0.1.0", "6e7f71fd")
+        );
+        assert!(sections.iter().all(has_start));
+        assert_eq!(git_ref("b8ca28e8"), "b8ca28e8");
+        assert_eq!(git_ref("0.1.0"), "v0.1.0");
+        let released = |version: &str| Pin::Release(version.to_owned());
+        let found = |upto: usize, pin: &Pin| problems(&sections[..upto], pin, &ids(&[]));
+        assert_eq!(found(1, &released("0.1.0")), [] as [String; 0]);
+        assert_eq!(found(2, &commit(REV)), [] as [String; 0]);
+        // The whole version, and never one kind for the other.
+        for (upto, pin) in [
+            (1, released("0.1.01")),
+            (1, released("0.2.0")),
+            (1, commit(REV)),
+            (2, released("0.1.0")),
+        ] {
+            assert_eq!(found(upto, &pin).len(), 1, "{pin:?}");
+        }
+        assert!(parse("## 2026-12-25: b8ca28e8 → 0.1\n").is_err());
+        assert!(parse("## 2026-12-25: b8ca28e8 → 0.2.0-rc.1\n").is_err());
     }
 
     #[test]
@@ -354,7 +420,7 @@ mod tests {
         let text = String::from(
             "## 2026-10-26: 3f2256d4 → 6e7f71fd\n| Engine PR | Ticket | What | Decision |\n| --- | --- | --- | --- |\n| #88 | 2013 | Constructors |  |\n| #90 |\n",
         );
-        let found = problems(&parse(&text).unwrap(), PIN, &ids(&[]));
+        let found = problems(&parse(&text).unwrap(), &commit(REV), &ids(&[]));
         assert_eq!(found.len(), 2, "{found:?}");
         assert!(
             found[0].contains("the row of #88 has no decision"),
@@ -446,7 +512,7 @@ mod tests {
         let text = "## 2026-10-26: 3f2256d4 → 6e7f71fd\n| #78 | 2511 | A prelude | adopt → 1191 (after engine#2600), adopt → 1192 |\n";
         let sections = parse(text).unwrap();
         assert_eq!(adopted(&sections[0].rows[0].decision), ["1191", "1192"]);
-        let found = problems(&sections, PIN, &ids(&["1191"]));
+        let found = problems(&sections, &commit(REV), &ids(&["1191"]));
         assert_eq!(found.len(), 1, "{found:?}");
         assert!(
             found[0].contains("`adopt → 1192` names no ticket"),

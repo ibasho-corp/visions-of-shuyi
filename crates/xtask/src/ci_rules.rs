@@ -16,6 +16,11 @@ use std::collections::BTreeSet;
 /// The `save-if:` every rust-cache step carries.
 pub const SAVE_IF: &str = "save-if: ${{ github.ref == 'refs/heads/main' }}";
 
+/// The same in a workflow that can build on another engine commit (one that
+/// sets `ENGINE_COMMIT`, ADR-0148): that build is no cache for `main`.
+pub const SAVE_IF_PINNED: &str =
+    "save-if: ${{ github.ref == 'refs/heads/main' && !inputs.engine }}";
+
 /// The workflows and actions no pull-request workflow calls, and that are
 /// no pull request's check: `changes.yml`'s `workflow, tested by xtask`
 /// line lists the same paths. A path ending in `/*` is every file of that
@@ -26,6 +31,7 @@ pub const LIGHT: &[&str] = &[
     ".github/workflows/story-mirror.yml",
     ".github/workflows/playtest-itch.yml",
     ".github/workflows/engine-watch.yml",
+    ".github/workflows/engine-report.yml",
     ".github/workflows/sonar-triage.yml",
     ".github/workflows/scorecard.yml",
     ".github/dependabot.yml",
@@ -44,10 +50,16 @@ fn indent(line: &str) -> usize {
 }
 
 /// The rust-cache steps of the workflow `file` with text `text` that carry
-/// neither [`SAVE_IF`] nor `save-if: false` (restore only, ticket 0198):
+/// neither [`SAVE_IF`] (in one that sets `ENGINE_COMMIT`,
+/// [`SAVE_IF_PINNED`]) nor `save-if: false` (restore only, ticket 0198):
 /// one line each, naming the file and the line.
 pub fn caches_saving_off_main(file: &str, text: &str) -> Vec<String> {
     let lines: Vec<&str> = text.lines().collect();
+    let on_main = if lines.iter().any(|l| l.starts_with("  ENGINE_COMMIT:")) {
+        SAVE_IF_PINNED
+    } else {
+        SAVE_IF
+    };
     let mut problems = Vec::new();
     for (at, line) in lines.iter().enumerate() {
         let code = uncomment(line).trim_start();
@@ -70,10 +82,10 @@ pub fn caches_saving_off_main(file: &str, text: &str) -> Vec<String> {
         });
         let saves_on_main = step
             .into_iter()
-            .any(|l| matches!(uncomment(l).trim(), SAVE_IF | "save-if: false"));
+            .any(|l| [on_main, "save-if: false"].contains(&uncomment(l).trim()));
         if !saves_on_main {
             problems.push(format!(
-                "{file}:{}: a rust-cache step without `{SAVE_IF}` saves a cache from every \
+                "{file}:{}: a rust-cache step without `{on_main}` saves a cache from every \
                  pull request (ticket 0174)",
                 at + 1
             ));
@@ -649,6 +661,11 @@ jobs:
             1,
         );
         assert_eq!(caches_saving_off_main("x.yml", &always).len(), 1);
+        // A workflow that builds on another engine commit saves none of it.
+        let pinned = format!("env:\n  ENGINE_COMMIT: ${{{{ inputs.engine }}}}\n{CACHED}");
+        assert_eq!(caches_saving_off_main("x.yml", &pinned).len(), 2);
+        let pinned = pinned.replace(SAVE_IF, SAVE_IF_PINNED);
+        assert_eq!(caches_saving_off_main("x.yml", &pinned), [] as [String; 0]);
     }
 
     fn files(list: &[(&str, &str)]) -> Vec<(String, String)> {

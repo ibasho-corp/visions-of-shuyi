@@ -6,7 +6,9 @@ description: >-
   hashes every installed toolchain's version into its key, and the images
   GitHub rolls out over days preinstall different `stable`s: two runs of
   one commit got two keys, and each missed the other's cache (ticket
-  1465). Run it after the checkout and before rust-cache.
+  1465). Then, with ENGINE_COMMIT set (engine-report.yml, through ci.yml),
+  builds the game on that commit of Shuyi Engine (ADR-0148). Run it after
+  the checkout and before rust-cache.
 
 runs:
   using: composite
@@ -30,3 +32,13 @@ runs:
           fi
         done
         rustup toolchain list
+    # Nothing is committed: the job's checkout alone moves, with a ledger
+    # heading, which xtask's tests want of any pin.
+    - name: Build on the engine commit
+      if: env.ENGINE_COMMIT != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        cargo xtask engine-pin "$ENGINE_COMMIT"
+        printf '\n## %s: main → %s\n' "$(date -u +%F)" "${ENGINE_COMMIT:0:8}" >> docs/engine/pins.md

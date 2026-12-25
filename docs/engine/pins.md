@@ -5,8 +5,11 @@ one section per pin move, newest last, whether the engine watcher filed it
 (an `engine-pin` issue) or a ticket made it (`engine-change` §3.6 and §7).
 The `engine-pin` skill writes each section.
 
-A section is headed `## YYYY-MM-DD: <from 8 hex> → <to 8 hex> (N engine
-PRs), #<game PR>`. Its table has a row for every *Breaking*, *Unblocks* and
+A section is headed `## YYYY-MM-DD: <from> → <to> (N engine PRs), #<game
+PR>`; each side is a release (`0.2.0`) or, for a commit between two releases,
+its first 8 hex digits
+([ADR-0148](../adr/0148-the-game-builds-on-the-engines-releases-and-on-a-commit-only-between-two.md)).
+Its table has a row for every *Breaking*, *Unblocks* and
 *New for games* engine PR the move passed, each with a decision:
 
 - *Breaking:* `fixed: <what the game changed>`; for a PR the report also
@@ -25,7 +28,7 @@ A line under the table counts the rest: `Nothing for the game: N PRs (#…,
 #…)`.
 
 `cargo xtask engine-pin --check` (in CI) fails when the last section isn't
-the pin in `shuyi-engine.rev`, when a row has no decision, when an
+what the root `Cargo.toml` builds on, when a row has no decision, when an
 `adopt → NNNN` names no ticket in `tickets/open/` or `tickets/done/`, when
 a row of the last section has only `fixed:` for a PR that also adds public
 items, or when an engine PR the last section's move passed has a `Breaking:`
@@ -940,3 +943,8 @@ release as 0.1.0, and its release waits for the game's green report there
 | #1140 | 4724 | The texts a release freezes. Behaviour: a new game's `Cargo.toml` has another comment over the engine's crates, and the `shuyi-new-game` and `shuyi-net` skills other words | fixed: nothing to change (the game wasn't made by `shuyi new`; the two skills' new words came with the skill pack) |
 
 Nothing for the game: 3 PRs (#1141, #1145, #1146). They are a ticket's text, the introduction to 0.1.0 on the engine's website, and its pages, comments and own checks that no longer name an unreleased game.
+
+## 2026-12-25: b8ca28e8 → 0.1.0 (0 engine PRs), #PRNUM
+
+The engine's first release, from crates.io (ticket 1766, ADR-0148). Its tag,
+`v0.1.0`, is on `b8ca28e8`: the same code, so there is nothing to review.

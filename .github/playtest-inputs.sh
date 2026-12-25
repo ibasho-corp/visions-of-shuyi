@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prints one sha256 of everything a playtest report can depend on (ticket
-# 0173): the toolchain and the lock file, the engine pin, the rules, the
+# 0173): the toolchain, the lock file with the engine pin in it, the rules, the
 # content and the bots (their recorded wins too, crates/bots/wins/), the
 # playtest command, the public and test files, the private content's tree (assets-private/
 # must be checked out) and the workflow and its scripts. The same hash
@@ -15,7 +15,7 @@ set -euo pipefail
 content=$(git -C assets-private rev-parse HEAD:content)
 {
   git ls-files -s -- \
-    Cargo.toml Cargo.lock rust-toolchain.toml shuyi-engine.rev \
+    Cargo.toml Cargo.lock rust-toolchain.toml \
     crates/core crates/content crates/bots \
     crates/tools/Cargo.toml crates/tools/src/playtest.rs \
     assets assets-test crates/ui/tests/it/fixtures \

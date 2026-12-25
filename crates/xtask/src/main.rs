@@ -55,7 +55,8 @@ push-guard                         refuse a push to a merged PR's branch or on t
   check-leaks                        find a tracked file that quotes the game's lines or map rows, or a picture of the game (ADR-0118, ADR-0146)\n  \
 friction-check                     fail when an engine-friction sweep is due and no sweep ticket is filed (1174)\n  \
 engine [--off]                    build the game on Shuyi Engine checked out in shuyi-engine/\n  \
-engine-pin [<commit> | --check [--offline]] move the engine's pinned commit, or check it and its ledger (ADR-0063 §8)\n  \
+engine-pin [<version> | <commit>]  build on a release of the engine, or on a commit between two (ADR-0148)\n  \
+engine-pin --check [--offline]     fail when the pin's files or its ledger disagree\n  \
 engine-pin --report                the engine PRs past the pin, sorted, and whether a move is due (ADR-0096)\n  \
 assets-pin --check [--base <ref>]  fail when assets-private.rev moves back or a pin file is wrong (0194, 0195)\n  \
 assets-pin --add | --resolve       write this change's pin file, or put assets-private/ at the effective pin (ADR-0135)\n  \
@@ -170,7 +171,7 @@ fn release_tools_stale(root: &Path, target: &Path) -> bool {
     let Some(built) = modified(&binary) else {
         return true;
     };
-    let roots = ["crates", "assets", "Cargo.lock", "shuyi-engine.rev"];
+    let roots = ["crates", "assets", "Cargo.lock"];
     roots
         .iter()
         .any(|r| newer_than(&root.join(r), built, &modified))
@@ -404,7 +405,8 @@ fn check_report(found: Result<String, Vec<String>>) -> u8 {
     }
 }
 
-/// `engine-pin [<commit> | --check [--offline] | --report]`: the engine's pinned commit.
+/// `engine-pin [<version> | <commit> | --check [--offline] | --report]`:
+/// what the game builds the engine from.
 fn engine_pin(args: &[String]) -> u8 {
     match args {
         [flag] if flag == "--check" => check_report(engine::check_with_gains(&repo_root())),
@@ -412,7 +414,7 @@ fn engine_pin(args: &[String]) -> u8 {
             check_report(engine::check(&repo_root()))
         }
         [flag] if flag == "--report" => report(engine::watch_report(&repo_root())),
-        [commit] if !commit.starts_with('-') => report(engine::pin(&repo_root(), Some(commit))),
+        [wanted] if !wanted.starts_with('-') => report(engine::pin(&repo_root(), Some(wanted))),
         [] => report(engine::pin(&repo_root(), None)),
         _ => {
             eprintln!("{}", engine::USAGE);
@@ -1460,6 +1462,19 @@ mod tests {
             ),
         );
         assert!(!plays("replay", &[replay]));
+        // The engine in the lock file is a lever, another crate there isn't.
+        let locks = |engine: &str, serde: &str| {
+            format!(
+                "version = 4\n\n[[package]]\nname = \"serde\"\nversion = \"{serde}\"\n\n\
+                 [[package]]\nname = \"shuyi-core\"\nversion = \"{engine}\"\n"
+            )
+        };
+        let files = [&files[..], &[("Cargo.lock", &locks("0.1.0", "1.0.0"))]].concat();
+        let locked = |name, lock: &str| {
+            levers_output(name, &files, &[("Cargo.lock", Some(lock))]).ends_with("play=true\n")
+        };
+        assert!(locked("engine", &locks("0.2.0", "1.0.0")));
+        assert!(!locked("serde", &locks("0.1.0", "1.0.1")));
         // A test module that isn't at column 0 is code.
         let nested = COMBAT.replace("a + 1\n}", "a + 1\n    #[cfg(test)]\n    mod x {\n    }\n}");
         assert!(plays(
