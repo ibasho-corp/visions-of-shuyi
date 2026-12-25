@@ -5,10 +5,10 @@ type: infra
 milestone: "Engine: carve"
 model: sonnet-5 / gpt-6.1-terra
 effort: low
-status: todo
+status: done
 blocked_by: ["1766"]
 nick_input: none
-completed:
+completed: 2026-12-25
 ---
 
 # 1767 — Report on an unreleased engine commit by hand, and see the engine's release check read it
@@ -63,13 +63,13 @@ None.
 
 ## Acceptance criteria
 
-- [ ] The run set `visions-of-shuyi` on the unreleased commit, green or
+- [x] The run set `visions-of-shuyi` on the unreleased commit, green or
       red as its `ci` job was (links in the PR).
-- [ ] `game-green` on that commit names the report and its state (its
+- [x] `game-green` on that commit names the report and its state (its
       output in the PR).
-- [ ] The run saved no cache for `main`.
-- [ ] Changes no game system (no GDD part to update).
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The run saved no cache for `main`.
+- [x] Changes no game system (no GDD part to update).
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -78,5 +78,25 @@ None.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+The report works from `main`, and nothing in the workflow or the script had
+to change.
+
+- **The run** (linked in the PR): by hand from `main` (`11ea22151b72`) on
+  the engine's `9cf83846`, two commits past `v0.1.0`. Every job that ran
+  passed, in 24 minutes, and the ones that build the engine built that
+  commit. Its `report` job set `visions-of-shuyi: success` there, linked to
+  the run.
+- **`game-green 9cf83846`** answered "it hasn't reported on this commit"
+  (exit 1) before the run and "green at 9cf83846" (exit 0) after it.
+- **No cache saved:** every Rust cache step ran with `save-if: false`, and
+  the caches that appeared on `main` meanwhile came from the CI run of the
+  merge itself. The `playdate` job's two caches (the SDK, the ARM compiler)
+  aren't gated on it. They were there, so nothing was saved; if they were
+  missing, a report would save them, and as they hold nothing of the engine
+  that is right.
+- **One commit per report:** the answer holds for `9cf83846` alone. A release
+  of a later commit needs the workflow run on that commit.
+- The merge of 1766 also reported on `v0.1.0`'s own commit through `ci.yml`,
+  finding it by the release's tag for the first time.
+
+GDD: no system change.
