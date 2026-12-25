@@ -944,7 +944,7 @@ release as 0.1.0, and its release waits for the game's green report there
 
 Nothing for the game: 3 PRs (#1141, #1145, #1146). They are a ticket's text, the introduction to 0.1.0 on the engine's website, and its pages, comments and own checks that no longer name an unreleased game.
 
-## 2026-12-25: b8ca28e8 → 0.1.0 (0 engine PRs), #PRNUM
+## 2026-12-25: b8ca28e8 → 0.1.0 (0 engine PRs), #1107
 
 The engine's first release, from crates.io (ticket 1766, ADR-0148). Its tag,
 `v0.1.0`, is on `b8ca28e8`: the same code, so there is nothing to review.
