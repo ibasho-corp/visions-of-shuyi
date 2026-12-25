@@ -171,7 +171,7 @@ verify` plays the scenarios (the `run-gates` skill).
 | `tools/sonar-triage/` | Files SonarCloud's backlog as batched `sonar` GitHub issues, weekly (ADR-0071); `policy.jsonc` is where a finding is accepted |
 | `assets-src/` | Inputs to asset tools (e.g. the font BDF for `cargo shuyi font-atlas`); not embedded |
 | `assets-private/` | **Git-ignored**: the private repository (ADR-0040, ADR-0117). Change `content/`, `story/`, `gdd/` with `content-change`; pins `assets-private.rev` plus `assets-private.d/<branch>.rev` (ADR-0135) |
-| `shuyi-engine.rev` | The engine commit the game builds with ([`ibasho-corp/shuyi-engine`](https://github.com/ibasho-corp/shuyi-engine)); `cargo xtask engine-pin` moves it (ADR-0063 §8) |
+| `shuyi-engine.rev` | There only while the game builds on an unreleased commit of [`ibasho-corp/shuyi-engine`](https://github.com/ibasho-corp/shuyi-engine), which it names. Normally the root `Cargo.toml` names one release from crates.io. `cargo xtask engine-pin <version or commit>` writes either (ADR-0148) |
 | `shuyi-engine/` | **Git-ignored**: the engine checkout `cargo xtask engine` makes and points the build at; `cargo xtask engine --off` before committing the game (`docs/engine/README.md`) |
 | `voice/` | **Git-ignored**: voice clips by dialogue line id, shipped beside the game, never embedded; `cargo shuyi private-assets` copies them (ADR-0046, `docs/voice.md`) |
 

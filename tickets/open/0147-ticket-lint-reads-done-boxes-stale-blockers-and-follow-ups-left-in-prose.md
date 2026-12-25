@@ -94,7 +94,7 @@ move `tickets.rs` to a light crate: the port goes wherever the file is.
 
 1. Port `check_blocked_with_done_blockers` beside `check_engine_ids`, with
    its tests. For `engine#` ids reuse what `--check-engine` reads, at
-   `shuyi-engine.rev`. Run it on `tickets/open`. For each ticket it names,
+   the pin (`trpg_engine_watch::pin::Pin::git_ref`, 1766). Run it on `tickets/open`. For each ticket it names,
    read the text first: set `todo` if nothing else holds it; if only Nick
    does, empty `blocked_by` and write the reason.
 2. Port `check_done_boxes` with its tests, and add the cutoff.

@@ -9,8 +9,9 @@ metadata:
 
 Since ticket 1131 the engine's code lives in its own repository,
 [`ibasho-corp/shuyi-engine`](https://github.com/ibasho-corp/shuyi-engine). The game
-builds on one engine commit, the **pin** (`shuyi-engine.rev`; how it
-works: `docs/engine/README.md`). An engine change is never a reason to
+builds on one release of the engine from crates.io or, between two, on one
+commit of its `main`: the **pin** (ADR-0148; how it works:
+`docs/engine/README.md`). An engine change is never a reason to
 wait: do it now, or ship the game with a marked workaround and let the
 engine catch up. This skill says which, and how.
 
@@ -114,9 +115,12 @@ this order:
    cargo xtask engine
    ```
 
-   It clones the engine at the pin into `shuyi-engine/` (or fetches a
-   checkout that is already there) and turns the patch on. The clone
-   starts at the pin, not at the engine's `main`.
+   It clones the engine at the pin (the release's tag, or the commit)
+   into `shuyi-engine/` (or fetches a checkout that is already there) and
+   turns the patch on. The clone starts at the pin, not at the engine's
+   `main`. Cargo builds on the checkout only while its version is the one
+   the game asks for, so the command refuses another: after an engine
+   release, move the game to it first (the `engine-pin` skill).
 
 2. **The engine branch.** The engine's rules are its own: read
    `shuyi-engine/AGENTS.md` and `shuyi-engine/.claude/skills/work-ticket/SKILL.md`
@@ -182,8 +186,12 @@ this order:
    ```
 
    `engine --off` removes the patch and writes `Cargo.lock` for the pin
-   again; `engine-pin` with no commit pins the commit the checkout is at
-   and moves `shuyi-engine.rev`, `Cargo.toml` and `Cargo.lock` together.
+   again; `engine-pin` with no argument pins the commit the checkout is
+   at: a patch at the end of `Cargo.toml`, `shuyi-engine.rev` and
+   `Cargo.lock`, together. You don't wait for an engine release: the next
+   one ends the patch (the `engine-pin` skill). When a release already
+   holds your engine PR, pin that instead: `cargo xtask engine-pin
+   <version>`.
    Run the game's gates (`run-gates`) on the new pin, then commit those
    three files with the game change.
 
@@ -210,13 +218,10 @@ this order:
 
 ## 4. Breaking changes
 
-- **Before the engine's first crates.io release** (engine ticket 2005):
-  a breaking change is fine when the same session moves the game's pin
-  and fixes the game in the game PR. Say in the engine PR what breaks
-  and that the game PR follows it.
-- **After it**: follow the engine's `CHANGELOG.md` and version rule (its
-  `work-ticket` §3, *Public API*). The game still moves its pin in its
-  own PR.
+The engine is released (0.1.0, 2026-12-25), so other games build on it:
+follow its `CHANGELOG.md` and version rule (its `work-ticket` §3, *Public
+API*). Say in the engine PR what breaks and that the game PR follows it.
+The same session moves the game's pin and fixes the game, in the game PR.
 
 ## 5. Link the two PRs
 
@@ -258,7 +263,8 @@ and follow-up".
 `tickets/done/` **and** the game's pin is at or past the commit that
 closed it. When it is done but the pin is behind, moving the pin is the
 first step of that game ticket (step 3.6, starting at
-`cargo xtask engine-pin <commit of the engine's main>`, with the
+`cargo xtask engine-pin <a release that holds it, or a commit of the
+engine's main>`, with the
 `engine-pin` skill's review and ledger section for the engine PRs it
 passes). When an `engine-pin` PR is already open, the ticket may wait for
 it to merge instead (`work-ticket` §1). Don't write a ticket only to
@@ -270,7 +276,7 @@ move the pin: the engine watcher files that as an `engine-pin` issue
 - Don't put a game concept in the engine to make step 1 come out
   "engine".
 - Don't pin a branch commit or an unmerged commit; pin the engine's
-  `main` after the merge.
+  `main` after the merge, or a release.
 - Don't commit the game with the patch on (`cargo xtask engine --off`
   first), and don't commit `shuyi-engine/` (it is git-ignored).
 - Don't make two engine PRs that touch the same files at the same time.

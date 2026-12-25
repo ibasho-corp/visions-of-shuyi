@@ -80,7 +80,7 @@ ticket, and the game's pin moves in a session of its own after his word.
   signal beside the ratio.
 - `write-ticket` and `work-ticket`: every engine API a ticket's steps
   call is named and checked at the pinned revision (`cargo xtask engine`
-  checkout, or `gh api` at `shuyi-engine.rev`). A ticket is unblocked by
+  checkout, or `gh api` at the pin, as `work-ticket` §1 reads it). A ticket is unblocked by
   starting it, or by checking its steps against the pin, never from the
   ledger alone.
 - `work-ticket`:

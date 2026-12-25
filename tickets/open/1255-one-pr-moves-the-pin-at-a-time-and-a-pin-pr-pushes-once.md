@@ -62,6 +62,15 @@ five items in two weeks went to waiting for the batch (0254 about 14 h,
 0908 about 12 h, 1314 about 7 h, 1343 about 5 h). Reconcile this with
 "one PR moves the pin at a time": the item's own PR is that one.
 
+**Amended 2026-12-25 (1766, ADR-0148).** The pin is a release from crates.io
+or, between two, a commit in `shuyi-engine.rev`. A public API change alone
+and the 48-hour wait no longer make a move due: a release, a break or an
+unblocked ticket does. So the two-PRs check compares what the root
+`Cargo.toml` builds on (`trpg_engine_watch::pin::of_manifest`), not only
+`shuyi-engine.rev`; the once-a-day batch is about breaks alone, and may not
+be worth its code any more: count the issues filed since 1766 first; and the
+ADR to amend is 0148 §6.
+
 ## Nick input
 
 None.
@@ -134,7 +143,8 @@ None.
 
 - [ ] A pin PR's ledger section without its number passes `--check` on
       the first push.
-- [ ] A second open PR changing `shuyi-engine.rev`, not stacked, fails.
+- [ ] A second open PR moving the pin, to a release or a commit, not
+      stacked, fails.
 - [ ] "Unblocks 1228" with 1228 still `blocked` fails `--check`.
 - [ ] A second public API change within a day of the last `engine-pin`
       issue files nothing; an engine PR that unblocks a game ticket

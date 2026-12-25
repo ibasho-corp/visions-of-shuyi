@@ -1469,7 +1469,8 @@ mod tests {
                  [[package]]\nname = \"shuyi-core\"\nversion = \"{engine}\"\n"
             )
         };
-        let files = [&files[..], &[("Cargo.lock", &locks("0.1.0", "1.0.0"))]].concat();
+        let lock = locks("0.1.0", "1.0.0");
+        let files = [&files[..], &[("Cargo.lock", lock.as_str())]].concat();
         let locked = |name, lock: &str| {
             levers_output(name, &files, &[("Cargo.lock", Some(lock))]).ends_with("play=true\n")
         };

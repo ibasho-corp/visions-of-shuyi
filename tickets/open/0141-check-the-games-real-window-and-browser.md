@@ -49,7 +49,7 @@ None. No new account, secret or check after merge.
 **In:**
 - A CI job `web-boot` that needs `export`, downloads `export-web` and runs
   the pinned engine's checker on it, in `boot` mode at 1280x720.
-- The checker taken from exactly the commit in `shuyi-engine.rev`.
+- The checker taken from exactly the engine commit the game builds on.
 - A proof that the job fails on a broken loader.
 - Its failure picture and console log as an artifact, and a timeout.
 - The second ticket (step 6).
@@ -72,8 +72,9 @@ None. No new account, secret or check after merge.
 2. Add `web-boot` to `ci.yml`: `needs: [changes, export]`, the same
    `code == 'true'` condition, `timeout-minutes`, `ubuntu-latest`.
    Download `export-web` as `bench` does.
-3. Check out `ibasho-corp/shuyi-engine` at the commit read from
-   `shuyi-engine.rev`, below a job-temporary path, with
+3. Check out `ibasho-corp/shuyi-engine` at the pin (the tag of the release
+   the root `Cargo.toml` names, `v<version>`, or a patch's commit, which
+   `shuyi-engine.rev` holds; amended 2026-12-25 by 1766, ADR-0148), below a job-temporary path, with
    `persist-credentials: false`, and verify its HEAD equals the pin. Don't
    run `cargo xtask engine`, and never read tools from the engine's
    `main`. Install the checker's hash-pinned `requirements.txt` and its
@@ -106,7 +107,7 @@ Expected size: about 60–100 workflow lines and a few lines of docs.
 - [ ] On a code PR, `web-boot` opens the `export` job's own package in
       Chromium at 1280x720, and `ci-result` needs it.
 - [ ] A deliberately broken loader fails the check (output in the PR).
-- [ ] The checker comes from exactly `shuyi-engine.rev`; the job fails if
+- [ ] The checker comes from exactly the pin; the job fails if
       that commit can't be checked out. No copy of the checker is here.
 - [ ] A failing run uploads the picture and the console log, from a
       package without the private content and art.

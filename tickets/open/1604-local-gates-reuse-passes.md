@@ -75,7 +75,7 @@ Expected size: about 200 production lines, in a new module
    - `rustc -vV` and the `RUSTFLAGS` variable;
    - the gate's name and its steps' text.
 
-   The engine pin (`shuyi-engine.rev`, `Cargo.lock`) is in the tree. To list
+   The engine pin (`Cargo.toml`, `Cargo.lock`) is in the tree. To list
    the files, copy the git index (its path is `git rev-parse --git-path
    index`: in a worktree `.git` is a file) to `target/gates/index`, run
    `git add -A` with `GIT_INDEX_FILE` naming the copy, then

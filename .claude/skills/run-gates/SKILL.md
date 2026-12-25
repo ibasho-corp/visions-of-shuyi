@@ -46,7 +46,7 @@ merged or with the local engine checkout on (`cargo xtask engine
   `c1ba9ec8`) as a word in `_typos.toml`; fix `extend-ignore-re` or write
   the hash in full (0149).
 - **tickets' checks**: no tracked file quotes the content (`check-leaks`,
-  ADR-0118); the pins agree and move forward (`engine-pin`, ADR-0063 §8;
+  ADR-0118); the pins agree and move forward (`engine-pin`, ADR-0148;
   `assets-pin`, 0194, 0195); no engine-friction sweep is due unfiled
   (`friction-check`, ticket 1174: write the sweep ticket in the PR that
   trips it, the `engine-friction` skill's *Sweep*); `pr-size` warns past
@@ -99,7 +99,8 @@ of its answer and leaves the call to a `#[mutants::skip]` function
   repository's `shuyi.ron`; `cargo xtask` keeps the repository's own
   commands, builds without the game and runs `trpg-tools`' by their old
   names (ADR-0129).
-- The engine is pinned by revision (`docs/engine/README.md`). With the
+- The engine is a release from crates.io, or a commit between two
+  (ADR-0148, `docs/engine/README.md`). With the
   local checkout on (`cargo xtask engine`), the gates build on
   `shuyi-engine/` and `--locked` fails because `Cargo.lock` names the
   checkout: run `cargo xtask engine --off` before the gates you push on.

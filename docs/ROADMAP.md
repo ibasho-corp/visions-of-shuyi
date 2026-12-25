@@ -269,7 +269,7 @@ The order:
    the first example. **1151** (the engine-friction rule: game code far
    bigger than the job triggers a review) can start once 1118 is done.
    Then ~~**1131**, the code moves to the engine repository~~ (done
-   2026-10-19: the game pins it, `shuyi-engine.rev`), then
+   2026-10-19; the game builds on its releases since **1766**), then
    **1152** (the engine-change skill for two repositories) → **1157**
    (the engine parts of open game tickets move to the engine repository)
    → **1153** (the first friction sweep of the game).
@@ -452,8 +452,8 @@ recruit joins outside battle.
   ([ADR-0096](adr/0096-a-watcher-on-the-engines-main-moves-the-pin-when-its-public-api-changes.md)):
   1177, 1188 and 1189 were the last. The engine starts it on each merge
   (engine#2031, a token Nick sets up once; until then it runs hourly),
-  and an `engine-pin` issue follows a public API change (engine#2030's
-  label, or a `pub` line until then) within minutes. The `engine-pin`
+  and an `engine-pin` issue follows a release, a break of the public API or
+  an unblocked ticket (ADR-0148, **1766**). The `engine-pin`
   skill works it: each move reviews what the engine PRs give the game
   and writes `docs/engine/pins.md`, which CI checks. No more pin
   tickets. **1192** (done) took the skill pack into `.claude/skills/`

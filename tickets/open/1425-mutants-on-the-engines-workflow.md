@@ -41,7 +41,8 @@ None.
 
 **In:**
 - `mutants.yml` becomes a short caller of the engine's workflow, pinned
-  to the game's engine commit (`shuyi-engine.rev`), with the game's
+  to the game's engine commit (the commit of its release's tag, or its
+  patch's: ADR-0148), with the game's
   inputs: packages and features, system packages, the proptest seed, the
   outcome cache, the gate command and save.
 - The engine-pin bump (the `engine-pin` lane) moves the caller's commit
@@ -66,7 +67,7 @@ None.
 
 - [ ] The PR's mutation run finds the same mutants as the last run on
       `main` for the same diff (or the notes explain each difference).
-- [ ] The caller's commit equals `shuyi-engine.rev`, and the pin check
+- [ ] The caller's commit equals the pin's, and the pin check
       fails when they differ.
 - [ ] zizmor passes on the caller.
 
