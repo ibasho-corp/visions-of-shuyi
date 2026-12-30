@@ -27,15 +27,16 @@ built", else on a close-up, a critical hit or a death, which other games of
 the genre show too.
 
 Nick chose the game's long-term hook on 2026-11-16: legendary beasts, on top
-of elements, timed presses and Steal the Turn (`docs/ROADMAP.md`, *The
-storefront hook*). This ticket doesn't reopen that. It asks **which piece of
-it the first page shows**, because the pieces are at very different distances
-(open tickets on 2026-12-22, following `blocked_by` and every other ticket's
-`blocks`; recount them when asking):
+of timed presses and Steal the Turn (`docs/ROADMAP.md`, *The storefront
+hook*). (The element system that was once part of it is gone: 1768.) This
+ticket doesn't reopen the rest. It asks **which piece of it the first page
+shows**, because the pieces are at very different distances (open tickets on
+2026-12-22, following `blocked_by` and every other ticket's `blocks`; recount
+them when asking):
 
 | Moment | Built | Still open before it can be filmed in the real game |
 | ------ | ----- | --------------------------------------------------- |
-| The battlefield reacts | element tiles, marks, their look, kegs (1091, 1439, 1440, 1443) | 1651, then 1653 (damage and keg blasts are not drawn outside a fight yet); 1444, which puts them in Act 1's battles, has 15 open tickets under it, those two included. All are before the Act 1 playtest (1064) anyway |
+| A chain of powder kegs | the rules and the kegs on the map (1443) | 1651, then 1653 (keg blasts are not drawn outside a fight yet), the countdown's build ticket from 1751, and 1444, which places kegs in Act 1's battles if a map has a reason for them. All come before the Act 1 playtest (1064) anyway |
 | Steal the Turn | nothing | four, one after another: 0086 (Nick's rules), 1092, 1093, 1094. None is before 1064 |
 | A beast's part breaks off | the Beast Phase (1095) | 1704 (Nick's), 1096, 1098, and 1097 for the combat frame; then a beast with its art and lair, 1280, which has 20 open tickets under it, Steal the Turn's four included |
 
@@ -48,14 +49,12 @@ shopper first meets it.
 
 **Question 1: which moment leads the page?**
 
-- **A. The battlefield reacts, like Divinity: Original Sin 2.** Water, oil,
-  fire and a powder keg meet, and one action sets off a chain across the
-  map. There, surfaces that combine are what players show each other. *Good:*
-  the rules are built, and the rest is work Act 1 needs anyway. *Bad:* it happens on the map, where things are small, so
-  it may not read at 300 pixels; and Divinity and Baldur's Gate 3 are known
-  for it already. *Cost:* nothing beyond Act 1's own tickets, but the page
-  can't show it before 1444. It is one planned chain, not a
-  spreading wildfire, which Nick turned down.
+- **A. A chain of powder kegs, like the barrels of Divinity: Original Sin 2.**
+  A spell lights one fuse, the enemy keeps walking, and the blast sets off the
+  next keg. *Good:* the rules are built, and the rest is work Act 1 needs
+  anyway. *Bad:* it happens on the map, where things are small, so it may not
+  read at 300 pixels, and many games have barrels. *Cost:* nothing beyond Act
+  1's own tickets, but the page can't show it before 1444 puts kegs on a map.
 - **B. Steal the Turn, like the parry in Expedition 33.** A
   perfect parry in the close-up, the world drains to gray, and one of your
   units moves in the enemy's turn. *Good:* large on screen, and the freeze
@@ -72,9 +71,9 @@ shopper first meets it.
   when the trailer is first posted, shows nothing only this game has.
 - **Or describe your own**, or a mix ("A now, B in the first recut").
 
-*Recommendation:* A leads the first page, because its rules are built and Act 1
-brings the rest, and B is built next for the first recut. If A's small mockup doesn't read, say so and
-recommend B instead.
+*Recommendation:* judge it on the mockups. A is the nearest but the least our
+own; B is the strongest that is only ours. If A's small mockup doesn't read,
+recommend B.
 
 **Question 2: does the page wait for that moment?**
 
@@ -86,9 +85,9 @@ recommend B instead.
   there is.
 - **Or describe your own.**
 
-*Recommendation:* C if he picks the battlefield, A for the others. If he keeps
-the page after the Act 1 playtest (0939's question 2), the battlefield is ready
-by then and this question falls away for it.
+*Recommendation:* C if he picks the kegs, A for the others. If he keeps the
+page after the Act 1 playtest (0939's question 2), the kegs are ready by then
+and this question falls away for it.
 
 ## Scope
 
@@ -116,15 +115,15 @@ by then and this question falls away for it.
 
 ## Implementation steps
 
-1. Read the research report, 0939, 0942 (its *Shot list*), 0086, `docs/design/magic.md`
-   (*Element states on tiles*, *Powder kegs*) and `docs/design/beasts.md`.
+1. Read the research report, 0939, 0942 (its *Shot list*), 0086,
+   `docs/design/magic.md` (*Powder kegs*) and `docs/design/beasts.md`.
 2. Recount the open tickets of each moment and correct the table.
 3. Make the mockups (the `ascii-art` skill, *Mockups for Nick*). A's comes
-   from the real game: a test battle with kegs and elements
-   (`assets-test/battles/test_kegs.ron` is one), filmed with `cargo shuyi
-   clip`, the numbers and blast 1653 will draw added by hand if it is open. B's and C's are pasted together from real frames
-   and bought effects with drawn motion, and labeled as mockups. Show no
-   number or rule that isn't decided.
+   from the real game: a test battle with kegs
+   (`assets-test/battles/test_kegs.ron`), filmed with `cargo shuyi clip`, the
+   numbers and blast 1653 will draw added by hand if it is open. B's and C's
+   are pasted together from real frames and bought effects with drawn motion,
+   and labeled as mockups. Show no number or rule that isn't decided.
 4. Look at each at both sizes before sending. If a moment can't be shown
    honestly, use stills and say so.
 5. Ask the two questions, record the answers, and update the tickets above.

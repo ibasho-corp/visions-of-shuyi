@@ -291,9 +291,6 @@ So:
   (uses per battle are spells' and non-attack actives', so it no longer
   says them). *Claude's starting rules* (ticket 0490), for the Act 1
   playtest.
-- **Terrain magic**: a spell can change a tile (Fire can burn a forest).
-  Chapter 1 doesn't script it (`assets-private/story/design/chapter-1.md`, *Extras*), so this lesson
-  waits for the first time it can happen, in whichever battle.
 
 The exact items of each lesson, and when each starts, are written by the
 build tickets (0456, 0457) and listed there as *Claude's starting rules*
@@ -304,8 +301,8 @@ for Nick to veto.
 - Today's tips stay (`assets/data/tips.ron`), spoken by the guide, at
   Full.
 - Nothing explains Combat Arts, skills, magic, terrain, rewind or threat
-  arrows today. Rewind, threat arrows, Combat Arts and terrain magic get
-  lessons (above). The rest get **new tips at Full**: **skills**, **magic**
+  arrows today. Rewind, threat arrows and Combat Arts get lessons
+  (above). The rest get **new tips at Full**: **skills**, **magic**
   (casting and healing) and **terrain** (movement costs and bonuses). A
   topic with a lesson doesn't also get a tip. *Claude's starting rule.*
 - **Zooming the map** (0466; Nick, playtest round 3: "ensure the guide has a
@@ -321,8 +318,7 @@ for Nick to veto.
   know that spears are good against horses"), at Full, the first time an
   attack's forecast has a strike effective by its weapon kind (a spear on
   a mounted unit, a bow on a flying one), the player's or the enemy's
-  counter; not a spell on an element its target is Weak to. It says a
-  spear's might counts double against riders and a bow's triple against
+  counter. It says a spear's might counts double against riders and a bow's triple against
   fliers, for both sides, and that the forecast's `!` means it applies. At
   every level the forecast's note (`Spear ×2 vs Mounted`) and the unit
   info screen's weapon ranks say the same. *Claude's starting rule.*
@@ -493,7 +489,6 @@ So:
   | Rewind | The rewind list opens and a turn is picked |
   | Threat arrows | A unit's path ends where enemies' arrows reach it |
   | Combat Arts | Arts in the unit's menu, an art's forecast, the attack |
-  | Spells that change tiles | Fire is cast on a forest, which burns |
   | Attack forecast | The forecast opens over an enemy, then backs out |
   | Low HP | An enemy's hit leaves a unit's HP bar short |
   | Level up! | A unit's attack fills its EXP and the level-up shows |
@@ -511,10 +506,9 @@ So:
   moves off the map (the forecast in the side panel, a fight's stage,
   Options), the picture moves with it. *Claude's starting rules.*
 - 0469 stages 15 topics in Chapter 1's opening. Rewind, Swapping
-  weapons, Spells that change tiles, Magic, Low HP, Level up!, Weapon
-  kinds and the two export tips need a battle staged for them: ticket
-  1427. Until
-  then they show their text alone.
+  weapons, Magic, Low HP, Level up!, Weapon kinds and the two export
+  tips need a battle staged for them: ticket 1427. Until then they
+  show their text alone.
 - In the glyph look the map has one zoom, so *Zooming the map*'s loop
   shows nothing changing there. The zoom lesson itself waits for
   pictures (1304).

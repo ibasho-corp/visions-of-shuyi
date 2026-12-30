@@ -73,11 +73,10 @@ video: judge each again in motion.
 
 | # | Shot | Waits for |
 | - | ---- | --------- |
-| 6 | A chain of element reactions on the map | 1444; 1653 (damage numbers and falls outside a fight) |
-| 7 | A powder keg going off | the rules are built (1443), but no blast is drawn: 1653 |
-| 8 | A parry that freezes the enemy turn | 0086, 1092, 1093, 1094 |
-| 9 | A beast's part breaking off | 1096, 1097, 1098 |
-| 10 | A named unit's fall, with weight | 1715 (how a hit, a critical and a fall look), 1721 (their sound) |
+| 6 | A powder keg going off | the rules are built (1443), but no blast is drawn: 1653 |
+| 7 | A parry that freezes the enemy turn | 0086, 1092, 1093, 1094 |
+| 8 | A beast's part breaking off | 1096, 1097, 1098 |
+| 9 | A named unit's fall, with weight | 1715 (how a hit, a critical and a fall look), 1721 (their sound) |
 
 **Rules**
 

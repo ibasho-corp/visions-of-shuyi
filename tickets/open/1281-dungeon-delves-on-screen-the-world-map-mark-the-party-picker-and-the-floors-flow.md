@@ -17,7 +17,7 @@ completed:
 
 Nick's storefront-hook search (2026-11-16) settled the game's hook:
 legendary beasts hidden at the bottom of dungeon delves, fought as a
-raid. The chain is 0085–0088, 0772, 1091–1099 and 1275–1281. 1277
+raid. The chain is 0086–0088, 0772, 1092–1099 and 1275–1281. 1277
 builds the delve's rules: `NodeKind::Delve`, `DelveDef` and `DelveState`,
 the floor generator, the Way Down and the Way Out, and the commands on
 `Campaign`: `start_delve`, `go_on`, `finish_floor`, `set_delve_pack`,

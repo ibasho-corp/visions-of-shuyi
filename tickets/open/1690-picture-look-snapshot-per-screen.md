@@ -88,7 +88,7 @@ Expected size: about 350 lines of test code, plus the snapshots (which
    frame, its tiles listed among the windows' sprites.
 3. **Add the remaining rows**, one snapshot each, named for the screen:
    - *New game:* mode select, familiarity, voices question, lead select,
-     element question, chapter card, dialogue.
+     chapter card, dialogue.
    - *Battle:* unit menu, combat stage at a strike, unit info, map menu,
      Guides, a tip, a lesson, level-up, rewind, the battle shop.
    - *Between battles:* results, save prompt, save slots, each tab of

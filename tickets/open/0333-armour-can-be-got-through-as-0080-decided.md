@@ -40,17 +40,15 @@ answer (the bots only *report* player-side changes) is ticket **0533**,
 not this one.
 
 **The numbers today.** Damage (`crates/core/src/combat.rs`, rules in the
-module doc, `forecast`, `side`):
-`power = Str (or Mag) + might × eff_mult`;
-`mitigation = max(0, Def (or Res) − pierce) + terrain Def`;
-`damage = max(0, power − mitigation)`, halved for a Resist affinity, then
-an axe's minimum (`WeaponTrait::AxeMinDamage(5)`, the `kinds:` list of
-`items.ron`, `assets/data/items.ron` and the private content's). There
-is no other minimum. Each kind has exactly one trait there today (bow
-`Effective(Flying, 3)`, spear `Effective(Mounted, 2)`), so a bow and a
-spear need their minimum **beside** their trait. `CombatMods::pierce`
-(Piercing Lance, pierce 5) is a different thing: it ignores Def. Don't
-name the new field `pierce`.
+module doc, `forecast`, `side`): `power = Str (or Mag) + might × eff_mult`;
+`mitigation = max(0, Def (or Res) − pierce) + terrain Def`; `damage = max(0,
+power − mitigation)`, then an axe's minimum (`WeaponTrait::AxeMinDamage(5)`,
+the `kinds:` list of `items.ron`, `assets/data/items.ron` and the private
+content's). There is no other minimum. Each kind has exactly one trait there
+today (bow `Effective(Flying, 3)`, spear `Effective(Mounted, 2)`), so a bow
+and a spear need their minimum **beside** their trait. `CombatMods::pierce`
+(Piercing Lance, pierce 5) is a different thing: it ignores Def. Don't name
+the new field `pierce`.
 
 The army the bots brought on 2026-11-22 (`trpg_bots::arrival`, Classic;
 before 0528 and 0610, so print these numbers again first), against the
@@ -130,9 +128,8 @@ what is left to judge by playing goes on the Act 1 playtest's checklist
     `crates/ui/src/screens/battle/playdate/info.rs`): both fit on the
     rank's row, joined with a comma (the trait has 33 cells there).
   - **What is under the ranks:** each bow or spear rank takes a row more,
-    which pushes the affinities and supports down. Supports stop at the
-    box's border; affinities don't check it. The box is a row shorter in
-    the picture look (`INFO_FRAMED`), so check there.
+    which pushes the supports down. They stop at the box's border. The box is
+    a row shorter in the picture look (`INFO_FRAMED`), so check there.
   - `trait_text` also makes the forecast's note (`effect_note`): the
     minimum must not appear there.
 - The AI and the persona bots read forecasts, so they follow the rule
@@ -216,11 +213,10 @@ re-recorded fixtures (generated) and the playtesting tables.
       still deals 2; Piercing Lance against a guard gives the larger of
       its damage and 3.
 - [ ] Property tests (below) pass.
-- [ ] The unit info screen shows `×3 vs Flying` and `min damage 2` for
-      bows, `×2 vs Mounted` and `min damage 3` for spears, each whole. A
-      snapshot of a unit with an axe, a bow and a spear rank (the
-      `warchief`'s, the tallest real case) shows every trait whole, and
-      its element, affinities (one, set by the test) and supports still
+- [ ] The unit info screen shows `×3 vs Flying` and `min damage 2` for bows,
+      `×2 vs Mounted` and `min damage 3` for spears, each whole. A snapshot of
+      a unit with an axe, a bow and a spear rank (the `warchief`'s, the
+      tallest real case) shows every trait whole, and its supports still
       inside the box in the picture look.
 - [ ] The Playdate's third page shows both traits of a bow and a spear
       whole (its test in `playdate/info/tests.rs`).

@@ -22,16 +22,15 @@ skin included, against an estimate of 300 (1.7×). Today
 reasons:
 
 - **One row is written in up to seven places of that file:** the `Row`
-  variant, `Row::ALL` (33 rows) and its length, `Row::key`,
-  `Row::option`, a filter in `shown_rows`, `PC_ONLY` (11 rows) or
-  `PLAYDATE_ONLY`, and for an enum setting an `impl Named`. The last
-  three option tickets each added one more set (1380, 1537, 1550). The
-  engine needs none of this: its `options::OptionRow` already carries
-  its `key`, its value, `starts_group` and `unsaved`, and its screen
-  names a row by the key. `Row::is_setting`, `Row::from_key` and
-  `Question::RestoreDefaults` have no caller outside the tests; the
-  engine has its own (`OptionRow::is_setting`, `OptionsScreen::focus`,
-  `OptionRow::restore_defaults`).
+  variant, `Row::ALL` (33 rows) and its length, `Row::key`, `Row::option`, a
+  filter in `shown_rows`, `PC_ONLY` (11 rows) or `PLAYDATE_ONLY`, and for an
+  enum setting an `impl Named`. The last three option tickets each added one
+  more set (1380, 1550 and one since removed). The engine needs none of this:
+  its `options::OptionRow` already carries its `key`, its value,
+  `starts_group` and `unsaved`, and its screen names a row by the key.
+  `Row::is_setting`, `Row::from_key` and `Question::RestoreDefaults` have no
+  caller outside the tests; the engine has its own (`OptionRow::is_setting`,
+  `OptionsScreen::focus`, `OptionRow::restore_defaults`).
 - **The `Named` trait, its 11 impls and `choice()`** (about 155 lines)
   exist because the engine's `RowValue::choice` takes plain function
   pointers by index. Engine ticket 2314 (`ibasho-corp/shuyi-engine`) adds

@@ -131,8 +131,7 @@ Like Fire Emblem on the GBA.
     as on the PC.
   - **A banner** is a 24 × 6 window in the middle, its words black: one
     bit can't colour it by side, so the words tell (`ENEMY PHASE`).
-  - **Heal and burn numbers** are black on white a row over the unit;
-    the sign tells them apart (`+10`, `-3`).
+  - **Heal numbers** are black on white a row over the unit (`+10`).
 - *Claude's starting rules from building the forecast, Unit info, the
   fight box, the EXP and level-up pages and the rewind screen (1039, Nick
   can veto; pictures in the private repository's `pictures/docs/design/playdate/1039-*.png`):*
@@ -154,8 +153,8 @@ Like Fire Emblem on the GBA.
     bar, EXP, Mov, the movement type and the class's tags, the stats (a
     raised or lowered one as the bar) and the timed effects; 2. the
     weapons, the armor and the accessory; 3. the weapon ranks, each kind
-    with its trait on a row (`Spear  E ×2 vs Mounted`), then the
-    affinities on one line (0489: the traits didn't fit page 2); 4. the
+    with its trait on a row (`Spear  E ×2 vs Mounted`; 0489: the
+    traits didn't fit page 2); 4. the
     skills, then the spells two to a row. It opens on page 1; up and down show the next unit on the
     same page. A list too long for its page stops at the frame, as the
     PC's do. No portrait placeholder.

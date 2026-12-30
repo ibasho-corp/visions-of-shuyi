@@ -98,7 +98,7 @@ What reads the file or points into it:
    - `## Nick's queue`: if 1742 is done, its section and heading unchanged;
      if not, today's rows less the answered questions.
    - `## After Act 1`: the old *After Chapter 1*, open tickets only. If 1742
-     isn't done, replace "Nick's queue, row 10: 0085–0088, then 0772 with
+     isn't done, replace "Nick's queue, row 10: 0086–0088, then 0772 with
      the writer" with the open ones, 0086 and 0772, and no row number.
 3. **Areas.** Build them from the tickets, not from the old lanes: every open
    ticket that 1064 waits on belongs to one area. Walk it with a throwaway
@@ -108,7 +108,7 @@ What reads the file or points into it:
    - **Story and writer:** 0766, 0773, 1073, 1083, 1084.
    - **Chapters 6 to 8, the act's end:** 0852–0854, 1090, 1065.
    - **The cast's art:** 0735, 0862, 0866, 0878, 0881, 1750.
-   - **Battle rules, AI and forecast:** 0336, 1620, 1625–1630, 1682, 1692.
+   - **Battle rules, AI and forecast:** 0336, 1620, 1625–1630.
    - **What the battle shows:** 1643, 1651, 1653–1655, 1661, 1662, 1684,
      1723.
    - **Balance and its decisions:** 0074, 0079, 0082, 0084, 0332, 0333, 0534,
@@ -116,7 +116,7 @@ What reads the file or points into it:
    - **Map looks:** 0091, 0094, 0095, 0337, 0338, 0491, 1313, 1474, 1726.
    - **Music, ambience and map touches:** 0741, 0742, 1325–1331, 1336–1342,
      1363–1377, 1385, 1398.
-   - **Elements in the chapters:** 1444, 1477, 1478, 1749.
+   - **Casters, healers and kegs in the chapters:** 1444, 1478.
    - **Screens, camp and the first hour:** 0606, 0847, 0860, 1074, 1081, 1082,
      1650, 1683, 1685, 1725.
    - **The newcomer mode:** 0098, 0536, 0880.

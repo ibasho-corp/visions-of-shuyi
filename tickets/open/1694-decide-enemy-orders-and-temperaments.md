@@ -72,11 +72,11 @@ second.
   Like Invisible, Inc., which openly shows what each guard is doing and
   watching. The map stays clean. Downside: you must look at him to know.
   Cost: about 200 lines.
-- **B. A, and a small mark on the map over each waiting enemy**, gone when
-  he wakes. Like XCOM 2, where groups that haven't noticed you look
-  different from alerted ones. Seen at a glance. Downside: 9 to 14 more
-  marks on a map that already has HP bars, element marks and arrows, and the
-  mark must come from a bought or free pack. Cost: about 300 lines.
+- **B. A, and a small mark on the map over each waiting enemy**, gone when he
+  wakes. Like XCOM 2, where groups that haven't noticed you look different
+  from alerted ones. Seen at a glance. Downside: 9 to 14 more marks on a map
+  that already has HP bars and arrows, and the mark must come from a bought or
+  free pack. Cost: about 300 lines.
 - **C. As now.** You learn by playing, as in the GBA Fire Emblems.
   Downside: the wake distance stays a surprise. Cost: none.
 - **Or describe your own.**
@@ -160,8 +160,7 @@ stand still more.
 
 **Out (do not do):**
 - Any code or battle data.
-- Enemy casters and healers, how many and where: 1444. Enemies who use
-  the ground on purpose: 1692. How bosses fight: 1697.
+- Enemy casters and healers, how many and where: 1444. How bosses fight: 1697.
 - Showing the enemy's turn ahead, or whom an enemy will attack.
 - How the danger zone and HP bars look (1716).
 

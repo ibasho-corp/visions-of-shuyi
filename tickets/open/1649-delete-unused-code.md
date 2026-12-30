@@ -62,10 +62,10 @@ None. Nothing a player sees changes.
 - The checks on frames, trees and unit pictures when a tileset loads.
 
 **Neighbors**, either order: 1226 (the same test-tileset generator), 1407
-(`motion.rs`), 1636 (`trees.rs`, where trees stand), 0535. 1624 and 1634
-come first: both prove their own change with the recorded candidate order
-that step 4 deletes. 1638's *Tests required* mentions `order.fixture.txt`:
-if 1638 is still open, take that sentence out of it in this PR.
+(`motion.rs`), 0535. 1624 and 1634 come first: both prove their own change
+with the recorded candidate order that step 4 deletes. 1638's *Tests required*
+mentions `order.fixture.txt`: if 1638 is still open, take that sentence out of
+it in this PR.
 
 ## Implementation steps
 
@@ -92,10 +92,10 @@ if 1638 is still open, take that sentence out of it in this PR.
    - **Keep the checks on the real art.** Two tests in
      `crates/content/tests/it/private_assets.rs` call `frames.picture`: the
      river moves on `Full` and stands still on `Reduced`, and every look's
-     burning wood shows 8 frames. Find the cell with
+     `burning` terrain shows 8 frames. Find the cell with
      `frames.iter().find(|m| m.still == …)`, read its clip with
-     `anim::frame_at`, and its tiers with `tier.plays(m.motion.lowest)`.
-     They run only with the bought art (the command is under *Acceptance
+     `anim::frame_at`, and its tiers with `tier.plays(m.motion.lowest)`. They
+     run only with the bought art (the command is under *Acceptance
      criteria*).
 2. **Unit pictures** (about 55 production lines).
    - `crates/tools/src/test_tileset.rs` writes each unit as

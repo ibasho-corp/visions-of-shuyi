@@ -46,7 +46,7 @@ listed as Claude's starting rules in 1277's and 1278's Completion notes.
 - **Every floor is the same.** `DelveDef` has one level, enemy list, enemy
   count and loot list for all 6 or 9 floors, and the generator places only
   bare floor, walls and closed doors. No tile is better to stand on than
-  another, and nothing burns, floods or freezes until a unit brings it.
+  another.
 - **Going on costs almost nothing.** Reaching a Way Out floor saves the haul
   in the retry point, so `Go on` risks only a Classic death, never what was
   found before the stop.
@@ -126,10 +126,10 @@ only on what their own units see" still holds for him.
 
 - **A. Bare stone everywhere.** No cost; six to nine floors look and play
   alike.
-- **B. A kind of floor for each stretch**, made only from ground and element
-  states the game already has: flooded (ice makes paths, lightning is
-  dangerous), overgrown (forest burns and gives light), an old mine (oily
-  ground, 2–4 kegs). More to learn and to balance. *Cost:* about 200 lines.
+- **B. A kind of floor for each stretch**, made only from ground the game
+  already has: flooded (water slows the way), overgrown (forest gives cover),
+  an old mine (2–4 kegs). More to learn and to balance. *Cost:* about 200
+  lines.
 - **Or describe your own.**
 
 *Recommendation:* B, in the same table as question 4.
@@ -174,8 +174,8 @@ with no beast (`delves.md` leaves the bottom open).
 - The pure retry, the equal enemy count, the 7 turns, the two hints: decided.
 - Noise cues, streak bonuses, special rooms, a choice of two holes, equipping
   found weapons on the way down.
-- Moving into a hidden enemy, peeking (1457); braziers and light (1445); a
-  beast's lair (1280).
+- Moving into a hidden enemy, peeking (1457); light sources; a beast's lair
+  (1280).
 
 ## Implementation steps
 
@@ -188,9 +188,7 @@ with no beast (`delves.md` leaves the bottom open).
 4. If question 6 is answered, make 1276's "the haul is finite" and 1098's
    amount of generic material per won floor match it (if 1098 is done, put the
    change in the build ticket).
-5. If question 5 is answered, make 1445 match: its Context says a generated
-   floor is bare stone, where nothing burns until oil is put there.
-6. Move this ticket to `done/` in the same PR.
+5. Move this ticket to `done/` in the same PR.
 
 ## Acceptance criteria
 
@@ -198,8 +196,8 @@ with no beast (`delves.md` leaves the bottom open).
       rules with an example, numbers marked *tunable*.
 - [ ] Questions 4–6 are answered there too, or are in a decision ticket that
       waits on 1281 and blocks 1276.
-- [ ] Each answer that changes the game has a build ticket with its tests,
-      and 1281 and 1445 match.
+- [ ] Each answer that changes the game has a build ticket with its tests, and
+      1281 matches.
 - [ ] GDD Part 6 is updated (`assets-private/gdd/`, AGENTS.md rule 11), or the
       PR says why its text is still right.
 - [ ] `cargo xtask ticket-lint` passes.

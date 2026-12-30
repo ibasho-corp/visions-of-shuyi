@@ -15,15 +15,17 @@ completed:
 
 ## Context
 
-Found by 1165. When a name or a line is longer than its place, the PC
-screens (the side panel, the attack forecast, the fight box, the level-up
-pages) stop it at the last cell that fits, with no mark. The class
-name "Frost Elemental" shows in the forecast as **`Frost Element`**,
-which reads as a different, complete name.
+Found by 1165. When a name or a line is longer than its place, the PC screens
+(the side panel, the attack forecast, the fight box, the level-up pages) stop
+it at the last cell that fits, with no mark. A long name is cut in the middle
+of a word, so it can read as a different, complete name (the worst case found,
+"Frost Elemental" shown as `Frost Element`, was a class since removed). Before
+asking, find the longest class, item and unit names of the day that are cut,
+and use the worst one below.
 
-The Playdate screens, and the engine's own screens (options, Key
-bindings), already end a cut line with `…`: the same place would show
-`Frost Element` with its last letter replaced by `…`.
+The Playdate screens, and the engine's own screens (options, Key bindings),
+already end a cut line with `…`: the same place would show the cut name with
+its last letter replaced by `…`.
 
 Nothing in `docs/design/look-and-feel.md` says which the PC screens do.
 1165 kept the PC look as it is (no change the player sees was in its
@@ -32,11 +34,11 @@ scope).
 ## Nick input
 
 Decision, with the `ask-nick` skill. Options to show, each rendered on the
-real forecast with "Frost Elemental":
+real forecast with that name:
 
 1. **Cut with `…`**, as on the Playdate and in most PC software menus
    (a file name too long for its column in Windows Explorer).
-2. **Cut short, no mark** (`Frost Element`), as today.
+2. **Cut short, no mark**, as today.
 3. **Never cut a name**: names are kept short enough to fit every place
    (a content rule, checked by a test), as the GBA Fire Emblem games'
    names fit their fixed name fields; only other text is cut.

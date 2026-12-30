@@ -40,8 +40,8 @@ What the mode can build on:
 - **Visions** (0047, which comes first so this ticket reuses its answers).
 - The whole class tree, arts and spells (`progression.md`,
   `combat-arts.md`, `magic.md`).
-- The bible's Ashfields are full of echoes (elementals,
-  `assets-private/story/bible.md`), which is one possible setting.
+- The bible's Ashfields are full of echoes (`assets-private/story/bible.md`),
+  which is one possible setting.
 
 **After the Act 1 playtest** (re-gated 2026-10-21, 0129): this waited
 for the Chapter 1 playtest (0804), which was folded into the Act 1

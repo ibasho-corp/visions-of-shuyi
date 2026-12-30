@@ -31,11 +31,10 @@ six things come out wrong. All paths are in
    says the front one has fallen.
    Expected: the picture of the last bout the fallen unit fought in.
 2. **A plate starts at the wrong HP.** `Playback::new` changes its `hp` map
-   only on `CombatResolved` and its `at` map only on `UnitMoved`. A unit
-   with 20 HP that walks onto a charged tile (3 damage) and attacks is
-   shown at 20/20; a counter for 5 then drains 8. Damage or a push from a
-   reaction between two bouts is missed the same way. `Playback::hp` also
-   keeps the first bout's start for good.
+   only on `CombatResolved` and its `at` map only on `UnitMoved`. Damage, a
+   heal or a push between two bouts is missed: the second bout's plate starts
+   at the HP and tile from before it, and the next strike seems to drain both
+   at once. `Playback::hp` also keeps the first bout's start for good.
    Expected: each bout starts at the HP and tile the unit really has.
 3. **A retreating boss is announced as fallen.** `Playback::message`
    always uses `battle.playback.fallen`. A unit with `Defeat::Retreats`
@@ -74,9 +73,8 @@ which words it gets is Nick's to choose, so it stays as it is here.
 **Out (do not do):**
 - The order of the beats: falls still come after every bout.
 - The Casual units' message.
-- Showing damage and falls outside a fight, or a reaction's damage after
-  the last bout (1653); holding an action's effects until its walk ends
-  (1651); which units a reaction fells (1625). Any order works.
+- Showing damage and falls outside a fight (1653); holding an action's
+  effects until its walk ends (1651). Any order works.
 - The old fight box (1667 removes it). It reads the same `Playback`, so
   while it exists it is fixed too.
 
@@ -88,13 +86,13 @@ Write each failing test first. About 110 production lines in all.
    bout whose attacker or defender is `falls[fall]`, else the last bout as
    today. For `Beat::Outro` do the same with the last fall; with no falls,
    the last bout.
-2. **HP and tiles.** In `Playback::new`'s event loop also apply
-   `ElementDamage`, `BurnDamage`, `CollisionDamage` and `Pushed` (its
-   `damage` and its `to`), never below 0, and `Healed`, never above the
-   unit's max. In `Playback::hp`, when a later bout has begun (the clock is
-   at or past its `Intro`), take that bout's `Fighter::start` for its two
-   fighters before counting its strikes. Before it begins, keep the value
-   the earlier bouts left.
+2. **HP and tiles.** In `Playback::new`'s event loop also apply the event of a
+   keg's blast damage, `CollisionDamage` and `Pushed` (its `damage` and its
+   `to`), never below 0, and `Healed`, never above the unit's max. In
+   `Playback::hp`, when a later bout has begun (the clock is at or past its
+   `Intro`), take that bout's `Fighter::start` for its two fighters before
+   counting its strikes. Before it begins, keep the value the earlier bouts
+   left.
 3. **Retreat.** In `message`, pick the key from the fallen unit's `defeat`:
    `Defeat::Retreats` uses the new one. The skins need no change
    (ADR-0038): they paint the message they are given.
@@ -118,8 +116,8 @@ Write each failing test first. About 110 production lines in all.
 - [ ] In a playback of two bouts where the first defender falls, the
       picture during the fall is bout 0's and that fighter fades; the outro
       keeps it.
-- [ ] A unit shocked for 3 before its attack starts its bout 3 HP lower,
-      and a counter for 5 drains 5.
+- [ ] A unit hurt for 3 between two bouts starts the second 3 HP lower, and a
+      counter for 5 drains 5.
 - [ ] A `Defeat::Retreats` unit's message is the new string; any other's
       is unchanged, a Casual player unit's included.
 - [ ] A shot, then a plain attack: "Overwatch" over the first bout and no
@@ -133,9 +131,8 @@ Write each failing test first. About 110 production lines in all.
 ## Tests required
 
 - Unit, in `playback.rs`: two bouts with a fall in the first; a fallen unit
-  that fought in no bout; shock then attack; a splash and a push between
-  two bouts (the second starts at the lower HP and the new tile); the
-  retreat message.
+  that fought in no bout; damage and a push between two bouts (the second
+  starts at the lower HP and the new tile); the retreat message.
 - Unit, in `art_tests.rs`: shot then plain attack; shot then a boss's art
   (two names); an area art's name on each of its bouts.
 - Harness, in `sound_tests.rs`: walk, equip, wait; walk, talk, wait (the

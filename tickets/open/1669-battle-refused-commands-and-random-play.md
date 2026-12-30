@@ -110,8 +110,8 @@ Expected size: about 50 production lines and 250 of tests.
    - Stop a case when the battle closes its screen or the outcome is decided.
    - Random keys seldom get as far as a purchase or a cast. So the function
      that steps and checks takes any list of keys, and a plain test runs it on
-     one written list per battle: a rewind, a change of mount, a kicked keg,
-     a cast and a purchase, each asserted to have happened.
+     one written list per battle: a rewind, a change of mount, a lit keg, a
+     cast and a purchase, each asserted to have happened.
    - Start at 48 cases and time the test. Keep it under about 5 s in a debug
      build by lowering the case count, never the checks. Put the time in the
      PR.
@@ -131,8 +131,8 @@ Expected size: about 50 production lines and 250 of tests.
 - [ ] Unit tests cover the three branches of the fallback.
 - [ ] `send` panics on a refused command (`#[should_panic]`).
 - [ ] The random play test runs on all five battles, and the written lists
-      pass the same checks while reaching a rewind, a change of mount, a
-      kicked keg, a cast and a purchase.
+      pass the same checks while reaching a rewind, a change of mount, a lit
+      keg, a cast and a purchase.
 - [ ] No existing assertion is loosened.
 - [ ] The ticket changes no game system, so no GDD part.
 - [ ] All gates in the `run-gates` skill pass.

@@ -72,10 +72,10 @@ None.
   "follow-up", "worth a ticket" it lacks.
 - A warning when a done ticket's completion notes quote Nick (`Nick, 20`)
   and its `nick_input` is `none`.
-- Fix the 17 tickets completed since the cutoff that have an unticked box:
-  1464, 1465, 1466, 1222, 1442, 1475, 1490, 1502, 1503, 1505, 0937, 1518,
-  1530, 1441, 1539, 1334 and 1544. Tick a box where the PR shows it met;
-  otherwise write the miss form.
+- Fix the 15 tickets completed since the cutoff that have an unticked box:
+  1464, 1465, 1466, 1222, 1475, 1490, 1502, 1503, 1505, 0937, 1518, 1530,
+  1539, 1334 and 1544. Tick a box where the PR shows it met; otherwise write
+  the miss form.
 
 **Out (do not do):**
 - Done tickets completed before 2026-12-04.

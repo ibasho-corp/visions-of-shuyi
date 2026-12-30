@@ -37,10 +37,9 @@ about them:
   `crates/ui/src/screens/battle/mod.rs`). `audio.md` rule 6 keeps one track
   across both phases, so nothing audible says whose turn it is. It matters
   most with auto-end, where the phase changes without a key press.
-- **Four battle keys change the screen without a sound:** the danger zone
-  (`toggle_danger`), the zoom (`toggle_zoom`), auto-end
-  (`toggle_auto_end`) and own elements (`Action::OwnElements`). The menu
-  presses around them all sound.
+- **Three battle keys change the screen without a sound:** the danger zone
+  (`toggle_danger`), the zoom (`toggle_zoom`), and auto-end
+  (`toggle_auto_end`). The menu presses around them all sound.
 - **Dialogue text types out in silence when a line has no voice**
   (`crates/ui/src/screens/dialogue.rs`). That is every line after
   Chapter 1 until 0757, and every line for a player who turns the voices
@@ -103,13 +102,11 @@ them), plus "describe your own". Expect several rounds.
    Recommendation: a. Cost: small, two sounds. (The Game Boy Advance Fire
    Emblems change the music with the phase; rule 6 already said no to
    that.)
-5. **The four silent keys** (danger zone, zoom, auto-end, own elements):
-   a) the select sound when something turns on and the cancel sound when it
-      turns off, as in the menus;
-   b) silent, as now: the screen already shows the change.
-   Recommendation: a. Cost: small, no new sound. Starting rule to say in
-   the message: a zoom in, and each step of own elements but "off", count
-   as on.
+5. **The three silent keys** (danger zone, zoom, auto-end): a) the select
+   sound when something turns on and the cancel sound when it turns off, as in
+   the menus; b) silent, as now: the screen already shows the change.
+   Recommendation: a. Cost: small, no new sound. Starting rule to say in the
+   message: a zoom in counts as on.
 6. **A soft sound while a line with no voice types out?**
    a) None, as now: only the music. Nothing to get tired of, but a scene
       without voices stays flat;
@@ -143,8 +140,8 @@ them), plus "describe your own". Expect several rounds.
 - Rendering or importing the files, or wiring code: ticket 0427 and the
   text sound's build ticket.
 - Script lines, and which lines are voiced (0757).
-- Any other sound: elements and kegs are 1666's; combat hits, arts and
-  footsteps 1721's; arrivals, chests and houses 1718's.
+- Any other sound: kegs are 1666's; combat hits, arts and footsteps 1721's;
+  arrivals, chests and houses 1718's.
 
 ## Implementation steps
 

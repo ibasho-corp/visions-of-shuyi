@@ -396,7 +396,6 @@ so they aren't in this repository (ADR-0032).
   | Rider | Human Knights: Knight M1, **on foot**: nothing mounted exists in the bundle (ticket 0040 looks for mounted art) |
   | Brigand | Human NPC Advanced: Warrior M1 |
   | Raider | Human NPC Advanced: Fighter M1 |
-  | Fire Elemental, Frost Elemental | *Elemental Forces*: Fire Elemental, Ice Elemental |
   | Any other class | Human NPC Advanced: Adventurer M1 |
 
   A sprite hangs off a class or a named character, not a side: the
@@ -421,7 +420,6 @@ so they aren't in this repository (ADR-0032).
   | Sea | Deep water; next to land it has a strip of shallows |
   | Bridge | The wooden bridge, turned to cross the water |
   | Fort | The grey stone tower: the only stronghold in the set that is one tile big |
-  | Ice | The snow ground ("Snow"), laid on the water |
   | Burnt | Bare grey trees (Trees 3) on dark ground ("Grounds") |
   | Burning | Burnt's bare grey trees (Trees 3) with Krishna Palacio's *Minifantasy* flames over them (ticket 0460): three 8-pixel flames to a tile at their own size, each wholly inside it and starting on its own frame, moving (8 frames, 100 ms each); standing still on their first frame with idle motion off and on the Playdate |
   | Floor, Wall, Door | The Dungeons 1 "Fortress" set: blue-grey slabs, tan brick, a wooden door |
@@ -866,15 +864,11 @@ blow lands, drawn at the stage's zoom (2× until ticket 1522, 4× since).
   - **The crit's star and the miss's dust** were shown in round 2 and
     kept.
 - *Claude's starting rules, not shown to Nick* (judge them in the Act 1
-  playtest, 1064): an **ice** spell plays the same explosion in the pack's
-  `ice` colourway, and a spell with **no element** in `arcane` (as does
-  an element with no burst of its own yet: water, lightning, wind, oil);
-  an **Absorb** strike plays the fire or element burst on the target and
-  the heal (below) at its feet too, since it is the one healed (1333;
-  1323 wrote "on the striker"); a strike that is **deflected or does no
-  damage** still plays its burst. A fight's blows take the artist's
-  takes of a burst in turn. In the glyph look the bow's arrow is a `•`
-  flying to its target.
+  playtest, 1064): **Frost** plays the same explosion in the pack's `ice`
+  colourway, and **Force** in `arcane`; a strike that is **deflected or
+  does no damage** still plays its burst. A fight's blows take the
+  artist's takes of a burst in turn. In the glyph look the bow's arrow is
+  a `•` flying to its target.
 
 #### A heal and a level up
 
@@ -936,183 +930,6 @@ run".
 
 None of it: the Playdate (`Reduced`, 1314) keeps today's flash and shake,
 and its map stays still (0096). Nick: "None".
-
-### Element states, marks and reactions on the map
-
-Decided 2026-12-17. Source: ticket 1440, asked from 2026-12-12 over
-seven rounds of moving mockups on Chapter 1's grass, with the pictures
-laid on the game's own frames (kept in the session, never committed: they
-show bought art). The rules the pictures show are `magic.md`'s *Element
-states on tiles*; this section is how they look.
-
-#### Nick's words
-
-> **Round 1** (wet, frozen, steam, charged, oily; the mark; the
-> reaction; the unit's own element): "1 B has the right approach but
-> would rather have ripples than splashes unless it's actively raining on
-> the map / 2 maybe C with less fog since rn it reads as obscuring vision
-> but it doesnt / 3 A looks best but isnt quote right... the steam should
-> potentially cover the unit in Z ordering? and be more voluminous / 4 A
-> looks best but somehow off... would like to explore other options / 5 C
-> looks fine as is, maybe combine adjacent oil pools into one big one /
-> 6 B / 7 A / 8 B, probably with a toggle in option and keybind to swap
-> between no mark, only on enemies, or on all units"
->
-> **Round 2:** "1) don't want any drop effects... and prefer adjacent
-> tiles of puddles to merge together... basically just little ripples
-> here and there from something unseen like wind or an infinitesimally
-> small water strider or fish / 2) B looks best but still should be
-> smaller, not as frequent... / 3) B looks best of these but we need some
-> way to handle the visual and mental connection of 1) there IS a unit
-> visible to the party (though blocking attacks) 2) while still showing
-> that blocking attacks visually..... like maybe lighten the opacity for
-> when there is a unit behind the steam?? just so it's apparent yes
-> they're behind steam but you can def still see them rn its a little
-> hard to notice them / 4) B and D look best... one more round / 5) no
-> no... modify it so they don't have clear edges when adjacent / 9) A,
-> with Vix tut / 10) V will be taken, but anyway, maybe near the danger
-> zone / zoom toggles... top row I guess but not next to rewind / 11) any
-> other option?"
->
-> **Round 3:** "1) I think the rings should reverberate out and for some
-> of them you are having them be outside the puddle which doesnt make
-> sense bound them by the puddle / 2) A seems fine but if it's going left
-> to right make it pick up on the adjacent tiles to be continuous and
-> logical / 3) D / 4) probably E but using B rather than A and keep the
-> rings inside the puddles rn they're escaping into the bottom part of
-> the tile a lot / 5) this is the right direction but still needs more
-> blending thought put into it / 10) A / 11) actually why aren't we
-> embracing the action menus other games use for toggles? like hold RT
-> and press a face button type stuff? we should do that for less used
-> toggles. zoom and danger zone can prob keep their binds but this one is
-> probably less used"
->
-> **Round 4:** "1) I mean they should reverb across the whole large
-> puddle, not as separate effects, like a natural puddle's physics / 2)
-> looks fine / 4) it can escape on the top of the puddle a little bit,
-> now it's too confined to the puddle... lets also see this compared
-> against just the big field / 5) B / 11) A / 12) A"
->
-> **Round 5:** "1) somehow still looks very unnatural, just keep playing
-> with it / 4) A". **Round 6:** "we can always make engine changes as
-> needed...." and "C looks best but wanna see one more round with other
-> engine change mocks". **Round 7:** "sure G".
-
-#### The art
-
-All drawn by ByteWright, from the *Everything So Far* bundle (bought
-2026-11-24): the *Pixel VFX & SFX Mega Pack* for the states and bursts,
-*Spell Circles & Runes* for the marks. Their motion is the artist's;
-where a picture is recoloured or its parts are drawn in layers, the rule
-says so (the licence allows edits). Below, a pack effect is named as
-*effect variant colourway size*.
-
-#### The states on a tile
-
-States that touch **join into one patch**: each state's picture is laid
-on every tile that holds it, and again between every two such tiles that
-touch, so a patch reads as one body of water, ice or oil, never as tiles.
-
-- **Wet ground**: the thaw puddle (`thawcrack standard ice 32`, its
-  first frame), laid twice on each tile, higher and lower, so the water
-  fills most of the tile. Water and sea are wet by their terrain and look
-  as they do. Every few seconds (about 3.6 s, *tunable*) one ripple
-  starts at a spot in the patch and spreads across the whole of it:
-  - only the pack's ripple **rings**, no drop or splash (`ripple`,
-    small to large: `small` 16, 24, 32 and 48 px, then `standard` 64), in
-    turn, about 0.12 s a frame;
-  - recoloured to soft water blues a little lighter than the puddle, and
-    drawn as **light over the water** (brightening it), not as lines;
-  - **cut exactly at the water's edge**;
-  - a fainter **echo** follows 0.45 s later;
-  - when a ring meets the shore it **bounces back**, fainter, and the
-    edge where it touches **brightens** for a moment, as if it lapped the
-    bank.
-
-  No rain splashes, unless it rains on the map (not a map effect yet).
-- **Frozen ground** (a stored frozen state; frozen rivers and sea stay
-  today's `ice`): the same patch as one **pale ice sheet** (the puddle
-  recoloured pale ice), with the pack's white crack at each tile's
-  centre. A faint cold mist (`coldmist standard ice 24`, about a quarter
-  strength) drifts **left to right along each row of ice, tile to tile**,
-  about 1.6 s a tile, every 4 s or so, and only over the ice. It never
-  looks like it hides anything: frozen ground doesn't block sight.
-- **Steam**: **billowing white clouds**: the pack's smoke cloud
-  (`smoke standard smoke 32`) recoloured white, three at a time staggered
-  so it keeps rolling. Steam is drawn **in front of** a unit standing in
-  it. Over a unit it is **thinner** (60%, *tunable*) and the unit's
-  **outline, in its side's colour, is drawn on top** of the steam, so the
-  party sees who is there while the cloud still says no shot passes. Its
-  HP bar and marks stay on top. Empty steam stays thick.
-- **Charged ground**: on the wet patch, the pack's **big static field**
-  (`staticfield standard storm 24`) with its **crackling ring**
-  (`electric sparse ice 24`, fainter) on each tile. Both stop at the
-  water's sides and bottom and may **rise a little above its top edge**.
-- **Oily ground**: **one black slick**: the pack's calm pool
-  (`lava calm void 32`) recoloured black, laid twice on each tile and
-  between touching tiles, drawn in three layers: every pool's dark rim,
-  then one **flat dark inside over every rim** (so no rim crosses the
-  slick), then the pool's moving **sheen in its two tones** at each
-  tile's centre. Only the patch's outside edge shows.
-- **Burning**: as today (the `burning` terrain).
-
-#### A mark on a unit
-
-The runes pack's **16 px element marks** (`05_spells/status_marks16`),
-looping, drawn **small in the tile's top-left corner** at half the map's
-pixel size (the buff and debuff arrow keeps the top-right). Fire is its
-`infernal` mark, Ice `frost`, Lightning `storm`, Water `ether`, Wind
-`verdant` (a leaf), Oil `earth` (the pack has no oil mark; this brown one
-is the nearest).
-
-#### When a reaction fires
-
-The pack's **burst** for the reaction on the struck unit, with the
-reaction's **name rising over it** and fading, in the reaction's colour
-with a dark outline. The mark shows until the hit, then today's hit, then
-the burst and the name. With combat animations on, the burst plays on the
-fight's stage at the strike and the name joins the hit text
-(`MELT -15`); with them off, on the map.
-
-| Reaction | Burst |
-| -------- | ----- |
-| Melt | `thawcrack standard ice 24`, under the unit |
-| Vaporize | `steam single white 24` |
-| Overload | `explosion standard fire 48` |
-| Ignite | `emberburst standard fire 32` |
-| Frozen | `freeze small ice 24` |
-| Charged | `arc standard ice 32` |
-| Brittle | `shatter small ice 16` |
-| Washed off | `splash small water 24` |
-| Swirl | `gust standard white 24` |
-
-#### A character's own element
-
-A named character's own element (`magic.md`, *Who carries which
-element*) shows **on the map** as its mark, small and **still** (the
-mark's first frame), in its tile's **bottom-left** corner, and beside its
-element's line in the side panel and the unit info (1441).
-
-- **A setting with three values: off, enemies only, all units.** A new
-  game starts on **enemies only**. It is in Options, and on the battle
-  map's toggles line like the danger zone.
-- **Its key cycles it:** `2` in the right-handed layout, `9` in the
-  left-handed one (`controls.md`, *Bindings*; `V` is kept for something
-  else).
-- **On a controller, a trigger layer:** hold the right trigger and press
-  the left face button (`RT` + `X`); a tap of the trigger still zooms the
-  map. While the trigger is held, a small guide names what each face
-  button does. The layer is for the less-used toggles; Zoom and Danger
-  zone keep their own buttons (`controls.md`, *The trigger layer*).
-- **Vix teaches it** in the elements lesson (1478).
-
-#### The glyph look and the Playdate
-
-*The agent's starting rule*, not shown to Nick: the glyph look draws each
-state with the font's own glyphs over the tile, in the state's colour,
-and a mark as a coloured glyph in the tile's corner; the Playdate draws
-the states as its one-bit patterns and the marks as small glyphs, with no
-motion (1314).
 
 ### Units on the map (the glyph look)
 
@@ -1419,8 +1236,8 @@ Crit 2          Crit 1
     shaded half (*tunable*).
   - A broken weapon shows `(broken)` in `hp_low` on the row under it, as
     the art's cost does (0404's starting rule, moved).
-  - The row under Crit stays for the affinity (`(resist)`, `heals 9`) and
-    is blank without one; 0333's armour mark, if it adds one, goes there.
+  - The row under Crit is blank; 0333's armour mark, if it adds
+    one, goes there.
   - The Playdate's window gets the same lines in its 10-cell columns, the
     weapon's name fitted to its uses as below (`Iron S… 20`) and a
     10-cell bar on its own row; the lost part blinks between the checker
@@ -1567,7 +1384,7 @@ Gold 0
   the panel.
 
 **While a spell, item or skill is aimed** (decided 2026-11-17, ticket
-1286). Nick saw Fire aimed at a forest and a Potion aimed at a hurt
+1286). Nick saw a spell aimed at a tile and a Potion aimed at a hurt
 archer with: (a) a block at the top of the panel (the name, the preview
 line, a rule) over the tile and unit; (b) the same above `Gold`; (c) for
 a heal on a unit, its HP line showing the change with the preview line
@@ -1576,24 +1393,24 @@ under it, and (a) elsewhere.
 > [asked how (a) and (c) differ, then:] "I like C but I don't like the
 > redundancy of showing HP 6 -> 17/17 as well as the line under it saying
 > potion on test archer... I think just the top line is better for a
-> potion use case. Otherwise, like A has it for inanimate objs like a
-> forest is good."
+> potion use case. Otherwise, like A has it for inanimate objs [...] is
+> good."
 
 ```
-Fire                              Road
-Forest → Burning (1 round)        DEF +0  AVO +0
-──────────────────────────
-Forest                            Test Archer
-DEF +1  AVO +20                   Archer  Lv 1
-                                  HP 6 → 17/17 ##########
-                                  Player
+Road
+DEF +0  AVO +0
+
+Test Archer
+Archer  Lv 1
+HP 6 → 17/17 ##########
+Player
 ```
 
 - **A heal or potion aimed at a unit** (the Heal spell, a Potion, an
   Elixir): the unit's HP line says it, `HP 6 → 17/17` in the highlight
   colour, its bar showing the HP the heal leaves, after the line. No
   block and no preview line in the panel.
-- **Anything else aimed** (a spell at a tile, a skill at a unit): a block
+- **Anything else aimed** (a spell at a keg, a skill at a unit): a block
   at the top of the panel, the name in the highlight colour, the preview
   line under it wrapped to the panel (never cut), then a rule; the tile
   and unit follow as when browsing.
@@ -1796,9 +1613,8 @@ sprites.
   - a fighter that **falls** fades and sinks.
   - *Claude's starting rules:* a fighter striking from **two tiles or
     more away** (a bow, a spell) only steps forward a little instead of
-    running up; a strike that **heals** its target (Absorb) moves nobody;
-    a line spoken inside a fight (a boss's, last words) plays **over the
-    stage**, not over the map.
+    running up; a line spoken inside a fight (a boss's, last words) plays
+    **over the stage**, not over the map.
 - **Backdrops** (ticket 0413): Tiny Tales' *Battlebacks Vol.1* has
   desert, oasis, two fields, meadows, two mountains and wasteland, each
   at day, dusk and night; nothing indoors, no forest interior, no town,

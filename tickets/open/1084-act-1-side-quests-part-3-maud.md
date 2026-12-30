@@ -51,9 +51,7 @@ inside 0069's kinds, and listed in the Completion notes for 1064's checklist.
 
 **In:** for this quest, everything 1072's scope lists per quest (beat sheet,
 scenes, map and battle, unique reward, node in 1070's map with its unlock
-condition, names, ledger, autobalance and playtest). The battle file names
-its `elements`, only ones its chapter has, and a named boss has an element
-(`magic.md`, *Who carries which element*): 1444 leaves both to this ticket.
+condition, names, ledger, autobalance and playtest).
 
 **Out (do not do):** the other four quests (1072, 1083); supports and camp
 events (1073); fixed skirmishes (1071); changing what the main story says

@@ -55,12 +55,9 @@ walk to a dead end.
 
 **Forced and extra steps know no direction either.** They don't use the
 pathfinder: `push_step` and `move_after_paths`
-(`crates/core/src/battle/skills.rs`) and the landing search of a unit bumped
-off a melted tile (`crates/core/src/battle/elements.rs`) ask
-`enterable(pos, movement type)`, and a kicked keg asks `keg_ground`
-(`kick_end`, `kegs.rs`). None of them knows a direction, so a push could
-send a unit the wrong way through a one-way door, and Vault could climb a
-ledge.
+(`crates/core/src/battle/skills.rs`) ask `enterable(pos, movement type)`.
+Neither of them knows a direction, so a push could send a unit the wrong way
+through a one-way door, and Vault could climb a ledge.
 
 **The action menu needs a small change first.** `MenuEntry`
 (`crates/ui/src/screens/battle/mode.rs`) repeats core's ten `ActionKind`s,
@@ -89,14 +86,11 @@ change (step 0). Nothing to check after merge: verified by tests,
   for facing). It is **one shared core function** of (from, to, movement
   type) that gives the step's cost, or none. Every path search of the
   Context's list reads it.
-- **Every forced or extra step asks the same edge rule as walking:** a
-  push (Shove and the push spells, `push_step`) and its landing beside a
-  fire, the landing search after a bump, the move after an attack (Vault,
-  Swoop: `move_after_paths`) and a kicked keg's slide (`kick_end`, as a
-  unit on foot). A refused step counts as **blocked**: a pushed unit stays
-  and takes the collision damage, a keg stops. A unit on the far side of the
-  refused step is not struck (*the agent's starting rule*). The bump's search keeps
-  today's nearest free tile when no tile is reached without a refused step.
+- **Every forced or extra step asks the same edge rule as walking:** a push
+  (Shove, `push_step`) and the move after an attack (Vault, Swoop:
+  `move_after_paths`). A refused step counts as **blocked**: a pushed unit
+  stays and takes the collision damage. A unit on the far side of the refused
+  step is not struck (*the agent's starting rule*).
   - Fliers cross ledges both ways but obey doors, pushed or not.
   - Pushed **down** a ledge, a unit lands below with no extra damage;
     pushed **up** one, it is blocked (*the agent's starting rule*; put it
@@ -172,8 +166,8 @@ places a locked door.
       one-way door only from its front; a locked door by nobody until
       opened, then as a through door; a ledge only downward (fliers
       both ways); fliers obey doors like units on foot.
-- [ ] Core tests: `a_push_against_a_one_way_door_is_blocked` (and a kicked
-      keg stops there too), `a_push_down_a_ledge_lands_below_and_up_is_blocked`,
+- [ ] Core tests: `a_push_against_a_one_way_door_is_blocked`,
+      `a_push_down_a_ledge_lands_below_and_up_is_blocked`,
       `vault_does_not_climb_a_ledge`.
 - [ ] Property: every path the pathfinder returns respects every tile's
       directions.
@@ -200,4 +194,3 @@ places a locked door.
 Playdate: one-bit door tiles in two facings. GBA: no target.
 
 ## Completion notes
-

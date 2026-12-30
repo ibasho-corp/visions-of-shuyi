@@ -56,8 +56,8 @@ playtest` and `shuyi autobalance` offer every battle of the content, and
 plays each with 5 seeds. A battle set up with a badly hurt unit beside an
 enemy would fail those bands or mean nothing in them.
 
-1478 (Vix teaches the elements) later extends this staged battle with
-element states for its own pictures.
+1478 (Vix teaches powder kegs and later systems) later extends this staged
+battle with a keg for its own pictures.
 
 Amended 2026-12-22 (full audit): the order with 1461 and 1462 and the
 balance runs were added ([report](../../docs/research/2026-12-22-full-audit.md)).

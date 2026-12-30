@@ -1,6 +1,6 @@
 ---
 id: "1655"
-title: "The rewind map shows tile states, goals and downed units, and dark floors never show unseen enemies"
+title: "The rewind map shows goals and downed units, and dark floors never show unseen enemies"
 type: bug
 milestone: M3 Battle UI
 model: sonnet-5 / gpt-6.1-terra
@@ -12,7 +12,7 @@ nick_input: none
 completed:
 ---
 
-# 1655 — The rewind map shows tile states, goals and downed units, and dark floors never show unseen enemies
+# 1655 — The rewind map shows goals and downed units, and dark floors never show unseen enemies
 
 ## Context
 
@@ -20,16 +20,13 @@ Found by the full audit of 2026-12-22
 ([report](../../docs/research/2026-12-22-full-audit.md)).
 
 **The rewind map is a second, poorer copy of the battle map.**
-`RewindScreen::scene` (`crates/ui/src/screens/battle/rewind.rs`) lays only
-the terrain, the kegs and the standing units. `BattleScreen::scene_of_size`,
-`add_ranges` and `add_units` (`mod.rs`) also lay the tile states, the exit
-and seize tiles, a lit keg's blast area, downed units, units' own-element
-marks and the dark.
+`RewindScreen::scene` (`crates/ui/src/screens/battle/rewind.rs`) lays only the
+terrain, the kegs and the standing units. `BattleScreen::scene_of_size`,
+`add_ranges` and `add_units` (`mod.rs`) also lay the exit and seize tiles, a
+lit keg's blast area, downed units and the dark.
 
-- *Seen on `test_elements`:* the battle shows a puddle and three oily tiles.
-  Press Rewind: they are gone.
-- *From the code:* on a Seize map the seize point's mark is missing on the
-  rewind map. So is a downed unit (0319).
+*From the code:* on a Seize map the seize point's mark is missing on the
+rewind map. So is a downed unit (0319).
 
 The player spends a limited charge by judging that picture.
 
@@ -71,16 +68,16 @@ that he can change it there.
 - Every skin, the Playdate's too: they all paint the scene (ADR-0038).
 
 **Out (do not do):**
-- What happens when a move meets a hidden enemy (1457), lights (1445) and how
-  the dark is drawn (1458).
+- What happens when a move meets a hidden enemy (1457) and how the dark is
+  drawn (1458).
 - When an action's effects start (1651) and new damage numbers (1653). Either
   order works: whatever numbers exist go through step 5's filter.
 - A fight with an attacker in the dark: it plays as today (1278).
 - The title, its cinematic shots and the debug tools must look as before.
-- *Optional, only if it stays small:* `BattleScreen::place`, the backdrop of
-  a scene marked `@place battle`, already hides unseen units but has no kegs
-  or tile states, and `Place` (`map_view/place.rs`) has no field for them. No
-  shipped scene was found that shows it.
+- *Optional, only if it stays small:* `BattleScreen::place`, the backdrop of a
+  scene marked `@place battle`, already hides unseen units but has no kegs,
+  and `Place` (`map_view/place.rs`) has no field for them. No shipped scene
+  was found that shows it.
 
 ## Implementation steps
 
@@ -90,9 +87,9 @@ each failing test first.
 1. **The base scene.** Add `state_scene` in `mod.rs`, from a `BattleState`,
    the origin and size, the map's look, the clock, the player's sight, the
    *Unseen enemies* option and the units as drawn (`Vec<UnitView>`). It lays
-   the terrain, kegs, tile states, the Escape, Way Down or Seize tiles, the
-   blast area, the units `dark::shown` allows, and `dark::lay`. Taking the
-   units as an argument means no caller can forget the sight filter.
+   the terrain, kegs, the Escape, Way Down or Seize tiles, the blast area, the
+   units `dark::shown` allows, and `dark::lay`. Taking the units as an
+   argument means no caller can forget the sight filter.
 2. **The battle screen** starts from it in `scene_of_size` and adds the
    flashes, danger zone, ranges, motion, cursor and path. Its units stay the
    ones `add_all_units` works out. No existing snapshot may change: keep the
@@ -101,9 +98,8 @@ each failing test first.
    dark's layers off first, but the scene's text and `MapScene::tints` keep
    the order: put them back on top after the ranges (`scene::dark::take`,
    then push them).
-3. **The rewind screen** starts from it too, with `player_sight(shown,
-   None)` of the state shown, and with `shown.units()` and `shown.down()`,
-   each with its own-element mark by the player's option.
+3. **The rewind screen** starts from it too, with `player_sight(shown, None)`
+   of the state shown, and with `shown.units()` and `shown.down()`.
 4. **The rewind list.** In `RewindScreen::new`, on a dark map, skip an `Act`
    or `MoveAfter` of a unit not allied to the player when all of this holds:
    it stood out of sight before, no tile of its `UnitMoved` path was in
@@ -121,14 +117,14 @@ each failing test first.
    - Filter `view.popups` and the flashes by sight, as `touches()` does.
 6. On a lit map nothing of step 5 may change a frame or cost a sight search
    (1620 removes the ones there are).
-7. `cargo shuyi frame-png` pictures of `test_elements` before and after
-   Rewind, shown with the PR and never committed (ADR-0146).
+7. `cargo shuyi frame-png` pictures of a Seize battle before and after Rewind,
+   shown with the PR and never committed (ADR-0146).
 
 ## Acceptance criteria
 
-- [ ] On `test_elements` the rewind map shows the puddle and the oil.
+- [ ] On a Seize map the rewind map shows the seize point.
 - [ ] `scene_of_size` and `RewindScreen::scene` both start from the one
-      function, and neither lays kegs, states, goals or the dark itself.
+      function, and neither lays kegs, goals or the dark itself.
 - [ ] On a dark floor the rewind map shows the same units and dark tiles as
       the battle map of that state, and its list names no unseen action.
 - [ ] During an enemy's action the cursor and the panel never show a hidden
@@ -141,9 +137,9 @@ each failing test first.
 
 ## Tests required
 
-- Screen, `rewind_tests.rs`, reading the scene: for a state with a wet tile,
-  a lit keg, an exit area and a downed unit, the rewind scene equals the
-  battle's base scene of that state; the same with a seize point.
+- Screen, `rewind_tests.rs`, reading the scene: for a state with a lit keg, an
+  exit area and a downed unit, the rewind scene equals the battle's base scene
+  of that state; the same with a seize point.
 - Screen, `dark/tests.rs`, on its dark Quick Battle:
   - the rewind scene has the battle scene's units and `UNLIT` tiles;
   - a hidden enemy's wait has no entry, and picking the entry before it

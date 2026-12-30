@@ -23,9 +23,8 @@ Forge tab. This ticket is the other two. Both were decided by 0087:
 - **Disenchanting** (`docs/design/weapons-and-items.md`, *Forging*): when a
   forged weapon is outgrown, its **traits** come off and go onto a new base
   weapon of a later tier. *The agent's starting rules* there: the old weapon
-  goes back to its plain base and loses its number boosts, it costs gold,
-  and the new base's trait slots limit how many traits it takes. The beast's
-  **element** moves with the traits (1099).
+  goes back to its plain base and loses its number boosts, it costs gold, and
+  the new base's trait slots limit how many traits it takes.
 - **The trade shop** (`docs/design/beasts.md`, *The trade shop*): it sells
   the parts of beasts already slain, never a living one's, for a **generic
   material** instead of gold. *Starting rule:* it is a tab of every town

@@ -26,11 +26,10 @@ or the content that day.
   (`crates/xtask/src/tickets.rs`) then returns `None`, and `next-id ticket`
   and `ticket-next` stop with "block NNxx is full". So a process or a battle
   screen ticket, two of the most common kinds, gets no number.
-- **B. `README.md` is a month old.** It says "As of 2026-11-26" and 644 of
-  981 tickets done. Its 14 rows of bars go stale the fastest, and it has to
+- **B. `README.md` is a month old.** It says "As of 2026-11-26" and 644 of 981
+  tickets done. Its 14 rows of bars go stale the fastest, and it has to
   explain them away. *Not in yet* lists ambient sound on the battle maps, but
-  Chapter 1 has it (1335). *In a battle you can* says nothing of element
-  states, marks and reactions (1091, 1439, 1440).
+  Chapter 1 has it (1335).
 - **C. Dead paths**, left when code moved to `crates/tools` and content to the
   private repository: `docs/voice.md` (three files under
   `crates/xtask/src/voice/`), `docs/targets.md`
@@ -44,16 +43,11 @@ or the content that day.
   keeps "the same 100 by 32 cell layout"; it is 160 by 45 (0267), as the same
   part says further down. Part 8 leaves out *Hide or show Vix* (1517: V on the
   keyboard, the right stick pressed on a pad) and says stick presses do
-  nothing by default. Part 3's action menu has no Kick (1443), and
-  its *On foot* line says Tamsin goes from Spd 5 to 7: her base Spd is 6
-  (`sergeant` in `characters.ron`), so 6 to 8.
-- **E. Design docs.** `magic.md` and the GDD's Part 5 say a charged tile hurts
-  "a unit that moves onto it". The rule built by 1091 hurts only a unit that
-  **ends its move** there (`crates/core/src/battle/elements.rs`); a session
-  could "fix" the code to match the wrong words. Two sentences speak of
-  done tickets as to come: 0822 in `death-and-difficulty.md` and 0450 in
-  `turn-structure.md`. The private `story/design/chapter-1.md` gives levels
-  that the battle no longer has.
+  nothing by default. Part 3's *On foot* line says Tamsin goes from Spd 5 to
+  7: her base Spd is 6 (`sergeant` in `characters.ron`), so 6 to 8.
+- **E. Design docs.** Two sentences speak of done tickets as to come: 0822 in
+  `death-and-difficulty.md` and 0450 in `turn-structure.md`. The private
+  `story/design/chapter-1.md` gives levels that the battle no longer has.
 
 ## Nick input
 
@@ -95,13 +89,12 @@ or the content that day.
    `tickets/README.md`. Run `pwsh -File scripts/sync-agent-skills.ps1`.
 4. **B.** Delete the per-area table of bars and the sentence that excuses it.
    Keep the Act 1 table (scripts, battles, side quests, fixed skirmishes,
-   voices) and set it and its date from the content folders and
-   `cargo xtask act1-coverage`. Add element states, marks and reactions to
-   *In a battle you can*. **Check each claim in the content first:** no
-   battle file named a powder keg on 2026-12-22, so kegs aren't playable yet;
-   say so only when 1444 has placed them. Ambient sound becomes "after
-   Chapter 1", as voices are. Read the other lines of *Not in yet* against
-   `tickets/done/`. Name no story person and no plot.
+   voices) and set it and its date from the content folders and `cargo xtask
+   act1-coverage`. **Check each claim in the content first:** no battle file
+   named a powder keg on 2026-12-22, so kegs aren't playable yet; say so only
+   when 1444 has placed them. Ambient sound becomes "after Chapter 1", as
+   voices are. Read the other lines of *Not in yet* against `tickets/done/`.
+   Name no story person and no plot.
 5. **B, upkeep.** In `work-ticket`, beside the line that asks whether the GDD
    changed: a ticket that makes a line of the README's *Not in yet* false
    edits that line.
@@ -122,19 +115,15 @@ or the content that day.
      R3, RS); its name in the *Optional* group; "The right stick's directions
      and pressing the left stick do nothing by default". The source of truth
      is `docs/design/controls.md` and `assets/data/keymap.ron`.
-   - Part 3: a Kick row that points to Part 5 for the keg's rules. Read what a
-     kick costs the unit from `crates/core/src/battle/kegs.rs` first. In *On
-     foot*, Tamsin's Spd is 6 to 8 (1742 fixes the same example in
-     `terrain.md`).
-   - Part 5's charged row: "A unit that ends its move on it takes 3".
+   - Part 3: in *On foot*, Tamsin's Spd is 6 to 8 (1742 fixes the same example
+     in `terrain.md`).
    - `story/design/chapter-1.md`, *As built*: `poacher` is level 2 like
      `sergeant`, and every soldier of the enemy is level 1 (their leader stays
      5), as in `characters.ron` and `ch01.ron`. Keep the old line as a dated
      note.
    - Build the GDD (`references/gdd.md` of `work-ticket`).
-8. **E, public:** `magic.md`'s charged row, "passing over it is free (*the
-   agent's starting rule*)" included; the 0822 and 0450 sentences in the
-   present tense, checked against the two done tickets.
+8. **E, public:** the 0822 and 0450 sentences in the present tense, checked
+   against the two done tickets.
 
 **Expected size:** about 30 production lines, 40 of tests, 250 of text.
 
@@ -150,9 +139,7 @@ or the content that day.
       `grep -rn "docs/story/" tickets/open` finds only
       `docs/story/README.md`, 0181, 1083, 1084 and tickets named in the PR
       body.
-- [ ] No text in `docs/design/` or the GDD says a charged tile hurts a unit
-      that only passes over it.
-- [ ] GDD Parts 3, 5 and 8 are updated, and the GDD builds.
+- [ ] GDD Parts 3 and 8 are updated, and the GDD builds.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required

@@ -40,24 +40,17 @@ player something wrong. The rules and the combat numbers are right.
    `s.state`, while the forecast reads the battle after a rider's change of
    mount (`Selection::acting`). A rider who moves, gets off and aims at a
    spear unit can set off the tip for an effect that isn't there.
-3. **A reaction's spread that reaches nobody is shown.** `pair_parts`
-   (`forecast/reactions.rs`) always writes the rows of `Jump`,
-   `HurtAround`, `PushAround` and `Spread`. With `r.others` empty a lone
-   Water-marked target hit by Lightning reads `0 to 0 marked Water`.
-   Overload does it for a ranged strike with nobody beside the target (in
-   melee the attacker is beside it), Swirl when no neighbor can take the
-   element.
-4. **Unit info hides the newest effect.** `glyph/info.rs` and
+3. **Unit info hides the newest effect.** `glyph/info.rs` and
    `playdate/info.rs` draw the first two timed effects (`EFFECT_MAX`), and
    `Unit::add_effect` puts the newest last. A unit with two buffs and a fresh
    debuff shows a lowered stat with no reason. The skills list stops at six
-   (`SKILL_MAX`) just as silently, though few units will ever have more.
-   A skill's cost and a weapon's durability are right-aligned by
-   `text.len()`, bytes and not cells, so wide or accented letters shift them.
-5. **A living unit's map HP bar can be empty.** The two map painters fill it
+   (`SKILL_MAX`) just as silently, though few units will ever have more. A
+   skill's cost and a weapon's durability are right-aligned by `text.len()`,
+   bytes and not cells, so wide or accented letters shift them.
+4. **A living unit's map HP bar can be empty.** The two map painters fill it
    with `hp_fill`, which rounds with no minimum: 1 HP of 30 lights 0 of 14
-   pixels, and two tests pin that. The forecast's bars use `lit_fill`
-   (0480), which keeps one lit.
+   pixels, and two tests pin that. The forecast's bars use `lit_fill` (0480),
+   which keeps one lit.
 
 ## Nick input
 
@@ -67,7 +60,7 @@ the PR.
 
 ## Scope
 
-**In:** the five fixes, in the PC and Playdate skins where both draw it.
+**In:** the four fixes, in the PC and Playdate skins where both draw it.
 
 **Out (do not do):**
 - At which HP the map's bar and the panel's gauge change color: they differ
@@ -75,8 +68,8 @@ the PR.
   `look-and-feel.md` as tunable.
 - `hp_fill` itself and the panel bars that use it (`paint_hp_bar`, the
   Playdate's panel `hp_bar`).
-- Reaction rows for an art's extra strikes (1626) and what debuffs show on
-  the map (1643). Any order works.
+- The forecast's rows for an art's extra strikes (1626) and what debuffs show
+  on the map (1643). Any order works.
 
 ## Implementation steps
 
@@ -105,23 +98,20 @@ first.
    today).
    The tip teaches weapon kinds, so it stays on `kind_effects`, given
    `t.sel.acting(&s.state)`.
-3. **Reactions.** In `pair_parts`, skip those four rows when `r.others` is
-   empty. The reaction's name and its other parts stay. The core lists the
-   same units for Overload's hurt and its push.
-4. **Unit info.** Draw the two newest effects, newest first, and with more
+3. **Unit info.** Draw the two newest effects, newest first, and with more
    than two a `+n more` row under them (row 13 on the PC, free above the
-   Skills heading; the row after the second effect on the Playdate). With
-   more than six skills the PC lists five and `+n more`; the Playdate's
-   last page has no limit but the window's end, so leave its skills alone.
-   Add the text to `assets/lang/en/ui.ron` with an `{n}` and
-   build it in the view (`info.rs`), not in a skin. Use `pen.buf.text_cells`
-   for the cost and the durability, as the spell rows do.
-5. **Map HP bar.** Use `lit_fill` in `hp_bar` of `map_view/glyph/units.rs`
+   Skills heading; the row after the second effect on the Playdate). With more
+   than six skills the PC lists five and `+n more`; the Playdate's last page
+   has no limit but the window's end, so leave its skills alone. Add the text
+   to `assets/lang/en/ui.ron` with an `{n}` and build it in the view
+   (`info.rs`), not in a skin. Use `pen.buf.text_cells` for the cost and the
+   durability, as the spell rows do.
+4. **Map HP bar.** Use `lit_fill` in `hp_bar` of `map_view/glyph/units.rs`
    (the Playdate map skin uses it too) and of `map_view/sprite/units.rs`.
    Change the two tests that pin 0 pixels for 1 of 30 to 1 pixel. If 1411
-   moved the sprite painter, change it where it went.
-   The painter is shared: the title's cinematic shots and the debug tools
-   draw the same bar and get the same fix.
+   moved the sprite painter, change it where it went. The painter is shared:
+   the title's cinematic shots and the debug tools draw the same bar and get
+   the same fix.
 
 ## Acceptance criteria
 
@@ -129,7 +119,6 @@ first.
       after equipping Frost, the forecast against the mage shows a counter.
 - [ ] Unhorse on a mounted unit notes `Unhorse ×3 vs Mounted` and no `×2`;
       Armor Cleave on an armored one has a note.
-- [ ] No forecast row reads `0 to 0`.
 - [ ] A unit with three timed effects shows the newest and `+1 more`.
 - [ ] 1 HP of 30 lights one pixel of the map bar; 0 HP lights none.
 - [ ] The session has looked at Unit info with three effects in the picture
@@ -139,10 +128,9 @@ first.
 
 ## Tests required
 
-- Unit: `can_equip` with one usable choice equipped, one not equipped,
-  nothing equipped, and two usable; the core function with a tie, no match
-  and several matches; each of the three reactions with no `others`; a
-  dismounted rider aiming at a spear unit sets off no tip.
+- Unit: `can_equip` with one usable choice equipped, one not equipped, nothing
+  equipped, and two usable; the core function with a tie, no match and several
+  matches; a dismounted rider aiming at a spear unit sets off no tip.
 - UI: Example M4 from the menu to the counter's forecast; the Unhorse and
   Armor Cleave notes; Unit info with 0, 2, 3 and 4 effects and with 7
   skills; a wide-letter `broken` that ends in the same column as `20/20`.

@@ -41,7 +41,7 @@ player wants from them take work today:
 **Decision** (the `ask-nick` skill), one message, three questions. Show
 picture-look mockups of **one Chapter 1 fight** (a target in a forest, one
 side striking twice), an image per option. First check each option's rows
-against the tallest forecast (an area art with reaction lines), and the
+against the tallest forecast (an area art with several struck units), and the
 numbers against the data.
 
 ### 1. Does the forecast say why?
@@ -117,9 +117,8 @@ unit (`Forest  Mov 2`); it can be had alone with D.
 
 **Out (do not do):**
 - Building anything.
-- The tile's element state, a unit's mark and the gauge (1723); reaction
-  damage in the forecast's HP (1682); how arrows and ranges are drawn (1716);
-  where a player looks up a stat's meaning (1728).
+- The gauge and a spell's numbers (1723); how arrows and ranges are drawn
+  (1716); where a player looks up a stat's meaning (1728).
 
 ## Implementation steps
 

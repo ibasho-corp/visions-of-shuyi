@@ -115,9 +115,9 @@ Measure with `cargo xtask code-lines`.
    write an old version by hand move to version 6, or they would check only
    the defaults: `screen.rs`, `tests/it/profiles.rs`, `tests/it/voice.rs`.
 6. **The round trips.** One table test replaces the per-setting ones. Keep the
-   assertions about meaning, in tests of their own: speeds, the own-elements
-   cycle and who it shows, the range styles' waves and reliefs, the arrows'
-   shapes, `defaults_are_how_the_game_behaved_before`. The doc comment on
+   assertions about meaning, in tests of their own: speeds, the range styles'
+   waves and reliefs, the arrows' shapes,
+   `defaults_are_how_the_game_behaved_before`. The doc comment on
    `the_threat_arrows_default_to_arcs_and_round_trip` that speaks of ticket
    1109 belongs to the split test and goes with it.
 7. **An older build and a newer record.** The web pages share one store until

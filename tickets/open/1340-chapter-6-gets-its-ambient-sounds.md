@@ -16,10 +16,12 @@ completed:
 
 ## Context
 
-1329 records Nick's picks for Chapter 6's places (The Ashfields (0852): a burnt plain between two armies, with echoes (fire elementals); the skirmishes *The Burnt Mill* and *Brennish Outriders* (1090); and the chapter's scenes): each
-place's sound bed (no passing calls, 1322), whether it follows the light,
-and any story moment that changes it. The player is built by 1332; this
-ticket only sets Chapter 6's data.
+1329 records Nick's picks for Chapter 6's places (The Ashfields (0852): a
+burnt plain between two armies, with echoes; the skirmishes *The Burnt Mill*
+and *Brennish Outriders* (1090); and the chapter's scenes): each place's sound
+bed (no passing calls, 1322), whether it follows the light, and any story
+moment that changes it. The player is built by 1332; this ticket only sets
+Chapter 6's data.
 
 Split from the chapter's single ambience ticket (2026-11-26): the
 drifting effects, moving tiles and map touches are 1375's.

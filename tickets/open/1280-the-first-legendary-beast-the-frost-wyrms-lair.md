@@ -16,38 +16,41 @@ completed:
 ## Context
 
 The end of the hook chain Nick settled on 2026-11-16 after five research
-rounds: legendary beasts hidden at the bottom of dungeon delves, fought
-as a raid (0085–0088, 0772, 1091–1099, 1275–1281). Every system is built
-by the tickets this one waits for; this ticket puts the first real beast
-in the game, the example used through the whole chain: the **frost
-wyrm**. It is the first time all of them meet in one fight, so it is
-also their check: the hunt finds it, the delve leads to it, its parts
-break and fall as ice, a perfect parry steals the turn, its materials
-forge a weapon, and the bots say whether it is fair.
+rounds: legendary beasts hidden at the bottom of dungeon delves, fought as a
+raid (0086–0088, 0772, 1092–1099, 1275–1281). Every system is built by the
+tickets this one waits for; this ticket puts the first real beast in the game,
+the example used through the whole chain: the **frost wyrm**. It is the first
+time all of them meet in one fight, so it is also their check: the hunt finds
+it, the delve leads to it, its parts break and fall as terrain, a perfect
+parry steals the turn, its materials forge a weapon, and the bots say whether
+it is fair.
 
 **The rules come from 0087's answers in `docs/design/beasts.md` (and
-`weapons-and-items.md`, *Forging*; `playtest-bots.md`, *The grinder
-bot*), 0088's in `delves.md`, 0085's in `magic.md` and 0086's in
-`timing.md`. Where they differ from the sketch here, the decisions
-win.** The story's framing is decided by 0087 and recorded in the
-private repository's `story/design/` (ticket 0772); none of it goes in
-this public repository.
+`weapons-and-items.md`, *Forging*; `playtest-bots.md`, *The grinder bot*),
+0088's in `delves.md` and 0086's in `timing.md`. Where they differ from the
+sketch here, the decisions win.** The story's framing is decided by 0087 and
+recorded in the private repository's `story/design/` (ticket 0772); none of it
+goes in this public repository.
 
-0087 decided (2026-11-30) what this ticket needs: the frost wyrm is one
-of **Act 1's three beasts**; it is fought **once**, with **no turn limit
-and no retreat**; each body tile belongs to a part, hits also lower a
-**total HP**, parts **counter**; you aim by tile and the aimed part shows
-gold-edged on the wyrm's own picture, so its picture needs **one outline
-per part**; **every break gives that part's rare material** and the body
-gives **generous commons** at the kill (about three weapons' worth for
-a party of six with some breaks), kept on a win, **no carving**; a
-broken part lands as terrain that matters, so **its lair is built for
-it** (Nick: "if we have an ice beast we need i.e. water and other things
-interacting w ice so that when the breaks happen something meaningful
-happens"). 0087's mockups used the pack's *Onodoron* as a stand-in frost
-wyrm on a 4 × 4 body (Head, Back, Ice Claw, Tail) in a lair cut by a
-river; its Act 1 lair site was the north-west mountains, one of three
-candidates, not decided.
+0087 decided (2026-11-30) what this ticket needs: the frost wyrm is one of
+**Act 1's three beasts**; it is fought **once**, with **no turn limit and no
+retreat**; each body tile belongs to a part, hits also lower a **total HP**,
+parts **counter**; you aim by tile and the aimed part shows gold-edged on the
+wyrm's own picture, so its picture needs **one outline per part**; **every
+break gives that part's rare material** and the body gives **generous
+commons** at the kill (about three weapons' worth for a party of six with some
+breaks), kept on a win, **no carving**; a broken part lands as terrain that
+matters, so **its lair is built for it** (Nick: "if we have an ice beast we
+need i.e. water and other things interacting w ice so that when the breaks
+happen something meaningful happens"). 0087's mockups used the pack's
+*Onodoron* as a stand-in frost wyrm on a 4 × 4 body (Head, Back, Ice Claw,
+Tail) in a lair cut by a river; its Act 1 lair site was the north-west
+mountains, one of three candidates, not decided. **Undecided since the element
+system went (1768):** the wyrm has no element, nothing freezes water, and the
+`ice` terrain is gone. So what its broken claw leaves on the river, what else
+in the lair a break changes, and what makes this beast a *frost* wyrm in play
+are open. 1707 asks Nick when it builds the trial's lair; this ticket follows
+the answer. Ask here if 1707 didn't.
 
 What it builds on:
 
@@ -57,12 +60,11 @@ What it builds on:
   its authored `last` battle too (`floor_battle`,
   `crates/content/src/delve.rs`). 1707's trial was played as its own battle
   file has it, so play the lair in the dark before calling its numbers final.
-- **The beast**: 1095 (the Beast army and its Beast Phase), 1096 (a
-  beast on several tiles, each body tile a part with its HP and its
-  attacks), 1097 (aiming at a part: the part bar in the forecast, the
-  glowing part, the combat frame), 1098 (a broken part falls as terrain,
-  an ice claw's shards freezing river tiles, and gives its material),
-  1091 (element states on tiles, and the wyrm's innate Ice).
+- **The beast**: 1095 (the Beast army and its Beast Phase), 1096 (a beast on
+  several tiles, each body tile a part with its HP and its attacks), 1097
+  (aiming at a part: the part bar in the forecast, the glowing part, the
+  combat frame), 1098 (a broken part falls as terrain, and gives its
+  material).
 - **Steal the Turn** (1094) and timed presses (1092, 1093).
 - **Materials and forging** (1099, 1275, 1748): the wyrm's materials forge
   traits onto base weapons, within the chapter's caps, and its parts go
@@ -94,9 +96,9 @@ What it builds on:
   `private` path, or the test `every_bought_file_has_a_credit` fails.
   How a beast on several tiles is drawn on the map is 1096's, 1097's and
   1705's; this ticket only gives it the wyrm's picture.
-- **The trial** (1707): one tuned lair with a four-part beast, a river its
-  broken claw freezes, and Nick's answers after playing it. This ticket
-  starts from its map, battle file and numbers, never from an empty map.
+- **The trial** (1707): one tuned lair with a four-part beast, whose breaks
+  change the ground, and Nick's answers after playing it. This ticket starts
+  from its map, battle file and numbers, never from an empty map.
 - **What the beast does in its phase, and what a break is worth**: 1704's
   answers in `beasts.md`.
 
@@ -128,16 +130,14 @@ to judge by playing goes in the Completion notes for a later playtest.
 
 **In (in the private repository's `content/`, by `content-change`,
 unless said otherwise):**
-- The frost wyrm's data: its parts, their HP and attacks, its innate
-  element, its total HP, its materials (each part's rare one, the body's
-  commons), one outline per part on its picture (1097's format), in the
-  formats 1095–1098 made.
-- Its lair: the delve's data (floors, levels, the Way Out), and the
-  authored last floor: **1707's trial map and battle, reused**, with a slot
-  for each of the delve's party, the final numbers and the column's soldiers
-  for the three-way fight (1279). It stays **built for its breaks**: river
-  tiles for its broken ice claw to freeze, and whatever else frost changes
-  there, so each break opens or closes a way.
+- The frost wyrm's data: its parts, their HP and attacks, its total HP, its
+  materials (each part's rare one, the body's commons), one outline per part
+  on its picture (1097's format), in the formats 1095–1098 made.
+- Its lair: the delve's data (floors, levels, the Way Out), and the authored
+  last floor: **1707's trial map and battle, reused**, with a slot for each of
+  the delve's party, the final numbers and the column's soldiers for the
+  three-way fight (1279). It stays **built for its breaks**: each break opens
+  or closes a way, as Nick answered (*Context*).
 - Its music, by `docs/design/audio.md`: an epic battle track for the lair,
   `victory_grand` for the kill.
 - Its hunt on Act 1's world map, at the site Nick picks: the rumor's
@@ -155,7 +155,7 @@ unless said otherwise):**
 
 **Out (do not do):**
 - Any new rule or screen: if the fight needs one, it is a bug or a gap
-  in 1091–1099 or 1275–1279; write a ticket (`write-ticket`) and name it
+  in 1092–1099 or 1275–1279; write a ticket (`write-ticket`) and name it
   in the Completion notes.
 - Dialogue, scenes or battle notes for the hunt or the lair: dialogue
   writing is paused (0766); they are a writer's ticket after 0772.
@@ -214,12 +214,12 @@ one doesn't).
    grinder check on the lair and the story battles after it, and its delve
    run on the wyrm's delve (are 7 turns fair, do enemies pile up). Put the
    tables in `docs/playtesting.md` and the PR.
-7. **Pictures**: frame-png of the hunt's marks on the act's map, the
-   lair with the wyrm, the part bar in the forecast, a broken claw's ice
-   on the river and the combat scene, in the picture look and on the
-   Playdate. They go in the private repository's `pictures/pr/1280/`, on
-   this ticket's private branch, and are linked from the PR body; none is
-   committed here (ADR-0146).
+7. **Pictures**: frame-png of the hunt's marks on the act's map, the lair with
+   the wyrm, the part bar in the forecast, what a broken claw left on the
+   ground and the combat scene, in the picture look and on the Playdate. They
+   go in the private repository's `pictures/pr/1280/`, on this ticket's
+   private branch, and are linked from the PR body; none is committed here
+   (ADR-0146).
 8. Both pull requests, as `content-change` says: push the private branch,
    `cargo xtask assets-pin --add`, and commit its pin file
    (`assets-private.d/<branch>.rev`) here. The two are open together, and the
@@ -233,9 +233,10 @@ one doesn't).
       `every_bought_file_has_a_credit` passes on it.
 - [ ] The three personas are inside their bands on the lair, and the
       grinder bot is inside Nick's margin (reports in the PR).
-- [ ] An integration test (private content checked out) plays the hunt to
-      the lair with the bots and breaks the ice claw: its tiles freeze
-      and its rare material is the player's after the win, as 1098 does.
+- [ ] An integration test (private content checked out) plays the hunt to the
+      lair with the bots and breaks the ice claw: the ground changes as Nick
+      answered, and its rare material is the player's after the win, as 1098
+      does.
 - [ ] The frame-png pictures of step 7 are in the private pull request and
       linked from this one.
 - [ ] The lair plays its epic cue and the kill `victory_grand`, and

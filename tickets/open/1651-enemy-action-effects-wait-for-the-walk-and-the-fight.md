@@ -32,16 +32,15 @@ What the player sees:
   (`core/src/battle/village.rs`) burns it inside the same command. The house
   is burnt ground as the camera starts to pan, and at normal speed its
   0.4 s flash is over before his first step. Chapter 2 has raiders.
-- **With Combat animations off, hit stars and reaction bursts play before
-  the attacker walks up**, the counter's star on a tile it hasn't reached.
-  `look-and-feel.md` (*Hits on the map*) wants each star "at the moment of
-  each blow".
+- **With Combat animations off, hit stars play before the attacker walks up**,
+  the counter's star on a tile it hasn't reached. `look-and-feel.md` (*Hits on
+  the map*) wants each star "at the moment of each blow".
 - **With Combat animations on (the default), what a fight did to the map is
   never seen.** The shortest fight lasts 1.5 s and its stage covers the map;
   a tile's flash lasts 0.4 s and a heal number 0.6 s. So the player's own
   draining attack never shows its `+N`. An enemy's flash plays during the
   pan instead.
-- A keg or tile state the action changes shows its result early too.
+- A keg the action changes shows its result early too.
 
 Two more cases have the same cause but no shipped battle reaches them yet:
 `shown_units` draws a unit that goes down twice during the walk (from
@@ -56,10 +55,10 @@ None. It makes the map follow the order already decided.
 
 **In:**
 - During an `AiAction` the map is the one from before the command: terrain,
-  tile states, kegs, danger zone, units and downed units.
-- The command's own popups, heal crosses, flashes, blows and reactions wait
-  until its walk ends and, with Combat animations on, until its fight's
-  stage closes. The player's own fights included.
+  kegs, danger zone, units and downed units.
+- The command's own popups, heal crosses, flashes and blows wait until its
+  walk ends and, with Combat animations on, until its fight's stage closes.
+  The player's own fights included.
 - The command's sounds (`event_cues`) wait until its walk ends.
 - A dated line in 1417's Context: its `MovePlayback` swap must keep the
   earlier map and the held effects, not only `before`'s units.
@@ -95,11 +94,11 @@ None. It makes the map follow the order already decided.
    come from `acting`). Nothing that applies a command may read this method.
 3. **The danger zone.** `apply` calls `threat.battle_changed`. For an action
    that is shown, call it when the walk ends.
-4. **Hold the effects.** Split making a command's effects from starting
-   them: `show_events`, `blows_landed` and `reactions_landed` fill a pending
-   set, as does `event_cues`. Don't freeze `Effects::tick`: the walk adds
-   its own step touches in the same mode, and critters and older effects
-   must go on. Start the pending parts:
+4. **Hold the effects.** Split making a command's effects from starting them:
+   `show_events` and `blows_landed` fill a pending set, as does `event_cues`.
+   Don't freeze `Effects::tick`: the walk adds its own step touches in the
+   same mode, and critters and older effects must go on. Start the pending
+   parts:
    - **no walk shown, no fight shown** (`EndPhase`, a player's cast, a
      player's fight with Combat animations off, an enemy unseen in the dark
      who fights no one): at once;
@@ -115,8 +114,7 @@ None. It makes the map follow the order already decided.
 
    Start the held ones in `animate`, in the same frame that `mode.tick` leaves
    `AiAction` or `Combat`. A frame between would draw the new map without its
-   effects, and a mark that a reaction uses up (`mark_until_hit`) would
-   blink.
+   effects.
 5. Follow ADR-0038: this is all in the screen and its scene; no skin changes.
 6. Add the line to 1417, and update the docs of `ai_phase.rs` and
    `effects.rs`, which say that only the units wait.
@@ -125,8 +123,8 @@ None. It makes the map follow the order already decided.
 
 - [ ] An enemy raider's house is a house in the scene on every frame of his
       action, and burnt with its flash at full strength on the next.
-- [ ] Combat animations off: no hit star, reaction or number shows until the
-      attacker has arrived; then one star per landed blow, as today.
+- [ ] Combat animations off: no hit star or number shows until the attacker
+      has arrived; then one star per landed blow, as today.
 - [ ] Combat animations on: a draining attack's `+N`, and the flash of a tile
       an attack changed, start on the first frame after the stage closes.
 - [ ] Holding Confirm through the walk, or Cancel in the fight, loses none.
@@ -145,10 +143,10 @@ None. It makes the map follow the order already decided.
   - `test_village` with a raider about three tiles from a house: terrain and
     flash frame by frame;
   - animations off, an enemy walks five tiles and attacks: no `Hit` touch
-    before its walk ends. The same for a fight that sets off a reaction;
+    before its walk ends;
   - animations on, a player's draining attack: no heal popup before the
     playback ends, one at age 0 after it; again with the fight skipped;
-  - an enemy's action that changes a keg or a tile state;
+  - an enemy's action that changes a keg;
   - a unit that goes down in its own attack is in the scene once per frame;
   - an enemy that acts unseen in the dark leaves nothing pending;
   - the danger zone, shown, changes only after the walk.

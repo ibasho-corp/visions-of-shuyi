@@ -53,9 +53,9 @@ or more times (ADR-0092, *game-side structure*). Paths are under
    - The Playdate's rule joined to its frame (`╟───╢`) is in `playdate.rs`,
      `playdate/forecast.rs` and `playdate/shop.rs` (`rule`, which also puts
      a mark at its right end).
-   - Only tests use `menu_origin`, `centred_top`, `box_top`, `lesson_rect`
-     and `lesson_box` in `glyph.rs`; `TAB_ROW`, `ROW_W` and `SELL_BOX` in
-     `glyph/shop.rs`; `AFFINITY_ROW` in `glyph/forecast.rs`.
+   - Only tests use `menu_origin`, `centred_top`, `box_top`, `lesson_rect` and
+     `lesson_box` in `glyph.rs`; `TAB_ROW`, `ROW_W` and `SELL_BOX` in
+     `glyph/shop.rs`.
 7. **The menu screens' small repeats.**
    - The bottom help line's 7-line block is in the glyph painters of camp,
      credits, lead select, mode select, preparations, save (twice) and save
@@ -72,13 +72,12 @@ or more times (ADR-0092, *game-side structure*). Paths are under
      (`crates/content/src/effect.rs`), `Rng::next` (`battle/critters.rs`)
      and `Rng::next_u64` (`crates/tools/src/sfx.rs`).
    - "The palette's color of this name, else that UI color" is written in
-     eleven places: `crates/ui/src/map_view/` `darkness.rs` (`ink`), `glyph.rs`
-     (`keg_inks`), `playdate.rs` (`Inks::of`), `glyph/touches.rs` and
-     `glyph/critters.rs`; in `screens/`, `battle/playdate/stage.rs`
-     (`named_ink`), `battle/glyph.rs` (the reactions' names), `playdate.rs`
-     (`window_text_off`), `dialogue/playdate.rs` (`darken`), and
-     `world_map/glyph.rs` and `world_map/picture.rs` (`named`). `rg -n "\.lookup\(" crates/ui/src`
-     lists them.
+     eleven places: `crates/ui/src/map_view/` `darkness.rs` (`ink`),
+     `glyph.rs` (`keg_inks`), `playdate.rs` (`Inks::of`), `glyph/touches.rs`
+     and `glyph/critters.rs`; in `screens/`, `battle/playdate/stage.rs`
+     (`named_ink`), `playdate.rs` (`window_text_off`), `dialogue/playdate.rs`
+     (`darken`), and `world_map/glyph.rs` and `world_map/picture.rs`
+     (`named`). `rg -n "\.lookup\(" crates/ui/src` lists them.
 
 ## Nick input
 
@@ -90,12 +89,11 @@ None. No snapshot should change.
 - `Words`: one private helper (`self.pack.map_or(english, |(l, c)| ..)`),
   each method one call.
 - `result_text` matches on `stage::blow` for its last match only: its
-  deflected and reacted cases stay ahead of it. **If 1667 is done**, that is all
-  of item 3: only `stage::view_for` computes the blink and the shown strike.
-  If it isn't, add `Playback::flash_on(local) -> bool` and
-  `Playback::shown_strike() -> Option<(&Strike, Option<&Reacted>)>` (both
-  callers also read its reaction), used by `box_view` and `view_for`; 1667
-  then removes what only the stage calls.
+  deflected and reacted cases stay ahead of it. **If 1667 is done**, that is
+  all of item 3: only `stage::view_for` computes the blink and the shown
+  strike. If it isn't, add `Playback::flash_on(local) -> bool` and
+  `Playback::shown_strike() -> Option<&Strike>`, used by `box_view` and
+  `view_for`; 1667 then removes what only the stage calls.
 - A small stage geometry (sizes, middles, feet row) per look, with one
   `fighter_sprite`, `reach_px`, `result_row`; the plate's numbers parts
   and the HP name built into `FighterView` by the stage's view code; one
@@ -130,7 +128,7 @@ None. No snapshot should change.
 - Placing boxes over the map (`menu_origin_in`, `box_top_in`, the corner,
   message and forecast edge choices): look decisions, they stay
   game-side as they are.
-- `sound_for_strike` (it classifies by damage, weapon and element).
+- `sound_for_strike` (it classifies by damage, weapon and spell look).
 - The battle notes' wrapping and `unwrap_notes` (1410, which moves the
   wrapping onto the engine).
 - `neighbours` in `critters.rs` (the engine's order differs, so a critter

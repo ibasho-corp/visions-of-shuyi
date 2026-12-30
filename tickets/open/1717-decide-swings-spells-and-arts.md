@@ -25,15 +25,14 @@ look alike:
 - **Weapons.** `weapons` gives Sword, Spear and Axe the same `spark`.
   The fighters are still pictures that slide to each other, so nothing
   drawn says a weapon was swung.
-- **Spells.** `spells` has rows for Fire, Ice and `None` only. Water,
-  Lightning, Wind and Oil play the purple `arcane` burst of `None`, a
-  starting rule Nick was never shown. Nothing flies either: `flights` is
-  keyed by `WeaponKind` (`crates/content/src/effect/bursts.rs`) and holds
-  only the bow's arrow.
-- **Combat Arts.** `thrown` in `stage/bursts.rs` reads the hit, the
-  critical, the heal and the weapon or element, never the art. The game
-  has 34 arts (`arts.ron`), five for each rank from E to S and four with
-  no rank; an S-rank art looks like a basic attack.
+- **Spells.** Each spell's `look` picks its burst: Fire's, Frost's, or the
+  purple `arcane` one for the rest (Force among them), a starting rule Nick
+  was never shown. Nothing flies either: `flights` is keyed by `WeaponKind`
+  (`crates/content/src/effect/bursts.rs`) and holds only the bow's arrow.
+- **Combat Arts.** `thrown` in `stage/bursts.rs` reads the hit, the critical,
+  the heal and the weapon or the spell's look, never the art. The game has 34
+  arts (`arts.ron`), five for each rank from E to S and four with no rank; an
+  S-rank art looks like a basic attack.
 
 The documents also disagree on an art's name. `look-and-feel.md`
 (*Combat screen*) says it "shows at the top", with no exception;
@@ -54,18 +53,12 @@ unawares):
 
 **The art is bought.** ByteWright's *Pixel VFX & SFX Mega Pack*
 (`assets-private/library/bytewright/effects/pixel-vfx-sfx-mega-pack/effects/`)
-has drawn frames, among them `1_combat/slash` (`standard`, `light`,
-`heavy`, `cross`, `thrust`), `stab`, `chargeup`, `spinslash`,
-`bladestorm`, `dodgeblur`, `icespear`; `6_status_and_movement/dash`;
+has drawn frames, among them `1_combat/slash` (`standard`, `light`, `heavy`,
+`cross`, `thrust`), `stab`, `chargeup`, `spinslash`, `bladestorm`,
+`dodgeblur`, `icespear`; `6_status_and_movement/dash`;
 `2_explosions_and_fire/fireball`; `3_magic/stormbolt`, `stormstrike`,
-`windblade`, `arcanemissile`; `4_elements/splash`, `watergun`, `gust`.
-*Spell Circles & Runes* beside it has the circles. No effect is named oil,
-tar or slick, so oil needs another effect or one of the pack's darker
-colorways: say so.
-
-1444 puts the new elements into Act 1's battles, Water and Oil in
-Chapter 1 first. This answer is **wanted before it, in either order**:
-until the build lands, those spells play the arcane burst.
+`windblade`, `arcanemissile`. *Spell Circles & Runes* beside it has the
+circles.
 
 ## Nick input
 
@@ -85,17 +78,17 @@ the clips. Each has "or describe your own".
      turned down for the bow. About 40 lines and 2 sheets more.
    - C. Sparks only, as now. Free; the three weapons stay alike.
 2. **An attack spell.**
-   - A. Each element gets its own burst on the target; nothing travels.
-     Downside: the caster still only steps forward. Rows and sheets,
-     hardly any code.
-   - B. *(recommended)* A drawn projectile flies to the target and the
-     element's burst lands with it, inside today's 0.3 s wind-up, as the
-     bow's arrow does. Pokémon's Ember flies to its target like this.
-     Downside: about 8 sheets to choose. About 80 lines.
+   - A. Only the burst on the target, as now, with one Nick picks for the
+     spells that share `arcane`; nothing travels. Downside: the caster still
+     only steps forward. Rows and sheets, hardly any code.
+   - B. *(recommended)* A drawn projectile flies to the target and the spell's
+     burst lands with it, inside today's 0.3 s wind-up, as the bow's arrow
+     does. Pokémon's Ember flies to its target like this. Downside: a
+     projectile to choose for each look (three). About 80 lines.
    - C. B, plus a spell circle under the caster during the wind-up.
      Downside: circle, projectile, flash and burst in about half a second
      may read as clutter. About 40 lines more.
-   - D. As now. Free; four of the six elements look alike.
+   - D. As now. Free; Force keeps a burst he never saw.
 3. **A Combat Art's look.**
    - A. As a plain strike, as now. Free; an S-rank art stays as plain as
      a basic attack.
@@ -113,9 +106,6 @@ the clips. Each has "or describe your own".
    - B. Not shown, as now. Only a boss's or a green unit's is.
    Either is a few lines.
 
-Ask with question 4 whether an art struck with an element adds that
-element's burst.
-
 ## Scope
 
 **In:**
@@ -124,14 +114,13 @@ element's burst.
   table, and the starting rule on `arcane` replaced).
 - `look-and-feel.md` (*Combat screen*), `combat-arts.md` and `playdate.md`
   saying the same thing about when an art's name shows.
-- The build tickets, `blocked_by` this one, and a line in 1444 naming them.
+- The build tickets, `blocked_by` this one.
 - The GDD's part 7 (`assets-private/gdd/parts/07-look-sound-and-voice.md`),
   through the `content-change` skill.
 
 **Out (do not do):**
 - How a hit lands, a critical and a fall: 1715, needed first.
-- The cast sounds of Water, Lightning, Wind and Oil (`cast_sound` returns
-  nothing for them): 1666. Hit and art sounds: 1721.
+- Hit, cast and art sounds: 1721.
 - Zooming the stage, animated fighters (0413 decided still pictures with
   motion), and any code-made motion of the still art.
 - Code, and importing sheets into the game.
@@ -147,23 +136,19 @@ element's burst.
    by laying the pack's frames over the rendered ones at the stage's own
    whole-number zoom. Check that an arc is big enough beside a mounted
    fighter: `slash` goes up to 64 px a frame, before the zoom.
-4. Order the elements as the chapters do: Water and Oil, Wind, Ice,
-   Lightning. Try `splash`, `washed_off`, `swirl` and `charged` first:
-   they are imported already.
-5. Ask, iterate, record, then file the build tickets. They likely need
-   `flights` keyed by weapon or element, a burst that can play on the
+4. Ask, iterate, record, then file the build tickets. They likely need
+   `flights` keyed by weapon or spell look, a burst that can play on the
    caster and start before the impact, a direction row by side, and an
-   optional look on an art in `arts.ron`, with a test that every id names
-   a sheet; a credits row for each sheet; and what the glyph look and the
+   optional look on an art in `arts.ron`, with a test that every id names a
+   sheet; a credits row for each sheet; and what the glyph look and the
    Playdate show (today the bursts' reduced tiers show nothing).
 
 ## Acceptance criteria
 
-- [ ] `look-and-feel.md` says what each weapon, each of the six elements,
-      a spell with no element and an art show in the fight, in Nick's chosen variants.
+- [ ] `look-and-feel.md` says what each weapon, each spell's look and an art
+      show in the fight, in Nick's chosen variants.
 - [ ] The three design documents agree on when an art's name shows.
-- [ ] Build tickets are filed, or none are needed and the notes say why;
-      1444 names them.
+- [ ] Build tickets are filed, or none are needed and the notes say why.
 - [ ] No picture of the bought art is committed (ADR-0146).
 - [ ] The GDD part this changes is updated (`assets-private/gdd/`, AGENTS.md rule 11).
 - [ ] All gates in the `run-gates` skill pass.

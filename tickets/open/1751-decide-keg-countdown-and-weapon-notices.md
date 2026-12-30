@@ -21,14 +21,13 @@ code. The rules report two things that the battle screen never tells the
 player:
 
 1. **A lit keg's countdown.** A lit powder keg blows up after 3 enemy actions
-   (`docs/design/magic.md`, *Powder kegs*; `assets/data/elements.ron`,
-   `keg`), for 10 damage to each unit in its cross. The core sends
-   `KegLit`, `KegFuse` and `KegKicked`; nothing in `crates/ui` reads them.
-   The scene only knows lit or unlit (`map_view::scene::keg`). So the blast's
-   tiles are tinted, but **how many actions are left is shown nowhere**, the
-   picture look draws the same barrel lit or not, a kicked keg jumps to its
-   new tile, and no text says what a keg does. Planning around the count is
-   the point of the mechanic.
+   (`docs/design/magic.md`, *Powder kegs*), for 10 damage to each unit in its
+   cross. The core sends `KegLit` and `KegFuse`; nothing in `crates/ui` reads
+   them. The scene only knows lit or unlit (`map_view::scene::keg`). So the
+   blast's tiles are tinted, but **how many actions are left is shown
+   nowhere**, the picture look draws the same barrel lit or not, and no text
+   says what a keg does. Planning around the count is the point of the
+   mechanic.
 2. **A weapon breaking** (`Event::ItemBroke`). At 0 durability a weapon has
    half might and −20 hit and can't use Combat Arts until it is repaired
    (`docs/design/weapons-and-items.md`, *Durability*). The player finds out
@@ -49,8 +48,8 @@ a keg lit, and a Chapter 1 fight. Check each game example before sending.
 
 ### 1. How do you see how long a lit keg has left?
 
-Example: Hollis kicks a keg toward two brigands. It goes off after 3 enemy
-actions, so who moves next matters.
+Example: Rue casts Fire at a keg beside two brigands. It goes off after 3
+enemy actions, so who moves next matters.
 
 - **A. A number on the keg**, 3, 2, 1, changing as each enemy finishes. Like
   the Doom counter over a character's head in several Final Fantasy games.
@@ -96,9 +95,9 @@ Example: the lead's art spends his Iron Sword's last durability.
 **Recommendation:** A. It happens rarely, and it changes what the unit can do.
 
 **Tell him with it** (the agent's starting rules, his to veto): an enemy's
-broken weapon gets no notice, only `(broken)` in the forecast as today; a
-kicked keg slides tile by tile at walking speed; kegs that set each other off
-go one after another; the side panel names a keg, its damage and its count.
+broken weapon gets no notice, only `(broken)` in the forecast as today; kegs
+that set each other off go one after another; the side panel names a keg, its
+damage and its count.
 
 ## Scope
 
@@ -122,9 +121,9 @@ go one after another; the side panel names a keg, its damage and its count.
 
 **Out (do not do):**
 - Any game code, or any rule or number of kegs and durability.
-- The blast's picture and the damage numbers (1653); who a cast or a kick
-  would hurt, shown while aiming (1654); keg sounds (1666); a sound for a
-  breaking weapon (1718).
+- The blast's picture and the damage numbers (1653); what lighting a keg will
+  do, shown while aiming (1654); keg sounds (1666); a sound for a breaking
+  weapon (1718).
 - Weapon ranks and the arts they teach (1683).
 - When an enemy's effects show during its action (1651): the count follows
   its rule, and the keg build ticket says so.
@@ -132,11 +131,11 @@ go one after another; the side panel names a keg, its damage and its count.
 ## Implementation steps
 
 1. Check that the three gaps are still there: search `crates/ui/src` for
-   `KegFuse`, `KegKicked` and `ItemBroke`. Read 1443's Completion notes, 1653,
-   1654, 1683 and 1718. Drop a question that one of them has answered.
-2. Stage the pictures: `cargo shuyi frame-png` on `test_kegs`, with a keg
-   kicked so that its fuse burns, at two moments of the count. Look through
-   the imported effect sheets for a flame that fits on a barrel.
+   `KegFuse` and `ItemBroke`. Read 1443's Completion notes, 1653, 1654, 1683
+   and 1718. Drop a question that one of them has answered.
+2. Stage the pictures: `cargo shuyi frame-png` on `test_kegs`, with a keg lit
+   by a spell so that its fuse burns, at two moments of the count. Look
+   through the imported effect sheets for a flame that fits on a barrel.
 3. Ask, in one message. Iterate on the mockups if he wants another look.
 4. Record, then write the build tickets and edit 1444 and 1478.
 

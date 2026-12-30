@@ -16,7 +16,7 @@ completed:
 ## Context
 
 Part of the legendary-beasts chain from Nick's storefront-hook search
-(2026-11-16; 0085–0088, 0772, 1091–1099, 1275–1281). 1096 lets a beast's
+(2026-11-16; 0086–0088, 0772, 1092–1099, 1275–1281). 1096 lets a beast's
 parts break. This ticket is what a broken part **leaves**, and what the
 beast gives when it falls. It also builds the **material** item kind itself,
 and how materials come home from a delve, since it is the first to need
@@ -27,10 +27,10 @@ check (1276).
 (*Breaks: terrain, and the material*, *Drops at the kill*). 0087 decided
 (2026-11-30), after an animation of a break freezing a river:
 
-- **A broken part lands as terrain** beside the beast and stays for the
-  fight (the ice claw's shards freeze the river into a bridge both sides
-  can cross). Nick: lairs must be "very carefully constructed" so a break
-  does something meaningful; that is each lair's content (1280).
+- **A broken part lands as terrain** beside the beast and stays for the fight
+  (his example then: the ice claw's shards freeze the river into a bridge both
+  sides can cross). Nick: lairs must be "very carefully constructed" so a
+  break does something meaningful; that is each lair's content (1280).
 - **No carving.** Nick: "just make the material be yours at break but
   only at fight win, no carve necessary". The part's material is
   credited at the break and kept only if the battle is won.
@@ -43,8 +43,13 @@ check (1276).
 - **Delve floors drop a little of the generic material** (`beasts.md`, *The
   trade shop*), and materials are part of a delve's haul (`delves.md`).
 
-Where they differ from the sketch here, the decision wins. What the
-materials forge into is 1099's and each beast's.
+**Undecided since the element system went (1768):** freezing was an element's
+work, and the `ice` terrain is gone with it. A part still falls as terrain
+that this ticket builds; whether a fallen part may also bridge water, and what
+the frost wyrm's claw leaves, is a question for Nick, asked by 1707 (the
+trial). Nothing here waits for it: `falls_as` names any terrain. Where they
+differ from the sketch here, the decision wins. What the materials forge into
+is 1099's and each beast's.
 
 Amended 2026-12-22 (full audit,
 [report](../../docs/research/2026-12-22-full-audit.md)): the material kind,
@@ -55,28 +60,18 @@ longer waits for the trait list (1434); the landing rule is one rule.
 
 - **Terrain changes in battle** (`crates/core/src/battle.rs`, module doc
   *Terrain* ~:70): the battle's own map copy changes only through
-  `Event::TerrainChanged { pos, from, to }` (~:953); a tile cast
-  (`cast_on_tile` ~:3379) and a raider's burning (`battle/village.rs`)
-  make it. Movement and combat read the changed tile at once. Terrains
-  and their glyphs are `assets/data/terrain.ron` (public); their pictures
-  are the tilesets' (the test tileset made by `cargo xtask
-  test-tileset`). Every map skin already paints any terrain, and the
-  scene's `TileView::flashes` mark a change.
-- **Element states on tiles** (1091, from 0085's answers in
-  `docs/design/magic.md`, *Element states on tiles*): a tile holds one
-  element state (`StateId`, kept in `BattleState::tile_states` as a
-  `TileState`, read with `tile_state(pos)`) and an element meeting it
-  reacts through its `ReactionTable` (`Event::TileStateChanged`, then
-  `Event::TerrainChanged` if the terrain changes). A falling part's
-  effect on the tiles around it (the shards freezing the river) is one of
-  those states, set through 1091's code and events, never a second way
-  of changing tiles.
-- **Loot** (`battle.rs` `gain_loot` ~:3353): a chest's or a house's
-  reward goes to the gold, the pack or the stock (`crates/core/src/item.rs`
-  `Stock` ~:625); the stock carries into the campaign after the battle.
-  **Materials** don't exist yet: `ItemDef` has Weapon, Armour, Accessory,
-  Consumable and Seal. `Stock::items` already counts items by id;
-  a reward outside a battle goes through a new `Campaign::gain_material`.
+  `Event::TerrainChanged { pos, from, to }` (~:953); a raider's burning
+  (`battle/village.rs`) makes it. Movement and combat read the changed tile at
+  once. Terrains and their glyphs are `assets/data/terrain.ron` (public);
+  their pictures are the tilesets' (the test tileset made by `cargo xtask
+  test-tileset`). Every map skin already paints any terrain, and the scene's
+  `TileView::flashes` mark a change.
+- **Loot** (`battle.rs` `gain_loot` ~:3353): a chest's or a house's reward
+  goes to the gold, the pack or the stock (`crates/core/src/item.rs` `Stock`
+  ~:625); the stock carries into the campaign after the battle. **Materials**
+  don't exist yet: `ItemDef` has Weapon, Armour, Accessory, Consumable and
+  Seal. `Stock::items` already counts items by id; a reward outside a battle
+  goes through a new `Campaign::gain_material`.
 - **The delve's haul** (`crates/core/src/delve.rs`, 1277): `Haul { gold,
   items }` is what the party found; `Campaign::finish_floor` calls
   `take_haul` after a won floor, adds it to `DelveState::haul` and emits
@@ -117,23 +112,19 @@ notes for the playtest of the first beast fight (1280).
   `DelveEvent::Found` and `Home`, paid out in `go_home` through
   `gain_material`; and what generic material each won floor gives, an
   optional field of `DelveDef` (the delve files; *tunable*, 0087).
-- **Part data** (the beast table 1096 splits off): per part, what it falls
-  as and where (e.g. `falls_as: Some((terrain: "ice_shards", landing: [(0,
-  1), (1, 1)], state: Some((state: "frozen", radius: 1))))`, the state a
-  1091 `StateId`), what it drops (a material id: its rare material); per beast, the body's drops at the kill (common
-  materials and counts) and the generic material it gives. Checked at
-  load: known terrains, states and materials.
+- **Part data** (the beast table 1096 splits off): per part, what it falls as
+  and where (e.g. `falls_as: Some((terrain: "ice_shards", landing: [(0, 1),
+  (1, 1)]))`), what it drops (a material id: its rare material); per beast,
+  the body's drops at the kill (common materials and counts) and the generic
+  material it gives. Checked at load: known terrains and materials.
 - **Core** (ADR-0004; the new rules in `battle.rs`'s module doc):
-  - **Falling as terrain.** The part's tiles stay the beast's (1096). Its
-    data lists **landing tiles** as offsets from the part's first tile
-    (they move with the beast). Right after `Event::PartBroken`, each
-    landing tile that is on the map, not under the beast and not under a
-    unit becomes the `falls_as` terrain (`Event::TerrainChanged`), and the
-    part's element state is laid round it through 1091's rules
-    (`Event::TileStateChanged` and any reaction it sets off). A landing
-    tile that is taken is skipped; if all are taken, no terrain falls and
-    only the state is laid, round the part's own tiles (*the agent's
-    starting rule*). The terrain stays for the rest of the battle.
+  - **Falling as terrain.** The part's tiles stay the beast's (1096). Its data
+    lists **landing tiles** as offsets from the part's first tile (they move
+    with the beast). Right after `Event::PartBroken`, each landing tile that
+    is on the map, not under the beast and not under a unit becomes the
+    `falls_as` terrain (`Event::TerrainChanged`). A landing tile that is taken
+    is skipped; if all are taken, no terrain falls (*the agent's starting
+    rule*). The terrain stays for the rest of the battle.
   - **The material at the break:** `Event::PartDropped { part, material
     }`, kept in the battle's won-only rewards (e.g. `BattleState::spoils`,
     left out of a save when empty, ADR-0039).
@@ -186,10 +177,9 @@ change and a reward) at about half its size, plus the materials.
 
 ## Implementation steps
 
-1. Read `beasts.md`, 1091's element-state code and events, 1096's code and
-   its beast table's ticket, `delve.rs`'s module docs, `battle.rs`
-   (`gain_loot`, `cast_on_tile`), the results screen and `loot.rs`. Count
-   the lines; split now if they pass 2,000 (Expected size).
+1. Read `beasts.md`, 1096's code and its beast table's ticket, `delve.rs`'s
+   module docs, `battle.rs` (`gain_loot`), the results screen and `loot.rs`.
+   Count the lines; split now if they pass 2,000 (Expected size).
 2. Materials: the item kind and its match arms, `gain_material`,
    `Haul::materials`, the floors' amount, the stand-in and test data. In
    1279's ticket, the line that names 1099 as the owner of
@@ -208,12 +198,10 @@ change and a reward) at about half its size, plus the materials.
 ## Acceptance criteria
 
 - [ ] In `test_beast`, breaking a part turns each free landing tile its data
-      lists into its remains terrain and lays its element state round it,
-      through 1091's events; the part's own tiles don't change and stay
-      the beast's (core tests).
-- [ ] A landing tile off the map, under the beast or under a unit is
-      skipped; with every landing tile taken, no terrain changes and the
-      state is still laid (tests).
+      lists into its remains terrain; the part's own tiles don't change and
+      stay the beast's (core tests).
+- [ ] A landing tile off the map, under the beast or under a unit is skipped;
+      with every landing tile taken, no terrain changes (tests).
 - [ ] Every break gives that part's rare material into the spoils, and
       the beast's fall adds its body's commons and generic material
       (tests).

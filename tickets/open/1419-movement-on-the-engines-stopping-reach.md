@@ -40,12 +40,6 @@ engine's `StepError` holds an index and a kind (`Empty`, `NotAdjacent`,
 `Closed`, `Stopped`); it doesn't tell a hostile unit's tile from an
 impassable one.
 
-2026-12-01 (1091): `search`'s and `path_cost`'s step cost now read
-`BattleMap::move_cost` (the terrain's cost plus what a tile's element
-state adds: oily ground costs 1 more). It is still the game's step-cost
-closure, which engine#2151 leaves to the game: covered, nothing to add
-to the engine ticket.
-
 2026-12-05 (1443): the closed tiles now include a powder keg's
 (`search` closes `map.blocked` and the kegs' tiles; `path_cost` checks
 `BattleMap::blocks`). Which tiles are closed is the game's, as engine#2151

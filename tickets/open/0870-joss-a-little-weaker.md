@@ -35,10 +35,6 @@ His growths are the class's plus 20 on Dex (his talent): a unit has no
 growths of its own (`progression::growth`), so "his Spd growth 60 → 55"
 isn't a data change today; only his base, level, talent or kit are.
 
-Since 1441 he carries **Wind**: his Combat Arts strike with it and a Wind
-hit on him does half. His plain attacks stay neutral (`magic.md`, *Who
-carries one*), so the tables below don't change with it.
-
 **The enemies have changed since Nick played.** Chapter 4's unnamed
 Hounds went from level 7 to 9 two days later (0529). Chapter 3's did not
 change. By hand from today's data, before 0333 (step 2 redoes this), Joss
@@ -64,9 +60,10 @@ weak; only Nick has played him.
 His role (`assets-private/story/characters/defector.md`): "a level behind
 where the party will be" (`characters.ron`'s comment).
 
-Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)): Sword Focus and the enemy
-levels corrected, the table, his element and option G added, runs after
-0333, no bot runs before the answer, the chapters' bands left to 0876.
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): Sword Focus and the
+enemy levels corrected, the table and option G added, runs after 0333, no bot
+runs before the answer, the chapters' bands left to 0876.
 
 **0876 first is best, but not required.** It brings Chapters 3 to 5 into
 their bands. This ticket only checks that Joss's change pushes no battle

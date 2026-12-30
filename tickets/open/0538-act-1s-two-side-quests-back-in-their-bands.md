@@ -49,13 +49,12 @@ Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-aud
 above, waiting for 1633 and 1634, the table of 2026-12-19, and the order
 with 1444 and 0333.
 
-**Order with 1444** (the elements in Act 1's battles, and their balance).
-It gives these two battles' bosses (`paymaster`, `privateer`) an element,
-and may change enemy templates they share with the story battles (the
-Ledger's `hound_*` and `red_*` enemies, in the private `characters.ron`).
-Either order works: if 1444 is done, tune on what it left; if not, it plays
-both side quests again after its changes and puts the numbers in this
-ticket. If a session is on 1444 now, let it land first.
+**Order with 1444** (enemy casters, healers and kegs in Act 1's battles, and
+their balance). It may change enemy templates these two battles share with the
+story battles (the Ledger's `hound_*` and `red_*` enemies, in the private
+`characters.ron`). Either order works: if 1444 is done, tune on what it left;
+if not, it plays both side quests again after its changes and puts the numbers
+in this ticket. If a session is on 1444 now, let it land first.
 
 **Order with 0333** (every bow and spear hit gets a minimum damage, on both
 sides, which moves these two battles as well). If 0333 is ready when this

@@ -59,11 +59,11 @@ candidates.
   from 1 in the fixture's order, `EndPhase` included: filming an `EndPhase`
   films the enemy's turn, which the game plays by itself.
 - **`cargo xtask win-moments <battle>`**: a list, no picture: each command's
-  number, turn and unit, and what is worth filming in it: a critical, a
-  kill, a unit left standing under 20% of its HP, an art, an element
-  reaction, the boss's fall. What the enemy does in its turn is listed
-  under the `EndPhase` that starts it. (A command of its own because
-  `frame-png` must return a picture.)
+  number, turn and unit, and what is worth filming in it: a critical, a kill,
+  a unit left standing under 20% of its HP, an art, a powder keg's blast, the
+  boss's fall. What the enemy does in its turn is listed under the `EndPhase`
+  that starts it. (A command of its own because `frame-png` must return a
+  picture.)
 - `frame-png --help`'s text for the options, and a short *Store shots* part
   in `docs/playtesting.md`.
 - One line in 0941, 0942 and 0944, for each still open: name a shot by its
@@ -103,8 +103,9 @@ Expected size: about 150 production lines and 80 of tests, judged by the
 5. **`win-moments`**: play the whole win on the rules, and read the events of
    each command, the AI's too (`play` drops them: give it a form that hands
    each command and its events to the caller; don't copy the loop).
-   `Event::CombatResolved`'s strikes have `crit` and `target_hp_after`; the
-   reactions are `ElementReacted` and `MarkReacted`. Add the command where `bot-wins` is, in `trpg-tools` and in xtask's forwarded list.
+   `Event::CombatResolved`'s strikes have `crit` and `target_hp_after`; a
+   blast is `KegBlew`. Add the command where `bot-wins` is, in `trpg-tools`
+   and in xtask's forwarded list.
 6. The engine's `frames` starts the game again for every frame. Time 64
    frames late in Chapter 5's win; if it takes over a minute, keep the state
    of step 2 between them.

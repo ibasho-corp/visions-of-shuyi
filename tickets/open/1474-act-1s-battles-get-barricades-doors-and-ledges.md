@@ -123,14 +123,14 @@ chests if Nick wants them.
 two ways in is false. Agents don't write script lines: list the note for the
 writer (0766), and don't place that barricade until the note is changed.
 
-**Out (do not do):** bringing Chapters 3 to 5 back inside their bands: that
-is 0876's, which waits for this ticket and for 1444 (the elements). 1444 and
-this one come in either order; whichever is second measures these battles
-again. Put what moved in the PR and in 0876. Also out: a lever, or
-moving Chapter 4's side door; Chapter 3's seat and enemies (0084); the rules
-(0337, 0338); new spots beyond the table (a later ticket, or the chapter's
-own); dialogue (paused, AGENTS.md rule 3); door keys as items unless Nick's
-answer asks for them (then a ticket).
+**Out (do not do):** bringing Chapters 3 to 5 back inside their bands: that is
+0876's, which waits for this ticket and for 1444 (enemy casters, healers and
+kegs). 1444 and this one come in either order; whichever is second measures
+these battles again. Put what moved in the PR and in 0876. Also out: a lever,
+or moving Chapter 4's side door; Chapter 3's seat and enemies (0084); the
+rules (0337, 0338); new spots beyond the table (a later ticket, or the
+chapter's own); dialogue (paused, AGENTS.md rule 3); door keys as items unless
+Nick's answer asks for them (then a ticket).
 
 ## Implementation steps
 
@@ -173,4 +173,3 @@ Playdate: the same maps, with 0337's and 0338's one-bit tiles. GBA: no
 target.
 
 ## Completion notes
-

@@ -66,10 +66,10 @@ render the game's own art, not store previews.
 
 **1. How does the player see which enemies burn houses?**
 
-- **A. A small mark over each raider,** always on, as Fire Emblem marks
-  bosses on the map. Seen at a glance. Downside: one more mark on a map
-  that has HP bars and element marks, and it needs a drawn sprite from a
-  pack we have. Cost: about 150 lines.
+- **A. A small mark over each raider,** always on, as Fire Emblem marks bosses
+  on the map. Seen at a glance. Downside: one more mark on a map that has HP
+  bars, and it needs a drawn sprite from a pack we have. Cost: about 150
+  lines.
 - **B. A line in the side panel and unit info,** "Burns houses". The map
   stays clean. Downside: you must look at him to know. Cost: about 60
   lines.
@@ -102,8 +102,8 @@ stays as it is.
 - **B. The flames play over the cottage,** then the tile changes. Downside:
   a moment's wait on the enemy's turn for each house. Cost: about 100 lines.
 - **C. The flames stay,** until the next turn or for the whole battle (ask
-  which). Downside: Burning woods hurt who stands in them, and a burning
-  house wouldn't. Cost: about 100 lines.
+  which). Downside: flames that never go out may read as a tile that hurts,
+  and a burning house doesn't. Cost: about 100 lines.
 - **D. Describe your own.**
 
 **Recommendation:** B: it is what he asked to see.

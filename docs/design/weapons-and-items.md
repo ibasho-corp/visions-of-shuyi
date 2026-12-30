@@ -620,11 +620,6 @@ Any unit can wear any accessory.
 | Hi-Potion | Restore **40** HP (never above max) (Nick, 0044) | 900 |
 | Elixir | Restore all HP | 3000 |
 
-**Flasks** (1442): one thrown flask per element (Fire, Ice, Water,
-Lightning, Wind, Oil), 200 gold each, thrown 1–3 tiles with an action
-of its own; their rules and when the shop sells each are in `magic.md`,
-*Who carries which element*, *Flasks*.
-
 There is **no third healing tier** between the Hi-Potion and the Elixir
 (Nick: a Mega Potion "doesn't need to exist since it's close to the HP
 limit anyway"). Names are placeholders. Ticket 0013 kept the FE-sized
@@ -772,10 +767,8 @@ His answers here:
   agent's starting rules:* not in Preparations or at an on-map
   Blacksmith; the gold and material costs are 1099's data.
 - **A trait is a thing the weapon does**, never a bare number: "a hit
-  leaves frost on the target's tile", "a hit pushes the target one tile".
-  The list is ticket 1434's, starting from twelve. A beast's element
-  (frost from a Rime Shard) comes on top of the traits and doesn't count
-  as one (its rules are 0085's).
+  pushes the target one tile". The list is ticket 1434's, starting from
+  twelve.
 - **Trait slots grow with the base's tier** (Nick: "1 for a while, 2 for
   a while, 3 end game"): **Iron and Steel hold 1**, the **next tier 2**,
   the **top tier 3**. The chapters of the tiers after Steel are set when

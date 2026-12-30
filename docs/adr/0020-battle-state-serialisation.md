@@ -13,7 +13,7 @@ compare saved and continued battles. ADR-0019 already allows serde derives in
 
 A battle reads two kinds of data:
 
-- **Its own state:** the map (terrain magic changes tiles, 0310), the units on
+- **Its own state:** the map (a raider's fire changes a house's tile, 0313), the units on
   the map and the fallen ones, reinforcements still to come, the objective,
   turn, phase, the RNG position and the outcome.
 - **Shared content:** the terrain table and the class table, loaded from

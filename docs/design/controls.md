@@ -67,7 +67,6 @@ needed). Key choices are Nick's; the defaults below are his.
 | Zoom map (ticket 0439) | `Q` | `P` | Nick, 2026-10-12: see *Zoom map* below |
 | Open the dialogue log (ticket 0729) | `B` | `N` | Nick, 2026-10-14: see *Dialogue log* below. In its own group: may share a key |
 | Hide or show Vix (ticket 1517; named so by 1545) | `V` | `V` | Nick, 2026-12-14: puts Vix's tip or lesson box away to one line and brings it back (`tutorial.md`, *Putting Vix's box away*). Free in both layouts. Optional |
-| Characters' elements on the map (ticket 1440) | `2` | `9` | Nick, 2026-12-17: cycles off / enemies only / all units (`look-and-feel.md`, *A character's own element*). Near Danger zone and Zoom, on the row above them, not beside Rewind ("maybe near the danger zone / zoom toggles... top row I guess but not next to rewind") |
 | Dismount / mount (ticket 1455) | none | none | Nick, 2026-11-17 (0083): "optional, not bound by default key". Does what the action menu's Dismount (Mount) line does for the selected rider; `terrain.md`, *Getting off and back on a horse*. No controller or Playdate button either |
 | Map menu | `Cancel` with nothing to cancel, or `Confirm` on an empty tile | same | Unchanged from before |
 | Debug menu *(developer)* | `F2` | `F2` | Only in builds with debug tools; not rebindable |
@@ -313,7 +312,7 @@ keys in its slots. Only one slot needs a key.
 | Cursor up, down, left, right | Select *(new, see below)* |
 | Confirm | Confirm end turn *(new, see below)* |
 | Cancel | Previous / next ready unit |
-| End turn | Unit info, danger zone, auto-end on/off, rewind, map menu, zoom map *(0439)*, open the dialogue log *(0729)*, dismount / mount *(1455, no default key)*, hide or show Vix *(1517)*, characters' elements on the map *(1440)* |
+| End turn | Unit info, danger zone, auto-end on/off, rewind, map menu, zoom map *(0439)*, open the dialogue log *(0729)*, dismount / mount *(1455, no default key)*, hide or show Vix *(1517)* |
 
 The developer's three keys are not on the screen: Debug (`F2`), and pause
 (`F3`) and step (`F4`), which hold the game and play it one frame at a time
@@ -381,8 +380,7 @@ also named the layout; it is now in the switch row under it, see
 right, Confirm, Cancel (`+ Escape` after its name), End turn. **Optional:**
 Select, Confirm end turn, Previous ready unit, Next ready unit, Unit info,
 Danger zone, Auto-end on/off, Rewind, Zoom map (since ticket 0439), Map
-menu, Dismount / mount (since 1455), Hide or show Vix (since 1517),
-Characters' elements (since 1440).
+menu, Dismount / mount (since 1455), Hide or show Vix (since 1517).
 Since ticket 0729 a third group, **In the dialogue log:** Open the
 log. Then **Restore defaults**.
 An empty slot is a small dot; `! not mapped` sits at the right of the row,
@@ -497,7 +495,6 @@ the PlayStation / Switch name) for each position.
 | Zoom map (ticket 0439) | right trigger | `RT` | `R2` | `ZR` | Nick, 2026-10-12 (*Zoom map* above) |
 | Open the dialogue log (ticket 0729) | left face | `X` | `□` | `Y` | Shared with Danger zone: another group (*Dialogue log* above) |
 | Hide or show Vix (ticket 1517) | right stick pressed | `RS` | `R3` | `RS` | *Claude's starting rule*: the one button no action had |
-| Characters' elements on the map (ticket 1440) | right trigger held + left face | `RT` + `X` | `R2` + `□` | `ZR` + `Y` | Nick, 2026-12-17: the trigger layer (*The trigger layer* below); a tap of the trigger still zooms the map |
 | Map menu | *no button*: Cancel with nothing to cancel, or Confirm on an empty tile | | | | Same as the keyboard |
 | Select *(optional, 0218)* | *no button* | | | | Starts empty, as on the keyboard |
 | Confirm end turn *(optional, 0218)* | *no button* | | | | Starts empty: Start pressed again accepts |
@@ -521,20 +518,19 @@ out. With no units ready, `Start` ends the turn at once.
 
 ### The trigger layer
 
-Decided 2026-12-17, ticket 1440. Nick, asked which button should switch
-the characters' elements on the map: "actually why aren't we embracing
+Decided 2026-12-17, ticket 1440; built by 1538. Nick, asked where a
+less-used toggle goes on a controller: "actually why aren't we embracing
 the action menus other games use for toggles? like hold RT and press a
 face button type stuff? we should do that for less used toggles. zoom and
-danger zone can prob keep their binds but this one is probably less
-used". Of holding the right trigger, the left trigger or Back: "A"
-(the right trigger); of showing a guide while it is held: "A" (yes).
+danger zone can prob keep their binds [...]". Of holding the right
+trigger, the left trigger or Back: "A" (the right trigger); of showing a
+guide while it is held: "A" (yes).
 
 - **Hold the right trigger, and the face buttons do something else**
   while it is held, as Final Fantasy XIV's cross hotbar does. A tap of the
   trigger still zooms the map.
 - **The layer is for the less-used toggles.** Zoom map and Danger zone
-  keep their own buttons. Its first is the characters' elements on the
-  map, on the left face button (`RT` + `X`); others may join it later.
+  keep their own buttons. No toggle is on the layer by default today.
 - **A small guide** shows while the trigger is held, after a short hold,
   naming what each face button does in the layer, so nobody has to
   remember it.

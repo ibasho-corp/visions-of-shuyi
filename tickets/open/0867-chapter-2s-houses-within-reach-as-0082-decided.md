@@ -99,8 +99,8 @@ likely shape goes:
   `props` as `ch01.map` has them. Barricades only if 0337 is done: if 0082
   picks them, add it to `blocked_by`.
 - **The boss's answer at two tiles,** if picked: a throwing axe (an item row
-  and its icon) in his second slot, with a test that he strikes back from
-  two tiles; or his Wind art, which is 1444's to add.
+  and its icon) in his second slot, with a test that he strikes back from two
+  tiles.
 - **An early, weak flier.** A new playable flier is a story and class
   decision (0082's): a new tier-1 flying class (`classes.ron`, `tags:
   [Flying]`, bows ×3 against it) and a new named character, or a green
@@ -138,8 +138,8 @@ likely shape goes:
   nothing needs refreshing.
 - **0528** (enemies close in): done. Keep its `Hold` units (the boss's
   guards and archer, the rider), unless 0082 moves the boss.
-- The elements on this map (1444, which also puts Chapter 2 in its bands).
-  Either order: whichever lands second records and measures it again.
+- Enemy casters or kegs on this map (1444, which also puts Chapter 2 in its
+  bands). Either order: whichever lands second records and measures it again.
 - The terrains themselves, their look and every other map (0336).
 - The tileset this map is drawn with (1726). Either order: whichever comes
   second keeps the other's change.

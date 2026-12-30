@@ -24,14 +24,13 @@ in one call, and drops the engine's problem codes on the way:
 - **The fetch.** 16 loaders in `crates/content/src` build "file not found in
   asset bundle" with `ContentError::new` (so no `SH2003`): `ambience.rs`,
   `camp.rs`, `chapter.rs` (`load_new_game`), `character.rs`, `class.rs`,
-  `element.rs`, `frames.rs`, `guide_picture.rs`, `lesson.rs`,
-  `lettering.rs`, `playdate_palette.rs`, `spell.rs`, `support.rs`,
-  `terrain.rs`, `tip.rs`, `title.rs`, about 6 lines each. `battler.rs` (its
-  backdrops) does the same with other words ("file is missing or not valid
-  UTF-8"), and `formats::load` builds it from `NOT_FOUND`. Two wrote the
-  shared helper privately: `fn file` in `playdate_palette.rs` and the
-  `embedded` closure in `frames.rs::load`. New tables keep copying the
-  pattern, so grep again before starting (step 1).
+  `frames.rs`, `guide_picture.rs`, `lesson.rs`, `lettering.rs`,
+  `playdate_palette.rs`, `spell.rs`, `support.rs`, `terrain.rs`, `tip.rs`,
+  `title.rs`, about 6 lines each. `battler.rs` (its backdrops) does the same
+  with other words ("file is missing or not valid UTF-8"), and `formats::load`
+  builds it from `NOT_FOUND`. Two wrote the shared helper privately: `fn file`
+  in `playdate_palette.rs` and the `embedded` closure in `frames.rs::load`.
+  New tables keep copying the pattern, so grep again before starting (step 1).
 - **The entry's line.** 12 closures or `Validator::err` bodies of
   `match line_of(source, &format!("id: \"{id}\"")) { Some(l) => e.at(l,
   None), None => e }`: two each in `art.rs`, `character.rs` and `skill.rs`,
@@ -44,9 +43,8 @@ in one call, and drops the engine's problem codes on the way:
     `skill.rs` and `spell.rs`;
   - three that say the same from a set of the ids seen: `character.rs` (the
     generics and the speakers) and `terrain.rs` (the terrains);
-  - three with words of their own: `element.rs` (the states only),
-    `guide_picture.rs` (the topic is its entry's id) and `camp.rs` ("the id
-    is listed twice").
+  - two with words of their own: `guide_picture.rs` (the topic is its entry's
+    id) and `camp.rs` ("the id is listed twice").
 - **The light.** `battle::light_of` re-implements
   `shuyi_assets::grid_map::header_position` inline, beside
   `map::light_error`, which calls it; both build "is not a light; the
@@ -109,9 +107,8 @@ and, once engine#2247 is in, a data file that isn't UTF-8 says so
 
 **Out (do not do):**
 - Empty-id checks (their messages differ; they stay one line each).
-- `battle.rs`'s enemy `id` "is already used" check, `item.rs`'s weapon
-  kinds "listed twice", and `element.rs`'s terrain, reaction, tile, slow
-  and pair checks, and `terrain.rs`'s "duplicate movement type": their keys
+- `battle.rs`'s enemy `id` "is already used" check, `item.rs`'s weapon kinds
+  "listed twice", and `terrain.rs`'s "duplicate movement type": their keys
   aren't an entry's id.
 - `lesson.rs`'s "the id is used twice": its errors name no line today.
 - The folder loaders (1186).

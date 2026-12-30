@@ -74,7 +74,7 @@ The real game is never touched: a picture holds only `&Ctx` of it.
   That is one battle on the PC and the web. A clone of the content is
   made each time the highlight moves.
 - A topic whose moment the staged battles' openings can't reach (a level
-  up, low HP, a spell that burns a tile) needs a battle staged for it: a
+  up, low HP) needs a battle staged for it: a
   battle file of its own, or steps that play up to it.
 - Vix's box (1321) uses the same `Picture` with a smaller crop.
 - **No engine change.** The engine has no "copy this rectangle of one

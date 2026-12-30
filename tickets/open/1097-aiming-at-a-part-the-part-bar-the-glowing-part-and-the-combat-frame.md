@@ -16,7 +16,7 @@ completed:
 ## Context
 
 Part of the legendary-beasts chain from Nick's storefront-hook search
-(2026-11-16; 0085–0088, 0772, 1091–1099, 1275–1281). 1096 makes a beast a
+(2026-11-16; 0086–0088, 0772, 1092–1099, 1275–1281). 1096 makes a beast a
 body of parts, each part on one or more tiles with its own HP and
 attack. This ticket is the fight's **information**: what the player sees of
 that, so a beast fight reads as a raid and not as a crowd of enemies:
@@ -140,13 +140,13 @@ fight (1280).
   1077). Words in `assets/lang/en/ui.ron` (`battle.part.*`).
 - **The part's info panel says why to break it**, in one plain line: its
   attack, its material and what that material forges, such as "Claw Sweep ·
-  Rime Shard: forges Rime, a hit leaves frost" (placeholder names), if
-  Nick keeps it (*Nick input*); the forecast's part bar keeps the wording he
-  approved and says no more. Built in the panel's view, for
-  the PC and Playdate skins. The material is 1098's. The forging words come
-  from 1099's lookup, `ForgeTable::forges` (**either order**: if 1099 isn't
-  done, the line stops at the material and 1099 adds the rest). A material
-  no recipe uses shows only its name.
+  Wyrm Shard: forges Beastbane, double might against beasts" (placeholder
+  names), if Nick keeps it (*Nick input*); the forecast's part bar keeps the
+  wording he approved and says no more. Built in the panel's view, for the PC
+  and Playdate skins. The material is 1098's. The forging words come from
+  1099's lookup, `ForgeTable::forges` (**either order**: if 1099 isn't done,
+  the line stops at the material and 1099 adds the rest). A material no recipe
+  uses shows only its name.
 - **The glow** (ADR-0038): `UnitView::readied: bool` (its text:
   `readied`), shown in every phase until the part acts, painted in the
   look Nick picks (above) by each skin, driven by `clock_ms`, apart from
@@ -237,10 +237,9 @@ for the map mark.
       Playdate), the glow on the map in the glyph, picture and Playdate
       looks, and the combat stage with a part struck; in the private
       repository's `pictures/`, named in the PR (ADR-0146).
-- [ ] The GDD (Part 5, *Magic, Elements, Combat Arts and Beasts*) says
-      what this built (the readied part and its glow), through the
-      `content-change` skill (AGENTS.md rule 11), or the PR says why its
-      text is still right.
+- [ ] The GDD (Part 5, the beasts) says what this built (the readied part and
+      its glow), through the `content-change` skill (AGENTS.md rule 11), or
+      the PR says why its text is still right.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required

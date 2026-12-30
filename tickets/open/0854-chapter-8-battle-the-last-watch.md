@@ -20,14 +20,8 @@ completed:
 that arrives. The map and the enemy list can be drafted earlier, but the
 ticket isn't ready until then.
 
-**Elements:** the element system is built (1091, 1439, 1441), so this battle
-sets its own, by `docs/design/magic.md` (*Element states on tiles*, *Who
-carries which element*): the `elements:` list of its battle file (from
-Chapter 5 on, all six, written out: left out it also means all six, but
-1749's content test asks for the list), the boss's Lightning (the boss
-table), and starting tile states (`states:`) where the map has a reason.
-1444 then skips this chapter. If 1444 has Nick's answers about enemy casters
-and healers, follow them.
+1444 skips this chapter. If 1444 has Nick's answers about enemy casters and
+healers, follow them.
 
 Act 1, Chapter 8, from `assets-private/story/outline.md`:
 
@@ -57,17 +51,17 @@ ADR-0117): this ticket's changes to them go through the
 file in this ticket's PR (`cargo xtask assets-pin --add`); the game's merge
 lands both (ADR-0135).
 
-Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
-a question about how a hold ends, shared with Chapter 5, Act 1's other hold
-battle. Also: it waits for 0853, sets its own elements, shares the act's
-closing scene with 1065, and takes the private paths and pin file. What was
-checked for the question: a Survive battle is won only when its last turn
-ends (`judge` returns false for `Survive`, and `end_of_turn` wins it,
-`crates/core/src/battle.rs`), even on an empty map. In Chapter 5 the hold is
-10 turns and the last arrivals come on turn 4; in the recorded win
-(`crates/ui/tests/it/fixtures/ch05_winning.ron`) turns 9 and 10 are nothing
-but Waits. That is one win. How often it happens isn't known: the bots
-often lose units late in that battle. A delve floor already ends when no
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): a question about how
+a hold ends, shared with Chapter 5, Act 1's other hold battle. Also: it waits
+for 0853, shares the act's closing scene with 1065, and takes the private
+paths and pin file. What was checked for the question: a Survive battle is won
+only when its last turn ends (`judge` returns false for `Survive`, and
+`end_of_turn` wins it, `crates/core/src/battle.rs`), even on an empty map. In
+Chapter 5 the hold is 10 turns and the last arrivals come on turn 4; in the
+recorded win (`crates/ui/tests/it/fixtures/ch05_winning.ron`) turns 9 and 10
+are nothing but Waits. That is one win. How often it happens isn't known: the
+bots often lose units late in that battle. A delve floor already ends when no
 enemy is left (`Objective::WayDown` in `judge`).
 
 **This battle's own shape, whatever he answers:** its hardest wave comes in
@@ -166,9 +160,6 @@ before building.
     the writer (0766).
   - *B or C:* Chapter 5's later arrivals belong to its retune in 1444: add
     a line there with the answer. If 1444 is done, file a ticket.
-- **The elements:** the battle's own `elements` list (`magic.md`, *The
-  chapter ramp*: all six by now), and its row in the content test
-  `act_1_battles_use_only_their_chapters_elements` if 1749 has built it.
 - **The GDD:** Chapter 8's row in part 3's objective table (the number of
   turns, the tier, the pack cap).
 - **Balance:** `cargo shuyi autobalance --stage ch08 --apply`, then
@@ -221,7 +212,6 @@ before building.
 - [ ] If 1065 is done, `ch08.ron` names `ch08_closing` in `closing_scenes`
       and a test plays it; if not, the Completion notes say that 1065 sets
       it.
-- [ ] The battle file has its `elements:` list, and the boss his element.
 - [ ] Starting values and anything left to judge by playing are in the
       Completion notes (they go on 1064's checklist).
 - [ ] The GDD parts this changes are updated (`assets-private/gdd/`,

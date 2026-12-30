@@ -17,7 +17,7 @@ completed:
 
 Nick's search for the game's storefront hook (2026-11-16) chose legendary
 beasts fought as a raid, on top of three battle systems that make the
-enemy's turn the exciting part (0085–0088, 0772, 1091–1099, 1275–1281). 1092
+enemy's turn the exciting part (0086–0088, 0772, 1092–1099, 1275–1281). 1092
 put timed presses in the rules: a strike due a press is graded miss, good or
 perfect, the grades ride in the command (an act with presses,
 `Command::presses`; missing ones Good), and `BattleState::rehearse` says

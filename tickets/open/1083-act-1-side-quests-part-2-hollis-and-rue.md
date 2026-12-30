@@ -92,10 +92,8 @@ in the Completion notes for 1064's checklist.
 
 **In:** for these two quests, everything 1072's scope lists per quest (beat
 sheet, scenes, map and battle, unique reward, node in 1070's map with its
-unlock condition, names, ledger, autobalance and playtest). Each battle file names
-its `elements`, only ones its chapter has, and its named boss has an element
-(`magic.md`, *Who carries which element*): 1444 leaves both to this ticket.
-If question 2's answer is B, the plain versions too, the existing bow's included.
+unlock condition, names, ledger, autobalance and playtest). If question 2's
+answer is B, the plain versions too, the existing bow's included.
 
 **Out (do not do):** Tamsin's and Aske's quests (1072); Maud's (1084);
 supports and camp events (1073); fixed skirmishes (1071); changing what the

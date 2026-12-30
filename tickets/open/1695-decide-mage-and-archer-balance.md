@@ -60,15 +60,13 @@ waits for 0333 and for 1698, whose matchup table measures it.
 In Chapter 2 the next-lowest unit that fights does about 8.5. The bow's own
 bonus (×3 against fliers) never comes up in Act 1: no enemy there flies.
 
-**A cast at nobody.** A spell cast on a tile pays 24 EXP and an active that
-isn't an attack (Brace, Shove) pays 20, whatever they achieve
-(`award_tile_cast`, `award_skill` in `crates/core/src/battle.rs`). Hitting an
-enemy of your level also pays 20, so burning an empty tree pays more than a
-hit. Rue's 13 fire casts could earn 312 in a battle; a typical battle pays
-200. That is a ceiling, reached only by stalling. In the bots' recorded wins
-she casts on a tile about 3 times a battle in Chapters 1 and 3, 7 at most.
-The 24 is a starting rule too, and Nick already gave barricades no EXP
-("nobody farms a barricade", `terrain.md`).
+**An active that does nothing.** An active that isn't an attack (Brace, Shove)
+pays 20 EXP, whatever it achieves (`award_skill` in
+`crates/core/src/battle.rs`). Hitting an enemy of your level also pays 20, so
+bracing far from any enemy pays as much as a hit. A typical battle pays 200.
+It is a ceiling, reached only by stalling. The 20 is a starting rule too, and
+Nick already gave barricades no EXP ("nobody farms a barricade",
+`terrain.md`).
 
 Not needed for the Act 1 playtest: it can run on today's numbers, and "judge
 it there" is one of the options.
@@ -118,15 +116,15 @@ complaint came before 0610 and 0333, and what those changed.
 **Recommendation:** B, unless the new table shows 0333 already closed the gap;
 then A.
 
-### 3. What does a tile cast or a buff pay when it touches nobody?
+### 3. What does an active or a buff pay when it achieves nothing?
 
-- **A. A small flat award, 5.** Today's award when it hurts, heals, moves or
-  marks someone. Easy to explain. Downside: a fire lit only to block a path
-  pays 5, though it was good play. Cost: about 50 lines.
+- **A. A small flat award, 5.** Today's award when it hurts, heals or moves
+  someone. Easy to explain. Downside: a careful Brace before a charge that
+  never comes pays 5. Cost: about 50 lines.
 - **B. Falling pay:** full the first time in a battle, half the second, then
   2. Good early uses pay in full. Downsides: it is noticed only after the
-  fact, and it punishes the element play Act 1 is about to teach. Cost: about
-  60 lines and a saved counter.
+  fact, and it punishes a unit whose job is to hold a line. Cost: about 60
+  lines and a saved counter.
 - **C. As today.** Fire Emblem's staves and dances pay every time, and
   stalling for levels is the player's own choice. Cost: none.
 - **Or describe your own.**
@@ -155,8 +153,7 @@ points stay as they are unless he brings them up.
 - Any code or data.
 - Longer bow range (it changes every map and makes enemy archers more
   dangerous); enemy casters or more Res on enemies (1444).
-- What a reaction pays when it fells bystanders (1631). Either order: this
-  one covers only casts that touch nobody.
+- What a powder keg pays, lit or gone off (1631). Either order.
 - Player-side changes proposed by the bots (0533).
 
 ## Implementation steps

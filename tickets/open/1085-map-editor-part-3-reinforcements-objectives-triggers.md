@@ -40,13 +40,13 @@ after 1064: this ticket can't land before 1064 is over.
 - Area triggers and talk pairs, naming scenes that exist in the bundle.
 - Everything on the map goes through the map scene and skins (ADR-0038).
 
-**Out (do not do):** writing dialogue (scenes are named, not written;
-0723's tools cover writing); the bots' balance report (1021); chapters and
-campaigns (1022); the battle's settings and map extras (`RawBattle` in
+**Out (do not do):** writing dialogue (scenes are named, not written; 0723's
+tools cover writing); the bots' balance report (1021); chapters and campaigns
+(1022); the battle's settings and map extras (`RawBattle` in
 `crates/content/src/battle.rs`: music, difficulty, preparations, rewards,
-battle notes, elements, light, ambience, the village, kegs, tile states,
-the dark, effects, critters). Those are a later ticket, filed with
-`write-ticket` when this one is done if modders are to have them.
+battle notes, light, ambience, the village, kegs, the dark, effects,
+critters). Those are a later ticket, filed with `write-ticket` when this one
+is done if modders are to have them.
 
 ## Implementation steps
 

@@ -33,41 +33,22 @@ assumptions, both marked `// engine-friction: engine#3286`:
   (`InTheDark::paint_pictures`): about twice the ground's sprites on a
   dark floor.
 
-The element states on tiles (1440) ride the first workaround too:
-`map_view::scene::states`'s layers (`~wet`, `=frozen`, `%steam`,
-`#charged`, `&oily`, `^burning`) are taken off the scene in
-`MapSkin::paint_battle` beside the dark floor's. The glyph and one-bit
-looks paint them in a second wrapper of the units' painter
-(`map_view::states::OnTheGround`). The picture look's are painted by
-`map_view/sprite/states.rs` (1535): `paint_ground` under the units,
-`paint_steam` over them. That file **stays**: engine#3286's tile marks
-replace only how it learns which tiles hold which state.
-
 Amended 2026-12-22 (full audit,
-[report](../../docs/research/2026-12-22-full-audit.md)):
-two faults of the picture look on a dark floor. No battle a player can
-open is dark yet (the delve screens are 1281), so nobody has seen them.
+[report](../../docs/research/2026-12-22-full-audit.md)): a fault of the
+picture look on a dark floor. No battle a player can open is dark yet (the
+delve screens are 1281), so nobody has seen it.
 
-- **Steam shines in the dark.** The dark shades only what lies on the
-  ground (`InTheDark::paint_under`). `paint_steam` runs later, in
-  `SpriteUnits::paint`, so steam on an unlit tile is a bright white
-  cloud. The glyph look paints its states before the dark, so there it
-  is shaded.
-- **The red glow paints shapes that should be invisible.** The glow's
-  loop in `InTheDark::paint_pictures` copies every picture on a glowing
-  tile in solid red and *replaces* its opacity. That includes the
-  sprites of opacity 0 which only mark where a charged field may show
-  (`Frame::faded(0)` in `paint_ground`), one set of them 5 pixels higher
-  (`CHARGE_RISE`), so red puddle shapes appear. Faint pictures (the mist,
-  the ripple's light) come out as strong as solid ones.
+**The red glow makes faint pictures solid.** The glow's loop in
+`InTheDark::paint_pictures` copies every picture on a glowing tile in solid
+red and *replaces* its opacity, so faint pictures (the mist, the ripple's
+light) come out as strong as solid ones.
 
-The generic shape (the leak test passes: no class, unit or faction): a
-**light per tile** in the kit's scene (`TileView`, say a named light,
-`None` = the map's), which its glyph skin dims a tile's cells by and its
-sprite skin shades a tile's pictures by. The kit makes no soft edge: the
-game picks an edge tile's light itself (`dark_edge`), as now. Another grid-tactics game with fog of war, a night
-map with torches, or 1445's burning tiles and braziers would want it
-unchanged.
+The generic shape (the leak test passes: no class, unit or faction): a **light
+per tile** in the kit's scene (`TileView`, say a named light, `None` = the
+map's), which its glyph skin dims a tile's cells by and its sprite skin shades
+a tile's pictures by. The kit makes no soft edge: the game picks an edge
+tile's light itself (`dark_edge`), as now. Another grid-tactics game with fog
+of war, or a night map with torches would want it unchanged.
 
 ## Nick input
 
@@ -82,24 +63,15 @@ and tile marks the kit's skins leave to the game.
   the game's dark floors on it, the unlit tiles as the scene's per-tile
   light and the eyes and the glow as its tile marks, the two
   workarounds deleted.
-- The element states as tile marks too. What goes: `states::take`,
-  `Grounds::take`, the scene clone in `paint_battle` and the
-  `OnTheGround` wrapper.
-- The two faults above: steam on an unlit tile is shaded as the ground
-  is, and the glow follows each picture's own opacity.
+- The fault above: the glow follows each picture's own opacity.
 
 **Either order with 1281** (delves on screen): if 1281 is ready while
-engine#3286 is still open, players would see the two faults first. Then
-fix them there, or in a small ticket of their own, and strike them here.
+engine#3286 is still open, players would see the fault first. Then fix it
+there, or in a small ticket of its own, and strike it here.
 
 **Out (do not do):**
-- The hints (eyes, red glow): they stay this game's marks, painted by
-  its own skins.
-- Light from the elements (1445), unless it lands first: then both use
-  the per-tile light.
-- Whether a tile's state should show at all outside the party's sight.
-  `delves.md` doesn't say; 1457's third question asks Nick. Until he
-  answers, states stay shown, shaded.
+- The hints (eyes, red glow): they stay this game's marks, painted by its own
+  skins.
 
 ## Implementation steps
 
@@ -115,29 +87,19 @@ fix them there, or in a small ticket of their own, and strike them here.
    lines), painted from the marks in `OneBitUnits::paint_under`: a shaded
    color isn't one of its inks. The kit's one-bit style shades the cell's
    ink too, so don't give a tile a light in that look, or set the ink again.
-3. Lay the states as marks where they are layers today, and read them
-   from `scene.marks`:
-   - the picture look in `sprite/states.rs`, in `paint_ground` and in
-     `paint_steam`, which runs from `SpriteUnits::paint`;
-   - the glyph look in `GlyphUnits::paint_under` and the Playdate's in
-     `OneBitUnits::paint_under`, with `OnTheGround::paint_cells`'s code,
-     first in the function. `SpriteUnits::paint_under` needs it too where
-     the tileset has no terrain pictures (glyph ground).
-4. The kit shades only what the kit draws. The old copies also darkened
-   what this game's painters add to the ground: the states, the trees
-   (`TreePainter`), the kegs and the low drifting shade. Give each of them
-   its tile's light, by one helper that reads the scene's light at a
-   position (`Paint::Shaded` for a picture, `Light::apply` for a cell).
-   `paint_steam` uses the same helper.
-5. In the glow, skip a sprite of opacity 0 and multiply the glow's
-   strength by the sprite's own opacity. Weigh first one rectangle a tile,
-   in the glow's color at its strength (`Overlay::with_opacity`, engine
-   2337, in the pin since 2026-12-24), in place of a solid copy of every
-   picture there: then neither fault can happen, and no recolored copy is
-   made. Check two things: the copies add up today where pictures overlap,
-   so compare the look; and the trees read the ground's washes as
-   `Paint::Solid` sprites (`ground_tints` in `map_view/sprite/trees.rs`),
-   so they must take the rectangle too.
+3. The kit shades only what the kit draws. The old copies also darkened what
+   this game's painters add to the ground: the trees (`TreePainter`), the kegs
+   and the low drifting shade. Give each of them its tile's light, by one
+   helper that reads the scene's light at a position (`Paint::Shaded` for a
+   picture, `Light::apply` for a cell).
+4. In the glow, multiply the glow's strength by the sprite's own opacity.
+   Weigh first one rectangle a tile, in the glow's color at its strength
+   (`Overlay::with_opacity`, engine 2337, in the pin since 2026-12-24), in
+   place of a solid copy of every picture there: then the fault can't happen,
+   and no recolored copy is made. Check two things: the copies add up today
+   where pictures overlap, so compare the look; and the trees read the
+   ground's washes as `Paint::Solid` sprites (`ground_tints` in
+   `map_view/sprite/trees.rs`), so they must take the rectangle too.
 
 ## Acceptance criteria
 
@@ -149,21 +111,14 @@ fix them there, or in a small ticket of their own, and strike them here.
       `the_picture_look_draws_a_ranges_lines_again_over_the_dark`) are
       rewritten for the result: the ground is in the dark's light, drawn
       once, and a range's lines still show over it.
-- [ ] `every_state_painted_over_time`'s snapshot
-      (`map_view/sprite/states/tests.rs`) is unchanged.
-- [ ] In the picture look, steam on an unlit tile is in that tile's light;
-      on a lit tile it is drawn as today.
-- [ ] A charged tile under the red glow gets no red sprite from a sprite
-      of opacity 0, and a faint sprite's glow is fainter by its opacity.
+- [ ] A faint sprite's glow under the red glow is fainter by its opacity.
 - [ ] The ticket changes no game system, so the GDD stays as it is.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
-- Unit: a dark tile's colors in each skin, with a state, a tree and a
-  keg on it.
-- Unit: a steam tile out of sight; a charged tile under the glow (write
-  both first and see them fail).
+- Unit: a dark tile's colors in each skin, with a tree and a keg on it.
+- Unit: a faint sprite under the glow (write it first and see it fail).
 
 ## Completion notes
 

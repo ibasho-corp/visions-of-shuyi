@@ -23,12 +23,11 @@ golden table executed on the 32-bit wasm target. PR #497 removed floats
 from AI scoring; that is useful but is not a cross-architecture replay
 check. No existing desync is asserted here.
 
-`crates/core/tests/it/replay.rs` already defines a small battle with
-combat RNG, EXP, spells, terrain effects, triggers and a replay/save
-script. Build on that fixture and the engine's stable `state_hash`, not
-a new simulation or hash algorithm (ADR-0004, ADR-0007). The fixture has
-no arts and an empty reaction table today (`setup` and `terrain` there),
-so neither rule runs in it.
+`crates/core/tests/it/replay.rs` already defines a small battle with combat
+RNG, EXP, spells, terrain effects, triggers and a replay/save script. Build on
+that fixture and the engine's stable `state_hash`, not a new simulation or
+hash algorithm (ADR-0004, ADR-0007). The fixture has no arts today (`setup`
+there), so that rule never runs in it.
 
 The engine has the table type to use: `shuyi_assets::golden::Golden` and
 the `golden!` macro, behind the `golden` feature. A failed check names the
@@ -36,9 +35,9 @@ rows that moved and prints the new table. Its module doc says what belongs
 in a table.
 
 Amended 2026-12-22 (full audit,
-[report](../../docs/research/2026-12-22-full-audit.md)): use the
-engine's golden table, cover arts and element reactions, and copy the
-engine's `determinism` job. Engine 2116 is done and at the pin.
+[report](../../docs/research/2026-12-22-full-audit.md)): use the engine's
+golden table, cover arts, and copy the engine's `determinism` job. Engine 2116
+is done and at the pin.
 
 ## Nick input
 
@@ -54,9 +53,8 @@ merge. This is validation infrastructure, independent of Act 1 content.
   existing script's result).
 - The same fixture and table executed natively on x64 and ARM64, and under
   Wasmtime using `wasm32-wasip1`, with no device backend linked.
-- The shared script gains one attack with an art and one element reaction,
-  and the test asserts that `Event::ArtUsed` and `Event::ElementReacted`
-  both occurred, beside the paths it already covers.
+- The shared script gains one attack with an art, and the test asserts that
+  `Event::ArtUsed` occurred, beside the paths it already covers.
 - A deliberate wrong expected value demonstrating failure, and an explicit
   reviewed update procedure for intentional rules changes.
 
@@ -73,9 +71,8 @@ merge. This is validation infrastructure, independent of Act 1 content.
 1. Read, at the pinned engine: `crates/assets/src/golden.rs`'s module doc,
    `examples/hello-grid/tests/golden.rs` and `ci.yml`'s `determinism` job.
    Then extend `replay.rs`: an `ArtDef` in `setup`'s `arts`
-   (`trpg_core::testing::art` makes one) that a unit knows, and the
-   smallest `ElementRules` with a row one of the script's fire or ice
-   hits meets. `save_format.rs` uses the same fixture and must still pass.
+   (`trpg_core::testing::art` makes one) that a unit knows. `save_format.rs`
+   uses the same fixture and must still pass.
 2. Add `crates/core/tests/it/golden.rs` and its module in `it/main.rs`,
    following this repository's single integration-test program rule.
    Reuse `replay::setup(seed)` and `replay::script()` (make only necessary
@@ -120,9 +117,9 @@ workflow lines; under 900 changed lines including docs and ticket move.
 - [ ] One checked-in fixture/table is used unchanged on x64, ARM64 and
       wasm32; initial state, every accepted command's state and events,
       and final outcome match. CI records the actual architecture.
-- [ ] The fixture includes combat RNG, EXP, spells/terrain effects,
-      triggers, one art attack and one element reaction; the test asserts
-      those paths were exercised so an empty replay cannot pass.
+- [ ] The fixture includes combat RNG, EXP, spells, triggers and one art
+      attack; the test asserts those paths were exercised so an empty replay
+      cannot pass.
 - [ ] A wrong expected hash fails with the command index and values on
       native and Wasmtime runs; normal CI cannot regenerate expectations.
 - [ ] Existing replay/save tests and the Playdate no-std build still

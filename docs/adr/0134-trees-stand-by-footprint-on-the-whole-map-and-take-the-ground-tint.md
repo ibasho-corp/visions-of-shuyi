@@ -79,8 +79,8 @@ between the ground's pictures and its tints, which is an engine change
 
 ## Consequences
 
-- A burnt forest loses its trees the frame it burns, and the packing
-  round it may shift: the trees follow the terrain as it is.
+- The trees follow the terrain as it is: a forest tile that changes loses
+  its trees that frame, and the packing round it may shift.
 - Placing every frame costs a pass over the map's tiles (a few hundred);
   `cargo shuyi bench`'s biggest battle stays within budget.
 - If the kit gains a step between the ground's pictures and its tint

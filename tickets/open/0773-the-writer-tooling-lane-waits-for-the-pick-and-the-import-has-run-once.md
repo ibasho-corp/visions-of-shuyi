@@ -46,7 +46,7 @@ filed after this one; the pin steps are ADR-0135's.
 
 2026-11-17 friction sweep ([report](../../docs/research/friction-2026-11-17.md),
 bucket B2 with 0184): 13 open tickets wait on 0766. Eight list it in
-`blocked_by` (0085–0088, 0772, 1073, 1083, 1084) and five say not to
+`blocked_by` (0086–0088, 0772, 1073, 1083, 1084) and five say not to
 start before the writer's rewrite (0719, 0726, 0755, 0756, 0757). 1064
 lists 1073, 1083 and 1084, so the playtest waits on the hire too. The
 hire's date (or playing without it) is question 1 of 0184's first

@@ -71,7 +71,7 @@ outline option).
 **Out (do not do):**
 - When the battle screen sets `more`, and the camera (0449's, 0072's).
 - Any change to how the arrows or the outline look.
-- The drifting effects, the kegs, the darkness and the tile states.
+- The drifting effects, the kegs and the darkness.
 
 ## Implementation steps
 

@@ -36,7 +36,7 @@ before anything is built for the game:
   "probably eventually we will literally allow movement inside a town
   (special towns)". So he already leans toward walking in some towns, one
   day; start the question from there.
-- Nick, 2026-11-16 (the hook research that filed 0085–0088): exploration
+- Nick, 2026-11-16 (the hook research that filed 0086–0088): exploration
   "like Legend of Zelda", with secrets opened by fire, ice or a push,
   belongs to "overworld free roam stuff… not part of any specific
   battle". He also wants dungeon delves as world-map nodes (0088). Delves

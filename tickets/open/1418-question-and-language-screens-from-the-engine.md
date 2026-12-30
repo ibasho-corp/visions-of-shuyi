@@ -43,13 +43,6 @@ The save screens' question over the slots now paints with the engine's
 `ask::glyph::paint_in` (the game's hook frames it), after
 `frames::sync`, a workaround for engine#3283 that game 1450 deletes.
 
-**2026-12-17 (1441):** a sixth one-question screen,
-`screens/element_question.rs` (the lead's element before a battle with
-no Preparations), marked for engine#3257 like the voices question: a
-`QuestionScreen<Element>` with the element names' keys as answers,
-`.without_cancel()`, and a title with no argument. engine#3257's scope
-covers it as written.
-
 **What stays the game's.** The engine's question screen shows a title, the
 answers and a help line. `mode_select.rs` and `familiarity.rs` also show a
 line explaining each answer (`ModeSelectView::lines`), and `game_over.rs`
@@ -69,13 +62,9 @@ None.
 **In:**
 - Move the pin past engine 3257 (`engine-change` skill, §7) if it isn't
   there yet.
-- `voices_question.rs` and the save prompt in `save.rs` become the
-  engine's `QuestionScreen<bool>` with the game's keys, and
-  `element_question.rs` its `QuestionScreen<Element>`. Cancel does
-  nothing on the save prompt and the element question
-  (`.without_cancel()`), and backs out of the voices question. Cancel on
-  the element question is a bug that 1650 fixes: if 1650 isn't done, the
-  move fixes it, so say so in the PR.
+- `voices_question.rs` and the save prompt in `save.rs` become the engine's
+  `QuestionScreen<bool>` with the game's keys. Cancel does nothing on the save
+  prompt (`.without_cancel()`), and backs out of the voices question.
 - `language_list.rs` keeps `asks`, or uses the engine's if it is the
   same rule: the game's doesn't count the test pack, engine#3257's as
   written may. Its screen, `names`, `in_use` and `pick` go.

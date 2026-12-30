@@ -62,10 +62,10 @@ parts, and aren't offered.
 ## Nick input
 
 **Decision** (the `ask-nick` skill), in two rounds, with moving mockups in the
-picture look **with sound**, on 0087's kind of lair (a river, ice, a party of
-five) at both zooms. Everything stays on this machine, never committed or
-published. A page with sound has a volume slider per layer (the river, the
-roar, the crack, the landing). Never fake motion by bending or sliding a still.
+picture look **with sound**, on 0087's kind of lair (a river, a party of five)
+at both zooms. Everything stays on this machine, never committed or published.
+A page with sound has a volume slider per layer (the river, the roar, the
+crack, the landing). Never fake motion by bending or sliding a still.
 
 ### Round 1. What does a beast look like?
 
@@ -112,7 +112,7 @@ one is the frost wyrm** (this question moved here from 1280).
   its shards land tile by tile and become the terrain, the material's icon
   rises. Shows what matters next. *Cost:* about 200 lines.
 - **B. In the fight,** on the breaking blow, then back to the map, already
-  changed. Bigger, but you don't see the river freeze. *Cost:* about 150.
+  changed. Bigger, but you don't see the ground change. *Cost:* about 150.
 - **C. Both,** the first skippable. Longest: a beast has several parts.
   *Cost:* about 300.
 

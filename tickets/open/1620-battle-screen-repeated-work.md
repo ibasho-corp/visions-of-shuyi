@@ -49,8 +49,8 @@ arrows. These repeats are left, in `crates/ui/src/screens/battle/`:
 - **Copies.** `shown_units` (`mod.rs`) deep-copies every unit, twice a
   frame, during every enemy action and fight. The view copies the
   terrain grid each frame.
-- **What the Playdate never paints** (`map`, `drifts`, `touches`,
-  `reactions`, `critters`) is built there all the same.
+- **What the Playdate never paints** (`map`, `drifts`, `touches`, `critters`)
+  is built there all the same.
 - **Sight** is worked out twice a frame even on a lit map, where
   everything is visible.
 
@@ -73,8 +73,7 @@ help line is built, `open_menu` listing a caster's spells twice, and
 - Any change of a picture, a rule, a text or a snapshot.
 - The enemy AI's thinking (1051), the Playdate's one-bit drawing (1248)
   and its fight at 30 frames a second (1078).
-- `magic::changes` and the tile-cast rules (1642), merging the target
-  pickers, splitting `mod.rs` and `mode.rs` (1399).
+- Merging the target pickers, splitting `mod.rs` and `mode.rs` (1399).
 - How dark floors are lit or drawn (1458).
 
 **Either order:** 1419 swaps the game's `Reach` for the engine's: if it is
@@ -111,16 +110,15 @@ last `main` run first.
 5. **The hidden map.** In `glyph::paint`, with `view.stage` set, skip
    everything between the clear and the stage (the map, the menu beside its
    tile, the pop-ups, the fight box, the EXP pages, the forecast, the side
-   panel): `STAGE` covers all of it, and its `fill_rect` already removes
-   the sprites under it. Keep the clear, the stage and all that is painted
-   after it. In
-   `BattleScreen::view`, leave `panel`, `map`, `drifts`, `touches`,
-   `reactions` and `critters` empty then. Keep `scene`: the lesson box is
-   placed by it and tests read it.
-6. **No copies.** `shown_units` yields a small borrowed value (`&Unit`,
-   and the position, HP, acted flag, mark and fade that differ), and the
-   overrides go on the `UnitView`. `panel_view` looks up only the unit on
-   the cursor's tile and copies that one at most.
+   panel): `STAGE` covers all of it, and its `fill_rect` already removes the
+   sprites under it. Keep the clear, the stage and all that is painted after
+   it. In `BattleScreen::view`, leave `panel`, `map`, `drifts`, `touches` and
+   `critters` empty then. Keep `scene`: the lesson box is placed by it and
+   tests read it.
+6. **No copies.** `shown_units` yields a small borrowed value (`&Unit`, and
+   the position, HP, acted flag and fade that differ), and the overrides go on
+   the `UnitView`. `panel_view` looks up only the unit on the cursor's tile
+   and copies that one at most.
 7. **What a skin paints.** On the Playdate's skin set, leave the five
    fields it never reads empty, as the help bar already is. For the PC,
    the screen keeps the grid in an `Rc` renewed where the guide's

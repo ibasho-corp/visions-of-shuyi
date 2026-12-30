@@ -24,8 +24,8 @@ effects*; `assets/audio/audio.ron`;
 - **Each weapon's hit is one recording,** the same every time. The axe plays
   the spear's (`knife_stab`), which Nick called "ok for now".
 - **An art sounds like a plain attack.** `sound_for_strike` knows only the
-  weapon, the spell's element and whether it was a critical, for all of the
-  more than 30 arts.
+  weapon, the spell's look and whether it was a critical, for all of the more
+  than 30 arts.
 - **With Combat animations off, every fight is silent.** `BattleScreen`
   skips the playback at once, and with it every cue. A white star pops for
   each blow that lands, 0.2 s apart, and a miss shows nothing at all. Yet
@@ -91,9 +91,9 @@ it shows nothing was an agent's starting rule.
 stone floor and water)
 - **A. Only the clear mismatches:** water, wood and stone get their own; grass
   and road keep today's three.
-- **B. A set per ground:** grass, road, wood, stone, water, forest, and wet
-  or frozen tiles. Minecraft gives each material its own step. Maps sound
-  more different, but it replaces the mix he picked, and has the most clips.
+- **B. A set per ground:** grass, road, wood, stone, water and forest.
+  Minecraft gives each material its own step. Maps sound more different, but
+  it replaces the mix he picked, and has the most clips.
 - **C. As now.**
 
 A and B are about 60 lines.
@@ -124,9 +124,9 @@ none.
 
 **Out (do not do):**
 - Building or importing anything.
-- Falls, impact timing, a freeze (1715); elements, reactions and kegs (1666);
-  how arts look (1717); places' sound beds. 1330 wants echoing steps in one
-  hall: add a line there that the ground's steps are decided here.
+- Falls, impact timing, a freeze (1715); kegs (1666); how arts look (1717);
+  places' sound beds. 1330 wants echoing steps in one hall: add a line there
+  that the ground's steps are decided here.
 - Any clip pitched up or down, even to make a variant.
 
 ## Implementation steps
@@ -158,9 +158,9 @@ none.
      follow the stars. `blocked_by` 1651 if it is open (it makes the stars
      wait for the enemy's walk). Leave room for timed presses (1092), which
      will want sounds of their own;
-   - steps: a table from terrain and tile state to a step sound, in the audio
-     data and never in the rules (ADR-0004), with a default; `blocked_by`
-     1660 if it is open (it fixes steps that play twice);
+   - steps: a table from terrain to a step sound, in the audio data and never
+     in the rules (ADR-0004), with a default; `blocked_by` 1660 if it is open
+     (it fixes steps that play twice);
    - each says what the Playdate plays and that 1414 moves the cues to the
      engine's player: either order works.
 

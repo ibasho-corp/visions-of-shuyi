@@ -87,9 +87,8 @@ turn, a trigger, a death). Plus "describe your own". Every comparison to
 another game is checked before it is shown.
 
 Say these with the options they belong to:
-- **If he picks rain**, ask in the same round whether it is only a look or
-  also wets the tiles (`magic.md`, *Element states on tiles*). A rule is its
-  own ticket.
+- **Rain** can only be a look: tiles hold no states (1768), so there is
+  nothing for it to change.
 - **A creature on a dock** changes 0096's rule that creatures keep to open
   plain. Count the map's `plain` tiles first and say what the pick changes.
 - **A change mid-battle** isn't built, so that pick adds a build ticket.
@@ -107,7 +106,6 @@ names this ticket and says only what isn't story; 1377 brought up to date
 - a change mid-battle: a battle event that sets the `effects` list, a look
   only (`core` and the play records don't know it), right after a rewind and
   in a resumed save;
-- rain that wets tiles, if he wants the rule.
 
 **Out (do not do):** sound beds (1331); talk scenes and the world
 map (no drifting effects there, `look-and-feel.md`); building anything

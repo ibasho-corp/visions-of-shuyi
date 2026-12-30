@@ -42,8 +42,9 @@ does, when she speaks); say so honestly if it can't be checked.
 - **Vix's first-time tips** (`tips.ron`, 12 triggers, among them special
   terrain and wading): each shows once per player profile, the first time
   something happens in any battle. None belongs to one map.
-- **Open:** 1478 (Vix teaches the elements) and 1081 (the world map the
-  first time) add more first-time teaching.
+- **Open:** 1478 (Vix teaches powder kegs and the systems that start after the
+  first battle) and 1081 (the world map the first time) add more first-time
+  teaching.
 
 So a hint about one battle exists already. What doesn't: Vix saying it, and
 a hint that comes up in the middle of a battle.

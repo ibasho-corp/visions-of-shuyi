@@ -1065,8 +1065,8 @@ MCP session's `start` with `link` (`address`, `token`), then `step` and
     fields to the objective's goals and the enemies' threat areas
     (`persona/memo.rs`), shared by its order and its scoring, keyed by
     everything they read, so a hit gives the score working it out again
-    would. `legal_commands` lists a spell's tile casts only at the tiles
-    in its range (most of a try's time before). A change to either is
+    would. `legal_commands` lists a spell's casts at a keg only in its
+    range. A change to either is
     checked against the old way by the property tests beside them.
 - A new bot implements the engine's `Bot<BattleState>` and gets a
   `BattleEntrant` (and a name in `Bot` in `playtest.rs`). It gets the try's
