@@ -195,13 +195,8 @@ fn numbers(ctx: &Ctx, fighter: &FighterView, room: usize) -> String {
     let Some(n) = fighter.numbers else {
         return words.text("battle.forecast.no_counter").to_owned();
     };
-    let key = if n.heals {
-        "battle.forecast.strike_heal"
-    } else {
-        "battle.forecast.strike"
-    };
     let parts = [
-        ctx.text_with(key, &[("n", &n.damage)]),
+        ctx.text_with("battle.forecast.strike", &[("n", &n.damage)]),
         format!("{} {}", words.text("battle.forecast.hit"), n.hit),
         format!("{} {}", words.text("battle.forecast.crit"), n.crit),
     ];

@@ -1,15 +1,12 @@
 //! Powder kegs on the battle screen (ticket 1443): the kegs and a lit
-//! one's blast in the map scene, the glyph look's `()`, and `Kick` in the
-//! action menu picking which keg to kick.
+//! one's blast in the map scene, and the glyph look's `()`. Casting at one:
+//! `magic_tests.rs`.
 
 use insta::assert_snapshot;
 use trpg_core::{BattleState, Keg, Pos};
 
 use super::BattleScreen;
-use super::layout::{MAP_VIEW, snap};
-use super::mode::{MenuEntry, Mode};
-use super::testing::{self, Values as _, battle, p, quick_units, render};
-use crate::input::Action;
+use super::testing::{self, battle, p, quick_units, render};
 use crate::map_view::glyph::KEG_GLYPHS;
 use crate::map_view::range;
 use crate::map_view::scene::{TerrainLooks, keg};
@@ -70,49 +67,4 @@ fn the_scene_places_the_kegs_and_tints_a_lit_ones_blast() {
     let (x, y) = testing::tile_cell(screen, &c, NORTH).unwrap();
     let fire = &c.palette.lookup("fire").unwrap();
     assert_eq!(buf.get(x, y).unwrap().fg, *fire);
-}
-
-/// The action menu's focused entry.
-fn focused(screen: &BattleScreen) -> MenuEntry {
-    match screen.mode() {
-        Mode::ActionMenu { menu, .. } => menu.values()[menu.focus()],
-        other => panic!("{other:?}"),
-    }
-}
-
-#[test]
-fn kick_in_the_action_menu_picks_a_keg_and_kicks_it() {
-    let mut c = ctx();
-    let mut screen = BattleScreen::new(kegged(&c));
-    // The lord stays: the menu offers Kick.
-    testing::step(&mut screen, &mut c, &[Action::Confirm, Action::Confirm]);
-    assert_snapshot!(
-        "action_menu_with_kick",
-        snap(&render(&screen, &c), &c, MAP_VIEW)
-    );
-    while focused(&screen) != MenuEntry::Kick {
-        testing::step(&mut screen, &mut c, &[Action::CursorDown]);
-    }
-    testing::step(&mut screen, &mut c, &[Action::Confirm]);
-    let Mode::KickTarget(t) = screen.mode() else {
-        panic!("{:?}", screen.mode());
-    };
-    assert_eq!(t.kegs, [EAST, NORTH]);
-    assert_eq!(screen.cursor().pos, EAST);
-    // The next one, then Cancel goes back to the menu, on Kick.
-    testing::step(&mut screen, &mut c, &[Action::CursorRight]);
-    assert_eq!(screen.cursor().pos, NORTH);
-    testing::step(&mut screen, &mut c, &[Action::Cancel]);
-    assert_eq!(focused(&screen), MenuEntry::Kick);
-    // Kicked north: it slides up the road and over the bridge, and stops
-    // before the river at (3, 1).
-    testing::step(&mut screen, &mut c, &[Action::Confirm, Action::CursorRight]);
-    testing::step(&mut screen, &mut c, &[Action::Confirm]);
-    let kegs: Vec<(Pos, Option<u8>)> = screen
-        .state()
-        .kegs()
-        .iter()
-        .map(|k| (k.pos, k.fuse))
-        .collect();
-    assert_eq!(kegs, [(EAST, None), (p(3, 2), Some(2))]);
 }

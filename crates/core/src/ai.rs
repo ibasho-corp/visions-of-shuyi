@@ -47,7 +47,7 @@
 //! From the tiles it can stop on (only its own tile when
 //! [`Stationary`](AiBehavior::Stationary)), but those a lit powder keg
 //! would blast ([`BattleState::blast_area`], ticket 1443) unless every one
-//! is (it never kicks a keg):
+//! is (it never casts at a keg):
 //!
 //! 1. [`Healer`](AiBehavior::Healer): casts a heal spell with uses left on
 //!    the most injured ally it can reach (most HP missing, then lowest id),
@@ -125,7 +125,7 @@
 //! ## Attack choice
 //!
 //! Every stoppable tile × every target in range × every weapon the unit can
-//! wield and attack spell with uses left (tile casts are never used) is
+//! wield and attack spell with uses left (never cast at a keg) is
 //! scored from its forecast:
 //!
 //! ```text
@@ -217,10 +217,9 @@ use crate::battle::{
     UnitAction, burns,
 };
 
-use crate::combat::{CombatHp, Forecast, Side, base_damage, strike_order, striker, take};
+use crate::combat::{Forecast, Side, base_damage, strike_order, striker};
 use crate::geom::{Grid, Pos};
 use crate::item::{Equipped, WEAPON_SLOTS};
-use crate::magic::Affinity;
 use crate::movement::{Reach, TileSet, ai_danger_zone, reachable};
 use crate::skill::{ActiveEffect, SkillCost, SkillId, SkillKind};
 use crate::spell::{SpellId, SpellKind};
@@ -597,15 +596,7 @@ impl<'a> Planner<'a> {
         let mut can_kill = false;
         let mut targets: Vec<&Unit> = hostiles_of(state, unit).collect();
         targets.sort_by_key(|t| t.id);
-        let own = CombatHp {
-            current: unit.hp,
-            max: unit.stats.hp,
-        };
         for target in targets {
-            let theirs = CombatHp {
-                current: target.hp,
-                max: target.stats.hp,
-            };
             for &dest in dests {
                 let distance = Pos::manhattan(dest, target.pos);
                 if distance > longest || !state.sees_from(unit, dest, target.pos) {
@@ -625,7 +616,7 @@ impl<'a> Planner<'a> {
                         && let Some(forecast) =
                             state.plain_forecast(unit, dest, moved, target, &arm.with)
                     {
-                        let odds = Odds::of(&forecast, own, theirs);
+                        let odds = Odds::of(&forecast, unit.hp, target.hp);
                         can_kill |= odds.kill > 0;
                         let score = self.score(&odds, target.is_lord, terrain);
                         offer(score, arm.action(target.id, None));
@@ -639,11 +630,11 @@ impl<'a> Planner<'a> {
                         else {
                             continue;
                         };
-                        let odds = Odds::of(&outlook.forecast, own, theirs);
+                        let odds = Odds::of(&outlook.forecast, unit.hp, target.hp);
                         can_kill |= odds.kill > 0;
                         let score = self.score(&odds, target.is_lord, terrain)
                             + self.utility(unit, dest, target, &odds, &outlook)
-                            + self.others_score(own, &outlook.others)
+                            + self.others_score(unit.hp, &outlook.others)
                             - extra.penalty;
                         offer(score, action);
                     }
@@ -676,14 +667,10 @@ impl<'a> Planner<'a> {
     /// each unit and its strike's forecast; Line Pierce's, an area art's)
     /// add to an attack's score: the sum of each strike's own score (see
     /// the module docs).
-    fn others_score(&self, own: CombatHp, others: &[(UnitId, Forecast)]) -> Score {
+    fn others_score(&self, own: StatValue, others: &[(UnitId, Forecast)]) -> Score {
         let score = |(id, forecast): &(UnitId, Forecast)| {
             let victim = self.state.unit(*id)?;
-            let theirs = CombatHp {
-                current: victim.hp,
-                max: victim.stats.hp,
-            };
-            Some(self.score(&Odds::of(forecast, own, theirs), victim.is_lord, 0))
+            Some(self.score(&Odds::of(forecast, own, victim.hp), victim.is_lord, 0))
         };
         others.iter().filter_map(score).sum()
     }
@@ -1203,11 +1190,11 @@ struct Odds {
 impl Odds {
     /// The odds of `forecast` between an attacker and a defender with these
     /// HP (see the module docs).
-    fn of(forecast: &Forecast, attacker: CombatHp, defender: CombatHp) -> Odds {
+    fn of(forecast: &Forecast, attacker: StatValue, defender: StatValue) -> Odds {
         let walk = Walk {
             forecast,
             order: strike_order(forecast),
-            start: [attacker.current, defender.current],
+            start: [attacker, defender],
         };
         let branch = Branch {
             hp: [attacker, defender],
@@ -1232,7 +1219,7 @@ struct Walk<'a> {
 /// One branch so far, each array `[attacker, defender]`.
 #[derive(Clone, Copy)]
 struct Branch {
-    hp: [CombatHp; 2],
+    hp: [StatValue; 2],
     /// Strikes made.
     struck: [u8; 2],
     /// Those of them that hit.
@@ -1253,12 +1240,12 @@ impl Walk<'_> {
             .order
             .get(i)
             .and_then(|&by| striker(self.forecast, by, landed[0] > 0));
-        let over = hp[0].current <= 0 || hp[1].current <= 0;
+        let over = hp[0] <= 0 || hp[1] <= 0;
         let Some((me, target, numbers)) = next.filter(|_| !over) else {
             let share = Score::from(chance);
-            odds.dealt += share * Score::from((self.start[1] - hp[1].current).max(0));
-            odds.taken += share * Score::from((self.start[0] - hp[0].current).max(0));
-            if hp[1].current <= 0 {
+            odds.dealt += share * Score::from((self.start[1] - hp[1]).max(0));
+            odds.taken += share * Score::from((self.start[0] - hp[0]).max(0));
+            if hp[1] <= 0 {
                 odds.kill += share;
             } else if landed[0] > 0 {
                 odds.debuffed += share;
@@ -1274,8 +1261,7 @@ impl Walk<'_> {
             ..branch
         };
         let damage = base_damage(&numbers, struck[me], landed[me]);
-        let healed = numbers.affinity == Some(Affinity::Absorb);
-        take(&mut hit.hp[target], damage, healed);
+        hit.hp[target] = (hit.hp[target] - damage).max(0);
         hit.landed[me] += 1;
         self.strike(i + 1, hit, odds);
         let miss = Branch {

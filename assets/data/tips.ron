@@ -24,8 +24,7 @@
 // FirstWadeInReach (a selected unit's move range has a `water` tile: a foot
 // or flying unit, never a mounted or armored one), FirstEffective (the
 // forecast is open and a strike of either side is effective by its weapon
-// kind: a spear on a mounted unit, a bow on a flying one; not a spell on an
-// element its target is Weak to), FirstWeaponSwap (the
+// kind: a spear on a mounted unit, a bow on a flying one), FirstWeaponSwap (the
 // forecast is open and left and right swap the weapon: the unit has more
 // than one weapon or spell to attack with there, ticket 0463). Outside
 // battle (ticket 0874): FirstLoadGame

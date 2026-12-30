@@ -26,7 +26,7 @@ expression: "snap(&render(&s, &c), &c, MAP_VIEW)"
                                                   ....······....BrAr▓│ Close Shot      −2 dur  E               │                  
                                                   ..♣♣··....╦╦......▓│ Pinning Shot    −3 dur  D               │                  
                                                   ♣♣♣♣··MaKn........▓│ Rending Arrow   −4 dur  C               │                  
-                                                  ♣♣♠♠··..........Fr▓│ Overwatch       −5 dur  B  ends action  │                  
+                                                  ♣♣♠♠··............▓│ Overwatch       −5 dur  B  ends action  │                  
                                                                      │ Vault           −1 dur  active          │                  
                                                                      ├─────────────────────────────────────────┤                  
                                                                      │ stance: shoots an enemy moving in range │                  
@@ -70,7 +70,7 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddccccddiidddddddddnnooooooooo
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddddiiiiiiddddmmqqrnpppppppppppppppppppppppppppppppppppppppppnaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddeeiiddddssddddddrnpppppppppppppppppppppppppppppppppppppppppnaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeiiqqqqddddddddrnpppppppppppppppppppppppppppppppppppppppppnaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeffiiddddddddddmmrntttttttttttttttttttttttttttttttttttttttttnaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeffiiddddddddddddrntttttttttttttttttttttttttttttttttttttttttnaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaanpppppppppppppppppppppppppppppppppppppppppnaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaannnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaanpppppppppppppppppppppppppppppppppppppppppnaaaaaaaaaaaaaaaaaa
@@ -117,7 +117,6 @@ over  529,350 14x2  hp_high
 over  529,318 14x2  hp_high
 over  513,350 14x2  hp_high
 over  513,302 14x2  hp_high
-over  529,398 14x2  hp_high
 over  449,382 14x2  hp_high
 over  535,320 4x5  black sort=300,0,0
 over  535,322 4x5  black sort=300,0,0

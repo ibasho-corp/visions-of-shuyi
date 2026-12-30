@@ -39,11 +39,10 @@ use trpg_ui::tips::TIPS_SEEN_KEY;
 const TO_AUTO_END: &str = "Down Down Down Down";
 const TO_FULLSCREEN: &str = "Down Down Down Down Down";
 const TO_CURSOR: &str = "Down Down Down Down Down Down";
-const TO_THEME: &str = "Down Down Down Down Down Down Down Down Down Down Down Down Down";
-const TO_MUSIC: &str = "Down Down Down Down Down Down Down Down Down Down Down Down Down Down";
-// Past the Ambience volume (1332), Unseen enemies (1278) and
-// Characters' elements (1537).
-const TO_LAYOUT: &str = "Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down";
+const TO_THEME: &str = "Down Down Down Down Down Down Down Down Down Down Down Down";
+const TO_MUSIC: &str = "Down Down Down Down Down Down Down Down Down Down Down Down Down";
+// Past the Ambience volume (1332) and Unseen enemies (1278).
+const TO_LAYOUT: &str = "Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down";
 
 /// Leaves Options with its changes kept: Cancel asks, the cursor starts on
 /// Back, two left is Keep (ticket 0839).
@@ -517,9 +516,7 @@ fn a_casual_campaign_shows_its_mode_and_the_title_shows_none() {
     // The chapter's title card (0812).
     h.keys("f");
     assert_eq!(h.top_screen(), "dialogue");
-    // The scene skipped, the lead's first element (1441), the notes and
-    // the banners.
-    h.keys("d f f f f f");
+    h.keys("d f f f f");
     assert_eq!(h.screens(), ["title", "game_flow", "battle"]);
     assert_eq!(mode(&h), Some(GameMode::Casual));
     h.keys("d Down Down Down f Up Up Up Up");
@@ -891,7 +888,7 @@ fn leaving_asks_and_each_answer_does_its_part(open: fn() -> Harness, under: &[&s
     let (before, saved_before) = (settings(&h), stored(&h));
     // Text speed, fullscreen and the music volume.
     h.keys("Right").keys("Down Down Down Down Down Right");
-    h.keys("Down Down Down Down Down Down Down Down Down Left");
+    h.keys("Down Down Down Down Down Down Down Down Left");
     assert!(h.fullscreen());
     assert_eq!(h.gain(MUSIC), linear(95));
     assert_eq!(stored(&h), saved_before, "nothing saved yet");

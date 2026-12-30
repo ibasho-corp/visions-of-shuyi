@@ -5,20 +5,7 @@
 
 use crate::prelude::*;
 use crate::tips::view::FaceView;
-use trpg_core::{Element, Faction, StatValue};
-
-/// The line of a unit's innate element (1441): what the line calls it
-/// (`Element`) and the element's name (`Fire`), and the element, whose mark
-/// goes after them (1537).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ElementLineView {
-    /// Which element: the skin's mark.
-    pub element: Element,
-    /// What the line calls it: `Element`.
-    pub label: String,
-    /// Its name: `Fire`.
-    pub name: String,
-}
+use trpg_core::{Faction, StatValue};
 
 /// A weapon kind on the info screen (ticket 0489): `Spear  D  ×2 vs
 /// Mounted`.
@@ -84,13 +71,6 @@ pub struct InfoView {
     pub ranks_title: String,
     /// Each weapon kind it can wield, its rank and its trait.
     pub ranks: Vec<InfoRankView>,
-    /// Its innate element, if it has one (1441).
-    pub element: Option<ElementLineView>,
-    /// The heading over the affinities.
-    pub affinities_title: String,
-    /// What its class makes of each element (`Fire`, `Weak`); empty if
-    /// nothing.
-    pub affinities: Vec<(String, String)>,
     /// The heading over the supports.
     pub supports_title: String,
     /// Each partner it has a support rank with, and the rank (`Mira`,

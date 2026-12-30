@@ -26,7 +26,7 @@ expression: "snap(&render(&s, &c), &c, MAP_VIEW)"
                                                   ...║        Turn 2        ║.                                                    
                                                   ..♣║                      ║.                                                    
                                                   ♣♣♣╚══════════════════════╝.                                                    
-                                                  ♣♣♠♠··..........Fr▓▓▓▓▐▌▓▓..                                                    
+                                                  ♣♣♠♠··............▓▓▓▓▐▌▓▓..                                                    
                                                                                                                                   
                                                                                                                                   
                                                                                                                                   
@@ -70,7 +70,7 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddcijjjjjiiiiiiiiiiiijjjjjidaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadddijjjjjjjjjjjjjjjjjjjjjjidaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddeijjjjjjjjjjjjjjjjjjjjjjidaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeiiiiiiiiiiiiiiiiiiiiiiiidaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeffkkddddddddddllmmmmnnmmddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeffkkddddddddddddllllmmllddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -101,8 +101,5 @@ h = fg:peak bg:peak_bg
 i = fg:player bg:panel_bg
 j = fg:text bg:panel_bg
 k = fg:road bg:road_bg
-l = fg:#784330 bg:grass_bg
-m = fg:stone bg:stone_bg
-n = fg:wood bg:stone_bg
---- overlays ---
-over  529,398 14x2  hp_high
+l = fg:stone bg:stone_bg
+m = fg:wood bg:stone_bg

@@ -429,8 +429,7 @@ proptest! {
                     | Command::Equip { unit, .. }
                     | Command::MoveAfter { unit, .. }
                     | Command::Talk { unit, .. }
-                    | Command::SetMount { unit, .. }
-                    | Command::PickElement { unit, .. } => Some(*unit),
+                    | Command::SetMount { unit, .. } => Some(*unit),
                     Command::EndPhase => None,
                 };
                 prop_assert!(actor.is_none_or(|a| !gone.contains(&a)), "{:?}", cmd);

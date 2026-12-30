@@ -53,9 +53,6 @@ impl BattleView {
             }
             if let Some(u) = &p.unit {
                 texts.extend([u.name.as_str(), &u.class_level, &u.faction_name]);
-                if let Some(line) = &u.element {
-                    texts.extend([line.label.as_str(), line.name.as_str()]);
-                }
             }
             texts.push(&p.gold);
         }
@@ -109,7 +106,6 @@ impl ForecastView {
         texts.extend(self.skill.as_ref().map(|s| s.name.clone()));
         for side in &self.sides {
             texts.extend([side.name.clone(), side.weapon.clone()]);
-            texts.extend(side.affinity.clone());
             if let Some(LeftView::Broken(b)) = &side.left {
                 texts.push(b.clone());
             }
@@ -166,15 +162,6 @@ impl InfoView {
         for r in &self.ranks {
             texts.extend([r.kind.clone(), r.rank.clone()]);
             texts.extend(r.trait_.clone());
-        }
-        if let Some(line) = &self.element {
-            texts.extend([line.label.clone(), line.name.clone()]);
-        }
-        for (kind, rank) in &self.affinities {
-            texts.extend([kind.clone(), rank.clone()]);
-        }
-        if !self.affinities.is_empty() {
-            texts.push(self.affinities_title.clone());
         }
         for w in self.weapons.iter().flatten() {
             texts.extend([w.name.clone(), w.numbers.clone()]);

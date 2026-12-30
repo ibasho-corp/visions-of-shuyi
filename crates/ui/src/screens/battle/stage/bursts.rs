@@ -2,8 +2,7 @@
 //! `docs/design/look-and-feel.md`, *Hits in the fight*): over the flash,
 //! the shake and the result, the bursts of the content's table
 //! ([`Bursts`]) for the strike's kind and result, from its impact on
-//! ([`motion::burst_ms`]), and a pair reaction's over them on the strike
-//! that set it off (1536); before a bow's blow, its arrow in flight
+//! ([`motion::burst_ms`]); before a bow's blow, its arrow in flight
 //! ([`motion::in_flight`]). From the playback's clock alone, so the same
 //! fight at the same time shows the same bursts. Only on a tier they play
 //! at (`ctx.platform.graphics`: none on the Playdate's).
@@ -20,27 +19,21 @@ use super::view::{BurstView, Place};
 use super::{Beat, Playback, index};
 use crate::screen::Ctx;
 use crate::screens::battle::event_sounds::Attack;
-use crate::screens::battle::playback::reacted::shows;
 
 /// What `strike`, made with `with`, throws, the first under the rest: a
-/// miss its own; a hit the crit's star (on a critical), then its kind's,
-/// then a heal's (Absorb). A hit with an unknown attack throws only those.
+/// miss its own; a hit the crit's star (on a critical), then its kind's
+/// (none with an unknown attack).
 fn thrown<'a>(table: &'a Bursts, strike: &Strike, with: Option<Attack>) -> Vec<&'a Burst> {
     if !strike.hit {
         return table.miss.iter().collect();
     }
     let kind = match with {
         Some(Attack::Weapon(kind)) => table.of_weapon(kind),
-        Some(Attack::Spell(element)) => table.of_spell(element),
+        Some(Attack::Spell(look)) => table.of_spell(look),
         None => &[],
     };
     let crit = if strike.crit { &table.crit[..] } else { &[] };
-    let absorb = if strike.healed {
-        &table.absorb[..]
-    } else {
-        &[]
-    };
-    crit.iter().chain(kind).chain(absorb).collect()
+    crit.iter().chain(kind).collect()
 }
 
 /// `sheet`, if it plays on `ctx`'s tier.
@@ -120,13 +113,7 @@ pub fn bursts(ctx: &Ctx, pb: &Playback, left: usize) -> Vec<BurstView> {
         let Some(t_ms) = motion::burst_ms(t - step.start) else {
             continue;
         };
-        // A pair reaction's over the strike's own (1536), a looping one for
-        // as long as the reaction shows.
-        let reaction = pb
-            .reacted(b, k)
-            .map_or(&[][..], |r| table.of_reaction(&r.id));
-        let reaction = reaction.iter().filter(|_| shows(t_ms));
-        for burst in thrown(table, strike, with).into_iter().chain(reaction) {
+        for burst in thrown(table, strike, with) {
             let Some(sheet) = playing(ctx, table, &burst.sheet) else {
                 continue;
             };

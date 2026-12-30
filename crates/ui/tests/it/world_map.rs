@@ -84,12 +84,10 @@ fn walk(h: &mut Harness) {
     }
 }
 
-/// Skips the scene on screen: Cancel, then Confirm on "Skip scene?";
-/// then takes the lead's first element if asked (1441).
+/// Skips the scene on screen: Cancel, then Confirm on "Skip scene?".
 fn skip_scene(h: &mut Harness) {
     assert_eq!(h.top_screen(), "dialogue");
     h.keys("d f");
-    crate::support::pick_element(h);
 }
 
 /// From the battle's start (its notes and banners), wins the test battle,

@@ -5,7 +5,6 @@ use proptest::prelude::*;
 use super::*;
 use crate::class::{ClassId, WeaponProficiency};
 use crate::geom::Pos;
-use crate::magic::Element;
 use crate::spell::{SpellDef, SpellId, SpellKind, SpellTable};
 use crate::testing;
 use crate::unit::{Faction, UnitId};
@@ -681,7 +680,6 @@ fn loadout_error_messages() {
 fn spells() -> SpellTable {
     let def = |name: &str, kind| SpellDef {
         kind,
-        element: Element::Fire,
         max_range: 2,
         uses: 10,
         ..testing::spell(name)

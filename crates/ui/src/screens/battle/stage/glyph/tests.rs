@@ -33,7 +33,6 @@ fn fighter(name: &str, faction: Faction, picture: Option<Battler>) -> FighterVie
         lit: false,
         numbers: Some(Numbers {
             damage: 8,
-            heals: false,
             hit: 96,
             crit: 3,
         }),
@@ -440,16 +439,10 @@ fn the_plates_show_names_hp_and_numbers_left_and_right() {
 }
 
 #[test]
-fn a_lit_name_is_inverted_and_a_heal_reads_as_one() {
+fn a_lit_name_is_inverted() {
     let c = ctx();
     let mut view = stage(&c);
     view.fighters[0].lit = true;
-    view.fighters[0].numbers = Some(Numbers {
-        damage: 5,
-        heals: true,
-        hit: 100,
-        crit: 0,
-    });
     let buf = painted(&c, &view);
     let p = |u| c.palette.get(u);
     let top = SCENE.y + SCENE.h;
@@ -463,7 +456,6 @@ fn a_lit_name_is_inverted_and_a_heal_reads_as_one() {
         (other.fg, other.bg),
         (p(UiColor::Enemy), p(UiColor::PanelBg))
     );
-    assert_eq!(text(&buf, 2, top + 4, 24), "+5 hp  Hit 100  Crit 0  ");
 }
 
 #[test]

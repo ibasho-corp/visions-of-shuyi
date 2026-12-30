@@ -56,12 +56,11 @@ fn quick_battle_state() {
             ("Br", Faction::Enemy),
             ("Br", Faction::Enemy),
             ("Ra", Faction::Enemy),
-            ("Fr", Faction::Enemy),
             ("Ma", Faction::Player),
         ]
     );
     let ids: Vec<u32> = units.iter().map(|u| u.id.0).collect();
-    assert_eq!(ids, [1, 2, 3, 4, 5, 6, 7, 8]);
+    assert_eq!(ids, [1, 2, 3, 4, 5, 6, 7]);
     for u in units {
         assert!(!u.acted, "{}", u.name);
         assert_eq!(u.hp, u.stats.hp, "{}", u.name);
@@ -69,7 +68,7 @@ fn quick_battle_state() {
     }
     // The caster (0410), numbered after the enemies: Fire from its
     // class, Frost and Heal of its own, all at full uses, Fire equipped.
-    let mage = state.unit(UnitId(8)).unwrap();
+    let mage = state.unit(UnitId(7)).unwrap();
     assert_eq!(
         (mage.name.as_str(), mage.pos),
         ("Test Mage", Pos::new(3, 6))
@@ -82,11 +81,6 @@ fn quick_battle_state() {
     assert_eq!(spells, [("fire", 10), ("frost", 10), ("heal", 8)]);
     let fire = trpg_core::SpellId::new("fire");
     assert_eq!(mage.loadout.equipped, Some(Equipped::Spell(fire)));
-    // The elemental holds its tile.
-    let elemental = state.unit(UnitId(7)).unwrap();
-    assert_eq!(elemental.class.0, "frost_elemental");
-    assert_eq!(elemental.ai, trpg_core::AiBehavior::Stationary);
-    assert_eq!(elemental.pos, Pos::new(8, 7));
 }
 
 #[test]
@@ -105,7 +99,7 @@ fn camera_starts_on_the_first_player_unit() {
     let s = quick();
     // test_small is smaller than the viewport: centred.
     assert_eq!(s.camera().origin, SMALL_ORIGIN);
-    assert_eq!(s.state().units().len(), 8);
+    assert_eq!(s.state().units().len(), 7);
     let big = big_map();
     let units = s.state().units().to_vec();
     let camera = |units: Vec<Unit>| {

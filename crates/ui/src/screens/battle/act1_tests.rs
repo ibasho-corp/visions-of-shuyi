@@ -277,7 +277,7 @@ fn fell_the_boss(h: &mut Harness) -> Vec<(UnitId, Pos)> {
         let s = h.battle().expect("a battle").state();
         s.fled().iter().map(|u| (u.id, u.pos)).collect()
     };
-    assert_eq!(fled.len(), 3, "the other enemies flee");
+    assert_eq!(fled.len(), 2, "the other enemies flee");
     for _ in 0..200 {
         if h.battle().and_then(BattleScreen::flight).is_some() {
             return fled;

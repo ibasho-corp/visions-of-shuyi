@@ -4,20 +4,15 @@
 //! strike hit), hit and crit; then every strike in the order it happens,
 //! the strike that kills, and each side's total; then one row per strike
 //! of the art at a unit (Line Pierce's, an area art's, Chain Strike's
-//! allies'; ticket 0327). A spell's element against
-//! the target's affinity (0410) is marked: as effective on the strikes for
-//! Weak (as any effective attack), `(resist)` or `heals N` for the
-//! striker. A strike effective by its weapon kind's trait gets a note that
-//! says why (`Spear ×2 vs Mounted`, ticket 0489). The reactions it would
-//! set off come first among the notes, a row per part
-//! (`forecast/reactions.rs`, ticket 1440). All numbers come from [`AttackPreview`]; nothing is computed
-//! here. [`view`] says what it shows; the battle skin paints it
-//! (ADR-0054).
+//! allies'; ticket 0327). A strike effective by its weapon kind's trait gets
+//! a note that says why (`Spear ×2 vs Mounted`, ticket 0489). All numbers
+//! come from [`AttackPreview`]; nothing is computed here. [`view`] says what
+//! it shows; the battle skin paints it (ADR-0054).
 
 use crate::prelude::*;
 use trpg_core::{
-    Affinity, ArtNote, AttackPreview, BattleState, Equipped, PlannedStrike, Side, SideForecast,
-    StatKind, StatValue, Unit, UnitId, UnitTag, WeaponKind, WeaponTrait,
+    ArtNote, AttackPreview, BattleState, Equipped, PlannedStrike, Side, SideForecast, StatKind,
+    StatValue, Unit, UnitId, UnitTag, WeaponKind, WeaponTrait,
 };
 
 use super::art_list::{art_name, hits_text, note_text, trait_text};
@@ -77,17 +72,6 @@ fn arms((state, words): (&BattleState, Words<'_>), unit: &Unit, with: Option<&Eq
     found.unwrap_or_default()
 }
 
-/// The marker for the target's affinity to a side's attack: `(resist)`, or
-/// `heals 9` for Absorb (`n.damage` is then the HP a hit heals). Weak has
-/// none of its own: its strikes are marked effective.
-pub fn affinity_text(words: Words<'_>, n: &SideForecast) -> Option<String> {
-    match n.affinity? {
-        Affinity::Weak => None,
-        Affinity::Resist => Some(words.text("battle.forecast.resist").to_owned()),
-        Affinity::Absorb => Some(words.text_with("battle.forecast.heals", &[("n", &n.damage)])),
-    }
-}
-
 /// What the forecast of `t` shows, or `None` if its attacker or target
 /// is gone.
 pub fn view((state, words): (&BattleState, Words<'_>), t: &Targeting) -> Option<ForecastView> {
@@ -113,9 +97,7 @@ pub fn view((state, words): (&BattleState, Words<'_>), t: &Targeting) -> Option<
         .defender
         .is_none()
         .then(|| words.text("battle.forecast.no_counter").to_owned());
-    // The reactions first: they change what the numbers mean (1440).
-    let mut notes = reactions::reaction_notes((state, words), p, attacker.id);
-    notes.extend(self::notes(words, p));
+    let mut notes = notes(words, p);
     for effect in kind_effects(state, t) {
         let note = effect_note((state, words), effect);
         if !notes.contains(&note) {
@@ -161,8 +143,7 @@ pub struct KindEffect {
 
 /// The strikes of `t`'s forecast made effective by their weapon kind's
 /// trait (a spear on a mounted unit, a bow on a flying one): the
-/// attacker's, then the target's counter if it has one. A spell's element
-/// is not a weapon kind, so a Weak target adds none.
+/// attacker's, then the target's counter if it has one.
 pub fn kind_effects(state: &BattleState, t: &Targeting) -> Vec<KindEffect> {
     let (Some(attacker), Some(target)) = (state.unit(t.sel.unit), state.unit(t.target())) else {
         return Vec::new();
@@ -292,7 +273,7 @@ struct Column<'a> {
 }
 
 /// One side's block: name, weapon or spell, its durability or uses (or
-/// that it is broken), HP, hit, crit, affinity marker and total.
+/// that it is broken), HP, hit, crit and total.
 fn side_view(words: Words<'_>, p: &AttackPreview, side: Column<'_>) -> ForecastSideView {
     let (unit, numbers) = (side.unit, side.numbers);
     let broken =
@@ -332,7 +313,6 @@ fn side_view(words: Words<'_>, p: &AttackPreview, side: Column<'_>) -> ForecastS
         },
         hit: numbers.map(|n| n.hit),
         crit: numbers.map(|n| n.crit),
-        affinity: numbers.as_ref().and_then(|n| affinity_text(words, n)),
         total,
     }
 }
@@ -359,18 +339,11 @@ fn strikes(words: Words<'_>, p: &AttackPreview) -> Vec<StrikeView> {
         .collect()
 }
 
-/// A strike's damage as listed: `8 dmg`, or `+9 hp` for an Absorb heal.
+/// A strike's damage as listed: `8 dmg`.
 pub fn strike_text(words: Words<'_>, s: &PlannedStrike) -> String {
-    if s.healed {
-        words.text_with("battle.forecast.strike_heal", &[("n", &s.damage)])
-    } else {
-        let n = format!("{:>2}", s.damage);
-        words.text_with("battle.forecast.strike", &[("n", &n)])
-    }
+    let n = format!("{:>2}", s.damage);
+    words.text_with("battle.forecast.strike", &[("n", &n)])
 }
 
-mod reactions;
 #[cfg(test)]
 pub(crate) mod tests;
-
-pub use reactions::reaction_name;

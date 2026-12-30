@@ -36,8 +36,7 @@
         // with the bundle's Character Generator EX, whose parts are Rayane
         // Félix's), and the combat scene's pictures and backdrops (0413:
         // still battle pictures of *Heroes: A New Beginning*, *Battlers 5:
-        // Faith and Evil* and *Battlers 2: Elemental Forces*, and
-        // *Battlebacks Vol.1*), and the title screen's backdrops (0811:
+        // Faith and Evil* and *Battlebacks Vol.1*), and the title screen's backdrops (0811:
         // seven more pictures of *Battlebacks Vol.1*), and the guide's face
         // in the tip box (0455: the Fox Miko hero of *Heroes 2: Rebellious
         // Souls*), and Joss's face and map sprite (0858: the Thief hero).
@@ -47,9 +46,8 @@
          private: [
             "battlebacks/",
             "battlers/archer.", "battlers/cleric.", "battlers/exile.",
-            "battlers/fire_elemental.", "battlers/frost_elemental.", "battlers/guard.",
-            "battlers/heretic.", "battlers/lead_f.", "battlers/mage.", "battlers/poacher.",
-            "battlers/retainer.",
+            "battlers/guard.", "battlers/heretic.", "battlers/lead_f.", "battlers/mage.",
+            "battlers/poacher.", "battlers/retainer.",
             "portraits/guide/", "portraits/guide.ron",
             "portraits/defector", "portraits/greywater_prior", "portraits/heretic",
             "portraits/hound_sergeant", "portraits/keeper", "portraits/lead_f", "portraits/lead_m",
@@ -60,8 +58,8 @@
             // The map sprites, but the riders (MattWalkden's, below).
             "units/adventurer_m1.", "units/archer.", "units/church_cleric.",
             "units/church_knight.", "units/fighter_female.", "units/fighter_m1.",
-            "units/fighter_male.", "units/fire_elemental.", "units/ice_elemental.",
-            "units/knight_m1.", "units/thief.", "units/warrior_m1.", "units/witch.",
+            "units/fighter_male.", "units/knight_m1.", "units/thief.", "units/warrior_m1.",
+            "units/witch.",
             "worldmaps/act1.png",
          ]),
 
@@ -139,21 +137,12 @@
 
         // ByteWright's Pixel VFX & SFX Mega Pack (1333): the sparks, the
         // arrow, the stars, the dust, the explosions and the heal each
-        // strike throws on the combat stage, as drawn; and the element
-        // states' puddle, ice, ripples, mist, steam, static and oil on the
-        // battle map (1535), cut and some recoloured; and the pair
-        // reactions' bursts (1536), as drawn.
+        // strike throws on the combat stage, and the battle map's small
+        // touches (1334), as drawn.
         (id: "bytewright_pixel_vfx", group: Art,
          title: "Pixel VFX & SFX Mega Pack", author: "ByteWright",
          source: "https://itch.io/s/216178/everything-so-far-", license: "Custom (ByteWright)",
-         private: ["effects/bursts/", "effects/states/"]),
-
-        // ByteWright's Spell Circles & Runes (1536): the element marks over
-        // units on the battle map, as drawn.
-        (id: "bytewright_spell_circles_runes", group: Art,
-         title: "Spell Circles & Runes", author: "ByteWright",
-         source: "https://itch.io/s/216178/everything-so-far-", license: "Custom (ByteWright)",
-         private: ["effects/marks/"]),
+         private: ["effects/bursts/"]),
 
         // ByteWright's Ambient Critters (1547): the rabbits, songbird, duck
         // and butterfly on the battle map, in its forest_autumn colours, as

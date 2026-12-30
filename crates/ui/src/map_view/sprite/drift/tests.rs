@@ -73,7 +73,6 @@ fn sprites(
     let over = MapOver {
         drifts: core::slice::from_ref(drift),
         touches: &[],
-        reactions: &[],
         critters: &[],
     };
     skin.paint_battle(c, scene, map, over, area, &mut buf);
@@ -154,7 +153,6 @@ fn order(c: &Ctx, drifts: &[Drift]) -> Vec<(&'static str, Layer)> {
     let over = MapOver {
         drifts,
         touches: &[],
-        reactions: &[],
         critters: &[],
     };
     skin.paint_battle(c, &s, None, over, Rect::new(0, 0, 8, 2), &mut buf);
@@ -424,7 +422,6 @@ fn an_effect_without_its_picture_draws_nothing() {
     let over = MapOver {
         drifts: core::slice::from_ref(&drift),
         touches: &[],
-        reactions: &[],
         critters: &[],
     };
     skin.paint_battle(&c, &s, None, over, Rect::new(0, 0, 8, 2), &mut buf);

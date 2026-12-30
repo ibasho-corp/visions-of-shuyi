@@ -214,7 +214,7 @@ const HOUND_BLACK: [Tint; 2] = [
 /// 3 with a bought picture (Nick's choices, tickets 0413 and 0070). A
 /// class's picture is what the enemy's soldiers of that class look like; a
 /// named character of the player's who shares it has their own row.
-pub const BATTLERS: [Picture; 18] = [
+pub const BATTLERS: [Picture; 16] = [
     // The lead, by gender; the Exile class as the male lead.
     tiny(
         "exile",
@@ -255,14 +255,6 @@ pub const BATTLERS: [Picture; 18] = [
     // The enemy's guard in red; the retainer in faded blue.
     tinted(church_knight("guard"), &GOLD_TO_RED),
     tinted(church_knight("retainer"), &GOLD_TO_BLUE),
-    tiny(
-        "frost_elemental",
-        "tiny-tales/characters/battler-classes/elemental-forces/Ice_Elemental/battler.png",
-    ),
-    tiny(
-        "fire_elemental",
-        "tiny-tales/characters/battler-classes/elemental-forces/Fire_Elemental/battler.png",
-    ),
     // The Brigand is the bearded axe bandit in its second colours, the
     // Raider the armoured axe fighter in red, the red captain the bearded axe
     // bandit as drawn.

@@ -206,7 +206,7 @@ fn the_suspend_save_replays_to_the_same_battle() {
             4,
             Phase::Player,
             [30, 25, 30, 30],
-            [(1, 48); 2],
+            [(1, 98); 2],
             Pos::new(1, 2)
         ),
         "the saved commands replay differently now: {HELP}"

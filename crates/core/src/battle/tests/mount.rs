@@ -17,7 +17,7 @@ const ARMORED: MovementTypeId = MovementTypeId(2);
 const TAMSIN: UnitId = UnitId(1);
 const HOUND: UnitId = UnitId(3);
 
-/// Plain and ice cost 1 for all; forest costs foot 2, mounted 3, armored
+/// Plain costs 1 for all; forest costs foot 2, mounted 3, armored
 /// 2; water costs foot 5; the rest as [`terrain`].
 fn riders_terrain() -> TerrainTable {
     let mut table = terrain();

@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-/// A weapon kind. Magic is not a weapon (see [`crate::magic`]).
+/// A weapon kind. Magic is not a weapon (see [`crate::spell`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum WeaponKind {
     /// Stronger follow-up strikes.

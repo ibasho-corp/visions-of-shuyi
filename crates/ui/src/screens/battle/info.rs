@@ -4,8 +4,7 @@
 //! (ticket 1303), a placeholder for any other unit; then the unit's name,
 //! level, EXP, HP and stats as plain numbers
 //! (`Str 7`; no class caps, ticket 0423), and its loadout, spells and
-//! skills. Under the weapon ranks, the class's elemental affinities
-//! (`Fire  Weak`, ticket 0410), then its support partners and ranks
+//! skills. Under the weapon ranks, its support partners and ranks
 //! (`Mira  B`, ticket 1003: only the pairs with a rank gained).
 //! [`view`] says what it shows; the battle skin paints it (ADR-0054).
 
@@ -16,8 +15,7 @@ use trpg_content::Portrait;
 use trpg_core::lead::LeadProfile;
 use trpg_core::skill::effect_bonuses;
 use trpg_core::{
-    Affinity, BattleState, EffectSource, Element, Faction, StatKind, Stats, TimedEffect, Unit,
-    UnitTags, WEAPON_SLOTS,
+    BattleState, EffectSource, Faction, StatKind, Stats, TimedEffect, Unit, UnitTags, WEAPON_SLOTS,
 };
 
 use super::art_list::art_name;
@@ -26,8 +24,8 @@ use super::skills::{
     cost_text, effect_text, kind_name, skill_cost, skill_name, timed_text, until_text,
 };
 use super::view::{
-    ElementLineView, GearView, InfoEffectView, InfoRankView, InfoSkillView, InfoSpellView,
-    InfoStatView, InfoView, InfoWeaponView,
+    GearView, InfoEffectView, InfoRankView, InfoSkillView, InfoSpellView, InfoStatView, InfoView,
+    InfoWeaponView,
 };
 use crate::input::Action;
 use crate::tips::view::FaceView;
@@ -91,39 +89,6 @@ pub fn tag_names(words: Words<'_>, tags: UnitTags) -> Vec<&str> {
     .collect()
 }
 
-/// The name of an element (`Fire`).
-pub fn element_name(words: Words<'_>, element: Element) -> &str {
-    words.text(match element {
-        Element::Fire => "battle.element.fire",
-        Element::Ice => "battle.element.ice",
-        Element::Water => "battle.element.water",
-        Element::Lightning => "battle.element.lightning",
-        Element::Wind => "battle.element.wind",
-        Element::Oil => "battle.element.oil",
-        Element::None => "battle.element.none",
-    })
-}
-
-/// What a class makes of an element (`Weak`).
-fn affinity_name(words: Words<'_>, affinity: Affinity) -> &str {
-    words.text(match affinity {
-        Affinity::Weak => "battle.affinity.weak",
-        Affinity::Resist => "battle.affinity.resist",
-        Affinity::Absorb => "battle.affinity.absorb",
-    })
-}
-
-/// The line of `unit`'s innate element, if it has one: `Element`, `Fire`
-/// (1441).
-pub fn element_line(words: Words<'_>, unit: &Unit) -> Option<ElementLineView> {
-    let element = unit.element.filter(|&e| e != Element::None)?;
-    Some(ElementLineView {
-        element,
-        label: words.text("battle.info.element").to_owned(),
-        name: element_name(words, element).to_owned(),
-    })
-}
-
 /// A gear bonus as text: its non-zero stats with their signs, `Def +8  Res -3`.
 pub fn bonus_text(words: Words<'_>, bonus: &Stats) -> String {
     StatKind::ALL
@@ -181,7 +146,6 @@ pub fn view((state, words): (&BattleState, Words<'_>), unit: &Unit) -> InfoView 
             .get(usize::from(unit.movement_type(c).0))
     });
     let tags = class.map_or_default(|c| unit.tags(c));
-    let affinities = class.map_or_default(|c| c.affinities.as_slice());
     let listed = listed_stats((state, words), unit);
     let effects = unit
         .effects
@@ -226,15 +190,6 @@ pub fn view((state, words): (&BattleState, Words<'_>), unit: &Unit) -> InfoView 
                 kind: kind_name(words, *kind).to_owned(),
                 rank: format!("{rank:?}"),
                 trait_: trait_text(words, &rules, state.items().trait_of(*kind)),
-            })
-            .collect(),
-        element: element_line(words, unit),
-        affinities_title: text("battle.info.affinities"),
-        affinities: affinities
-            .iter()
-            .map(|&(element, affinity)| {
-                let element = element_name(words, element).to_owned();
-                (element, affinity_name(words, affinity).to_owned())
             })
             .collect(),
         supports_title: text("battle.info.supports"),
@@ -308,16 +263,11 @@ pub fn turn_page(action: Action, page: u8, pages: u8) -> Option<u8> {
     })
 }
 
-/// What gave a timed effect: a skill's or an art's id, or an element, as
-/// a name.
+/// What gave a timed effect: a skill or an art, as a name.
 fn effect_name(state: &BattleState, words: Words<'_>, effect: &TimedEffect) -> String {
     match &effect.source {
         EffectSource::Skill(id) => skill_name(state, words, id),
         EffectSource::Art(id) => art_name(state, words, id),
-        EffectSource::Element(element) => element_name(words, *element).to_owned(),
-        EffectSource::Reaction(id) => {
-            super::forecast::reaction_name(words, &id.0).map_or_else(|| id.0.clone(), str::to_owned)
-        }
     }
 }
 
@@ -447,7 +397,7 @@ mod tests {
     }
 
     #[test]
-    fn tags_elements_and_affinities_are_named() {
+    fn tags_and_class_levels_are_named() {
         let w = Words::ENGLISH;
         let all = UnitTags {
             mounted: true,
@@ -461,14 +411,6 @@ mod tests {
             ..UnitTags::default()
         };
         assert_eq!(tag_names(w, flier), ["Flying"]);
-        assert_eq!(
-            [Element::Fire, Element::Ice, Element::None].map(|e| element_name(w, e)),
-            ["Fire", "Ice", "None"]
-        );
-        assert_eq!(
-            [Affinity::Weak, Affinity::Resist, Affinity::Absorb].map(|a| affinity_name(w, a)),
-            ["Weak", "Resist", "Absorb"]
-        );
         assert_eq!(class_level(w, "Knight", 3), "Knight  Lv 3");
     }
 
@@ -546,14 +488,6 @@ mod tests {
         assert_eq!((str_.value, str_.changed), (lord.stats.str, false));
         assert_eq!(raised.effects.len(), 1);
         assert_eq!(raised.effects[0].mods, "Def +2");
-        // A pair reaction's effect is named by the reaction (1536).
-        lord.effects[0].source =
-            EffectSource::Reaction(trpg_core::element::ReactionId::new("brittle"));
-        let brittle = view((&state, Words::ENGLISH), &lord);
-        assert_eq!(brittle.effects[0].name, "Brittle");
-        lord.effects[0].source = EffectSource::Reaction(trpg_core::element::ReactionId::new("odd"));
-        assert_eq!(view((&state, Words::ENGLISH), &lord).effects[0].name, "odd");
-        lord.effects.clear();
         // At the level cap: no EXP.
         lord.level = state.classes().level_cap;
         assert_eq!(view((&state, Words::ENGLISH), &lord).exp, None);

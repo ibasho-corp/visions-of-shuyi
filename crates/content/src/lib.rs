@@ -35,7 +35,6 @@ pub mod demo_bundle;
 pub mod dialogue;
 pub mod edition;
 pub mod effect;
-pub mod element;
 pub mod error;
 pub mod flipbook;
 pub mod font;
@@ -117,6 +116,7 @@ pub use portrait::Portrait;
 /// One-bit pictures, the Playdate's in place of its PNGs (ticket 1040,
 /// ADR-0085): the format is Shuyi Engine's (`shuyi_assets::bitmap`).
 pub use shuyi_assets::bitmap;
+pub use spell::{SpellLook, SpellLooks};
 pub use tables::Content;
 use tables::{Early, Late, Loaded, assemble};
 pub use terrain::{TerrainDef, TerrainDisplay, TerrainDisplayTable};
@@ -364,10 +364,11 @@ impl Early {
         // Every class and personal spell exists: skipped when the classes
         // or characters failed to load.
         let spells = checked(
-            spell::load(terrain.as_ref().ok().map(|t| &t.display)),
+            spell::load(),
             classes.as_ref().ok().zip(characters.as_ref().ok()),
             |s, (c, ch)| spell::check_references(s, c, ch),
         );
+        let spell_looks = Ok(spell::load_looks());
         // Every class active and passive exists, of the right kind: skipped
         // when the classes failed to load.
         let skills = checked(
@@ -394,6 +395,7 @@ impl Early {
             battle_lights,
             characters,
             spells,
+            spell_looks,
             skills,
             arts,
             images,

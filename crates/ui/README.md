@@ -238,7 +238,7 @@ Rules:
   by assigning `ctx.game.map_skin`, so the new skin is drawn at that zoom. A skin
   works out every mark on a tile at the art's own size and places it with
   `Grid::zoomed`, so nothing needs a second set of sizes.
-- **A new thing on the map** (a village, a spell's flash on a tile) is a new
+- **A new thing on the map** (a village, a burned house's flash) is a new
   field of `MapScene`, set in `BattleScreen::scene` and painted by every
   skin. Never draw it into the buffer from the battle screen.
 - **How units move is a look** (ticket 0440; timings in

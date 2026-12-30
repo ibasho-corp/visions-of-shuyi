@@ -2,9 +2,10 @@
 //! per rule of `docs/design/audio.md`'s table, heals, walks and moves of
 //! each movement type, and skipping a playback.
 
+use trpg_content::SpellLook;
 use trpg_core::{
-    BattlePack, BattleState, ClassId, CombatOutcome, Command, Element, Event, Forecast, ItemId,
-    Objective, Pos, Side, SideForecast, StatValue, Strike, UnitAction, UnitId, WeaponKind,
+    BattlePack, BattleState, ClassId, CombatOutcome, Command, Event, Forecast, ItemId, Objective,
+    Pos, Side, SideForecast, StatValue, Strike, UnitAction, UnitId, WeaponKind,
 };
 
 use super::BattleScreen;
@@ -50,7 +51,6 @@ fn strike(by: Side, hit: bool, crit: bool, damage: StatValue, after: StatValue) 
         hit,
         crit,
         damage,
-        healed: false,
         reaction: None,
         target_hp_after: after,
     }
@@ -66,7 +66,6 @@ fn numbers() -> SideForecast {
         cascade: 0,
         effective: false,
         broken: false,
-        affinity: None,
     }
 }
 
@@ -125,9 +124,9 @@ const RESULT: Beat = Beat::Result { bout: 0, strike: 0 };
 const SWORD: Option<Attack> = Some(Attack::Weapon(WeaponKind::Sword));
 const AXE: Option<Attack> = Some(Attack::Weapon(WeaponKind::Axe));
 
-const FIRE: Option<Attack> = Some(Attack::Spell(Element::Fire));
-const ICE: Option<Attack> = Some(Attack::Spell(Element::Ice));
-const NO_ELEMENT: Option<Attack> = Some(Attack::Spell(Element::None));
+const FIRE: Option<Attack> = Some(Attack::Spell(SpellLook::Fire));
+const ICE: Option<Attack> = Some(Attack::Spell(SpellLook::Frost));
+const ARCANE: Option<Attack> = Some(Attack::Spell(SpellLook::Arcane));
 
 #[test]
 fn a_miss_whooshes() {
@@ -177,14 +176,14 @@ fn a_hit_for_no_damage_is_blocked_weapon_or_spell() {
 }
 
 #[test]
-fn a_spell_casts_by_element_then_lands_with_hit_magic() {
+fn a_spell_casts_by_its_look_then_lands_with_hit_magic() {
     let hit = || vec![strike(Side::Attacker, true, false, 7, 13)];
     let fire = [(FLASH, "cast_fire"), (RESULT, "hit_magic")];
     assert_sounds(hit(), [FIRE, AXE], &fire);
     let ice = [(FLASH, "cast_ice"), (RESULT, "hit_magic")];
     assert_sounds(hit(), [ICE, AXE], &ice);
-    // No element: no cast sound.
-    assert_sounds(hit(), [NO_ELEMENT, AXE], &[(RESULT, "hit_magic")]);
+    // Arcane: no cast sound.
+    assert_sounds(hit(), [ARCANE, AXE], &[(RESULT, "hit_magic")]);
     // A miss still casts.
     let miss = vec![strike(Side::Attacker, false, false, 0, 20)];
     let expected = [(FLASH, "cast_fire"), (RESULT, "miss")];
@@ -192,24 +191,14 @@ fn a_spell_casts_by_element_then_lands_with_hit_magic() {
 }
 
 #[test]
-fn a_spell_crit_plays_the_elements_crit_instead_of_hit_magic() {
+fn a_spell_crit_plays_its_looks_crit_instead_of_hit_magic() {
     let crit = || vec![strike(Side::Attacker, true, true, 20, 0)];
     let fire = [(FLASH, "cast_fire"), (RESULT, "crit_fire")];
     assert_sounds(crit(), [FIRE, AXE], &fire);
     let ice = [(FLASH, "cast_ice"), (RESULT, "crit_ice")];
     assert_sounds(crit(), [ICE, AXE], &ice);
-    // audio.md's open sub-question: a no-element crit is a plain landing.
-    assert_sounds(crit(), [NO_ELEMENT, AXE], &[(RESULT, "hit_magic")]);
-}
-
-#[test]
-fn an_absorb_strike_sounds_like_a_heal() {
-    let absorb = vec![Strike {
-        healed: true,
-        ..strike(Side::Attacker, true, false, 6, 20)
-    }];
-    let expected = [(FLASH, "cast_fire"), (RESULT, "heal")];
-    assert_sounds(absorb, [FIRE, AXE], &expected);
+    // audio.md's open sub-question: an arcane crit is a plain landing.
+    assert_sounds(crit(), [ARCANE, AXE], &[(RESULT, "hit_magic")]);
 }
 
 /// The lord's attack on the brigand in the skirmish, through the keys: it
@@ -388,7 +377,8 @@ fn moves_without_a_walk_step_by_movement_type() {
 
 #[test]
 fn a_heal_in_a_combat_command_plays_as_the_outro_starts() {
-    let state = skirmish(&ctx(), 20);
+    let c = ctx();
+    let state = skirmish(&c, 20);
     let before = state.units().to_vec();
     let events = [Event::CombatResolved {
         attacker: UnitId(1),
@@ -419,42 +409,37 @@ fn a_heal_in_a_combat_command_plays_as_the_outro_starts() {
         }],
         None,
         true,
-        &state,
+        (&state, &c.game.content.spell_looks),
     );
     assert_eq!(cues, [] as [(f32, &str); 0]);
 }
 
 #[test]
 fn a_spell_cast_outside_a_combat_plays_its_cast_sound_at_once() {
-    let state = skirmish(&ctx(), 20);
-    let spells = state.spells();
-    let by = |element| {
-        let (id, _) = spells
-            .spells
-            .iter()
-            .find(|(_, s)| s.element == element)
-            .unwrap();
-        Event::SpellCast {
-            unit: UnitId(1),
-            spell: id.clone(),
-            target: trpg_core::CastTarget::Tile(Pos::new(3, 3)),
-        }
+    let c = ctx();
+    let state = skirmish(&c, 20);
+    let with = (&state, &c.game.content.spell_looks);
+    let by = |spell: &str| Event::SpellCast {
+        unit: UnitId(1),
+        spell: trpg_core::SpellId::new(spell),
+        target: trpg_core::CastTarget::Keg(Pos::new(3, 3)),
     };
-    let cues = |e: Event| super::event_sounds::event_cues(&[e], None, false, &state);
-    assert_eq!(cues(by(Element::Fire)), [(0.0, "cast_fire")]);
-    assert_eq!(cues(by(Element::Ice)), [(0.0, "cast_ice")]);
-    assert_eq!(cues(by(Element::None)), []);
+    let cues = |e: Event| super::event_sounds::event_cues(&[e], None, false, with);
+    assert_eq!(cues(by("fire")), [(0.0, "cast_fire")]);
+    assert_eq!(cues(by("frost")), [(0.0, "cast_ice")]);
+    assert_eq!(cues(by("force")), []);
     // In a combat command the strikes cast instead.
-    let fire = by(Element::Fire);
     assert_eq!(
-        super::event_sounds::event_cues(&[fire], None, true, &state),
+        super::event_sounds::event_cues(&[by("fire")], None, true, with),
         [] as [(f32, &str); 0]
     );
 }
 
 #[test]
 fn a_weapon_or_spell_equipped_by_the_command_is_what_strikes() {
-    let state = skirmish(&ctx(), 20);
+    let c = ctx();
+    let state = skirmish(&c, 20);
+    let with = (&state, &c.game.content.spell_looks);
     let combat = Event::CombatResolved {
         attacker: UnitId(1),
         defender: UnitId(4),
@@ -476,7 +461,7 @@ fn a_weapon_or_spell_equipped_by_the_command_is_what_strikes() {
         equipped: trpg_core::Equipped::Spell(fire),
     };
     let attacks =
-        |events: &[Event]| super::event_sounds::combat_attacks(events, state.units(), &state);
+        |events: &[Event]| super::event_sounds::combat_attacks(events, state.units(), with);
     assert_eq!(attacks(std::slice::from_ref(&combat)), [[SWORD, AXE]]);
     assert_eq!(attacks(&[equip, combat]), [[FIRE, AXE]]);
 }
@@ -485,7 +470,8 @@ fn a_weapon_or_spell_equipped_by_the_command_is_what_strikes() {
 fn a_unit_that_moved_then_fell_still_steps() {
     // The brigand (a foot unit) falls to the lord's attack; a move of its
     // earlier in the same events still sounds.
-    let mut state = skirmish(&ctx(), 1);
+    let c = ctx();
+    let mut state = skirmish(&c, 1);
     let cmd = Command::act(
         UnitId(1),
         Pos::new(7, 2),
@@ -502,7 +488,12 @@ fn a_unit_that_moved_then_fell_still_steps() {
         unit: UnitId(4),
         path: vec![Pos::new(10, 2), Pos::new(9, 2), Pos::new(8, 2)],
     };
-    let cues = super::event_sounds::event_cues(&[moved], None, false, &state);
+    let cues = super::event_sounds::event_cues(
+        &[moved],
+        None,
+        false,
+        (&state, &c.game.content.spell_looks),
+    );
     let names: Vec<&str> = cues.iter().map(|(_, c)| *c).collect();
     assert_eq!(names, ["step_foot", "step_foot"]);
 }

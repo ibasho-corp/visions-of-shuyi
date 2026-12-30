@@ -1,7 +1,7 @@
 //! Battle file tests, against the embedded content (the test map, the
 //! placeholder characters and scenes).
 
-use trpg_core::{AiBehavior, Element, Phase, TriggerWhen};
+use trpg_core::{AiBehavior, Phase, TriggerWhen};
 
 use super::*;
 use crate::Content;
@@ -731,11 +731,8 @@ fn battle_notes_name_units_by_id_or_character() {
 fn battle_note_errors() {
     let c = content();
     assert_eq!(
-        note_errors(
-            &c,
-            r#"[(text: "Elemental: weak to Fire.", units: ["frost_1"])]"#
-        ),
-        ["battle note 1: no unit \"frost_1\" in the battle"]
+        note_errors(&c, r#"[(text: "Watch the archer.", units: ["archer_1"])]"#),
+        ["battle note 1: no unit \"archer_1\" in the battle"]
     );
     // A template isn't a unit, and a character must be in this battle.
     assert_eq!(
@@ -970,28 +967,6 @@ fn a_place_name_is_one_line_on_an_escape_or_seize_map() {
     assert_eq!(def.place_name.as_deref(), Some("the scriptorium"));
 }
 
-/// 1441: a battle names its elements (the lead's choices); `None` and an
-/// element twice are refused; left out, none (all six are offered).
-#[test]
-fn a_battle_names_its_elements() {
-    let c = content();
-    let seed = "seed: 42,";
-    let with = |list: &str| OK.replacen(seed, &format!("elements: [{list}], {seed}"), 1);
-    let def = load(&c, &with("Water, Fire")).unwrap_or_else(|e| panic!("{e:?}"));
-    assert_eq!(def.elements, [Element::Water, Element::Fire]);
-    assert_eq!(load(&c, OK).map(|d| d.elements), Ok(vec![]));
-    let refused = |list: &str| match load(&c, &with(list)) {
-        Err(e) => e
-            .iter()
-            .map(ToString::to_string)
-            .collect::<Vec<_>>()
-            .join("\n"),
-        Ok(_) => String::new(),
-    };
-    assert!(refused("Fire, None").contains("None is no element"));
-    assert!(refused("Oil, Fire, Oil").contains("Oil is listed twice"));
-}
-
 #[test]
 fn a_unit_that_cant_be_killed_is_never_recruited() {
     let c = content();
@@ -1220,27 +1195,6 @@ fn bots_army_loads_and_its_level_is_checked() {
     assert!(from_source("b", "b", &source(100), &refs).is_err());
 }
 
-/// Starting element states (ticket 1091): on the map's tiles, for good.
-#[test]
-fn a_battles_starting_states_are_on_its_map() {
-    let c = content();
-    let src = OK.replace(
-        "    difficulty: Hard,",
-        "    states: [((5, 4), \"oily\"), ((6, 3), \"wet\")],\n    difficulty: Hard,",
-    );
-    let def = load(&c, &src).unwrap_or_else(|e| panic!("{e:?}"));
-    let states = &def.map.states.states;
-    assert_eq!(states.len(), 2);
-    let oily = &states[&Pos::new(5, 4)];
-    assert_eq!((oily.state.0.as_str(), oily.rounds_left), ("oily", None));
-    assert_eq!(
-        load(&c, OK).unwrap().map.states,
-        trpg_core::TileStates::default()
-    );
-    // The test battle starts with some.
-    assert!(!c.battles["test_elements"].map.states.states.is_empty());
-}
-
 /// Powder kegs (ticket 1443): on the map, unlit, numbered in order.
 #[test]
 fn a_battles_kegs_are_on_its_map() {
@@ -1255,6 +1209,23 @@ fn a_battles_kegs_are_on_its_map() {
     assert_eq!(kegs, [(0, Pos::new(5, 4), None), (1, Pos::new(7, 4), None)]);
     assert_eq!(load(&c, OK).unwrap().map.kegs, []);
     assert_eq!(c.battles["test_kegs"].map.kegs.len(), 2);
+}
+
+/// A keg stands where a unit on foot can, whichever column of the terrain
+/// table that is: with fliers' costs under "foot", on the peak at (13, 0).
+#[test]
+fn a_keg_stands_where_a_unit_on_foot_can() {
+    let mut c = content();
+    let src = OK.replace(
+        "    difficulty: Hard,",
+        "    kegs: [(13, 0)],
+    difficulty: Hard,",
+    );
+    let errors = load(&c, &src).unwrap_err();
+    assert_eq!(errors[0].message, "keg at (13, 0): a keg can't stand there");
+    c.terrain.rules.movement_types.swap(0, 3);
+    let def = load(&c, &src).unwrap_or_else(|e| panic!("{e:?}"));
+    assert_eq!(def.map.kegs[0].pos, Pos::new(13, 0));
 }
 
 #[test]
@@ -1291,42 +1262,4 @@ fn bad_kegs_are_reported_and_a_fifth_is_refused() {
     );
     assert_eq!(with("(5, 4), (5, 4)"), ["keg at (5, 4): listed twice"]);
     assert_eq!(with("(8, 3)"), ["keg at (8, 3): enemy 1 starts there"]);
-}
-
-#[test]
-fn bad_starting_states_are_reported() {
-    let c = content();
-    let with = |states: &str| {
-        let src = OK.replace(
-            "    difficulty: Hard,",
-            &format!("    states: [{states}],\n    difficulty: Hard,"),
-        );
-        load(&c, &src)
-            .err()
-            .unwrap_or_default()
-            .into_iter()
-            .map(|e| e.message)
-            .collect::<Vec<_>>()
-    };
-    assert_eq!(
-        with(r#"((5, 4), "mud")"#),
-        [r#"state "mud" at (5, 4): unknown state"#]
-    );
-    assert_eq!(
-        with(r#"((5, 4), "burning")"#),
-        [r#"state "burning" at (5, 4): a fire can't be a starting state"#]
-    );
-    assert_eq!(
-        with(r#"((50, 4), "wet")"#),
-        [r#"state "wet" at (50, 4): outside the map"#]
-    );
-    // (2, 2) is water: wet already.
-    assert_eq!(
-        with(r#"((2, 2), "oily")"#),
-        [r#"state "oily" at (2, 2): its terrain holds a state of its own"#]
-    );
-    assert_eq!(
-        with(r#"((5, 4), "wet"), ((5, 4), "oily")"#),
-        [r#"state "oily" at (5, 4): the tile has one already"#]
-    );
 }

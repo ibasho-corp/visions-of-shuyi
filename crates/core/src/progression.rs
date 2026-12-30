@@ -82,9 +82,6 @@ pub const KILL_BONUS_FLOOR: i64 = 7;
 /// EXP for healing an ally with a spell.
 pub const HEAL_EXP: u32 = 24;
 
-/// EXP for a tile cast (as for a heal, `magic.md`).
-pub const TILE_CAST_EXP: u32 = 24;
-
 /// EXP for using an active skill that isn't a combat.
 pub const ACTIVE_SKILL_EXP: u32 = 20;
 
@@ -94,7 +91,7 @@ pub const COMBAT_CP: ClassPoints = 2;
 /// Extra class points for a kill.
 pub const KILL_CP: ClassPoints = 2;
 
-/// Class points for a heal, a tile cast or a non-combat active.
+/// Class points for a heal or a non-combat active.
 pub const ACTION_CP: ClassPoints = 2;
 
 /// Growth added to a character's talent stat, in percent.
@@ -156,11 +153,6 @@ pub fn paced_exp(classes: &ClassTable, level: Level, amount: u32) -> u32 {
 /// EXP for healing an ally with a spell.
 pub fn exp_for_heal() -> u32 {
     HEAL_EXP
-}
-
-/// EXP for a tile cast.
-pub fn exp_for_tile_cast() -> u32 {
-    TILE_CAST_EXP
 }
 
 /// EXP for using a non-combat active skill.

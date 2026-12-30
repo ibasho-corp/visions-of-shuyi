@@ -10,7 +10,7 @@ use proptest::prelude::*;
 use trpg_core::Pos;
 
 use super::layout::{HELP_BAR, HELP_ROW, MAP_VIEW};
-use super::testing::{quick, render, step};
+use super::testing::{battle, quick, quick_units, render, step};
 use super::view::TogglesView;
 use super::*;
 use crate::harness::Harness;
@@ -159,8 +159,10 @@ fn with_no_end_turn_hint_the_toggles_are_hidden() {
 #[test]
 fn a_preview_takes_the_left_of_the_row_and_nothing_meets_it() {
     let mut c = ctx();
-    let mut s = quick();
-    // The mage (the next unit) casts Fire at a forest: no enemy in reach.
+    let (map, mut units) = quick_units(&c);
+    units[0].hp -= 5;
+    let mut s = BattleScreen::new(battle(&c, map, units));
+    // The mage (the next unit) heals the lord beside it.
     step(
         &mut s,
         &mut c,

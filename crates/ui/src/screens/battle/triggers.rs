@@ -12,9 +12,9 @@
 use crate::prelude::*;
 
 use trpg_content::{Content, TipTrigger};
-use trpg_core::{CastTarget, Event, Faction, Phase, Pos, TerrainRules, Unit, UnitId};
+use trpg_core::{Event, Faction, Phase, Pos, TerrainRules, Unit, UnitId};
 
-use super::mode::{Line, MenuEntry, Mode};
+use super::mode::{MenuEntry, Mode};
 use super::{BattleScreen, WATER, art_list, doable, forecast, map_menu};
 use crate::screen::Ctx;
 
@@ -67,7 +67,6 @@ pub const ROWS: &[Row] = &[
     row(TipTrigger::FirstTerrain, When::State(terrain)),
     row(TipTrigger::FirstCaster, When::State(caster)),
     row(TipTrigger::ArtsAvailable, When::State(arts)),
-    row(TipTrigger::TileSpellAvailable, When::State(tile_spell)),
     row(TipTrigger::NoUnitLeft, When::State(no_unit_left)),
     row(TipTrigger::FirstUnitActed, When::State(unit_acted)),
     row(TipTrigger::SecondTurn, When::State(second_turn)),
@@ -304,19 +303,6 @@ fn caster(s: &BattleScreen) -> bool {
 /// The action menu is open with `Arts` its unit can use.
 fn arts(s: &BattleScreen) -> bool {
     matches!(&s.mode, Mode::ActionMenu { arts, .. } if art_list::can_use_art(arts))
-}
-
-/// A spell list is open with a spell it could cast on a tile.
-fn tile_spell(s: &BattleScreen) -> bool {
-    let Mode::List { menu, .. } = &s.mode else {
-        return false;
-    };
-    let on_tile = |t: &CastTarget| matches!(t, CastTarget::Tile(_));
-    let tile_spell = |line: &Line| match line {
-        Line::Spell(c) => c.targets.iter().any(on_tile),
-        _ => false,
-    };
-    menu.items().iter().any(|i| tile_spell(&i.value))
 }
 
 /// The player's phase of a battle still going: the lessons' triggers

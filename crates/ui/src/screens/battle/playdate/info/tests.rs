@@ -125,11 +125,10 @@ fn the_second_page_is_the_weapons_and_the_gear() {
 }
 
 /// Ticket 0489: the third page is each weapon kind, its rank and its
-/// trait on a row, then the affinities.
+/// trait on a row.
 #[test]
-fn the_third_page_is_the_ranks_with_their_traits_and_the_affinities() {
+fn the_third_page_is_the_ranks_with_their_traits() {
     let shown = rows(&view(1, 2, |v| {
-        v.affinities = vec![("Fire".into(), "Weak".into())];
         v.ranks.push(InfoRankView {
             kind: "Spear".into(),
             rank: "E".into(),
@@ -137,15 +136,13 @@ fn the_third_page_is_the_ranks_with_their_traits_and_the_affinities() {
         });
     }));
     assert_eq!(
-        shown[..7],
+        shown[..5],
         [
             "╔═ Test Lord ════════════════════════════════════╗",
             "║ Weapon ranks                                   ║",
             "║   Sword    D follow-up ×6/5                    ║",
             "║   Spear    E ×2 vs Mounted                     ║",
             BLANK,
-            "║ Affinities                                     ║",
-            "║   Fire Weak                                    ║",
         ]
     );
     assert_eq!(
@@ -156,47 +153,13 @@ fn the_third_page_is_the_ranks_with_their_traits_and_the_affinities() {
         "
 "
     ));
-    // None: dashes, and no affinities heading.
+    // None: dashes.
     let none = rows(&view(1, 2, |v| v.ranks.clear()));
     assert_eq!(
         none[2],
         "║   --                                           ║"
     );
     assert_eq!(none[4], BLANK);
-    // No ranks but affinities: the affinities under the dashes, a row
-    // between.
-    let none = rows(&view(1, 2, |v| {
-        v.ranks.clear();
-        v.affinities = vec![("Fire".into(), "Weak".into())];
-    }));
-    assert_eq!(none[3], BLANK);
-    assert_eq!(
-        none[4],
-        "║ Affinities                                     ║"
-    );
-}
-
-/// 1441: the unit's element after the ranks and a blank row, then the
-/// affinities.
-#[test]
-fn the_third_page_shows_the_units_element_before_the_affinities() {
-    let shown = rows(&view(1, 2, |v| {
-        v.element = Some(crate::screens::battle::view::ElementLineView {
-            element: trpg_core::Element::Fire,
-            label: "Element".into(),
-            name: "Fire".into(),
-        });
-        v.affinities = vec![("Fire".into(), "Weak".into())];
-    }));
-    assert_eq!(shown[3], BLANK);
-    assert_eq!(
-        shown[4],
-        "║ Element Fire                                   ║"
-    );
-    assert_eq!(
-        shown[5],
-        "║ Affinities                                     ║"
-    );
 }
 
 #[test]
@@ -303,7 +266,6 @@ fn long_names_are_cut_where_their_column_or_their_numbers_start() {
             v.armour.item = Some((long("Vest"), long("Def")));
             v.ranks[0].kind = long("Sword");
             v.ranks[0].trait_ = Some(long("follow-up"));
-            v.affinities = vec![(long("Fire"), "Weak".into())];
             v.skills[0].name = long("Inspire");
             v.skills[0].effect = long("ally");
             let spell = |name: &str| InfoSpellView {
@@ -319,7 +281,7 @@ fn long_names_are_cut_where_their_column_or_their_numbers_start() {
     let arms = rows(&v(1));
     // The name up to a cell before its uses (38 cells, the last `…`).
     assert_eq!(arms[2], format!("║ E Sword {}… 20/20 ║", x(31)));
-    // Gear, ranks and affinities: 20 cells each, in their half.
+    // Gear and ranks: 20 cells each, in their half.
     assert_eq!(
         arms[10],
         format!("║   Vest {}…    --{}║", x(14), " ".repeat(19))
@@ -328,7 +290,6 @@ fn long_names_are_cut_where_their_column_or_their_numbers_start() {
     // A kind up to a cell before its rank; its trait to the frame.
     let ranks = rows(&v(2));
     assert_eq!(ranks[2], format!("║   Sword x… D follow-up {}… ║", x(22)));
-    assert_eq!(ranks[5], format!("║   Fire {}… ║", x(38)));
     let rest = rows(&v(3));
     // A skill's name up to a cell before its cost; its effect to the frame.
     assert_eq!(rest[2], format!("║ A Inspire {}… 2/2 ║", x(31)));

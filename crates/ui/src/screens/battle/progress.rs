@@ -1,5 +1,5 @@
 //! EXP bar and level-up screen (ticket 0602): after a command's combat
-//! playback (or at once, for a heal or a tile cast), each player unit that
+//! playback (or at once, for a heal), each player unit that
 //! gained something gets its pages in turn: the EXP bar filling from its old
 //! EXP to its new ([`Event::ExpGained`], wrapping at 100 for each level),
 //! then one level-up page per [`Event::LeveledUp`] (portrait, `LEVEL UP!`,

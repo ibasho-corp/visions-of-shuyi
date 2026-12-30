@@ -98,17 +98,13 @@
 
 use crate::prelude::*;
 
-use super::elements::TileReactionPreview;
-use super::{
-    BattleState, CommandError, Event, Fight, Phase, Pos, ReactionPreview, Step, UnitAction,
-};
+use super::{BattleState, CommandError, Event, Fight, Phase, Pos, Step, UnitAction};
 use crate::art::{ArtArea, ArtEffect, ArtId, ArtNote, ArtStatus, OnKill};
 use crate::combat::{
-    CombatHp, CombatOutcome, Forecast, Reactions, Side, SideForecast, StrikePlan, StrikeReaction,
+    CombatOutcome, Forecast, Reactions, Side, SideForecast, StrikePlan, StrikeReaction,
     forecast as combat_forecast, if_all_hit,
 };
 use crate::item::{Equipped, ItemId};
-use crate::magic::Element;
 use crate::skill::{
     CostSource, EffectSource, SkillCost, SkillId, StanceReaction, TimedEffect, TimedMods,
     check_cost, pay_cost,
@@ -132,9 +128,6 @@ pub(crate) struct ArtStrike {
     pub at: UnitId,
     /// The strike's numbers (attacker side only, 1 strike).
     pub forecast: Forecast,
-    /// The element it strikes with: the user's for an art's, the ally's
-    /// weapon's for Chain Strike's.
-    pub element: Element,
 }
 
 /// One row of the forecast's strikes at units ([`AttackPreview::strikes`]):
@@ -241,15 +234,6 @@ pub struct AttackPreview {
     /// The combat if every strike hit and none crit, from both units'
     /// current HP (the forecast's strike list and kill mark).
     pub plan: StrikePlan,
-    /// The pair reactions with a mark the combat's first hits would set
-    /// off: the attacker's on the target, then the counter's (`magic.md`,
-    /// *An element left on a unit*). An art's strikes at other units show
-    /// none.
-    pub reactions: Vec<ReactionPreview>,
-    /// The tiles the combat's elemental hits would react with, if they hit
-    /// (1440): the attacker's on its target's tile, then the counter's on
-    /// the attacker's (`magic.md`, *An element meeting a tile*).
-    pub tiles: Vec<TileReactionPreview>,
 }
 
 /// Refuses a unit that may not use arts and active skills
@@ -291,7 +275,6 @@ pub(super) fn reactions(
                 || stance.is_some_and(|m| m.reacts(StanceReaction::Deflect)),
             has(defender, StanceReaction::Deflect),
         ],
-        ..Reactions::default()
     }
 }
 
@@ -427,13 +410,12 @@ impl BattleState {
             // The attacker has left its own tile, and is never hostile to itself.
             let hostile = |u: &&Unit| u.pos == tile && unit.faction.is_hostile_to(u.faction);
             if let Some(victim) = self.units.iter().find(hostile)
-                && let Some((forecast, element)) = self.one_strike(unit, victim, fight, distance)?
+                && let Some(forecast) = self.one_strike(unit, victim, fight, distance)?
             {
                 out.push(ArtStrike {
                     by: unit.id,
                     at: victim.id,
                     forecast,
-                    element,
                 });
             }
         }
@@ -444,7 +426,7 @@ impl BattleState {
     }
 
     /// The numbers of one strike by `unit` at `victim` as `fight` says, with
-    /// no counter, and the element it strikes with. The strikes at units
+    /// no counter. The strikes at units
     /// other than the target ignore range, so all are worked out at the
     /// target's `distance`.
     fn one_strike(
@@ -453,13 +435,13 @@ impl BattleState {
         victim: &Unit,
         fight: &Fight,
         distance: u32,
-    ) -> Result<Option<(Forecast, Element)>, CommandError> {
+    ) -> Result<Option<Forecast>, CommandError> {
         let (a, v, _) = self.fighters(unit, victim, fight)?;
         let rules = self.tables.items.combat_rules();
         Ok(combat_forecast(&rules, &a, &v, distance).map(|mut f| {
             f.defender = None;
             f.attacker.strikes = 1;
-            (f, super::element_of(&a))
+            f
         }))
     }
 
@@ -508,7 +490,6 @@ impl BattleState {
                 by: ally.id,
                 at: target.id,
                 forecast,
-                element: super::element_of(&a),
             });
         }
         out
@@ -594,7 +575,7 @@ impl BattleState {
             })
             .collect();
         for (watcher, art) in watchers {
-            let Some((shot, kind, element)) = self.overwatch_shot(watcher, id) else {
+            let Some((shot, kind)) = self.overwatch_shot(watcher, id) else {
                 continue;
             };
             events.push(Event::OverwatchShot {
@@ -602,7 +583,7 @@ impl BattleState {
                 art,
                 target: id,
             });
-            let tally = self.clash([watcher, id], shot, [element, Element::None], events);
+            let tally = self.clash([watcher, id], shot, events);
             self.end_reaction(watcher, StanceReaction::Overwatch, events);
             let exp = self.tables.items.rules.weapon_exp(
                 tally.struck[0],
@@ -623,22 +604,17 @@ impl BattleState {
     }
 
     /// The numbers of unit `watcher`'s Overwatch shot at `target` where it
-    /// stands, with its equipped weapon (and that weapon's kind, and the
-    /// element the shot strikes with: the watcher's own, the art's): one strike,
-    /// no counter. `None` if it has no weapon equipped or `target` is out of
+    /// stands, with its equipped weapon (and that weapon's kind): one strike, no
+    /// counter. `None` if it has no weapon equipped or `target` is out of
     /// its range.
     fn overwatch_shot(
         &self,
         watcher: UnitId,
         target: UnitId,
-    ) -> Option<(Forecast, Option<crate::weapon::WeaponKind>, Element)> {
+    ) -> Option<(Forecast, Option<crate::weapon::WeaponKind>)> {
         let (unit, target) = (self.unit(watcher)?, self.unit(target)?);
         let with = unit.loadout.equipped.clone()?;
-        if !matches!(with, Equipped::Weapon(_))
-            || self
-                .map
-                .blocks_attack(&self.tables.terrain, unit.pos, target.pos)
-        {
+        if !matches!(with, Equipped::Weapon(_)) {
             return None;
         }
         let fight = Fight {
@@ -648,18 +624,13 @@ impl BattleState {
             active: None,
             art: None,
         };
-        let (mut a, d, _) = self.fighters(unit, target, &fight).ok()?;
-        // The shot is the art's: it strikes with the watcher's element.
-        if let Some(w) = a.weapon.as_mut() {
-            super::skills::strike_with_own_element(w, unit);
-        }
+        let (a, d, _) = self.fighters(unit, target, &fight).ok()?;
         let rules = self.tables.items.combat_rules();
         let distance = Pos::manhattan(unit.pos, target.pos);
         let mut shot = combat_forecast(&rules, &a, &d, distance)?;
         shot.defender = None;
         shot.attacker.strikes = 1;
-        let element = super::element_of(&a);
-        Some((shot, a.weapon.and_then(|w| w.kind), element))
+        Some((shot, a.weapon.and_then(|w| w.kind)))
     }
 
     /// Ends unit `id`'s first stance with `reaction` (its Deflect, its
@@ -806,13 +777,7 @@ impl BattleState {
             let left = self.unit(unit)?.loadout.weapon(*slot)?.durability_left;
             Some((left, left.saturating_sub(cost)))
         });
-        let hp = |id| {
-            self.unit(id)
-                .map_or(CombatHp { current: 0, max: 0 }, |u| CombatHp {
-                    current: u.hp,
-                    max: u.stats.hp,
-                })
-        };
+        let hp = |id| self.unit(id).map_or(0, |u| u.hp);
         let plan = if_all_hit(&step.forecast, hp(unit), hp(step.target));
         // Each struck unit's HP as the rows go: the target's after the
         // combat, if there is one.
@@ -828,7 +793,7 @@ impl BattleState {
                     .iter()
                     .rev()
                     .find(|(id, _)| *id == s.at)
-                    .map_or_else(|| hp(s.at).current, |&(_, hp)| hp);
+                    .map_or_else(|| hp(s.at), |&(_, hp)| hp);
                 let after = (before - s.forecast.attacker.damage).max(0);
                 left.push((s.at, after));
                 StrikePreview {
@@ -839,21 +804,7 @@ impl BattleState {
                 }
             })
             .collect();
-        let mut reactions = Vec::new();
-        let mut tiles = Vec::new();
-        if let (true, Some(a), Some(d)) = (step.fights(), self.unit(unit), self.unit(step.target)) {
-            let moved = (unit, planned.dest);
-            let [by_a, by_d] = step.arms.elements;
-            reactions.extend(self.preview_reaction(a, d, moved, by_a, step.forecast.attacker));
-            tiles.extend(self.preview_tile_reaction(a.id, by_a, d.pos));
-            if let Some(counter) = step.forecast.defender {
-                reactions.extend(self.preview_reaction(d, a, moved, by_d, counter));
-                tiles.extend(self.preview_tile_reaction(d.id, by_d, planned.dest));
-            }
-        }
         Ok(AttackPreview {
-            reactions,
-            tiles,
             plan,
             forecast: step.forecast,
             art: step.art.as_ref().map(|a| a.art.clone()),

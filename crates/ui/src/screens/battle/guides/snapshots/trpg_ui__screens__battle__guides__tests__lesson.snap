@@ -15,7 +15,6 @@ expression: "snap(&render(&s, &c), &c, ABOVE_HELP_ROW)"
 ║ Rewind                          │  Move it right: →                                                                                                          ║
 ║ Threat arrows                   │                                                                                                                            ║
 ║ Combat Arts                     │                                                                                                                            ║
-║ Spells that change tiles        │                                                                                                                            ║
 ║ Moving the cursor               │                                                                                                                            ║
 ║ Your move                       │                                                                                                                            ║
 ║ Zooming the map                 │                                                                                                                            ║
@@ -34,6 +33,7 @@ expression: "snap(&render(&s, &c), &c, ABOVE_HELP_ROW)"
 ║ Swapping weapons                │                                                                                                                            ║
 ║ Exporting a save                │                                                                                                                            ║
 ║ Exporting a profile             │                                                                                                                            ║
+║                                 │                                                                                                                            ║
 ║                                 │                                                                                                                            ║
 ║                                 │                                                                                                                            ║
 ║                                 │                                                                                                                            ║

@@ -5,7 +5,7 @@ use crate::prelude::*;
 use alloc::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
-use trpg_core::{TerrainId, TerrainRules, TerrainTable};
+use trpg_core::{KegRules, StatValue, TerrainId, TerrainRules, TerrainTable};
 
 use crate::bundle;
 use crate::error::ContentError;
@@ -70,7 +70,19 @@ pub struct TerrainDef {
 #[serde(deny_unknown_fields)]
 struct RawFile {
     movement_types: Vec<String>,
+    /// Powder kegs' numbers (ticket 1443); the design's starting values if
+    /// left out.
+    #[serde(default)]
+    kegs: Option<RawKegs>,
     terrains: Vec<RawTerrain>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawKegs {
+    reach: u32,
+    damage: StatValue,
+    fuse: u8,
 }
 
 #[derive(Deserialize)]
@@ -90,11 +102,9 @@ struct RawTerrain {
 }
 
 impl TerrainDef {
-    /// Loads and validates the embedded terrain table, with its element
-    /// states and reactions (`data/elements.ron`, [`crate::element`]).
-    /// Colour names are checked against `palette` when it is given
-    /// (skipped if the palette itself failed to load, to avoid a flood of
-    /// follow-on errors).
+    /// Loads and validates the embedded terrain table. Colour names are
+    /// checked against `palette` when it is given (skipped if the palette
+    /// itself failed to load, to avoid a flood of follow-on errors).
     pub fn load(palette: Option<&PaletteDef>) -> Result<Self, Vec<ContentError>> {
         let display = bundle::display_path(TERRAIN_PATH);
         let source = bundle::file(TERRAIN_PATH).ok_or_else(|| {
@@ -103,9 +113,7 @@ impl TerrainDef {
                 "file not found in asset bundle",
             )]
         })?;
-        let mut def = Self::from_source(&display, &source, palette)?;
-        crate::element::load_into(&mut def)?;
-        Ok(def)
+        Self::from_source(&display, &source, palette)
     }
 
     /// Parses and validates terrain `source`, attributing errors to `file`.
@@ -129,6 +137,7 @@ impl TerrainDef {
                 "more than 65536 terrains".into(),
             );
         }
+        let kegs = v.kegs(raw.kegs);
         let mut seen_ids = BTreeSet::new();
         let mut rules = Vec::new();
         let mut display = Vec::new();
@@ -146,7 +155,7 @@ impl TerrainDef {
         if v.errors.is_empty() {
             Ok(Self {
                 rules: TerrainTable {
-                    elements: trpg_core::ElementRules::default(),
+                    kegs,
                     movement_types: raw.movement_types,
                     terrains: rules,
                 },
@@ -192,6 +201,22 @@ impl Validator<'_> {
             if !seen.insert(mt.as_str()) {
                 self.err(line, format!("duplicate movement type \"{mt}\""));
             }
+        }
+    }
+
+    /// The kegs' numbers of `raw`, the design's if left out.
+    fn kegs(&mut self, raw: Option<RawKegs>) -> KegRules {
+        let Some(k) = raw else {
+            return KegRules::default();
+        };
+        if k.damage < 0 {
+            let line = line_of(self.source, "kegs:");
+            self.err(line, format!("kegs: damage {} is negative", k.damage));
+        }
+        KegRules {
+            reach: k.reach,
+            damage: k.damage,
+            fuse: k.fuse,
         }
     }
 
@@ -382,6 +407,36 @@ mod tests {
         assert_eq!(errs[0].line, Some(3));
     }
 
+    /// Powder kegs' numbers (ticket 1443): the design's, `magic.md`, unless
+    /// the file gives its own.
+    #[test]
+    fn the_kegs_numbers_load() {
+        let kegs = |line: &str| {
+            let src = file(TYPES, &[terrain("plain", "..", "grass", COSTS, 0)]);
+            let src = src.replacen("    terrains:", &format!("{line}    terrains:"), 1);
+            TerrainDef::from_source("t.ron", &src, Some(&palette())).map(|t| t.rules.kegs)
+        };
+        let of = |reach, damage, fuse| {
+            Ok(KegRules {
+                reach,
+                damage,
+                fuse,
+            })
+        };
+        assert_eq!(kegs(""), of(2, 10, 3));
+        assert_eq!(
+            kegs("    kegs: Some((reach: 1, damage: 0, fuse: 5)),\n"),
+            of(1, 0, 5)
+        );
+        let bad = kegs("    kegs: Some((reach: 1, damage: -1, fuse: 5)),\n");
+        assert_eq!(
+            bad.unwrap_err()[0].to_string(),
+            "t.ron:3: kegs: damage -1 is negative"
+        );
+        let game = TerrainDef::load(None).unwrap_or_default();
+        assert_eq!(Ok(game.rules.kegs), of(2, 10, 3));
+    }
+
     #[test]
     fn bad_movement_types() {
         let errs = errors(&file("", &[]));
@@ -551,7 +606,6 @@ mod tests {
             ("gate", 3, 20, 0),
             ("throne", 3, 30, 0),
             ("burnt", 0, 0, 0),
-            ("ice", 0, 0, 0),
         ];
         for &(id, def, avoid, heal) in expected {
             let rules = t.display.id_of(id).and_then(|i| t.rules.get(i));
@@ -633,11 +687,9 @@ mod tests {
             ("thicket", [None; 4]),
             ("wall", [None; 4]),
             ("door", [None; 4]),
-            // Terrain magic (`magic.md`): burning blocks flyers too; burnt
-            // and ice cost as plain.
+            // Burning blocks flyers too.
             ("burning", [None; 4]),
             ("burnt", open),
-            ("ice", open),
             // Decoration (0733): not in the design doc, never in a battle.
             ("roof", [None; 4]),
             ("house_wall", [None; 4]),

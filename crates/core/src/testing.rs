@@ -16,7 +16,6 @@ use crate::class::{ClassDef, ClassId, UnitTags};
 use crate::combat::DamageType;
 use crate::geom::{Grid, Pos};
 use crate::item::{ItemDef, WeaponDef};
-use crate::magic::Element;
 use crate::map::BattleMap;
 use crate::skill::{SkillDef, SkillId, SkillKind};
 use crate::spell::{SpellDef, SpellId, SpellKind};
@@ -25,8 +24,8 @@ use crate::terrain::{MovementTypeId, TerrainId};
 use crate::weapon::{WeaponKind, WeaponRank};
 
 /// A tier-1 class `id` (its name too): Mov 4, zero stats and growths, no
-/// weapons, 3 weapon slots, no armour, tags, promotions, skills, spells or
-/// affinities, open to anyone.
+/// weapons, 3 weapon slots, no armour, tags, promotions, skills or
+/// spells, open to anyone.
 pub fn class(id: &str) -> ClassDef {
     ClassDef {
         id: ClassId(id.into()),
@@ -47,7 +46,6 @@ pub fn class(id: &str) -> ClassDef {
         lord_only: false,
         weapon_slots: 3,
         spells: vec![],
-        affinities: vec![],
     }
 }
 
@@ -63,18 +61,15 @@ pub fn skill(id: &str) -> SkillDef {
     }
 }
 
-/// A healing spell `id` (its name too) of no power: no element, range 1,
-/// 1 use, no terrain effect.
+/// A healing spell `id` (its name too) of no power: range 1, 1 use.
 pub fn spell(id: &str) -> SpellDef {
     SpellDef {
         id: SpellId::new(id),
         name: id.into(),
         kind: SpellKind::Heal { heal_power: 0 },
-        element: Element::None,
         min_range: 1,
         max_range: 1,
         uses: 1,
-        terrain_effect: None,
         no_counter: false,
     }
 }
@@ -120,7 +115,6 @@ pub fn battle(id: &str) -> BattleDef {
         difficulty: Difficulty::Normal,
         kind: BattleKind::Story,
         music: BattleMusic::Cue("test".into()),
-        elements: Vec::new(),
         seed: 0,
     }
 }
@@ -152,13 +146,6 @@ pub fn sword_def(name: &str) -> WeaponDef {
 /// [`sword_def`] as an item.
 pub fn sword(name: &str) -> ItemDef {
     ItemDef::Weapon(sword_def(name))
-}
-
-/// [`crate::legal_commands`] with every learned spell tried at every tile
-/// of the map, as it listed them before ticket 0537 cut the tile casts to
-/// those in range: the oracle that the cut list is the same list.
-pub fn legal_commands_every_tile(state: &crate::BattleState) -> Vec<crate::Command> {
-    crate::legal::listed(state, true)
 }
 
 /// The act `unit` moves to `dest` and does `action`, from a bare unit id:

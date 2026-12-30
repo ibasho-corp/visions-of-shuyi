@@ -518,7 +518,7 @@ fn low_hp_is_half_of_max_hp_or_less_of_a_unit_still_standing() {
     let mut c = tipped();
     let mut s = edited(&c, |units| {
         units[2].hp = 0;
-        units[7].hp = 1;
+        units[6].hp = 1;
     });
     assert_eq!(s.state().outcome(), None);
     assert!(dismiss_all(&mut s, &mut c).contains(&TipTrigger::FirstLowHp));

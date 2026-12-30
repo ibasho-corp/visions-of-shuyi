@@ -277,6 +277,6 @@ fn the_eyes_go_where_the_turns_hash_puts_them() {
     let hints = state.hints(Faction::Player);
     assert_eq!(
         eyes(&state, &sight, &hints),
-        [p(6, 0), p(9, 1), p(8, 0), p(8, 5), p(10, 6)]
+        [p(6, 0), p(9, 1), p(8, 0), p(10, 6), p(8, 5)]
     );
 }

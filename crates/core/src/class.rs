@@ -8,7 +8,6 @@ use alloc::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::magic::{Affinity, Element};
 use crate::skill::SkillId;
 use crate::spell::SpellId;
 use crate::stats::{Growths, StatValue, Stats};
@@ -140,8 +139,6 @@ pub struct ClassDef {
     pub weapon_slots: u8,
     /// Spells learned at a class level.
     pub spells: Vec<(ClassLevel, SpellId)>,
-    /// Elemental affinities.
-    pub affinities: Vec<(Element, Affinity)>,
 }
 
 impl ClassDef {

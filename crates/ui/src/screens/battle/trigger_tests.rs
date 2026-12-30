@@ -23,10 +23,10 @@ const ROGUE: &str = "test_rogue";
 /// Where the rogue stands in these tests: right of the lord at (3, 5).
 const ROGUE_AT: Pos = Pos::new(4, 5);
 
-/// The Quick Battle's first six units (without its elemental and its mage,
-/// which stand where these tests put the rogue and its like), with the
-/// rogue (unit 7, an enemy with `rogue_hp` HP) next to the lord, and the
-/// Quick Battle's triggers.
+/// The Quick Battle's first six units (without its mage, which
+/// stands where these tests put the rogue and its like), with the rogue
+/// (unit 7, an enemy with `rogue_hp` HP) next to the lord, and the Quick
+/// Battle's triggers.
 fn rogue_setup(c: &Ctx, rogue_hp: StatValue) -> BattleSetup {
     let (map, mut units) = quick_units(c);
     units.truncate(6);

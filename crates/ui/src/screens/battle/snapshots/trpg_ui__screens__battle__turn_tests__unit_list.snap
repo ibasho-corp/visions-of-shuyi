@@ -26,7 +26,7 @@ expression: "snap(&render(&s, &c), &c, MAP_VIEW)"
                                                  │ Test Archer  HP 17/17  ready │                                                 
                                                  │ Test Mage    HP 16/16  ready │                                                 
                                                  └──────────────────────────────┘                                                 
-                                                  ♣♣♠♠··..........Fr▓▓▓▓▐▌▓▓..                                                    
+                                                  ♣♣♠♠··............▓▓▓▓▐▌▓▓..                                                    
                                                                                                                                   
                                                                                                                                   
                                                                                                                                   
@@ -70,7 +70,7 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaikkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaikkkkkkkkkkkkkkkkkkkkkkkkkkkkkkiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaikkkkkkkkkkkkkkkkkkkkkkkkkkkkkkiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeffllddddddddddmmnnnnoonnddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeffllddddddddddddmmmmnnmmddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -102,8 +102,5 @@ i = fg:panel_border bg:panel_bg
 j = fg:panel_bg bg:panel_border_focus
 k = fg:text bg:panel_bg
 l = fg:road bg:road_bg
-m = fg:enemy bg:grass_bg
-n = fg:stone bg:stone_bg
-o = fg:wood bg:stone_bg
---- overlays ---
-over  529,398 14x2  hp_high
+m = fg:stone bg:stone_bg
+n = fg:wood bg:stone_bg

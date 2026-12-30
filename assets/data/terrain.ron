@@ -11,8 +11,13 @@
 // palette.ron, bg being the terrain's own background tint (`<name>_bg`).
 //
 // move_cost maps every movement type to Some(cost) or None (impassable).
+//
+// kegs: powder kegs (ticket 1443, docs/design/magic.md, "Powder kegs"): how
+// far the cross blast reaches each way, its damage to each unit in it, and
+// the enemy actions a lit fuse burns for. TUNABLE.
 (
     movement_types: ["foot", "mounted", "armored", "flying"],
+    kegs: Some((reach: 2, damage: 10, fuse: 3)),
     terrains: [
         (
             id: "plain", name: "Plain", glyphs: "..", fg: "grass", bg: "grass_bg",
@@ -94,12 +99,9 @@
             move_cost: { "foot": None, "mounted": None, "armored": None, "flying": None },
             defense: 0, avoid: 0, heal_percent: 0,
         ),
-        // Terrain magic (docs/design/magic.md, ticket 0310). Rules are the
-        // design's *tunable* numbers. Glyphs and colours are placeholders:
-        // TUNABLE (0011).
+        // Ground after a fire, and a hearth on a story stage. Glyphs and
+        // colours are placeholders: TUNABLE (0011).
         (
-            // A forest set on fire by a Fire tile cast; burns out into
-            // `burnt` at the start of the caster's side's next phase.
             // Impassable for everyone, flyers included.
             id: "burning", name: "Burning", glyphs: "**", fg: "fire", bg: "fire_bg",
             move_cost: { "foot": None, "mounted": None, "armored": None, "flying": None },
@@ -107,13 +109,6 @@
         ),
         (
             id: "burnt", name: "Burnt", glyphs: ",,", fg: "ash", bg: "ash_bg",
-            move_cost: { "foot": Some(1), "mounted": Some(1), "armored": Some(1), "flying": Some(1) },
-            defense: 0, avoid: 0, heal_percent: 0,
-        ),
-        (
-            // Water or sea frozen by an Ice tile cast, for the rest of the
-            // battle.
-            id: "ice", name: "Ice", glyphs: "▒▒", fg: "ice", bg: "ice_bg",
             move_cost: { "foot": Some(1), "mounted": Some(1), "armored": Some(1), "flying": Some(1) },
             defense: 0, avoid: 0, heal_percent: 0,
         ),

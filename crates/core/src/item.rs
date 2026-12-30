@@ -66,7 +66,6 @@ use crate::class::{ArmourWeight, ClassDef, ClassTable, Tier, UnitTag};
 use crate::combat::{
     CombatMods, CombatRules, CombatantInput, DamageType, MitigationStat, WeaponStats, WeaponTrait,
 };
-use crate::magic::Element;
 use crate::movement::AttackRange;
 use crate::skill::{SkillTable, SkillUses};
 use crate::spell::{SpellDef, SpellId, SpellState, SpellTable};
@@ -450,7 +449,6 @@ impl ItemTable {
             damage_type: def.damage_type,
             effective: def.effective.clone(),
             broken: weapon.is_broken(),
-            element: Element::None,
         })
     }
 
@@ -833,8 +831,6 @@ impl Unit {
         CombatantInput {
             stats: self.effective_stats(classes, items),
             tags: self.tags(class),
-            affinities: class.affinities.clone(),
-            element: self.element,
             weapon,
             weapon_rank,
             armour_weight: self.armour_weight(items),

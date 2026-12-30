@@ -111,17 +111,17 @@ mod tests {
     #[test]
     fn notes_wrap_under_their_marker() {
         let notes = [
-            note("Frost Elemental: weak to Fire, absorbs Ice.", &[4]),
+            note("The Raider in red holds a chest key.", &[4]),
             note(
-                "Burn the forest to cut off the ambush before the riders reach the bridge.",
+                "Hold the forest to cut off the ambush before the riders reach the bridge.",
                 &[],
             ),
         ];
         assert_eq!(
             note_lines(&notes, Words::ENGLISH, &N),
             [
-                "• Frost Elemental: weak to Fire, absorbs Ice.",
-                "• Burn the forest to cut off the ambush before",
+                "• The Raider in red holds a chest key.",
+                "• Hold the forest to cut off the ambush before",
                 "  the riders reach the bridge.",
             ]
         );
@@ -139,17 +139,17 @@ mod tests {
     #[test]
     fn notes_unwrap_to_their_texts_and_wrap_again_at_another_width() {
         let texts = [
-            "Frost Elemental: weak to Fire, absorbs Ice.",
-            "Burn the forest to cut off the ambush before the riders reach the bridge.",
+            "The Raider in red holds a chest key.",
+            "Hold the forest to cut off the ambush before the riders reach the bridge.",
         ];
         let lines = wrap_notes(texts, NOTE_WIDTH, &N);
         assert_eq!(unwrap_notes(&lines, &N), texts);
         assert_eq!(
             wrap_notes(texts.iter().copied(), 30, &N),
             [
-                "• Frost Elemental: weak to",
-                "  Fire, absorbs Ice.",
-                "• Burn the forest to cut off",
+                "• The Raider in red holds a",
+                "  chest key.",
+                "• Hold the forest to cut off",
                 "  the ambush before the riders",
                 "  reach the bridge.",
             ]
@@ -159,7 +159,7 @@ mod tests {
 
     #[test]
     fn chinese_notes_wrap_in_cells_and_unwrap_with_no_space_added() {
-        let text = "冰元素：怕火，吸收冰。烧掉森林，在骑兵到达桥之前切断伏兵。";
+        let text = "红衣的强盗：带着宝箱钥匙。守住森林，在骑兵到达桥之前切断伏兵。";
         let wide = CellWidths::wide(text.chars());
         let lines = wrap_notes([text], 20, &wide);
         assert!(lines.len() > 1, "{lines:?}");
@@ -177,11 +177,8 @@ mod tests {
         );
         assert_eq!(unwrap_notes(&lines, &wide), [text]);
         // Where only one side of the break is wide, the space stays.
-        let mixed = ["• Fire is", "  冰元素。", "• 冰元素", "  ice"].map(String::from);
-        assert_eq!(
-            unwrap_notes(&mixed, &wide),
-            ["Fire is 冰元素。", "冰元素 ice"]
-        );
+        let mixed = ["• Gold is", "  宝箱。", "• 宝箱", "  key"].map(String::from);
+        assert_eq!(unwrap_notes(&mixed, &wide), ["Gold is 宝箱。", "宝箱 key"]);
     }
 
     #[test]

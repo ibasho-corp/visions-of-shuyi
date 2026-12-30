@@ -26,7 +26,7 @@ expression: "shown(&screen, &c)"
                                                   ....Ar···┌────────┐▓▓▓▓▓▓▓..                                                    
                                                   ..♣♣··Lo.│ Attack │▓░░╦╦▓▓..                                                    
                                                   ♣♣♣♣··MaK│ Arts   │▓░░░░▓▓..                                                    
-                                                  ♣♣♠♠··...│ Mount  │▓▓▓▐▌▓▓Fr                                                    
+                                                  ♣♣♠♠··...│ Mount  │▓▓▓▐▌▓▓..                                                    
                                                            │ Item   │                                                             
                                                            │ Equip  │                                                             
                                                            │ Wait   │                                                             
@@ -70,7 +70,7 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddccccddiiddddddddddddddmmddaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddddnniiioooooooooopppppppddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddeeiiqqdorrrrrrrropssmmppddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeiiqqqorrrrrrrropssssppddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeffiidddottttttttopppuuppllaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeffiidddottttttttopppuuppddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaorrrrrrrroaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaottttttttoaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaovvvvvvvvoaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -118,5 +118,4 @@ over  465,382 7x2  hp_high
 over  433,350 14x2  hp_high
 over  529,318 14x2  hp_high
 over  513,302 14x2  hp_high
-over  609,398 14x2  hp_high
 over  449,382 14x2  hp_high

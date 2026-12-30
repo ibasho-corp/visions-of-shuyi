@@ -300,56 +300,6 @@ impl UnseenEnemies {
     }
 }
 
-/// Whose own element shows on the battle map (ticket 1537,
-/// `docs/design/look-and-feel.md`, *A character's own element*): its mark
-/// in the unit's tile's bottom-left corner. A new game starts on enemies
-/// only; the Characters' elements key cycles it.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub enum OwnElements {
-    /// No unit's.
-    Off,
-    /// The units hostile to the player's army.
-    #[default]
-    Enemies,
-    /// Every unit's.
-    All,
-}
-
-impl OwnElements {
-    /// Every value, in the order the key cycles them.
-    pub const ALL: [Self; 3] = [Self::Off, Self::Enemies, Self::All];
-
-    /// The value after this one: off, enemies only, all units, off.
-    #[must_use]
-    pub const fn next(self) -> Self {
-        match self {
-            Self::Off => Self::Enemies,
-            Self::Enemies => Self::All,
-            Self::All => Self::Off,
-        }
-    }
-
-    /// Whether a unit of `faction` has its own element shown: an enemy
-    /// is any side hostile to the player's army (*the agent's starting
-    /// rule*: a beast's too).
-    pub fn shows(self, faction: trpg_core::Faction) -> bool {
-        match self {
-            Self::Off => false,
-            Self::Enemies => faction.is_hostile_to(trpg_core::Faction::Player),
-            Self::All => true,
-        }
-    }
-
-    /// The key of the name the Options screen shows.
-    pub const fn key(self) -> &'static str {
-        match self {
-            Self::Off => "options.own_elements.off",
-            Self::Enemies => "options.own_elements.enemies",
-            Self::All => "options.own_elements.all",
-        }
-    }
-}
-
 impl RangeStyle {
     /// Every look, the default first.
     pub const ALL: [Self; 5] = [
@@ -493,9 +443,6 @@ pub struct ShuyiSettings {
     pub range_style: RangeStyle,
     /// How a dark floor hints at the enemies it hides (ticket 1278).
     pub unseen_enemies: UnseenEnemies,
-    /// Whose own element the battle map shows (ticket 1537). The
-    /// Characters' elements key cycles it too.
-    pub own_elements: OwnElements,
     /// Where the cloud shadows over the battle map fall (ticket 1550,
     /// `docs/design/options.md`). No key flips it.
     pub cloud_shade: CloudShade,
@@ -573,7 +520,6 @@ impl Default for ShuyiSettings {
             threat_arrows: ThreatArrows::default(),
             range_style: RangeStyle::default(),
             unseen_enemies: UnseenEnemies::default(),
-            own_elements: OwnElements::default(),
             cloud_shade: CloudShade::OnUnits,
             intro: true,
             towns: TownsOpen::OnArrival,
@@ -675,11 +621,6 @@ struct SettingsFile {
     /// as `intro` (ticket 1278): a save from before it loads as Eyes.
     #[serde(skip_serializing_if = "Option::is_none")]
     unseen_enemies: Option<UnseenEnemies>,
-    /// Whose own element the map shows when not the default, otherwise
-    /// left out, as `intro` (ticket 1537): a save from before it loads as
-    /// enemies only.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    own_elements: Option<OwnElements>,
     /// `Some(false)` when the cloud shadows stay off the units, otherwise
     /// left out, as `intro` (ticket 1550).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -730,7 +671,6 @@ fn file(s: &Settings) -> SettingsFile {
         range_style: (game.range_style != RangeStyle::default()).then_some(game.range_style),
         unseen_enemies: (game.unseen_enemies != UnseenEnemies::default())
             .then_some(game.unseen_enemies),
-        own_elements: (game.own_elements != OwnElements::default()).then_some(game.own_elements),
         cloud_shade_on_units: (game.cloud_shade == CloudShade::GroundOnly).then_some(false),
         language: language_to_text(s.language.as_ref()),
     }
@@ -824,7 +764,6 @@ impl GameSettings for ShuyiSettings {
             threat_arrows: file.threat_arrows.unwrap_or_default(),
             range_style: file.range_style.unwrap_or_default(),
             unseen_enemies: file.unseen_enemies.unwrap_or_default(),
-            own_elements: file.own_elements.unwrap_or_default(),
             cloud_shade: if file.cloud_shade_on_units == Some(false) {
                 CloudShade::GroundOnly
             } else {
@@ -879,8 +818,6 @@ mod tests {
             range_style: RangeStyle::Slab,
             // The default: a save from before ticket 1278 has none.
             unseen_enemies: UnseenEnemies::Eyes,
-            // The default: a save from before ticket 1537 has none.
-            own_elements: OwnElements::Enemies,
             // On, as before ticket 1550.
             cloud_shade: CloudShade::OnUnits,
         };
@@ -1093,38 +1030,21 @@ mod tests {
         assert!(glow.to_ron().contains("unseen_enemies: Some(RedGlow)"));
     }
 
-    /// Ticket 1537: a new game shows the enemies' own elements, left out
-    /// of a save then (a save from before loads so), saved by name
-    /// otherwise; the key's cycle goes off, enemies only, all units, off.
+    /// A save that still holds a setting the game no longer has (ticket
+    /// 1769) loads, with every other setting as it says, and is written
+    /// back without it.
     #[test]
-    fn own_elements_start_on_enemies_only_round_trip_and_cycle() {
-        use trpg_core::Faction;
-        let s = Settings::default();
-        assert_eq!(s.game.own_elements, OwnElements::Enemies);
-        assert!(!s.to_ron().contains("own_elements"));
-        for shown in OwnElements::ALL {
-            let mut set = Settings::default();
-            set.game.own_elements = shown;
-            let back = Settings::from_ron(&set.to_ron()).unwrap();
-            assert_eq!(back.game.own_elements, shown);
-        }
-        let mut all = Settings::default();
-        all.game.own_elements = OwnElements::All;
-        assert!(all.to_ron().contains("own_elements: Some(All)"));
-        let cycle = OwnElements::ALL.map(OwnElements::next);
-        let expected = [OwnElements::Enemies, OwnElements::All, OwnElements::Off];
-        assert_eq!(cycle, expected);
-        let sides = [Faction::Player, Faction::Ally, Faction::Neutral];
-        let hostile = [Faction::Enemy, Faction::Beast];
-        for f in sides {
-            assert!(!OwnElements::Enemies.shows(f), "{f:?}");
-        }
-        for f in hostile {
-            assert!(OwnElements::Enemies.shows(f), "{f:?}");
-        }
-        for f in sides.into_iter().chain(hostile) {
-            assert!(OwnElements::All.shows(f) && !OwnElements::Off.shows(f));
-        }
+    fn a_setting_the_game_no_longer_has_is_passed_over() {
+        let mut set = Settings::default();
+        set.game.unseen_enemies = UnseenEnemies::RedGlow;
+        set.game.cloud_shade = CloudShade::GroundOnly;
+        let text = set.to_ron();
+        let row = "unseen_enemies: Some(RedGlow),";
+        let old = text.replace(row, &format!("{row} gone_setting: Some(All),"));
+        assert_ne!(old, text);
+        let back = Settings::from_ron(&old).unwrap();
+        assert_eq!(back, set);
+        assert_eq!(back.to_ron(), text);
     }
 
     /// Ticket 0923: the ranges are the slab by default, left out of a save

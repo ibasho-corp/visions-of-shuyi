@@ -61,8 +61,6 @@ pub enum Blow {
     Hit,
     /// It hit critically.
     Critical,
-    /// It healed its target (Absorb).
-    Heal,
 }
 
 /// The striker's [`Pose::lunge`] `part` (0 to 1) of the way through its
@@ -96,7 +94,6 @@ pub fn struck(since: f32, blow: Blow) -> Pose {
         0.0
     };
     match blow {
-        Blow::Heal => Pose::default(),
         Blow::Miss => {
             let part = (since / DODGE_S).min(1.0);
             Pose {
@@ -247,7 +244,7 @@ mod tests {
     }
 
     #[test]
-    fn a_miss_steps_back_and_returns_and_a_heal_stands_still() {
+    fn a_miss_steps_back_and_returns() {
         let dodge = |t: f32| struck(t, Blow::Miss).dodge;
         assert!(close(dodge(0.0), 0.0));
         assert!(close(dodge(DODGE_S / 4.0), 0.75));
@@ -257,9 +254,6 @@ mod tests {
         assert!(close(dodge(2.0), 0.0));
         let miss = struck(DODGE_S / 2.0, Blow::Miss);
         assert!(!miss.flash && miss.shake == 0.0);
-        for t in [0.0, 0.05, 0.5] {
-            assert_eq!(struck(t, Blow::Heal), Pose::default());
-        }
     }
 
     #[test]
@@ -283,7 +277,7 @@ mod tests {
         assert!(!veil(0.5, Blow::Critical));
         assert!(!veil(-0.01, Blow::Critical));
         assert!(!veil(f32::NAN, Blow::Critical));
-        for blow in [Blow::Hit, Blow::Miss, Blow::Heal] {
+        for blow in [Blow::Hit, Blow::Miss] {
             assert!(!veil(0.0, blow));
         }
     }

@@ -11,7 +11,7 @@ use super::layout::{HELP_BAR, MAP_VIEW, snap};
 use super::mode::{MenuEntry, Mode};
 use super::testing::{SMALL_ORIGIN, p, render, step};
 use super::testing::{battle_packed, quick_units};
-use super::{BattleScreen, HealPopup, PopupKind, TIMINGS};
+use super::{BattleScreen, HealPopup, TIMINGS};
 use crate::FrameInput;
 use crate::color::UiColor;
 use crate::console::{ConsoleSizes, ConsoleSpec};
@@ -157,7 +157,6 @@ fn select_move_item_potion_ally_heals_the_ally_and_ends_the_action() {
         [HealPopup {
             pos: p(4, 5),
             amount: 20,
-            kind: PopupKind::Heal,
             t: 0.0
         }]
     );

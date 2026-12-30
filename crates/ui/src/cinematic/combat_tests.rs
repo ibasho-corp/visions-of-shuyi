@@ -41,7 +41,8 @@ fn playback(ctx: &Ctx) -> Playback {
     let before = &fight.before;
     let played = Playback::new(words, &fight.events, before, fight.after.fallen(), TIMINGS);
     // What each side strikes with, as a battle gives it (for the bursts).
-    let attacks = event_sounds::combat_attacks(&fight.events, before, &fight.after);
+    let after = (&fight.after, &ctx.game.content.spell_looks);
+    let attacks = event_sounds::combat_attacks(&fight.events, before, after);
     played
         .unwrap()
         .with_sounds(&attacks, event_sounds::heals(&fight.events))
@@ -202,7 +203,8 @@ fn the_shot_plays_the_battles_sounds_for_the_fight() {
     let fight =
         trpg_content::cinematic::fight(&ctx.game.content, &shot(&ctx), player.lead().clone())
             .unwrap();
-    let attacks = event_sounds::combat_attacks(&fight.events, &fight.before, &fight.after);
+    let after = (&fight.after, &ctx.game.content.spell_looks);
+    let attacks = event_sounds::combat_attacks(&fight.events, &fight.before, after);
     let pb = pb.with_sounds(&attacks, event_sounds::heals(&fight.events));
     let want: Vec<&str> = pb.cues().iter().map(|(_, cue)| *cue).collect();
     assert_ne!(want, [] as [&str; 0]);

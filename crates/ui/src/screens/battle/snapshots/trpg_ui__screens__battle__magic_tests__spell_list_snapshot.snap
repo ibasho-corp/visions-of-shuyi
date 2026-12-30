@@ -23,13 +23,13 @@ expression: "snap(&render(&s, &c), &c, MAP_VIEW)"
                                                   ≈≈≈≈≈≈≈≈....··Ra··♣♣♣♣^^^^^^                                                    
                                                   ≈≈≈≈≈≈====······....♣♣♣♣....                                                    
                                                   ..≈┌────────────────────────────────┐                                           
-                                                  MaF│ Fire   10/10  Mt5 Hit90 Rng1-2 │                                           
+                                                  MaB│ Fire   10/10  Mt5 Hit90 Rng1-2 │                                           
                                                   Kn♣│ Fire + Overcast  +1 use        │                                           
                                                   ♣♣♣│ Frost  10/10  Mt4 Hit95 Rng1-2 │                                           
                                                   ♣♣♠│ Frost + Overcast  +1 use       │                                           
                                                      │ Heal    8/8   HP+10 Rng1       │                                           
                                                      ├────────────────────────────────┤                                           
-                                                     │ fire; Forest → Burning         │                                           
+                                                     │                                │                                           
                                                      └────────────────────────────────┘                                           
                                                                                                                                   
                                                                                                                                   
@@ -109,8 +109,8 @@ p = fg:text bg:panel_bg
 q = fg:text_dim bg:panel_bg
 --- overlays ---
 over  401,366 14x2  hp_high
-over  513,302 14x2  hp_high
 over  417,350 7x2  hp_high
+over  513,302 14x2  hp_high
 over  401,350 14x2  hp_high
 over  412,340 5x4  black sort=300,0,0
 over  412,340 3x4  black sort=300,0,0

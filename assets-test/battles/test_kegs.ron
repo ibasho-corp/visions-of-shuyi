@@ -1,8 +1,7 @@
 // TEST FILE: powder kegs (ticket 1443, magic.md "Powder kegs"): one on the
 // open ground at (8, 2) beside two brigands in the forest up east, its
-// blast reaching (10, 2); one at (6, 4) on the player's way there, which
-// the player can kick east along row 4 into the wall at (9, 4). The bots
-// play it (`cargo xtask playtest test_kegs`).
+// blast reaching (10, 2); one at (6, 4) on the player's way there. The
+// mage lights them. The bots play it (`cargo xtask playtest test_kegs`).
 (
     id: "test_kegs",
     map: "test_small",

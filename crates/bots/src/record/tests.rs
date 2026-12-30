@@ -495,9 +495,8 @@ fn actions_at_agrees_with_apply(
 /// Property over the Chapter 1 to 4 battles (ticket 0335): at the start
 /// of every Player phase of their first recorded win, for every unit and
 /// every tile it can stop on, [`BattleState::actions_at`] agrees with
-/// `apply`, and `legal_commands` lists the tile actions as before, and the
-/// whole list as it was before 0537 cut the tile casts to those in range.
-/// The chapters' records replaying unchanged are the bots' record tests.
+/// `apply`, and `legal_commands` lists the tile actions as before. The
+/// chapters' records replaying unchanged are the bots' record tests.
 #[test]
 fn actions_at_agrees_with_apply_on_chapters_1_to_4() {
     if trpg_content::bundle::skip_without_the_game() {
@@ -516,13 +515,6 @@ fn actions_at_agrees_with_apply_on_chapters_1_to_4() {
             play_others(&mut state, &content).unwrap_or_else(|e| panic!("{battle}: {e}"));
             if phase_start {
                 actions_at_agrees_with_apply(&state, battle, &mut seen);
-                // The tile casts cut to those in range: the same list (0537).
-                assert_eq!(
-                    legal_commands(&state),
-                    trpg_core::testing::legal_commands_every_tile(&state),
-                    "{battle}, turn {}",
-                    state.turn()
-                );
             }
             phase_start = *command == Command::EndPhase;
             state

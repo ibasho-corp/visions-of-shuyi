@@ -47,7 +47,7 @@ pub const LINE: u32 = 2;
 /// The corner layers, each the terrains in it: outdoors the water (and
 /// what lies on it) and the woods; indoors the floor. A layer's line is
 /// the glyph colour of its first terrain.
-pub const WET: [&str; 4] = ["water", "sea", "bridge", "ice"];
+pub const WET: [&str; 3] = ["water", "sea", "bridge"];
 /// See [`WET`].
 pub const WOODS: [&str; 2] = ["forest", "thicket"];
 /// See [`WET`].
@@ -61,7 +61,7 @@ pub const FRAMED: &str = "fort";
 /// right where the water is to its left and right.
 pub const RAILED: &str = "bridge";
 /// The terrains the rails turn for.
-pub const RAILED_BESIDE: [&str; 3] = ["water", "sea", "ice"];
+pub const RAILED_BESIDE: [&str; 2] = ["water", "sea"];
 /// The mixes of sides (up, right, down, left) the rails turn for: water
 /// both left and right.
 pub const TURNED: [u8; 4] = [0b0101, 0b1101, 0b0111, 0b1111];
@@ -585,7 +585,7 @@ mod tests {
             text.contains("    tile_px: (16, 16),\n    terrain: {\n        \"plain\": (0, 0),\n")
         );
         assert!(text.contains(
-            "    layers: [\n        Corners(of: [\"water\", \"sea\", \"bridge\", \"ice\"], tiles: [\n            \
+            "    layers: [\n        Corners(of: [\"water\", \"sea\", \"bridge\"], tiles: [\n            \
              (corners: \"...#\", at: (1, 2)),\n"
         ));
         assert!(text.contains("            (corners: \"###.\", at: (14, 2)),\n        ]),\n"));
@@ -594,7 +594,7 @@ mod tests {
         assert!(text.contains("            (corners: \"...#\", at: (1, 3)),\n"));
         assert!(text.contains("        Tiles(of: [\"fort\"], at: (0, 5)),\n"));
         assert!(text.contains(
-            "        Tiles(of: [\"bridge\"], at: (1, 5), beside: [\"water\", \"sea\", \"ice\"], sides: [\n            \
+            "        Tiles(of: [\"bridge\"], at: (1, 5), beside: [\"water\", \"sea\"], sides: [\n            \
              (sides: \".#.#\", at: (2, 5)),\n            (sides: \"##.#\", at: (2, 5)),\n            \
              (sides: \".###\", at: (2, 5)),\n            (sides: \"####\", at: (2, 5)),\n        ]),\n    ],\n"
         ));

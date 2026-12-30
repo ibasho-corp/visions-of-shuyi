@@ -19,7 +19,7 @@ plays; later the world map's battles and skirmishes (1007, 1008) will too.
     ],
     enemies: [
         (template: "brigand", level: Some(2), pos: (14, 4)),
-        (template: "frost_elemental", pos: (15, 6), ai: Guard, id: "frost_1"),
+        (template: "archer", pos: (15, 6), ai: Guard, id: "archer_1"),
         (
             character: "garth", pos: (20, 2), ai: Stationary, boss: true,
             loadout: Some((weapons: ["steel_axe"], armour: None, accessory: None)),
@@ -37,7 +37,7 @@ plays; later the world map's battles and skirmishes (1007, 1008) will too.
         (when: CombatStart(unit: "garth"), scene: "ch01_garth", once: true),
     ],
     battle_notes: [
-        (text: "Frost Elemental: weak to Fire, absorbs Ice.", units: ["frost_1"]),
+        (text: "The archer holds the hill.", units: ["archer_1"]),
         (text: "Garth never leaves the gate.", units: ["garth"]),
     ],
     difficulty: Normal,
@@ -73,8 +73,7 @@ plays; later the world map's battles and skirmishes (1007, 1008) will too.
 | `village` | Optional, written bare (ticket 0313, `turn-structure.md` *Save the village*): `village: (minimum: 3, rewards: [Gold(300), Item("elixir")])`. The houses are **every `house` tile** of the map; `minimum` is how many must be saved (1 to their number), and `rewards` gives one reward per house past the minimum (exactly that many; the first extra house standing at the win gives the first, …), each `Gold(n)` or `Item("id")` as a chest's loot. A player unit on a standing house saves it with the `Evacuate` action; a `raider` (below) that ends its action on or next to one burns it (its tile becomes `burnt` terrain, which gives no bonus); the battle is lost the moment the minimum can't be met, and on a win the houses still standing count as saved. Default: none. |
 | `triggers` | The battle's story moments (0705, ADR-0030): `(when: …, scene: "id", once: true)`, with `when` one of `TurnStart(turn, phase)`, `UnitEntersArea(who: Character("id") \| Faction(Player), area: (x, y, w, h))`, `CombatStart(unit, against: Some("id"))`, `HalfHp(unit)`, `UnitFell(unit, mode: Some(Classic), recruit: true)`, `Talk(a, b)`. A trigger's scene plays for the characters whose units are on the map when it fires: its `@if` lines (`assets/dialogue/README.md`, "Who is still there"). |
 | `battle_notes` | Strategy hints (0411, `magic.md` "Battle notes"): `(text: "…", units: [...])`. Shown in a `BATTLE NOTES` box when the battle starts and under the objective on the map menu's `Objective` page; the `units` (optional) blink on the map meanwhile. Each of `units` is an enemy's or reinforcement's `id`, or a character in the battle (every unit of it). A note changes no rule. Default: none, and no box. |
-| `states` | Tiles in an element state from the start (ticket 1091, `magic.md` *Element states on tiles*): `states: [((3, 4), "wet"), ((5, 6), "oily")]`, each a tile of the map and a state of `assets/data/elements.ron`. Not `burning` (a fire is a spell's), not on a terrain that holds a state of its own (water and sea are wet, ice is frozen: draw the terrain instead), one per tile. They last for good, until a reaction changes them. Default: none. |
-| `kegs` | Powder kegs on the map (ticket 1443, `magic.md` *Powder kegs*): `kegs: [(8, 2), (6, 4)]`, each a tile of the map a keg can stand on (a unit on foot could, and not water or sea: ice is fine), not a unit's starting tile, once; **at most 4**. A keg blocks its tile; its fuse is lit when a tile cast hits it or a unit kicks it, burns down one per enemy action and then it blows up in a cross (the numbers are `assets/data/elements.ron`'s `keg`); Fire sets it off at once. Default: none. |
+| `kegs` | Powder kegs on the map (ticket 1443, `magic.md` *Powder kegs*): `kegs: [(8, 2), (6, 4)]`, each a tile of the map a keg can stand on (a unit on foot could, and not water or sea), not a unit's starting tile, once; **at most 4**. A keg blocks its tile; an attack spell cast at it lights its fuse, which burns down one per enemy action, and then it blows up in a cross (the numbers are `assets/data/terrain.ron`'s `kegs`). Default: none. |
 | `dark` | `true` for a dark map (ticket 1278, `docs/design/delves.md`, *The dark*): each unit sees only the tiles within 2 of it, units in the dark are hidden from the other side and can't be attacked, and the player gets hints of the enemies it can't see. A rule, unlike `light`. A delve's floors are always dark. Default: `false`. |
 | `difficulty` | The map's tier: `Easy`, `Normal`, `Hard`, `Finale` → 2 / 3 / 5 / 8 rewind charges (`death-and-difficulty.md`). |
 | `kind` | What the autobalance may change (`docs/playtesting.md`, *Autobalancing*; `docs/design/playtest-bots.md`): `Story` (the default), `FixedSkirmish`, `SideQuest` or `RandomSkirmish`. The first three let it change only the unnamed enemies' numbers (level, count, class, weapon); the map, named units and the objective stay as written. No rule of play reads it. |

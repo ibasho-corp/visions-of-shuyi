@@ -26,7 +26,7 @@ expression: h.snapshot_of(MAP_VIEW)
                                                   ....······  ..  ..▓▓▓▓▓▓▓▓..                                                    
                                                   ..♣♣··  ..╦╦......▓▓░░╦╦▓▓..                                                    
                                                   ♣♣♣♣··    ........▓▓░░░░▓▓..                                                    
-                                                  ♣♣♠♠··..........  ▓▓▓▓▐▌▓▓..                                                    
+                                                  ♣♣♠♠··............▓▓▓▓▐▌▓▓..                                                    
                                                                                                                                   
                                                                                                                                   
                                                                                                                                   
@@ -142,11 +142,6 @@ over  sprite 448,363 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player
 over  sprite 447,362 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=447,368 16x14
 over  sprite 449,362 16x20  tilesets/test_units/mage.png 16,0 16x20 solid=player_outline clip=449,368 16x14
 over  sprite 448,362 16x20  tilesets/test_units/mage.png 16,0 16x20 clip=448,368 16x14
-over  sprite 528,377 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
-over  sprite 528,379 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
-over  sprite 527,378 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
-over  sprite 529,378 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20 solid=enemy
-over  sprite 528,378 16x20  tilesets/test_units/frost_elemental.png 16,0 16x20
 over  449,366 14x2  hp_high
 over  465,382 14x2  hp_high
 over  sprite 474,365 7x7  images/effect_marks.png 0,0 7x7 dimmed
@@ -156,7 +151,6 @@ over  513,350 8x2  hp_mid
 over  521,350 6x2  black
 over  sprite 522,333 7x7  images/effect_marks.png 7,0 7x7
 over  513,302 14x2  hp_high
-over  529,398 14x2  hp_high
 over  449,382 14x2  hp_high
 over  511,368 3x1  cursor sort=300,0,0
 over  511,368 1x3  cursor sort=300,0,0

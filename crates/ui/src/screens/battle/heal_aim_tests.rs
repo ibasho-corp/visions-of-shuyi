@@ -21,7 +21,7 @@ use crate::screen::Ctx;
 use crate::screen::tests::ctx;
 
 /// The Quick Battle's mage (Fire, Frost, Heal), at (3, 6).
-const MAGE: UnitId = UnitId(8);
+const MAGE: UnitId = UnitId(7);
 
 /// The Quick Battle's archer.
 const ARCHER: UnitId = UnitId(3);
@@ -42,7 +42,7 @@ fn field(c: &Ctx, archer_hp: StatValue, vigil: bool, knight_hurt: bool) -> Battl
         units[1].hp -= 5;
     }
     if vigil {
-        units[7].learned.insert(SpellId::new("vigil_light"));
+        units[6].learned.insert(SpellId::new("vigil_light"));
     }
     battle_with(c, map, units, Objective::Rout { turn_limit: None })
 }

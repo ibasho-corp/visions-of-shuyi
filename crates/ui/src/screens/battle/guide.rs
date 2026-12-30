@@ -9,7 +9,7 @@ use crate::prelude::*;
 
 use trpg_content::guide_picture::Topic;
 use trpg_content::{DoneWhen, LineId, TipTrigger};
-use trpg_core::{BattleState, CastTarget, Command, Event, Phase, Pos};
+use trpg_core::{BattleState, Command, Event, Phase, Pos};
 
 use super::art_list;
 use super::doable::Doable;
@@ -68,8 +68,8 @@ pub struct Moment {
 }
 
 /// What the mode shows that the lessons watch for (0456, 0457): a unit
-/// selected, the attack forecast open, an action menu or arts menu open, a
-/// spell aimed at a tile, or none of these.
+/// selected, the attack forecast open, an action menu or arts menu open,
+/// or none of these.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Marks {
     None,
@@ -77,7 +77,6 @@ pub(super) enum Marks {
     Forecast,
     ActionMenu,
     Arts,
-    TileAimed,
 }
 
 impl Marks {
@@ -87,7 +86,6 @@ impl Marks {
             _ if forecast_of(mode).is_some() => Self::Forecast,
             Mode::ActionMenu { .. } => Self::ActionMenu,
             Mode::List { menu, .. } if list_entry(menu) == MenuEntry::Arts => Self::Arts,
-            Mode::CastTarget(t) if matches!(t.target(), CastTarget::Tile(_)) => Self::TileAimed,
             _ => Self::None,
         }
     }
@@ -100,7 +98,6 @@ impl Marks {
             Self::Forecast => Some(DoneWhen::ForecastOpened),
             Self::ActionMenu => Some(DoneWhen::ActionMenuOpened),
             Self::Arts => Some(DoneWhen::ArtsOpened),
-            Self::TileAimed => Some(DoneWhen::TileAimed),
         }
     }
 }

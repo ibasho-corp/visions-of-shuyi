@@ -7,8 +7,8 @@
 // trpg_content::class.
 //
 // Source of truth: docs/design/progression.md (tickets 0005, 0016, 0017),
-// with weapon kinds from weapons-and-items.md and spells / affinities from
-// magic.md. Every number is TUNABLE (FE-sized placeholders until ticket 0013).
+// with weapon kinds from weapons-and-items.md and spells from magic.md.
+// Every number is TUNABLE (FE-sized placeholders until ticket 0013).
 // Class names are placeholders too.
 //
 // Stat rows are in stat order:  (HP, Str, Mag, Dex, Spd, Def, Res)
@@ -17,7 +17,7 @@
 // `spells` entries are (class level, spell id).
 // `max_armour: Some(w)` is the heaviest armour weight (Cloth < Leather < Chain < Plate)
 // the class wears: it wears that weight and every lighter one (ticket 0073).
-// Left out, the class wears no armour (the elementals).
+// Left out, the class wears no armour.
 // Skill ids name the skills in progression.md's skill tables; their effects
 // are ticket 0311. Tier-3 skills (except the Flier's) aren't designed yet
 // (ticket 1001), so those classes have none.
@@ -113,22 +113,6 @@
             weapons: [(Axe, D, C)], max_armour: Some(Leather), weapon_slots: 3,
             base:    (20,  6,  0,  2,  4,  3,  0),
             growths: (80, 50,  0, 30, 30, 25,  5),
-        ),
-        (
-            id: "fire_elemental", name: "Fire Elemental", tier: 1, movement_type: "foot", mov: 4,
-            enemy_only: true, weapons: [], weapon_slots: 0,
-            base:    (30,  0,  8,  4,  5,  8,  4),
-            growths: (80,  0, 50, 35, 30, 40, 40),
-            spells: [(1, "fire")],
-            affinities: [(Fire, Absorb), (Ice, Weak)],
-        ),
-        (
-            id: "frost_elemental", name: "Frost Elemental", tier: 1, movement_type: "foot", mov: 4,
-            enemy_only: true, weapons: [], weapon_slots: 0,
-            base:    (30,  0,  8,  4,  5,  8,  4),
-            growths: (80,  0, 50, 35, 30, 40, 40),
-            spells: [(1, "frost")],
-            affinities: [(Ice, Absorb), (Fire, Weak)],
         ),
         (
             id: "duelist", name: "Duelist", tier: 2, movement_type: "foot", mov: 6,

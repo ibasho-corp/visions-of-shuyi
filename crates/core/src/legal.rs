@@ -32,9 +32,8 @@
 //!      - `UseArt`: each weapon slot, each Combat Art for that weapon (an
 //!        Overwatch is the only one accepted);
 //!      - `Cast` of each learned spell (id order): at each unit (unit
-//!        order), plain then with each combat active, then at each tile
-//!        (row-major) in its range, if it has a terrain effect or its
-//!        element reacts on tiles;
+//!        order), plain then with each combat active, then an attack
+//!        spell at each powder keg ([`BattleState::kegs`] order);
 //!      - `UseItem`: each battle-pack index, on each unit;
 //!      - `UseOwnItem`: each index of the unit's carried items, on each unit;
 //!      - `UseSkill`: each non-combat active the unit can use (id order),
@@ -59,10 +58,6 @@
 //! [`ActionKind::Mount`] have no action), until a ticket teaches them when
 //! to get off.
 //!
-//! **The lead's element** is never listed either (ticket 1441):
-//! [`Command::PickElement`] is the player's choice before a battle, and
-//! the bots keep the element the battle starts with.
-//!
 //! Nothing else is left out.
 //!
 //! # Cost
@@ -71,10 +66,7 @@
 //! unit's attack reach of the tile (its farthest-reaching weapon, spell or art
 //! plus its largest combat-active range bonus): every one farther away is
 //! out of range, so this only saves work. Each unit's moves are worked out
-//! once. Likewise a spell is cast at a tile only if it has a terrain effect
-//! or its element reacts, and only at the tiles in its range: every other
-//! tile cast is refused, and trying each spell at every tile of the map
-//! from every tile a unit can stop on was most of the bots' time (0537).
+//! once.
 
 use crate::prelude::*;
 
@@ -86,17 +78,12 @@ use crate::item::{Equipped, WEAPON_SLOTS};
 use crate::movement::reachable;
 use crate::shop::Shop;
 use crate::skill::{ActiveEffect, SkillId, SkillKind};
+use crate::spell::SpellDef;
 use crate::unit::Unit;
 
 /// Every command [`BattleState::apply`] accepts in `state`, but for the
 /// shop visits the module docs leave out, in the order they give.
 pub fn legal_commands(state: &BattleState) -> Vec<Command> {
-    listed(state, false)
-}
-
-/// [`legal_commands`], with every spell tried at every tile of the map if
-/// `every_tile` (the list as it was before 0537: the tests' oracle).
-pub(crate) fn listed(state: &BattleState, every_tile: bool) -> Vec<Command> {
     if state.outcome().is_some() {
         return Vec::new();
     }
@@ -116,13 +103,13 @@ pub(crate) fn listed(state: &BattleState, every_tile: bool) -> Vec<Command> {
         .filter(|u| Phase::of(u.faction) == state.phase())
         .filter(|u| !u.acted);
     for unit in ready {
-        unit_commands(state, unit, every_tile, &mut out);
+        unit_commands(state, unit, &mut out);
     }
     out
 }
 
 /// Ready `unit`'s legal equips, talks and acts, added to `out`.
-fn unit_commands(state: &BattleState, unit: &Unit, every_tile: bool, out: &mut Vec<Command>) {
+fn unit_commands(state: &BattleState, unit: &Unit, out: &mut Vec<Command>) {
     let equips = (0..WEAPON_SLOTS)
         .map(Equipped::Weapon)
         .chain(unit.learned.iter().cloned().map(Equipped::Spell))
@@ -152,7 +139,7 @@ fn unit_commands(state: &BattleState, unit: &Unit, every_tile: bool, out: &mut V
             });
         out.extend(talks.filter(|c| state.check(c).is_ok()));
     }
-    let options = Options::of(state, unit, every_tile);
+    let options = Options::of(state, unit);
     for dest in dests {
         let Some(path) = reach.path_to(dest) else {
             continue;
@@ -176,13 +163,10 @@ struct Options {
     arts: Vec<Vec<crate::art::ArtId>>,
     /// Its [`attack_reach`].
     reach: u32,
-    /// Whether its spells are tried at every tile, not only those a tile
-    /// cast of theirs may be accepted at ([`listed`]).
-    every_tile: bool,
 }
 
 impl Options {
-    fn of(state: &BattleState, unit: &Unit, every_tile: bool) -> Options {
+    fn of(state: &BattleState, unit: &Unit) -> Options {
         let usable = unit.usable_skills(state.classes(), state.skills());
         let actives = |combat: bool| {
             usable
@@ -205,7 +189,6 @@ impl Options {
             others: actives(false),
             arts,
             reach: attack_reach(state, unit),
-            every_tile,
         }
     }
 
@@ -250,18 +233,13 @@ impl Options {
                 out.push(cast(None));
                 out.extend(self.strikes.iter().map(|s| cast(Some(s.clone()))));
             }
-            let tiles = state.map().tiles.positions();
-            let castable = cast_at(state, spell);
-            let tiles = tiles.filter(|&pos| {
-                self.every_tile
-                    || castable
-                        .is_some_and(|(min, max)| (min..=max).contains(&Pos::manhattan(dest, pos)))
-            });
-            out.extend(tiles.map(|pos| UnitAction::Cast {
-                spell: spell.clone(),
-                target: CastTarget::Tile(pos),
-                active: None,
-            }));
+            if (state.spells().get(spell)).is_some_and(SpellDef::is_attack) {
+                out.extend(state.kegs().iter().map(|keg| UnitAction::Cast {
+                    spell: spell.clone(),
+                    target: CastTarget::Keg(keg.pos),
+                    active: None,
+                }));
+            }
         }
         for pack_index in 0..state.pack().items.len() {
             out.extend(state.units().iter().map(|t| UnitAction::UseItem {
@@ -285,10 +263,6 @@ impl Options {
         let kinds = state.actions_at(unit.id, dest);
         let tile = kinds.iter().filter(|&&k| k != ActionKind::Wait);
         out.extend(tile.filter_map(|k| k.action()));
-        if kinds.contains(&ActionKind::Kick) {
-            let kegs = state.kegs_next_to(dest).into_iter();
-            out.extend(kegs.map(|keg| UnitAction::Kick { keg }));
-        }
         if kinds.contains(&ActionKind::Shop)
             && let Some(shop) = state.map().shop(dest)
         {
@@ -344,15 +318,6 @@ pub fn attack_reach(state: &BattleState, unit: &Unit) -> u32 {
         .max()
         .unwrap_or(0)
         .saturating_add(bonus)
-}
-
-/// The range of `spell`'s tile casts: `None` when none is accepted (an
-/// unknown spell, or one with no terrain effect whose element doesn't
-/// react), as [`BattleState::check`] refuses them.
-fn cast_at(state: &BattleState, spell: &crate::spell::SpellId) -> Option<(u32, u32)> {
-    let def = state.spells().get(spell)?;
-    let changes = def.terrain_effect.is_some() || state.terrain().elements.reacts(def.element);
-    changes.then_some((def.min_range, def.max_range))
 }
 
 /// The shop visits listed at `shop` (see the module docs), before

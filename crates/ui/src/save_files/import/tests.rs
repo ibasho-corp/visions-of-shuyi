@@ -28,7 +28,7 @@ fn a_slot_is_ready_only_as_a_chapter_save_of_this_version() {
     assert_eq!(verdict(&c, "slot_02", &text_of(&world)), Verdict::Ready);
     assert_eq!(
         verdict(&c, "slot_02", &written_by(&save, 1)),
-        Verdict::Incompatible { found: 1, wants: 2 }
+        Verdict::Incompatible { found: 1, wants: 3 }
     );
     let text = text_of(&save);
     let damaged = &text[..text.len() / 2];
@@ -61,7 +61,7 @@ fn a_suspend_save_needs_a_battle_of_a_chapter_the_game_has() {
     );
     assert_eq!(
         verdict(&c, SUSPEND_KEY, &written_by(&battle, 1)),
-        Verdict::Incompatible { found: 1, wants: 2 }
+        Verdict::Incompatible { found: 1, wants: 3 }
     );
 }
 

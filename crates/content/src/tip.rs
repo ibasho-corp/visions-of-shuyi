@@ -153,7 +153,7 @@ impl TipTrigger {
     pub const FirstWadeInReach: Self = Self::new("FirstWadeInReach");
     /// The forecast is open and a strike of either side is effective by
     /// its weapon kind's trait (a spear on a mounted unit, a bow on a
-    /// flying one), not by a spell's element (ticket 0489).
+    /// flying one; ticket 0489).
     pub const FirstEffective: Self = Self::new("FirstEffective");
     /// The forecast is open and left and right swap the weapon: its unit
     /// has more than one weapon (or spell) to attack with there (ticket
@@ -178,9 +178,6 @@ impl TipTrigger {
     pub const ThreatArrowsShown: Self = Self::new("ThreatArrowsShown");
     /// A unit's action menu opens with `Arts` it can use.
     pub const ArtsAvailable: Self = Self::new("ArtsAvailable");
-    /// A unit's spell list opens with a spell it could cast on a tile
-    /// (to change it) from there.
-    pub const TileSpellAvailable: Self = Self::new("TileSpellAvailable");
 }
 
 /// The bare name, as the files write it (the engine's checks print a

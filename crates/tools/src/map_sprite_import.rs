@@ -142,7 +142,7 @@ const BOW: &str = "MountedArcher/MountedArcher_Red1.png";
 
 /// Every class and named character of the Quick Battle and Chapter 1, and
 /// the bought sprite each is drawn as. Two rows may share a sprite.
-pub const SPRITES: [MapSprite; 27] = [
+pub const SPRITES: [MapSprite; 25] = [
     // The lead, by gender; the Exile class (the placeholder lord) as the
     // male lead.
     sprite(
@@ -208,16 +208,6 @@ pub const SPRITES: [MapSprite; 27] = [
         For::Class("raider"),
         "fighter_m1",
         "map-sprites-only/human-advanced/Fighter_M1.png",
-    ),
-    sprite(
-        For::Class("fire_elemental"),
-        "fire_elemental",
-        "battler-classes/elemental-forces/Fire_Elemental/map_sprite.png",
-    ),
-    sprite(
-        For::Class("frost_elemental"),
-        "ice_elemental",
-        "battler-classes/elemental-forces/Ice_Elemental/map_sprite.png",
     ),
     sprite(
         For::Fallback,

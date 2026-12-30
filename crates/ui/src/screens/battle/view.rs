@@ -36,8 +36,8 @@ pub use self::forecast::{
 };
 pub use self::guides::{GuidesScreenView, GuidesView};
 pub use self::info::{
-    ElementLineView, GearView, InfoEffectView, InfoRankView, InfoSkillView, InfoSpellView,
-    InfoStatView, InfoView, InfoWeaponView,
+    GearView, InfoEffectView, InfoRankView, InfoSkillView, InfoSpellView, InfoStatView, InfoView,
+    InfoWeaponView,
 };
 pub use self::progress::{ClassProgressView, ExpView, GainsView, ProgressView, StatGainView};
 pub use self::rewind::{RewindScreenView, RewindView};
@@ -47,7 +47,7 @@ use super::banner::BannerKind;
 use super::layout::HELP_BAR;
 use super::stage::view::StageView;
 use crate::map_view::MapScene;
-use crate::map_view::scene::{CritterView, ReactionView, TouchView};
+use crate::map_view::scene::{CritterView, TouchView};
 use crate::map_view::sprite::drift::Drift;
 use crate::tips::{LessonView, LessonsEndView, TipView};
 use crate::widgets::AskView;
@@ -71,17 +71,13 @@ pub struct BattleView {
     /// left, a heal's crosses, a level up's rays, the hit star with combat
     /// animations off. The map skin paints them with the scene.
     pub touches: Vec<TouchView>,
-    /// The pair reactions playing on the tiles of units that fell to
-    /// them, with combat animations off (1548): the map skin paints them
-    /// as it paints a unit's, with no unit there.
-    pub reactions: Vec<(Pos, ReactionView)>,
     /// The critters on the map now (ticket 1547): the map skin paints
     /// them with the scene, the fliers over the units, the rest under.
     pub critters: Vec<CritterView>,
     /// The menu open, if any: a unit's action menu or a list it opened,
     /// the map menu, or the unit list.
     pub menu: Option<BattleMenuView>,
-    /// The heal and burn numbers floating over units.
+    /// The heal numbers floating over units.
     pub popups: Vec<HealPopup>,
     /// The side panel: the terrain and unit under the cursor. `None` while
     /// the forecast fills it ([`forecast`](Self::forecast)).
@@ -216,7 +212,7 @@ pub struct PanelView {
 pub struct PanelPreviewView {
     /// The spell, item or skill's name (`Fire`).
     pub title: String,
-    /// What it will do (`Forest → Burning (1 round)`).
+    /// What it will do (`Heal on Rex: HP 10 → 25`).
     pub text: String,
 }
 
@@ -251,9 +247,6 @@ pub struct PanelUnitView {
     pub hp_then: Option<StatValue>,
     /// The name of its faction.
     pub faction_name: String,
-    /// Its innate element, if it has one, as the info screen names it
-    /// (`Element`, `Fire`; 1441), on the faction's line.
-    pub element: Option<ElementLineView>,
     /// Its stats as a fight uses them, gear included: Str, Mag, Dex, Spd,
     /// Def, Res, Mov (0484).
     pub stats: Vec<PanelCellView>,

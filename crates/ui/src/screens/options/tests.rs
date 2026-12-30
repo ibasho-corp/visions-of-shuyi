@@ -126,7 +126,6 @@ fn the_playdate_leaves_out_the_rows_that_mean_nothing_there() {
         Row::ThreatArrows,
         Row::RangeStyle,
         Row::UnseenEnemies,
-        Row::OwnElements,
         Row::PortraitStyle,
         Row::Intro,
         Row::MusicVolume,
@@ -290,10 +289,6 @@ fn every_setting_row_changes_its_own_setting() {
                 s.game.unseen_enemies != before.game.unseen_enemies,
             ),
             (
-                Row::OwnElements,
-                s.game.own_elements != before.game.own_elements,
-            ),
-            (
                 Row::CloudShade,
                 s.game.cloud_shade != before.game.cloud_shade,
             ),
@@ -365,7 +360,6 @@ fn rows_show_their_values() {
             "Arcs*",
             "Slab*",
             "Eyes*",
-            "Enemies only*",
             "On*",
             "Dots*",
             "On*",
@@ -402,7 +396,6 @@ fn rows_show_their_values() {
         s.game.threat_arrows = crate::ThreatArrows::Straight;
         s.game.range_style = crate::RangeStyle::Still;
         s.game.unseen_enemies = crate::UnseenEnemies::RedGlow;
-        s.game.own_elements = crate::OwnElements::All;
         s.theme = Theme::ALL[2];
     })
     .unwrap();
@@ -425,7 +418,6 @@ fn rows_show_their_values() {
     assert_eq!(value(&c, Row::ThreatArrows), "Straight*");
     assert_eq!(value(&c, Row::RangeStyle), "Still*");
     assert_eq!(value(&c, Row::UnseenEnemies), "Red glow*");
-    assert_eq!(value(&c, Row::OwnElements), "All units*");
     assert_eq!(value(&c, Row::Theme), named(Theme::ALL[2].key()));
     assert_eq!(value(&c, Row::GameMode), "Classic");
     assert_eq!(value(&c, Row::Layout), "Left-handed");

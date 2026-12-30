@@ -271,24 +271,18 @@ fn a_target_below_the_window_counts_as_clear_of_it() {
 }
 
 #[test]
-fn the_affinity_line_and_a_counters_kill_skull_sit_in_the_targets_column() {
+fn a_counters_kill_skull_sits_in_the_targets_column() {
     let v = view(20, |v| {
-        v.sides[1].affinity = Some("(resist)".into());
-        v.sides[0].affinity = Some("heals 9".into());
         // The brigand's counter kills the lord.
         v.strikes[1].kills = true;
     });
     let (buf, at) = painted(&v);
-    let (x, rx) = (at.x + 2, at.x + 2 + RIGHT);
-    // Under Crit, a row each side.
-    assert_eq!(find(&buf, 7, "heals 9"), Some(x));
-    assert_eq!(find(&buf, 7, "(resist)"), Some(rx));
-    // The strikes a row lower: the counter on row 10, its skull after
-    // its damage.
+    let rx = at.x + 2 + RIGHT;
+    // The counter on row 9, its skull after its damage.
     let images = &ctx().game.content.images;
     assert_eq!(
         buf.sprites(),
-        [kill_mark(images, rx + 2 + 7, 10, ink("text")).unwrap()]
+        [kill_mark(images, rx + 2 + 7, 9, ink("text")).unwrap()]
     );
 }
 

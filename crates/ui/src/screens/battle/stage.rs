@@ -6,7 +6,7 @@
 
 use crate::prelude::*;
 use trpg_content::{Battler, Light};
-use trpg_core::{Affinity, Faction, LeadProfile, Side, SideForecast, Strike};
+use trpg_core::{Faction, LeadProfile, Side, SideForecast, Strike};
 
 use self::motion::{Blow, Pose};
 use self::view::{FighterView, Numbers, StageView};
@@ -28,11 +28,10 @@ pub const SKINS: crate::screens::Skins<StageView> = crate::screens::Skins {
 
 /// What `strike` did to its target.
 fn blow(strike: &Strike) -> Blow {
-    match (strike.hit, strike.healed, strike.crit) {
-        (false, _, _) => Blow::Miss,
-        (true, true, _) => Blow::Heal,
-        (true, false, true) => Blow::Critical,
-        (true, false, false) => Blow::Hit,
+    match (strike.hit, strike.crit) {
+        (false, _) => Blow::Miss,
+        (true, true) => Blow::Critical,
+        (true, false) => Blow::Hit,
     }
 }
 
@@ -66,7 +65,6 @@ fn picture(ctx: &Ctx, lead: &LeadProfile, fighter: &Fighter) -> Option<Battler> 
 fn numbers(n: &SideForecast) -> Numbers {
     Numbers {
         damage: n.damage,
-        heals: n.affinity == Some(Affinity::Absorb),
         hit: n.hit,
         crit: n.crit,
     }
@@ -130,9 +128,7 @@ pub fn view_for(
         _ => None,
     };
     let result = match step.beat {
-        Beat::Result { bout: b, strike } | Beat::Gap { bout: b, strike } => {
-            bout.strikes.get(strike).map(|s| (s, pb.reacted(b, strike)))
-        }
+        Beat::Result { strike, .. } | Beat::Gap { strike, .. } => bout.strikes.get(strike),
         _ => None,
     };
     let fighter = |i: usize, f: &Fighter, pose: Pose| FighterView {
@@ -166,7 +162,7 @@ pub fn view_for(
         left: left(bout),
         melee: bout.melee(),
         striker,
-        result: result.map(|(s, r)| (1 - index(s.by), result_text(words, s, r))),
+        result: result.map(|s| (1 - index(s.by), result_text(words, s))),
         veil,
         bursts: bursts::bursts(ctx, pb, left(bout)),
     })

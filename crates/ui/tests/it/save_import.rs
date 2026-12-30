@@ -167,7 +167,7 @@ fn the_report_gives_each_save_its_verdict_and_import_writes_the_ready_one() {
             ("Slot 01", "Ready"),
             (
                 "Slot 02",
-                "From an incompatible version (save version 1, this game reads 2)"
+                "From an incompatible version (save version 1, this game reads 3)"
             ),
             ("Slot 03", "Can't be read"),
         ])

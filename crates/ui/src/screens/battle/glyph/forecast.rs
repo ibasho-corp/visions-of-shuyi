@@ -64,10 +64,7 @@ pub const UNDER_ROW: i32 = WEAPON_ROW + 1;
 /// the row under them, when there is none); the bar, hit and crit follow.
 pub const HP_ROW: i32 = UNDER_ROW;
 
-/// Row of the affinity marker (`(resist)`, `heals 9`), under the crit.
-pub const AFFINITY_ROW: i32 = HP_ROW + 4;
-
-/// Row of the line above the strikes.
+/// Row of the line above the strikes, a blank row under the crit.
 pub const RULE_ROW: i32 = HP_ROW + 5;
 
 /// Row of the first strike.
@@ -332,7 +329,7 @@ fn paint_skill(ctx: &Ctx, skill: &SkillLineView, buf: &mut GlyphBuffer) {
 
 /// One side's block at column `x`: name, weapon and its uses, the row
 /// under the weapon (an art's cost, `(broken)`), `HP 19 → 6` over its
-/// bar, hit, crit, affinity marker.
+/// bar, hit, crit.
 fn paint_side(
     ctx: &Ctx,
     view: &ForecastView,
@@ -366,10 +363,6 @@ fn paint_side(
         None => {}
     }
     let hp_row = HP_ROW + shift(view) + dy;
-    if let Some(marker) = &side.affinity {
-        let hi = c(UiColor::TextHighlight);
-        print_clipped(buf, (x, hp_row + 4), COLUMN_W, marker, hi);
-    }
     let hp = side.hp;
     print_clipped(buf, (x, hp_row), 2, &view.hp_name, dim);
     let (now, after) = (format!("{:>2}", hp.now), hp.after.to_string());

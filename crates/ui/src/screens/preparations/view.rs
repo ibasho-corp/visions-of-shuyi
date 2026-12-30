@@ -22,8 +22,6 @@ pub struct PreparationsView {
     pub on_tabs: bool,
     /// What the shown tab holds.
     pub body: PrepBody,
-    /// The lead's element, on the `Fight!` tab (1441).
-    pub element: Option<PrepElementView>,
     /// Why the last Confirm did nothing, until the next key.
     pub message: Option<String>,
     /// The "leave Preparations?" question, while it is open. It is shown
@@ -31,16 +29,6 @@ pub struct PreparationsView {
     pub leave_question: Option<AskView<bool>>,
     /// The help line: what the keys do here.
     pub help: StyledText,
-}
-
-/// The lead's element line: `Ellery's element  ‹ Fire ›`, lit while the
-/// cursor is on it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PrepElementView {
-    /// The line.
-    pub line: String,
-    /// Whether the cursor is on it.
-    pub focused: bool,
 }
 
 /// One tab.

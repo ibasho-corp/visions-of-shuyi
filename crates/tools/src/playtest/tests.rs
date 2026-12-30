@@ -705,13 +705,17 @@ fn play_refuses_an_unknown_battle_or_persona() {
 
 #[test]
 fn a_rate_under_its_floor_blocks_the_run() {
-    // Nobody wins the Quick Battle in two turns: under any floor.
+    // Normal can't win the Quick Battle in one turn: under any floor.
+    let one_turn = Options {
+        turn_cap: 1,
+        ..quick(Bot::Normal, 1)
+    };
     let floors = "floors: {\"casual\": 20}";
     assert!(targets().contains(floors));
     let targets = targets().replace(floors, "floors: {\"casual\": 20, \"normal\": 1}");
-    let record = play(&CONTENT, &personas(), &targets, &quick(Bot::Normal, 1)).unwrap();
+    let record = play(&CONTENT, &personas(), &targets, &one_turn).unwrap();
     assert!(record.report.blocked);
-    let unblocked = play_quick(&quick(Bot::Normal, 1));
+    let unblocked = play_quick(&one_turn);
     assert!(!unblocked.report.blocked);
 }
 
@@ -802,7 +806,8 @@ fn merged_parts_are_one_run() {
 
 #[test]
 fn a_blocked_merge_is_blocked() {
-    // Casual can't win the Quick Battle in one turn: under its floor.
+    // Casual doesn't win the Quick Battle in one turn with these seeds:
+    // under its floor.
     let part = |seed| {
         play_quick(&Options {
             seed,
@@ -810,7 +815,7 @@ fn a_blocked_merge_is_blocked() {
             ..quick(Bot::Casual, 1)
         })
     };
-    let (first, second) = (part(1), part(2));
+    let (first, second) = (part(2), part(3));
     assert!(first.report.blocked && second.report.blocked);
     assert!(merge(vec![first, second]).unwrap().report.blocked);
 }
@@ -1069,14 +1074,13 @@ fn play_sure(targets: &str, runs: u32, threads: usize) -> Record {
     play(&CONTENT, &personas(), targets, &options).unwrap()
 }
 
-/// 0528's kind of miss: an entrant far under its band (the baseline wins
-/// about a third of the Quick Battle's tries in two turns, against 80–100)
-/// stops at the first check,
-/// with the ✗ a full run gives, at any thread count; its tries are the
+/// 0528's kind of miss: an entrant far out of its band (the baseline wins
+/// nearly all of the Quick Battle's tries in two turns, against 0–20)
+/// stops at the first check, with the ✗ a full run gives, at any thread count; its tries are the
 /// full run's first ones.
 #[test]
 fn until_sure_stops_a_clear_miss_early_with_the_same_verdict() {
-    let targets = baseline_targets(80, 100);
+    let targets = baseline_targets(0, 20);
     let one = play_sure(&targets, 40, 1);
     let eight = play_sure(&targets, 40, 8);
     assert_eq!(one.report, eight.report);
@@ -1103,7 +1107,7 @@ fn until_sure_stops_a_clear_miss_early_with_the_same_verdict() {
 /// An entrant with no band, or whose share may be in it, plays every try.
 #[test]
 fn until_sure_plays_every_try_without_a_band_or_when_unsure() {
-    let unsure = play_sure(&baseline_targets(0, 40), 30, 4);
+    let unsure = play_sure(&baseline_targets(95, 100), 30, 4);
     assert_eq!(unsure.played[0].stopped, None);
     assert_eq!(unsure.report.entrants[0].tries.len(), 30);
     let no_band = play_sure(&targets(), 30, 4);

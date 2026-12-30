@@ -21,7 +21,7 @@ use crate::screens::clip;
 use shuyi_assets::font::CellWidths;
 use shuyi_assets::lang::text_width;
 use shuyi_ui::text::StyledText;
-use trpg_core::{Element, Phase};
+use trpg_core::Phase;
 
 use super::banner::BannerKind;
 use super::layer::LayerGuideView;
@@ -33,12 +33,10 @@ use super::view::{
     BannerView, BattleMenuView, BattleView, DialogView, MenuHeader, MenuPlace, MessageKind,
     NotesView, ObjectiveLine, PanelCellView, PanelPreviewView, PanelUnitView, PanelView,
 };
-use super::{PopupKind, objective, stage};
+use super::{objective, stage};
 use crate::color::{Rgb, UiColor};
 use crate::frames;
-use crate::glyph_buffer::{
-    BoxStyle, Cell, GlyphBuffer, GlyphStyle, Layer, PanelLook, Rect, Sprite,
-};
+use crate::glyph_buffer::{BoxStyle, Cell, GlyphBuffer, PanelLook, Rect};
 use crate::map_view::{MapOver, MapScene};
 use crate::screen::Ctx;
 use crate::screens::paint_debug_hint;
@@ -98,7 +96,6 @@ pub fn paint(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
     let over = MapOver {
         drifts: &view.drifts,
         touches: &view.touches,
-        reactions: &view.reactions,
         critters: &view.critters,
     };
     ctx.game
@@ -393,19 +390,11 @@ fn paint_header(
     frames::plate_behind(ctx, buf, Rect::new(at + 1, y, end - at - 1, 1));
 }
 
-/// The colour of a heal or burn number.
-pub const fn popup_color(kind: PopupKind) -> UiColor {
-    match kind {
-        PopupKind::Heal => UiColor::HpHigh,
-        PopupKind::Burn => UiColor::HpLow,
-    }
-}
-
-/// Paints the heal and burn numbers over the units they tell of: over
-/// where the map skin has their tiles, a row up.
+/// Paints the heal numbers over the units they tell of: over where the
+/// map skin has their tiles, a row up.
 fn paint_popups(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
     for p in &view.popups {
-        let fg = ctx.palette.get(popup_color(p.kind));
+        let fg = ctx.palette.get(UiColor::HpHigh);
         let Some(tile) = ctx.game.map_skin.tile_cells(&view.scene, MAP_VIEW, p.pos) else {
             continue;
         };
@@ -413,70 +402,7 @@ fn paint_popups(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
         let bg = ctx.palette.get(UiColor::Black);
         buf.print(tile.x, y, &p.text(), fg, bg);
     }
-    paint_reaction_names(ctx, view, buf);
 }
-
-/// How far a reaction's name rises over its unit while it shows, in
-/// console pixels. *Tunable.*
-pub const REACTION_RISE_PX: i32 = 8;
-
-/// Paints the name of each pair reaction playing on the map (1536,
-/// combat animations off) a row over its unit (or its tile, once it fell
-/// to it: 1548), rising
-/// [`REACTION_RISE_PX`] as it shows, bold, in the colour of the hit's
-/// element (its mark's, *the agent's starting rule*) on black, as the heal
-/// numbers are.
-fn paint_reaction_names(ctx: &Ctx, view: &BattleView, buf: &mut GlyphBuffer) {
-    let on_units = view.scene.units.iter();
-    let on_units = on_units.filter_map(|u| Some((u.pos, u.reaction.as_ref()?)));
-    let on_tiles = view.reactions.iter().map(|(pos, r)| (*pos, r));
-    for (pos, r) in on_units.chain(on_tiles) {
-        let Some(tile) = ctx.game.map_skin.tile_cells(&view.scene, MAP_VIEW, pos) else {
-            continue;
-        };
-        let ink = crate::map_view::states::mark_color(r.element);
-        let fg = ink.and_then(|name| ctx.palette.lookup(name));
-        let fg = fg.unwrap_or_else(|| ctx.palette.get(UiColor::TextHighlight));
-        let bg = ctx.palette.get(UiColor::Black);
-        let y = (tile.y - 1).max(MAP_VIEW.y);
-        let shown = r.ms.min(super::playback::reacted::REACTION_MS);
-        let rise = i32::try_from(shown).unwrap_or(0) * REACTION_RISE_PX
-            / i32::try_from(super::playback::reacted::REACTION_MS).unwrap_or(1);
-        let style = GlyphStyle::new(0, i8::try_from(-rise).unwrap_or(0), true);
-        // check-text: not a data name (the reaction's name, already in the player's language)
-        let cells = buf.print(tile.x, y, &r.name, fg, bg);
-        for x in tile.x..tile.x + i32::from(cells) {
-            buf.set_glyph_style(x, y, style);
-        }
-    }
-}
-
-/// The mark of a unit's own element in the cell `(x, y)`, beside its line
-/// in the side panel or the unit info (1537): while the windows wear
-/// pictures, the mark's first frame at half its size in the cell's
-/// middle; otherwise (or with no sheet) a square glyph in the mark's
-/// colour, as on the glyph look's map.
-pub fn paint_element_mark(ctx: &Ctx, buf: &mut GlyphBuffer, (x, y): (i32, i32), element: Element) {
-    let (cw, ch) = crate::map_view::grid::CELL_PX;
-    let sprite = frames::pictures(ctx)
-        .then(|| crate::map_view::sprite::units::own_element_mark(ctx, element))
-        .flatten();
-    if let Some((image, src)) = sprite {
-        let side = crate::map_view::sprite::units::ELEMENT_MARK_PX;
-        let dest = Rect::new(x * cw, y * ch + (ch - side) / 2, side, side);
-        buf.add_sprite(Sprite::new(image, src, dest, Layer::Over));
-        return;
-    }
-    let ink = crate::map_view::states::mark_color(element);
-    if let Some(fg) = ink.and_then(|name| ctx.palette.lookup(name)) {
-        let bg = buf.get(x, y).map_or(fg, |cell| cell.bg);
-        buf.set(x, y, Cell::new(ELEMENT_MARK_GLYPH, fg, bg));
-    }
-}
-
-/// The glyph of a unit's own element's mark in a window drawn with lines
-/// (1537).
-pub const ELEMENT_MARK_GLYPH: char = '■';
 
 /// Prints `text` in `fg` from `(x, y)` in at most `width` cells, keeping
 /// the cells' background. The glyph skins cut a long line hard, with no
@@ -587,25 +513,6 @@ fn paint_panel_unit(ctx: &Ctx, unit: &PanelUnitView, buf: &mut GlyphBuffer, dy: 
         &unit.faction_name,
         c(UiColor::TextDim),
     );
-    // Its element after the faction, on the same line (1441), its mark
-    // a cell after it, or right after it where only that fits (1537).
-    if let Some(element) = &unit.element {
-        let x = TEXT_X + buf.text_cells(&unit.faction_name) + 2;
-        let room = TEXT_W.saturating_sub(usize::try_from(x - TEXT_X).unwrap_or(TEXT_W));
-        // check-text: not a data name (the view's own, already in the player's language)
-        let line = format!("{} {}", element.label, element.name);
-        print_clipped(buf, (x, y + 3), room, &line, c(UiColor::Text));
-        let end = TEXT_X + i32::try_from(TEXT_W).unwrap_or(0);
-        let text_end = x + buf.text_cells(&line);
-        let at = if text_end + 1 < end {
-            text_end + 1
-        } else {
-            text_end
-        };
-        if at < end {
-            paint_element_mark(ctx, buf, (at, y + 3), element.element);
-        }
-    }
     // A blank row, the stats, a blank row, the weapon, the combat numbers.
     let below = paint_panel_cells(ctx, &unit.stats, buf, STATS_ROW + dy);
     let weapon_row = below + 1;

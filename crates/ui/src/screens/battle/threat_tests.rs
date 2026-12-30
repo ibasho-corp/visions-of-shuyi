@@ -56,7 +56,7 @@ fn the_enemies_that_could_attack_a_unit_on_a_tile_are_listed_by_their_tiles() {
     assert_eq!(threat_enemies(state, LORD, p(6, 5)), all);
     // The mage, where it stands: nobody.
     assert_eq!(
-        threat_enemies(state, UnitId(8), p(3, 6)),
+        threat_enemies(state, UnitId(7), p(3, 6)),
         [] as [trpg_core::Pos; 0]
     );
     // A unit the battle doesn't have: nothing, not a panic.
@@ -190,7 +190,7 @@ fn a_tile_only_an_art_reaches_is_in_the_danger_zone_the_arrows_and_the_shown_ran
 
 /// The Quick Battle (a test battle) at its start: the cursor on the lead
 /// (3, 5), the mage below it (3, 6), the knight at (4, 6), the archer at
-/// (2, 4), and four enemies.
+/// (2, 4), and three enemies.
 fn quick_screen(c: &Ctx) -> BattleScreen {
     BattleScreen::new(quick_battle(&c.game.content).unwrap_or_else(|e| panic!("{e}")))
 }
@@ -241,8 +241,8 @@ fn the_cursor_reaching_a_player_unit_runs_no_path_search() {
     assert_eq!(units, 4, "{counts:?}");
     assert!(counts.iter().all(|&(n, _)| n == 0), "{counts:?}");
     // Selecting the archer: its own moves, and its planner from the kept
-    // areas, which searches again only the enemies whose moves come next
-    // to it, never all four.
+    // areas, which searches again at most once for each of the three
+    // enemies.
     let counts = searches_per_step(&mut s, &mut c, &[Action::Confirm]);
     assert!((1..=4).contains(&counts[0].0), "{counts:?}");
 }

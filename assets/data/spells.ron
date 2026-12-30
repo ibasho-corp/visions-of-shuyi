@@ -11,55 +11,40 @@
 //
 // kind: Attack(might: n, hit: n, crit: n) or Heal(heal_power: n). An attack
 //   may add effective: [(tag, multiplier)] as weapons do (none in Chapter 1).
-// element: Fire | Ice | Water | Lightning | Wind | Oil | None (affinities, tile
-//   casts, and how a hit reacts with its target's tile: data/elements.ron).
+// look: Fire | Frost | Arcane, how it looks and sounds in a fight (its
+//   burst, its cast and crit sounds; no rule reads it). Arcane if left out.
 // range: (min, max) in tiles; 1 <= min <= max.
 // uses: uses per battle, refilled at every battle start; at least 1.
-// terrain_effect: Some((from: [terrain ids], to: terrain id, lasts: L)) if the
-//   spell can be cast on an empty tile of a `from` terrain, which becomes
-//   `to` (magic.md, "Terrain magic"). L is Permanent, or
-//   UntilCastersNextPhase(then: terrain id, damage: n): at the start of the
-//   caster's side's next phase a unit standing on the tile loses `damage` HP
-//   (never below 1; damage >= 0), then the tile becomes `then`. Terrain ids
-//   are terrain.ron's.
 // Ids are unique.
 (
     spells: [
         (
             id: "fire", name: "Fire", kind: Attack(might: 5, hit: 90, crit: 0),
-            element: Fire, range: (1, 2), uses: 10, terrain_effect: Some((
-                from: ["forest"], to: "burning",
-                lasts: UntilCastersNextPhase(then: "burnt", damage: 5),
-            )),
+            look: Fire, range: (1, 2), uses: 10,
         ),
         (
             id: "frost", name: "Frost", kind: Attack(might: 4, hit: 95, crit: 0),
-            element: Ice, range: (1, 2), uses: 10, terrain_effect: Some((
-                from: ["water", "sea"], to: "ice", lasts: Permanent,
-            )),
+            look: Frost, range: (1, 2), uses: 10,
         ),
         (
             id: "force", name: "Force", kind: Attack(might: 6, hit: 80, crit: 5),
-            element: None, range: (1, 2), uses: 8,
+            range: (1, 2), uses: 8,
         ),
         (
             id: "heal", name: "Heal", kind: Heal(heal_power: 10),
-            element: None, range: (1, 1), uses: 8,
+            range: (1, 1), uses: 8,
         ),
         (
             id: "mend", name: "Mend", kind: Heal(heal_power: 20),
-            element: None, range: (1, 1), uses: 4,
+            range: (1, 1), uses: 4,
         ),
         (
             id: "cinder_oath", name: "Cinder Oath", kind: Attack(might: 9, hit: 80, crit: 0),
-            element: Fire, range: (1, 1), uses: 3, no_counter: true, terrain_effect: Some((
-                from: ["forest"], to: "burning",
-                lasts: UntilCastersNextPhase(then: "burnt", damage: 5),
-            )),
+            look: Fire, range: (1, 1), uses: 3, no_counter: true,
         ),
         (
             id: "vigil_light", name: "Vigil Light", kind: Heal(heal_power: 6),
-            element: None, range: (1, 2), uses: 5,
+            range: (1, 2), uses: 5,
         ),
     ],
 )

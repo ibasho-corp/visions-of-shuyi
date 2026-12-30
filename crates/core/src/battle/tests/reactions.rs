@@ -160,7 +160,6 @@ fn riposte_strikes_first_when_attacked_not_when_attacking() {
         Reactions {
             defender_first: true,
             deflects: [false, false],
-            ..Reactions::default()
         }
     );
     assert_eq!(
@@ -370,21 +369,11 @@ fn an_attacked_unit_deflects_strikes_back_and_still_counters() {
     };
     assert_eq!(forecast.reactions.deflects, [false, true]);
     // The strike back doesn't use up the counter.
-    let planned: Vec<_> = crate::combat::if_all_hit(
-        forecast,
-        crate::combat::CombatHp {
-            current: 30,
-            max: 30,
-        },
-        crate::combat::CombatHp {
-            current: 30,
-            max: 30,
-        },
-    )
-    .strikes
-    .iter()
-    .map(|x| (x.by, x.reaction))
-    .collect();
+    let planned: Vec<_> = crate::combat::if_all_hit(forecast, 30, 30)
+        .strikes
+        .iter()
+        .map(|x| (x.by, x.reaction))
+        .collect();
     assert_eq!(
         planned,
         [
@@ -645,25 +634,6 @@ fn an_enemy_out_of_range_isnt_shot_and_the_stance_waits() {
     // The stance ends at the start of the user's next phase.
     let events = end(&mut s);
     assert!(events.contains(&expired(1, "overwatch")), "{events:?}");
-}
-
-#[test]
-fn steam_hides_an_enemy_from_overwatch_two_tiles_away() {
-    let (mut s, _) = on_watch(vec![sure(4, p(4, 1))]);
-    s.tables.terrain = Arc::new(TerrainTable {
-        elements: crate::element::tests::test_rules(),
-        ..(*s.tables.terrain).clone()
-    });
-    s.map.states.states.insert(
-        p(1, 1),
-        crate::element::TileState {
-            state: crate::element::StateId::new("steam"),
-            side: Phase::Player,
-            rounds_left: None,
-        },
-    );
-    let events = act(&mut s, 4, p(1, 1), UnitAction::Wait);
-    assert!(combats(&events).is_empty(), "{events:?}");
 }
 
 #[test]

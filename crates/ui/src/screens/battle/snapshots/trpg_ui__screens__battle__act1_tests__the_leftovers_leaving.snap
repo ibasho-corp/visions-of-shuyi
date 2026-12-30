@@ -26,7 +26,7 @@ expression: "h.snapshot_of(crate::screens::battle::layout::MAP_VIEW)"
                                                   ....······......Ar▓▓▓▓▓▓▓▓..                                                    
                                                   ..♣♣··....╦╦......▓▓░░╦╦▓▓..                                                    
                                                   ♣♣♣♣··MaKn........▓▓░░░░▓▓..                                                    
-                                                  ♣♣♠♠··........BrFr▓▓▓▓▐▌▓▓..                                                    
+                                                  ♣♣♠♠··........Br..▓▓▓▓▐▌▓▓..                                                    
                                                                                                                                   
                                                                                                                                   
                                                                                                                                   
@@ -70,7 +70,7 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddccccddjjddddddddddddddmmddaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddddjjjjjjddddddnnooooooooddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddffjjddddmmddddddooppmmooddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffjjnnnnddddddddooppppooddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffggjjddddddddqqqqoooorrooddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffggjjddddddddqqddoooorrooddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -115,7 +115,6 @@ over  529,350 14x2  hp_high
 over  449,382 14x2  hp_high
 over  513,398 14x2  #2d331a
 over  513,286 14x2  #26361a
-over  529,398 14x2  #2d331a
 over  527,304 3x1  cursor sort=300,0,0
 over  527,304 1x3  cursor sort=300,0,0
 over  541,304 3x1  cursor sort=300,0,0

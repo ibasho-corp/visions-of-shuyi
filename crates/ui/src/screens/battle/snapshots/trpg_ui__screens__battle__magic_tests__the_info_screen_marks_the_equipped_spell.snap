@@ -1,5 +1,5 @@
 ---
-source: crates/ui/src/screens/battle/turn_tests.rs
+source: crates/ui/src/screens/battle/magic_tests.rs
 expression: "snap(&render(&s, &c), &c, ABOVE_HELP_BAR)"
 ---
                                                                                                                                   ┌────────────────────────────┐
@@ -10,7 +10,7 @@ expression: "snap(&render(&s, &c), &c, ABOVE_HELP_BAR)"
                                                                                                                                   │ Test Mage                  │
                ╔══════════════════════════════════════════════════════════════════════════════════════════════════╗               │ Mage  Lv 1                 │
                ║ ┌────────────────┐         Test Mage                  Weapons                                    ║               │ HP 16/16   ██████████      │
-               ║ │                │         Mage  Lv 1                   --                                       ║               │ Player  Element Water ■    │
+               ║ │                │         Mage  Lv 1                   --                                       ║               │ Player                     │
                ║ │                │         EXP 0                                                                 ║               │                            │
                ║ │                │         HP 16/16   ██████████        --                                       ║               │ Str   1     Mag   6        │
                ║ │                │                                                                               ║               │ Dex   5     Spd   5        │
@@ -22,10 +22,10 @@ expression: "snap(&render(&s, &c), &c, ABOVE_HELP_BAR)"
                ║                            Def   1                      Res +4                                   ║               │ Crit  2     Avo  10        │
                ║  Mov 5  foot               Res   9                                                               ║               │ AS    5                    │
                ║                                                       Accessory                                  ║               │                            │
-               ║  Element Water ■                                        --                                       ║               │                            │
-               ║                            Skills                                                                ║               │                            │
-               ║  Weapon ranks              A Overcast         +1 use                                             ║               │                            │
-               ║  Sword    E follow-up ×6/5   Spell: +5 might          Spells                                     ║               │                            │
+               ║                                                         --                                       ║               │                            │
+               ║  Weapon ranks              Skills                                                                ║               │                            │
+               ║  Sword    E follow-up ×6/5 A Overcast         +1 use                                             ║               │                            │
+               ║                              Spell: +5 might          Spells                                     ║               │                            │
                ║                                                       E Fire                               10/10 ║               │                            │
                ║                                                         Frost                              10/10 ║               │                            │
                ║                                                         Heal                                 8/8 ║               │                            │
@@ -43,7 +43,7 @@ expression: "snap(&render(&s, &c), &c, ABOVE_HELP_BAR)"
                                                                                                                                   │                            │
                                                                                                                                   │                            │
                                                                                                                                   │                            │
-                                                                                                                                  │ Gold 3 000                 │
+                                                                                                                                  │ Gold 0                     │
                                                                                                                                   └────────────────────────────┘
 --- colours ---
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
@@ -54,7 +54,7 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabceeeeeeeeeccccccccccccccccccb
 aaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
 aaaaaaaaaaaaaaabcffffffffffffffffffccccccccceeeeeeeeeccccccccccccccccccdddddddccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccggggggggggccccccb
-aaaaaaaaaaaaaaabcfccccccccccccccccfccccccccccccccccccccccccccccccccccccccffcccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcffffffcccccccccccccccchccccb
+aaaaaaaaaaaaaaabcfccccccccccccccccfccccccccccccccccccccccccccccccccccccccffcccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcffffffcccccccccccccccccccccb
 aaaaaaaaaaaaaaabcfccccccccccccccccfcccccccccffffccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
 aaaaaaaaaaaaaaabcfccccccccccccccccfcccccccccfffccccccccggggggggggccccccccffcccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
 aaaaaaaaaaaaaaabcfccccccccccccccccfcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcfffcccccccccfffccccccccccccb
@@ -66,10 +66,10 @@ aaaaaaaaaaaaaaabcffffffffffffffffffccccccccccccccccccccccccccccccccccccccccccccc
 aaaaaaaaaaaaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccccccffffffcccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcffffccccccccfffccccccccccccb
 aaaaaaaaaaaaaaabccffffccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabcffcccccccccccccccccccccccccb
 aaaaaaaaaaaaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccccdddddddddccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaabccffffffffcccccchccccccccccccccccccccccccccccccccccccccccffcccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaabccccccccccccccccccccccccccccddddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaabccddddddddddddccccccccccccccdccccccccccccccccccffffffcccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
-aaaaaaaaaaaaaaabcccccccccccccffffffffffffffcccfffffffffffffffccccccccccddddddcccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccccccffcccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccddddddddddddccccccccccccccddddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabcccccccccccccffffffffffffffcdccccccccccccccccccffffffcccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
+aaaaaaaaaaaaaaabccccccccccccccccccccccccccccccfffffffffffffffccccccccccddddddcccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
 aaaaaaaaaaaaaaabcccccccccccccccccccccccccccccccccccccccccccccccccccccccdccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
 aaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
 aaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaaaaaaaaaaaaaabccccccccccccccccccccccccccccb
@@ -97,4 +97,3 @@ d = fg:text_highlight bg:panel_bg
 e = fg:player bg:panel_bg
 f = fg:text_dim bg:panel_bg
 g = fg:hp_high bg:panel_bg
-h = fg:water bg:panel_bg

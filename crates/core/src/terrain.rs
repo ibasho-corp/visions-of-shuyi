@@ -3,7 +3,7 @@
 
 use crate::prelude::*;
 
-use crate::element::ElementRules;
+use crate::keg::KegRules;
 
 /// Index of a movement type (`foot`, `mounted`, …) in [`TerrainTable`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -35,9 +35,8 @@ pub struct TerrainTable {
     pub movement_types: Vec<String>,
     /// Terrain rules; index = [`TerrainId`].
     pub terrains: Vec<TerrainRules>,
-    /// Element states on tiles and their reactions ([`crate::element`]);
-    /// empty when nothing reacts.
-    pub elements: ElementRules,
+    /// The numbers of the powder kegs placed on maps.
+    pub kegs: KegRules,
 }
 
 impl TerrainTable {
@@ -78,7 +77,7 @@ mod tests {
                 rules("Forest", vec![Some(2), Some(1)]),
                 rules("Sea", vec![None, Some(1)]),
             ],
-            elements: ElementRules::default(),
+            kegs: KegRules::default(),
         }
     }
 

@@ -4,17 +4,14 @@ use crate::prelude::*;
 use alloc::collections::BTreeMap;
 
 use serde::Deserialize;
-use trpg_core::{
-    ClassTable, EffectDuration, Element, SpellDef, SpellId, SpellKind, SpellTable, StatValue,
-    TerrainEffect, TerrainId,
-};
+use trpg_core::{ClassTable, SpellDef, SpellId, SpellKind, SpellTable};
 
 use crate::bundle;
 use crate::character::{CHARACTERS_PATH, CharacterTable};
 use crate::class::CLASSES_PATH;
 use crate::error::ContentError;
 use crate::ron_loader::parse_ron;
-use crate::terrain::{TerrainDisplayTable, line_of};
+use crate::terrain::line_of;
 
 /// Path of the spell file inside the asset bundle.
 pub const SPELLS_PATH: &str = "data/spells.ron";
@@ -31,34 +28,40 @@ struct RawSpell {
     id: String,
     name: String,
     kind: SpellKind,
-    element: Element,
+    #[serde(default)]
+    look: SpellLook,
     range: (u32, u32),
     uses: u8,
-    #[serde(default)]
-    terrain_effect: Option<RawTerrainEffect>,
     #[serde(default)]
     no_counter: bool,
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct RawTerrainEffect {
-    from: Vec<String>,
-    to: String,
-    lasts: RawLasts,
+/// How a spell looks and sounds in a fight: its burst, its cast and crit
+/// sounds. Look data only: no rule reads it (ADR-0038).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
+pub enum SpellLook {
+    /// Flames.
+    Fire,
+    /// Ice.
+    Frost,
+    /// Plain magic: a spell that names no look.
+    #[default]
+    Arcane,
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-enum RawLasts {
-    Permanent,
-    UntilCastersNextPhase { then: String, damage: StatValue },
+/// Each spell's [`SpellLook`], by id.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SpellLooks(pub BTreeMap<SpellId, SpellLook>);
+
+impl SpellLooks {
+    /// The look of `spell`: arcane if there is no such spell.
+    pub fn of(&self, spell: &SpellId) -> SpellLook {
+        self.0.get(spell).copied().unwrap_or_default()
+    }
 }
 
-/// Loads and validates the embedded spell file. Terrain effects name
-/// terrains of `terrain`; when it is `None` (the terrain file failed to
-/// load) they are dropped, to avoid a flood of follow-on errors.
-pub fn load(terrain: Option<&TerrainDisplayTable>) -> Result<SpellTable, Vec<ContentError>> {
+/// Loads and validates the embedded spell file.
+pub fn load() -> Result<SpellTable, Vec<ContentError>> {
     let display = bundle::display_path(SPELLS_PATH);
     let source = bundle::file(SPELLS_PATH).ok_or_else(|| {
         vec![ContentError::new(
@@ -66,16 +69,27 @@ pub fn load(terrain: Option<&TerrainDisplayTable>) -> Result<SpellTable, Vec<Con
             "file not found in asset bundle",
         )]
     })?;
-    from_source(&display, &source, terrain)
+    from_source(&display, &source)
 }
 
-/// Parses and validates spell `source`, attributing errors to `file`, with
-/// terrain ids from `terrain` (see [`load`]). Reports every problem found.
-pub fn from_source(
-    file: &str,
-    source: &str,
-    terrain: Option<&TerrainDisplayTable>,
-) -> Result<SpellTable, Vec<ContentError>> {
+/// The embedded spells' looks; none if the file is missing or doesn't
+/// parse, which [`load`] reports.
+pub fn load_looks() -> SpellLooks {
+    let display = bundle::display_path(SPELLS_PATH);
+    let source = bundle::file(SPELLS_PATH);
+    source.map_or_default(|s| looks(&display, &s))
+}
+
+/// The looks of spell `source` (see [`load_looks`]).
+pub fn looks(file: &str, source: &str) -> SpellLooks {
+    let raw = parse_ron::<RawFile>(file, source).ok();
+    let spells = raw.into_iter().flat_map(|r| r.spells);
+    SpellLooks(spells.map(|s| (SpellId(s.id), s.look)).collect())
+}
+
+/// Parses and validates spell `source`, attributing errors to `file`.
+/// Reports every problem found.
+pub fn from_source(file: &str, source: &str) -> Result<SpellTable, Vec<ContentError>> {
     let raw: RawFile = parse_ron(file, source).map_err(|e| vec![e])?;
     let mut errors = Vec::new();
     let mut spells = BTreeMap::new();
@@ -114,24 +128,14 @@ pub fn from_source(
                 }
             }
         }
-        let terrain_effect = match (s.terrain_effect, terrain) {
-            (Some(raw), Some(table)) => {
-                let (effect, problems) = resolve_effect(raw, table);
-                errors.extend(problems.into_iter().map(|p| at(format!("{what}: {p}"))));
-                effect
-            }
-            _ => None,
-        };
         let id = SpellId(s.id.clone());
         let def = SpellDef {
             id: id.clone(),
             name: s.name,
             kind: s.kind,
-            element: s.element,
             min_range,
             max_range,
             uses: s.uses,
-            terrain_effect,
             no_counter: s.no_counter,
         };
         if spells.insert(id, def).is_some() {
@@ -143,41 +147,6 @@ pub fn from_source(
     } else {
         Err(errors)
     }
-}
-
-/// The terrain effect `raw` with its terrain ids looked up in `table`, and
-/// what is wrong with it (then the effect is `None`).
-fn resolve_effect(
-    raw: RawTerrainEffect,
-    table: &TerrainDisplayTable,
-) -> (Option<TerrainEffect>, Vec<String>) {
-    let mut problems = Vec::new();
-    let mut id = |name: &str| {
-        let found = table.id_of(name);
-        if found.is_none() {
-            problems.push(format!("unknown terrain \"{name}\""));
-        }
-        found.unwrap_or(TerrainId(0))
-    };
-    let from: Vec<TerrainId> = raw.from.iter().map(|t| id(t)).collect();
-    let to = id(&raw.to);
-    let lasts = match raw.lasts {
-        RawLasts::Permanent => EffectDuration::Permanent,
-        RawLasts::UntilCastersNextPhase { then, damage } => EffectDuration::UntilCastersNextPhase {
-            then: id(&then),
-            damage,
-        },
-    };
-    if from.is_empty() {
-        problems.push("terrain_effect.from is empty".into());
-    }
-    if let EffectDuration::UntilCastersNextPhase { damage, .. } = lasts
-        && damage < 0
-    {
-        problems.push("terrain_effect damage can't be negative".into());
-    }
-    let effect = TerrainEffect { from, to, lasts };
-    (problems.is_empty().then_some(effect), problems)
 }
 
 /// Checks that every class spell and personal spell names a spell in
@@ -221,24 +190,12 @@ pub fn check_references(
 #[cfg(test)]
 mod tests {
     use trpg_core::testing;
-    use trpg_core::{CharacterDef, CharacterId, ClassDef, ClassId, UnitTag};
+    use trpg_core::{CharacterDef, CharacterId, ClassDef, ClassId, StatValue, UnitTag};
 
     use super::*;
 
-    fn terrain() -> TerrainDisplayTable {
-        crate::terrain::TerrainDef::load(None)
-            .unwrap_or_default()
-            .display
-    }
-
-    fn tid(id: &str) -> TerrainId {
-        terrain()
-            .id_of(id)
-            .unwrap_or_else(|| panic!("no terrain {id}"))
-    }
-
     fn spells() -> SpellTable {
-        let t = load(Some(&terrain()));
+        let t = load();
         assert!(t.is_ok(), "{t:?}");
         t.unwrap_or_default()
     }
@@ -247,14 +204,7 @@ mod tests {
         spells().get(&SpellId::new(id)).cloned()
     }
 
-    fn attack(
-        id: &str,
-        name: &str,
-        element: Element,
-        [might, hit, crit]: [StatValue; 3],
-        uses: u8,
-        effect: Option<TerrainEffect>,
-    ) -> SpellDef {
+    fn attack(id: &str, name: &str, [might, hit, crit]: [StatValue; 3], uses: u8) -> SpellDef {
         SpellDef {
             name: name.into(),
             kind: SpellKind::Attack {
@@ -263,10 +213,8 @@ mod tests {
                 crit,
                 effective: vec![],
             },
-            element,
             max_range: 2,
             uses,
-            terrain_effect: effect,
             ..testing::spell(id)
         }
     }
@@ -287,27 +235,12 @@ mod tests {
         if crate::bundle::skip_without_the_game() {
             return;
         }
-        let burns_forest = TerrainEffect {
-            from: vec![tid("forest")],
-            to: tid("burning"),
-            lasts: EffectDuration::UntilCastersNextPhase {
-                then: tid("burnt"),
-                damage: 5,
-            },
-        };
         // The heretic's reaches only the next tile and can't be countered;
         // the keeper's reaches 2.
         let cinder_oath = SpellDef {
             max_range: 1,
             no_counter: true,
-            ..attack(
-                "cinder_oath",
-                "Cinder Oath",
-                Element::Fire,
-                [9, 80, 0],
-                3,
-                Some(burns_forest),
-            )
+            ..attack("cinder_oath", "Cinder Oath", [9, 80, 0], 3)
         };
         let vigil_light = SpellDef {
             max_range: 2,
@@ -316,46 +249,9 @@ mod tests {
         let design = [
             cinder_oath,
             vigil_light,
-            attack(
-                "fire",
-                "Fire",
-                Element::Fire,
-                [5, 90, 0],
-                10,
-                Some(TerrainEffect {
-                    from: vec![tid("forest")],
-                    to: tid("burning"),
-                    lasts: EffectDuration::UntilCastersNextPhase {
-                        then: tid("burnt"),
-                        damage: 5,
-                    },
-                }),
-            ),
-            attack(
-                "frost",
-                "Frost",
-                Element::Ice,
-                [4, 95, 0],
-                10,
-                Some(TerrainEffect {
-                    from: vec![tid("water"), tid("sea")],
-                    to: tid("ice"),
-                    lasts: EffectDuration::Permanent,
-                }),
-            ),
-            attack("force", "Force", Element::None, [6, 80, 5], 8, None),
-            // The new vows (1441, `magic.md`, *The new vows*).
-            attack("tide", "Tide", Element::Water, [3, 100, 0], 10, None),
-            attack(
-                "thunder",
-                "Thunder",
-                Element::Lightning,
-                [6, 75, 10],
-                8,
-                None,
-            ),
-            attack("gust", "Gust", Element::Wind, [3, 90, 0], 8, None),
-            attack("slick", "Slick", Element::Oil, [2, 95, 0], 8, None),
+            attack("fire", "Fire", [5, 90, 0], 10),
+            attack("frost", "Frost", [4, 95, 0], 10),
+            attack("force", "Force", [6, 80, 5], 8),
             heal("heal", "Heal", 10, 8),
             heal("mend", "Mend", 20, 4),
         ];
@@ -366,7 +262,7 @@ mod tests {
     }
 
     fn check(src: &str) -> Vec<String> {
-        match from_source("s.ron", src, Some(&terrain())) {
+        match from_source("s.ron", src) {
             Ok(_) => vec![],
             Err(e) => e.iter().map(ToString::to_string).collect(),
         }
@@ -376,11 +272,11 @@ mod tests {
         format!("(spells: [\n(\n{fields}\n),\n])")
     }
 
-    const OK: &str = "id: \"x\", name: \"X\", kind: Attack(might: 1, hit: 2, crit: 3, effective: [(Flying, 2)]), element: Ice, range: (1, 2), uses: 3";
+    const OK: &str = "id: \"x\", name: \"X\", kind: Attack(might: 1, hit: 2, crit: 3, effective: [(Flying, 2)]), look: Frost, range: (1, 2), uses: 3";
 
     #[test]
     fn parses_every_field() {
-        let t = from_source("s.ron", &one(OK), Some(&terrain())).unwrap_or_default();
+        let t = from_source("s.ron", &one(OK)).unwrap_or_default();
         assert_eq!(
             t.get(&SpellId::new("x")),
             Some(&SpellDef {
@@ -391,7 +287,6 @@ mod tests {
                     crit: 3,
                     effective: vec![(UnitTag::Flying, 2)],
                 },
-                element: Element::Ice,
                 max_range: 2,
                 uses: 3,
                 ..testing::spell("x")
@@ -399,10 +294,31 @@ mod tests {
         );
     }
 
+    /// Fire and Cinder Oath show and sound as fire, Frost as frost; a spell
+    /// that names no look, or isn't there, is arcane.
+    #[test]
+    fn each_spell_has_its_look() {
+        let looks = load_looks();
+        for (id, look) in [
+            ("fire", SpellLook::Fire),
+            ("cinder_oath", SpellLook::Fire),
+            ("frost", SpellLook::Frost),
+            ("force", SpellLook::Arcane),
+            ("no_such_spell", SpellLook::Arcane),
+        ] {
+            assert_eq!(looks.of(&SpellId::new(id)), look, "{id}");
+        }
+        let x = SpellId::new("x");
+        assert_eq!(super::looks("s.ron", &one(OK)).of(&x), SpellLook::Frost);
+        assert_eq!(super::looks("s.ron", "("), SpellLooks::default());
+        let odd = check(&one(&OK.replace("Frost", "Mud")));
+        assert!(odd[0].contains("Mud"), "{odd:?}");
+    }
+
     #[test]
     fn no_counter_parses_and_defaults_to_false() {
         let no_counter = |fields: &str| {
-            from_source("s.ron", &one(fields), Some(&terrain()))
+            from_source("s.ron", &one(fields))
                 .ok()
                 .and_then(|t| t.get(&SpellId::new("x")).map(|s| s.no_counter))
         };
@@ -436,7 +352,7 @@ mod tests {
                 "spell \"x\": might, hit and crit can't be negative",
             );
         }
-        let heal = "id: \"x\", name: \"X\", kind: Heal(heal_power: 0), element: None, range: (1, 1), uses: 1";
+        let heal = "id: \"x\", name: \"X\", kind: Heal(heal_power: 0), range: (1, 1), uses: 1";
         bad(heal, "spell \"x\": heal_power must be at least 1");
         bad(&with("id: \"x\"", "id: \"\""), "a spell id is empty");
         assert_eq!(
@@ -455,58 +371,6 @@ mod tests {
                 .replace("hit: 2", "hit: 0")
                 .replace("crit: 3", "crit: 0"))),
             [] as [std::string::String; 0]
-        );
-    }
-
-    #[test]
-    fn terrain_effects() {
-        let with = |effect: &str| one(&format!("{OK}, terrain_effect: Some({effect})"));
-        let burn = "(from: [\"forest\", \"plain\"], to: \"burning\", lasts: UntilCastersNextPhase(then: \"burnt\", damage: 5))";
-        let t = from_source("s.ron", &with(burn), Some(&terrain())).unwrap_or_default();
-        assert_eq!(
-            t.get(&SpellId::new("x"))
-                .and_then(|s| s.terrain_effect.clone()),
-            Some(TerrainEffect {
-                from: vec![tid("forest"), tid("plain")],
-                to: tid("burning"),
-                lasts: EffectDuration::UntilCastersNextPhase {
-                    then: tid("burnt"),
-                    damage: 5,
-                },
-            })
-        );
-        // No damage at all is fine.
-        let harmless = burn.replace("damage: 5", "damage: 0");
-        assert_eq!(check(&with(&harmless)), [] as [std::string::String; 0]);
-        // Dropped without a terrain table (the terrain file failed).
-        let t = from_source("s.ron", &with(burn), None).unwrap_or_default();
-        assert_eq!(
-            t.get(&SpellId::new("x"))
-                .map(|s| s.terrain_effect.is_none()),
-            Some(true)
-        );
-        let bad = |effect: &str, msgs: &[&str]| {
-            let want: Vec<String> = msgs
-                .iter()
-                .map(|m| format!("s.ron:3: spell \"x\": {m}"))
-                .collect();
-            assert_eq!(check(&with(effect)), want, "{effect}");
-        };
-        bad(
-            "(from: [\"lava\"], to: \"ice\", lasts: Permanent)",
-            &["unknown terrain \"lava\""],
-        );
-        bad(
-            "(from: [\"sea\"], to: \"slush\", lasts: UntilCastersNextPhase(then: \"mud\", damage: 5))",
-            &["unknown terrain \"slush\"", "unknown terrain \"mud\""],
-        );
-        bad(
-            "(from: [\"sea\"], to: \"ice\", lasts: UntilCastersNextPhase(then: \"sea\", damage: -1))",
-            &["terrain_effect damage can't be negative"],
-        );
-        bad(
-            "(from: [], to: \"ice\", lasts: Permanent)",
-            &["terrain_effect.from is empty"],
         );
     }
 

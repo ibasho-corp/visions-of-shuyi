@@ -2,9 +2,9 @@
 source: crates/ui/src/screens/battle/glyph/tests.rs
 expression: "rows.join(\"\\n\")"
 ---
-┌────────────────────────┐
-│                        │
-│ RT held                │
-│ X Characters' elements │
-│                        │
-└────────────────────────┘
+┌───────────────────┐
+│                   │
+│ RT held           │
+│ X Auto-end on/off │
+│                   │
+└───────────────────┘

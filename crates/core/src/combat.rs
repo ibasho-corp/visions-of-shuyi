@@ -3,25 +3,24 @@
 //! Sources: `docs/design/stats-and-combat.md` (formulas, 2RN hit rolls,
 //! strike counts and order), `docs/design/weapons-and-items.md` (weapon-type
 //! traits, effectiveness, attack speed, broken weapons; no weapon triangle)
-//! and `docs/design/magic.md` (attack spells, elemental affinities).
+//! and `docs/design/magic.md` (attack spells).
 //!
 //! # Rules
 //!
 //! For a side `A` striking `B` (both sides use the same formulas):
 //!
 //! ```text
-//! eff_mult   = largest multiplier among A's effective tags that B has, and
-//!              the Weak affinity multiplier (magic only); else 1
+//! eff_mult   = largest multiplier among A's effective tags that B has; else 1
 //! might      = broken ? weapon.might / 2 : weapon.might
 //! power      = (Physical ? A.Str : A.Mag) + might * eff_mult
 //! mitigation = (Physical ? B.Def : B.Res) + terrain_B.defense
 //! damage     = max(0, power - mitigation)
-//!              → Resist: / 2   → Axe: max(damage, 5)
+//!              → Axe: max(damage, 5)
 //! follow-up  = Sword ? damage * 6 / 5 : damage          (strikes 2..N)
 //! crit dmg   = that strike's damage * 3
 //! avoid_B    = B.Spd * 2 + terrain_B.avoid + (B wields a gauntlet ? 15 : 0)
 //! hit        = clamp(weapon.hit - (broken ? 20 : 0) + A.Dex * 2 - avoid_B, 0, 100)
-//! crit       = clamp(weapon.crit + A.Dex / 2 - B.Dex / 4, 0, 100)   (Absorb: 0)
+//! crit       = clamp(weapon.crit + A.Dex / 2 - B.Dex / 4, 0, 100)
 //! burden     = max(0, weapon.weight + armour.weight - A.Str / 5)
 //! AS         = A.Spd + rank_speed[rank] - burden
 //! strikes    = 1 + number of steps k that AS_A - AS_B reaches, where
@@ -29,12 +28,8 @@
 //!              gap = [4, 14, 24], share = [25, 75, 150]
 //! ```
 //!
-//! A flying `B` gets no terrain Def or Avoid. Physical attacks ignore
-//! affinities. A strike of `B`'s own innate element ([`CombatantInput::element`],
-//! ticket 1441), physical or magical, counts as `Resist`, unless `B`'s class
-//! absorbs it (a magical strike): the stronger applies, never both. An
-//! Absorb hit heals `B` by `damage` (never above max HP). All
-//! the numbers (`2`, `5`, `6/5`, `15`, the thresholds…) are fields of
+//! A flying `B` gets no terrain Def or Avoid. All the numbers (`2`, `5`,
+//! `6/5`, `15`, the thresholds…) are fields of
 //! [`CombatRules`]; its [`Default`] holds the design values.
 //!
 //! Strike order: attacker, defender (if it can counter), then the faster
@@ -92,8 +87,6 @@ use crate::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::class::{UnitTag, UnitTags};
-use crate::element::HitBoost;
-use crate::magic::{Affinity, Element};
 use crate::rng::RandomSource;
 use crate::stats::{StatValue, Stats};
 use crate::terrain::TerrainRules;
@@ -171,8 +164,6 @@ pub struct WeaponStats {
     pub effective: Vec<(UnitTag, u8)>,
     /// At 0 durability: might halved, −20 hit. Never true for spells.
     pub broken: bool,
-    /// The spell's element; `None` for weapons.
-    pub element: Element,
 }
 
 impl WeaponStats {
@@ -228,10 +219,6 @@ pub struct CombatRules {
     pub broken_might_divisor: StatValue,
     /// Broken weapon hit penalty (20).
     pub broken_hit_penalty: StatValue,
-    /// Weak affinity might multiplier (3).
-    pub weak_multiplier: u8,
-    /// Resist affinity damage divisor (2).
-    pub resist_divisor: StatValue,
 }
 
 impl Default for CombatRules {
@@ -254,8 +241,6 @@ impl Default for CombatRules {
             bow_effective: (UnitTag::Flying, 3),
             broken_might_divisor: 2,
             broken_hit_penalty: 20,
-            weak_multiplier: 3,
-            resist_divisor: 2,
         }
     }
 }
@@ -375,11 +360,6 @@ pub struct CombatantInput<'a> {
     pub stats: Stats,
     /// Class tags, for effectiveness and the flier terrain rule.
     pub tags: UnitTags,
-    /// Elemental affinities.
-    pub affinities: Vec<(Element, Affinity)>,
-    /// The unit's own innate element: a strike of it does half
-    /// ([`Affinity::Resist`]) unless an affinity absorbs it.
-    pub element: Option<Element>,
     /// The equipped weapon or attack spell; `None` = can't attack or counter.
     pub weapon: Option<WeaponStats>,
     /// Rank in the equipped weapon's kind (ignored for spells).
@@ -393,29 +373,6 @@ pub struct CombatantInput<'a> {
 }
 
 impl CombatantInput<'_> {
-    /// How this side takes a strike of `weapon`: its class affinity for a
-    /// magical element; its own element counts as `Resist`, and `Absorb`
-    /// beats it (1441).
-    pub fn affinity_to(&self, weapon: &WeaponStats) -> Option<Affinity> {
-        let element = weapon.element;
-        if element == Element::None {
-            return None;
-        }
-        let class = match weapon.damage_type {
-            DamageType::Magical => self
-                .affinities
-                .iter()
-                .find(|(e, _)| *e == element)
-                .map(|&(_, aff)| aff),
-            DamageType::Physical => None,
-        };
-        if self.element == Some(element) && class != Some(Affinity::Absorb) {
-            Some(Affinity::Resist)
-        } else {
-            class
-        }
-    }
-
     /// Attack speed: `Spd + rank_speed - burden`.
     pub fn attack_speed(&self, rules: &CombatRules) -> StatValue {
         let (weight, rank_bonus) = match &self.weapon {
@@ -535,7 +492,7 @@ pub struct OneSided {
 /// One side's numbers in the forecast.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct SideForecast {
-    /// First-strike damage (for Absorb: HP healed per hit).
+    /// First-strike damage.
     pub damage: StatValue,
     /// Damage of strikes 2..N (differs from `damage` only for swords).
     pub followup_damage: StatValue,
@@ -547,12 +504,10 @@ pub struct SideForecast {
     pub strikes: u8,
     /// What each hit adds to the next one (Cascade); 0 without it.
     pub cascade: StatValue,
-    /// Whether an effectiveness multiplier (tag or Weak) applies.
+    /// Whether an effectiveness multiplier applies.
     pub effective: bool,
     /// Whether the weapon is broken.
     pub broken: bool,
-    /// The target's affinity to this attack's element, if any applies.
-    pub affinity: Option<Affinity>,
 }
 
 impl SideForecast {
@@ -593,15 +548,6 @@ pub struct Reactions {
     /// `[attacker, defender]`: the first strike at that side that would hit
     /// misses, and it strikes back at once (Deflect).
     pub deflects: [bool; 2],
-    /// `[attacker, defender]`: what a pair reaction with the other side's
-    /// mark does to the damage of that side's first hit that lands
-    /// (`magic.md`, *An element left on a unit*: melt ×1.5, ignite +5).
-    #[serde(skip_serializing_if = "no_boosts")]
-    pub boosts: [Option<HitBoost>; 2],
-}
-
-fn no_boosts(boosts: &[Option<HitBoost>; 2]) -> bool {
-    boosts.iter().all(Option::is_none)
 }
 
 /// How a strike came about, if a stance made it differ from the usual.
@@ -650,24 +596,12 @@ impl Forecast {
         }
     }
 
-    /// The damage of the attacker's strikes if every one hits (no crit),
-    /// its first hit's pair reaction included.
+    /// The damage of the attacker's strikes if every one hits (no crit).
     pub fn attacker_all_hit(&self) -> StatValue {
-        let first = self.boosted(Side::Attacker, self.attacker.damage);
         self.after_first_hit.map_or_else(
-            || self.attacker.all_hit() - self.attacker.damage + first,
-            |a| a.attacker.all_hit() - a.attacker.damage + first,
+            || self.attacker.all_hit(),
+            |a| a.attacker.all_hit() - a.attacker.damage + self.attacker.damage,
         )
-    }
-
-    /// `damage`, a hit of `by` that is its first to land, with its pair
-    /// reaction's boost ([`Reactions::boosts`]).
-    pub fn boosted(&self, by: Side, damage: StatValue) -> StatValue {
-        let i = match by {
-            Side::Attacker => 0,
-            Side::Defender => 1,
-        };
-        self.reactions.boosts[i].map_or(damage, |b| b.apply(damage))
     }
 }
 
@@ -706,9 +640,8 @@ fn side(
     diff: StatValue,
 ) -> Option<SideForecast> {
     let weapon = a.weapon.as_ref()?;
-    let affinity = b.affinity_to(weapon);
 
-    let tag_mult = weapon
+    let eff_mult = weapon
         .effective
         .iter()
         .copied()
@@ -718,9 +651,9 @@ fn side(
         })
         .filter(|&(tag, _)| b.tags.has(tag))
         .map(|(_, mult)| mult)
-        .max();
-    let weak_mult = (affinity == Some(Affinity::Weak)).then_some(rules.weak_multiplier);
-    let eff_mult = tag_mult.max(weak_mult).unwrap_or(1).max(1);
+        .max()
+        .unwrap_or(1)
+        .max(1);
 
     let might = a.might(rules)?;
     let mitigation = match weapon.damage_type {
@@ -736,9 +669,6 @@ fn side(
     let pierced = mitigation_stat - a.mods.pierce.clamp(0, mitigation_stat.max(0));
     let mitigation = pierced + b.terrain_defense(a.mods.ignore_terrain);
     let mut damage = (power - mitigation).max(0);
-    if affinity == Some(Affinity::Resist) {
-        damage /= rules.resist_divisor;
-    }
     if let WeaponTrait::AxeMinDamage(min) = weapon.trait_ {
         damage = damage.max(min);
     }
@@ -750,13 +680,8 @@ fn side(
     };
 
     let hit = a.own_hit(rules)? + b.mods.hit_taken - b.avoid(rules, a.mods.ignore_terrain);
-    let crit = if affinity == Some(Affinity::Absorb) {
-        0
-    } else {
-        let crit =
-            a.own_crit(rules)? - b.stats.dex / rules.crit_avoid_dex_divisor + b.mods.crit_taken;
-        if a.mods.double_crit { crit * 2 } else { crit }
-    };
+    let crit = a.own_crit(rules)? - b.stats.dex / rules.crit_avoid_dex_divisor + b.mods.crit_taken;
+    let crit = if a.mods.double_crit { crit * 2 } else { crit };
     let strikes = if a.mods.single_strike {
         1
     } else {
@@ -775,7 +700,6 @@ fn side(
         cascade: a.mods.cascade,
         effective: eff_mult > 1,
         broken: weapon.broken,
-        affinity,
     })
 }
 
@@ -792,15 +716,6 @@ pub enum Side {
     Defender,
 }
 
-/// A unit's current and max HP going into combat.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub struct CombatHp {
-    /// Current HP.
-    pub current: StatValue,
-    /// Max HP (caps Absorb healing).
-    pub max: StatValue,
-}
-
 /// One strike of a resolved combat.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Strike {
@@ -810,11 +725,8 @@ pub struct Strike {
     pub hit: bool,
     /// Whether it crit (only on a hit).
     pub crit: bool,
-    /// The strike's damage (crit included) if it hit, else 0. For an
-    /// Absorb strike, the healing before the max-HP cap.
+    /// The strike's damage (crit included) if it hit, else 0.
     pub damage: StatValue,
-    /// Whether it healed the target (Absorb) instead of hurting it.
-    pub healed: bool,
     /// A Deflect's miss or strike back, if it is one.
     #[serde(default)]
     pub reaction: Option<StrikeReaction>,
@@ -894,35 +806,24 @@ pub(crate) fn base_damage(numbers: &SideForecast, nth: u8, hits: u8) -> StatValu
     base + numbers.cascade * StatValue::from(hits)
 }
 
-/// `target` after taking (or, for Absorb, being healed by) `damage`.
-pub(crate) fn take(target: &mut CombatHp, damage: StatValue, healed: bool) {
-    target.current = if healed {
-        (target.current + damage).min(target.max)
-    } else {
-        (target.current - damage).max(0)
-    };
-}
-
 /// Plays out `forecast` with `rng`: strikes in [`strike_order`], stopping
 /// when a unit reaches 0 HP, with a Deflect's miss and strike back (the
 /// module docs).
 pub fn resolve(
     rules: &CombatRules,
     forecast: &Forecast,
-    attacker: CombatHp,
-    defender: CombatHp,
+    attacker: StatValue,
+    defender: StatValue,
     rng: &mut impl RandomSource,
 ) -> CombatOutcome {
     let order = strike_order(forecast);
     let mut hp = [attacker, defender];
     let mut struck = [0u8; 2];
     let mut landed = [0u8; 2];
-    // Whether each side's pair reaction boost is spent (its first hit).
-    let mut reacted = [false; 2];
     let mut deflects = forecast.reactions.deflects;
     let mut strikes = Vec::with_capacity(order.len());
     for by in order {
-        if hp[0].current <= 0 || hp[1].current <= 0 {
+        if hp[0] <= 0 || hp[1] <= 0 {
             break;
         }
         // A defender disarmed by the first hit has no counters left.
@@ -931,7 +832,6 @@ pub fn resolve(
         };
         struck[me] += 1;
         let base = base_damage(&numbers, struck[me], landed[me]);
-        let healed = numbers.affinity == Some(Affinity::Absorb);
         let hit = roll_hit(rng, numbers.hit);
         if hit && deflects[target] {
             deflects[target] = false;
@@ -940,9 +840,8 @@ pub fn resolve(
                 hit: false,
                 crit: false,
                 damage: 0,
-                healed,
                 reaction: Some(StrikeReaction::Deflected),
-                target_hp_after: hp[target].current,
+                target_hp_after: hp[target],
             });
             strikes.extend(strike_back(
                 rules,
@@ -950,12 +849,10 @@ pub fn resolve(
                 me,
                 landed[0] > 0,
                 &mut hp,
-                &mut reacted,
                 rng,
             ));
             continue;
         }
-        let base = boost_once(forecast, by, base, hit && !healed, &mut reacted[me]);
         landed[me] += u8::from(hit);
         let crit = hit && rng.roll_percent() < numbers.crit;
         let damage = match (hit, crit) {
@@ -963,52 +860,31 @@ pub fn resolve(
             (true, false) => base,
             (true, true) => base * rules.crit_multiplier,
         };
-        let t = &mut hp[target];
-        take(t, damage, healed);
+        hp[target] = (hp[target] - damage).max(0);
         strikes.push(Strike {
             by,
             hit,
             crit,
             damage,
-            healed,
             reaction: None,
-            target_hp_after: t.current,
+            target_hp_after: hp[target],
         });
     }
     CombatOutcome {
         strikes,
-        attacker_hp: hp[0].current,
-        defender_hp: hp[1].current,
+        attacker_hp: hp[0],
+        defender_hp: hp[1],
     }
-}
-
-/// `damage` of a hit by `by`, boosted by its pair reaction
-/// ([`Reactions::boosts`]) if it `lands` and the boost isn't `spent` yet,
-/// which it then is.
-fn boost_once(
-    forecast: &Forecast,
-    by: Side,
-    damage: StatValue,
-    lands: bool,
-    spent: &mut bool,
-) -> StatValue {
-    if !lands || *spent {
-        return damage;
-    }
-    *spent = true;
-    forecast.boosted(by, damage)
 }
 
 /// The strike back of the side that deflected a strike by side `me`
-/// (`hp` and whether each side's reaction boost is spent, `reacted`, are
-/// `[attacker, defender]`), if it has numbers in `forecast`.
+/// (`hp` is `[attacker, defender]`), if it has numbers in `forecast`.
 fn strike_back(
     rules: &CombatRules,
     forecast: &Forecast,
     me: usize,
     attacker_has_hit: bool,
-    hp: &mut [CombatHp; 2],
-    reacted: &mut [bool; 2],
+    hp: &mut [StatValue; 2],
     rng: &mut impl RandomSource,
 ) -> Option<Strike> {
     let by = if me == 0 {
@@ -1017,31 +893,21 @@ fn strike_back(
         Side::Attacker
     };
     let numbers = forecast.numbers(by, attacker_has_hit)?;
-    let healed = numbers.affinity == Some(Affinity::Absorb);
     let hit = roll_hit(rng, numbers.hit);
-    let base = boost_once(
-        forecast,
-        by,
-        numbers.damage,
-        hit && !healed,
-        &mut reacted[1 - me],
-    );
     let crit = hit && rng.roll_percent() < numbers.crit;
     let damage = match (hit, crit) {
         (false, _) => 0,
-        (true, false) => base,
-        (true, true) => base * rules.crit_multiplier,
+        (true, false) => numbers.damage,
+        (true, true) => numbers.damage * rules.crit_multiplier,
     };
-    let t = &mut hp[me];
-    take(t, damage, healed);
+    hp[me] = (hp[me] - damage).max(0);
     Some(Strike {
         by,
         hit,
         crit,
         damage,
-        healed,
         reaction: Some(StrikeReaction::StrikeBack),
-        target_hp_after: t.current,
+        target_hp_after: hp[me],
     })
 }
 
@@ -1050,10 +916,8 @@ fn strike_back(
 pub struct PlannedStrike {
     /// Who strikes.
     pub by: Side,
-    /// Its damage if it hits without a crit (for Absorb: the healing).
+    /// Its damage if it hits without a crit.
     pub damage: StatValue,
-    /// Whether it heals the target (Absorb) instead of hurting it.
-    pub healed: bool,
     /// A Deflect's miss (it changes no HP) or strike back, if it is one.
     #[serde(default)]
     pub reaction: Option<StrikeReaction>,
@@ -1067,7 +931,7 @@ pub struct PlannedStrike {
 impl PlannedStrike {
     /// Whether this strike makes its target fall, if every strike hits.
     pub fn kills(&self) -> bool {
-        !self.after_a_fall && !self.healed && self.target_hp_after <= 0
+        !self.after_a_fall && self.target_hp_after <= 0
     }
 }
 
@@ -1087,11 +951,10 @@ pub struct StrikePlan {
 /// `forecast` played out as if every strike hit and none crit: the same
 /// order, damage and HP rules as [`resolve`], so a Deflect still turns the
 /// first strike at its side into a miss and a strike back.
-pub fn if_all_hit(forecast: &Forecast, attacker: CombatHp, defender: CombatHp) -> StrikePlan {
+pub fn if_all_hit(forecast: &Forecast, attacker: StatValue, defender: StatValue) -> StrikePlan {
     let mut hp = [attacker, defender];
     let mut struck = [0u8; 2];
     let mut landed = [0u8; 2];
-    let mut reacted = [false; 2];
     let mut deflects = forecast.reactions.deflects;
     let mut strikes = Vec::new();
     for by in strike_order(forecast) {
@@ -1100,16 +963,14 @@ pub fn if_all_hit(forecast: &Forecast, attacker: CombatHp, defender: CombatHp) -
         };
         struck[me] = struck[me].saturating_add(1);
         let damage = base_damage(&numbers, struck[me], landed[me]);
-        let healed = numbers.affinity == Some(Affinity::Absorb);
-        let after_a_fall = hp[0].current <= 0 || hp[1].current <= 0;
+        let after_a_fall = hp[0] <= 0 || hp[1] <= 0;
         if !after_a_fall && deflects[target] {
             deflects[target] = false;
             strikes.push(PlannedStrike {
                 by,
                 damage: 0,
-                healed,
                 reaction: Some(StrikeReaction::Deflected),
-                target_hp_after: hp[target].current,
+                target_hp_after: hp[target],
                 after_a_fall,
             });
             let back = if me == 0 {
@@ -1118,44 +979,33 @@ pub fn if_all_hit(forecast: &Forecast, attacker: CombatHp, defender: CombatHp) -
                 Side::Attacker
             };
             if let Some(numbers) = forecast.numbers(back, landed[0] > 0) {
-                let healed = numbers.affinity == Some(Affinity::Absorb);
-                let damage = boost_once(
-                    forecast,
-                    back,
-                    numbers.damage,
-                    !healed,
-                    &mut reacted[1 - me],
-                );
-                take(&mut hp[me], damage, healed);
+                hp[me] = (hp[me] - numbers.damage).max(0);
                 strikes.push(PlannedStrike {
                     by: back,
-                    damage,
-                    healed,
+                    damage: numbers.damage,
                     reaction: Some(StrikeReaction::StrikeBack),
-                    target_hp_after: hp[me].current,
+                    target_hp_after: hp[me],
                     after_a_fall,
                 });
             }
             continue;
         }
-        let damage = boost_once(forecast, by, damage, !healed, &mut reacted[me]);
         landed[me] = landed[me].saturating_add(1);
         if !after_a_fall {
-            take(&mut hp[target], damage, healed);
+            hp[target] = (hp[target] - damage).max(0);
         }
         strikes.push(PlannedStrike {
             by,
             damage,
-            healed,
             reaction: None,
-            target_hp_after: hp[target].current,
+            target_hp_after: hp[target],
             after_a_fall,
         });
     }
     StrikePlan {
         strikes,
-        attacker_hp: hp[0].current,
-        defender_hp: hp[1].current,
+        attacker_hp: hp[0],
+        defender_hp: hp[1],
     }
 }
 

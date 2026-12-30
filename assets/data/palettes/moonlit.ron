@@ -88,11 +88,10 @@
     "fort": "#d0a058",
     "fort_bg": "#1a1810",
 
-    // Terrain magic
+    // Fire and burnt ground
     "fire": "#ff7838",
     "fire_bg": "#341008",
     "ash": "#4a4c54",
     "ash_bg": "#0c0c10",
-    "ice": "#b0d8f0",
     "ice_bg": "#14283a",
 }

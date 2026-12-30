@@ -5,9 +5,9 @@ use alloc::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 use trpg_core::{
-    Affinity, ArmourWeight, ClassDef, ClassId, ClassPoints, ClassTable, Element, GrowthValue,
-    Growths, MovementTypeId, SkillId, SpellId, StatKind, StatValue, Stats, Tier, UnitTag, UnitTags,
-    WeaponKind, WeaponProficiency, WeaponRank,
+    ArmourWeight, ClassDef, ClassId, ClassPoints, ClassTable, GrowthValue, Growths, MovementTypeId,
+    SkillId, SpellId, StatKind, StatValue, Stats, Tier, UnitTag, UnitTags, WeaponKind,
+    WeaponProficiency, WeaponRank,
 };
 
 use crate::bundle;
@@ -26,7 +26,7 @@ pub const MAX_WEAPON_SLOTS: u8 = 3;
 pub const MOUNTED: &str = "mounted";
 
 /// The movement type of a rider on foot.
-const ON_FOOT: &str = "foot";
+pub(crate) const ON_FOOT: &str = "foot";
 
 /// The movement type of an `Armored` rider on foot.
 const ARMORED_ON_FOOT: &str = "armored";
@@ -65,8 +65,6 @@ struct RawClass {
     growths: [GrowthValue; 7],
     #[serde(default)]
     spells: Vec<(u8, String)>,
-    #[serde(default)]
-    affinities: Vec<(Element, Affinity)>,
     #[serde(default)]
     active: Option<String>,
     #[serde(default)]
@@ -192,15 +190,6 @@ impl Validator<'_> {
             }
         }
         let weapons = self.weapons(&c.id, &what, &c.weapons);
-        let mut elements = BTreeSet::new();
-        for &(element, _) in &c.affinities {
-            if !elements.insert(element) {
-                self.err(
-                    &c.id,
-                    format!("{what}: more than one affinity for {element:?}"),
-                );
-            }
-        }
         ClassDef {
             id: ClassId(c.id.clone()),
             name: c.name.clone(),
@@ -224,7 +213,6 @@ impl Validator<'_> {
                 .iter()
                 .map(|(level, s)| (*level, SpellId(s.clone())))
                 .collect(),
-            affinities: c.affinities.clone(),
         }
     }
 
@@ -467,7 +455,7 @@ impl Validator<'_> {
 #[cfg(test)]
 mod tests {
     use trpg_core::testing;
-    use trpg_core::{Affinity, ArmourWeight, UnitTag, WeaponKind, WeaponRank};
+    use trpg_core::{ArmourWeight, UnitTag, WeaponKind, WeaponRank};
 
     use super::*;
 
@@ -528,7 +516,7 @@ mod tests {
     #[test]
     fn valid_file_loads() {
         let extra = "tags: [Mounted, Armored], active: Some(\"keen\"), passives: [\"p1\", \"p2\"], \
-                     spells: [(1, \"fire\"), (5, \"frost\")], affinities: [(Fire, Absorb), (Ice, Weak)], \
+                     spells: [(1, \"fire\"), (5, \"frost\")], \
                      enemy_only: false, lord_only: false";
         let mut classes = tree(extra);
         classes[0] = classes[0].replace(
@@ -572,10 +560,6 @@ mod tests {
             active: Some(SkillId("keen".into())),
             passives: vec![SkillId("p1".into()), SkillId("p2".into())],
             spells: vec![(1, SpellId("fire".into())), (5, SpellId("frost".into()))],
-            affinities: vec![
-                (Element::Fire, Affinity::Absorb),
-                (Element::Ice, Affinity::Weak),
-            ],
             ..testing::class("a")
         };
         assert_eq!(a, Some(&expected));
@@ -589,7 +573,6 @@ mod tests {
         let a = t.get(&ClassId("a".into()));
         assert!(a.is_some_and(|a| a.tags == UnitTags::default()
             && a.spells.is_empty()
-            && a.affinities.is_empty()
             && a.active.is_none()
             && a.passives.is_empty()
             && !a.enemy_only
@@ -732,17 +715,6 @@ mod tests {
     }
 
     #[test]
-    fn one_affinity_per_element() {
-        let src = file(&tree(
-            "affinities: [(Fire, Weak), (Ice, Weak), (Fire, Resist)]",
-        ));
-        assert_eq!(
-            errors(&src),
-            ["c.ron:10: class \"a\": more than one affinity for Fire"]
-        );
-    }
-
-    #[test]
     fn promotion_rules() {
         let classes = vec![
             class("a", 1, &["b", "missing", "c", "e", "l2"], ""),
@@ -872,14 +844,14 @@ mod tests {
             "[3, 2]",
             "[10, 17, 25]",
             &[
-                class("a", 1, &["zz"], "affinities: [(Ice, Weak), (Ice, Weak)]"),
+                class("a", 1, &["zz"], ""),
                 class("b", 2, &[], "").replacen("weapon_slots: 3", "weapon_slots: 9", 1),
                 class("c", 3, &[], ""),
             ],
         );
-        // zz unknown, Ice twice, 9 slots, min_gains decreasing and too short,
+        // zz unknown, 9 slots, min_gains decreasing and too short,
         // b and c unreachable.
-        assert_eq!(errors(&src).len(), 7);
+        assert_eq!(errors(&src).len(), 6);
     }
 
     #[test]
@@ -902,8 +874,6 @@ mod tests {
                 "cleric",
                 "exile",
                 "brigand",
-                "fire_elemental",
-                "frost_elemental",
             ],
         ),
         (
@@ -977,9 +947,7 @@ mod tests {
             t.get(&ClassId(id.into()))
                 .map(|c| (c.enemy_only, c.lord_only))
         };
-        for id in ["brigand", "fire_elemental", "frost_elemental"] {
-            assert_eq!(flags(id), Some((true, false)), "{id}");
-        }
+        assert_eq!(flags("brigand"), Some((true, false)));
         for id in [
             "exile",
             "blade_heir",
@@ -1038,7 +1006,6 @@ mod tests {
                 Some(Plate),
                 "guard vanguard bulwark iron_rider colossus warchief bastion juggernaut",
             ),
-            (None, "fire_elemental frost_elemental"),
         ];
         let mut named = 0;
         for (max, ids) in expected {
@@ -1082,20 +1049,21 @@ mod tests {
             ..testing::class("iron_rider")
         };
         assert_eq!(t.get(&iron_rider.id), Some(&iron_rider));
-        let frost = ClassDef {
-            name: "Frost Elemental".into(),
-            base: Stats::from_growable([30, 0, 8, 4, 5, 8, 4], 4),
-            growths: Growths([80, 0, 50, 35, 30, 40, 40]),
-            enemy_only: true,
-            weapon_slots: 0,
-            spells: vec![(1, SpellId("frost".into()))],
-            affinities: vec![
-                (Element::Ice, Affinity::Absorb),
-                (Element::Fire, Affinity::Weak),
-            ],
-            ..testing::class("frost_elemental")
+        let mage = ClassDef {
+            name: "Mage".into(),
+            move_points: 5,
+            base: Stats::from_growable([16, 1, 6, 5, 5, 1, 5], 5),
+            growths: Growths([55, 15, 60, 45, 45, 15, 45]),
+            weapons: vec![sp(WeaponKind::Sword, WeaponRank::E, WeaponRank::D)],
+            max_armour: Some(ArmourWeight::Cloth),
+            weapon_slots: 3,
+            spells: vec![(1, SpellId("fire".into())), (5, SpellId("frost".into()))],
+            active: Some(SkillId("overcast".into())),
+            passives: vec![SkillId("black_magic_1".into())],
+            promotes_to: vec![ClassId("sorcerer".into()), ClassId("mystic".into())],
+            ..testing::class("mage")
         };
-        assert_eq!(t.get(&frost.id), Some(&frost));
+        assert_eq!(t.get(&mage.id), Some(&mage));
         let archmage = t.get(&ClassId("archmage".into()));
         assert_eq!(archmage.map(|c| c.weapon_slots), Some(0));
         let flier = t.get(&ClassId("flier".into()));

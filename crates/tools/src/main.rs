@@ -712,7 +712,8 @@ mod tests {
         assert_eq!(run("quick"), 0);
         assert!(history.join("quick-baseline-classic.jsonl").is_file());
         assert_eq!(run("no_such_battle"), 1);
-        // Casual can't win the Quick Battle in one turn: blocked.
+        // Casual doesn't win the Quick Battle in one turn with seed 2:
+        // blocked.
         let blocked = [
             "playtest",
             "quick",
@@ -720,6 +721,8 @@ mod tests {
             "casual",
             "--runs",
             "1",
+            "--seed",
+            "2",
             "--turn-cap",
             "1",
             "--history",

@@ -136,8 +136,7 @@ fn the_arrows_follow_the_proposed_tile_and_stay_until_the_forecast() {
     h.keys("Up");
     h.keys("Right");
     assert_eq!(threat(&h), Some(arrows(p(4, 5), &[p(7, 4)])));
-    // Further in, the other brigand and the raider reach him too. The
-    // frost elemental at (8, 7) never moves: its spell doesn't reach.
+    // Further in, the other brigand and the raider reach him too.
     let all = [p(8, 2), p(7, 4), p(7, 1)];
     h.keys("Right Right Right");
     assert_eq!(h.path().last(), Some(&p(7, 5)));

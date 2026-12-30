@@ -56,12 +56,12 @@ fn levels(battle: &TunedBattle) -> Vec<Level> {
 fn the_enemy_numbers_come_in_order_unnamed_enemies_only() {
     let (_, knobs) = battle("quick");
     let names: Vec<&str> = knobs.iter().map(|k| k.name()).collect();
-    // quick: three generic enemies and a stationary elemental, all
-    // unnamed; three templates, so every one has a class knob.
+    // quick: three generic enemies, all unnamed; two templates, so every
+    // one has a class knob.
     let at = ["Brigand at 8,2", "Brigand at 7,4", "Raider at 7,1"];
     assert_eq!(names[0], "unnamed enemies' level");
     assert_eq!(names[1..4], at.map(|a| format!("{a}: level"))[..]);
-    assert_eq!(names.len(), 1 + 4 * 4);
+    assert_eq!(names.len(), 1 + 3 * 4);
     assert_eq!(knobs[0].stride(), 4);
     assert_eq!(knobs[0].range(), -10..=10);
     assert_eq!(knobs[1].range(), -5..=5);
@@ -119,10 +119,7 @@ fn the_level_knobs_move_levels_within_the_cap() {
 
     let one = knob(&knobs, "Brigand at 7,4: level");
     let up = one.apply(&quick, 2).unwrap_or_else(|| panic!("no apply"));
-    assert_eq!(
-        levels(&up),
-        [before[0], before[1] + 2, before[2], before[3]]
-    );
+    assert_eq!(levels(&up), [before[0], before[1] + 2, before[2]]);
     assert_eq!(one.describe(2), "Brigand at 7,4 +2 levels");
 }
 
@@ -133,7 +130,7 @@ fn the_count_knob_removes_or_copies_until_no_tile_is_free() {
     let fewer = count
         .apply(&quick, -1)
         .unwrap_or_else(|| panic!("no apply"));
-    assert_eq!(fewer.text.foes.len(), 3);
+    assert_eq!(fewer.text.foes.len(), 2);
     assert!(
         !fewer
             .text
@@ -167,13 +164,13 @@ fn the_count_knob_removes_or_copies_until_no_tile_is_free() {
 fn the_class_knob_picks_among_the_battle_s_templates() {
     let (quick, knobs) = battle("quick");
     let class = knob(&knobs, "Brigand at 8,2: class");
-    // test_brigand is the first of three templates.
-    assert_eq!(class.range(), 0..=2);
+    // test_brigand is the first of two templates.
+    assert_eq!(class.range(), 0..=1);
     let raider = class.apply(&quick, 1).unwrap_or_else(|| panic!("no apply"));
     assert_eq!(raider.text.foes[0].template.as_deref(), Some("test_raider"));
     assert_eq!(levels(&raider)[0], levels(&quick)[0]);
     assert_eq!(class.describe(1), "Brigand at 8,2 → Raider");
-    assert!(class.apply(&quick, 3).is_none());
+    assert!(class.apply(&quick, 2).is_none());
     assert!(class.apply(&quick, -1).is_none());
 }
 
@@ -351,11 +348,11 @@ fn removing_the_only_enemy_or_one_already_gone_doesn_t_apply() {
 }
 
 #[test]
-fn a_class_knob_steps_both_ways_from_the_enemy_s_own_template() {
+fn a_class_knob_steps_from_the_enemy_s_own_template() {
     let (quick, knobs) = battle("quick");
-    // test_raider is the second of quick's three templates.
+    // test_raider is the second of quick's two templates.
     let class = knob(&knobs, "Raider at 7,1: class");
-    assert_eq!(class.range(), -1..=1);
+    assert_eq!(class.range(), -1..=0);
     let brigand = class
         .apply(&quick, -1)
         .unwrap_or_else(|| panic!("no apply"));

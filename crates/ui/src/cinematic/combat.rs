@@ -45,7 +45,8 @@ impl Duel {
             .filter(|e| SceneCue::of(e).is_none())
             .collect();
         let (before, fallen) = (&fight.before, fight.after.fallen());
-        let attacks = event_sounds::combat_attacks(&events, before, &fight.after);
+        let looks = &ctx.game.content.spell_looks;
+        let attacks = event_sounds::combat_attacks(&events, before, (&fight.after, looks));
         let playback = Playback::new(ctx.words(), &events, before, fallen, TIMINGS)?
             .with_sounds(&attacks, event_sounds::heals(&events));
         let ground = playback

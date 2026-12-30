@@ -32,7 +32,7 @@ fn terrain() -> TerrainTable {
         heal_percent: 0,
     };
     TerrainTable {
-        elements: crate::element::ElementRules::default(),
+        kegs: crate::keg::KegRules::default(),
         movement_types: CLASSES.iter().map(|&c| c.to_owned()).collect(),
         terrains: vec![
             rules("Plain", [Some(1); 4]),
@@ -66,7 +66,6 @@ fn classes() -> ClassTable {
 
 fn unit(id: u32, class: &str, faction: Faction, pos: Pos, mov: StatValue) -> Unit {
     Unit {
-        element: None,
         id: UnitId(id),
         character: None,
         name: format!("u{id}"),
@@ -91,7 +90,6 @@ fn unit(id: u32, class: &str, faction: Faction, pos: Pos, mov: StatValue) -> Uni
         spells: crate::spell::SpellState::default(),
         learned_skills: std::collections::BTreeSet::new(),
         effects: Vec::new(),
-        mark: None,
         skill_uses: crate::skill::SkillUses::default(),
         defeat: crate::Defeat::Falls,
         talent: None,

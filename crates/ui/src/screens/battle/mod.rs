@@ -76,7 +76,7 @@ pub mod walk;
 
 use crate::prelude::*;
 use alloc::collections::VecDeque;
-use trpg_content::{Content, DoneWhen, MapLook, Present, TipTrigger, battle_campaign};
+use trpg_content::{Content, DoneWhen, MapLook, Present, SpellLooks, TipTrigger, battle_campaign};
 
 use trpg_core::lead::DEFAULT_NAME;
 use trpg_core::{
@@ -114,7 +114,7 @@ use crate::audio::{MenuSound, SoundId};
 use crate::frames;
 use crate::glyph_buffer::GlyphBuffer;
 use crate::input::Action;
-use crate::map_view::scene::{keg, states};
+use crate::map_view::scene::keg;
 use crate::map_view::sprite::drift::Drift;
 use crate::map_view::{CursorView, MapScene, MapSkin, Place, UnitView, range};
 use crate::screen::{
@@ -122,7 +122,7 @@ use crate::screen::{
 };
 use crate::screens::Skins;
 use crate::screens::game_over::{GameOverChoice, GameOverScreen};
-use crate::settings::{HELD_SPEED, MapZoom, OwnElements};
+use crate::settings::{HELD_SPEED, MapZoom};
 use crate::tips::TipView;
 use crate::widgets::Ask;
 use crate::widgets::help::{
@@ -134,7 +134,7 @@ use shuyi_ui::grid::MapEdges;
 use shuyi_ui::grid::scene::RangesShown;
 use shuyi_ui::text::{StyledText, ToArg};
 
-pub use self::effects::{HealPopup, PopupKind, TERRAIN_FLASH_S, TerrainFlash};
+pub use self::effects::{HealPopup, TERRAIN_FLASH_S, TerrainFlash};
 pub use self::threat::{danger_tiles, threat_enemies};
 
 /// The battle screen's skins (ADR-0083): the PC's glyph look, the
@@ -152,8 +152,7 @@ pub const QUICK_BATTLE: &str = "quick";
 /// screen plays through the game flow) at its start, with its own
 /// characters in Classic: `test_small.map` with the placeholder characters
 /// (a caster among them, unit 8) against generic enemies (rout), one
-/// brigand close enough to fight on turn 1, a Frost Elemental holding its
-/// tile, and a trigger of each kind about a rogue who arrives on turn 2.
+/// brigand close enough to fight on turn 1, and a trigger of each kind about a rogue who arrives on turn 2.
 /// Its pack holds [`QUICK_PACK_POTIONS`] Potions from its stock, as if
 /// packed on the Preparations screen the title's Quick Battle opens first.
 /// Fails with a message if the content lacks it.
@@ -360,6 +359,9 @@ pub struct BattleScreen {
     /// frames names things in (a combat's fighters, a level up's skills).
     /// English until the first frame.
     language: Language,
+    /// The spells' looks as of the last frame: what a spell cast between
+    /// frames sounds like. All arcane until the first frame.
+    looks: SpellLooks,
 }
 
 /// The attack forecast `mode` shows, if any.
@@ -436,6 +438,7 @@ impl BattleScreen {
             look: MapLook::default(),
             place_name: None,
             language: Language::default(),
+            looks: SpellLooks::default(),
         }
     }
 
@@ -1002,8 +1005,7 @@ impl BattleScreen {
         let tiles = &self.state.map().tiles;
         let size = (i32::from(tiles.width()), i32::from(tiles.height()));
         let mut scene = terrain_scene(&self.state, Pos::new(0, 0), size);
-        // A scene shows people, not their marks (1537).
-        self.add_units(&mut scene, self.notes_t, OwnElements::Off);
+        self.add_units(&mut scene, self.notes_t);
         Place {
             tiles: tiles.clone(),
             look: self.look.clone(),
@@ -1124,6 +1126,10 @@ impl BattleScreen {
                 .is(&ctx.game.content.lang, ctx.effective_lang())
         {
             self.language = ctx.language();
+        }
+        let looks = &ctx.game.content.spell_looks;
+        if self.looks != *looks {
+            self.looks.clone_from(looks);
         }
         self.auto_end = ctx.settings().game.auto_end_turn;
         self.show_fights = ctx.settings().game.combat_animations;
@@ -1288,9 +1294,10 @@ impl BattleScreen {
             let words = self.language.words();
             let banner = art_list::playback_banner(&self.state, words, &events, &before);
             let playback = playback.map(|p| p.with_banner(banner));
-            let cues = event_sounds::event_cues(&events, walked, playback.is_some(), &self.state);
+            let battle = (&self.state, &self.looks);
+            let cues = event_sounds::event_cues(&events, walked, playback.is_some(), battle);
             self.effects.cues.extend(cues);
-            let attacks = event_sounds::combat_attacks(&events, &before, &self.state);
+            let attacks = event_sounds::combat_attacks(&events, &before, battle);
             playback.map(|p| p.with_sounds(&attacks, event_sounds::heals(&events)))
         });
         self.mode = match playback {
@@ -1299,7 +1306,6 @@ impl BattleScreen {
                     // Combat animations are off: the fight isn't played,
                     // its blows pop on the map (1334).
                     self.effects.blows_landed(&p.landed());
-                    self.effects.reactions_landed(&p.reactions_landed());
                     p.skip();
                 }
                 Mode::Combat(Box::new(p))
@@ -1374,10 +1380,6 @@ impl BattleScreen {
                 }
                 if Some(u.id) == attacker {
                     u.acted = false;
-                }
-                // A mark a reaction uses up shows until its hit (1536).
-                if let Some(mark) = pb.mark_until_hit(u.id) {
-                    u.mark = Some(mark);
                 }
                 let fade = pb.fade(u.id).unwrap_or(0.0);
                 (u, fade)
@@ -1805,7 +1807,6 @@ impl BattleScreen {
             },
             Mode::ItemTarget(_) | Mode::SkillTarget(_) => "battle.help.use_target",
             Mode::TalkTarget(_) => "battle.help.talk_target",
-            Mode::KickTarget(_) => "battle.help.kick_target",
             Mode::Targeting(t) => return (Self::help_targeting(ctx, t), None),
             Mode::Combat(_) => "battle.help.combat",
             Mode::AiAction(_) => "battle.help.ai",
@@ -1941,10 +1942,9 @@ impl BattleScreen {
     }
 
     /// The toggles' hints at the left of the message row: the Zoom map
-    /// key and `zoom: 4×` (only under a map skin that can zoom), the
-    /// Danger zone key and `danger zone: OFF`, then the Characters'
-    /// elements key and `elements: ENEMIES` (1537, only while the device
-    /// in use has one), each key named from the active keymap.
+    /// key and `zoom: 4×` (only under a map skin that can zoom), then the
+    /// Danger zone key and `danger zone: OFF`, each key named from the
+    /// active keymap.
     fn danger_hint(&self, ctx: &Ctx) -> StyledText {
         let zoom = ctx.game.map_skin.zoom().map(|zoom| match zoom {
             MapZoom::X2 => "battle.status.zoom_x2",
@@ -1955,24 +1955,9 @@ impl BattleScreen {
         } else {
             "battle.status.danger_off"
         };
-        // Only where the device in use has a key or button for it (a pad's
-        // is the trigger layer's RT + X, 1538; a player may unbind it).
-        let own = match ctx.settings().game.own_elements {
-            OwnElements::Off => "battle.status.own_elements_off",
-            OwnElements::Enemies => "battle.status.own_elements_enemies",
-            OwnElements::All => "battle.status.own_elements_all",
-        };
-        let own = ctx
-            .keymap
-            .has_input(Action::OwnElements, ctx.device)
-            .then(|| {
-                // The trigger layer's button first (1538): `RT+X`.
-                let keys = layer::keys(ctx, Action::OwnElements);
-                text_with_keys(ctx, own, &[("keys", &keys)])
-            });
         let hints = zoom.into_iter().chain([danger]);
         let hints = hints.map(|key| ctx.text_styled(key, &[]));
-        join_hints(hints.chain(own))
+        join_hints(hints)
     }
 
     /// The Auto-end key and `auto-end: ON`, the key named from the active
@@ -2029,7 +2014,6 @@ impl BattleScreen {
         scene.clock_ms = clock_ms(ctx);
         scene.look.clone_from(&self.look);
         keg::lay(&mut scene, &self.state);
-        states::lay(&mut scene, self.state.map());
         for flash in &self.effects.flashes {
             if let Some(tile) = scene.tile_mut(flash.pos) {
                 tile.flashes.push(flash.strength());
@@ -2043,7 +2027,7 @@ impl BattleScreen {
             IdleMotion::On => self.notes_t,
             IdleMotion::Off => 0.0,
         };
-        self.add_units(&mut scene, notes_t, ctx.settings().game.own_elements);
+        self.add_units(&mut scene, notes_t);
         animate(&mut scene, self.mode.gait());
         scene.cursor = self.cursor_view(ctx).filter(|c| scene.contains(c.pos));
         if let Mode::Selected(sel) = &self.mode {
@@ -2080,8 +2064,7 @@ impl BattleScreen {
     /// area, where a unit may move after its attack, or the targets being
     /// chosen from. While a spell's target is picked (0410): the enemies it
     /// can hit as an attack range or the allies it can heal as a heal
-    /// range, and each tile it can change marked with the terrain it would
-    /// become (Nick: units and terrain must look different).
+    /// range.
     fn add_ranges(&self, scene: &mut MapScene) {
         let all = |set: &TileSet| -> Vec<Pos> { set.iter().collect() };
         // An escape map's exit or a Seize map's point, always, under
@@ -2115,7 +2098,7 @@ impl BattleScreen {
             Mode::CastTarget(t) => {
                 let units = t.targets().iter().filter_map(|target| match target {
                     CastTarget::Unit(id) => self.state.unit(*id).map(|u| u.pos),
-                    CastTarget::Tile(_) => None,
+                    CastTarget::Keg(_) => None,
                 });
                 let attack = self
                     .state
@@ -2124,23 +2107,6 @@ impl BattleScreen {
                     .is_some_and(trpg_core::SpellDef::is_attack);
                 let kind = if attack { range::ATTACK } else { range::HEAL };
                 scene.tint(units, kind);
-                for (pos, becomes) in t.tile_changes(&self.state) {
-                    if let Some(tile) = scene.tile_mut(pos) {
-                        tile.becomes = Some(becomes);
-                    }
-                }
-                // The tile under the cursor: what the cast would really
-                // leave, reactions too, its element state among it (1440).
-                for after in t.after() {
-                    if !scene.contains(after.pos) {
-                        continue;
-                    }
-                    states::show(scene, after.pos, after.state.as_ref().map(|s| s.0.as_str()));
-                    let now = self.state.map().tiles.get(after.pos).copied();
-                    if let Some(tile) = scene.tile_mut(after.pos) {
-                        tile.becomes = (now != Some(after.terrain)).then_some(after.terrain);
-                    }
-                }
             }
             Mode::SkillTarget(t) => {
                 let at = t.targets().iter().filter_map(|&id| self.state.unit(id));
@@ -2164,41 +2130,22 @@ impl BattleScreen {
     /// them. While the battle notes are up, the units they are about blink:
     /// they are highlighted in the on half of the blink, `notes_t` seconds
     /// after they came up.
-    /// Each unit's own element shows as `own` has it (1537).
-    fn add_units(&self, scene: &mut MapScene, notes_t: f32, own: OwnElements) {
+    fn add_units(&self, scene: &mut MapScene, notes_t: f32) {
         let sight = self.sight();
-        self.add_all_units(scene, notes_t, own);
+        self.add_all_units(scene, notes_t);
         scene
             .units
             .retain(|u| dark::shown(&sight, u.faction, u.pos));
     }
 
-    /// With combat animations off, a reaction plays on `view`'s unit on
-    /// the map with its blow's star, its mark showing until then (1536,
-    /// 1546).
-    fn react_on_map(&self, view: &mut UnitView) {
-        view.reaction = self.effects.reaction_on(view.id);
-        if let Some(mark) = self.effects.mark_until_hit(view.id) {
-            view.mark = Some(mark.element);
-        }
-    }
-
-    /// Whether unit `id` is on the map, standing or down: a reaction
-    /// plays on it there, and on its tile once it has fallen (1548).
-    fn on_map(&self, id: UnitId) -> bool {
-        let down = self.state.down().iter().any(|u| u.id == id);
-        down || self.state.unit(id).is_some()
-    }
-
     /// [`add_units`](Self::add_units), those in the dark among them.
-    fn add_all_units(&self, scene: &mut MapScene, notes_t: f32, own: OwnElements) {
+    fn add_all_units(&self, scene: &mut MapScene, notes_t: f32) {
         if !self.playing() {
             let blink = self.notes_shown() && notes::blink_on(notes_t);
             for unit in self.acting().units().iter().chain(self.state.down()) {
                 let noted = blink && notes::is_noted(self.state.battle_notes(), unit.id);
-                let mut view = UnitView::of(unit).at(self.drawn_pos(unit));
-                self.react_on_map(&mut view);
-                scene.push_unit(view.highlighted(noted).with_own_element(unit, own));
+                let view = UnitView::of(unit).at(self.drawn_pos(unit));
+                scene.push_unit(view.highlighted(noted));
             }
             for view in self.flight_views() {
                 scene.push_unit(view);
@@ -2206,9 +2153,7 @@ impl BattleScreen {
             return;
         }
         for (unit, fade) in self.shown_units() {
-            let mut view = UnitView::of(&unit).fading(fade);
-            self.react_on_map(&mut view);
-            scene.push_unit(view.with_own_element(&unit, own));
+            scene.push_unit(UnitView::of(&unit).fading(fade));
         }
         // An AI action shows the units as they were before it, the
         // leftovers among them.
@@ -2247,7 +2192,6 @@ impl BattleScreen {
             | Mode::SkillTarget(_)
             | Mode::ItemTarget(_)
             | Mode::TalkTarget(_)
-            | Mode::KickTarget(_)
             | Mode::AiAction(_)
             | Mode::MapMenu { .. } => {}
         }
@@ -2329,7 +2273,6 @@ impl BattleScreen {
             map: Some(self.state.map().tiles.clone()),
             drifts: battle.map_or_default(|b| Drift::of_battle(ctx, b)),
             touches: self.touches(ctx),
-            reactions: self.effects.reactions_on_tiles(|id| self.on_map(id)),
             critters: self.critters(ctx),
             help,
             debug_hint: super::debug_hint(ctx),
@@ -2537,12 +2480,11 @@ impl BattleScreen {
             .collect()
     }
 
-    /// Ages the heal and burn numbers and the terrain flashes
+    /// Ages the heal numbers and the terrain flashes
     /// ([`Effects::tick`]) and the message by `dt` seconds, dropping those
     /// whose time is up.
     fn tick_popups(&mut self, dt: f32) {
-        let banner = self.banner().is_some();
-        self.effects.tick(dt, banner);
+        self.effects.tick(dt);
         if let Some((_, left)) = &mut self.toast {
             *left -= dt;
             if *left <= 0.0 {
@@ -2726,12 +2668,6 @@ impl BattleScreen {
             if action == Action::ZoomMap {
                 self.toggle_zoom(ctx);
                 self.guide.notice_pressed(action, self.ai_phase());
-                continue;
-            }
-            // So is whose own element the map shows (1537).
-            if action == Action::OwnElements {
-                // If saving fails it still holds for this session.
-                let _ = ctx.change_settings(|s| s.game.own_elements = s.game.own_elements.next());
                 continue;
             }
             // The AI's phase: only Confirm (hold: faster) and Cancel (skip
@@ -3324,8 +3260,6 @@ mod keg_tests;
 mod magic_tests;
 #[cfg(test)]
 mod mount_tests;
-#[cfg(test)]
-mod reaction_tests;
 
 #[cfg(test)]
 mod progress_tests;

@@ -36,15 +36,7 @@ pub const FRAMES: (u32, u32) = (3, 4);
 pub const STANDING: (u32, u32) = (1, 0);
 /// The classes with a sheet: the Quick Battle's. Any other unit gets the
 /// fallback sheet.
-pub const CLASSES: [&str; 7] = [
-    "archer",
-    "brigand",
-    "exile",
-    "frost_elemental",
-    "guard",
-    "mage",
-    "raider",
-];
+pub const CLASSES: [&str; 6] = ["archer", "brigand", "exile", "guard", "mage", "raider"];
 /// The fallback sheet's name.
 pub const FALLBACK: &str = "fallback";
 /// The band across the head, by row: facing down, left, right, up (RGBA).
@@ -183,7 +175,7 @@ mod tests {
         expect.push("fallback");
         assert_eq!(names, expect);
         assert_eq!(sheets[0].1, ['A', 'r']);
-        assert_eq!(sheets[7].1, ['?', '?']);
+        assert_eq!(sheets[6].1, ['?', '?']);
         assert_eq!(
             sheet_path("guard"),
             "tilesets/test_units/guard.png".to_owned()
@@ -191,7 +183,7 @@ mod tests {
         // A class the game no longer has is left out.
         let mut src = sources();
         src.classes.retain(|(id, _)| id != "mage");
-        assert_eq!(super::sheets(&src).len(), 7);
+        assert_eq!(super::sheets(&src).len(), 6);
     }
 
     #[test]
@@ -289,7 +281,7 @@ mod tests {
         let summary = run(&root).unwrap();
         assert_eq!(
             summary,
-            "test-tileset: wrote assets-test/tilesets/test_units.ron and 8 sheets in assets-test/tilesets/test_units"
+            "test-tileset: wrote assets-test/tilesets/test_units.ron and 7 sheets in assets-test/tilesets/test_units"
         );
         let src = sources();
         let written = fs::read(root.join("assets-test/tilesets/test_units/mage.png")).unwrap();
