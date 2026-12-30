@@ -309,13 +309,12 @@ Lv 70.
   from Lv 8 took her to Lv 12 under the old formula and takes her to
   Lv 11 now.
 | Healed an ally with a spell | `24` |
-| Tile cast (fire/ice on terrain, `magic.md`) | `24` (same as a heal, as `magic.md` asked) |
 | Used an active skill that isn't a combat (e.g. a buff) | `20` |
 
 - `/` rounds toward zero, as in `stats-and-combat.md`.
 - One combat gives one award, no matter how many strikes it has. A kill
   replaces the damage award; the two are not added.
-- A heal or a tile cast is one award per cast.
+- A heal is one award per cast.
 - Counters give EXP in the same way, so a player unit that counters on the
   enemy's phase earns EXP.
 - A combat that uses an active skill gives the normal combat award. The
@@ -459,7 +458,7 @@ rates: an axe class gains HP and Str often and Def or Spd rarely.
 | ----- | -- |
 | Took part in a combat (attacked or countered) | 2 |
 | … and killed the target | +2 |
-| Heal, tile cast, or non-combat active skill | 2 |
+| Heal or non-combat active skill | 2 |
 
 - **Class level:** each tier has a `cp_per_class_level` value, stored as
   data with one entry per tier. **It rises with the tier** (Nick: early
@@ -654,17 +653,17 @@ behind when you leave an unmastered class.
 - **Skill might and damage bonuses** (Nick, reviewing ticket 0311's PR,
   2026-09-27: "I think the might + N / damage + N should be multiplied /
   halved"): a skill's "might +N" or "damage +N" is added to the weapon's
-  (or spell's) might. So it is **multiplied** by effectiveness (and Weak)
+  (or spell's) might. So it is **multiplied** by effectiveness
   and **halved** with a broken weapon, like the weapon's own might.
 - **Shove into a blocked tile** (Nick, same review: "Shove should not be
   refused but be used to do collision damage"): if the tile behind the
   enemy is off the map, holds a unit, or is terrain the enemy can't enter,
   Shove still happens: the enemy stays put and takes **5** collision damage
-  (*tunable*, not reduced by Def or Res; the same number as a push into
-  fire, `magic.md`).
+  (*tunable*, not reduced by Def or Res; `magic.md`, *Pushes and
+  collisions*).
 - **Collisions can kill, and hit both units** (Nick, same review: "I think
   Shove can kill, and I think it can cause a collateral damage between 2
-  units"): a collision (a blocked tile, or fire) can take the pushed unit to
+  units"): a collision (a blocked tile) can take the pushed unit to
   0 HP. If the blocked tile holds a unit, that unit takes the same 5 damage,
   whichever side it is on, and can fall too (the pushed unit falls first).
 - **Vault** (Nick, same review: "i think skirmish should be renamed vault
@@ -712,7 +711,7 @@ the attacking weapon; "3 uses" is the skill's own uses per battle
 | Duelist | **Blade Flurry** (5 dur, combat, Sw): +1 strike (max 4) | **Sword Focus 2**: Sw equipped → crit +20 |
 | Shadowblade | **Deadly Blow** (5 dur, combat, Sw): crit ×2 for this combat (clamped to 100) | **Evasion 1**: avoid +10 |
 | Striker | **Hundred Fists** (5 dur, combat, Gt): +1 strike (max 4) and hit +10 | **Light Feet 2**: Gt equipped → attack speed +4 |
-| Grappler | **Shove** (8 uses, action): push an adjacent enemy 1 tile straight away (no damage). The push rules come from `magic.md` (5 damage into `burning`); if the tile is blocked the enemy stays and takes 5 collision damage (Nick, 0311's PR) | **Iron Grip**: Gt equipped → Def +3 |
+| Grappler | **Shove** (8 uses, action): push an adjacent enemy 1 tile straight away (no damage). The push rules are in `magic.md`, *Pushes and collisions*; if the tile is blocked the enemy stays and takes 5 collision damage (Nick, 0311's PR) | **Iron Grip**: Gt equipped → Def +3 |
 | Berserker | **Rampage** (5 dur, combat, Ax): might +8, and its avoid −20 for this combat | **Fury**: crit +15 while HP ≤ 50% |
 | Vanguard | **War Cry** (2 uses, action): adjacent allies Str +2 until the start of this unit's next phase | **Axe Focus 2**: Ax equipped → hit +20 |
 | Marksman | **Long Shot** (3 dur, combat, Bw): Bw max range +2 for this attack | **Bow Focus 2**: Bw equipped → hit +10, crit +5 (supersedes 1) |
@@ -753,8 +752,7 @@ the Flier's are in the game for now; tiers 4+ come later.
 - **"+1 strike" skills:** these add to the strikes worked out from attack
   speed, never above the 4-strike maximum. They're meant to make 3x/4x
   happen more often, but rarely (`stats-and-combat.md`).
-- **Tier-3 skills** (except the Flier's, above) and the elemental enemies'
-  skills aren't designed yet. Chapter 1 can't reach tier 3. That work is
+- **Tier-3 skills** (except the Flier's, above) aren't designed yet. Chapter 1 can't reach tier 3. That work is
   follow-up ticket 1001.
 
 ## Spells in class lists
@@ -800,7 +798,7 @@ Lord-only (see "The lord's line"):
 Exile (Sw) ──────────┬─► Blade Heir     Sw Gt     ──► Sovereign      Sw Gt
                      └─► Commander      Sw Sp     ──► Grand Marshal  Sw Sp Ax
 
-Enemy-only: Brigand (Ax) · Fire Elemental · Frost Elemental
+Enemy-only: Brigand (Ax)
 
 [M] Mounted (spears hit ×2)   [F] Flying (bows hit ×3)   [A] Armored (high Def, low Res)
 Sw sword · Sp spear · Ax axe · Bw bow · Gt gauntlet
@@ -872,9 +870,7 @@ Flier [F] (Sp) ──────┬─► Sky Lancer [F] Sp Sw     ──► St
   the lord's classes (actives on unlock, passives on mastery, as for every
   class). There is **no** extra personal skill, spell or weapon on top.
   Named characters may still have personal spells (`magic.md`), but **the
-  lord has none**. *Since 1442 (2026-12-11):* one exception, the lead
-  picks an innate element before each battle (Nick: "like eevee";
-  `magic.md`, *Who carries which element*).
+  lord has none**.
 - **Numbers** (Nick: "rest sound ok"): the Exile is a bit sturdier and
   slower than the Swordsman, with better Res (so enemy mages don't easily
   kill the lead) and slightly higher total growths (300 against the
@@ -920,12 +916,8 @@ that class.
 | Cleric | 5 | foot | — | Gt E/D | Cloth | 3 | (1, Heal) | Mystic, Priest |
 | Exile *(lord)* | 5 | foot | — | Sw D/C | Leather | 3 | — | Blade Heir, Commander |
 | Brigand *(enemy)* | 5 | foot | — | Ax D/C | Leather | 3 | — | — |
-| Fire Elemental *(enemy)* | 4 | foot | — | — | — | 0 | (1, Fire) | — |
-| Frost Elemental *(enemy)* | 4 | foot | — | — | — | 0 | (1, Frost) | — |
 
-Elemental affinities are fixed in `magic.md`: Fire Elemental = Fire `Absorb`,
-Ice `Weak`; Frost Elemental = Ice `Absorb`, Fire `Weak`. Nobody else has
-affinities yet. Enemy-only classes can't be promoted into or reclassed into.
+Enemy-only classes can't be promoted into or reclassed into.
 
 ### Tier 2
 
@@ -1005,8 +997,6 @@ data (0701 / 0803). Order: `HP Str Mag Dex Spd Def Res`.
 | Mage | 16 1 6 5 5 1 5 | 55 15 60 45 45 15 45 |
 | Cleric | 16 1 5 4 5 1 7 | 55 15 50 40 45 15 55 |
 | Brigand | 20 6 0 2 4 3 0 | 80 50 0 30 30 25 5 |
-| Fire Elemental | 30 0 8 4 5 8 4 | 80 0 50 35 30 40 40 |
-| Frost Elemental | 30 0 8 4 5 8 4 | 80 0 50 35 30 40 40 |
 | Duelist | 24 8 0 11 13 5 3 | 70 45 10 60 65 25 25 |
 | Shadowblade | 22 7 0 12 12 4 3 | 65 40 10 65 60 20 25 |
 | Striker | 24 8 0 9 14 5 3 | 70 45 5 55 70 20 20 |
@@ -1081,7 +1071,7 @@ ranks, class records (usually just the starting class at class level 1), and
 
 - **Tiers 4 and up** (Nick expects 6–10 tiers): the classes, the minimum-gain
   steps, the level cap and new spells. Not needed for Chapter 1.
-- **Tier-3 skills** and elemental enemy skills: ticket 1001.
+- **Tier-3 skills**: ticket 1001.
 - **Tiers 4–5 of the flying line** (Sky Lancer, Sky Warden, Storm Lancer,
   Sky Tyrant): weapon ranks, stats, and Storm Lancer / Sky Tyrant skills,
   with the rest of tiers 4+.

@@ -43,9 +43,9 @@ unit still to act.
   radius 2.
 
 ADR-0004: `core` is deterministic, and **the AI's choices must stay
-identical** (the bots, play records and replays depend on it). 1627 and 1682
-change the AI's scores and name this ticket in their `blocks`, so the
-choices kept are the corrected ones. 1630 changes routes; either order works.
+identical** (the bots, play records and replays depend on it). 1627 changes
+the AI's scores and names this ticket in its `blocks`, so the choices kept are
+the corrected ones. 1630 changes routes; either order works.
 
 Amended 2026-12-22 (full audit): the Scope is now ordered steps, safest
 first, with keeping decisions between commands left to a follow-up
@@ -120,7 +120,7 @@ Guidance for whatever is kept beyond an exactly keyed flow field. **When in
 doubt, replan.** A decision reads:
 - any unit's position, HP, effects, equipment or stance, and its coming or
   going (reinforcements, triggers), on either side;
-- terrain and tile states, blocked tiles, kegs and their lit fuses;
+- terrain, blocked tiles, kegs and their lit fuses;
 - auras and supports of units near either fighter;
 - the houses still standing (raiders, evacuation) and the exit area;
 - the walking distance at which a `Guard` wakes (0528);

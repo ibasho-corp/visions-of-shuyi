@@ -33,8 +33,7 @@ the Preparations shop at that point, at the same prices:
 | Cairnford | Ch 6 | 9 | none |
 | Ossary | Ch 7 | 8 | Focus Charm |
 
-Two things already planned will help: forging at town Blacksmiths (1275), and
-the flasks, 200 gold each, sold in Preparations from Chapter 2 (1477).
+One thing already planned will help: forging at town Blacksmiths (1275).
 
 **The Elixir** restores all HP and is priced 3000. A Potion restores 20 for
 300. In Act 1 most units have about 20 to 31 HP, so an Elixir heals little
@@ -126,8 +125,8 @@ Or describe your own, for each.
 
 ## Implementation steps
 
-1. Read the sections above, 0082, 1275, 1434 and 1477. If any is done,
-   correct the tables here first.
+1. Read the sections above, 0082, 1275 and 1434. If any is done, correct the
+   tables here first.
 2. Draft the towns' candidates and check each against the weapon rules and
    0333's minimum damage.
 3. Run the questions; write the docs, the GDD change and the tickets.

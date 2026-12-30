@@ -33,8 +33,7 @@ touches. One round with Nick may still ask both if both are ready.
 Chapter 6's places:
 
 - **Battles:** The Ashfields (0852): a burnt plain between two armies, with
-  echoes (fire elementals); the skirmishes *The Burnt Mill* and *Brennish
-  Outriders* (1090).
+  echoes; the skirmishes *The Burnt Mill* and *Brennish Outriders* (1090).
 - **The town** of Cairnford (`cairnford` in `worldmaps/act1.ron`).
 - **The chapter's scenes.** `ch06.dlg` names no `@place` yet: 0852 adds the
   scenes' place maps. List them here by id once it is done, with each

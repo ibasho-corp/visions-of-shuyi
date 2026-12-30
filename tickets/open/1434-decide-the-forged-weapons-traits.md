@@ -16,10 +16,10 @@ completed:
 ## Context
 
 Ticket 0087 (2026-11-30) decided forging (`docs/design/weapons-and-items.md`,
-*Forging*): a beast's materials forge a base weapon into one with
-**traits**, each a thing the weapon does, never a bare number; Iron and
-Steel hold one trait, the next tier two, the top tier three; a beast's
-element comes on top. Nick on the list:
+*Forging*): a beast's materials forge a base weapon into one with **traits**,
+each a thing the weapon does, never a bare number; Iron and Steel hold one
+trait, the next tier two, the top tier three. (A beast's element also came on
+top; it is gone with the element system, 1768.) Nick on the list:
 
 > "this needs its own design ticket, we're asking too many questions in
 > one ticket. You can start that design ticket with this list and we can
@@ -28,28 +28,28 @@ element comes on top. Nick on the list:
 And earlier (2026-11-16): "we shouldnt go overboard with [traits] or else
 we turn from SRPG to looter".
 
-The list 0087 showed him (numbers tunable):
+The list 0087 showed him (numbers tunable), without its first two, Rime and
+Ember, which laid frost and fire on tiles and went with the element system
+(1768):
 
-1. **Rime:** a hit leaves frost on the target's tile (water freezes;
-   frost's rules are 0085's).
-2. **Ember:** a hit sets the target's tile alight (grass and forest burn).
-3. **Shove:** a hit pushes the target one tile away, if the tile is free.
-4. **Reach:** a melee weapon also strikes at range 2.
-5. **Beastbane:** effective (×2 might) against beasts' parts.
-6. **Sunder:** a hit lowers the target's Def by 3 until the end of its
-   next phase.
-7. **Leech:** the wielder heals a quarter of the damage dealt.
-8. **Riposte:** when attacked, strikes first (like FE's Vantage).
-9. **Mark:** the target is easier to hit (+15 hit for everyone) until its
-   next phase.
-10. **Swift Step:** after attacking, the wielder can move 2 more tiles
-    (like FE's Canto).
-11. **Far Counter:** counters at range 1–2.
-12. **Hush:** the target can't counter this attack.
+1. **Shove:** a hit pushes the target one tile away, if the tile is free.
+2. **Reach:** a melee weapon also strikes at range 2.
+3. **Beastbane:** effective (×2 might) against beasts' parts.
+4. **Sunder:** a hit lowers the target's Def by 3 until the end of its next
+   phase.
+5. **Leech:** the wielder heals a quarter of the damage dealt.
+6. **Riposte:** when attacked, strikes first (like FE's Vantage).
+7. **Mark:** the target is easier to hit (+15 hit for everyone) until its next
+   phase.
+8. **Swift Step:** after attacking, the wielder can move 2 more tiles (like
+    FE's Canto).
+9. **Far Counter:** counters at range 1–2.
+10. **Hush:** the target can't counter this attack.
 
-Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
-this waits for 0086 (timed presses), because two traits change who strikes
-or counters, and **seven of the twelve repeat something that is built**
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): this waits for 0086
+(timed presses), because two traits change who strikes or counters, and
+**seven of the ten repeat something that is built**
 (`docs/design/combat-arts.md`; Shove also in `progression.md`):
 
 | Trait | What it repeats | What that costs or adds today |
@@ -62,19 +62,18 @@ or counters, and **seven of the twelve repeat something that is built**
 | Shove | the Grappler's active **Shove** | an action, 8 uses a battle |
 | Reach | the arts **Long Thrust** (spear) and **Hurl** (axe): range 1–2 | ranks C and B, 3 and 4 durability, hit −10 |
 
-A trait would give the same thing free, on every hit. Rime, Ember,
-Beastbane, Leech and Swift Step have no direct copy among the arts. They
-were not compared with every class passive or with the elements' reactions:
-step 1 does that.
+A trait would give the same thing free, on every hit. Beastbane, Leech and
+Swift Step have no direct copy among the arts. They were not compared with
+every class passive: step 1 does that.
 
 ## Nick input
 
 **Decision** (`ask-nick`): grow or cut the list, and settle each trait's
-numbers and limits as player situations with an example. Check each
-against what exists (weapon kinds' own traits, Combat Arts, skills,
-0085's element states, 0086's timing) so no trait copies one, and against
-the slots by tier (which traits stack, which may share a weapon). Mockups
-where a trait shows on screen (the forecast, the unit info).
+numbers and limits as player situations with an example. Check each against
+what exists (weapon kinds' own traits, Combat Arts, skills, 0086's timing) so
+no trait copies one, and against the slots by tier (which traits stack, which
+may share a weapon). Mockups where a trait shows on screen (the forecast, the
+unit info).
 
 **The first question is the overlap**, with the table above. Example: a
 forged axe with Hush would stop every counter for free, while a sword
@@ -87,13 +86,15 @@ fighter pays 4 durability for each Guard Break.
   Break costs less, Marked Shot lasts longer). Downside: such a trait does
   nothing on a weapon whose wielder can't use that art.
 - **C. Drop the seven repeats** and grow the list from things no art does.
-  Downside: five traits are left until new ones are found.
+  Downside: only three traits are left until new ones are found.
 - **Or describe your own.**
 
 *Recommendation:* C, then A for any repeat he wants back: a forged weapon
-should do something new. *Cost:* A and C about the same per trait (1099
-builds them); B needs a hook in each art. Whatever he picks, the Riposte
-trait needs another name if it stays, because the art keeps it.
+should do something new. Say that new traits are needed either way, and that
+nothing now ties a trait to its beast's theme (frost, fire): what a frost
+wyrm's weapon does is open. *Cost:* A and C about the same per trait (1099
+builds them); B needs a hook in each art. Whatever he picks, the Riposte trait
+needs another name if it stays, because the art keeps it.
 
 ## Scope
 
@@ -115,8 +116,8 @@ trait needs another name if it stays, because the art keeps it.
 ## Implementation steps
 
 1. Read `weapons-and-items.md` (*Weapon types and traits*, *Forging*),
-   `combat-arts.md`, `progression.md` (*Skills*), `magic.md`, `beasts.md`,
-   and 0085's and 0086's answers.
+   `combat-arts.md`, `progression.md` (*Skills*), `magic.md`, `beasts.md`, and
+   0086's answers.
 2. Run the questions with `ask-nick`: the overlap first, then each trait
    that is left, at most three questions a message.
 3. Write the docs and the follow-up changes, and move this ticket to

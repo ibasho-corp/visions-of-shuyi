@@ -33,8 +33,8 @@ that fights them, and before the bots play the whole act (0512).
 - **0534**: the bots' army repairs and shops at Preparations. Its tables of
   Chapters 3 to 5 are this ticket's starting point.
 - **0333**: how armor is got through.
-- **1444**: the elements in Act 1's battles. It keeps these five winnable
-  and leaves their bands to this ticket.
+- **1444**: enemy casters, healers and kegs in Act 1's battles. It keeps these
+  five winnable and leaves their bands to this ticket.
 - **1474**: barricades, doors and ledges on Chapters 3 to 5's maps.
 
 **0332, 0867, 0868 and 0870** also change these battles or their armies.
@@ -53,14 +53,15 @@ first; ✗ is out of the band, ⚠ maybe:
 | When | ch03 | aldwater | ch04 | salt_road | ch05 |
 | --- | --- | --- | --- | --- | --- |
 | The bands | 30–55 / 50–75 / 50–75 | 70–100 / 70–95 / 70–95 | 30–55 / 50–75 / 50–75 | 70–100 / 70–95 / 70–95 | 40–70 / 50–75 / 50–75 |
-| 1441, innate elements (2026-12-19, run 50548287518) | 50 / 61 / 65 | 98 / 84 / 91 | 56 / 48 / 51 | 99 / 78 / 90 | 42 / 40 / 33 |
+| `main` with the element system (2026-12-19, run 50548287518) | 50 / 61 / 65 | 98 / 84 / 91 | 56 / 48 / 51 | 99 / 78 / 90 | 42 / 40 / 33 |
 | `main` just before 0528 (run 46811154181) | 79 ⚠ / 74 / 48 | 98 / 87 / 93 | 57 / 37 ✗ / 45 | 100 / 86 / 95 | 51 / 45 / 31 ✗ |
 | After 0864 | 68 ⚠ / 70 / 42 ✗ | 100 / 50 ✗ / 80 | 50 / 32 ✗ / 31 ✗ | 100 / 94 / 96 ⚠ | 51 / 15 ✗ / 11 ✗ |
 | Before 0864 (run 44126999009) | 60 ⚠ / 81 ⚠ / 55 | 100 / 89 / 90 | 52 / 50 / 51 | 98 / 94 / 93 | 62 / 52 / 71 |
 
-In 1441's row, Normal and Hardcore are too hard in ch05, and ch04 is at
-the edge. CI's report marks Chapter 5 as a hold; its median is 9 to 10
-turns.
+In the first row, Normal and Hardcore are too hard in ch05, and ch04 is at the
+edge. It was played with the element system, since removed (1769), so it is
+only a record: run them again. CI's report marks Chapter 5 as a hold; its
+median is 9 to 10 turns.
 
 **What moves the armies:** the bots start each battle from their own
 recorded wins, 24 lines a battle in `crates/bots/wins/` (0531). The UI's

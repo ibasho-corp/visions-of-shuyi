@@ -24,7 +24,7 @@ Several retros found the tickets too heavy for what they carry
 - 1.53 changed lines of tickets for each line of production Rust in one
   window, and more tickets filed than closed (about 104 to 84).
 - Tickets written in full on a decision still open are written again when
-  it is made. Of the build tickets filed on 0085–0088, only those behind
+  it is made. Of the build tickets filed on 0086–0088, only those behind
   **0086** still wait on an open decision: 1092, 1093, 1094 and what waits
   on them.
 - Completion notes repeat the PR's text: about 31% of the lines of the

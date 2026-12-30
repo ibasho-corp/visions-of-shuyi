@@ -133,7 +133,7 @@ instead of going through the action menu.
 
   - **Spells count too.** A unit whose attack spell reaches the enemy can
     point at it the same way. Example: the Test Mage (Fire equipped, also
-    knows Frost) points at the Frost Elemental: it walks to two tiles away
+    knows Frost) points at a Brigand: it walks to two tiles away
     and the forecast of Fire opens.
   - **Left / right swap** the weapon or spell, like Fire Emblem: Three
     Houses, through everything that reaches that enemy from that tile:

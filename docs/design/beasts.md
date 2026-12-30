@@ -217,14 +217,11 @@ Ticket 0087, 2026-11-30 (asked with mockups in the picture look and a
 ### Breaks: terrain, and the material
 
 - **A broken part lands as terrain** beside the beast and stays for the
-  fight: the frost wyrm's ice claw shards freeze the river into a bridge
-  you (and the column) can cross. The terrain rules (frost on tiles) are
-  0085's (`magic.md`).
+  fight. Which terrain each part makes is open (*Open sub-questions*).
 - **A lair is built for its beast** (Nick: "very carefully constructed
-  beast lair fights"): an ice beast's lair has water and other things
-  ice changes, so every break does something meaningful there. Each
-  beast's content ticket designs its lair this way (1280 for the frost
-  wyrm).
+  beast lair fights"), so every break does something meaningful there.
+  Each beast's content ticket designs its lair this way (1280 for the
+  frost wyrm).
 - **The material is the player's at the break, kept only if the fight is
   won.** No carving, no action spent.
 - **Every break gives that part's rare material** (Nick's "C": the first
@@ -312,5 +309,9 @@ Ticket 0087, 2026-11-30 (asked with mockups in the picture look and a
 - **Whether a perfect parry chips the part:** 0086.
 - **The readied part's glow:** 1097's mockups.
 - **Where missed beasts gather:** 1436, with Act 3.
+- **What terrain a broken part makes.** The first example was the frost
+  wyrm's claw freezing the river into a bridge, but the game has no ice
+  terrain and nothing freezes water (`magic.md`, *No elements*). Asked
+  with 1098 and 1280.
 - **Each beast's size, parts, attacks, lair and materials:** each
   beast's content ticket (1280 for the frost wyrm).

@@ -123,18 +123,6 @@ Nick's.
   from before it loads as Eyes *(Claude's starting rules)*. `Restore
   defaults` puts it back to Eyes.
 
-### Characters' elements
-
-- **Characters' elements: Off / Enemies only / All units** (ticket 1440;
-  `look-and-feel.md`, *A character's own element*): whose own element
-  shows as its mark on the battle map. A new game starts on **Enemies
-  only**; the Characters' elements key (`2`, `9` left-handed) cycles the
-  same setting in battle.
-- The row is under `Unseen enemies` on the PC and on the Playdate, a save
-  from before it loads as Enemies only, and Enemies only means every side
-  hostile to the player's army, a beast's too *(Claude's starting rules,
-  1537)*. `Restore defaults` puts it back to Enemies only.
-
 ### Cloud shade on units
 
 - **Cloud shade on units: On / Off** (ticket 1550; `look-and-feel.md`,
@@ -142,8 +130,8 @@ Nick's.
   keybind)"): On (the default), the cloud shadows fall on the ground, the
   units and the move and attack tiles alike. Off, they fall on the ground
   only, under the units. No key is bound to it.
-- The row is called `Cloud shade on units`. It is under `Characters'
-  elements` until Options has tabs (1549), and shows on the PC when the
+- The row is called `Cloud shade on units`. It is under `Unseen
+  enemies` until Options has tabs (1549), and shows on the PC when the
   game has pictures: the glyph look and the Playdate have no cloud
   shadows. A save from before it loads as On, and `Restore defaults` puts
   it back On *(Claude's starting rules)*.

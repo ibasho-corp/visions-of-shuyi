@@ -27,7 +27,7 @@ when the boss falls below half HP".
 lets a battle file name scripts that run **at moments the battle already
 has** (phase start, after an action) and return **things the battle
 already knows how to do**: spawn listed reinforcements now, play a named
-scene, change a tile's terrain (as terrain magic already does), declare a
+scene, change a tile's terrain (as a burned house already does), declare a
 win or a loss. Exact list: 1011's ADR.
 
 ## Nick input

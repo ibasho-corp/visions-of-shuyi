@@ -51,10 +51,11 @@ So there are two things here:
    skirmishes show a ✗ that says nothing, so people learn to ignore it. How
    well Hardcore plays there already shows in its success share.
 
-It runs after the tickets that still change these battles: 1444 puts the
-elements in and rebalances them with bots that 1638 has changed, 0876 brings
-Chapters 3 and 4 back into their bands, and 1474 changes Chapter 4's gate and
-side door. If Nick folds 0876 into 1444, take it off `blocked_by`.
+It runs after the tickets that still change these battles: 1444 puts enemy
+casters, healers and maybe kegs in and rebalances them with bots that 1638 has
+changed, 0876 brings Chapters 3 and 4 back into their bands, and 1474 changes
+Chapter 4's gate and side door. If Nick folds 0876 into 1444, take it off
+`blocked_by`.
 
 ## Nick input
 

@@ -81,15 +81,13 @@ lines picked by a search, so people will differ):
 (The audit's first count had 21% and 10 wins; it depends on which spells
 count as attacks. Count before and after in the same way.)
 
-**The way round is slow.** From the causeway before the gate (14, 8), Mov
-5, nobody in the way: through the gate, the stair is reached on turn 2. By
-the shallows, the breach is reached on turn 4 and the stair on turn 5:
-three tiles of water cost a whole move each, beside the south tower's
-archer. (Once he is down, a wader can go in over his tile instead: the
-stair on turn 3.) No recorded win uses it. Chapter 3's planned element is Ice
-(`magic.md`), which freezes deep water into ground for good, so 1444 may
-open a flank with no change to the map. 1474 plans a barricade on the
-breach, which makes this way slower still.
+**The way round is slow.** From the causeway before the gate (14, 8), Mov 5,
+nobody in the way: through the gate, the stair is reached on turn 2. By the
+shallows, the breach is reached on turn 4 and the stair on turn 5: three tiles
+of water cost a whole move each, beside the south tower's archer. (Once he is
+down, a wader can go in over his tile instead: the stair on turn 3.) No
+recorded win uses it. 1474 plans a barricade on the breach, which makes this
+way slower still.
 
 **Story limits.** The beat sheet (`assets-private/story/chapters/ch03.md`)
 stages the boss's scenes at his desk, by the seat. Moving him or his seat is
@@ -127,10 +125,8 @@ what the game really does.
   - *a sandbar:* some of the shallows become plain ground, so the breach is
     about 2 turns from the causeway, with a back stair to the long room.
     Risky and fast, against the gate, safe and slow;
-  - *keep the wade, and let it pay:* it comes out behind the gate pair,
-    with no archer covering it;
-  - *let Ice open it:* change nothing here, and judge it once 1444 has
-    brought Ice in.
+  - *keep the wade, and let it pay:* it comes out behind the gate pair, with
+    no archer covering it.
 
   Tell 1474 what this means for its barricade on the breach. *Should move:*
   fewer Waits in the queue on the causeway.

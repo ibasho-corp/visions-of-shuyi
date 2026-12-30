@@ -88,11 +88,7 @@ Expected size: about 220 production lines and 250 test lines removed, 20 and
 5. **Tests:**
    - `playback.rs`: delete
      `the_box_flashes_the_striker_then_shows_the_result_under_the_target`
-     (`stage/tests.rs` covers the same beats). Move the box half of
-     `a_reactions_name_takes_hits_place_or_goes_before_critical` to the
-     stage: the same test calls `stage::view(&ctx(), &pb, None, "noon")` and
-     its result reads `MELT -8` as the hit lands (`melted()` is private to
-     these tests, so it stays here).
+     (`stage/tests.rs` covers the same beats).
    - `art_tests.rs`: read the art's name from `pb.banner()`.
    - `trigger_tests.rs`,
      `a_scene_in_a_combat_plays_over_the_stage_or_the_plain_box`: with

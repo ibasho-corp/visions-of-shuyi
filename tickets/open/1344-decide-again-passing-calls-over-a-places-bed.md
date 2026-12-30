@@ -48,7 +48,7 @@ Chapters 6 and 7 (1329, 1330) and were taken out, because 1332's player holds
 one looped bed at a time and plays neither:
 
 - a sound that plays only while something is on screen (such as a low roar
-  while a fire elemental shows);
+  while a named creature shows);
 - step sounds with a reverb in a cave or a crypt.
 
 The 13xx block holds this game's "more life" tickets (1322–1377), so

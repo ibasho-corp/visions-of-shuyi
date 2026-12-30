@@ -125,15 +125,15 @@ notes for the next playtest's checklist (1064's, or the chain's).
    `TownTrader::make` calls `Campaign::trade` or `Campaign::forge`, and
    `holder` names whose weapon it is.
 4. **The line**: name `Iron Spear`; gold the forge's price; detail the trait
-   and the numbers that change (`Frostbite  Mt 5 → 7`), the materials
-   (`Rime Shard 2/2`) and the holder. The focused line's trait text
-   (`Frostbite: a hit leaves frost on the target's tile`) goes in a new
-   `ShopScreenView::note: Option<String>`, `None` on every other tab. Paint
-   the note in `glyph/shop.rs` under the list and in `playdate/shop.rs`
-   wrapped by the engine's rule (1077). Check on both that the longest line
-   fits; if it doesn't, the materials move to the note. Every other shop's
-   view sets `None`, so their snapshots don't change. Add the tab, the trait
-   and the materials to the town's scene data in `scene.rs`.
+   and the numbers that change (`Beastbane  Mt 5 → 7`), the materials (`Rime
+   Shard 2/2`) and the holder. The focused line's trait text (`Beastbane:
+   double might against beasts`) goes in a new `ShopScreenView::note:
+   Option<String>`, `None` on every other tab. Paint the note in
+   `glyph/shop.rs` under the list and in `playdate/shop.rs` wrapped by the
+   engine's rule (1077). Check on both that the longest line fits; if it
+   doesn't, the materials move to the note. Every other shop's view sets
+   `None`, so their snapshots don't change. Add the tab, the trait and the
+   materials to the town's scene data in `scene.rs`.
 5. **The question.** Generalize the picker's `special`: a question on a
    line, with its text key, opened by `choose` for a special weapon's sale
    and for every Forge line. Its text is `battle.shop.forge_ask` ("Forge

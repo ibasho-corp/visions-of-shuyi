@@ -45,11 +45,10 @@ and someone has to find the new count and write it twice. The UI tests
 don't have this problem: `skip_scenes` in `crates/ui/tests/it/support.rs`
 presses Cancel (which opens "Skip scene?") and then Confirm.
 
-The two copies have also drifted. 1441 added a Confirm for the lead's
-element question to the scenario only: `ship.play`'s steps, played with
-`frame-png`, end on the `element_question` screen, not in the battle.
-Only `verify --complete` plays them (the release workflow's `ship-bar`
-job), so no pull request showed it.
+The two copies can also drift apart: only `verify --complete` plays
+`ship.play` (the release workflow's `ship-bar` job), so no pull request shows
+it. They did in December, over a question screen since removed (1769): check
+that both end in the battle.
 
 Ticket 1529 edits the same `ship:` block of `play.ron`: never work the two
 in parallel, and work this one first, since the bar's pause starts from
@@ -86,11 +85,10 @@ None.
     the scene goes on until the next skip.
 
   Today's two opening scenes have one choice each, so the steps are skip,
-  answer, skip, then the same again, then `wait(1.0)` and the element
-  question's Confirm. Played on 2026-12-22 with `frame-png`, these reach
-  the battle. The count now depends on scenes and choices only.
-- `ship.play` gets the element question's Confirm, and so ends in the
-  battle.
+  answer, skip, then the same again, then `wait(1.0)`. Play them with
+  `frame-png` to see that they reach the battle. The count now depends on
+  scenes and choices only.
+- `ship.play` ends in the battle.
 - Both comments say this in place of the count, and that a scene or a
   choice added to the opening moves the steps in both places.
 - **The release waits on the bar:** the last of 1529, 1531, 1532 and 1533
@@ -111,8 +109,8 @@ None.
    until it loses; keep the steps.
 2. Add the two scenarios, expecting `win` and `lose`'s values.
 3. Write `restart` if needed.
-4. Replace both runs of 56 Confirms with the skips above, and add the
-   element question's Confirm to `ship.play`. Rewrite the two comments.
+4. Replace both runs of 56 Confirms with the skips above. Rewrite the two
+   comments.
 5. Run `cargo shuyi verify`, then `cargo shuyi verify --complete`.
 6. Prove the count is gone: add one line to an opening scene in your local
    `assets-private/content/dialogue/ch01.dlg`, run `cargo shuyi verify`,

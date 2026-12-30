@@ -190,8 +190,8 @@ both together so that they fit.
 - Any code or battle data; new or changed script lines (0766).
 - Chapter 3's seat and the enemies around it (0084, 0868): question 1 leaves
   that boss out, and an answer to 2 that moves his men goes to 0868.
-- Chapter 1's bands (1693); a boss's own element (1692); ordinary enemies'
-  orders (1694); a mark on the map (0091, 0095); beasts (1704).
+- Chapter 1's bands (1693); ordinary enemies' orders (1694); a mark on the map
+  (0091, 0095); beasts (1704).
 - Heavy blows warned a turn ahead (too close to showing the enemy's turn). A
   second music track (`audio.md`: one per battle). Drifting effects at his
   fall, which Nick disliked (`look-and-feel.md`). Motion faked on still art.

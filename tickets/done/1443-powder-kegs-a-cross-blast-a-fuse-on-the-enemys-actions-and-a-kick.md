@@ -6,7 +6,7 @@ milestone: Post–Chapter 1
 model: opus-5.5 / gpt-6.1-sol
 effort: high
 status: done
-blocked_by: ["1091"]
+blocked_by: []
 nick_input: none
 completed: 2026-12-05
 ---

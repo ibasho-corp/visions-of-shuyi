@@ -78,8 +78,7 @@ answers).
    (turn limits, reinforcements, rewind charges, the battle pack, healing,
    deployment size), checked against the code of the day. Draw on what was
    added since this ticket was written: dark maps (`dark` in a battle file,
-   1278), tiles that start in an element state (`states`, 1091), the elements
-   the lead may pick (`elements`, 1441), a small party and its own rewind count
+   1278), powder kegs (`kegs`, 1443), a small party and its own rewind count
    (delves, 1277).
    - **A card changes how you play.** No flat stat bumps (enemies 3 levels up,
      all Steel weapons): they only make the same fight longer.

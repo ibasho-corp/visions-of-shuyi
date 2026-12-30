@@ -18,11 +18,11 @@ completed:
 Found by the full audit of 2026-12-22
 ([report](../../docs/research/2026-12-22-full-audit.md)).
 
-`crates/core/src/battle.rs` is 4,346 lines. 1510 moved its rules prose to
-the code it describes and left splitting the code out; 1399 (the battle
-screen's files) excludes this file by name. About ten open tickets edit it (1092,
-1094, 1096, 1098, 1477, 1625, 1628, 1642 and more), and each session reads
-thousands of lines to change a few. The parts that move without touching any logic:
+`crates/core/src/battle.rs` is 4,346 lines. 1510 moved its rules prose to the
+code it describes and left splitting the code out; 1399 (the battle screen's
+files) excludes this file by name. About eight open tickets edit it (1092,
+1094, 1096, 1098, 1625, 1628 and more), and each session reads thousands of
+lines to change a few. The parts that move without touching any logic:
 
 | Part | Lines, about |
 | ---- | ------------ |

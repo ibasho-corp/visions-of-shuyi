@@ -105,9 +105,8 @@ Write each failing test first. About 50 production lines in all.
    - It is in another phase and `player_view` is `None`: set it to the
      cursor and camera as they are. If it is set, keep it.
    - Set `toast` to `None` and call a new `Effects::clear_moment()`, which
-     empties `popups`, `flashes`, `steps`, `blows`, `reactions`, `heals`
-     and `cues` and sets `walked` to `None`. It keeps the critters, `pace`
-     and `ai_speed`.
+     empties `popups`, `flashes`, `steps`, `blows`, `heals` and `cues` and
+     sets `walked` to `None`. It keeps the critters, `pace` and `ai_speed`.
 
 ## Acceptance criteria
 

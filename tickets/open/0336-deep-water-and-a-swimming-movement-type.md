@@ -15,26 +15,23 @@ completed:
 
 ## Context
 
-From Nick's notes from a new player's Chapter 1 session (2026-11-22): shallow water
-keeps today's rule, deep water is crossed only by flying or swimming
-units. 0099 decided the rest (`docs/design/terrain.md`, *Deep water and
-who swims*): one **deep water** tile, which is today's `sea` renamed
-(Nick: sea *is* deep water, never "sea" vs "deep river"), always
-animated, its look per map; a `swimming` movement type for the **High
-Lancer** (shallow 1, deep 2, land as mounted); ice freezes deep water as
-it freezes shallow water; Chapter 1 unchanged; Chapter 2 and the ford
-skirmish get deep stretches.
+From Nick's notes from a new player's Chapter 1 session (2026-11-22): shallow
+water keeps today's rule, deep water is crossed only by flying or swimming
+units. 0099 decided the rest (`docs/design/terrain.md`, *Deep water and who
+swims*): one **deep water** tile, which is today's `sea` renamed (Nick: sea
+*is* deep water, never "sea" vs "deep river"), always animated, its look per
+map; a `swimming` movement type for the **High Lancer** (shallow 1, deep 2,
+land as mounted); Chapter 1 unchanged; Chapter 2 and the ford skirmish get
+deep stretches.
 
 Today: `assets/data/terrain.ron` holds the terrains and their costs per
 movement type; `crates/core/src/terrain.rs` has `MovementTypeId(u8)` and
 `move_cost` (`None` = can't enter); the loader is
-`crates/content/src/terrain.rs`. Four movement types: foot, mounted,
-armored, flying. Ice turns `water` and `sea` to frozen (0310, `magic.md`
-*Element states on tiles*). The tileset skin is
-`assets-src/tilesets/tiny_tales.ron`, packed by `cargo xtask
-tileset-import` (0437): the outdoor look draws `sea` with the World Map
-set's Deep Water corners, still; Chapter 1's `rogue_adventure` look draws
-`sea` and `water` with one picture (no map of that look has deep water,
+`crates/content/src/terrain.rs`. Four movement types: foot, mounted, armored,
+flying. The tileset skin is `assets-src/tilesets/tiny_tales.ron`, packed by
+`cargo xtask tileset-import` (0437): the outdoor look draws `sea` with the
+World Map set's Deep Water corners, still; Chapter 1's `rogue_adventure` look
+draws `sea` and `water` with one picture (no map of that look has deep water,
 so it needs none yet). Moving tiles are built (1315). The glyph look's terrain
 glyphs are in the terrain table (ADR-0018, ADR-0038).
 
@@ -68,13 +65,8 @@ missed.
 
 ## Nick input
 
-None left: 0099 answered. The ford below changes only the crossing's look
-and name, never its rules. Whether a ford should count as **water** for
-the elements (Ice freezes it, Lightning carries through it) is a
-follow-up question for 1444's round with him, not for this ticket. Whoever
-asks it says that it adds a third kind of water to 0099's two, and that he
-once chose rivers that are slow to wade over a shallow ford
-(`terrain.md`, Q2).
+None left: 0099 answered. The ford below changes only the crossing's look and
+name, never its rules.
 
 Nothing to check after merge: verified by the
 tests below and `frame-png` pictures in the PR; anything left to judge
@@ -85,8 +77,7 @@ by playing goes on 1064's checklist.
 **In:**
 - Rename the `sea` terrain to `deep_water` (name "Deep water"), everywhere
   the **battle terrain** is meant:
-  - data: `assets/data/terrain.ron`, `elements.ron` and `spells.ron`, and
-    the private `content/data/spells.ron` (ice and tile states read the id);
+  - data: `assets/data/terrain.ron`;
   - the looks: `assets-src/tilesets/tiny_tales.ron`, the test tilesets
     (`assets-test/tilesets/`), the Playdate's terrain patterns;
   - code: `crates/ui/src/screens/battle/critters.rs` and
@@ -95,8 +86,7 @@ by playing goes on 1064's checklist.
     ch04, ch05, greywater_boathouse, greywater_causeway, saltmere_quay,
     side_letters_home, smugglers_cove; check again with `grep '"sea"'`);
   - the tests, the UI text, the READMEs under `assets/`, and the design docs
-    that name the `sea` id (`magic.md`'s tile-state tables,
-    `look-and-feel.md`'s terrain list).
+    that name the `sea` id (`look-and-feel.md`'s terrain list).
 - **Two other things called `sea` keep their name:** the palette color
   (`palette.ron`, `palettes/`, the title's logo, `bg: "sea"` in the terrain
   table) and the world map's ground (`crates/content/src/worldmap.rs`, and
@@ -116,15 +106,13 @@ by playing goes on 1064's checklist.
   looks that need them (1315 built this; read its Completion notes). 1315
   found that Tiny Tales' own loops repeat one picture, so look first at
   ELV's animated water (`RA_Animated_Water.png`), then the other bought sets.
-- Ice and fire on deep water as on shallow water (frozen for good,
-  melted by fire; a swimmer isn't bumped).
-- The AI and bots read move costs through core already; check they
-  treat deep water as a wall for everyone but swimmers and fliers (a test).
+- The AI and bots read move costs through core already; check they treat deep
+  water as a wall for everyone but swimmers and fliers (a test).
 - **A `ford` terrain**, named "Ford": the `road` row's exact numbers (every
-  ground unit and fliers 1, swimmers as on road, Def 0, Avoid 0, no heal)
-  and, like road, no element state of its own. It is drawn as shallow water
-  over stones, in the tileset looks, the glyph look and the Playdate
-  palettes. The water beside it joins up to it with no dirt bank between.
+  ground unit and fliers 1, swimmers as on road, Def 0, Avoid 0, no heal). It
+  is drawn as shallow water over stones, in the tileset looks, the glyph look
+  and the Playdate palettes. The water beside it joins up to it with no dirt
+  bank between.
 - **The ford skirmish** (`act1_skirmish_ford.map`), through the
   `content-change` skill: keep the bridge, and beside it add a shallow ford,
   tiles that stay `water` (a foot unit wades them at 5 a tile), **at least
@@ -139,11 +127,10 @@ Rust, 350 of tests, the rest data, tilesets and docs. If the estimate passes
 the rename, the swimmer and getting off stand alone.
 
 **Out (do not do):** Chapter 2's map, its reach test, its recordings and its
-bands (0867); Chapter 1's river (Nick: it keeps the shallow river);
-the High Lancer's new name, mount and art (Nick: later); currents (0339);
-maps of later chapters (their own tickets); rebalancing (the skirmish's
-bands are reported here, and tuned by 1444); a ford that is water for the
-elements (above); the splashes as units cross it (1363).
+bands (0867); Chapter 1's river (Nick: it keeps the shallow river); the High
+Lancer's new name, mount and art (Nick: later); currents (0339); maps of later
+chapters (their own tickets); rebalancing (the skirmish's bands are reported
+here, and tuned by 1444); the splashes as units cross it (1363).
 
 ## Implementation steps
 
@@ -171,10 +158,9 @@ elements (above); the splashes as units cross it (1363).
    it has now), and `every_mounted_class_can_get_off_and_an_iron_rider_keeps_armored`
    (`crates/content/tests/it/riders.rs`), which expects no `on_foot` for
    a class that isn't `mounted`.
-4. Core, moving: costs are table-driven, so only tests, in
-   `crates/core`: that a foot, mounted or armored unit can't path through
-   deep water, a flier pays 1 and a swimmer pays 2 (1 in shallow water);
-   that frozen deep water is walkable and a swimmer stays when it melts.
+4. Core, moving: costs are table-driven, so only tests, in `crates/core`: that
+   a foot, mounted or armored unit can't path through deep water, a flier pays
+   1 and a swimmer pays 2 (1 in shallow water).
 5. Look: the animated deep-water tile in each look of
    `assets-src/tilesets/tiny_tales.ron`. Run `cargo xtask tileset-import`
    to look at it, and commit only the mapping: the packed sheet stays
@@ -219,7 +205,6 @@ elements (above); the splashes as units cross it (1363).
       `ford` map are linked from the PR (never committed, ADR-0146), in the
       picture look and the Playdate skin: the deep stretches, the shallows
       and the ford read as such. Chapter 1's river is unchanged.
-- [ ] Ice on deep water behaves as on shallow water (a test).
 - [ ] `ch02.map` is not changed.
 - [ ] The branch commits no packed tileset (`tiny_tales.png` or `.ron` in the
       private `game/tilesets/`).

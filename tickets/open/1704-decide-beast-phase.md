@@ -101,10 +101,10 @@ attack, with nothing new to build.
 - **B. It speeds up:** one more blow in each phase from then on. The end is
   tense, and no beast needs anything of its own; but a party that is losing
   gets hit harder. *Cost:* about 40 lines and a banner.
-- **C. A second stage of its own:** a new attack, and the lair changes once in
-  its element. Three Houses' monsters fight through several HP bars. The most
-  memorable, but designed, drawn and balanced for each of nine beasts.
-  *Cost:* about 150 lines, then content for each beast.
+- **C. A second stage of its own:** a new attack, and the lair changes once.
+  Three Houses' monsters fight through several HP bars. The most memorable,
+  but designed, drawn and balanced for each of nine beasts. *Cost:* about 150
+  lines, then content for each beast.
 - **Or describe your own.**
 
 **Recommendation:** B now; C could be added to one special beast later.

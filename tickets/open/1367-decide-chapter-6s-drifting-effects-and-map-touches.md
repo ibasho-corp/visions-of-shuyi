@@ -30,9 +30,8 @@ Chapter 1's, already answered: ask as it did.
 
 1329 picks the chapter's sound beds; one round with Nick may ask both.
 
-Chapter 6's maps: The Ashfields (0852), a burnt plain between two armies,
-with echoes (fire elementals); the skirmishes *The Burnt Mill* and *Brennish
-Outriders* (1090).
+Chapter 6's maps: The Ashfields (0852), a burnt plain between two armies, with
+echoes; the skirmishes *The Burnt Mill* and *Brennish Outriders* (1090).
 
 Each map's mood, time of day and beats are in the chapter's beat sheet and
 battle files (the private repository's `story/` and `content/`, ADR-0117;

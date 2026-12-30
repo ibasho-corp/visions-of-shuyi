@@ -154,10 +154,10 @@ the `shuyi-screen` skill: logic, a view of plain data, and a skin.
    this, use it. If a game-neutral part is missing, follow the `engine-change`
    skill, or the `engine-friction` skill if the code runs far over. The game
    doesn't wait on the engine.
-3. Build the screen, and move the voices, familiarity and mode questions onto it
-   as Nick answered; delete the file of each question moved (`mode_select.rs`,
-   `familiarity.rs`, `voices_question.rs`), with its skins and its snapshots.
-   The save prompt, the element question and the language list are 1418's.
+3. Build the screen, and move the voices, familiarity and mode questions onto
+   it as Nick answered; delete the file of each question moved
+   (`mode_select.rs`, `familiarity.rs`, `voices_question.rs`), with its skins
+   and its snapshots. The save prompt and the language list are 1418's.
    **Either order with 1418**, but this ticket first is best: if 1418 is done,
    the voices question is the engine's `QuestionScreen`, and its call goes. If
    not, 1418 skips the questions moved here. 1234 makes no choice screen, so

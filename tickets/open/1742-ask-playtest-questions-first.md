@@ -102,17 +102,15 @@ part here).
       1325–1331 and 1363–1369 are asked before the playtest only if 1398's
       answer keeps them there.
    2. **Decisions it waits on, in this order:** 0084 · 0082 · 0079 · 0098 ·
-      0095 with 0091 (both are about telling units apart on the map) ·
-      0094 · 0074 · 1726 (four decisions wait on it) · 1692 (before 1444
-      balances the battles) · 1725. A decision filed since goes after these.
-      Then the ones the playtest doesn't wait for but that are worth an
-      answer before it: 1702 (best with 1692) · 1716 · 1709 · 1711.
+      0095 with 0091 (both are about telling units apart on the map) · 0094 ·
+      0074 · 1726 (four decisions wait on it) · 1725. A decision filed since
+      goes after these. Then the ones the playtest doesn't wait for but that
+      are worth an answer before it: 1702 · 1716 · 1709 · 1711.
    3. **Questions inside build tickets it waits on,** asked when that ticket
-      is worked or together: 0606, 0741, 0742, 0847, 0852, 0853,
-      0854, 0860, 0870, 0876, 0878, 0881, 1062, 1074, 1075, 1081, 1082,
-      1178, 1385; and, once the tickets named are done, 1083 (0766), 1444
-      (1692 and its build blockers), 1474 (0337 and 0338), 1478
-      (1444, 1477 and 1725).
+      is worked or together: 0606, 0741, 0742, 0847, 0852, 0853, 0854, 0860,
+      0870, 0876, 0878, 0881, 1062, 1074, 1075, 1081, 1082, 1178, 1385; and,
+      once the tickets named are done, 1083 (0766), 1444 (the tickets that
+      name it in `blocks`), 1474 (0337 and 0338), 1478 (1444 and 1725).
    4. **After the playtest, or when Nick raises it:** every other open
       question, grouped by subject, ids with a few words each. Start from
       the open ids of the old rows 5 to 10 (0028 among them: no Act 1 map
@@ -124,9 +122,8 @@ part here).
    question leaves the list in the PR that records it. Keep the paragraph on
    no sign-offs after merge; in its setup list keep only open tickets.
 4. **The other reference.** In *After Chapter 1*, the storefront hook says
-   "Nick's queue, row 10: 0085–0088, then 0772 with the writer". 0085, 0087
-   and 0088 are decided: name what is still open (0086, 0772) and no row
-   number.
+   "Nick's queue, row 10: 0086–0088, then 0772 with the writer". 0087 and 0088
+   are decided: name what is still open (0086, 0772) and no row number.
 5. **Tamsin.** In `terrain.md`, change the example for Spd +2 on foot from
    5 → 7 to 6 → 8. Leave her Mov (7 → 5) and the *Asked with Tamsin's
    numbers* sentence, which records what Nick was shown.

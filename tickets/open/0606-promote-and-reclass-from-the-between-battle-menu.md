@@ -125,8 +125,8 @@ whether Chapter 1's "between battles" (after the victory scenes, before the
 next chapter) needs the entry, or whether nobody can promote that early
 anyway (no unit masters a class in Chapter 1, `progression.md`).
 
-**2. Do slower units get class points faster?** Today: 2 for a combat, +2
-for a kill, 2 for a heal, tile cast or active skill.
+**2. Do slower units get class points faster?** Today: 2 for a combat, +2 for
+a kill, 2 for a heal or active skill.
 - A. As now. Those who fight most promote first. Free. Downside: the
   healer and the archer may not promote in Act 1 at all.
 - B. More for heals, support skills and fights without a kill. Downside: a

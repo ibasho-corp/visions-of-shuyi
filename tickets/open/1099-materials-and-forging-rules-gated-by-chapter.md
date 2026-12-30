@@ -40,12 +40,9 @@ here, the decision wins. 0087 decided (2026-11-30):
   Mt − 1). Weight, range, durability and repair price stay the base's.
 - **Trait slots by the base's tier:** Iron and Steel 1, the next tier 2,
   the top tier 3.
-- **A beast's element comes on top, not in a slot:** a weapon forged from
-  its material carries it, and every strike with the weapon, plain ones
-  too, takes that element (`magic.md`, *Element states on tiles*).
-- **Moving up is disenchanting:** a forged weapon's traits come off onto
-  a new base; the old weapon goes back to its plain base (*the agent's
-  starting rules*: the boosts aren't moved, it costs gold).
+- **Moving up is disenchanting:** a forged weapon's traits come off onto a new
+  base; the old weapon goes back to its plain base (*the agent's starting
+  rules*: the boosts aren't moved, it costs gold).
 - **Materials:** each part's rare material, the body's commons, and a
   **generic material** (delve floors and beast fights). **No farming:**
   each beast is fought once.
@@ -78,12 +75,9 @@ What it builds on:
   needs the same address, so step 5 makes one type of them first.
 - **Combat**: `CombatMods` and `Unit::combat_input`, which already add a
   special weapon's passive to each of its strikes.
-- **Element states on tiles** (1091: `BattleState::react`,
-  `Event::TileStateChanged`), for a trait that leaves a state (step 6).
-- **Materials** (1098): `ItemDef::Material` with its rarity and beast,
-  counted in the party `Stock`; `Campaign::gain_material`, which every
-  source uses (a won fight's spoils, a delve's haul); the stand-in and
-  test materials.
+- **Materials** (1098): `ItemDef::Material` with its rarity and beast, counted
+  in the party `Stock`; `Campaign::gain_material`, which every source uses (a
+  won fight's spoils, a delve's haul); the stand-in and test materials.
 
 Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
 the forge shares one `WeaponAt<U>` with the town's trade and
@@ -132,8 +126,8 @@ checklist (1064) or the next playtest after this chain.
 - **One weapon address**, `WeaponAt<U>`, for the town's trade,
   Preparations and the forge, and the two shops' Repair rows built once
   (step 5).
-- **Forged weapons**: a base weapon with **traits** (1434's table),
-  number boosts and the beast's **element**, and their effects in combat.
+- **Forged weapons**: a base weapon with **traits** (1434's table) and number
+  boosts, and their effects in combat.
 - **A forged weapon's name**, as Nick answers: the rule, the saved field if
   it needs one, and one function that every list shows a weapon's name
   through. If he picks C, the step that asks for the name is 1275's: add it
@@ -178,29 +172,22 @@ checklist (1064) or the next playtest after this chain.
    it, which 1276, 1280 and 1748 then name in `blocked_by`; 1275 too if
    the Forge tab needs what was split off). Step 5's `WeaponAt<U>`
    and shop part stands alone, so it is the first thing to split off.
-2. **The model of a forged weapon** (`item.rs`): it stays the same item,
-   its base. `WeaponInstance` gets `forged: Option<Forging>`, `Forging {
-   traits: Vec<TraitId>, boosts: Boosts, element: Option<Element> }`
-   (boosts: Mt, Hit, Crit), left out of a save when `None` (ADR-0039). If
-   Nick picks a player's name, it goes in the `Forging` too (`name:
-   Option<String>`), no longer than the weapon lists have room for (as
-   `ItemDef`'s `short_name`). `WeaponDef` gets nothing, and no recipe
-   makes another item: traits move between bases, and an item for every mix
-   would not work. Record it in an ADR if it is a new pattern
+2. **The model of a forged weapon** (`item.rs`): it stays the same item, its
+   base. `WeaponInstance` gets `forged: Option<Forging>`, `Forging { traits:
+   Vec<TraitId>, boosts: Boosts }` (boosts: Mt, Hit, Crit), left out of a save
+   when `None` (ADR-0039). If Nick picks a player's name, it goes in the
+   `Forging` too (`name: Option<String>`), no longer than the weapon lists
+   have room for (as `ItemDef`'s `short_name`). `WeaponDef` gets nothing, and
+   no recipe makes another item: traits move between bases, and an item for
+   every mix would not work. Record it in an ADR if it is a new pattern
    (`write-adr`). Everything that reads a weapon's numbers for combat, the
-   forecast, unit info and the bots adds the boosts in **one** place.
-   Selling, stocking and repairing go by the base.
-3. **Traits** (`item.rs`): `TraitId`, `ForgeTrait { name, effect:
-   TraitEffect }` in a new `ItemTable::forge_traits` (battle data, so it
-   stays in `GameTables::items`). `TraitEffect` has one variant per kind of
-   effect 1434 lists; a trait made of combat numbers returns `CombatMods`,
-   added in `Unit::combat_input` next to the passive's mods.
-   **The element** is set there too, as the strike's own (the combat
-   input's `weapon.element`, which the battle's `element_of` reads): the
-   reactions with the target and its tile then come from
-   `BattleState::react_to_hits` with no new code. *The agent's starting
-   rules:* a weapon has one element, so a later forge's replaces it, and
-   disenchanting moves it with the traits.
+   forecast, unit info and the bots adds the boosts in **one** place. Selling,
+   stocking and repairing go by the base.
+3. **Traits** (`item.rs`): `TraitId`, `ForgeTrait { name, effect: TraitEffect
+   }` in a new `ItemTable::forge_traits` (battle data, so it stays in
+   `GameTables::items`). `TraitEffect` has one variant per kind of effect 1434
+   lists; a trait made of combat numbers returns `CombatMods`, added in
+   `Unit::combat_input` next to the passive's mods.
 4. **Recipes and tiers** (new `crates/core/src/forge.rs`): `Tier { id,
    unlock: Unlock, slots, next: BTreeMap<WeaponKind, ItemId> }` (the next
    tier's shop weapon of each kind, whose Mt a forged one may not reach),
@@ -244,20 +231,18 @@ checklist (1064) or the next playtest after this chain.
      at: WeaponAt<usize> }`, the address a town's repair uses. On `Err`
      nothing changes. The chapter number is the caller's, as
      `BasicStock::shop` takes it.
-6. **On-hit traits.** A trait that does something on a hit (leaves a
-   tile state, 0087's example) does it where the strike resolves, by
-   calling `BattleState::react` (`crates/core/src/battle/elements.rs`), so
-   its events, replays and rewind are 1091's. `react` is `pub(super)`: the
-   call goes inside the `battle` module, not in `combat.rs` or `forge.rs`.
+6. **On-hit traits.** A trait that does something on a hit does it where the
+   strike resolves, inside the `battle` module and through an event, not in
+   `combat.rs` or `forge.rs`, so that replays and rewind hold it.
 7. **The trade shop.** The campaign remembers the slain beasts (e.g.
-   `Campaign::slain_beasts`, added to when a won battle felled one, saved
-   with `#[serde(default, skip_serializing_if = …)]` so older saves load, ADR-0039); the trade
-   shop stocks exactly their parts, priced in the generic material
-   (`ForgeTable::trade` data, *tunable* common 3, rare 15), through
+   `Campaign::slain_beasts`, added to when a won battle felled one, saved with
+   `#[serde(default, skip_serializing_if = …)]` so older saves load,
+   ADR-0039); the trade shop stocks exactly their parts, priced in the generic
+   material (`ForgeTable::trade` data, *tunable* common 3, rare 15), through
    `Campaign::trade_material(order) -> Result<…>`, checked first like
-   `TownTrade`. **Disenchanting:** `Campaign::disenchant(from, onto)`
-   moves the traits into the new base's free slots, and the element, sets the old
-   weapon's `forged` to `None` and takes the gold; refused over the slots.
+   `TownTrade`. **Disenchanting:** `Campaign::disenchant(from, onto)` moves
+   the traits into the new base's free slots, sets the old weapon's `forged`
+   to `None` and takes the gold; refused over the slots.
 8. **Content** (`trpg-content`): a `RawTrait` list in `item.rs`; a new
    `crates/content/src/forge.rs` modelled on `basic_shop.rs`
    (`FORGE_PATH = "data/forge.ron"`, `TableRon::<ForgeTable>` registered
@@ -309,11 +294,9 @@ checklist (1064) or the next playtest after this chain.
       material of two recipes, none for an unused one.
 - [ ] A forged weapon's name is what Nick chose in every list, survives a
       save, and disenchanting moves or drops it as he said (tests).
-- [ ] A plain strike with a weapon forged with an element reacts with the
-      target's tile, and one with the plain base doesn't (`battle` test).
-- [ ] Each trait in 1434's list has a test that shows its effect in a
-      combat (`combat` or `battle` tests), and a forged weapon's
-      forecast matches the strike it forecasts.
+- [ ] Each trait in 1434's list has a test that shows its effect in a combat
+      (`combat` or `battle` tests), and a forged weapon's forecast matches the
+      strike it forecasts.
 - [ ] No gold shop stocks a forged weapon; the trade shop stocks only
       slain beasts' parts, at their generic-material prices
       (`shop::tests`, `campaign` tests).

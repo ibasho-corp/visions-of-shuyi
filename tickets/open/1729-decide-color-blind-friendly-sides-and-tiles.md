@@ -119,7 +119,7 @@ every ground. No: colors only, a cleaner map.
   units a shape or a ring that differs by side, not only its color, this
   ticket covers only tiles, names and arrows. If this one comes first, add a
   line to 0091 with the answer.
-- Element states, element marks and item colors.
+- Item colors.
 - Text size (1714), and the glyph look's own colors.
 
 ## Implementation steps

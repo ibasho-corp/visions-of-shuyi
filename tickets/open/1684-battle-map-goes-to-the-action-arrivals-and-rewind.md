@@ -60,8 +60,8 @@ say so in the PR.
 - A sound, words or a fade-in for arrivals (1718).
 - The engine's move playback (1417) and viewport (1217). Either order: keep
   this ticket's tests, and add a line to each if it is still open.
-- The rewind map's tile states and the dark (1655), and what a counterattack
-  says in the list (1723).
+- The rewind map's goals and the dark (1655), and what a counterattack says in
+  the list (1723).
 
 ## Implementation steps
 
@@ -104,14 +104,13 @@ twice that, split arrivals (steps 1 and 2) from Rewind (3 to 6) with
    `battle.rewind.help.same`). Entries of older enemy phases stay pickable.
    With no player command in the list at all, no entry can be picked.
 5. **The map follows the highlight.** As the screen opens and whenever the
-   highlight moves, follow the acting
-   unit's tile in that entry's `before` state and set the scene's cursor on
-   it. The unit is the one `Act`, `MoveAfter`, `Equip`, `SetMount`, `Talk`
-   or `PickElement` names. A phase-end line keeps the view and shows no
-   cursor. On a dark floor don't move to, or mark, a unit out of the
-   player's sight in that state. After a rewind to a unit's action in the
-   player's phase, the battle's cursor and camera are on that unit; in every
-   other case 1661's rule stands.
+   highlight moves, follow the acting unit's tile in that entry's `before`
+   state and set the scene's cursor on it. The unit is the one `Act`,
+   `MoveAfter`, `Equip`, `SetMount` or `Talk` names. A phase-end line keeps
+   the view and shows no cursor. On a dark floor don't move to, or mark, a
+   unit out of the player's sight in that state. After a rewind to a unit's
+   action in the player's phase, the battle's cursor and camera are on that
+   unit; in every other case 1661's rule stands.
 6. **Words and jumps.** (The jumps are a small addition of ours, needed now
    that the list opens further down: name them in the PR.) `describe` words a `Wait` whose events hold a
    `UnitMoved` as `{who} moved` (new key `battle.rewind.moved`). Left and

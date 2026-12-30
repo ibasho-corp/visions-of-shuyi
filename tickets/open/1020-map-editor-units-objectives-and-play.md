@@ -26,10 +26,10 @@ by ticket 0135: the two together are about 3,500 changed lines, past the
 limit of about 3,000 for one PR; ADR-0101).
 
 The battle file has many more fields than the editor edits (rewards, a
-village, kegs, tile states, light, music, critters and others: `RawBattle`
-in `crates/content/src/battle.rs`), and no writer exists yet: `RawBattle`
-only reads. The public `assets/battles/` holds only a README; the battles
-are in `assets-private/content/battles/` and `assets-test/battles/`.
+village, kegs, light, music, critters and others: `RawBattle` in
+`crates/content/src/battle.rs`), and no writer exists yet: `RawBattle` only
+reads. The public `assets/battles/` holds only a README; the battles are in
+`assets-private/content/battles/` and `assets-test/battles/`.
 
 Amended 2026-12-22 (full audit): the writer keeps every field, and is
 tested on the battles the content loads.

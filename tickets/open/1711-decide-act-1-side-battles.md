@@ -43,8 +43,7 @@ is already built and unused:
   1090's Pilgrims' Road, with pilgrims at the post, and 0852's Chapter 6
   battle, which ends at a friendly army's lines, are the first two.
 
-**Aldwater** isn't asked about: its river and ice are its idea
-(`magic.md`'s Chapter 4 table, built by 1444).
+**Aldwater** isn't asked about: crossing its river is its idea.
 
 1090 doesn't wait for this: it goes ahead on today's rules, and follows the
 answer if that comes first.
@@ -169,8 +168,8 @@ for the village.
 - **0852**: the allied soldiers, or a line saying there are none. It is
   ready to be worked and doesn't wait: if it is already done, a build
   ticket adds them.
-- **1444**: a line naming the battles that change, so that the elements
-  and the new ideas are balanced once if both are still open. Either
+- **1444**: a line naming the battles that change, so that its casters and
+  kegs and the new ideas are balanced once if both are still open. Either
   order works.
 - Build tickets for what he picks, one per rule.
 

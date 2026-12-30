@@ -25,7 +25,7 @@ folders: `tickets/open/` vs `tickets/done/`.
 | `00xx` | Design decisions | Nick's answers recorded in `docs/design/` | 0001–0029 |
 | `01xx` | M0 Foundation | Workspace, CI on 3 OSes, security scanners, SonarCloud, mutation gate, release + Pages pipelines | 0101–0108 |
 | `02xx` | M1 Engine | Coloured glyph console in a window and browser, keyboard input with right/left-handed layouts, screens + test harness | 0201–0208 |
-| `03xx` | M2 Core rules | Maps, units, pathfinding, combat, turns, items, rewind, gold/shops, spells, terrain magic, class skills, Combat Arts — pure and heavily tested | 0301–0312 |
+| `03xx` | M2 Core rules | Maps, units, pathfinding, combat, turns, items, rewind, gold/shops, spells, class skills, Combat Arts — pure and heavily tested | 0301–0312 |
 | `04xx` | M3 Battle UI | Cursor, move/attack loop, forecast, combat playback, info screens, tips, item menus, preparations, shops, spell menus, battle notes, skill menus, combat scene art, arts menu | 0401–0414 |
 | `05xx` | M4 Enemy AI | Enemies that fight back, animated enemy phase, boss arts; automated playtest bots, autobalancing | 0501–0509 |
 | `06xx` | M5 Progression | EXP and class points, level-up screen, promotion and reclass, level-up sounds | 0601–0605 |
@@ -566,32 +566,20 @@ recruit joins outside battle.
   **0099** → **0336** deep water. On the Act 1 critical path (0097,
   Chapters 3–5): **0337** barricades · **0338** doors and ledges →
   **1474** placed in Act 1's battles.
-- **M. Element states in Act 1** (Nick, 2026-12-01, 0085: "can start at
-  ch1 but slowly ramp up interactions"): ~~**1442**~~ ✅ decided
-  2026-12-11 (named characters carry one, the lead picks; Wind in
-  Chapter 2, Ice in 3, Lightning in 4) · **1091** the tile
-  states → **1439** marks on units · **1441** innate elements and the
-  new spells · **1477** a thrown flask per element (after 1439) ·
-  **1478** Vix teaches the elements (after 1440, 1441, 1477) ·
-  **1443** powder kegs → **1440** on
-  screen (after 1439; decided 2026-12-17) → **1535** the states'
-  pictures · **1536** marks and reaction bursts (→ **1546** a reaction
-  on the map with combat animations off → **1548** one that fells its
-  unit) → **1537** own elements
-  on the map, a setting and key (after 1441) → **1538** the controller's
-  trigger layer · **1444** Act 1's battles bring them in, a
-  chapter at a time (before 1064). Chapters 6–8's battles (0852–0854)
-  take them in either order.
 - **N. What the full audit found** (2026-12-22,
-  [report](research/2026-12-22-full-audit.md)). Rules: **1625** units
-  felled by a hit's own reaction · **1626** the forecast counts
-  reactions · **1628** roots and charged tiles hold · **1629** each
-  campaign its own seed. Screens: **1650** Cancel keeps the new game ·
+  [report](research/2026-12-22-full-audit.md)). Rules: **1629** each
+  campaign its own seed. Screens: **1650** the world map's panel and music, and Preparations' cursor ·
   **1683** what a battle won is shown · **1684** the map goes to what
   happened · **1685** the first hour's screens and words · **1723** the
-  panel names elements and marks. Before the elements are balanced in
-  **1444**: **1627**, **1630**, **1638**, **1653**, **1654**, **1681**,
-  **1682**, **1692** (Nick), **1749**. **1693** Chapter 1 back in its
+  battle's readouts name what they leave out · **1625** Shop and
+  Chain Strike after a walk · **1626** the forecast's struck rows honor
+  Deflect · **1628** Disarm and spell counters. Kegs: **1654** aiming at
+  one shows its blast · **1638** the bots weigh them · **1444** casters,
+  healers and kegs in Act 1's battles · **1478** Vix teaches them. The
+  enemy's turn: **1627**
+  its odds match the combat · **1630** its routes go round kegs and downed
+  units · **1653** damage and falls outside a fight are shown · **1681**
+  Act 1's bosses match the design. **1693** Chapter 1 back in its
   bands · **1743** the debug build records every battle, before the
   playtest is played · **1726** (Nick) the tileset of the later chapters,
   before their moving tiles are picked.
@@ -671,7 +659,7 @@ Design answers unblock most of the rules work. Suggested order:
 7. After the Act 1 playtest (1064), replayability (`design/replayability.md`): **0046** stars, Replay and "Move on?" · **0047** Visions and heat for random skirmishes · **0049** Ironman · **0050** the run mode (after 0047) · **0051** the randomizer · then **0048** what stars and Visions pay (after 0046, 0047) · **0052** replays, the veteran's ghost, sharing (after 0046) · **0054** the mod policy: what mods may change, modded saves, Workshop, the licence
 8. ~~**0061** the Playdate version of Chapter 1~~ ✅ decided 2026-10-15 (`design/playdate.md`) · **0062** how the Playdate's one-bit pictures look (portraits, combat picture, launcher card) · **0066** the guide's tip and lesson box on the Playdate's screen · **0067** the bought tiles and unit sprites on the Playdate's map, in one-bit (instead of 0061's glyphs?)
 9. After the single-player launch: **0053** multiplayer (modes, armies, fairness, servers)
-10. After the writer audition (0766), the storefront hook (Nick, 2026-11-16: legendary beasts hidden at the bottom of dungeon delves, fought as a raid, with timed parries and a stolen turn): ~~**0085** element states on tiles~~ ✅ decided 2026-12-01 (six elements, marks on units, from Chapter 1 a little at a time; who carries which: **1442**) · **0086** timed presses and Steal the Turn · **0087** legendary beasts, their hunts, their parts and forging (the story answer goes private) · **0088** dungeon delves; then **0772** the beasts in the story documents (after 0087, with the writer)
+10. After the writer audition (0766), the storefront hook (Nick, 2026-11-16: legendary beasts hidden at the bottom of dungeon delves, fought as a raid, with timed parries and a stolen turn): **0086** timed presses and Steal the Turn · **0087** legendary beasts, their hunts, their parts and forging (the story answer goes private) · **0088** dungeon delves; then **0772** the beasts in the story documents (after 0087, with the writer)
 
 No sign-offs after merge any more (Nick, 2026-10-21): he checks design
 (the `00xx` tickets and questions asked before building) and plays the
@@ -739,22 +727,18 @@ early so every later PR is checked by them.
   Parked far-future ideas: hub activities (1004), pair abilities (1005).
 - **The storefront hook** (Nick, 2026-11-16, after five rounds of hook
   research): legendary beasts hidden at the bottom of dungeon delves,
-  hunted against a rival column and fought as a raid. It stands on three
-  battle systems that make the enemy's turn the exciting part. Design
-  first (Nick's queue, row 10: 0085–0088, then 0772 with the writer).
+  hunted against a rival column and fought as a raid. It stands on two
+  battle systems, timed presses and the beasts' own phase, that make the
+  enemy's turn the exciting part. Design first (Nick's queue, row 10: 0086–0088, then 0772 with the writer).
   Since #939 (11-30), 1277, 1278, 1095 and 1281 are built alongside Act 1
   and the rest after its playtest (1064), tickets on one row side by side:
-  1. **1091** element states on tiles (then **1439** marks on units ·
-     **1441** innate elements and the new spells · **1477** a thrown
-     flask per element, after 1439 · **1443** powder kegs; then **1440** the states and marks on screen, after
-     1439; all of them → **1444** in Act 1, Lane M) · **1092** timed presses in the
-     rules · **1095** the beast army and its Beast Phase · **1099**
-     materials and forging gated by chapter · **1277** dungeon delves
+  1. **1092** timed presses in the rules · **1095** the beast army and
+     its Beast Phase · **1099** materials and forging gated by chapter · **1277** dungeon delves
   2. **1093** the timing ring and bar in the combat frame (also after
      1078, the Playdate's fight at 30 frames a second) · **1096**
      beasts on several tiles with parts · **1275** the forge at the
-     blacksmith · **1278** dark floors and hints of unseen enemies (→ **1445** light from the elements, also after 1091) · **1281** delves on
-     screen (the world-map mark, the party picker, the floors' flow)
+     blacksmith · **1278** dark floors and hints of unseen enemies ·
+     **1281** delves on screen (the world-map mark, the party picker, the floors' flow)
   3. **1094** Steal the Turn · **1097** aiming at a part · **1279** beast
      hunts on the world map
   4. **1098** a broken part as terrain or material → **1276** the grinder
@@ -818,7 +802,7 @@ early so every later PR is checked by them.
 - Claude-drawn 16×16 class icons (1006): parked. Nick chose the bought map
   sprites for units (0038), so this waits until he asks for icons.
 - Audio still open after 0020: a banter conversation track, the crit sound of
-  a spell with no element, fliers' movement (`docs/design/audio.md`).
+  a plain spell (Force), fliers' movement (`docs/design/audio.md`).
   World-map / capital / camp / shop music: 0025–0028.
 - Colour-blind palette variant; text size options.
 - Difficulty modes; more chapters (story pipeline repeats per chapter).

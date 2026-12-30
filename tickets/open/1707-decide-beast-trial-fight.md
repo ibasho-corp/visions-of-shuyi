@@ -25,12 +25,17 @@ grinder bot and Steal the Turn, and rules out "any new rule or screen". 1096,
 would be found after everything was built around it.
 
 The fight itself needs only 1096 (parts), 1097 (aiming and the glow) and 1098
-(breaks that change the ground). 1096 already makes `test_beast` a fight against
-a beast with parts, and the bots play it. That is a rules test: test art, a
-small open map, untuned numbers. This ticket makes one real lair of it, with the
-picture chosen in 1705 and the rules of 1704, and asks Nick to play it. Falling
-terrain is part of the trial on purpose: his condition for it was that a lair is
-"very carefully constructed" so that a break does something.
+(breaks that change the ground). 1096 already makes `test_beast` a fight
+against a beast with parts, and the bots play it. That is a rules test: test
+art, a small open map, untuned numbers. This ticket makes one real lair of it,
+with the picture chosen in 1705 and the rules of 1704, and asks Nick to play
+it. Falling terrain is part of the trial on purpose: his condition for it was
+that a lair is "very carefully constructed" so that a break does something.
+**What a break leaves is undecided since the element system went (1768):** his
+example was an ice claw freezing a river, and nothing freezes any more. So ask
+him before drawing the map (`ask-nick`, one short question with two or three
+mockups): what the broken claw leaves, and whether a fallen part may lie
+across water as a way over. Then take the answer to 1098 and 1280.
 
 This is a question answered by playing, asked before the first beast is built.
 It is not a check after merge of a gameplay ticket.
@@ -72,13 +77,12 @@ more round; a new rule is a new ticket.
 
 **In:**
 - **The lair**, in the private repository's `content/` (`content-change`): one
-  hand-built map and one battle file. A river crosses it, so that the broken ice
-  claw freezes a way over, and at least one other break opens or closes a path. A
-  beast of 0087's four parts (Head, Back, Ice Claw, Tail) in 1705's picture
-  (imported here, with its credit, as 1280's step 2 says, if the one-picture
-  ticket didn't). Five
-  player slots and a `bots_army` at one set level. Objective: the beast falls. No
-  column, no turn limit.
+  hand-built map and one battle file. At least two breaks open or close a
+  path, by his answer above. A beast of 0087's four parts (Head, Back, Ice
+  Claw, Tail) in 1705's picture (imported here, with its credit, as 1280's
+  step 2 says, if the one-picture ticket didn't). Five player slots and a
+  `bots_army` at one set level. Objective: the beast falls. No column, no turn
+  limit.
 - **A debug menu entry**, "Beast trial", in builds with the test files only.
 - The bots' runs, and the numbers tuned by them.
 - Nick's play, the three questions, the answers in `docs/design/beasts.md`, and
@@ -124,8 +128,8 @@ moves in step 4 (`army.rs` is about 460 lines with its tests).
    others neither always win nor always lose. The PR gives, per bot: wins, median
    turns, parts broken in a win and damage taken. No band exists for a beast:
    don't set one.
-6. Look at the fight yourself in `cargo shuyi frame-png` pictures at both zooms:
-   the aim, the glow, a break freezing the river, the fall.
+6. Look at the fight yourself in `cargo shuyi frame-png` pictures at both
+   zooms: the aim, the glow, a break changing the ground, the fall.
 7. Push with checks green, then ask Nick to play the branch: `cargo run -p
    trpg-app --features private-assets`, the debug key, "Beast trial".
 8. Ask the questions. Record the answers; change **1280** (it starts from this
@@ -137,8 +141,9 @@ moves in step 4 (`army.rs` is about 460 lines with its tests).
 - [ ] In a debug build with the private content the menu entry starts the trial
       with the five units at the set level. Without that content there is no
       entry, and the build and its tests pass.
-- [ ] Breaking the ice claw freezes river tiles, and a unit can then cross where
-      it couldn't before (a content test, skipped without the private content).
+- [ ] What a break leaves is Nick's answer, recorded in `beasts.md`. Breaking
+      the claw changes the ground, and a path opens or closes by it (a content
+      test, skipped without the private content).
 - [ ] The bots' table (wins, turns, breaks, damage) is in the PR.
 - [ ] Nick has played it. `beasts.md` holds his answers in his words and what
       follows from each.

@@ -17,7 +17,7 @@ completed:
 
 Nick's search for the game's storefront hook (2026-11-16) chose
 legendary beasts fought as a raid, on top of three battle systems that
-make the enemy's turn the exciting part (0085–0088, 0772, 1091–1099,
+make the enemy's turn the exciting part (0086–0088, 0772, 1092–1099,
 1275–1281). The third is **Steal the Turn**: a perfect parry freezes the
 current enemy (or beast) phase, the world drains to grey, one of your
 units gets one move, then the phase resumes from the changed board.

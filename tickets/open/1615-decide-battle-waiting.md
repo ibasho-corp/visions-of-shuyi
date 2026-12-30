@@ -37,11 +37,10 @@ How it works today (`crates/ui/src/screens/battle/`):
 - In the enemy phase, holding Confirm plays faster (×4, the walk 12 tiles
   a second) and Cancel skips one fight. Nothing skips the rest of the
   phase; that was the agent's starting rule in 0502.
-- Phase banners (`PHASE_BANNER_S` in `banner.rs`) ignore the speed
-  settings and held Confirm. While one is up, `update_frame` (`mod.rs`)
-  drops every key but Confirm. The EXP bar drops all but Confirm and
-  Cancel; your own unit's walk, all but Confirm. (The zoom key and
-  the one for whose elements show work at any time.)
+- Phase banners (`PHASE_BANNER_S` in `banner.rs`) ignore the speed settings
+  and held Confirm. While one is up, `update_frame` (`mod.rs`) drops every key
+  but Confirm. The EXP bar drops all but Confirm and Cancel; your own unit's
+  walk, all but Confirm. (The zoom key works at any time.)
 - Combat animations is On or Off, for every fight.
 
 ## Nick input

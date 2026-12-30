@@ -61,8 +61,8 @@ None. No enemy, band, success rule or existing persona setting changes.
   1444 retunes the pool, from this ticket's table.
 - The missing army slots of the pool files (1633, first: without it the army is
   two units short).
-- The bots' item limit, Evacuate and shop chapter (1634), tile casts and kegs
-  (1638). Either order; all three touch `persona.rs`.
+- The bots' item limit, Evacuate and shop chapter (1634), kegs (1638). Either
+  order; all three touch `persona.rs`.
 - Playing the whole campaign with skirmishes in it (0512).
 - How often groups come and what they hold (1708). Build the stage from the
   map's `SkirmishRules`, so that a new rule needs no change here.

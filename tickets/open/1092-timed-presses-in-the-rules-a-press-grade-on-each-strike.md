@@ -23,7 +23,7 @@ as in Expedition 33: a press on attacks, follow-ups, parries and dodges.
 `docs/design/stats-and-combat.md`, *RNG procedure*); the press grade
 (miss, good, perfect) only changes what a landed or blocked blow does.
 Auto-resolve and the Off setting count every press as Good. The chain is
-0085–0088, 0772, 1091–1099 and 1275–1281; this ticket is the rules half,
+0086–0088, 0772, 1092–1099 and 1275–1281; this ticket is the rules half,
 1093 the timing ring and bar in the combat frame, 1094 Steal the Turn
 (a perfect parry freezes the enemy phase).
 
@@ -45,11 +45,10 @@ What exists today:
   `hit`, `crit`, `damage`, `healed`, `reaction`. Its numbers are in
   `CombatRules` (built by `ItemTable::combat_rules`,
   `crates/core/src/item.rs`).
-- `crates/core/src/battle.rs`: every combat goes through
-  `BattleState::clash` (an attack's combat, an art's extra strikes, an
-  Overwatch shot during an enemy's move). All of these happen inside a
-  `Command::Act`. `Command` has `Act`, `Equip`, `MoveAfter`, `Talk`,
-  `SetMount`, `PickElement` and `EndPhase`.
+- `crates/core/src/battle.rs`: every combat goes through `BattleState::clash`
+  (an attack's combat, an art's extra strikes, an Overwatch shot during an
+  enemy's move). All of these happen inside a `Command::Act`. `Command` has
+  `Act`, `Equip`, `MoveAfter`, `Talk`, `SetMount` and `EndPhase`.
 - An act is built with `Command::act(unit, dest, action)`, never by
   literal (1503), and a field added to `Act` gets its default there and a
   setter of its own. `mount` is the model: `#[serde(default,
@@ -122,20 +121,19 @@ rehearsal) and an ADR. Comparable: 0326 (stances that react, in
    done, the press goes in that step.
 5. **The command.** Add `presses: Vec<Press>` to `Command::Act`
    (`#[serde(default, skip_serializing_if = "Vec::is_empty")]`), empty in
-   `Command::act`, with a setter `Command::presses` beside
-   `Command::mount`. The sites that build acts and every old play record
-   stay as they are. Not a wrapper around the act: code that matches
-   `Command::Act { .. }` to learn who acted (`BattleScreen::apply_ai`, the
-   rewind list in `rewind.rs`, `battle/elements.rs`, the bots' `record.rs`
-   and `persona.rs`) would miss a wrapped one. Take a wrapper only if the
-   ADR finds a reason the field can't work. Presses on an act that strikes
-   nobody are ignored, like leftover ones. The battle reads the list in
-   strike order across the whole command (every `clash`, Overwatch shots
-   included); a strike due a press with no entry left counts as Good;
-   entries left over are ignored. A press whose kind isn't the one the
-   strike allows counts as Miss. Keep the feed as a transient,
-   `#[serde(skip)]` field set for one `apply` (or pass it down `act` →
-   `attack` → `fight` → `clash`; the PR says which).
+   `Command::act`, with a setter `Command::presses` beside `Command::mount`.
+   The sites that build acts and every old play record stay as they are. Not a
+   wrapper around the act: code that matches `Command::Act { .. }` to learn
+   who acted (`BattleScreen::apply_ai`, the rewind list in `rewind.rs`, the
+   bots' `record.rs` and `persona.rs`) would miss a wrapped one. Take a
+   wrapper only if the ADR finds a reason the field can't work. Presses on an
+   act that strikes nobody are ignored, like leftover ones. The battle reads
+   the list in strike order across the whole command (every `clash`, Overwatch
+   shots included); a strike due a press with no entry left counts as Good;
+   entries left over are ignored. A press whose kind isn't the one the strike
+   allows counts as Miss. Keep the feed as a transient, `#[serde(skip)]` field
+   set for one `apply` (or pass it down `act` → `attack` → `fight` → `clash`;
+   the PR says which).
 6. **Rehearsal.** `pub fn rehearse(&self, cmd: &Command) ->
    Result<Vec<Event>, CommandError>`: the events `cmd` would give,
    from a copy. Document the promise 1093 builds on: the events up to

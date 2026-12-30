@@ -16,7 +16,7 @@ completed:
 ## Context
 
 Part of the legendary-beasts chain from Nick's storefront-hook search
-(2026-11-16; 0085–0088, 0772, 1091–1099, 1275–1281). 1095 gives the game
+(2026-11-16; 0086–0088, 0772, 1092–1099, 1275–1281). 1095 gives the game
 a beast army and its Beast Phase, with single-tile beasts. This ticket
 makes a beast **cover several tiles, each tile belonging to a part** (head,
 ice claw, tail…) **with its own HP; each beast attack belongs to a part, and
@@ -36,16 +36,14 @@ wins. The beasts' story framing is 0087's and
 
 **What the game does today:**
 
-- **One unit, one tile.** `Unit.pos` (`crates/core/src/unit.rs`)
-  is a single tile, and the battle compares positions directly in many
-  places, all under `crates/core/src/`: occupancy (`battle.rs`
-  `plan_tile_cast` and `arrive`, `battle/elements.rs` `standing_on`,
-  `battle/skills.rs` `push_step`, `battle/kegs.rs` `kick_end`), distances
-  (`Pos::manhattan` in `battle.rs` `plan_attack`, `fight_forecast`,
-  `plan_cast` and `plan_item`, `battle/arts.rs`, `battle/skills.rs`,
-  `battle/marks.rs`, `ai.rs` `best_attack`), and movement (`movement.rs`:
-  `reachable` and `search` put every other unit on its one tile;
-  `mover_info` gives the mover's movement type and Mov).
+- **One unit, one tile.** `Unit.pos` (`crates/core/src/unit.rs`) is a single
+  tile, and the battle compares positions directly in many places, all under
+  `crates/core/src/`: occupancy (`battle.rs` `arrive`, `battle/skills.rs`
+  `push_step`, `battle/kegs.rs`), distances (`Pos::manhattan` in `battle.rs`
+  `plan_attack`, `fight_forecast`, `plan_cast` and `plan_item`,
+  `battle/arts.rs`, `battle/skills.rs`, `ai.rs` `best_attack`), and movement
+  (`movement.rs`: `reachable` and `search` put every other unit on its one
+  tile; `mover_info` gives the mover's movement type and Mov).
 - **Acting** (`Command::Act { unit, dest, action }`, `battle.rs`)
   moves one unit along `plan_move`'s path and makes it act; the
   unit is then `acted`.
@@ -62,18 +60,13 @@ wins. The beasts' story framing is 0087's and
   `Mode::drawn_pos` (`screens/battle/mod.rs` `drawn_pos`,
   `add_units`; `walk.rs`).
 
-- **Elements, marks, spells and kegs** (1091, 1439, 1441 and 1443, all
-  done) reach units by their tile, in `crates/core/src/battle/`:
-  - *Many tiles at once:* an area art's tiles (`arts.rs` `area_tiles`:
-    Arrow Rain the target and the 4 around it, Wide Swing and Comet Lance
-    3); `elements.rs` `hurt_on` (overload's `HurtAround`, `Shock`,
-    `Blaze`) and a keg's blast (`kegs.rs` `blow_kegs`); the mark reaction
-    `Jump` (`marks.rs`).
-  - *Moving one unit:* `skills.rs` `push_step` and `apply_push` (Shove,
-    Wind's push, overload's `PushAround`) and `elements.rs` `bump` (ice
-    melting under a unit) set that one unit's `pos`.
-  - *One tile:* `elements.rs` `root` and `shock_on_arrival` (a charged
-    tile), `battle.rs` `burn_out` (a burning tile).
+- **Arts, pushes and kegs** (1443) reach units by their tile, in
+  `crates/core/src/battle/`:
+  - *Many tiles at once:* an area art's tiles (`arts.rs` `area_tiles`: Arrow
+    Rain the target and the 4 around it, Wide Swing and Comet Lance 3) and a
+    keg's blast (`kegs.rs` `blow_kegs`).
+  - *Moving one unit:* `skills.rs` `push_step` and `apply_push` (Shove) set
+    that one unit's `pos`.
 
   Left as they are, one Arrow Rain could hit one part up to five times,
   and a push slides one claw off its body.
@@ -90,9 +83,9 @@ models in an ADR (`write-adr` skill) and says why not the other:
   tile by default and left out of a save then), with its own HP, stats,
   loadout (its attack) and label. One helper on `Unit` (e.g. `tiles()` and
   `distance_to`) answers which tiles it stands on and how far it is, and
-  occupancy, targeting, range, the danger zone and tile effects all use it.
-  One HP and one attack per part, as the rules say; the cost is moving
-  every caller to the helper.
+  occupancy, targeting, range and the danger zone all use it. One HP and one
+  attack per part, as the rules say; the cost is moving every caller to the
+  helper.
 - **B. Every body tile is a `Unit`**, and the tiles that share a part id
   share one HP pool and one break. Occupancy and distances stay as they
   are; the cost is keeping several units' HP, `acted` and fall as one, and
@@ -131,20 +124,19 @@ goes in the Completion notes for the playtest of the first beast fight
     `BattleState` (e.g. `bodies: Vec<Body>`, from `BattleSetup`), and
     `Unit::body: Option<BodyId>` (left out of a save when `None`,
     ADR-0039). Every part is `Faction::Beast` (1095).
-  - **A part's tiles.** No unit can enter, stop on or pass through any
-    tile of a body but the body itself. A part is in range if **any** of
-    its tiles is, and its own attack reaches from any of its tiles. What an
-    area, a push or a tile's effect does to it is in the table below.
-  - **Moving as one.** A part's reach is its body's: a step is allowed
-    only if every tile of the body, moved the same way, can be entered
-    by the body's movement type, isn't blocked and holds no unit but its
-    own parts; it can stop only where every moved tile is free. The step
-    costs the most of its tiles' costs (*the agent's starting rule*). A
-    tile the body already stands on never blocks it (*the agent's starting
-    rule*): after the ice melts under it, a beast in the river can walk
-    out instead of being stuck there for good.
-    `movement::reachable` answers this for a part, so `plan_move`, the
-    AI, `legal_commands`, the danger zone and threat arrows all get it.
+  - **A part's tiles.** No unit can enter, stop on or pass through any tile of
+    a body but the body itself. A part is in range if **any** of its tiles is,
+    and its own attack reaches from any of its tiles. What an area or a push
+    does to it is in the table below.
+  - **Moving as one.** A part's reach is its body's: a step is allowed only if
+    every tile of the body, moved the same way, can be entered by the body's
+    movement type, isn't blocked and holds no unit but its own parts; it can
+    stop only where every moved tile is free. The step costs the most of its
+    tiles' costs (*the agent's starting rule*). A tile the body already stands
+    on never blocks it (*the agent's starting rule*), so a terrain that
+    changed under it can't hold it there for good. `movement::reachable`
+    answers this for a part, so `plan_move`, the AI, `legal_commands`, the
+    danger zone and threat arrows all get it.
   - **Acting once.** `Command::Act` with a part as `unit` moves the
     whole body by `dest − unit.pos` (one `Event::UnitMoved` per part, the
     acting part first, then body order) and makes that part act; every
@@ -176,11 +168,9 @@ goes in the Completion notes for the playtest of the first beast fight
 
     | What happens | Rule | Example |
     | --- | --- | --- |
-    | An area hit: an area art, a reaction that spreads, a keg's blast | Each part it touches is damaged once, however many of its tiles are hit, and each of those hits comes off the total too (Nick's rule: every hit on a part does). A strike and the reaction it sets off are two hits. | Arrow Rain covers two tiles of the Ice Claw and one of the Back: the claw loses 8, the back 6, the total 14. |
-    | A push or a bump: Shove, Wind, overload, ice melting under it | A beast is **too heavy**: it isn't moved and takes no damage from it, and the forecast says "too heavy to push". Swirl moves nobody: it marks parts as it marks units. | Shove on the tail can't be chosen, and says why. Overload next to the beast still deals its 5, and pushes only the soldier beside it. |
-    | A root | It holds the whole body, which can still attack from where it stands. An Oil mark's −1 Mov slows the whole body, once. | Ice on the claw standing in water: the beast doesn't walk in its next phase. |
-    | An element mark or a stat debuff | It stays on the part that was hit. | The claw is marked with Fire: Water sets off the reaction on the claw, not on the head. |
-    | A burning or charged tile | It hurts a body once per phase, however many of its tiles stand on one: the first part in body order that does, and the total once. | The beast walks onto three charged tiles: one shock, not three. |
+    | An area hit: an area art, a keg's blast | Each part it touches is damaged once, however many of its tiles are hit, and each of those hits comes off the total too (Nick's rule: every hit on a part does). | Arrow Rain covers two tiles of the Ice Claw and one of the Back: the claw loses 8, the back 6, the total 14. |
+    | A push: Shove | A beast is **too heavy**: it isn't moved and takes no damage from it, and the forecast says "too heavy to push". | Shove on the tail can't be chosen, and says why. |
+    | A stat debuff | It stays on the part that was hit; one that lowers Mov slows the whole body, once. | The claw's Def is lowered: the head's isn't. |
 - **A test beast built in test code** (a helper beside the core tests, used
   by the UI's too): three or four parts, **at least one of two or more
   tiles**. The beast table and the battle file are the second ticket's
@@ -250,14 +240,12 @@ in its Context what a body needs.
      the glyph, picture and Playdate looks (in the private repository's
      `pictures/`, named in the PR, ADR-0146); `cargo xtask playtest
      test_beast` with each bot's result in the PR.
-2. Read 0087's answers, 1095's code, `movement.rs` (`search`,
-   `mover_info`, `threat_area`, `ThreatPlanner`), `battle.rs`
-   (`plan_move`, `act` and the fall), `ai.rs`'s ordering,
-   `legal.rs`, `scene.rs`, and the functions of `arts.rs`, `skills.rs`,
-   `elements.rs`, `marks.rs` and `kegs.rs` that *Context* names.
-   List every place that reads `Unit.pos` as
-   the tile a unit fills or measures from
-   (`grep -rn "\.pos\|manhattan" crates/core/src crates/bots/src`).
+2. Read 0087's answers, 1095's code, `movement.rs` (`search`, `mover_info`,
+   `threat_area`, `ThreatPlanner`), `battle.rs` (`plan_move`, `act` and the
+   fall), `ai.rs`'s ordering, `legal.rs`, `scene.rs`, and the functions of
+   `arts.rs`, `skills.rs` and `kegs.rs` that *Context* names. List every place
+   that reads `Unit.pos` as the tile a unit fills or measures from (`grep -rn
+   "\.pos\|manhattan" crates/core/src crates/bots/src`).
 3. Write the ADR (model A or B), then the tiles helper and its callers,
    `beast.rs`, the body in `BattleState` and `BattleSetup`, and
    `Unit::body`.
@@ -265,11 +253,11 @@ in its Context what a body needs.
    `reachable` (`grep -rn "reachable\|search(" crates/core`), and add a
    test that each of them (danger zone, threat arrows, the AI) sees a
    body's reach.
-5. Acting and breaking in `battle.rs`; the AI's tests. Then the table, a
-   row at a time, its test first: the hits of one art, reaction or blast go
-   through one helper in `beast.rs` that counts each part once, and
-   a push, a bump and a root ask it whether the unit is part of a body. The previews (`preview_attack`, `marks.rs` `preview_reaction`) use
-   the same helper.
+5. Acting and breaking in `battle.rs`; the AI's tests. Then the table, a row
+   at a time, its test first: the hits of one art or blast go through one
+   helper in `beast.rs` that counts each part once, and a push asks it whether
+   the unit is part of a body. The preview (`preview_attack`) uses the same
+   helper.
 6. UI: the scene fields, the walk; snapshots.
 7. The Act 1 bots' results are the same as before (no beast is in Act 1's
    battles yet).
@@ -281,17 +269,15 @@ in its Context what a body needs.
       them hits it once, and no unit can enter any of them (core tests).
 - [ ] One test per row of the table:
       `an_area_hit_counts_once_on_each_part_it_touches`,
-      `a_beast_is_too_heavy_to_push`, `a_root_holds_the_whole_body`,
-      `a_mark_and_a_debuff_stay_on_the_part_hit`,
-      `a_burning_or_charged_tile_hurts_a_body_once_a_phase`. For the first
-      two, the forecast says the same as the battle.
+      `a_beast_is_too_heavy_to_push`, `a_debuff_stays_on_the_part_hit`. For
+      the first two, the forecast says the same as the battle.
 - [ ] `beasts.md` holds the table with its examples, marked as the agent's
       starting rules.
-- [ ] The test beast moves as one: after its `Act` every
-      part stands moved by the same offset, and no part ever ends on a
-      tile that another unit holds, or that it can't enter and the body
-      wasn't already on (core tests). A beast whose ice melted under it can
-      walk out of the water (test).
+- [ ] The test beast moves as one: after its `Act` every part stands moved by
+      the same offset, and no part ever ends on a tile that another unit
+      holds, or that it can't enter and the body wasn't already on (core
+      tests). A beast on terrain that changed under it to one it can't enter
+      can walk off it (test).
 - [ ] A body acts once per Beast Phase; a sibling's `Act` after it is
       refused (tests).
 - [ ] Breaking a part emits `Event::PartBroken`, removes its attack (the
@@ -310,10 +296,10 @@ in its Context what a body needs.
       a two-tile part is painted, and its HP bar once.
 - [ ] The beast-table ticket is filed and named in the `blocked_by` of
       1097, 1098, 1280 and 1707.
-- [ ] The GDD (Part 5, *Magic, Elements, Combat Arts and Beasts*, and Part 3's
-      short version) says what this built (how a beast moves and what
-      reaches it), through the `content-change` skill (AGENTS.md rule 11), or the PR says why its
-      text is still right.
+- [ ] The GDD (Part 5's beasts, and Part 3's short version) says what this
+      built (how a beast moves and what reaches it), through the
+      `content-change` skill (AGENTS.md rule 11), or the PR says why its text
+      is still right.
 - [ ] All gates in the `run-gates` skill pass.
 
 ## Tests required
@@ -321,12 +307,11 @@ in its Context what a body needs.
 - Unit: the body's reach (walls, water, units in the way, its own parts
   never blocking it), acting, breaking, the total, defeat, range to and
   from a part of several tiles, each row of the table.
-- Property: for random boards and bodies, every tile of a body's reach
-  keeps the whole body on free tiles that it can enter or already stood
-  on; a body's parts keep
-  their offsets after any command sequence (`legal.rs` random play), on
-  boards with water, ice and kegs and an army that also plays Shove, Wind,
-  overload, a thaw under the beast and a lit keg beside it.
+- Property: for random boards and bodies, every tile of a body's reach keeps
+  the whole body on free tiles that it can enter or already stood on; a body's
+  parts keep their offsets after any command sequence (`legal.rs` random
+  play), on boards with water and kegs and an army that also plays Shove and a
+  lit keg beside the beast.
 - Snapshot / integration: the scene's text with a body; the three skins;
   the save round trip.
 

@@ -89,10 +89,10 @@ Cost: small to medium.
 
 **3. While moving a unit, are the partners marked who would help from there?**
 - **A. No.** The forecast's numbers include the bonus and that is all.
-- **B. Yes,** while a tile is being picked, as Three Houses draws lines to
-  the allies who will support an attack. The bonus becomes a choice about
-  where to stand, on a map that already carries ranges, element marks and
-  threat arrows. Cost: medium. Show it as a mockup on a busy turn.
+- **B. Yes,** while a tile is being picked, as Three Houses draws lines to the
+  allies who will support an attack. The bonus becomes a choice about where to
+  stand, on a map that already carries ranges and threat arrows. Cost: medium.
+  Show it as a mockup on a busy turn.
 
 **Recommendation:** 1C, 2C, and 3B if the mockup reads clearly.
 
@@ -153,7 +153,7 @@ Cost: small to medium. It never gives stats.
   (0766). A tip that explains supports goes on the writer's list.
 - Reopening which events give points, the ranks or the bonus.
 - Things to do at camp (1004), walking around in it (0060), keepsakes, any
-  reward for a death, and bonuses from pairs' elements (1005).
+  reward for a death, and pair abilities (1005).
 - Whether the forecast explains its numbers, partners included: 1724.
 
 ## Implementation steps

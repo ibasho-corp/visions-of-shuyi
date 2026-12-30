@@ -106,10 +106,10 @@ Expected size: about 550 production lines (matchups 250, enemies 180, pace
    of its own, one at a time, as its arrival tile may be taken.
    `threat_forecast` may choose an art or active: name it in the cell.
 2. **Chance to fell.** The AI already walks every hit and miss (`Odds::of`,
-   `crates/core/src/ai.rs`, private). Expose its kill chance through one
-   small public function in `core`; don't write another walk. It ignores
-   crits: say so in the table's note. 1627 fixes that walk and 1682 adds
-   tile reactions; either order works, since this reads their result.
+   `crates/core/src/ai.rs`, private). Expose its kill chance through one small
+   public function in `core`; don't write another walk. It ignores crits: say
+   so in the table's note. 1627 fixes that walk; either order works, since
+   this reads their result.
 3. **0533** has knobs for a unit's stats and growths. Whichever lands second
    uses the first one's names for them. If this is first, add a line to 0533.
 4. **Enemies.** Extend `BattleMeasures` with a tally per hostile unit. Names

@@ -123,12 +123,11 @@ assertion it lacks first, and list each pair in the Completion notes.
 6. **The actions table.**
    - `assert_declares` also finds the row named `screen.name()` in
      `every_screen()` and compares its actions.
-   - Add the missing test for `ElementQuestionScreen`.
-   - A new test, `every_screen_type_has_a_row`, finds each
-     `impl Screen<Shuyi> for X` in `crates/ui/src` and fails when `actions.rs`
-     has no `X::NAME` row. Named exceptions: `TitleScreen` (its row is the
-     literal `"title"`), `StoryPreview` and the test-only `Spy`. 1294 plans
-     the same scan for its looks table: share the function, either order.
+   - A new test, `every_screen_type_has_a_row`, finds each `impl Screen<Shuyi>
+     for X` in `crates/ui/src` and fails when `actions.rs` has no `X::NAME`
+     row. Named exceptions: `TitleScreen` (its row is the literal `"title"`),
+     `StoryPreview` and the test-only `Spy`. 1294 plans the same scan for its
+     looks table: share the function, either order.
    - The pinned count of 40 then says nothing: drop it.
 7. **`BattleView::texts`.** Take `BattleView` and each view it reads apart by
    naming every field, with no `..`, so a new field doesn't compile until it

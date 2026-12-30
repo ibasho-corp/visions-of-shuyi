@@ -15,7 +15,7 @@ completed:
 
 ## Context
 
-The 2026-11-16 hook chain (0085–0088, 0772, 1091–1099, 1275–1281) adds
+The 2026-11-16 hook chain (0086–0088, 0772, 1092–1099, 1275–1281) adds
 legendary beasts. They hide at the bottom of dungeon delves, a rival
 enemy column hunts them too, and they're fought as a raid with their own
 Beast Phase. 0087 decides what they are in the story. Nick set the limit:

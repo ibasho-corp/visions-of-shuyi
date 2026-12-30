@@ -423,12 +423,10 @@ press reveals at once play no tick (Nick: "unless player skips the
 animation and then it can skip the sound forward too"). A promotion's
 page plays none of them (not asked).
 
-Magic plays in two beats (0020 follow-up Q2 "A"): the element's cast sound
-as the spell goes off, then `hit_magic` as it lands, or the element's crit
-sound instead of `hit_magic` on a crit. A spell with no element has no cast
-sound. A spell that a target **absorbs** (heals from, e.g. an elemental hit
-by its own element) plays `heal` instead of `hit_magic` (Nick, 0424
-sign-off: "it should sound like a heal").
+Magic plays in two beats (0020 follow-up Q2 "A"): the spell's cast sound
+as it goes off, then `hit_magic` as it lands, or the spell's crit sound
+instead of `hit_magic` on a crit. Fire and Cinder Oath use the fire sounds,
+Frost the ice ones. Force, a plain spell, has no cast sound.
 
 ## Starting values (*tunable*, chosen by Claude)
 
@@ -499,7 +497,7 @@ sign-off: "it should sound like a heal").
 
 - **Banter conversation mood:** nothing picked from the round 4 list
   (K13–K19). Until one is picked, a banter scene uses `talk_calm`.
-- **Crit of a spell with no element:** "we will find more later". Until then,
+- **Crit of a plain spell** (Force): "we will find more later". Until then,
   it plays `hit_magic`.
 - **Fliers' movement** (tier 3+, `progression.md`): two wing flaps were
   shortlisted (freesound 389634, 670509), but none has been picked.
@@ -688,8 +686,8 @@ cursor):
 > 5 fire emblem has it for the cursor so I think we can have it for the cursor
 > as well at a lower vol maybe?
 
-(1A: the block sound plays on a hit that deals 0 damage. 2A: the element's
-sound as the spell goes off, then the magic hit as it lands.)
+(1A: the block sound plays on a hit that deals 0 damage. 2A: the spell's own
+sound as it goes off, then the magic hit as it lands.)
 
 **The victory sting** (ticket 0022, 2026-10-12; listening page
 https://claude.ai/artifact/VaGGdWgQ4Bo3gGUjLqJ3mS). Round 1 was seven

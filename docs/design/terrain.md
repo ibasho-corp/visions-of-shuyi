@@ -94,7 +94,7 @@ rest are FE GBA values Nick accepted ("rest of numbers seem ok"). All
 
 | Terrain | Foot | Mounted | Armored | Flying | Swimming |
 | ------- | ---- | ------- | ------- | ------ | -------- |
-| plain, road, bridge, floor | 1 | 1 | 1 | 1 | 1 |
+| plain, road, bridge, floor, burnt ground | 1 | 1 | 1 | 1 | 1 |
 | forest | 2 | 3 | 2 | 1 | 3 |
 | mountain | **3** | **5** | – | 1 | 5 |
 | peak | – | – | – | **3** | – |
@@ -102,9 +102,14 @@ rest are FE GBA values Nick accepted ("rest of numbers seem ok"). All
 | house, gate, throne | 1 | 1 | 1 | 1 | 1 |
 | water (shallow) | 5 | – | – | 1 | **1** |
 | deep water | – | – | – | 1 | **2** |
-| thicket, wall, door | – | – | – | – | – |
+| thicket, wall, door, burning | – | – | – | – | – |
 | barricade (until broken) | – | – | – | – | – |
 | through, one-way or opened door | 1 | 1 | 1 | 1 | 1 |
+
+**Burnt ground** and **burning** tiles are part of a map as it was drawn
+(a raided field, a hearth on a story stage). No spell makes or changes
+them; a raider who burns a house leaves burnt ground (`turn-structure.md`,
+*Save the village*).
 
 The `swimming` column on land is the `mounted` column (it is a rider;
 *the agent's starting rule*); its two water costs are Nick's.
@@ -116,8 +121,8 @@ The `swimming` column on land is the `mounted` column (it is a rider;
   turn; mounted and armored units can't enter. Bridges are the normal crossing.
 - **Fliers** (Nick, Q3): cost 1 almost everywhere but are slowed by **peaks**
   (3, *Claude's starting value* inside Nick's "slowed by peaks"). No weather
-  for now. Walls, doors and thickets still block them (*Claude's starting
-  rule*, unchanged by Nick's answers). The doors of 0097 they pass
+  for now. Walls, doors, thickets and burning tiles still block them
+  (*Claude's starting rule*, unchanged by Nick's answers). The doors of 0097 they pass
   exactly as units on foot do (Nick; *Barricades, doors and ledges*).
 
 ### Getting off and back on a horse
@@ -215,8 +220,7 @@ ford and a bridge, in the picture look (five questions):
 >    riding + swimming. flying can still cover all terrain but probably
 >    normal riding / swimming has some armor advantage or something"
 > 3. "I don't like you saying "sea" vs "deep river", sea to me represents
->    deep water in the real world [...] For deep water, I guess, freeze
->    can work same as shallow for now, but I may revisit it"
+>    deep water in the real world [...]"
 > 4. "A and some later act 1 and act 2 and act 3 maps" (A: Chapter 2 and
 >    the ford skirmish)
 > 5. Currents: "probably yes, but not on ch1, at least not yet. Probably
@@ -256,10 +260,6 @@ most sense").
   `Mounted` tag (spears and Unhorse are effective), and it can get off
   its mount by the rules above, as a foot unit. It can't get off on deep
   water, where a foot unit can't stand.
-- **Ice freezes deep water as it freezes shallow water** (Nick: "for
-  now, but I may revisit it"): at once and for the battle, walkable as
-  plain by every ground unit; fire melts it back, and a unit that can't
-  stand there is bumped off (`magic.md`). A swimmer stays where it is.
 - **Where deep water goes** (Nick, Q4):
   - **Chapter 1 keeps its shallow river**, unchanged.
   - **Chapter 2 (Kell's Ford) and the ford skirmish
@@ -276,8 +276,7 @@ most sense").
   0338.
 
 **Open, for later:** the High Lancer's new name, mount and look (Nick:
-"dont know specifics yet"; ticket 0611); whether ice on deep water
-changes (Nick "may revisit"); the currents' rules, with their map
+"dont know specifics yet"; ticket 0611); the currents' rules, with their map
 (ticket 0339).
 
 ### Terrain combat bonuses
@@ -289,7 +288,7 @@ Numbers are FE GBA values, *tunable*:
 
 | Terrain | Def | Avoid |
 | ------- | --- | ----- |
-| plain, road, bridge, floor | 0 | 0 |
+| plain, road, bridge, floor, burnt ground | 0 | 0 |
 | forest | +1 | +20 |
 | mountain | +2 | +30 |
 | peak | +2 | +40 |
@@ -298,7 +297,7 @@ Numbers are FE GBA values, *tunable*:
 | house | 0 | +10 |
 | gate | +3 | +20 |
 | throne | +3 | +30 |
-| thicket, wall, door | — | — |
+| thicket, wall, door, burning | — | — |
 
 "—" = impassable, so it never matters in combat.
 
@@ -372,7 +371,8 @@ answers (2026-12-05):
 > beyond"
 
 The options he picked from: **1a** who breaks a barricade: A anyone, B
-only axes and fire, **C anyone, but axes and fire do double**; **1b**
+only axes and fire, **C anyone, but axes and fire do double** (fire's
+double went with the elements, 1768); **1b**
 experience: **A none**, B a little, C weapon EXP only; **1c** shots:
 **A arrows and spells pass over it**, B it blocks them; **1d** what's
 left: **A plain ground**, B rubble (cost 2), C rubble with cover;
@@ -390,12 +390,12 @@ offered**, and more may come.
   starting values*, offered on the page, *tunable*); a battle's map may
   give one barricade other HP.
 - **Who breaks it.** Anyone, with any weapon or spell, from the
-  weapon's normal range, **enemies too** (Nick, 1a C). **Axes and fire
-  spells do double damage** to it (Nick). Example: Ellery's Iron Sword
-  (Atk 13) takes 13 off a 20 HP barricade; an axe that would do 10
+  weapon's normal range, **enemies too** (Nick, 1a C). **Axes do
+  double damage** to it (Nick); a spell does its normal damage. Example:
+  Ellery's Iron Sword (Atk 13) takes 13 off a 20 HP barricade; an axe that would do 10
   does 20 and breaks it in one blow.
 - **Damage.** The attacker's normal damage against its Def or Res,
-  doubled for an axe or a fire spell; the axe's minimum (5) applies
+  doubled for an axe; the axe's minimum (5) applies
   before the doubling (*the agent's starting rule*). It never dodges
   (every attack hits) and nothing crits it (*the agent's starting
   rule*, like Fire Emblem's walls).
@@ -406,6 +406,8 @@ offered**, and more may come.
 - **When it breaks** it becomes **plain ground** (floor indoors; Nick,
   1d A): cost 1, no bonus. The leftover tile is named per barricade
   on the map (plain outside, floor inside).
+- **A powder keg's blast breaks it** (Nick, 1768; `magic.md`, *Powder
+  kegs*).
 - **Fliers** can't cross a standing barricade (a wall to them, as today;
   *the agent's starting rule*, matching the doors below).
 

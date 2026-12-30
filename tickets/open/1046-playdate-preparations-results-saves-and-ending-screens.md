@@ -23,7 +23,6 @@ through:
 | Screen | View today |
 | ------ | ---------- |
 | Save prompt (`screens/save.rs`) | `SavePromptView` |
-| Element question, before a battle with no Preparations (`screens/element_question.rs`, 1441) | `SavePromptView` |
 | Voices question (`screens/voices_question.rs`) | `SavePromptView` |
 | First-launch language list (`screens/language_list.rs`, 0825) | `SavePromptView` |
 | Results (`screens/results*`) | `ResultsView` |
@@ -32,17 +31,14 @@ through:
 | To be continued (`screens/game_over*`) | view |
 | Credits (`screens/credits*`) | `CreditsView` |
 
-**The question is blank today.** The first four screens call one painter,
+**The question is blank today.** The first three screens call one painter,
 `paint_prompt` in `screens/save/glyph.rs`. It puts the question at
 `QUESTION_ROW` and the menu three rows lower, places worked out for the PC's
-console, below the Playdate's 15 rows. Chapter 1's battle has no
-Preparations, so the game asks for the lead's element there, and the
-Playdate shows only the help line: the player picks blind. To see it:
-`cargo shuyi frame-png --playdate`, New Game to the end of the opening
-scenes. The harness test
-`chapter_ones_scenes_play_to_their_end_on_the_playdates_skins` passes all
-the same, because it checks only the screen's name and that the renderers
-agree.
+console, below the Playdate's 15 rows. On each of them the Playdate shows only
+the help line: the player picks blind. To see it: `cargo shuyi frame-png
+--playdate`, New Game to the voices question. The harness test
+`chapter_ones_scenes_play_to_their_end_on_the_playdates_skins` passes all the
+same, because it checks only the screen's name and that the renderers agree.
 
 Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)): the
 prompts come first, and Preparations moved to 1746.
@@ -63,15 +59,14 @@ it):
 ## Scope
 
 **In:**
-- **First: one Playdate painter for `SavePromptView`**, chosen by `SkinSet`
-  as `mode_select.rs`'s `SKINS` are, used by all four `paint_prompt`
-  callers: the save prompt, the element question, the voices question and
-  the first-launch language list. The question is wrapped to the 50-cell
-  width, the menu sits in 1045's window (`screens/playdate.rs`: `wrap`,
-  `window`, `menu`), scrolling if its choices don't fit, and the help is on
-  the bottom row. **Either order with 1418:** if 1418 is done, these
-  screens are the engine's and the painter is passed with `painted_by`; if
-  not, 1418 passes it.
+- **First: one Playdate painter for `SavePromptView`**, chosen by `SkinSet` as
+  `mode_select.rs`'s `SKINS` are, used by all three `paint_prompt` callers:
+  the save prompt, the voices question and the first-launch language list. The
+  question is wrapped to the 50-cell width, the menu sits in 1045's window
+  (`screens/playdate.rs`: `wrap`, `window`, `menu`), scrolling if its choices
+  don't fit, and the help is on the bottom row. **Either order with 1418:** if
+  1418 is done, these screens are the engine's and the painter is passed with
+  `painted_by`; if not, 1418 passes it.
 - A Playdate paint for each other screen above, one-bit, 50 × 15, in the
   window style 1038 set, chosen by `SkinSet`.
 - Game over's picture (`assets/title/game_over.png`) in one bit with
@@ -88,7 +83,7 @@ it):
 
 **Out (do not do):**
 - Screens 1044 and 1045 cover.
-- Preparations, its shop and its lead's element line (1746).
+- Preparations and its shop (1746).
 - Class change (not in Chapter 1; 0246).
 - Any PC change.
 
@@ -98,24 +93,22 @@ it):
 
 1. Read each screen's view; `flow.rs`; the one-bit kit in
    `screens/playdate.rs`.
-2. Make the harness test above fail: assert that the element question's
-   text and every choice are on `screen_rows`. Then write the prompts'
-   painter.
+2. Make the harness test above fail: assert that the voices question's text
+   and every choice are on `screen_rows`. Then write the prompts' painter.
 3. One paint at a time with its look test.
 4. `frame-png --playdate` pictures for the PR.
-5. Simulator: New Game, the element question, the battle, results, save; lose once
-   for game over; load the save from the title.
+5. Simulator: New Game, the voices question, the battle, results, save; lose
+   once for game over; load the save from the title.
 
 ## Acceptance criteria
 
-- [ ] On the Playdate skins, the question, every choice and the help line
-      of the save prompt, the element question and the voices question are
-      inside the 50 × 15 buffer; so are the language list's title, focused
-      language and help line, and every language can be reached (a look test
-      for each of the four).
+- [ ] On the Playdate skins, the question, every choice and the help line of
+      the save prompt and the voices question are inside the 50 × 15 buffer;
+      so are the language list's title, focused language and help line, and
+      every language can be reached (a look test for each of the three).
 - [ ] `chapter_ones_scenes_play_to_their_end_on_the_playdates_skins`
-      (`crates/ui/tests/it/playdate.rs`) asserts the element question's
-      text and choices.
+      (`crates/ui/tests/it/playdate.rs`) asserts the voices question's text
+      and choices.
 - [ ] In the Simulator, Chapter 1 can be finished, saved and loaded, and
       lost, with every screen readable.
 - [ ] Pictures of each screen in the PR.
@@ -127,9 +120,9 @@ it):
 ## Tests required
 
 - Unit (look, with each skin).
-- Integration (harness, Playdate skin set): the opening scenes → the element
-  question → the battle; win → results → save; lose →
-  game over → rewind or retry.
+- Integration (harness, Playdate skin set): the voices question → the opening
+  scenes → the battle; win → results → save; lose → game over → rewind or
+  retry.
 
 ## Completion notes
 

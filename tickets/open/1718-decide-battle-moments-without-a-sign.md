@@ -129,7 +129,7 @@ recruits, in either order.
   together, so that nobody is announced twice in full.
 - The phase banner's sound (0031) and a promotion's (0606).
 - How a unit falls, a companion's death included (1715).
-- The sounds of elements, reactions and kegs: 1666.
+- The sounds of kegs: 1666.
 - Whether a raided village shows fire (0094); shop music (0028).
 - Any script line or tip wording: paused until 0766 finds a writer. "Name
   joined the party" is interface text.

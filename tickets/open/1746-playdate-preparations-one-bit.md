@@ -1,6 +1,6 @@
 ---
 id: "1746"
-title: "Playdate: Preparations in one bit, every tab with its shop and the lead's element"
+title: "Playdate: Preparations in one bit, every tab with its shop"
 type: feature
 milestone: Post–Chapter 1
 model: sonnet-5 / gpt-6.1-terra
@@ -35,11 +35,10 @@ only so that the two don't edit the same shared code at once.
 
 What exists:
 
-- `crates/ui/src/screens/preparations/view.rs`: `PreparationsView`, all
-  a skin needs. `body` is a `PrepBody`: `Loadouts`, `Pack`, `Shop` (the
-  on-map shop's `ShopScreenView`), `Options` (empty: Confirm opens the
-  Options screen), `Fight`. `element` is the lead's element line on the
-  `Fight!` tab (1441).
+- `crates/ui/src/screens/preparations/view.rs`: `PreparationsView`, all a skin
+  needs. `body` is a `PrepBody`: `Loadouts`, `Pack`, `Shop` (the on-map shop's
+  `ShopScreenView`), `Options` (empty: Confirm opens the Options screen),
+  `Fight`.
 - `preparations/glyph.rs`: the PC's skin. `draw` in `preparations.rs`
   calls it directly.
 - `crates/ui/src/screens/playdate.rs`: the shared one-bit parts
@@ -71,7 +70,6 @@ Completion notes.
   no map letters.
 - **Shop tab:** the line and gold layout of the one-bit shop, its sale
   question and its special-weapon question.
-- **Element line:** as the view gives it, a bar while focused.
 
 **Out (do not do):**
 - Camp, supports, promotion and reclass (1067); results, saving, game
@@ -117,8 +115,8 @@ changed lines with tests.
    The view gives an empty shop name, and its help is unused: the help
    line is `PreparationsView::help`. Before the shop is entered
    (`on_tabs`), no line is the bar.
-7. Fight and Options: the `Fight` line and the element line centered;
-   Options shows only the frame and the help.
+7. Fight and Options: the `Fight` line centered; Options shows only the frame
+   and the help.
 8. If `crates/ui/src/screens/looks.rs` exists (1294 is done), set the
    Preparations row to `Own`. If 1294 is still open, do nothing: it reads
    which tickets are done when it is worked.
@@ -129,7 +127,9 @@ changed lines with tests.
 
 ## Acceptance criteria
 
-- [ ] With the Playdate's skins and its buttons, `ch02`'s Preparations is played through: change a weapon, move an item to the pack, buy one in the shop, change the lead's element (`ch02` names none, so all six are offered), then `Fight!`; the battle starts with all of it.
+- [ ] With the Playdate's skins and its buttons, `ch02`'s Preparations is
+      played through: change a weapon, move an item to the pack, buy one in
+      the shop, then `Fight!`; the battle starts with all of it.
 - [ ] Every tab paints inside 50 × 15 with nothing past the screen's edge, a swap row shows its holder's whole name, and every list scrolls to its last row with the cursor's row in sight.
 - [ ] The focused row, the chosen row, the shown tab and a disabled row can be told apart in black and white.
 - [ ] The town's and village's one-bit shop tests and every PC snapshot are unchanged.

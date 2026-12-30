@@ -16,11 +16,12 @@ completed:
 
 ## Context
 
-1367 records Nick's picks for Chapter 6's battle maps (The Ashfields (0852): a burnt plain between two armies, with echoes (fire elementals); the skirmishes *The Burnt Mill* and *Brennish Outriders* (1090)): each
-map's drifting effect and density, moving tiles, touches and creatures,
-and any story moment that changes them. The systems are built by 1334
-(map touches and creatures), 1315 (moving tiles) and 1316 (drifting
-effects); this ticket only sets Chapter 6's data.
+1367 records Nick's picks for Chapter 6's battle maps (The Ashfields (0852): a
+burnt plain between two armies, with echoes; the skirmishes *The Burnt Mill*
+and *Brennish Outriders* (1090)): each map's drifting effect and density,
+moving tiles, touches and creatures, and any story moment that changes them.
+The systems are built by 1334 (map touches and creatures), 1315 (moving tiles)
+and 1316 (drifting effects); this ticket only sets Chapter 6's data.
 
 Split from the chapter's single ambience ticket (2026-11-26): the sound
 beds are 1340's.

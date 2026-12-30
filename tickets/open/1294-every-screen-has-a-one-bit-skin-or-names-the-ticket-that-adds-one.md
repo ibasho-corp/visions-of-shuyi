@@ -37,10 +37,10 @@ familiarity (mode select's skins), key bindings, lead select, mode select,
 options, profile, title, town and the world map. The other 12 have no
 one-bit skin:
 
-- **1046:** results, game over (with To be continued and the demo's end),
-  save (the prompt and the slot picker), credits, and the three other
-  screens that share the save prompt's painter (`paint_prompt`): the
-  element question, the voices question and the language list.
+- **1046:** results, game over (with To be continued and the demo's end), save
+  (the prompt and the slot picker), credits, and the two other screens that
+  share the save prompt's painter (`paint_prompt`): the voices question and
+  the language list.
 - **1746:** Preparations, its Shop tab included.
 - **1067:** camp and class change.
 - **Save import** is never offered on the Playdate
@@ -108,8 +108,8 @@ docs, and the ticket move: under 300 changed lines.
      types, such as `RewindScreen`, `ShopScreen` and `GuidesScreen`, go
      in the row's `types`).
    - `Pending("1046")`: results, game over (with To be continued and the
-     demo's end), save (prompt and slot picker), credits, element question,
-     voices question, language list.
+     demo's end), save (prompt and slot picker), credits, voices question,
+     language list.
    - `Pending("1746")`: preparations.
    - `Pending("1067")`: camp, class change.
    - `NotOnPlaydate("ImportScreen::can_open")`: save import.

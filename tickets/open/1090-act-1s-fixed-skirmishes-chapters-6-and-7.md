@@ -54,14 +54,15 @@ chapter tests.
 
 What the scenes and the bible say the fights hold:
 
-- *The Burnt Mill*: an **echo** (`assets-private/story/bible.md`, *Echoes*:
-  a fire elemental, `classes.ron`'s `fire_elemental`, absorbs Fire, weak to
-  Ice) coming up the millrace, the first in the story. The outline's battle
-  note for the Ashfields reads "Echoes of Vael: weak to frost, drink fire";
-  use the same one here, since it is the first meeting. No generic template
-  of the class exists yet (checked 2026-12-22): add one
-  (`assets-private/content/data/characters.ron`'s `generics`), and 0852
-  reuses it. If 0852 came first and added one, use that.
+- *The Burnt Mill*: an **echo** (`assets-private/story/bible.md`, *Echoes*)
+  coming up the millrace, the first in the story. **What an echo is in battle
+  is undecided:** it was the Fire Elemental class, removed with the element
+  system (1768), and the outline's battle note for the Ashfields ("Echoes of
+  Vael: weak to frost, drink fire") no longer says anything true. 0852 asks
+  Nick for its class, numbers, picture and note; if this ticket is worked
+  first, ask that question here (`ask-nick`). Whichever comes first adds the
+  generic template (`assets-private/content/data/characters.ron`'s
+  `generics`), and the other reuses it.
 - *Brennish Outriders*: Brennish scouts, mounted, coming down the hill
   road; one is left on the ground at the end (the scene).
 - *Pilgrims' Road*: a warden post at a wayside shrine between two walls,

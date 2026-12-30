@@ -35,8 +35,7 @@ these are open. Facts checked in `skills.ron`, `classes.ron`,
   half an enemy or more. Nick counted Inspire as "something strong"
   (`combat-arts.md`), and the model says otherwise.
 - **Pushes.** Only the Grappler (tier 2) shoves, and only enemies
-  (`plan_push`, `crates/core/src/battle/skills.rs`); Wind pushes 1 tile. No
-  unit can move an ally.
+  (`plan_push`, `crates/core/src/battle/skills.rs`). No unit can move an ally.
 - **Heavy Blow** (Raider): might +5, one strike. No player unit has it
   before Chapter 5. Among enemies only bosses use actives, so players meet
   it first from Chapter 2's boss.
@@ -105,7 +104,7 @@ player's. If he picks A, ask whether bosses ignore it.
   Chapter 5 and first meet it from a boss, who would push their units. A
   blocked tile (a unit, a wall, water he can't enter) would do the usual 5
   collision damage to him and to a unit on it; nobody falls in. About 80 lines.
-- **B. No:** pushing stays with Wind and the Grappler.
+- **B. No:** pushing stays with the Grappler.
 
 Or describe your own, for each.
 
@@ -137,8 +136,8 @@ Or describe your own, for each.
    0333.
 2. Make the position and the mockups; run sitting 1, then sitting 2 (or note
    that Nick put it off, and file sitting 2 as its own ticket).
-3. Write the docs and the build tickets; check them against 1682 and 1694,
-   which also change whom the AI attacks.
+3. Write the docs and the build tickets; check them against 1694, which also
+   changes whom the AI attacks.
 
 ## Acceptance criteria
 

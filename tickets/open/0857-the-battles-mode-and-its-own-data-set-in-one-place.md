@@ -73,9 +73,8 @@ pictures; verified by the tests below.
   value. Preparations doesn't show the mode today; if it does by then, it
   reads `ctx.game.campaign_mode` when it paints.
 - `FlowScreen::fight(&mut self)` has no `ctx` today, so it takes one. Its
-  three callers pass theirs: `restart` (the path with no question) has it
-  already; `prepared` and `picked_element` (the lead's element question)
-  take it from `advance`.
+  callers pass theirs: `restart` (the path with no question) has it already;
+  `prepared` takes it from `advance`.
 - One function that dresses a battle screen for a fight, taking the
   screen, the `BattleDef`, its look and the music
   (`fn dressed(screen, def, look, music) -> BattleScreen`), used by all
@@ -107,13 +106,11 @@ pictures; verified by the tests below.
 
 ## Implementation steps
 
-1. **Read** `flow.rs` (`take_in`, `sync`, `restart`, `fight`,
-   `prepared`, `picked_element`, `won`, the
-   two `BattleScreen::start`/`resume` chains), `game.rs`
-   (`start_on_battle`), `preparations.rs`
-   (`switch_to_casual`, `uncovered`, anything that reads
-   `prep.setup.mode`), `screen.rs` (`campaign_mode`, the switch), and the
-   tests of the switch in `crates/ui/tests/it/options.rs`
+1. **Read** `flow.rs` (`take_in`, `sync`, `restart`, `fight`, `prepared`,
+   `won`, the two `BattleScreen::start`/`resume` chains), `game.rs`
+   (`start_on_battle`), `preparations.rs` (`switch_to_casual`, `uncovered`,
+   anything that reads `prep.setup.mode`), `screen.rs` (`campaign_mode`, the
+   switch), and the tests of the switch in `crates/ui/tests/it/options.rs`
    (`classic_switches_to_casual_at_preparations_and_never_back`,
    `a_switch_at_the_first_preparations_starts_the_battle_in_casual`).
 2. **Tests first.** The two tests above already pin a new battle. Add the

@@ -256,14 +256,13 @@ Each question is asked and recorded in its own ticket's session; a bundle
 shares one setup. Tickets marked * were filed by the full audit and sit
 where they fit.
 
-1. **Battles.** 0084, then 0082 with 0094 (0082 asks for the same pictures
-   of the same village), 0079 and 0074, and 0870 once 0333 is done. The
-   element rules and the act's difficulty before the balance passes: 1692*,
-   1702*. The next chapter's own questions: 0852, and 1711* for the side
-   battles; 0853 and 0854 ask theirs when each is ready. 0876's question on
-   the two road skirmishes, any time before it retunes them. 1474's door
-   kinds once 0337 and 0338 are done, and after 0084. Releases 0332, 0867
-   and 0868, and 1444.
+1. **Battles.** 0084, then 0082 with 0094 (0082 asks for the same pictures of
+   the same village), 0079 and 0074, and 0870 once 0333 is done. The act's
+   difficulty before the balance passes: 1702*. The next chapter's own
+   questions: 0852, and 1711* for the side battles; 0853 and 0854 ask theirs
+   when each is ready. 0876's question on the two road skirmishes, any time
+   before it retunes them. 1474's door kinds once 0337 and 0338 are done, and
+   after 0084. Releases 0332, 0867 and 0868, and 1444.
 2. **Flow and teaching.** 0098 with 0927; question 3 with 0606; 0860, 1074
    and 1081; 1709* if question 1 keeps supports and camp events in;
    1725*, then 1478 once 1444 is done; 0847. Releases 0880 and 0536.

@@ -120,7 +120,7 @@ ch03, ch05 and one skirmish map, moving where the look moves.
 **Out (do not do):**
 - Which enemies count as a threat, and when the zone shows.
 - Look-alike units (0091), colors for color-blind players (1729; keep the
-  picks' marks usable by it), tile states and lamps (1722, 1723).
+  picks' marks usable by it), lamps (1722) and the battle's readouts (1723).
 - The glyph look and the Playdate, which keep theirs.
 - Building any of it.
 

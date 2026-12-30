@@ -22,9 +22,9 @@ During the hook research (2026-11-16):
 > "by side mode its more like a node on the world map not a literal
 > option on main menu"
 
-On the "Torchlight" sketch (dark floors, light as an element, the Way
-Down collapsing behind the first unit, loot kept only through a Way Out,
-lingering wakes something): "this sounds fine".
+On the "Torchlight" sketch (dark floors, the Way Down collapsing behind
+the first unit, loot kept only through a Way Out, lingering wakes
+something): "this sounds fine".
 
 Ticket 0088, 2026-11-30, over five rounds of pictures (a staged dungeon
 floor in the picture look, with the dark, the hole and the marks painted
@@ -73,9 +73,6 @@ picked are quoted as he picked them.
 >
 > **A safe landing for a unit left behind:** "no, proportionately
 > displaced, even if its thrown near an enemy"
->
-> **Light and the elements:** "forget elemental interactions, and note
-> that 0085 should handle them."
 >
 > **How far units see** (2 or 3 tiles, shown side by side, then with the
 > party spread out): "2 tiles"
@@ -186,12 +183,6 @@ picked are quoted as he picked them.
 - **Enemies see by the same rule**: they act only on what their own
   units see (the AI and the bots follow the rule, never the whole
   state).
-- **Light from the elements** (fire lighting tiles, ice or water putting
-  light out, and the like) is **not decided here**: Nick left it to
-  0085, which decides element states on tiles. *0085 decided it on
-  2026-12-01* (`magic.md`, *Light on dark floors*): a burning tile lights
-  2 tiles, a charged one 1, a lit brazier 3 for the visit, and Water or
-  Ice puts the light out with the fire (built by 1445).
 
 ### Hints of enemies you can't see
 
@@ -269,6 +260,8 @@ They suggest, never show: no tile, no exact count.
   1281 is a stop on arrival (rest, Preparations, the swap, then `Leave` to
   go home with the haul or `Go on` to play the floor). The Way Out is
   left by choosing to, not by walking to a tile.
+- **Light other than a unit's own sight** (a torch, a fire, a brazier):
+  none today. Nothing lights a dark tile but a unit seeing it.
 - **Whether some classes see farther** in the dark (as Fire Emblem's
   thieves do): asked, not answered. Everyone sees 2 tiles until Nick says
   otherwise.

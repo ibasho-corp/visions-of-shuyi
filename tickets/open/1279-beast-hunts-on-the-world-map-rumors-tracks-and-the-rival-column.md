@@ -17,7 +17,7 @@ completed:
 
 Part of the hook chain Nick settled on 2026-11-16 after five research
 rounds: legendary beasts hidden at the bottom of dungeon delves, fought
-as a raid (0085–0088, 0772, 1091–1099, 1275–1281). This ticket is the
+as a raid (0086–0088, 0772, 1092–1099, 1275–1281). This ticket is the
 hunt, the part on the world map that leads to a beast's delve. The sketch
 Nick agreed to (0087's *Context*):
 

@@ -96,9 +96,9 @@ has no forest, mountain or fort; 235 of the map's 384 tiles are plain
 grass. The picture shows single huts on empty green. Only `ch01.map` uses
 `props` (things drawn on a tile with no rule).
 
-**The boss can't answer from two tiles.** He never moves, and his axe
-reaches only the next tile. In 11 of 24 wins every attack on him came from
-two tiles away. 1442 gives him Wind arts, which 1444 brings in.
+**The boss can't answer from two tiles.** He never moves, and his axe reaches
+only the next tile. In 11 of 24 wins every attack on him came from two tiles
+away.
 
 **Fliers.** Nick decided fliers are late-game (0017, `docs/design/
 progression.md` ~:766): "No flying class below tier 3. Nobody starts as
@@ -213,9 +213,7 @@ stays as he is.)
 - **A. A weaker throwing axe** in his second slot, reach 1 to 2, like Fire
   Emblem's Hand Axe. Downside: a new item, and the archer and the mage lose
   their free hits. Cost: an item row, an icon, a balance run.
-- **B. His Wind art** from 1444 is the answer. Downside: only if that art
-  reaches two tiles and he may use it to strike back; check first.
-- **C. Keep it:** the lesson is that range beats axes.
+- **B. Keep it:** the lesson is that range beats axes.
 - **Or describe your own.**
 
 **Recommendation:** A. If 1697 was asked first, take its question 4's

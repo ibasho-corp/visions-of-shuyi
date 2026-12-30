@@ -73,8 +73,8 @@ cheaper; measure again). Suspects read in the code, not profiled:
 - `search` (`crates/core/src/movement.rs`) builds the occupied, closed and
   stopping sets from all units again for each enemy, though they are nearly
   the same for a whole side.
-- Each step's cost (`BattleMap::move_cost`, then `element.rs`) looks in two
-  or three `BTreeMap`s, one keyed by a string.
+- Each step's cost looks in a `BTreeMap` or more: measure again (1769
+  changed this code).
 - The engine's search fills whole-map grids each time (engine 2198 and
   2199, both open).
 - `threat_ranges` builds its lists again for each enemy, through the class,

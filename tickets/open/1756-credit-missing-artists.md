@@ -21,10 +21,10 @@ even when the license doesn't ask for it.
 
 - **The real miss: Inazuma.** The `tiny_tales` credit in
   `assets/data/credits.ron` names Rayane Félix, Lunatic Red and Kodots Games
-  Studio. The license files of *Battlers 2: Elemental Forces* and *Battlers
-  5: Faith and Evil* both say "Artist Credits: Lunatic Red, Inazuma". The
-  game's `guard`, `retainer`, `cleric`, `mage`, `fire_elemental` and
-  `frost_elemental` combat pictures come from those two packs.
+  Studio. The license files of *Battlers 2: Elemental Forces* and *Battlers 5:
+  Faith and Evil* both say "Artist Credits: Lunatic Red, Inazuma". The game's
+  `guard`, `retainer`, `cleric` and `mage` combat pictures come from those two
+  packs.
 - **Courtesy.** The Fusion Pixel credit names TakWolf alone, though the font
   combines Ark Pixel, Galmuri and Cubic 11 (`assets/NOTICES-game.txt` says
   so). Nine faces are made with Character Generator EX, whose maker,

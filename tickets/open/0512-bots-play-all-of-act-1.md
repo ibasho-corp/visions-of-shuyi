@@ -37,9 +37,8 @@ will play:
 
 **Every open ticket that changes an Act 1 battle, map or enemy rule goes in
 `blocked_by`.** A later one that does re-runs the affected chapter's report.
-(1477, the elements' flasks, and the other element tickets come in through
-1444.) So before starting, look through 1064's open blockers
-(`grep -l '^blocks:.*"1064"' tickets/open/*.md`) for one this list misses.
+So before starting, look through 1064's open blockers (`grep -l
+'^blocks:.*"1064"' tickets/open/*.md`) for one this list misses.
 
 **If 0184's question 4 is answered "web first"** (the Playdate after the Act
 1 playtest): 1051, 1067, 1068 and 1069 leave `blocked_by`, the device run

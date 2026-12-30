@@ -35,24 +35,17 @@ that into the grid kit as `grid::pieces`. The marked items carry
   and `Sprite::sorted_by_foot` (the bottom row of `base`, else `dest`)
   place a sprite in its layer as it is added. `paint_pictures`' own
   `units.sort_by_key(… place.row …)` is that order.
-- 2026-12-24, the pin move to `d71b3ed3`: a keyed sprite is now put in
-  order once a frame, by `GlyphBuffer::seal` (engine 4120), not as it is
-  added. If `pieces::paint` doesn't take the row order over, keep the sort,
-  and don't key the units' sprites. A key
-  by the foot, or in the band `SortKey::UNITS` (engine 3289), is above the
-  default key, so the units would be drawn over what is added after them
-  at the default: the path's arrowhead (the kit's own), the HP bars and
-  marks, the touches, the critters and the drifting effects. Every unit's
-  snapshot line would gain ` sort=` too. If `pieces::paint` keys its
-  pieces itself, check those same items before taking it. The kit's cursor
-  and threat marks are keyed `SortKey::UI` and stay on top either way.
-- 2026-12-17, 1535: `paint_pictures` became `paint_units`, which with a
-  set of tiles and a mask (`paint_outlines`) draws only the outlines of
-  the units there, over the steam drawn on them since: each unit's
-  outline and picture mark the mask unseen, and its outline is drawn on
-  the mask's edge alone (engine#4127's masks). engine#3250 doesn't
-  cover this pass, and needn't: it stays the game's, built on the kit's
-  `outline_dests` and placement when `pieces::paint` takes the rest.
+- 2026-12-24, the pin move to `d71b3ed3`: a keyed sprite is now put in order
+  once a frame, by `GlyphBuffer::seal` (engine 4120), not as it is added. If
+  `pieces::paint` doesn't take the row order over, keep the sort, and don't
+  key the units' sprites. A key by the foot, or in the band `SortKey::UNITS`
+  (engine 3289), is above the default key, so the units would be drawn over
+  what is added after them at the default: the path's arrowhead (the kit's
+  own), the HP bars and marks, the touches, the critters and the drifting
+  effects. Every unit's snapshot line would gain ` sort=` too. If
+  `pieces::paint` keys its pieces itself, check those same items before taking
+  it. The kit's cursor and threat marks are keyed `SortKey::UI` and stay on
+  top either way.
 
 Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)):
 the map zooms since 1522 (2026-12-16), after engine#3250 was written.
@@ -82,8 +75,8 @@ pieces at the grid's zoom, which any zoomed tile map needs:
   input*). If it doesn't, stop: the ticket stays blocked.
 - Move the pin past engine 3250, if it isn't already (`engine-change`
   skill §7, with the `engine-pin` skill's review).
-- `paint_pictures` (its loop is `paint_units`) builds one `PieceLook` per
-  unit and calls `pieces::paint`. The kit's functions replace:
+- `paint_pictures` builds one `PieceLook` per unit and calls `pieces::paint`.
+  The kit's functions replace:
   - `unit_dest`, `outline_dests`, `offset_px` and `toward`;
   - `Place` and `place`;
   - the three opacities.
@@ -92,9 +85,8 @@ pieces at the grid's zoom, which any zoomed tile map needs:
   - the picture lookup (`picture_ids`, the lead by gender);
   - `unit_frame` (facing × walking frame);
   - `outline_color`;
-  - the HP bar, the effect marks with their bounce and the element marks,
-    placed with `Grid::zoomed` as today;
-  - `paint_outlines`, the pass over the steam.
+  - the HP bar, the effect marks with their bounce, placed with `Grid::zoomed`
+    as today.
 
 **Out (do not do):**
 - the glyph and Playdate skins' units (they draw letters, not tall
@@ -104,10 +96,10 @@ pieces at the grid's zoom, which any zoomed tile map needs:
 
 ## Implementation steps
 
-1. Measure `units.rs` again before coding (`cargo xtask code-lines`):
-   1522, 1535, 1536 and 1537 changed it since the 292 and 162 lines above.
-   Then write the estimate: on the old count, about 160 lines removed, 40
-   added (building `PieceLook`s).
+1. Measure `units.rs` again before coding (`cargo xtask code-lines`): 1522 and
+   1769 changed it since the 292 and 162 lines above. Then write the estimate:
+   on the old count, about 160 lines removed, 40 added (building
+   `PieceLook`s).
 2. Move the pin, then swap the marked items for the kit's one at a time,
    keeping `map_view/sprite/units.rs`'s tests green.
 3. Tests that call the deleted helpers directly (`place_*`,

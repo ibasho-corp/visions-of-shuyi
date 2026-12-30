@@ -16,21 +16,20 @@ completed:
 
 ## Context
 
-**Elements:** the element system is built (1091, 1439, 1441), so this battle
-sets its own, by `docs/design/magic.md` (*Element states on tiles*, *Who
-carries which element*): the `elements:` list of its battle file (from
-Chapter 5 on, all six, written out: left out it also means all six, but
-1749's content test asks for the list), Oriel's Fire and the boss's element
-(its row in the boss table), and starting tile states (`states:`) where the
-map has a reason. 1444 then skips this chapter. If 1444 has Nick's answers
-about enemy casters and healers, follow them.
+1444 skips this chapter. If 1444 has Nick's answers about enemy casters and
+healers, follow them.
 
 Act 1, Chapter 6, from `assets-private/story/outline.md`:
 
-- **Story battle:** "The Ashfields": crossing a burnt plain between two armies, with echoes (fire elementals) and battle notes ("Echoes of Vael: weak to frost, drink fire").
+- **Story battle:** "The Ashfields": crossing a burnt plain between two
+  armies, with echoes and battle notes. **What an echo is in battle is
+  undecided** (*Nick input*): it was the Fire Elemental class, removed with
+  the element system (1768), and the outline's note ("Echoes of Vael: weak to
+  frost, drink fire") no longer says anything true.
 - **Objective:** get everyone to the Brennish lines, one by one, by 0319's escape objective, its exit named on the objective line (0324, `exit_name`); no turn limit, the pressure comes from reinforcement waves (0069, `turn-structure.md`, *Escape*).
-- **Recruits:** Oriel Mast (`battlemage`, Sorcerer, tier 2), Fire; the beat sheet says how he joins.
-- **New in this chapter:** elemental enemies (echoes) and battle notes (`magic.md`).
+- **Recruits:** Oriel Mast (`battlemage`, Sorcerer, tier 2); the beat sheet
+  says how he joins.
+- **New in this chapter:** echoes and battle notes (`magic.md`).
 - **Boss:** `crown_knight` (`assets-private/story/chapters/ch06.md`), **optional**: in an Escape nobody has to beat him. Today he is only a speaker in `characters.ron`. His scenes are written: `ch06_boss_engage`, `ch06_boss_engage_battlemage`, `ch06_boss_half` and `ch06_boss_fell` (the list at the top of `ch06.dlg` gives each trigger).
 - **The army it assumes:** no promoted units. Whether Act 1 promotes is 0184's question (facts in 0606); if Nick has said yes when this is built, balance for what he answered.
 
@@ -46,10 +45,11 @@ and 0517 keeps Casual from wandering once the enemies are gone. As a world-map c
 The new faces and combat pictures are 0070's picks; the scene and battle
 music is 0071's.
 
-Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)): the chapter's boss, and the
-question on how he is met; the elements; what `next` and the world map can
-name before 0853 and 1090; the private paths and pin file; Oriel's art moved
-to 1750.
+Amended 2026-12-22 (full audit,
+[report](../../docs/research/2026-12-22-full-audit.md)): the chapter's boss,
+and the question on how he is met; what `next` and the world map can name
+before 0853 and 1090; the private paths and pin file; Oriel's art moved to
+1750.
 
 **From 1071 (2026-11-09):** a guarding fixed skirmish on the way to a
 story battle is fought by every player, so the chapter tests and the
@@ -83,6 +83,19 @@ message.
   unless the map warns you.
 - Or describe your own. Each is about the same work now, and much more once
   the map is drawn.
+
+**Script lines to change after the answer:** `ch06.dlg` lines 164, 175 and
+437 warn that an echo gains from fire, which no unit does now. The writer
+changes them (dialogue is paused, 0766).
+
+**2. What is an echo in battle?** The echoes were the Fire Elemental class,
+which went with the element system (1768). Ask what they are now: which class
+or creature, what makes fighting one different from fighting a soldier, its
+picture, and what the battle note says in place of "weak to frost, drink
+fire". Spells have no type, so no answer may rest on one. Read *Echoes* in
+`assets-private/story/bible.md` first, and draw the options from what the game
+can already do. Write the answer in 1090 too, whose *The Burnt Mill* has the
+first echo.
 
 **2. How does Chapter 7's boss (`undercroft_warden`, 0853) hold her narrow
 stair?** Asked here because it is the same kind of question; 0853 builds it.
@@ -150,12 +163,11 @@ before building.
   empty portrait frame. The boss's pictures are this ticket's (next item):
   import them with `cargo xtask battler-import` / `map-sprite-import`, with
   their credits' `private` lists (CLAUDE.md, *Bought art*).
-- **The boss as a unit**, `crown_knight`: out of `speakers` into
-  `characters` (class, level, stats, loadout, element), a row in
-  `magic.md`'s boss table (*Who carries which element*), his combat picture
-  and map sprite, his place and orders by Nick's answer, and his four scenes
-  wired by id. A test that the battle is won with him standing, and one that
-  his engage, half-HP and fall scenes play.
+- **The boss as a unit**, `crown_knight`: out of `speakers` into `characters`
+  (class, level, stats, loadout), his combat picture and map sprite, his place
+  and orders by Nick's answer, and his four scenes wired by id. A test that
+  the battle is won with him standing, and one that his engage, half-HP and
+  fall scenes play.
 - **Nick's answers**, recorded in `docs/design/turn-structure.md`, and the
   answer to question 2 written into 0853 (Context and Scope, so that it
   doesn't ask again), or the question itself added to 0853's *Nick input* if
@@ -201,10 +213,9 @@ before building.
       scenes play when he is fought (a test).
 - [ ] The Ashfields can be reached on the world map and entered, whether or
       not 1090 is done (part of the harness test above).
-- [ ] The battle file has its `elements:` list, and the boss an element and
-      his row in `magic.md`.
-- [ ] The bots land in their bands (`playtest-bots.md`); the report is
-      in the PR.
+- [ ] Echoes are what Nick answered (class, numbers, picture, battle note).
+- [ ] The bots land in their bands (`playtest-bots.md`); the report is in the
+      PR.
 - [ ] GDD part 2's row for Chapter 6 (its boss and how he is met) is still
       right, or updated (`assets-private/gdd/`, AGENTS.md rule 11).
 - [ ] Every scene's place exists and the script passes

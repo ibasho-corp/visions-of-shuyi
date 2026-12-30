@@ -59,7 +59,7 @@ the cost in rewinds, and an answer between free peeking and none.
 
 ## Nick input
 
-**Decision** (ask with `ask-nick`, before building): three questions in one
+**Decision** (ask with `ask-nick`, before building): two questions in one
 message. Say in it that Cancel before an action is free in every other
 battle, and that the party has 3 rewinds per three floors. If 1703's first
 message (the hole, the cave-in) isn't sent yet, ask both in one sitting.
@@ -86,20 +86,8 @@ message (the hole, the cave-in) isn't sent yet, ask both in one sitting.
   XCOM. Downside: a mistyped move costs a rewind too.
 - **Or describe your own.**
 
-**3. Do fire, ice and the other element states show on tiles nobody in the
-party can see?** Example: an enemy in the dark sets the grass around it on
-fire.
-
-- **A. Yes, shaded, as now.** The ground is always shown; only units hide.
-  Downside: a new fire or a frozen tile tells where a hidden enemy is.
-- **B. No:** a state shows once a unit of the party sees the tile. The dark
-  hides more. Downside: a unit can walk toward a fire the player wasn't
-  shown.
-- **Or describe your own.**
-
-*Recommendation:* 1A, 2B and 3A. *Cost:* 1A or 1B with 2B is one ticket's
-work, the one described below; 1C with 2A is only the text. 3A is only the
-text; 3B is a small change to what the battle screen shows, on top.
+*Recommendation:* 1A and 2B. *Cost:* 1A or 1B with 2B is one ticket's work,
+the one described below; 1C with 2A is only the text.
 
 ## Scope
 
@@ -113,7 +101,7 @@ text; 3B is a small change to what the battle screen shows, on top.
   (`content-change` skill).
 
 **Out (do not do):**
-- Light sources (1445).
+- Light sources: none are planned.
 
 ## Implementation steps
 
@@ -124,8 +112,7 @@ text; 3B is a small change to what the battle screen shows, on top.
 
 ## Acceptance criteria
 
-- [ ] The three answers are in `docs/design/delves.md`; with 3B, a test shows
-      an unseen tile's state hidden until a unit sees it.
+- [ ] The two answers are in `docs/design/delves.md`.
 - [ ] If dark floors differ from the free Cancel, `death-and-difficulty.md`
       (*Rewind*) and `turn-structure.md` say so and link to `delves.md`.
 - [ ] Tests show the picked behavior for a path through a hidden enemy

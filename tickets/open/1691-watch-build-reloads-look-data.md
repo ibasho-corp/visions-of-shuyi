@@ -128,20 +128,16 @@ included.
    | `SHAKE_S`, `SHAKE_STEP_S` | 300, 40 ms | `screens/battle/stage/motion.rs` |
    | `CRITICAL_SHAKE` | 200 % | same |
    | `FLASH_S`, `CRITICAL_FLASH_S`, `VEIL_S` | 100, 200, 70 ms | same |
-   | `REACTION_MS` | 1200 ms | `screens/battle/playback/reacted.rs` |
    | `TERRAIN_FLASH_S` | 400 ms | `screens/battle/effects.rs` |
    | `BOUNCE_MS` | 375 ms | `map_view/sprite/units.rs` |
-   | `RIPPLE_EVERY_MS`, `ECHO_MS` | 3600, 450 ms | `map_view/sprite/states.rs` |
-   | `ECHO_OPACITY`, `RIPPLE_LIGHT` | 160, 90 of 255 | same |
-   | `GROUND_BLEND` | 35 % | `map_view/states.rs` |
    | `SPRITE_RANGE_STRENGTH` | 150 % | `map_view/skin.rs` |
 
-   The loader refuses a zero length, a step longer than the shake, a
-   blend over 100 % and an unknown field, each with its line.
+   The loader refuses a zero length, a step longer than the shake
+   and an unknown field, each with its line.
 10. Pass the numbers from `ctx.game.content.feel` to the functions that
     used the constants (`struck`, `veil`, `shows`, `effect_mark`,
-    `with_marks`, ...) and delete the constants, with those made from
-    them (`REACTION_S`, `TURN_MS`). `grep -rnw <name> crates/` finds
+    `with_marks`, ...) and delete the constants, with the one made from
+    them (`TURN_MS`). `grep -rnw <name> crates/` finds
     every caller. The title's cinematic shots
     (`crates/ui/src/cinematic.rs`) and the Playdate's stage share these
     painters: they read the same file and look the same as today.

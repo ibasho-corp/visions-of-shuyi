@@ -15,13 +15,12 @@ completed:
 
 ## Context
 
-`docs/design/progression.md` (ticket 0005) sets the skill system and
-fills in placeholder skills for tiers 1–2: an active when a class is
-unlocked, passives when it is mastered, and families with ranks that supersede. Tier-3 classes
-(Blade Dancer … Oracle) and the elemental enemies have no skills yet,
-because Chapter 1 can't reach tier 3. Nick's own example belongs here: an
-Oracle learning **White Magic 2/3** ("+3 or +4") that replaces the lower
-rank.
+`docs/design/progression.md` (ticket 0005) sets the skill system and fills in
+placeholder skills for tiers 1–2: an active when a class is unlocked, passives
+when it is mastered, and families with ranks that supersede. Tier-3 classes
+(Blade Dancer … Oracle) have no skills yet, because Chapter 1 can't reach tier
+3. Nick's own example belongs here: an Oracle learning **White Magic 2/3**
+("+3 or +4") that replaces the lower rank.
 
 Tier 3 builds on the families of tiers 1 and 2, so those are settled
 first. The tier 1–2 list is placeholder content (Nick: "exact skills we
@@ -89,16 +88,6 @@ can notice. What should they do?**
   tier 1, fifteen more in tier 2. Cost: large.
 - **C. Leave it.** Cost: none.
 
-**3. Does the Cleric learn Tide halfway, at class level 5: yes or no?** (recommended:
-yes) `magic.md` lists it as a starting idea. A healer with nobody hurt would
-have something useful to do: Tide hits a little, wets the target and puts
-out fires. Downside: the healer becomes a bit of a mage; when 0080 offered
-an attack spell for Maud among other fixes, he picked piercing instead.
-Cost: one line of data. Say that he left who learns the new spells to the
-writer: a yes settles only this one, and if the writer has already chosen,
-don't ask. 1692's third question may already have given the healer's Water
-another use: name its answer.
-
 Or describe your own, for each.
 
 **Told, not asked:** Hundred Fists becomes rank 2 of Flurry's family. It
@@ -111,17 +100,15 @@ Nick reads the proposed list and approves it or vetoes entries.
 ## Scope
 
 **In:**
-- The three answers for tiers 1 and 2, his words verbatim, in
-  `progression.md` (*Class levels, class points and mastery*, *Skill list:
-  tiers 1–2*), and Tide's in `magic.md`.
-- What those answers need in data only: numbers, the class level cap, the
-  Cleric's Tide, Hundred Fists as Flurry's rank 2.
+- The two answers for tiers 1 and 2, his words verbatim, in `progression.md`
+  (*Class levels, class points and mastery*, *Skill list: tiers 1–2*).
+- What those answers need in data only: numbers, the class level cap, Hundred
+  Fists as Flurry's rank 2.
 - 1–2 passives and 1 active for each of the 16 tier-3 classes in
   `progression.md` that don't have skills yet (the tier-3 Flier already has
   Swoop and Sky Dodge 1 from ticket 0017). This includes the lord's
   Sovereign and Grand Marshal (ticket 0016): their skills are the lord's
   signature abilities, so they should lean towards leading the army.
-- Optional passives for Fire/Frost Elementals.
 - The numbers in `skills.ron`.
 
 **Out (do not do):**
@@ -138,15 +125,15 @@ Nick reads the proposed list and approves it or vetoes entries.
 
 1. Ask the first message (*Nick input*), record the answers and make the
    data changes, or write their tickets. Notes:
-   - 2A lowers `class_level_cap` in `classes.ron` and changes the class
-     points per level (`cp_per_class_level`). Keep the points to master as
-     near as whole numbers allow to today's 90, 153 and 225 (five levels are
-     four steps, so 22 or 23 a step in tier 1) unless he says otherwise, or
-     promotion comes sooner too. Move Frost and Mend, learned
-     at 5, and Tide, so they don't land on mastery. A saved unit at class
-     level 5 to 9 would count as mastered without its passives
-     (`class_change.rs` compares the saved level with the cap): work the
-     level out again from its saved points on loading, with a test.
+   - 2A lowers `class_level_cap` in `classes.ron` and changes the class points
+     per level (`cp_per_class_level`). Keep the points to master as near as
+     whole numbers allow to today's 90, 153 and 225 (five levels are four
+     steps, so 22 or 23 a step in tier 1) unless he says otherwise, or
+     promotion comes sooner too. Move Frost and Mend, learned at 5, so they
+     don't land on mastery. A saved unit at class level 5 to 9 would count as
+     mastered without its passives (`class_change.rs` compares the saved level
+     with the cap): work the level out again from its saved points on loading,
+     with a test.
    - Hundred Fists gets `family: "flurry", rank: 2` in `skills.ron`; a unit
      that knew Flurry then lists only Hundred Fists (`crates/core/src/skill.rs`,
      *Families and ranks*).
@@ -162,8 +149,8 @@ Nick reads the proposed list and approves it or vetoes entries.
 
 ## Acceptance criteria
 
-- [ ] The three answers for tiers 1 and 2 are in the design files with
-      Nick's words; each is in the data or has an open ticket.
+- [ ] The two answers for tiers 1 and 2 are in the design files with Nick's
+      words; each is in the data or has an open ticket.
 - [ ] A unit that knows Flurry and unlocks Striker lists Hundred Fists and
       not Flurry (unit test).
 - [ ] Every tier-3 class has passives and an active in `progression.md` and the data.
@@ -172,8 +159,7 @@ Nick reads the proposed list and approves it or vetoes entries.
 
 ## Tests required
 
-- Unit: one effect test per new skill, as in 0311; Flurry replaced by
-  Hundred Fists; the class level cap (and an old save's class level) and the
-  Cleric's Tide if they changed.
+- Unit: one effect test per new skill, as in 0311; Flurry replaced by Hundred
+  Fists; the class level cap (and an old save's class level) if it changed.
 
 ## Completion notes
