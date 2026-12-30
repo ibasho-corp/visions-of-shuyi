@@ -389,6 +389,30 @@ fn a_kegs_blast_is_a_cross_that_stops_at_walls() {
 }
 
 #[test]
+fn a_kegs_numbers_are_the_terrain_tables() {
+    let mut units = far_apart();
+    units.push(unit(2, Faction::Player, p(3, 2)));
+    let mut terrain = terrain();
+    terrain.kegs = crate::keg::KegRules {
+        reach: 1,
+        damage: 4,
+        fuse: 1,
+    };
+    units[0].pos = p(4, 0);
+    let mut s = start(BattleSetup {
+        map: kegged(&FIELD, &[K], None),
+        terrain: Arc::new(terrain),
+        ..setup(units)
+    });
+    let lit = cast_at(&mut s, 1, "fire", K);
+    assert!(lit.contains(&Event::KegLit { pos: K, fuse: 1 }));
+    let events = enemy_waits(&mut s);
+    let cross = vec![K, p(5, 2), p(4, 3), p(3, 2), p(4, 1)];
+    assert_eq!(blew(&events), [(K, cross)]);
+    assert!(events.contains(&hurt(2, p(3, 2), 4)));
+}
+
+#[test]
 fn a_blast_leaves_the_ground_as_it_was() {
     // Forest, water and plain in the cross: all stay.
     let rows = ["........", "....~...", "..ff.f..", "....f...", "........"];

@@ -537,9 +537,13 @@ fn fire_on_an_enemy_shows_the_forecast_and_casts() {
     step(&mut s, &mut c, &[Action::CursorUp]);
     assert_eq!(targeting(&s).target(), on_unit(5));
     assert_eq!(targeting(&s).forecast().unwrap().preview.active, None);
-    // Confirm casts: the combat plays, a use is spent, the mage has acted.
+    // Confirm casts: the combat plays with the spell's own sound, a use is
+    // spent, the mage has acted.
     step(&mut s, &mut c, &[Action::Confirm]);
-    assert!(matches!(s.mode(), Mode::Combat(_)), "{:?}", s.mode());
+    let Mode::Combat(playback) = s.mode() else {
+        panic!("{:?}", s.mode());
+    };
+    assert!(playback.cues().iter().any(|&(_, cue)| cue == "cast_fire"));
     assert_eq!(uses(s.state(), "fire"), 9);
     assert!(s.state().unit(MAGE).unwrap().acted);
     assert!(s.state().unit(NEAR).is_none_or(|u| u.hp < u.stats.hp));
