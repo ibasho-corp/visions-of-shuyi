@@ -1211,6 +1211,23 @@ fn a_battles_kegs_are_on_its_map() {
     assert_eq!(c.battles["test_kegs"].map.kegs.len(), 2);
 }
 
+/// A keg stands where a unit on foot can, whichever column of the terrain
+/// table that is: with fliers' costs under "foot", on the peak at (13, 0).
+#[test]
+fn a_keg_stands_where_a_unit_on_foot_can() {
+    let mut c = content();
+    let src = OK.replace(
+        "    difficulty: Hard,",
+        "    kegs: [(13, 0)],
+    difficulty: Hard,",
+    );
+    let errors = load(&c, &src).unwrap_err();
+    assert_eq!(errors[0].message, "keg at (13, 0): a keg can't stand there");
+    c.terrain.rules.movement_types.swap(0, 3);
+    let def = load(&c, &src).unwrap_or_else(|e| panic!("{e:?}"));
+    assert_eq!(def.map.kegs[0].pos, Pos::new(13, 0));
+}
+
 #[test]
 fn bad_kegs_are_reported_and_a_fifth_is_refused() {
     let c = content();

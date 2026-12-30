@@ -427,6 +427,20 @@ fn a_blast_sets_off_kegs_in_it() {
 }
 
 #[test]
+fn a_unit_one_blast_felled_takes_nothing_from_the_next() {
+    // Player 2 at (3,2) is in the blasts of both (4,2) and (5,2).
+    let mut units = far_apart();
+    units.push(tough(unit(2, Faction::Player, p(3, 2)), 10));
+    let mut s = field(kegged(&FIELD, &[K, p(5, 2)], Some(1)), units);
+    let events = enemy_waits(&mut s);
+    assert!(blew(&events).iter().all(|(_, t)| t.contains(&p(3, 2))));
+    let hits = events
+        .iter()
+        .filter(|e| matches!(e, Event::KegDamage { unit, .. } if *unit == UnitId(2)));
+    assert_eq!(hits.collect::<Vec<_>>(), [&hurt(2, p(3, 2), 10)]);
+}
+
+#[test]
 fn a_blast_can_fell_the_unit_whose_action_set_it_off() {
     let mut units = far_apart();
     units[1].pos = p(4, 3);
