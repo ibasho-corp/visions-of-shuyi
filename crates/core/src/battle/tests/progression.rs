@@ -218,10 +218,10 @@ fn class_points_can_master_the_class() {
 }
 
 #[test]
-fn heals_tile_casts_and_non_combat_actives_give_their_awards() {
+fn heals_and_non_combat_actives_give_their_awards() {
     // A heal: 24 EXP, 2 CP.
     let mut healer = unit(2, Faction::Player, p(0, 2));
-    healer.learned = BTreeSet::from([SpellId::new("heal"), SpellId::new("fire")]);
+    healer.learned = BTreeSet::from([SpellId::new("heal")]);
     let mut hurt = lord(1, p(0, 0));
     hurt.hp = 3;
     let mut s = start(leveled(vec![
@@ -236,18 +236,6 @@ fn heals_tile_casts_and_non_combat_actives_give_their_awards() {
     };
     let events = act(&mut s, 2, p(0, 1), heal);
     assert_eq!(progress(&events), [exp(2, 24), cp(2, "fighter", 2)]);
-
-    // A tile cast on the forest at (2,2): 24 EXP, 2 CP.
-    end(&mut s);
-    end(&mut s);
-    let fire = UnitAction::Cast {
-        spell: SpellId::new("fire"),
-        target: CastTarget::Tile(p(2, 2)),
-        active: None,
-    };
-    let events = act(&mut s, 2, p(1, 2), fire);
-    assert_eq!(progress(&events), [exp(2, 24), cp(2, "fighter", 2)]);
-    assert_eq!(level_exp(&s, 2), (1, 48));
 
     // Brace, a non-combat active: 20 EXP, 2 CP.
     let class = skill_class("brace");

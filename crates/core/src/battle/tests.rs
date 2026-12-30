@@ -1,7 +1,7 @@
 //! Tests of the battle rules. Maps are drawn in ASCII: `.` plain, `f` forest
 //! (cost 2, +2 Def), `#` wall, `~` water (cost 5), `s` sea (impassable),
-//! `?` a terrain id missing from the table. The table also has `burning`
-//! (impassable), `burnt` and `ice` (cost 1) for terrain magic.
+//! `?` a terrain id missing from the table. The table also has `burnt`
+//! (cost 1), what a burned house becomes.
 //!
 //! Test units have 10 HP and 0 in every other stat except Mov 3, so combat
 //! is exact: every strike hits (hit 100, no avoid), never crits, deals the
@@ -26,8 +26,8 @@ use crate::item::{
     AccessoryDef, ArmourDef, ConsumableDef, ItemDef, Loadout, WEAPON_SLOTS, WeaponDef,
     WeaponInstance,
 };
+use crate::keg::KegRules;
 use crate::legal::legal_commands;
-use crate::magic::{Affinity, Element};
 use crate::map::TileFeature;
 use crate::movement::reachable;
 use crate::shop::{Loot, ShopKind};
@@ -35,7 +35,7 @@ use crate::skill::{
     ActiveEffect, Area, Condition, PassiveEffect, SkillCost, SkillDef, SkillKind, Stance,
     TimedMods, WeaponReq,
 };
-use crate::spell::{EffectDuration, SpellState, TerrainEffect};
+use crate::spell::SpellState;
 use crate::stats::{StatKind, StatValue, Stats};
 use crate::terrain::{TerrainId, TerrainRules};
 use crate::testing;
@@ -52,11 +52,9 @@ const OPEN: [&str; 5] = [
 ];
 
 const FOREST: TerrainId = TerrainId(1);
-const BURNING: TerrainId = TerrainId(3);
-const BURNT: TerrainId = TerrainId(4);
-const WATER: TerrainId = TerrainId(5);
-const SEA: TerrainId = TerrainId(6);
-const ICE: TerrainId = TerrainId(7);
+const BURNT: TerrainId = TerrainId(3);
+const WATER: TerrainId = TerrainId(4);
+const SEA: TerrainId = TerrainId(5);
 
 pub(crate) fn p(x: i32, y: i32) -> Pos {
     Pos::new(x, y)
@@ -71,17 +69,15 @@ fn terrain() -> TerrainTable {
         heal_percent: 0,
     };
     TerrainTable {
-        elements: crate::element::ElementRules::default(),
+        kegs: KegRules::default(),
         movement_types: vec!["foot".into()],
         terrains: vec![
             rules("Plain", Some(1), 0),
             rules("Forest", Some(2), 2),
             rules("Wall", None, 0),
-            rules("Burning", None, 0),
             rules("Burnt", Some(1), 0),
             rules("Water", Some(5), 0),
             rules("Sea", None, 0),
-            rules("Ice", Some(1), 0),
         ],
     }
 }
@@ -613,22 +609,14 @@ fn skill_class(skill: &str) -> ClassId {
     ClassId(format!("with_{skill}"))
 }
 
-/// `fighter` and `flier` (every weapon kind), `sage` (0 weapon slots),
-/// `frost_elemental` (Fire `Weak`, Ice `Absorb`; `magic.md`), and a
-/// `with_<skill>` class like `fighter` for every active of [`skills`].
+/// `fighter` and `flier` (every weapon kind), `sage` (0 weapon slots)
+/// and a `with_<skill>` class like `fighter` for every active of [`skills`].
 pub(crate) fn classes() -> ClassTable {
     let flier = UnitTags::from_tags(&[UnitTag::Flying]);
     let sage = ClassDef {
         weapons: vec![],
         weapon_slots: 0,
         ..class("sage", UnitTags::default())
-    };
-    let elemental = ClassDef {
-        affinities: vec![
-            (Element::Fire, Affinity::Weak),
-            (Element::Ice, Affinity::Absorb),
-        ],
-        ..class("frost_elemental", UnitTags::default())
     };
     let actives = skills()
         .skills
@@ -643,7 +631,6 @@ pub(crate) fn classes() -> ClassTable {
             class("fighter", UnitTags::default()),
             class("flier", flier),
             sage,
-            elemental,
         ]
         .into_iter()
         .chain(actives)
@@ -667,60 +654,39 @@ pub(crate) fn leveling(table: ClassTable) -> ClassTable {
     }
 }
 
-/// The starter spells of `magic.md` (`fire`: forest → burning, then burnt;
-/// `frost`: water or sea → ice; `force`, `heal`, `mend`), plus `bolt`: a
-/// hit-100, might-3 attack spell, range 1–2, 2 uses, for exact combats;
+/// The starter spells of `magic.md` (`fire`, `frost`, `force`, `heal`,
+/// `mend`), plus `bolt`: a hit-100, might-3 attack spell, range 1–2,
+/// 2 uses, for exact combats;
 /// and `oath`: `bolt` at range 1 that can't be countered (like Cinder Oath).
 fn spells() -> SpellTable {
-    let attack = |id: &str,
-                  element,
-                  [might, hit, crit]: [StatValue; 3],
-                  uses,
-                  effect: Option<TerrainEffect>| {
-        SpellDef {
-            kind: SpellKind::Attack {
-                might,
-                hit,
-                crit,
-                effective: vec![],
-            },
-            element,
-            max_range: 2,
-            uses,
-            terrain_effect: effect,
-            ..testing::spell(id)
-        }
+    let attack = |id: &str, [might, hit, crit]: [StatValue; 3], uses| SpellDef {
+        kind: SpellKind::Attack {
+            might,
+            hit,
+            crit,
+            effective: vec![],
+        },
+        max_range: 2,
+        uses,
+        ..testing::spell(id)
     };
     let heal = |id: &str, heal_power, uses| SpellDef {
         kind: SpellKind::Heal { heal_power },
         uses,
         ..testing::spell(id)
     };
-    let burn = TerrainEffect {
-        from: vec![FOREST],
-        to: BURNING,
-        lasts: EffectDuration::UntilCastersNextPhase {
-            then: BURNT,
-            damage: 5,
-        },
-    };
-    let freeze = TerrainEffect {
-        from: vec![WATER, SEA],
-        to: ICE,
-        lasts: EffectDuration::Permanent,
-    };
     let all = [
-        attack("fire", Element::Fire, [5, 90, 0], 10, Some(burn)),
-        attack("frost", Element::Ice, [4, 95, 0], 10, Some(freeze)),
-        attack("force", Element::None, [6, 80, 5], 8, None),
+        attack("fire", [5, 90, 0], 10),
+        attack("frost", [4, 95, 0], 10),
+        attack("force", [6, 80, 5], 8),
         heal("heal", 10, 8),
         heal("mend", 20, 4),
-        attack("bolt", Element::None, [3, 100, 0], 2, None),
+        attack("bolt", [3, 100, 0], 2),
         SpellDef {
             id: SpellId::new("oath"),
             max_range: 1,
             no_counter: true,
-            ..attack("oath", Element::None, [3, 100, 0], 2, None)
+            ..attack("oath", [3, 100, 0], 2)
         },
     ];
     SpellTable {
@@ -934,7 +900,6 @@ pub(crate) fn item(id: &str) -> ItemId {
 
 pub(crate) fn unit(id: u32, faction: Faction, pos: Pos) -> Unit {
     let u = Unit {
-        element: None,
         id: UnitId(id),
         character: None,
         name: format!("u{id}"),
@@ -959,7 +924,6 @@ pub(crate) fn unit(id: u32, faction: Faction, pos: Pos) -> Unit {
         spells: SpellState::default(),
         learned_skills: BTreeSet::new(),
         effects: Vec::new(),
-        mark: None,
         skill_uses: crate::skill::SkillUses::default(),
         defeat: crate::Defeat::Falls,
         talent: None,
@@ -1656,10 +1620,6 @@ fn error_cannot_seize() {
 fn error_messages() {
     let cases = [
         (CommandError::BattleOver, "the battle is over"),
-        (
-            CommandError::AttackBlocked { target: UnitId(4) },
-            "unit 4 can't be attacked through the steam",
-        ),
         (CommandError::UnknownUnit(UnitId(4)), "no unit with id 4"),
         (CommandError::UnitFallen(UnitId(4)), "unit 4 has fallen"),
         (
@@ -3432,9 +3392,7 @@ proptest! {
                 prop_assert!(!was || s.is_opened(c));
             }
             prop_assert!(s.turn() >= turn);
-            // Terrain changes only with its events; nobody moves onto a
-            // burning tile (a unit there arrived there, just now or before),
-            // and every burning tile is `BURNING`.
+            // Terrain changes only with its events.
             for e in &events {
                 if let Event::TerrainChanged { pos, from, to } = e {
                     prop_assert_eq!(tiles.get(*pos), Some(from));
@@ -3444,25 +3402,6 @@ proptest! {
                 }
             }
             prop_assert_eq!(&tiles, &s.map().tiles);
-            let arrived: Vec<UnitId> = events
-                .iter()
-                .flat_map(|e| match e {
-                    Event::UnitsArrived { units } => units.clone(),
-                    _ => vec![],
-                })
-                .collect();
-            for u in s.units() {
-                if s.map().tiles.get(u.pos) == Some(&BURNING) {
-                    prop_assert!(
-                        before.get(&u.id) == Some(&u.pos) || arrived.contains(&u.id),
-                        "{:?}",
-                        u
-                    );
-                }
-            }
-            for b in s.burning() {
-                prop_assert_eq!(s.map().tiles.get(b.pos), Some(&BURNING));
-            }
             // No two units on one tile; HP within 1..=max on the map, 0 when
             // fallen.
             let mut tiles: Vec<Pos> = s.units().iter().map(|u| u.pos).collect();
@@ -3552,10 +3491,7 @@ mod act1_rules;
 mod art;
 mod beast;
 mod bots;
-mod elements;
-mod innate;
 mod kegs;
-mod marks;
 mod mount;
 mod progression;
 mod reactions;
@@ -3566,7 +3502,6 @@ mod skill;
 mod spell;
 mod strikes;
 mod support;
-mod terrain;
 mod triggers;
 mod village;
 

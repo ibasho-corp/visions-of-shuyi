@@ -1,6 +1,6 @@
 //! The battle map: a named grid of terrain, plus shops and chests on some
-//! tiles, the tiles a downed unit blocks, the element states on tiles and
-//! the powder kegs. Units live elsewhere (0302).
+//! tiles, the tiles a downed unit blocks and the powder kegs. Units
+//! live elsewhere (0302).
 
 use crate::prelude::*;
 
@@ -8,8 +8,8 @@ use alloc::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use crate::element::TileStates;
 use crate::geom::{Grid, Pos};
+use crate::keg::Keg;
 use crate::shop::{Loot, Shop};
 use crate::terrain::TerrainId;
 
@@ -20,20 +20,6 @@ pub enum TileFeature {
     Shop(Shop),
     /// A chest (the `Open` action); whether it was opened is battle state.
     Chest(Loot),
-}
-
-/// A powder keg on a tile (`magic.md`, *Powder kegs*; the rules are
-/// [`crate::battle`]'s, *Powder kegs*). It blocks its tile as a downed
-/// unit does.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub struct Keg {
-    /// Which keg: its place in the battle file's list, for good.
-    pub id: u8,
-    /// Its tile.
-    pub pos: Pos,
-    /// The enemy actions its lit fuse still burns for; `None`: unlit.
-    /// `Some(0)` goes off now.
-    pub fuse: Option<u8>,
 }
 
 /// A battle map: its name, the terrain of every tile and its features.
@@ -52,11 +38,6 @@ pub struct BattleMap {
     /// by the battle; a map file has none. Left out of a save while empty.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub blocked: BTreeSet<Pos>,
-    /// The element states stored on tiles ([`crate::element`]): battle
-    /// state, but a battle file may start some. Left out of a save while
-    /// empty.
-    #[serde(default, skip_serializing_if = "TileStates::is_empty")]
-    pub states: TileStates,
     /// Whether the map is dark (a delve's floor, ticket 1278): each unit
     /// sees only the tiles near it ([`crate::battle`]'s sight). Left out
     /// of a save while lit.
@@ -77,7 +58,6 @@ impl BattleMap {
             tiles,
             features: BTreeMap::new(),
             blocked: BTreeSet::new(),
-            states: TileStates::default(),
             dark: false,
             kegs: Vec::new(),
         }

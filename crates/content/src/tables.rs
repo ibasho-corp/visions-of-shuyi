@@ -9,9 +9,9 @@ use super::{
     AiWeights, AmbienceTable, Arc, ArtTable, AudioManifest, BTreeMap, BasicStock, BattleDef,
     BattlerTable, CampEvent, ChapterDef, CharacterTable, CinematicDef, ClassTable, Credits,
     DialogueTable, Effects, FontAtlasDef, ImageTable, ItemTable, KeymapDef, Lang, LessonTable,
-    Lighting, MapDef, Names, NewGameDef, OpeningDef, PaletteDef, Portrait, SkillTable, SpellTable,
-    String, SupportTable, TerrainDef, Theme, Tileset, TipTable, TitleArt, Vec, WorldMapDef,
-    dialogue, frames, guide_picture,
+    Lighting, MapDef, Names, NewGameDef, OpeningDef, PaletteDef, Portrait, SkillTable, SpellLooks,
+    SpellTable, String, SupportTable, TerrainDef, Theme, Tileset, TipTable, TitleArt, Vec,
+    WorldMapDef, dialogue, frames, guide_picture,
 };
 
 /// Writes the content's structs and [`assemble`] from the rows: `early`
@@ -100,6 +100,9 @@ tables! {
         characters: CharacterTable,
         /// Spells.
         spells: SpellTable,
+        /// How each spell looks and sounds in a fight. Look data: it isn't in
+        /// the [`SpellTable`].
+        spell_looks: SpellLooks,
         /// Class skills.
         skills: SkillTable,
         /// Combat Arts.

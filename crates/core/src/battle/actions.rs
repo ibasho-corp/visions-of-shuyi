@@ -41,9 +41,6 @@ pub enum ActionKind {
     Dismount,
     /// A rider on foot gets back on, as [`ActionKind::Dismount`].
     Mount,
-    /// [`UnitAction::Kick`]: a powder keg next to the tile
-    /// ([`BattleState::kegs_next_to`]).
-    Kick,
     /// [`UnitAction::Wait`]: always.
     Wait,
 }
@@ -51,8 +48,8 @@ pub enum ActionKind {
 impl ActionKind {
     /// The action of a kind that needs nothing more; `None` for `Shop`
     /// (which takes its transactions), `Talk` (a command of its own, with
-    /// a target), `Dismount` and `Mount` (a command of its own or a part
-    /// of an `Act`, not an action) and `Kick` (which takes its keg).
+    /// a target) and `Dismount` and `Mount` (a command of its own or a part
+    /// of an `Act`, not an action).
     pub fn action(self) -> Option<UnitAction> {
         match self {
             ActionKind::Seize => Some(UnitAction::Seize),
@@ -60,11 +57,7 @@ impl ActionKind {
             ActionKind::Open => Some(UnitAction::Open),
             ActionKind::Evacuate => Some(UnitAction::Evacuate),
             ActionKind::Wait => Some(UnitAction::Wait),
-            ActionKind::Shop
-            | ActionKind::Talk
-            | ActionKind::Dismount
-            | ActionKind::Mount
-            | ActionKind::Kick => None,
+            ActionKind::Shop | ActionKind::Talk | ActionKind::Dismount | ActionKind::Mount => None,
         }
     }
 }
@@ -87,7 +80,6 @@ impl BattleState {
             ActionKind::Talk => !self.talk_targets(id, dest).is_empty(),
             ActionKind::Dismount => self.can_change_mount(id, dest, true),
             ActionKind::Mount => self.can_change_mount(id, dest, false),
-            ActionKind::Kick => !self.kegs_next_to(dest).is_empty(),
             ActionKind::Wait => true,
         };
         [
@@ -99,7 +91,6 @@ impl BattleState {
             ActionKind::Talk,
             ActionKind::Dismount,
             ActionKind::Mount,
-            ActionKind::Kick,
             ActionKind::Wait,
         ]
         .into_iter()

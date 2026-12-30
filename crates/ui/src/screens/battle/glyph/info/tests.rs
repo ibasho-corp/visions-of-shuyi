@@ -42,15 +42,6 @@ fn the_picture_look_frames_the_info_screen() {
 }
 
 /// A rank row: `kind`, rank `D`, `trait_`.
-/// The line of a Fire unit's element.
-fn fire_line() -> crate::screens::battle::view::ElementLineView {
-    crate::screens::battle::view::ElementLineView {
-        element: trpg_core::Element::Fire,
-        label: "Element".into(),
-        name: "Fire".into(),
-    }
-}
-
 fn rank(kind: &str, trait_: Option<&str>) -> InfoRankView {
     InfoRankView {
         kind: kind.into(),
@@ -299,51 +290,19 @@ fn effects_and_skills_stop_where_their_rows_do() {
 }
 
 #[test]
-fn the_left_column_lists_mov_tags_ranks_and_affinities() {
+fn the_left_column_lists_mov_tags_and_ranks() {
     let buf = painted(|v| {
         v.mov = 5;
         v.movement = Some("foot".into());
         v.tags = vec!["Mounted".into(), "Flying".into()];
         v.ranks = vec![rank("Sword", None)];
-        v.affinities = vec![("Ice".into(), "Absorb".into())];
     });
     let y = PORTRAIT.y + PORTRAIT.h + 1;
     assert_eq!(text(&buf, LEFT_X, y, 11), "Mov 5  foot");
     assert_eq!(text(&buf, LEFT_X, y + 1, 14), "Mounted Flying");
     assert_eq!(text(&buf, LEFT_X, y + 3, 12), "Weapon ranks");
     assert_eq!(text(&buf, LEFT_X, y + 4, 11), "Sword    D ");
-    assert_eq!(text(&buf, LEFT_X, y + 6, 10), "Affinities");
-    assert_eq!(text(&buf, LEFT_X, y + 7, 16), "Ice       Absorb");
-    // No affinities: no heading.
-    let buf = painted(|v| {
-        v.ranks = vec![rank("Sword", None)];
-        v.affinities.clear();
-    });
     assert_eq!(text(&buf, LEFT_X, y + 6, 10), "          ");
-}
-
-/// 1441: a unit's element on the row under its tags, the rest a row down.
-#[test]
-fn the_left_column_shows_the_units_element_under_its_tags() {
-    let buf = painted(|v| {
-        v.tags = vec!["Mounted".into()];
-        v.element = Some(fire_line());
-        v.ranks = vec![rank("Sword", None)];
-        v.affinities.clear();
-    });
-    let y = PORTRAIT.y + PORTRAIT.h + 1;
-    assert_eq!(text(&buf, LEFT_X, y + 1, 7), "Mounted");
-    assert_eq!(text(&buf, LEFT_X, y + 2, 12), "Element Fire");
-    let dim = ctx().palette.get(UiColor::TextDim);
-    assert_eq!(cell(&buf, LEFT_X, y + 2).unwrap().fg, dim);
-    assert_eq!(text(&buf, LEFT_X, y + 4, 12), "Weapon ranks");
-    // Its mark a cell after the name, in the glyph look's Fire (1537).
-    let mark = cell(&buf, LEFT_X + 13, y + 2).unwrap();
-    assert_eq!(
-        mark.glyph,
-        crate::screens::battle::glyph::ELEMENT_MARK_GLYPH
-    );
-    assert_eq!(Some(mark.fg), ctx().palette.lookup("fire"));
 }
 
 /// Ticket 0489: each rank's trait after it, dim, ending a cell before the
@@ -355,7 +314,6 @@ fn a_ranks_trait_follows_it_or_goes_under_it() {
     let long = "follow-up ×6/5!";
     let buf = painted(|v| {
         v.ranks = vec![rank("Sword", Some(fits)), rank("Gauntlet", Some(long))];
-        v.affinities.clear();
     });
     assert_eq!(text(&buf, LEFT_X, y + 4, 25), format!("Sword    D {fits}"));
     assert_eq!(LEFT_X + 25, MID_X - 1);
@@ -370,7 +328,6 @@ fn a_ranks_trait_follows_it_or_goes_under_it() {
     let cut = "x".repeat(30);
     let buf = painted(|v| {
         v.ranks = vec![rank("Longblades", Some("+1")), rank("Axe", Some(&cut))];
-        v.affinities.clear();
     });
     assert_eq!(text(&buf, LEFT_X, y + 4, 15), "Longblades D +1");
     assert_eq!(
@@ -379,14 +336,13 @@ fn a_ranks_trait_follows_it_or_goes_under_it() {
     );
 }
 
-/// 1003: the supports under the affinities (or the ranks), cut at the
+/// 1003: the supports under the ranks, cut at the
 /// box's bottom; none, no heading.
 #[test]
 fn the_left_column_lists_the_supports_last() {
     let y = PORTRAIT.y + PORTRAIT.h + 1;
     let buf = painted(|v| {
         v.ranks = vec![rank("Sword", None)];
-        v.affinities.clear();
         v.supports_title = "Supports".into();
         v.supports = vec![("Mira".into(), "B".into())];
     });
@@ -403,7 +359,6 @@ fn the_left_column_lists_the_supports_last() {
     // room for the heading.
     let ranks = usize::try_from(INFO.h - 17).unwrap();
     let full = painted(|v| {
-        v.affinities.clear();
         v.ranks = vec![rank("Sword", None); ranks];
         v.supports_title = "Supports".into();
         v.supports = vec![("Mira".into(), "B".into())];
@@ -412,7 +367,6 @@ fn the_left_column_lists_the_supports_last() {
     assert_eq!(text(&full, LEFT_X, bottom - 1, 5), "Sword");
     let none = painted(|v| {
         v.ranks = vec![rank("Sword", None)];
-        v.affinities.clear();
         v.supports.clear();
     });
     assert_eq!(text(&none, LEFT_X, y + 6, 8), "        ");

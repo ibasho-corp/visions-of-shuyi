@@ -18,7 +18,7 @@ use crate::screens::battle::tests::lord_menu;
 use crate::screens::battle::view::{
     BoxFighterView, FightBoxView, ObjectiveLine, ObjectiveView, UsesView,
 };
-use crate::screens::battle::{BattleScreen, HealPopup, PopupKind};
+use crate::screens::battle::{BattleScreen, HealPopup};
 use crate::screens::playdate::tests::{blank, c as ink, cell, find, is_bar, pd_ctx, row, rows};
 use crate::widgets::AskView;
 use crate::widgets::menu::SuffixKind;
@@ -283,7 +283,7 @@ fn a_question_is_a_window_in_the_middle_with_its_answer_keys_inside() {
 #[test]
 fn the_objective_page_wraps_its_notes_to_the_screen_under_its_title() {
     let s = quick();
-    let note = "Burn the forest to cut off the ambush quickly, before the riders \
+    let note = "Hold the forest to cut off the ambush quickly, before the riders \
                 reach the ford.";
     let lines = wrap_notes([note], NOTE_WIDTH, &shuyi_assets::font::CellWidths::NARROW);
     assert!(
@@ -316,7 +316,7 @@ fn the_objective_page_wraps_its_notes_to_the_screen_under_its_title() {
     assert_eq!(at(1), line("Win: Rout the enemy"));
     assert_eq!(at(2), line("Turn 1"));
     assert_eq!(at(4), line("Notes"));
-    assert_eq!(at(5), line("• Burn the forest to cut off the ambush"));
+    assert_eq!(at(5), line("• Hold the forest to cut off the ambush"));
     assert_eq!(at(6), line("  quickly, before the riders reach the ford."));
     assert!(at(7).starts_with('╚'));
 }
@@ -409,7 +409,6 @@ fn heal_numbers_float_a_row_over_their_units() {
         v.popups = vec![HealPopup {
             pos: lord,
             amount: 10,
-            kind: PopupKind::Heal,
             t: 0.0,
         }];
     });

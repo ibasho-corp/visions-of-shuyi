@@ -9,10 +9,10 @@ use shuyi_ui::input::{NAVIGATION, UiAction, ui_actions};
 
 use super::{
     BattleScreen, CampScreen, ChapterCardScreen, ClassChangeScreen, CreditsScreen, DemoEndScreen,
-    DialogueScreen, ElementQuestionScreen, FamiliarityScreen, GameOverScreen, ImportScreen,
-    KeyBindingsScreen, LanguageListScreen, LayoutPickerScreen, LeadSelectScreen, ModeSelectScreen,
-    OptionsScreen, PreparationsScreen, ProfileScreen, ResultsScreen, SavePromptScreen,
-    SlotPickerScreen, ToBeContinuedScreen, TownScreen, VoicesQuestionScreen, WorldMapScreen,
+    DialogueScreen, FamiliarityScreen, GameOverScreen, ImportScreen, KeyBindingsScreen,
+    LanguageListScreen, LayoutPickerScreen, LeadSelectScreen, ModeSelectScreen, OptionsScreen,
+    PreparationsScreen, ProfileScreen, ResultsScreen, SavePromptScreen, SlotPickerScreen,
+    ToBeContinuedScreen, TownScreen, VoicesQuestionScreen, WorldMapScreen,
     battle::{guides::GuidesScreen, rewind::RewindScreen, shop::ShopScreen},
 };
 use crate::debug::{
@@ -22,9 +22,8 @@ use crate::debug::{
 use crate::flow::FlowScreen;
 use crate::input::Action::{
     self, Cancel, Confirm, ConfirmEndTurn, CursorDown, CursorLeft, CursorRight, CursorUp,
-    DangerZone, DialogueLog, EndTurn, GuideToggle, Info, Menu, NextUnit, Options, OwnElements,
-    PrevUnit, Rewind, RewindBack, RewindForward, Select, ToggleAutoEnd, ToggleMount, WorldArmy,
-    WorldFind, ZoomMap,
+    DangerZone, DialogueLog, EndTurn, GuideToggle, Info, Menu, NextUnit, Options, PrevUnit, Rewind,
+    RewindBack, RewindForward, Select, ToggleAutoEnd, ToggleMount, WorldArmy, WorldFind, ZoomMap,
 };
 use crate::widgets;
 
@@ -80,7 +79,6 @@ pub const BATTLE: &[Action] = &[
     Options,
     ToggleMount,
     GuideToggle,
-    OwnElements,
 ];
 /// What the rewind screen reacts to.
 pub const REWIND: &[Action] = &[
@@ -119,9 +117,6 @@ pub const FAMILIARITY: &[Action] = LIST;
 pub const LANGUAGE_LIST: &[Action] = &[CursorUp, CursorDown, Confirm];
 /// What the voices question reacts to.
 pub const VOICES_QUESTION: &[Action] = LIST;
-/// What the lead's element question reacts to: it can't be backed out
-/// of (ticket 1441).
-pub const ELEMENT_QUESTION: &[Action] = &[CursorUp, CursorDown, Confirm];
 /// Any action skips what is animating (`title::pressed`).
 pub const GAME_OVER: &[Action] = &Action::ALL;
 /// What the to be continued screen reacts to.
@@ -185,7 +180,7 @@ pub const WORLD_MAP: &[Action] = &[
 /// Every screen the game can show, for `check --target`: the game's by the
 /// table above, the engine's by the widgets they declare themselves with.
 pub fn every_screen() -> Vec<ScreenActions<Action>> {
-    let own: [(&'static str, &[Action]); 33] = [
+    let own: [(&'static str, &[Action]); 32] = [
         (CinematicScreen::NAME, CINEMATIC),
         (PortraitViewerScreen::NAME, PORTRAIT_VIEWER),
         (ScenePreviewScreen::NAME, SCENE_PREVIEW),
@@ -216,7 +211,6 @@ pub fn every_screen() -> Vec<ScreenActions<Action>> {
         ("title", TITLE), // check-text: not player text (the screen's name)
         (TownScreen::NAME, TOWN),
         (VoicesQuestionScreen::NAME, VOICES_QUESTION),
-        (ElementQuestionScreen::NAME, ELEMENT_QUESTION),
         (LanguageListScreen::NAME, LANGUAGE_LIST),
         (WorldMapScreen::NAME, WORLD_MAP),
     ];
@@ -271,7 +265,7 @@ mod tests {
             assert!(found.next().is_none(), "{name} twice");
             screen.actions.clone().unwrap_or_default()
         };
-        assert_eq!(screens.len(), 40);
+        assert_eq!(screens.len(), 39);
         assert_eq!(listed(BattleScreen::NAME), BATTLE);
         assert_eq!(
             listed(ImportScreen::NAME),

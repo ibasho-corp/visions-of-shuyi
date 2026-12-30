@@ -1,8 +1,8 @@
 //! Replay and save/load determinism (ADR-0007 layer 5): the same setup, seed
 //! and commands give identical events, and a battle saved mid-way, loaded and
 //! continued gives the same events as one played straight through. The
-//! script includes terrain magic, so the changed tiles and the burning
-//! forest are part of what must replay and survive a save, and levels are
+//! script lights a powder keg that goes off later, so the fuse and the
+//! blast are part of what must replay and survive a save, and levels are
 //! on, so unit EXP, level ups (which roll the battle's RNG) and class points
 //! are too. Dialogue triggers (0705) fire along the way, so which have
 //! fired must replay and survive a save as well.
@@ -13,22 +13,17 @@ use std::sync::Arc;
 use trpg_core::testing;
 use trpg_core::{
     ActiveEffect, BattleMap, BattlePack, BattleSetup, BattleState, CastTarget, CharacterId,
-    ClassDef, ClassId, ClassTable, CombatMods, Command, ConsumableDef, ConsumableEffect,
-    EffectDuration, Element, Equipped, Event, Faction, Grid, Growths, ItemDef, ItemId, ItemTable,
-    LoadoutDef, Objective, Phase, Pos, SkillCost, SkillDef, SkillId, SkillKind, SkillTable,
-    SpellDef, SpellId, SpellKind, SpellState, SpellTable, Stance, StatKind, Stats, Stock,
-    TerrainEffect, TerrainId, TerrainRules, TerrainTable, TileRect, TimedMods, Trigger,
-    TriggerWhen, Unit, UnitAction, UnitId, WeaponDef, WeaponKind, WeaponProficiency, WeaponRank,
-    WeaponReq, Who,
+    ClassDef, ClassId, ClassTable, CombatMods, Command, ConsumableDef, ConsumableEffect, Equipped,
+    Event, Faction, Grid, Growths, ItemDef, ItemId, ItemTable, Keg, KegRules, LoadoutDef,
+    Objective, Phase, Pos, SkillCost, SkillDef, SkillId, SkillKind, SkillTable, SpellDef, SpellId,
+    SpellKind, SpellState, SpellTable, Stance, StatKind, Stats, Stock, TerrainId, TerrainRules,
+    TerrainTable, TileRect, TimedMods, Trigger, TriggerWhen, Unit, UnitAction, UnitId, WeaponDef,
+    WeaponKind, WeaponProficiency, WeaponRank, WeaponReq, Who,
 };
 
-const FOREST: TerrainId = TerrainId(1);
-const BURNING: TerrainId = TerrainId(2);
-const BURNT: TerrainId = TerrainId(3);
-const WATER: TerrainId = TerrainId(4);
-const ICE: TerrainId = TerrainId(5);
+const KEG: Pos = Pos { x: 0, y: 4 };
 
-/// Plain, forest, burning, burnt, water and ice.
+/// Plain only.
 pub(super) fn terrain() -> Arc<TerrainTable> {
     let rules = |name: &str, cost| TerrainRules {
         name: name.into(),
@@ -38,16 +33,9 @@ pub(super) fn terrain() -> Arc<TerrainTable> {
         heal_percent: 0,
     };
     Arc::new(TerrainTable {
-        elements: trpg_core::ElementRules::default(),
+        kegs: KegRules::default(),
         movement_types: vec!["foot".into()],
-        terrains: vec![
-            rules("Plain", Some(1)),
-            rules("Forest", Some(2)),
-            rules("Burning", None),
-            rules("Burnt", Some(1)),
-            rules("Water", Some(5)),
-            rules("Ice", Some(1)),
-        ],
+        terrains: vec![rules("Plain", Some(1))],
     })
 }
 
@@ -102,20 +90,20 @@ pub(super) fn items() -> Arc<ItemTable> {
 }
 
 /// A sturdy unit (40 HP) with a 60-hit, 5-damage weapon (and a 3-damage
-/// spare): nobody falls in the script, and every strike's roll matters.
+/// spare), halfway to level 2: nobody falls in the script, and every
+/// strike's roll matters.
 pub(super) fn unit(id: u32, faction: Faction, x: i32, y: i32) -> Unit {
     let loadout = LoadoutDef {
         weapons: vec![ItemId::new("blade"), ItemId::new("dull_blade")],
         ..LoadoutDef::default()
     };
     Unit {
-        element: None,
         id: UnitId(id),
         character: Some(CharacterId(format!("c{id}"))),
         name: format!("u{id}"),
         class: ClassId("fighter".into()),
         level: 1,
-        exp: 0,
+        exp: 50,
         class_records: BTreeMap::new(),
         stats: Stats::from_growable([40, 0, 0, 0, 0, 0, 0], 3),
         hp: 40,
@@ -130,15 +118,10 @@ pub(super) fn unit(id: u32, faction: Faction, x: i32, y: i32) -> Unit {
         weapon_exp: BTreeMap::new(),
         loadout: trpg_core::Loadout::default(),
         personal_spells: vec![],
-        learned: BTreeSet::from([
-            SpellId::new("bolt"),
-            SpellId::new("fire"),
-            SpellId::new("frost"),
-        ]),
+        learned: BTreeSet::from([SpellId::new("bolt")]),
         spells: SpellState::default(),
         learned_skills: BTreeSet::new(),
         effects: Vec::new(),
-        mark: None,
         skill_uses: trpg_core::SkillUses::default(),
         defeat: trpg_core::Defeat::Falls,
         talent: None,
@@ -184,8 +167,7 @@ pub(super) fn skills() -> Arc<SkillTable> {
 }
 
 /// `bolt`: an attack spell with the blade's numbers (60 hit, 5 might), range
-/// 1–2, 3 uses; `fire` (forest → burning, then burnt) and `frost` (water →
-/// ice), for tile casts.
+/// 1–2, 3 uses.
 pub(super) fn spells() -> Arc<SpellTable> {
     let bolt = SpellDef {
         name: "Bolt".into(),
@@ -199,49 +181,21 @@ pub(super) fn spells() -> Arc<SpellTable> {
         uses: 3,
         ..testing::spell("bolt")
     };
-    let fire = SpellDef {
-        id: SpellId::new("fire"),
-        name: "Fire".into(),
-        element: Element::Fire,
-        terrain_effect: Some(TerrainEffect {
-            from: vec![FOREST],
-            to: BURNING,
-            lasts: EffectDuration::UntilCastersNextPhase {
-                then: BURNT,
-                damage: 5,
-            },
-        }),
-        ..bolt.clone()
-    };
-    let frost = SpellDef {
-        id: SpellId::new("frost"),
-        name: "Frost".into(),
-        element: Element::Ice,
-        terrain_effect: Some(TerrainEffect {
-            from: vec![WATER],
-            to: ICE,
-            lasts: EffectDuration::Permanent,
-        }),
-        ..bolt.clone()
-    };
     Arc::new(SpellTable {
-        spells: [bolt, fire, frost]
-            .into_iter()
-            .map(|s| (s.id.clone(), s))
-            .collect(),
+        spells: BTreeMap::from([(bolt.id.clone(), bolt)]),
     })
 }
 
-/// Plain, with a forest at (1,4) and water at (2,4).
+/// Plain, with a powder keg at (0,4).
 pub(super) fn setup(seed: u64) -> BattleSetup {
-    let mut tiles = Grid::filled(8, 5, TerrainId(0));
-    for (x, t) in [(1, FOREST), (2, WATER)] {
-        if let Some(tile) = tiles.get_mut(Pos::new(x, 4)) {
-            *tile = t;
-        }
-    }
+    let mut map = BattleMap::new("Replay", Grid::filled(8, 5, TerrainId(0)));
+    map.kegs = vec![Keg {
+        id: 0,
+        pos: KEG,
+        fuse: None,
+    }];
     BattleSetup {
-        map: BattleMap::new("Replay", tiles),
+        map,
         terrain: terrain(),
         classes: classes(),
         items: items(),
@@ -350,8 +304,8 @@ fn attack(unit: u32, x: i32, y: i32, target: u32) -> Command {
 
 /// Three turns of both sides trading blows, then equips (a weapon, then a
 /// spell), potions, a talk and a wait, an enemy spell (countered with the equipped
-/// spell), a player spell out of the target's reach, then a forest burnt
-/// (it burns out a round later), water frozen, and an attack with a combat
+/// spell), a player spell out of the target's reach, then a keg lit
+/// (it goes off two enemy turns later), and an attack with a combat
 /// active whose stance lasts through the enemy phase.
 pub(super) fn script() -> Vec<Command> {
     let mut cmds = Vec::new();
@@ -393,11 +347,21 @@ pub(super) fn script() -> Vec<Command> {
         cast(4, 3, 2, 2),
         Command::EndPhase,
         cast(1, 2, 1, 3),
-        tile_cast(2, 1, 3, "fire", 1, 4),
+        Command::act(
+            UnitId(2),
+            Pos::new(1, 3),
+            UnitAction::Cast {
+                spell: SpellId::new("bolt"),
+                target: CastTarget::Keg(KEG),
+                active: None,
+            },
+        ),
+        Command::EndPhase,
+        Command::act(UnitId(3), Pos::new(3, 0), UnitAction::Wait),
+        Command::act(UnitId(4), Pos::new(3, 2), UnitAction::Wait),
         Command::EndPhase,
         Command::EndPhase,
-        tile_cast(1, 2, 3, "frost", 2, 4),
-        Command::EndPhase,
+        Command::act(UnitId(3), Pos::new(3, 0), UnitAction::Wait),
         Command::EndPhase,
         Command::act(
             UnitId(1),
@@ -413,18 +377,6 @@ pub(super) fn script() -> Vec<Command> {
         Command::EndPhase,
     ]);
     cmds
-}
-
-fn tile_cast(unit: u32, x: i32, y: i32, spell: &str, tx: i32, ty: i32) -> Command {
-    Command::act(
-        UnitId(unit),
-        Pos::new(x, y),
-        UnitAction::Cast {
-            spell: SpellId::new(spell),
-            target: CastTarget::Tile(Pos::new(tx, ty)),
-            active: None,
-        },
-    )
 }
 
 fn cast(unit: u32, x: i32, y: i32, target: u32) -> Command {
@@ -483,23 +435,37 @@ fn same_seed_and_commands_give_identical_events() {
         })
         .count();
     assert_eq!(skill_events, 4);
-    // Four casts, and two counters with an equipped spell.
+    // Three casts, and two counters with an equipped spell.
     assert_eq!(
         a.iter()
             .filter(|e| matches!(e, Event::SpellUsesChanged { .. }))
             .count(),
-        6
+        5
     );
     assert!(strikes.contains(&true) && strikes.contains(&false));
-    // The forest burnt then burnt out, and the water froze.
-    let terrain: Vec<(TerrainId, TerrainId)> = a
+    // The keg was lit, and went off three enemy actions later.
+    let keg: Vec<&Event> = a
         .iter()
-        .filter_map(|e| match e {
-            Event::TerrainChanged { from, to, .. } => Some((*from, *to)),
-            _ => None,
+        .filter(|e| {
+            matches!(
+                e,
+                Event::KegLit { .. } | Event::KegFuse { .. } | Event::KegBlew { .. }
+            )
         })
         .collect();
-    assert_eq!(terrain, [(FOREST, BURNING), (BURNING, BURNT), (WATER, ICE)]);
+    assert!(
+        matches!(
+            keg[..],
+            [
+                Event::KegLit { fuse: 3, .. },
+                Event::KegFuse { left: 2, .. },
+                Event::KegFuse { left: 1, .. },
+                Event::KegFuse { left: 0, .. },
+                Event::KegBlew { .. },
+            ]
+        ),
+        "{keg:?}"
+    );
     // Player units gained EXP, levels and class levels on the way.
     let count = |f: fn(&Event) -> bool| a.iter().filter(|e| f(e)).count();
     assert!(count(|e| matches!(e, Event::ExpGained { .. })) > 0);

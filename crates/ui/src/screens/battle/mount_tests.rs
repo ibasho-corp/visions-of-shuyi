@@ -43,7 +43,7 @@ const FAR: trpg_core::Pos = p(8, 6);
 
 /// The Quick Battle with the lord a Rider (on foot if `on_foot`, free to
 /// get back on), the second brigand a Guard holding an Iron Spear at
-/// (8, 7), the frost elemental out of the way.
+/// (8, 7).
 fn riders(c: &Ctx, on_foot: bool) -> BattleState {
     let (map, mut units) = quick_units(c);
     units[0].class = trpg_core::ClassId("rider".to_owned());
@@ -58,7 +58,6 @@ fn riders(c: &Ctx, on_foot: bool) -> BattleState {
         def: ItemId::new("iron_spear"),
         durability_left: 20,
     });
-    units[6].pos = p(13, 7);
     // Every battle starts mounted.
     let state = battle_with(c, map, units, Objective::Rout { turn_limit: None });
     if on_foot {

@@ -19,11 +19,10 @@
 // asks (ticket 0464): attack (ForecastOpened, Attacked) needs one that could
 // reach an enemy, ArtsOpened one with an art it could use from a tile it can
 // reach, ArtAttacked one with an art or active it could attack with from
-// one, TileAimed one that could aim a spell at a tile, the other unit items
-// any unit. One whose turn to open comes when nobody can doesn't open, and
-// waits for its trigger to fire again, that turn or later. One open is put
-// away the moment nobody left can, and comes back the next time its trigger
-// fires in a later turn.
+// one, the other unit items any unit. One whose turn to open comes when
+// nobody can doesn't open, and waits for its trigger to fire again, that
+// turn or later. One open is put away the moment nobody left can, and comes
+// back the next time its trigger fires in a later turn.
 //
 // The box at the end of the lessons (tickets 0465, 0485): `end_box` at the
 // top, (battles: [...], from_turn: N). It asks only in those battles (Nick,
@@ -43,8 +42,7 @@
 //             unit has acted), FirstUnitActed (turn 1 only: back on the
 //             map after a unit has acted), SecondTurn (turn 2's player phase),
 //             ThreatArrowsShown, ArtsAvailable (an action menu with Arts
-//             that can be used), TileSpellAvailable (a spell list with a
-//             spell that can be cast on a tile from there).
+//             that can be used).
 //   battles   optional: the battle ids it may start in (any if left out).
 //   title     the heading, at most 30 characters.
 //   text      what the guide says: 1 or 2 lines of at most 60 characters.
@@ -66,10 +64,9 @@
 // Pressed("CursorUp"), Pressed("Info"), Pressed("NextUnit")), CursorMoved
 // (any way), UnitSelected, UnitMoved (where the unit goes was picked),
 // ActionMenuOpened, ArtsOpened, ArtAttacked (attacked with an art or an
-// active from the Arts menu), ForecastOpened, Attacked, TileAimed (a spell
-// aimed at a tile), ThreatPointed / SafePointed (a selected unit's path
-// pointed at a tile with / without threat arrows), RewindOpened,
-// RewindClosed, OptionsOpened, TurnEnded, ForecastClosed (the forecast
+// active from the Arts menu), ForecastOpened, Attacked, ThreatPointed /
+// SafePointed (a selected unit's path pointed at a tile with / without
+// threat arrows), RewindOpened, RewindClosed, OptionsOpened, TurnEnded, ForecastClosed (the forecast
 // closed: attacked from or backed out of, either counts), ZoomedIn,
 // ZoomedOut, WeaponSwapped (left or right swapped the forecast's weapon).
 //
@@ -211,17 +208,6 @@
             items: [
                 (label: "Open Arts in the unit's menu", done_when: ArtsOpened),
                 (label: "Attack with an art", done_when: ArtAttacked),
-            ],
-        ),
-        (
-            id: "terrain_magic",
-            level: Short,
-            trigger: TileSpellAvailable,
-            title: "Spells that change tiles",
-            text: "Some spells remake a tile: fire burns forest.\nAim one at a tile and see what it turns into.",
-            face: "thinking",
-            items: [
-                (label: "Aim a spell at a tile", done_when: TileAimed),
             ],
         ),
     ],

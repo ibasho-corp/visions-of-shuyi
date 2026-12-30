@@ -256,14 +256,9 @@ fn plate(ctx: &Ctx, buf: &mut GlyphBuffer, slot: i32, fighter: &FighterView) {
     );
     let numbers = match fighter.numbers {
         Some(n) => {
-            let key = if n.heals {
-                "battle.forecast.strike_heal"
-            } else {
-                "battle.forecast.strike"
-            };
             format!(
                 "{}  {} {}  {} {}",
-                ctx.text_with(key, &[("n", &n.damage)]),
+                ctx.text_with("battle.forecast.strike", &[("n", &n.damage)]),
                 words.text("battle.forecast.hit"),
                 n.hit,
                 words.text("battle.forecast.crit"),

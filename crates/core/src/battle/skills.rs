@@ -44,12 +44,8 @@
 //! - **Shove** pushes a hostile unit adjacent to `dest` 1 tile straight
 //!   away from it ([`Event::Pushed`]). If that tile is off the map, holds
 //!   a unit or can't be entered by the target, the target **stays** and
-//!   takes the skill's collision damage (Nick). Pushed into a burning tile
-//!   (`magic.md`), it takes the collision damage and lands on the nearest
-//!   free tile it can stand on: the first free neighbour of the burning
-//!   tile in [`Dir::ALL`](crate::geom::Dir::ALL) order (its own tile is
-//!   one, so it never lands further away). A unit it is pushed into takes
-//!   the same damage ([`Event::CollisionDamage`]). Collisions can make
+//!   takes the skill's collision damage (Nick). A unit it is pushed into
+//!   takes the same damage ([`Event::CollisionDamage`]). Collisions can make
 //!   either unit fall ([`Event::UnitFell`], pushed unit first; Nick).
 //! - **Moving after an attack** (`turn-structure.md`): after an attack
 //!   with a post-action move (Vault, Swoop), if the unit still stands
@@ -61,9 +57,8 @@
 //!   other command is refused ([`CommandError::MoveAfterPending`]). The
 //!   move ends its action ([`Event::UnitMoved`], [`Event::UnitActed`]).
 //! - **Timed effects** end at the start of their
-//!   [`until`](crate::skill::TimedEffect::until) phase, right after its
-//!   burn-outs, even if that phase is then skipped
-//!   ([`Event::EffectExpired`]).
+//!   [`until`](crate::skill::TimedEffect::until) phase, even if that
+//!   phase is then skipped ([`Event::EffectExpired`]).
 //! - **Heal spells** and Sanctuary restore the caster's passives'
 //!   [`heal_bonus`] more (White Magic; Nick).
 //! - **Who uses them**: player units, enemy [bosses](crate::unit::Role::Boss) and
@@ -309,7 +304,6 @@ impl BattleState {
             }
             if let Some(w) = a.weapon.as_mut() {
                 art.effect.apply(w, &mut a_bonus.combat, d.stats.hp);
-                strike_with_own_element(w, attacker);
             }
             // Pack Hunt: the user's side next to the target, the user aside.
             let allies = self
@@ -654,62 +648,38 @@ impl BattleState {
         }
         let from = other.pos;
         let to = Pos::new(2 * from.x - dest.x, 2 * from.y - dest.y);
-        self.push_step(target, from, to, Some(unit.id), collision)
-            .ok_or_else(|| CommandError::UnknownClass(other.class.clone()))
-    }
-
-    /// Unit `target` on `from` pushed onto `to` (`magic.md`, *Push
-    /// spells*), by `pusher` (who has left its tile, if any): onto `to`
-    /// if free, else it stays and takes `collision` (and so does a unit
-    /// on `to`); into a burning tile, it takes `collision` and lands on the
-    /// tile's first free neighbour. `None` if its class is unknown.
-    pub(super) fn push_step(
-        &self,
-        target: UnitId,
-        from: Pos,
-        to: Pos,
-        pusher: Option<UnitId>,
-        collision: StatValue,
-    ) -> Option<SkillStep> {
-        let other = self.unit(target)?;
-        let mt = other.movement_type(self.class_of(other).ok()?);
-        let mover = |id: UnitId| Some(id) == pusher || id == target;
+        let mt = other.movement_type(self.class_of(other)?);
         // The pusher has left its old tile; the pushed unit leaves `from`.
         let free = |p: Pos| {
-            self.enterable(p, mt) && !self.units.iter().any(|u| !mover(u.id) && u.pos == p)
+            self.enterable(p, mt)
+                && !self
+                    .units
+                    .iter()
+                    .any(|u| u.id != unit.id && u.id != target && u.pos == p)
         };
+        if free(to) {
+            return Ok(SkillStep::Push {
+                target,
+                from,
+                to,
+                collided: None,
+                struck: None,
+                damage: 0,
+            });
+        }
+        // Blocked: it stays where it is.
         let struck = self
             .units
             .iter()
-            .find(|u| Some(u.id) != pusher && u.id != target && u.pos == to)
+            .find(|u| u.id != unit.id && u.pos == to)
             .map(|u| u.id);
-        let landing = if self.burning.iter().any(|b| b.pos == to) {
-            // `from` is next to the fire and free, so a landing is always
-            // found by distance 1.
-            self.map.tiles.neighbors4(to).find(|&p| free(p))
-        } else if free(to) {
-            None
-        } else {
-            // Blocked: it stays where it is.
-            Some(from)
-        };
-        if let Some(landing) = landing {
-            return Some(SkillStep::Push {
-                target,
-                from,
-                to: landing,
-                collided: Some(to),
-                struck,
-                damage: collision,
-            });
-        }
-        Some(SkillStep::Push {
+        Ok(SkillStep::Push {
             target,
             from,
-            to,
-            collided: None,
-            struck: None,
-            damage: 0,
+            to: from,
+            collided: Some(to),
+            struck,
+            damage: collision,
         })
     }
 
@@ -808,49 +778,40 @@ impl BattleState {
                     }
                 }
             }
-            push @ SkillStep::Push { .. } => hurt.extend(self.apply_push(&push, events)),
-        }
-        events.extend(broke);
-        self.remove_fallen(&hurt, events);
-    }
-
-    /// Carries out a [`SkillStep::Push`] ([`Event::Pushed`], then
-    /// [`Event::CollisionDamage`] for a unit it hit). Returns the units
-    /// hurt or moved, which may have fallen.
-    pub(super) fn apply_push(&mut self, step: &SkillStep, events: &mut Vec<Event>) -> Vec<UnitId> {
-        let &SkillStep::Push {
-            target,
-            from,
-            to,
-            collided,
-            struck,
-            damage,
-        } = step
-        else {
-            return Vec::new();
-        };
-        if let Some(u) = self.unit_mut(target) {
-            let lost = damage.clamp(0, u.hp);
-            u.pos = to;
-            u.hp -= lost;
-            events.push(Event::Pushed {
-                unit: target,
+            SkillStep::Push {
+                target,
                 from,
                 to,
                 collided,
-                damage: lost,
-            });
+                struck,
+                damage,
+            } => {
+                if let Some(u) = self.unit_mut(target) {
+                    let lost = damage.clamp(0, u.hp);
+                    u.pos = to;
+                    u.hp -= lost;
+                    events.push(Event::Pushed {
+                        unit: target,
+                        from,
+                        to,
+                        collided,
+                        damage: lost,
+                    });
+                }
+                if let Some(u) = struck.and_then(|id| self.unit_mut(id)) {
+                    let lost = damage.clamp(0, u.hp);
+                    u.hp -= lost;
+                    events.push(Event::CollisionDamage {
+                        unit: u.id,
+                        by: target,
+                        damage: lost,
+                    });
+                }
+                hurt.extend(core::iter::once(target).chain(struck));
+            }
         }
-        if let Some(u) = struck.and_then(|id| self.unit_mut(id)) {
-            let lost = damage.clamp(0, u.hp);
-            u.hp -= lost;
-            events.push(Event::CollisionDamage {
-                unit: u.id,
-                by: target,
-                damage: lost,
-            });
-        }
-        core::iter::once(target).chain(struck).collect()
+        events.extend(broke);
+        self.remove_fallen(&hurt, events);
     }
 
     /// Ends the timed effects that last until the current phase starts.
@@ -861,14 +822,5 @@ impl BattleState {
                 events.push(Event::EffectExpired { unit: u.id, source });
             }
         }
-    }
-}
-
-/// An art's strikes take the striker's innate element, if it has one
-/// (`magic.md`, *Who carries which element*, 1441); its plain attacks
-/// keep the weapon's.
-pub(super) fn strike_with_own_element(weapon: &mut crate::combat::WeaponStats, unit: &Unit) {
-    if let Some(element) = unit.element {
-        weapon.element = element;
     }
 }

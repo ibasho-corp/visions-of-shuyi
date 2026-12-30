@@ -91,10 +91,8 @@ pub struct FighterView {
 /// A fighter's numbers for the combat.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Numbers {
-    /// Damage of a strike (HP healed, if [`heals`](Self::heals)).
+    /// Damage of a strike.
     pub damage: StatValue,
-    /// Whether its strikes heal the target instead (Absorb).
-    pub heals: bool,
     /// Hit chance, 0 to 100.
     pub hit: u8,
     /// Critical chance, 0 to 100.

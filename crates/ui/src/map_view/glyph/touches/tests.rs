@@ -36,7 +36,6 @@ fn painted(c: &Ctx, touches: &[TouchView]) -> GlyphBuffer {
     let over = MapOver {
         drifts: &[],
         touches,
-        reactions: &[],
         critters: &[],
     };
     let area = Rect::new(0, 0, 10, 4);

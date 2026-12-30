@@ -8,7 +8,6 @@ use crate::class::{ClassDef, ClassId, WeaponProficiency};
 use crate::combat::DamageType;
 use crate::geom::Pos;
 use crate::item::{ItemDef, ItemId, Loadout, WeaponDef, WeaponInstance};
-use crate::magic::Element;
 use crate::testing;
 use crate::unit::{Faction, UnitId};
 
@@ -152,7 +151,6 @@ fn stats() -> WeaponStats {
         damage_type: DamageType::Physical,
         effective: vec![(UnitTag::Flying, 3)],
         broken: false,
-        element: Element::None,
     }
 }
 

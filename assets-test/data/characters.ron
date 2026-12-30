@@ -64,8 +64,6 @@
     ],
     generics: [
         (id: "test_brigand", class: "brigand", level: 1, loadout: (weapons: ["iron_axe"])),
-        // The debug Quick Battle's elemental (Nick, ticket 0410).
-        (id: "test_frost_elemental", class: "frost_elemental", level: 1),
         (
             id: "test_raider", class: "raider", level: 2,
             loadout: (weapons: ["steel_axe", "iron_axe"]),

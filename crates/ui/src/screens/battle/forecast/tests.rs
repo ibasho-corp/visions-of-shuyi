@@ -28,11 +28,10 @@ fn shown(state: &BattleState, t: &Targeting) -> ForecastView {
 }
 
 #[test]
-fn strikes_read_as_damage_or_a_heal() {
+fn strikes_read_as_damage() {
     let s = PlannedStrike {
         by: Side::Attacker,
         damage: 8,
-        healed: false,
         reaction: None,
         target_hp_after: 4,
         after_a_fall: false,
@@ -41,10 +40,6 @@ fn strikes_read_as_damage_or_a_heal() {
     assert_eq!(
         strike_text(Words::ENGLISH, &PlannedStrike { damage: 12, ..s }),
         "12 dmg"
-    );
-    assert_eq!(
-        strike_text(Words::ENGLISH, &PlannedStrike { healed: true, ..s }),
-        "+8 hp"
     );
 }
 
@@ -120,7 +115,6 @@ fn a_target_that_cant_strike_back_says_so_and_has_no_total() {
         (brigand.hit, brigand.crit, brigand.total),
         (None, None, None)
     );
-    assert_eq!(brigand.affinity, None);
     assert!(v.sides[0].total.is_some());
 }
 
@@ -284,36 +278,6 @@ fn a_spell_or_nothing_equipped_names_the_counter_weapon_that_way() {
         pair(arms((&state, Words::ENGLISH), brigand, Some(&lost))),
         none
     );
-}
-
-#[test]
-fn affinity_markers_read_as_the_design_writes_them() {
-    let c = ctx();
-    let state = skirmish(&c, 20);
-    let mut t = targeting(&state);
-    let plain = t.preview.forecast.attacker;
-    assert_eq!(affinity_text(Words::ENGLISH, &plain), None);
-    let with = |affinity| SideForecast {
-        affinity: Some(affinity),
-        damage: 9,
-        ..plain
-    };
-    assert_eq!(affinity_text(Words::ENGLISH, &with(Affinity::Weak)), None);
-    assert_eq!(
-        affinity_text(Words::ENGLISH, &with(Affinity::Resist)).as_deref(),
-        Some("(resist)")
-    );
-    assert_eq!(
-        affinity_text(Words::ENGLISH, &with(Affinity::Absorb)).as_deref(),
-        Some("heals 9")
-    );
-    // On the striker's side; nothing without an affinity.
-    assert_eq!(shown(&state, &t).sides[0].affinity, None);
-    t.preview.forecast.attacker = with(Affinity::Resist);
-    t.preview.forecast.defender = Some(with(Affinity::Absorb));
-    let v = shown(&state, &t);
-    assert_eq!(v.sides[0].affinity.as_deref(), Some("(resist)"));
-    assert_eq!(v.sides[1].affinity.as_deref(), Some("heals 9"));
 }
 
 #[test]

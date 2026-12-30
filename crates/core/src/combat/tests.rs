@@ -2,7 +2,6 @@
 //! per rule, property tests and the 2RN statistics.
 
 use super::*;
-use crate::element::HitBoost;
 use crate::rng::{ScriptedRng, SimRng};
 
 use proptest::prelude::*;
@@ -50,7 +49,6 @@ fn typeless(
         damage_type,
         effective: Vec::new(),
         broken: false,
-        element: Element::None,
     }
 }
 
@@ -72,19 +70,14 @@ fn weapon(kind: WeaponKind) -> WeaponStats {
 }
 
 /// A starter attack spell from `magic.md`.
-fn spell(element: Element, might: StatValue, hit: StatValue) -> WeaponStats {
-    WeaponStats {
-        element,
-        ..typeless(DamageType::Magical, might, hit, 0, (1, 2))
-    }
+fn spell(might: StatValue, hit: StatValue) -> WeaponStats {
+    typeless(DamageType::Magical, might, hit, 0, (1, 2))
 }
 
 fn unit(s: Stats, weapon: Option<WeaponStats>, terrain: &TerrainRules) -> CombatantInput<'_> {
     CombatantInput {
-        element: None,
         stats: s,
         tags: UnitTags::default(),
-        affinities: Vec::new(),
         weapon,
         weapon_rank: WeaponRank::E,
         armour_weight: 0,
@@ -109,7 +102,6 @@ fn numbers(
         cascade: 0,
         effective: false,
         broken: false,
-        affinity: None,
     }
 }
 
@@ -118,10 +110,6 @@ fn all_hit_is_the_first_strike_and_every_followup() {
     assert_eq!(numbers(7, 5, 80, 0, 1).all_hit(), 7);
     assert_eq!(numbers(7, 5, 80, 0, 3).all_hit(), 17);
     assert_eq!(numbers(0, 0, 80, 0, 0).all_hit(), 0);
-}
-
-fn hp(current: StatValue, max: StatValue) -> CombatHp {
-    CombatHp { current, max }
 }
 
 fn fc(rules: &CombatRules, a: &CombatantInput, d: &CombatantInput, distance: u32) -> Forecast {
@@ -227,14 +215,9 @@ fn mage(attack: WeaponStats) -> CombatantInput<'static> {
     unit(stats([18, 1, 9, 6, 7, 2, 6]), Some(attack), &PLAIN)
 }
 
-fn frost_elemental(ice: Affinity) -> CombatantInput<'static> {
-    let mut e = unit(
-        stats([30, 0, 8, 4, 5, 8, 4]),
-        Some(spell(Element::Ice, 4, 95)),
-        &PLAIN,
-    );
-    e.affinities = vec![(Element::Fire, Affinity::Weak), (Element::Ice, ice)];
-    e
+/// The enemy caster of example M1.
+fn enemy_caster() -> CombatantInput<'static> {
+    unit(stats([30, 0, 8, 4, 5, 8, 4]), Some(spell(4, 95)), &PLAIN)
 }
 
 #[test]
@@ -242,10 +225,6 @@ fn frost_elemental(ice: Affinity) -> CombatantInput<'static> {
 fn worked_examples() {
     let effective = |s: SideForecast| SideForecast {
         effective: true,
-        ..s
-    };
-    let with = |s: SideForecast, affinity| SideForecast {
-        affinity: Some(affinity),
         ..s
     };
     let cases: Vec<(&str, CombatantInput, CombatantInput, u32, Forecast)> = vec![
@@ -397,36 +376,12 @@ fn worked_examples() {
             },
         ),
         (
-            "M1: Fire into a weak Frost Elemental",
-            mage(spell(Element::Fire, 5, 90)),
-            frost_elemental(Affinity::Absorb),
+            "M1: Fire into an enemy caster, who counters with Frost",
+            mage(spell(5, 90)),
+            enemy_caster(),
             2,
             Forecast {
-                attacker: with(effective(numbers(20, 20, 92, 2, 1)), Affinity::Weak),
-                defender: Some(numbers(6, 6, 89, 1, 1)),
-                reactions: crate::combat::Reactions::default(),
-                after_first_hit: None,
-            },
-        ),
-        (
-            "M2: Frost into the elemental (absorb)",
-            mage(spell(Element::Ice, 4, 95)),
-            frost_elemental(Affinity::Absorb),
-            2,
-            Forecast {
-                attacker: with(numbers(9, 9, 97, 0, 1), Affinity::Absorb),
-                defender: Some(numbers(6, 6, 89, 1, 1)),
-                reactions: crate::combat::Reactions::default(),
-                after_first_hit: None,
-            },
-        ),
-        (
-            "M2 variant: Ice Resist",
-            mage(spell(Element::Ice, 4, 95)),
-            frost_elemental(Affinity::Resist),
-            2,
-            Forecast {
-                attacker: with(numbers(4, 4, 97, 2, 1), Affinity::Resist),
+                attacker: numbers(10, 10, 92, 2, 1),
                 defender: Some(numbers(6, 6, 89, 1, 1)),
                 reactions: crate::combat::Reactions::default(),
                 after_first_hit: None,
@@ -448,13 +403,12 @@ fn example_1_scripted_trace() {
     let rules = rules();
     let f = fc(&rules, &ex1_attacker(), &ex1_defender(), 1);
     let mut rng = ScriptedRng::new([10, 20, 50, 70, 80, 0, 0, 99]);
-    let out = resolve(&rules, &f, hp(22, 22), hp(20, 20), &mut rng);
+    let out = resolve(&rules, &f, 22, 20, &mut rng);
     let strike = |by, hit, damage, target_hp_after| Strike {
         by,
         hit,
         crit: false,
         damage,
-        healed: false,
         reaction: None,
         target_hp_after,
     };
@@ -480,7 +434,7 @@ fn w1_second_strike_crit_deals_30() {
     let f = fc(&rules, &a, &d, 1);
     // Attacker hits, no crit; defender misses; attacker hits and crits.
     let mut rng = ScriptedRng::new([0, 0, 99, 99, 99, 0, 0, 0]);
-    let out = resolve(&rules, &f, hp(22, 22), hp(40, 40), &mut rng);
+    let out = resolve(&rules, &f, 22, 40, &mut rng);
     let damages: Vec<_> = out
         .strikes
         .iter()
@@ -497,27 +451,6 @@ fn w1_second_strike_crit_deals_30() {
     assert_eq!(out.defender_hp, 40 - 9 - 30);
 }
 
-#[test]
-fn m2_absorb_heals_up_to_max() {
-    let rules = rules();
-    let f = fc(
-        &rules,
-        &mage(spell(Element::Ice, 4, 95)),
-        &frost_elemental(Affinity::Absorb),
-        2,
-    );
-    for (start, after) in [(20, 29), (25, 30), (30, 30)] {
-        // Mage hits (crit roll 0 still can't crit), elemental misses.
-        let mut rng = ScriptedRng::new([0, 0, 0, 99, 99]);
-        let out = resolve(&rules, &f, hp(18, 18), hp(start, 30), &mut rng);
-        let first = out.strikes[0];
-        assert!(first.hit && first.healed && !first.crit);
-        assert_eq!(first.damage, 9);
-        assert_eq!(first.target_hp_after, after);
-        assert_eq!(out.defender_hp, after);
-    }
-}
-
 // ---------------------------------------------------------------------------
 // Weapon traits.
 
@@ -531,7 +464,7 @@ fn sword_followup_only_on_strikes_after_the_first() {
     let rules = rules();
     let (a, d) = w1();
     let f = fc(&rules, &a, &d, 1);
-    let out = resolve(&rules, &f, hp(22, 22), hp(40, 40), &mut all_hits(3));
+    let out = resolve(&rules, &f, 22, 40, &mut all_hits(3));
     let damages: Vec<_> = out.strikes.iter().map(|s| (s.by, s.damage)).collect();
     assert_eq!(
         damages,
@@ -570,7 +503,7 @@ fn defender_sword_followup_too() {
         f.defender.map(|d| (d.damage, d.followup_damage, d.strikes)),
         Some((9, 10, 2))
     );
-    let out = resolve(&rules, &f, hp(40, 40), hp(22, 22), &mut all_hits(3));
+    let out = resolve(&rules, &f, 40, 22, &mut all_hits(3));
     let damages: Vec<_> = out.strikes.iter().map(|s| (s.by, s.damage)).collect();
     assert_eq!(
         damages,
@@ -662,12 +595,12 @@ fn axe_minimum_only_on_a_hit_and_before_crit() {
     assert_eq!(f.attacker.damage, 5);
     // Miss (and the soldier misses back): the minimum doesn't apply.
     let mut rng = ScriptedRng::new([99, 99, 99, 99]);
-    let out = resolve(&rules, &f, hp(24, 24), hp(20, 20), &mut rng);
+    let out = resolve(&rules, &f, 24, 20, &mut rng);
     assert_eq!((out.strikes[0].hit, out.strikes[0].damage), (false, 0));
     assert_eq!(out.defender_hp, 20);
     // Crit: the minimum 5 is tripled.
     let mut rng = ScriptedRng::new([0, 0, 0, 99, 99]);
-    let out = resolve(&rules, &f, hp(24, 24), hp(20, 20), &mut rng);
+    let out = resolve(&rules, &f, 24, 20, &mut rng);
     assert_eq!((out.strikes[0].crit, out.strikes[0].damage), (true, 15));
     assert_eq!(out.defender_hp, 5);
 }
@@ -712,149 +645,12 @@ fn broken_might_rounds_down() {
 }
 
 // ---------------------------------------------------------------------------
-// Affinities.
-
-#[test]
-fn weak_is_times_three_unless_a_tag_multiplier_is_larger() {
-    let rules = rules();
-    let mut fire = spell(Element::Fire, 5, 90);
-    let mut target = frost_elemental(Affinity::Absorb);
-    target.stats.res = 0;
-    // Weak ×3: 9 + 15.
-    assert_eq!(
-        fc(&rules, &mage(fire.clone()), &target, 2).attacker.damage,
-        24
-    );
-    target.tags = UnitTags::from_tags(&[UnitTag::Mounted]);
-    fire.effective = vec![(UnitTag::Mounted, 2)];
-    assert_eq!(
-        fc(&rules, &mage(fire.clone()), &target, 2).attacker.damage,
-        24
-    );
-    fire.effective = vec![(UnitTag::Mounted, 4)];
-    let f = fc(&rules, &mage(fire), &target, 2).attacker;
-    assert_eq!(
-        (f.damage, f.effective, f.affinity),
-        (29, true, Some(Affinity::Weak))
-    );
-}
-
-#[test]
-fn resist_halves_before_crit() {
-    let rules = rules();
-    let f = fc(
-        &rules,
-        &mage(spell(Element::Ice, 4, 95)),
-        &frost_elemental(Affinity::Resist),
-        2,
-    );
-    assert_eq!(f.attacker.damage, 4);
-    let mut rng = ScriptedRng::new([0, 0, 0, 99, 99]);
-    let out = resolve(&rules, &f, hp(18, 18), hp(30, 30), &mut rng);
-    assert_eq!((out.strikes[0].crit, out.strikes[0].damage), (true, 12));
-    assert_eq!(out.defender_hp, 18);
-}
-
-#[test]
-fn absorb_forces_crit_to_zero() {
-    let rules = rules();
-    let mut frost = spell(Element::Ice, 4, 95);
-    frost.crit = 60;
-    let f = fc(&rules, &mage(frost), &frost_elemental(Affinity::Absorb), 2);
-    assert_eq!(
-        (f.attacker.crit, f.attacker.affinity),
-        (0, Some(Affinity::Absorb))
-    );
-}
-
-#[test]
-fn absorb_heal_on_a_miss_does_nothing() {
-    let rules = rules();
-    let f = fc(
-        &rules,
-        &mage(spell(Element::Ice, 4, 95)),
-        &frost_elemental(Affinity::Absorb),
-        2,
-    );
-    let mut rng = ScriptedRng::new([99, 99, 99, 99]);
-    let out = resolve(&rules, &f, hp(18, 18), hp(20, 30), &mut rng);
-    assert_eq!((out.strikes[0].hit, out.strikes[0].damage), (false, 0));
-    assert_eq!(out.defender_hp, 20);
-}
-
-#[test]
-fn physical_attacks_ignore_affinities() {
-    let rules = rules();
-    let mut w = typeless(DamageType::Physical, 5, 90, 0, (1, 2));
-    w.element = Element::Fire;
-    let a = unit(stats([20, 9, 0, 6, 7, 2, 6]), Some(w), &PLAIN);
-    let target = frost_elemental(Affinity::Absorb);
-    let f = fc(&rules, &a, &target, 2).attacker;
-    assert_eq!((f.damage, f.effective, f.affinity), (6, false, None));
-}
-
-/// 1441: a strike of the unit's own element does half, physical (an
-/// art's) or magical; a strike of another element doesn't.
-#[test]
-fn a_units_own_element_does_half() {
-    let rules = rules();
-    let mut sword = typeless(DamageType::Physical, 5, 90, 0, (1, 2));
-    sword.element = Element::Fire;
-    let fighter = unit(stats([20, 9, 0, 6, 7, 2, 6]), Some(sword), &PLAIN);
-    let mut target = unit(stats([30, 0, 0, 4, 5, 2, 4]), None, &PLAIN);
-    target.element = Some(Element::Fire);
-    // 9 + 5 − 2 = 12, halved.
-    let f = fc(&rules, &fighter, &target, 1).attacker;
-    assert_eq!((f.damage, f.affinity), (6, Some(Affinity::Resist)));
-    // Mag 9 + 6 − Res 4 = 11, halved.
-    let f = fc(&rules, &mage(spell(Element::Fire, 6, 80)), &target, 2).attacker;
-    assert_eq!((f.damage, f.affinity), (5, Some(Affinity::Resist)));
-    let f = fc(&rules, &mage(spell(Element::Ice, 6, 80)), &target, 2).attacker;
-    assert_eq!((f.damage, f.affinity), (11, None));
-    // A neutral strike never meets it.
-    target.element = Some(Element::None);
-    let f = fc(&rules, &mage(spell(Element::None, 6, 80)), &target, 2).attacker;
-    assert_eq!(f.affinity, None);
-}
-
-/// 1441: with a class affinity for its own element, the stronger
-/// applies: `Absorb` over the own element's `Resist`, `Resist` over
-/// `Weak`; they never stack.
-#[test]
-fn absorb_beats_the_own_element_resist() {
-    let rules = rules();
-    let fire = mage(spell(Element::Fire, 6, 80));
-    let mut target = frost_elemental(Affinity::Absorb);
-    target.element = Some(Element::Ice);
-    let f = fc(&rules, &mage(spell(Element::Ice, 6, 80)), &target, 2).attacker;
-    assert_eq!((f.affinity, f.crit), (Some(Affinity::Absorb), 0));
-    // Weak to Fire, but Fire is its own: Resist, and Weak's ×3 is gone.
-    target.element = Some(Element::Fire);
-    let f = fc(&rules, &fire, &target, 2).attacker;
-    assert_eq!((f.affinity, f.effective), (Some(Affinity::Resist), false));
-    // Resist twice is still one halving: Mag 9 + 6 − Res 4 = 11 → 5.
-    target.affinities = vec![(Element::Fire, Affinity::Resist)];
-    let f = fc(&rules, &fire, &target, 2).attacker;
-    assert_eq!(f.damage, 5);
-}
-
-#[test]
-fn element_none_spells_ignore_affinities() {
-    let rules = rules();
-    let mut target = frost_elemental(Affinity::Absorb);
-    target.affinities.push((Element::None, Affinity::Absorb));
-    let f = fc(&rules, &mage(spell(Element::None, 6, 80)), &target, 2).attacker;
-    assert_eq!((f.damage, f.affinity), (11, None));
-}
+// Magic.
 
 #[test]
 fn magic_uses_mag_and_res() {
     let rules = rules();
-    let a = unit(
-        stats([20, 30, 9, 0, 0, 0, 0]),
-        Some(spell(Element::None, 5, 90)),
-        &PLAIN,
-    );
+    let a = unit(stats([20, 30, 9, 0, 0, 0, 0]), Some(spell(5, 90)), &PLAIN);
     let d = unit(stats([20, 0, 0, 0, 0, 30, 4]), None, &FOREST);
     // 9 + 5 − (4 + 1): Str and Def don't count.
     assert_eq!(fc(&rules, &a, &d, 1).attacker.damage, 9);
@@ -907,15 +703,9 @@ fn rank_speed_table() {
 #[test]
 fn spells_have_no_rank_speed_and_no_weight() {
     let s = stats([20, 5, 9, 0, 7, 0, 0]);
-    assert_eq!(
-        speed(s, Some(spell(Element::Fire, 5, 90)), WeaponRank::S, 0),
-        7
-    );
+    assert_eq!(speed(s, Some(spell(5, 90)), WeaponRank::S, 0), 7);
     // Heavy armour still slows a caster: 5 − 5/5.
-    assert_eq!(
-        speed(s, Some(spell(Element::Fire, 5, 90)), WeaponRank::S, 5),
-        3
-    );
+    assert_eq!(speed(s, Some(spell(5, 90)), WeaponRank::S, 5), 3);
 }
 
 #[test]
@@ -1021,7 +811,7 @@ fn triple_strike_order_is_a_d_a_a() {
     let rules = rules();
     let f = fc(&rules, &ex3_attacker(30), &ex3_defender(16), 1);
     let mut rng = ScriptedRng::new([99; 8]);
-    let out = resolve(&rules, &f, hp(34, 34), hp(40, 40), &mut rng);
+    let out = resolve(&rules, &f, 34, 40, &mut rng);
     let order: Vec<Side> = out.strikes.iter().map(|s| s.by).collect();
     assert_eq!(
         order,
@@ -1042,7 +832,7 @@ fn faster_defender_gets_the_extra_strikes() {
     let (fighter, brawler) = w4();
     let f = fc(&rules, &fighter, &brawler, 1);
     let mut rng = ScriptedRng::new([99; 6]);
-    let out = resolve(&rules, &f, hp(26, 26), hp(22, 22), &mut rng);
+    let out = resolve(&rules, &f, 26, 22, &mut rng);
     let order: Vec<Side> = out.strikes.iter().map(|s| s.by).collect();
     assert_eq!(order, [Side::Attacker, Side::Defender, Side::Defender]);
 }
@@ -1051,7 +841,7 @@ fn faster_defender_gets_the_extra_strikes() {
 fn no_counter_means_only_attacker_strikes() {
     let rules = rules();
     let f = fc(&rules, &ex2_attacker(), &ex2_defender(), 2);
-    let out = resolve(&rules, &f, hp(18, 18), hp(25, 25), &mut all_hits(2));
+    let out = resolve(&rules, &f, 18, 25, &mut all_hits(2));
     let order: Vec<Side> = out.strikes.iter().map(|s| s.by).collect();
     assert_eq!(order, [Side::Attacker, Side::Attacker]);
     assert_eq!(out.defender_hp, 25 - 22);
@@ -1062,7 +852,7 @@ fn lethal_first_strike_ends_combat() {
     let rules = rules();
     let f = fc(&rules, &ex1_attacker(), &ex1_defender(), 1);
     let mut rng = all_hits(1);
-    let out = resolve(&rules, &f, hp(22, 22), hp(9, 20), &mut rng);
+    let out = resolve(&rules, &f, 22, 9, &mut rng);
     assert_eq!(out.strikes.len(), 1);
     assert_eq!((out.strikes[0].target_hp_after, out.defender_hp), (0, 0));
     assert_eq!(rng.consumed(), 3);
@@ -1074,7 +864,7 @@ fn lethal_counter_ends_combat() {
     let f = fc(&rules, &ex1_attacker(), &ex1_defender(), 1);
     // Attacker misses; the counter kills.
     let mut rng = ScriptedRng::new([99, 99, 0, 0, 99]);
-    let out = resolve(&rules, &f, hp(12, 22), hp(20, 20), &mut rng);
+    let out = resolve(&rules, &f, 12, 20, &mut rng);
     assert_eq!(out.strikes.len(), 2);
     assert_eq!((out.attacker_hp, out.defender_hp), (0, 20));
     assert_eq!(rng.consumed(), 5);
@@ -1084,7 +874,7 @@ fn lethal_counter_ends_combat() {
 fn overkill_never_goes_below_zero() {
     let rules = rules();
     let f = fc(&rules, &ex1_attacker(), &ex1_defender(), 1);
-    let out = resolve(&rules, &f, hp(22, 22), hp(3, 20), &mut all_hits(1));
+    let out = resolve(&rules, &f, 22, 3, &mut all_hits(1));
     assert_eq!((out.strikes[0].damage, out.defender_hp), (9, 0));
 }
 
@@ -1094,10 +884,10 @@ fn crit_rolls_only_on_a_hit_and_is_strictly_below() {
     // Crit 3: roll 2 crits, roll 3 doesn't.
     let f = fc(&rules, &ex1_attacker(), &ex1_defender(), 1);
     let mut rng = ScriptedRng::new([0, 0, 2, 99, 99, 99, 99]);
-    let out = resolve(&rules, &f, hp(22, 22), hp(40, 40), &mut rng);
+    let out = resolve(&rules, &f, 22, 40, &mut rng);
     assert_eq!((out.strikes[0].crit, out.strikes[0].damage), (true, 27));
     let mut rng = ScriptedRng::new([0, 0, 3, 99, 99, 99, 99]);
-    let out = resolve(&rules, &f, hp(22, 22), hp(40, 40), &mut rng);
+    let out = resolve(&rules, &f, 22, 40, &mut rng);
     assert_eq!((out.strikes[0].crit, out.strikes[0].damage), (false, 9));
 }
 
@@ -1165,13 +955,11 @@ struct Spec {
     stats: [StatValue; 7],
     kind: Option<WeaponKind>,
     magical: bool,
-    element: Element,
     might: StatValue,
     hit: StatValue,
     crit: StatValue,
     broken: bool,
     tags: UnitTags,
-    affinities: Vec<(Element, Affinity)>,
     rank: WeaponRank,
     armour: StatValue,
     terrain: usize,
@@ -1187,12 +975,6 @@ fn spec() -> impl Strategy<Value = Spec> {
         Just(Some(WeaponKind::Bow)),
         Just(Some(WeaponKind::Gauntlet)),
     ];
-    let element = prop_oneof![Just(Element::Fire), Just(Element::Ice), Just(Element::None)];
-    let affinity = prop_oneof![
-        Just(Affinity::Weak),
-        Just(Affinity::Resist),
-        Just(Affinity::Absorb)
-    ];
     let rank = prop_oneof![
         Just(WeaponRank::E),
         Just(WeaponRank::D),
@@ -1203,26 +985,22 @@ fn spec() -> impl Strategy<Value = Spec> {
     ];
     (
         (1..=80, prop::array::uniform6(0..=50)),
-        (kinds, any::<bool>(), element.clone()),
+        (kinds, any::<bool>()),
         (0..=25, 0..=130, 0..=60, any::<bool>()),
-        (
-            prop::array::uniform3(any::<bool>()),
-            prop::collection::vec((element, affinity), 0..3),
-        ),
+        prop::array::uniform3(any::<bool>()),
         (rank, 0..=5, 0..3usize, prop::bool::weighted(0.9)),
     )
         .prop_map(
             |(
                 (hp, s),
-                (kind, magical, element),
+                (kind, magical),
                 (might, hit, crit, broken),
-                (t, affinities),
+                t,
                 (rank, armour, terrain, armed),
             )| Spec {
                 stats: [hp, s[0], s[1], s[2], s[3], s[4], s[5]],
                 kind,
                 magical,
-                element,
                 might,
                 hit,
                 crit,
@@ -1232,7 +1010,6 @@ fn spec() -> impl Strategy<Value = Spec> {
                     flying: t[1],
                     armored: t[2],
                 },
-                affinities,
                 rank,
                 armour,
                 terrain,
@@ -1253,26 +1030,21 @@ fn build(s: &Spec) -> CombatantInput<'static> {
             max_range: 2,
             ..weapon(kind)
         },
-        None => WeaponStats {
-            element: s.element,
-            ..typeless(
-                if s.magical {
-                    DamageType::Magical
-                } else {
-                    DamageType::Physical
-                },
-                s.might,
-                s.hit,
-                s.crit,
-                (1, 2),
-            )
-        },
+        None => typeless(
+            if s.magical {
+                DamageType::Magical
+            } else {
+                DamageType::Physical
+            },
+            s.might,
+            s.hit,
+            s.crit,
+            (1, 2),
+        ),
     });
     CombatantInput {
-        element: None,
         stats: stats(s.stats),
         tags: s.tags,
-        affinities: s.affinities.clone(),
         weapon,
         weapon_rank: s.rank,
         armour_weight: s.armour,
@@ -1307,12 +1079,12 @@ proptest! {
             prop_assert!(d.weapon.is_none());
         }
 
-        let (ha, hd) = (hp(hp_a.min(a.stats.hp), a.stats.hp), hp(hp_d.min(d.stats.hp), d.stats.hp));
+        let (ha, hd) = (hp_a.min(a.stats.hp), hp_d.min(d.stats.hp));
         let out = resolve(&rules, &f, ha, hd, &mut SimRng::new(seed));
         let max_strikes = usize::from(f.attacker.strikes) + f.defender.map_or(0, |d| usize::from(d.strikes));
         prop_assert!(!out.strikes.is_empty() && out.strikes.len() <= max_strikes);
-        prop_assert!((0..=ha.max).contains(&out.attacker_hp));
-        prop_assert!((0..=hd.max).contains(&out.defender_hp));
+        prop_assert!((0..=ha).contains(&out.attacker_hp));
+        prop_assert!((0..=hd).contains(&out.defender_hp));
         for s in &out.strikes {
             prop_assert!(s.target_hp_after >= 0);
             prop_assert!(s.hit || (!s.crit && s.damage == 0));
@@ -1384,10 +1156,8 @@ fn combatant(
     terrain: &'static TerrainRules,
 ) -> CombatantInput<'static> {
     CombatantInput {
-        element: None,
         stats,
         tags: UnitTags::default(),
-        affinities: Vec::new(),
         weapon,
         weapon_rank: WeaponRank::E,
         armour_weight: 0,
@@ -1412,12 +1182,9 @@ proptest! {
         let (one, theirs) = (a.one_sided(&rules), d.one_sided(&rules));
         let (hit, crit, atk) = (one.hit.expect("armed"), one.crit.expect("armed"), one.atk.expect("armed"));
         prop_assert_eq!(f.attacker.hit, percent(hit - theirs.avoid));
-        if f.attacker.affinity != Some(Affinity::Absorb) {
-            prop_assert_eq!(f.attacker.crit, percent(crit - d.stats.dex / rules.crit_avoid_dex_divisor));
-        }
+        prop_assert_eq!(f.attacker.crit, percent(crit - d.stats.dex / rules.crit_avoid_dex_divisor));
         let weapon = a.weapon.as_ref().expect("armed");
         let plain = !f.attacker.effective
-            && f.attacker.affinity.is_none()
             && !matches!(weapon.trait_, WeaponTrait::AxeMinDamage(_));
         if plain {
             let mitigation = match weapon.damage_type {
@@ -1473,16 +1240,6 @@ fn skill_might_is_multiplied_and_halved_like_weapon_might() {
     let boosted = fc(&rules, &modded(axe, might), &gauntlet, 1);
     assert!(plain.attacker.broken);
     assert_eq!(boosted.attacker.damage - plain.attacker.damage, 1);
-    // Weak spells too: (4 + 1) × 3 against 4 × 3.
-    let fire = spell(Element::Fire, 4, 95);
-    let one = CombatMods {
-        might: 1,
-        ..CombatMods::default()
-    };
-    let elemental = frost_elemental(Affinity::Absorb);
-    let plain = fc(&rules, &mage(fire.clone()), &elemental, 1);
-    let boosted = fc(&rules, &modded(mage(fire), one), &elemental, 1);
-    assert_eq!(boosted.attacker.damage - plain.attacker.damage, 3);
 }
 
 #[test]
@@ -1560,14 +1317,6 @@ fn double_crit_doubles_after_crit_bonuses_and_clamps() {
     assert_eq!(crit(mods(10, true)), 26);
     assert_eq!(crit(mods(10, false)), 13);
     assert_eq!(crit(mods(60, true)), 100);
-    // Absorb still means no crit.
-    let f = fc(
-        &rules,
-        &modded(mage(spell(Element::Ice, 4, 95)), mods(50, true)),
-        &frost_elemental(Affinity::Absorb),
-        1,
-    );
-    assert_eq!(f.attacker.crit, 0);
 }
 
 #[test]
@@ -1703,7 +1452,7 @@ fn missed_order(attacker: u8, defender: u8) -> Vec<Side> {
         after_first_hit: None,
     };
     let mut rng = ScriptedRng::new(vec![0; 2 * usize::from(attacker + defender)]);
-    let out = resolve(&rules(), &f, hp(10, 10), hp(10, 10), &mut rng);
+    let out = resolve(&rules(), &f, 10, 10, &mut rng);
     let order: Vec<Side> = out.strikes.iter().map(|s| s.by).collect();
     assert_eq!(order, strike_order(&f));
     order
@@ -1938,7 +1687,7 @@ fn the_plan_lists_every_strike_in_order_and_marks_the_kill() {
         ]
     );
     let d = f.attacker.damage;
-    let plan = if_all_hit(&f, hp(34, 34), hp(2 * d, 40));
+    let plan = if_all_hit(&f, 34, 2 * d);
     let by: Vec<Side> = plan.strikes.iter().map(|s| s.by).collect();
     assert_eq!(by, strike_order(&f));
     let kills: Vec<bool> = plan.strikes.iter().map(PlannedStrike::kills).collect();
@@ -1958,7 +1707,7 @@ fn the_plan_uses_sword_followups_and_no_crits() {
     let rules = rules();
     let (swordsman, brigand) = w1();
     let f = fc(&rules, &swordsman, &brigand, 1);
-    let plan = if_all_hit(&f, hp(22, 22), hp(40, 40));
+    let plan = if_all_hit(&f, 22, 40);
     let dmg: Vec<StatValue> = plan.strikes.iter().map(|s| s.damage).collect();
     let def = f.defender.unwrap();
     assert_eq!(
@@ -1970,24 +1719,13 @@ fn the_plan_uses_sword_followups_and_no_crits() {
 }
 
 #[test]
-fn a_counter_can_be_the_kill_and_absorb_never_is() {
+fn a_counter_can_be_the_kill() {
     let rules = rules();
     let f = fc(&rules, &ex1_attacker(), &ex1_defender(), 1);
     let counter = f.defender.unwrap().damage;
-    let plan = if_all_hit(&f, hp(counter, 22), hp(20, 20));
+    let plan = if_all_hit(&f, counter, 20);
     assert!(plan.strikes[1].kills());
     assert_eq!(plan.attacker_hp, 0);
-    // Absorb heals up to max HP and never kills.
-    let f = fc(
-        &rules,
-        &mage(spell(Element::Ice, 4, 95)),
-        &frost_elemental(Affinity::Absorb),
-        2,
-    );
-    let plan = if_all_hit(&f, hp(18, 18), hp(25, 30));
-    let first = plan.strikes[0];
-    assert!(first.healed && !first.kills());
-    assert_eq!(first.target_hp_after, 30);
 }
 
 proptest! {
@@ -2002,7 +1740,7 @@ proptest! {
         let Some(f) = forecast(&rules, &a, &d, distance) else {
             return Ok(());
         };
-        let (ha, hd) = (hp(hp_a.min(a.stats.hp), a.stats.hp), hp(hp_d.min(d.stats.hp), d.stats.hp));
+        let (ha, hd) = (hp_a.min(a.stats.hp), hp_d.min(d.stats.hp));
         let order = strike_order(&f);
         let plan = if_all_hit(&f, ha, hd);
         let by: Vec<Side> = plan.strikes.iter().map(|s| s.by).collect();
@@ -2055,13 +1793,7 @@ fn cascade_counts_hits_not_strikes() {
     let rules = rules();
     // Hit, miss, hit, hit: +0, —, +3, +6 on the follow-up damage of 12.
     let mut rng = ScriptedRng::new([0, 0, 99, 99, 99, 0, 0, 99, 0, 0, 99]);
-    let out = resolve(
-        &rules,
-        &cascading(4, 3, 0),
-        hp(30, 30),
-        hp(100, 100),
-        &mut rng,
-    );
+    let out = resolve(&rules, &cascading(4, 3, 0), 30, 100, &mut rng);
     let damages: Vec<_> = out.strikes.iter().map(|s| (s.hit, s.damage)).collect();
     assert_eq!(damages, [(true, 10), (false, 0), (true, 15), (true, 18)]);
 }
@@ -2070,13 +1802,7 @@ fn cascade_counts_hits_not_strikes() {
 fn cascade_is_added_before_the_crit_multiplier() {
     let rules = rules();
     let mut rng = ScriptedRng::new([0, 0, 0, 0, 0, 0]);
-    let out = resolve(
-        &rules,
-        &cascading(2, 3, 100),
-        hp(30, 30),
-        hp(100, 100),
-        &mut rng,
-    );
+    let out = resolve(&rules, &cascading(2, 3, 100), 30, 100, &mut rng);
     let damages: Vec<_> = out.strikes.iter().map(|s| s.damage).collect();
     assert_eq!(damages, [30, (12 + 3) * 3]);
 }
@@ -2084,7 +1810,7 @@ fn cascade_is_added_before_the_crit_multiplier() {
 #[test]
 fn cascade_is_in_the_plan_and_the_all_hit_total() {
     let f = cascading(3, 3, 0);
-    let plan = if_all_hit(&f, hp(30, 30), hp(100, 100));
+    let plan = if_all_hit(&f, 30, 100);
     let damages: Vec<_> = plan.strikes.iter().map(|s| s.damage).collect();
     assert_eq!(damages, [10, 15, 18]);
     assert_eq!(f.attacker.all_hit(), 43);
@@ -2100,7 +1826,7 @@ proptest! {
             after_first_hit: None,
         };
         prop_assert_eq!(f.attacker.all_hit(), damage);
-        let out = resolve(&rules(), &f, hp(30, 30), hp(1000, 1000), &mut all_hits(1));
+        let out = resolve(&rules(), &f, 30, 1000, &mut all_hits(1));
         prop_assert_eq!(out.strikes[0].damage, damage);
     }
 }
@@ -2127,7 +1853,7 @@ fn debuffing() -> Forecast {
 fn a_first_hit_changes_the_numbers_of_the_strikes_after_it() {
     // Hit (with its crit roll), counter, hit.
     let mut rng = ScriptedRng::new([0, 0, 99, 0, 0, 99, 0, 0, 99]);
-    let out = resolve(&rules(), &debuffing(), hp(30, 30), hp(50, 50), &mut rng);
+    let out = resolve(&rules(), &debuffing(), 30, 50, &mut rng);
     let damages: Vec<_> = out.strikes.iter().map(|s| s.damage).collect();
     assert_eq!(damages, [10, 5, 14]);
 }
@@ -2137,7 +1863,7 @@ fn a_miss_changes_no_numbers() {
     // Miss at 50 (no crit roll), counter at full strength, and a roll of 99
     // that the changed 100% would have made a hit.
     let mut rng = ScriptedRng::new([99, 99, 0, 0, 99, 99, 99]);
-    let out = resolve(&rules(), &debuffing(), hp(30, 30), hp(50, 50), &mut rng);
+    let out = resolve(&rules(), &debuffing(), 30, 50, &mut rng);
     let hits: Vec<_> = out.strikes.iter().map(|s| (s.hit, s.damage)).collect();
     assert_eq!(hits, [(false, 0), (true, 8), (false, 0)]);
 }
@@ -2145,7 +1871,7 @@ fn a_miss_changes_no_numbers() {
 #[test]
 fn a_first_hit_is_in_the_plan_and_the_all_hit_total() {
     let f = debuffing();
-    let plan = if_all_hit(&f, hp(30, 30), hp(50, 50));
+    let plan = if_all_hit(&f, 30, 50);
     let damages: Vec<_> = plan.strikes.iter().map(|s| s.damage).collect();
     assert_eq!(damages, [10, 5, 14]);
     assert_eq!(f.attacker_all_hit(), 24);
@@ -2208,7 +1934,7 @@ proptest! {
         let order = strike_order(&f);
         f.set_after_first_hit(&after);
         prop_assert_eq!(strike_order(&f), order.clone());
-        let (ha, hd) = (hp(a.stats.hp, a.stats.hp), hp(d.stats.hp, d.stats.hp));
+        let (ha, hd) = (a.stats.hp, d.stats.hp);
         let plan = if_all_hit(&f, ha, hd);
         let total: StatValue = plan.strikes.iter().filter(|s| s.by == Side::Attacker).map(|s| s.damage).sum();
         prop_assert_eq!(f.attacker_all_hit(), total);
@@ -2305,7 +2031,6 @@ fn strike_numbers(damage: StatValue, hit: u8, crit: u8) -> SideForecast {
         cascade: 0,
         effective: false,
         broken: false,
-        affinity: None,
     }
 }
 
@@ -2329,12 +2054,11 @@ fn a_strike_back_rolls_its_own_crit() {
         reactions: Reactions {
             defender_first: false,
             deflects: [false, true],
-            ..Reactions::default()
         },
     };
     let fight = |crit_roll| {
         let mut rng = ScriptedRng::new([0, 0, 0, 0, crit_roll, 0, 0, 99]);
-        resolve(&rules(), &f, hp(20, 20), hp(20, 20), &mut rng)
+        resolve(&rules(), &f, 20, 20, &mut rng)
     };
     // A roll of 49 is under 50: a crit, ×3.
     let out = fight(49);
@@ -2368,7 +2092,6 @@ fn deflecting_debuffer(defender_first: bool) -> Forecast {
         reactions: Reactions {
             defender_first,
             deflects: [true, false],
-            ..Reactions::default()
         },
     }
 }
@@ -2379,7 +2102,7 @@ fn a_strike_back_uses_the_numbers_after_the_first_hit_once_there_is_one() {
     let f = deflecting_debuffer(false);
     // The attacker hits first: its strike back uses the later numbers.
     let mut rng = ScriptedRng::new([0, 0, 0, 0, 0, 0, 0, 0]);
-    let out = resolve(&rules(), &f, hp(20, 20), hp(20, 20), &mut rng);
+    let out = resolve(&rules(), &f, 20, 20, &mut rng);
     assert_eq!(
         dealt(&out),
         [
@@ -2390,7 +2113,7 @@ fn a_strike_back_uses_the_numbers_after_the_first_hit_once_there_is_one() {
     );
     // It misses first: the strike back uses the numbers before a hit.
     let mut rng = ScriptedRng::new([99, 99, 0, 0, 0, 0, 0]);
-    let out = resolve(&rules(), &f, hp(20, 20), hp(20, 20), &mut rng);
+    let out = resolve(&rules(), &f, 20, 20, &mut rng);
     assert_eq!(
         dealt(&out),
         [
@@ -2400,7 +2123,7 @@ fn a_strike_back_uses_the_numbers_after_the_first_hit_once_there_is_one() {
         ]
     );
     // The plan if every strike hits agrees: after the hit, 9.
-    let plan = if_all_hit(&f, hp(20, 20), hp(20, 20));
+    let plan = if_all_hit(&f, 20, 20);
     let backs: Vec<_> = plan
         .strikes
         .iter()
@@ -2416,7 +2139,7 @@ fn a_strike_back_uses_the_numbers_after_the_first_hit_once_there_is_one() {
     );
     assert_eq!(plan.defender_hp, 7);
     // With a Riposte counter first, nobody has hit yet: 4.
-    let plan = if_all_hit(&deflecting_debuffer(true), hp(20, 20), hp(20, 20));
+    let plan = if_all_hit(&deflecting_debuffer(true), 20, 20);
     let backs: Vec<_> = plan
         .strikes
         .iter()
@@ -2430,165 +2153,4 @@ fn a_strike_back_uses_the_numbers_after_the_first_hit_once_there_is_one() {
             (Side::Attacker, 4, None),
         ]
     );
-}
-
-// ---- Pair reactions' boosts (ticket 1439) -------------------------------------
-
-const MELT: HitBoost = HitBoost {
-    percent: 150,
-    plus: 0,
-};
-
-/// The attacker strikes `strikes` times for `damage` at hit 90 and `crit`,
-/// melting; the defender counters once for 3.
-fn melting(strikes: u8, damage: StatValue, crit: u8) -> Forecast {
-    Forecast {
-        attacker: SideForecast {
-            strikes,
-            ..strike_numbers(damage, 90, crit)
-        },
-        defender: Some(strike_numbers(3, 100, 0)),
-        after_first_hit: None,
-        reactions: Reactions {
-            boosts: [Some(MELT), None],
-            ..Reactions::default()
-        },
-    }
-}
-
-#[test]
-fn a_pair_reaction_boosts_the_first_hit_that_lands_only() {
-    let f = melting(2, 4, 0);
-    let fight = |rolls: &[u8]| {
-        let mut rng = ScriptedRng::new(rolls.to_vec());
-        dealt(&resolve(&rules(), &f, hp(20, 20), hp(20, 20), &mut rng))
-    };
-    // Both hit: 4 × 1.5, then 4.
-    assert_eq!(
-        fight(&[0, 0, 0, 0, 0, 0, 0, 0, 0]),
-        [
-            (Side::Attacker, 6, None),
-            (Side::Defender, 3, None),
-            (Side::Attacker, 4, None),
-        ]
-    );
-    // The first misses: the second, the first to land, reacts.
-    assert_eq!(
-        fight(&[99, 99, 0, 0, 0, 0, 0, 0]),
-        [
-            (Side::Attacker, 0, None),
-            (Side::Defender, 3, None),
-            (Side::Attacker, 6, None),
-        ]
-    );
-    // The plan and the AI's total agree with the first.
-    let plan = if_all_hit(&f, hp(20, 20), hp(20, 20));
-    let damage: Vec<_> = plan.strikes.iter().map(|s| s.damage).collect();
-    assert_eq!(damage, [6, 3, 4]);
-    assert_eq!(f.attacker_all_hit(), 10);
-}
-
-#[test]
-fn a_pair_reaction_comes_before_the_crit() {
-    // 5 × 1.5 = 7, rounded down, then ×3: 21 (not 15 × 1.5 = 22).
-    let f = melting(1, 5, 100);
-    let mut rng = ScriptedRng::new([0, 0, 0, 0, 0, 0]);
-    let out = resolve(&rules(), &f, hp(30, 30), hp(30, 30), &mut rng);
-    assert_eq!(out.strikes[0].damage, 21);
-}
-
-#[test]
-fn a_counter_has_its_own_pair_reaction() {
-    let f = Forecast {
-        reactions: Reactions {
-            boosts: [None, Some(MELT)],
-            ..Reactions::default()
-        },
-        ..melting(1, 4, 0)
-    };
-    let mut rng = ScriptedRng::new([0, 0, 0, 0, 0, 0]);
-    let out = resolve(&rules(), &f, hp(20, 20), hp(20, 20), &mut rng);
-    assert_eq!(
-        dealt(&out),
-        [(Side::Attacker, 4, None), (Side::Defender, 4, None)],
-        "3 × 1.5, rounded down"
-    );
-}
-
-#[test]
-fn a_strike_back_can_be_the_hit_that_reacts() {
-    use StrikeReaction::{Deflected, StrikeBack};
-    let boosted = |defender_first| Forecast {
-        reactions: Reactions {
-            boosts: [Some(MELT), None],
-            ..deflecting_debuffer(defender_first).reactions
-        },
-        ..deflecting_debuffer(defender_first)
-    };
-    // The attacker misses, then strikes back: its first hit, 4 × 1.5.
-    let mut rng = ScriptedRng::new([99, 99, 0, 0, 0, 0, 0]);
-    let out = resolve(&rules(), &boosted(false), hp(20, 20), hp(20, 20), &mut rng);
-    assert_eq!(
-        dealt(&out),
-        [
-            (Side::Attacker, 0, None),
-            (Side::Defender, 0, Some(Deflected)),
-            (Side::Attacker, 6, Some(StrikeBack)),
-        ]
-    );
-    // After a Riposte, fought: the strike back reacts and the strike after
-    // it doesn't; if the strike back misses, the strike after it reacts.
-    let fight = |rolls: [u8; 8]| {
-        let mut rng = ScriptedRng::new(rolls);
-        dealt(&resolve(
-            &rules(),
-            &boosted(true),
-            hp(20, 20),
-            hp(20, 20),
-            &mut rng,
-        ))
-    };
-    assert_eq!(
-        fight([0, 0, 0, 0, 0, 0, 0, 0]),
-        [
-            (Side::Defender, 0, Some(Deflected)),
-            (Side::Attacker, 6, Some(StrikeBack)),
-            (Side::Attacker, 4, None),
-        ]
-    );
-    assert_eq!(
-        fight([0, 0, 99, 99, 0, 0, 0, 0]),
-        [
-            (Side::Defender, 0, Some(Deflected)),
-            (Side::Attacker, 0, Some(StrikeBack)),
-            (Side::Attacker, 6, None),
-        ]
-    );
-    // In the plan, after a Riposte: the strike back reacts, the strike
-    // after it doesn't.
-    let plan = if_all_hit(&boosted(true), hp(20, 20), hp(20, 20));
-    let backs: Vec<_> = plan.strikes.iter().map(|s| (s.by, s.damage)).collect();
-    assert_eq!(
-        backs,
-        [
-            (Side::Defender, 0),
-            (Side::Attacker, 6),
-            (Side::Attacker, 4),
-        ]
-    );
-    // The AI's total from the numbers after the first hit: 6 + 0 more.
-    assert_eq!(boosted(false).attacker_all_hit(), 6);
-}
-
-#[test]
-fn boosts_are_left_out_of_a_saved_forecast_until_there_is_one() {
-    let plain = melting(1, 4, 0);
-    let none = Forecast {
-        reactions: Reactions::default(),
-        ..plain
-    };
-    assert!(!ron::to_string(&none).unwrap().contains("boosts"));
-    let text = ron::to_string(&plain).unwrap();
-    assert!(text.contains("boosts"), "{text}");
-    assert_eq!(ron::from_str::<Forecast>(&text).unwrap(), plain);
 }

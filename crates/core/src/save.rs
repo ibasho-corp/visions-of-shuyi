@@ -28,6 +28,9 @@
 //!   left out while empty, and so is [`Campaign::world`] (1007) while
 //!   `None`. [`SavePoint::WorldMap`] is a new variant: no older save holds
 //!   it, so every version 2 save still reads and writes back the same.
+//!   Version 3 (ticket 1768) took the elements out of the units, the maps
+//!   and the battle state, and gave the powder kegs their own command and
+//!   events.
 
 use crate::prelude::*;
 
@@ -43,7 +46,7 @@ use crate::history::BattleHistory;
 /// The golden saves of `crates/core/tests/it/save_format.rs` fail when a
 /// saved type changed. Then raise `SAVE_VERSION` here, regenerate the
 /// fixtures as `save_v<N>_*.ron` and delete the old ones (ADR-0039).
-pub const SAVE_VERSION: u32 = 2;
+pub const SAVE_VERSION: u32 = 3;
 
 /// One save: a slot's chapter save, or the suspend save.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

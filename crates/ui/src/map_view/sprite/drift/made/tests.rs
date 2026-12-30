@@ -48,7 +48,6 @@ fn paint(c: &Ctx, skin: &MapSkin, scene: &MapScene, drift: &Drift, buf: &mut Gly
     let over = MapOver {
         drifts: core::slice::from_ref(drift),
         touches: &[],
-        reactions: &[],
         critters: &[],
     };
     let area = Rect::new(0, 0, w * 2 * zoom, h * zoom);

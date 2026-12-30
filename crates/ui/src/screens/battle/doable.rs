@@ -5,11 +5,10 @@
 //! the screen's cells.
 
 use trpg_content::DoneWhen;
-use trpg_core::{BattleState, CastTarget, Faction, Phase, TerrainId, Unit};
+use trpg_core::{BattleState, Faction, Phase, TerrainId, Unit};
 
 use super::art_list::{art_lines, can_attack_with_art, can_use_art};
 use super::attack::aimed_options;
-use super::magic::{knows_spells, spell_choices};
 use super::mode::Selection;
 
 /// What the units left to act could do, each worked out the first time a
@@ -26,8 +25,6 @@ pub struct Doable {
     /// Some unit left has an art or active it could attack with from a
     /// tile it can reach.
     art_attack: Option<bool>,
-    /// Some unit left could aim a spell at a tile from a tile it can reach.
-    tile_spell: Option<bool>,
     /// Some unit left could attack an enemy with more than one weapon or
     /// spell from one tile, so the forecast swaps them.
     swap: Option<bool>,
@@ -45,9 +42,6 @@ impl Doable {
             DoneWhen::ArtAttacked => *self
                 .art_attack
                 .get_or_insert_with(|| any_left(state, attacks_with_art)),
-            DoneWhen::TileAimed => *self
-                .tile_spell
-                .get_or_insert_with(|| any_left(state, aims_tile)),
             DoneWhen::WeaponSwapped => *self.swap.get_or_insert_with(|| any_left(state, swaps)),
             d if d.needs_unit() => *self
                 .unit
@@ -122,18 +116,6 @@ fn swaps(state: &BattleState, sel: &Selection) -> bool {
         })
 }
 
-/// Whether `sel` has a spell it could aim at a tile from some tile it can
-/// stop on.
-fn aims_tile(state: &BattleState, sel: &Selection) -> bool {
-    let on_tile = |t: &CastTarget| matches!(t, CastTarget::Tile(_));
-    knows_spells(state, sel.unit)
-        && sel.reach.stoppable().iter().any(|dest| {
-            spell_choices(state, sel.unit, dest)
-                .iter()
-                .any(|c| c.targets.iter().any(on_tile))
-        })
-}
-
 #[cfg(test)]
 mod tests {
     use trpg_content::Action;
@@ -143,7 +125,7 @@ mod tests {
 
     /// The Quick Battle (a test battle) at its start: the lord, the knight
     /// and the archer each reach an enemy and have an art for it; the mage
-    /// reaches one too, has no art, and has a spell to aim at a tile.
+    /// reaches one too, and has no art.
     fn quick() -> BattleState {
         let c = crate::screen::tests::ctx();
         super::super::quick_battle(&c.game.content).unwrap_or_else(|e| panic!("{e}"))
@@ -170,8 +152,8 @@ mod tests {
         Doable::default().can(state, done)
     }
 
-    /// Turn 1: every unit reaches an enemy, three have an art for it and
-    /// the mage a spell for a tile. Each goes when its units have acted;
+    /// Turn 1: every unit reaches an enemy, three have an art for
+    /// it. Each goes when its units have acted;
     /// with nobody left, nothing that takes a unit can be done, and what
     /// takes none always can.
     #[test]
@@ -183,7 +165,6 @@ mod tests {
             DoneWhen::Attacked,
             DoneWhen::ArtsOpened,
             DoneWhen::ArtAttacked,
-            DoneWhen::TileAimed,
         ] {
             assert!(can(&s, done), "{done:?}");
         }
@@ -194,11 +175,9 @@ mod tests {
         assert!(can(&s, DoneWhen::ForecastOpened));
         assert!(!can(&s, DoneWhen::ArtsOpened));
         assert!(!can(&s, DoneWhen::ArtAttacked));
-        assert!(can(&s, DoneWhen::TileAimed));
         assert!(can(&s, DoneWhen::ThreatPointed));
         assert!(can(&s, DoneWhen::UnitMoved));
         wait(&mut s, MAGE);
-        assert!(!can(&s, DoneWhen::TileAimed));
         assert!(!can(&s, DoneWhen::Attacked));
         assert_eq!(s.phase(), Phase::Player);
         for done in [

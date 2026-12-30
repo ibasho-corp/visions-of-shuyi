@@ -137,7 +137,7 @@ under sprite 520,296 96x96  tilesets/test.png 0,0 24x24
 under sprite 616,296 96x96  tilesets/test.png 0,0 24x24
 under sprite 712,296 96x96  tilesets/test.png 0,0 24x24
 under sprite 808,296 96x96  tilesets/test.png 0,0 24x24
-under sprite 904,296 96x96  tilesets/test.png 48,48 24x24
+under sprite 904,296 96x96  tilesets/test.png 24,48 24x24
 under sprite 40,392 96x96  tilesets/test.png 0,0 24x24
 under sprite 136,392 96x96  tilesets/test.png 96,0 24x24
 under sprite 232,392 96x96  tilesets/test.png 24,0 24x24
@@ -148,7 +148,7 @@ under sprite 520,392 96x96  tilesets/test.png 48,24 24x24
 under sprite 616,392 96x96  tilesets/test.png 0,0 24x24
 under sprite 712,392 96x96  tilesets/test.png 0,0 24x24
 under sprite 808,392 96x96  tilesets/test.png 0,0 24x24
-under sprite 904,392 96x96  tilesets/test.png 48,48 24x24
+under sprite 904,392 96x96  tilesets/test.png 24,48 24x24
 under sprite 40,488 96x96  tilesets/test.png 96,0 24x24
 under sprite 136,488 96x96  tilesets/test.png 96,0 24x24
 under sprite 232,488 96x96  tilesets/test.png 24,0 24x24
@@ -160,7 +160,7 @@ under sprite 520,488 96x96  tilesets/test.png 0,0 24x24
 under sprite 616,488 96x96  tilesets/test.png 0,0 24x24
 under sprite 712,488 96x96  tilesets/test.png 0,0 24x24
 under sprite 808,488 96x96  tilesets/test.png 0,0 24x24
-under sprite 904,488 96x96  tilesets/test.png 48,48 24x24
+under sprite 904,488 96x96  tilesets/test.png 24,48 24x24
 under sprite 40,584 96x96  tilesets/test.png 96,0 24x24
 under sprite 136,584 96x96  tilesets/test.png 120,0 24x24
 under sprite 232,584 96x96  tilesets/test.png 24,0 24x24
@@ -170,12 +170,12 @@ under sprite 520,584 96x96  tilesets/test.png 0,0 24x24
 under sprite 616,584 96x96  tilesets/test.png 0,0 24x24
 under sprite 712,584 96x96  tilesets/test.png 0,0 24x24
 under sprite 808,584 96x96  tilesets/test.png 0,0 24x24
-under sprite 904,584 96x96  tilesets/test.png 48,48 24x24
-over  sprite 712,-4 96x96  tilesets/test.png 24,192 24x24 solid=enemy clip=712,8 96x84
-over  sprite 712,4 96x96  tilesets/test.png 24,192 24x24 solid=enemy clip=712,8 96x92
-over  sprite 708,0 96x96  tilesets/test.png 24,192 24x24 solid=enemy clip=708,8 96x88
-over  sprite 716,0 96x96  tilesets/test.png 24,192 24x24 solid=enemy clip=716,8 96x88
-over  sprite 712,0 96x96  tilesets/test.png 24,192 24x24 clip=712,8 96x88
+under sprite 904,584 96x96  tilesets/test.png 24,48 24x24
+over  sprite 712,-4 96x96  tilesets/test.png 168,168 24x24 solid=enemy clip=712,8 96x84
+over  sprite 712,4 96x96  tilesets/test.png 168,168 24x24 solid=enemy clip=712,8 96x92
+over  sprite 708,0 96x96  tilesets/test.png 168,168 24x24 solid=enemy clip=708,8 96x88
+over  sprite 716,0 96x96  tilesets/test.png 168,168 24x24 solid=enemy clip=716,8 96x88
+over  sprite 712,0 96x96  tilesets/test.png 168,168 24x24 clip=712,8 96x88
 over  sprite 808,92 96x96  tilesets/test.png 0,120 24x24 solid=enemy
 over  sprite 808,100 96x96  tilesets/test.png 0,120 24x24 solid=enemy
 over  sprite 804,96 96x96  tilesets/test.png 0,120 24x24 solid=enemy clip=804,104 4x88
@@ -198,39 +198,33 @@ over  sprite 324,384 96x96  tilesets/test.png 168,120 24x24 solid=player_outline
 over  sprite 324,384 96x96  tilesets/test.png 168,120 24x24 solid=player_outline clip=328,384 92x96
 over  sprite 332,384 96x96  tilesets/test.png 168,120 24x24 solid=player_outline
 over  sprite 328,384 96x96  tilesets/test.png 168,120 24x24
-over  sprite 424,476 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=424,496 96x76
-over  sprite 424,476 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=424,476 8x20
-over  sprite 424,476 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=512,476 8x20
-over  sprite 424,484 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=424,496 96x84
-over  sprite 424,484 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=424,484 8x12
-over  sprite 424,484 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=512,484 8x12
-over  sprite 420,480 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=420,488 4x88
-over  sprite 420,480 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=424,496 92x80
-over  sprite 420,480 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=424,480 8x16
-over  sprite 420,480 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=512,480 4x16
-over  sprite 428,480 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=428,496 96x80
-over  sprite 428,480 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=428,480 4x16
-over  sprite 428,480 96x96  tilesets/test.png 120,144 24x24 solid=player_outline clip=512,480 12x16
-over  sprite 424,480 96x96  tilesets/test.png 120,144 24x24 clip=424,496 96x80
-over  sprite 424,480 96x96  tilesets/test.png 120,144 24x24 clip=424,480 8x16
-over  sprite 424,480 96x96  tilesets/test.png 120,144 24x24 clip=512,480 8x16
-over  sprite 328,476 96x96  tilesets/test.png 48,168 24x24 solid=player_outline clip=328,488 96x84
-over  sprite 328,484 96x96  tilesets/test.png 48,168 24x24 solid=player_outline clip=328,488 96x92
-over  sprite 324,480 96x96  tilesets/test.png 48,168 24x24 solid=player_outline clip=324,488 96x88
-over  sprite 332,480 96x96  tilesets/test.png 48,168 24x24 solid=player_outline clip=332,488 96x88
-over  sprite 328,480 96x96  tilesets/test.png 48,168 24x24 clip=328,488 96x88
-over  sprite 808,572 96x96  tilesets/test.png 48,144 24x24 solid=enemy
-over  sprite 808,580 96x96  tilesets/test.png 48,144 24x24 solid=enemy
-over  sprite 804,576 96x96  tilesets/test.png 48,144 24x24 solid=enemy
-over  sprite 812,576 96x96  tilesets/test.png 48,144 24x24 solid=enemy
-over  sprite 808,576 96x96  tilesets/test.png 48,144 24x24
+over  sprite 424,476 96x96  tilesets/test.png 72,144 24x24 solid=player_outline clip=424,496 96x76
+over  sprite 424,476 96x96  tilesets/test.png 72,144 24x24 solid=player_outline clip=424,476 8x20
+over  sprite 424,476 96x96  tilesets/test.png 72,144 24x24 solid=player_outline clip=512,476 8x20
+over  sprite 424,484 96x96  tilesets/test.png 72,144 24x24 solid=player_outline clip=424,496 96x84
+over  sprite 424,484 96x96  tilesets/test.png 72,144 24x24 solid=player_outline clip=424,484 8x12
+over  sprite 424,484 96x96  tilesets/test.png 72,144 24x24 solid=player_outline clip=512,484 8x12
+over  sprite 420,480 96x96  tilesets/test.png 72,144 24x24 solid=player_outline clip=420,488 4x88
+over  sprite 420,480 96x96  tilesets/test.png 72,144 24x24 solid=player_outline clip=424,496 92x80
+over  sprite 420,480 96x96  tilesets/test.png 72,144 24x24 solid=player_outline clip=424,480 8x16
+over  sprite 420,480 96x96  tilesets/test.png 72,144 24x24 solid=player_outline clip=512,480 4x16
+over  sprite 428,480 96x96  tilesets/test.png 72,144 24x24 solid=player_outline clip=428,496 96x80
+over  sprite 428,480 96x96  tilesets/test.png 72,144 24x24 solid=player_outline clip=428,480 4x16
+over  sprite 428,480 96x96  tilesets/test.png 72,144 24x24 solid=player_outline clip=512,480 12x16
+over  sprite 424,480 96x96  tilesets/test.png 72,144 24x24 clip=424,496 96x80
+over  sprite 424,480 96x96  tilesets/test.png 72,144 24x24 clip=424,480 8x16
+over  sprite 424,480 96x96  tilesets/test.png 72,144 24x24 clip=512,480 8x16
+over  sprite 328,476 96x96  tilesets/test.png 0,168 24x24 solid=player_outline clip=328,488 96x84
+over  sprite 328,484 96x96  tilesets/test.png 0,168 24x24 solid=player_outline clip=328,488 96x92
+over  sprite 324,480 96x96  tilesets/test.png 0,168 24x24 solid=player_outline clip=324,488 96x88
+over  sprite 332,480 96x96  tilesets/test.png 0,168 24x24 solid=player_outline clip=332,488 96x88
+over  sprite 328,480 96x96  tilesets/test.png 0,168 24x24 clip=328,488 96x88
 over  332,480 88x8  hp_high
 over  428,576 88x8  hp_high
 over  236,384 88x8  hp_high
 over  812,192 88x8  hp_high
 over  716,384 88x8  hp_high
 over  716,96 88x8  hp_high
-over  812,672 88x8  hp_high
 over  332,576 88x8  hp_high
 over  sprite -60,-92 128x128  effects/test_shade.png 32,0 32x32 clip=40,8 28x28
 over  sprite 68,-92 128x128  effects/test_shade.png 32,0 32x32 clip=68,8 128x28

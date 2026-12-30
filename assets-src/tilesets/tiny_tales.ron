@@ -69,7 +69,6 @@
         "water": ("world-map/Set_A_Standard_Coast", 25),
         "bridge": ("world-map/Set_A_Standard_Coast", 25),
         "sea": ("world-map/Set_A_Standard_Coast", 218),
-        "ice": ("world-map/Set_A_Standard_Fields1", 233),
         "floor": ("dungeons-1/Set_A_Fortress1", 161),
         "throne": ("dungeons-1/Set_A_Fortress1", 161),
         "wall": ("dungeons-1/Set_E_Fortress1", 22),
@@ -197,10 +196,6 @@
                  "rack", "campfire"],
             sheet: "world-map/Set_A_Standard_Fields2", terrain: "Grass2", full: false,
         ),
-        "ice": Corners(
-            of: ["ice"],
-            sheet: "world-map/Set_A_Standard_Fields1", terrain: "Snow 2", full: false,
-        ),
         "road": Corners(
             of: ["road", "well", "rack", "campfire", "bridge"],
             sheet: "world-map/Set_A_Standard_Fields1", terrain: "Terrains2", full: false,
@@ -248,7 +243,7 @@
         "bridge": Tiles(
             of: ["bridge"],
             tile: ("world-map/Set_B_World", 169),
-            beside: ["water", "sea", "ice"],
+            beside: ["water", "sea"],
             sides: {
                 ".#.#": ("world-map/Set_B_World", 168),
                 "##.#": ("world-map/Set_B_World", 168),
@@ -275,7 +270,7 @@
         // Indoors the floor runs under the pools, and a pool has a stone
         // rim on the sides where it ends (up, right, down, left).
         "indoor_floor": Corners(
-            of: ["floor", "throne", "water", "sea", "bridge", "ice", "desk", "papers", "candle",
+            of: ["floor", "throne", "water", "sea", "bridge", "desk", "papers", "candle",
                  "shelf", "rug"],
             sheet: "dungeons-1/Set_A_Fortress1", terrain: "Floor2", full: false,
         ),
@@ -456,7 +451,7 @@
                 "rug": ("elv-games/tilesets/rogue-adventure/RA_Ruins.png", 109),
                 "wall": ("elv-games/tilesets/rogue-adventure/RA_Ground_Tiles.png", 127),
             },
-            layers: ["ra_forest_floor", "ra_river", "ice", "ash", "ra_peak", "lf_shadow", "lf_rim",
+            layers: ["ra_forest_floor", "ra_river", "ash", "ra_peak", "lf_shadow", "lf_rim",
                      "thicket", "burnt", "burning", "flames", "ra_bridge", "house", "gate",
                      "throne", "throne_left", "throne_right", "door", "roof", "house_wall", "lintel", "house_door", "hedge",
                      "well", "rack", "campfire", "desk", "papers", "candle", "shelf", "rug", "banner",
@@ -496,7 +491,7 @@
         // set in its Standard colours. Walls, floors and doors are the
         // Dungeons set's.
         "outdoor": (
-            layers: ["deep", "coast", "grass", "ice", "road", "floor", "ash", "forest",
+            layers: ["deep", "coast", "grass", "road", "floor", "ash", "forest",
                      "thicket", "burnt", "burning", "flames", "mountain", "peak", "bridge", "fort",
                      "house", "gate", "throne", "throne_left", "throne_right", "door", "roof", "house_wall", "lintel", "house_door",
                      "hedge", "well", "rack", "campfire", "desk", "papers", "candle", "shelf", "rug",
@@ -515,7 +510,7 @@
                 "sea": ("dungeons-1/Set_A_Fortress1", 65),
                 "bridge": ("dungeons-1/Set_A_Fortress1", 65),
             },
-            layers: ["indoor_floor", "pool", "grass", "ice", "road", "ash", "forest",
+            layers: ["indoor_floor", "pool", "grass", "road", "ash", "forest",
                      "thicket", "burnt", "burning", "flames", "mountain", "peak", "bridge", "fort",
                      "house", "gate", "throne", "throne_left", "throne_right", "door", "roof", "house_wall", "lintel", "house_door",
                      "hedge", "well", "rack", "campfire", "desk", "papers", "candle", "shelf", "rug",

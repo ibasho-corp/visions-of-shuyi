@@ -75,8 +75,6 @@ pub struct ForecastSideView {
     pub hit: Option<u8>,
     /// Its crit chance; `None` if it can't strike.
     pub crit: Option<u8>,
-    /// The target's affinity to its attack (`(resist)`, `heals 9`).
-    pub affinity: Option<String>,
     /// Its strikes' total; `None` if it can't strike back.
     pub total: Option<TotalView>,
 }
@@ -111,9 +109,9 @@ pub struct ForecastHp {
 pub struct StrikeView {
     /// Who strikes.
     pub by: Side,
-    /// Its damage as listed: `8 dmg`, or `+9 hp` for an Absorb heal.
+    /// Its damage as listed: `8 dmg`.
     pub text: String,
-    /// Whether it is effective (or the target is weak to it).
+    /// Whether it is effective.
     pub effective: bool,
     /// Whether it kills.
     pub kills: bool,

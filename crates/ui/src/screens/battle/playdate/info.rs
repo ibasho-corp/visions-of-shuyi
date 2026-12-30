@@ -10,8 +10,7 @@
 //!    and the class's tags; the stats, a raised or lowered one as the
 //!    bar, and the timed effects beside them;
 //! 2. the weapons, the armour and the accessory;
-//! 3. the weapon ranks, each with its kind's trait (ticket 0489), then
-//!    the unit's element and the affinities on a line;
+//! 3. the weapon ranks, each with its kind's trait (ticket 0489);
 //! 4. the skills, then the spells two to a row.
 
 use crate::prelude::*;
@@ -191,8 +190,8 @@ const RANK_X: i32 = 11;
 /// Where a weapon kind's trait starts.
 const TRAIT_X: i32 = 13;
 
-/// The third page: each weapon kind, its rank and its trait on a row,
-/// then the affinities on a line.
+/// The third page: each weapon kind, its rank and its trait on a
+/// row.
 fn paint_ranks(pen: &mut Page<'_>, view: &InfoView) {
     pen.text((0, 0), pen.width, &view.ranks_title);
     let mut dy = 1;
@@ -206,23 +205,6 @@ fn paint_ranks(pen: &mut Page<'_>, view: &InfoView) {
     }
     if view.ranks.is_empty() {
         pen.text((2, dy), 2, NOTHING);
-        dy += 1;
-    }
-    // Its innate element (1441), before the affinities.
-    if let Some(element) = &view.element {
-        dy += 1;
-        // check-text: not a data name (the view's own, already in the player's language)
-        let line = format!("{} {}", element.label, element.name);
-        pen.text((0, dy), pen.width, &line);
-    }
-    if !view.affinities.is_empty() {
-        pen.text((0, dy + 1), pen.width, &view.affinities_title);
-        let shown: Vec<String> = view
-            .affinities
-            .iter()
-            .map(|(a, b)| format!("{a} {b}"))
-            .collect();
-        pen.text((2, dy + 2), pen.width, &shown.join("  "));
     }
 }
 

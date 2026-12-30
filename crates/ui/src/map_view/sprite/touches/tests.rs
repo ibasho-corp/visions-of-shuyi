@@ -1,16 +1,16 @@
 //! The battle map's small touches on the sprite skin (ticket 1334): their
 //! sprite items over the test tileset's 16 px grass, the sheets of
 //! `assets/data/bursts.ron` laid on the test sheet
-//! (`assets-test/effects/test_states.png`).
+//! (`assets-test/effects/test_sheet.png`).
 
 use super::*;
 
 use core::fmt::Write as _;
 
-use trpg_content::effect::bursts::{Spot, from_source};
+use trpg_content::effect::bursts::from_source;
 use trpg_core::Pos;
 
-use crate::glyph_buffer::{Item, Layer, Paint, PxRect, Rect, Sprite};
+use crate::glyph_buffer::{Item, Paint};
 use crate::map_view::scene::{MapScene, TouchKind};
 use crate::map_view::sprite::tests::{blank, brigand, p};
 use crate::map_view::{MapOver, MapSkin};
@@ -18,7 +18,7 @@ use crate::screen::IdleMotion;
 use crate::screen::tests::ctx;
 
 /// The test sheet the touches' sheets are laid on.
-const TEST_SHEET: &str = "effects/test_states.png";
+const TEST_SHEET: &str = "effects/test_sheet.png";
 
 /// The context, idle motion on, the dust's, the heal's and the hit star's
 /// sheets the test sheet.
@@ -63,7 +63,6 @@ fn items(c: &Ctx, touches: &[TouchView]) -> Vec<Item> {
     let over = MapOver {
         drifts: &[],
         touches,
-        reactions: &[],
         critters: &[],
     };
     skin.paint_battle(c, &scene, None, over, Rect::new(0, 0, 10, 4), &mut buf);
@@ -126,7 +125,6 @@ fn a_steps_dust_plays_its_frame_at_the_tiles_feet_over_the_units() {
         let over = MapOver {
             drifts: &[],
             touches,
-            reactions: &[],
             critters: &[],
         };
         skin.paint_battle(&c, &scene, None, over, Rect::new(0, 0, 10, 4), &mut buf);
@@ -170,6 +168,13 @@ fn a_touch_takes_its_tiles_turn_of_the_sheets_takes() {
     assert_eq!(take(5, 5, 0), 0);
 }
 
+#[test]
+fn a_touch_is_at_the_tiles_feet_or_its_middle() {
+    let tile = Rect::new(0, 0, 16, 16);
+    assert_eq!(point(Spot::Feet, tile), (8, 15));
+    assert_eq!(point(Spot::Edge, tile), (8, 8));
+}
+
 /// One snapshot of the sprite skin: a step's dust, a heal and a star.
 #[test]
 fn the_touches_on_the_sprite_skin_snapshot() {
@@ -188,7 +193,6 @@ fn the_touches_on_the_sprite_skin_snapshot() {
     let over = MapOver {
         drifts: &[],
         touches: &touches,
-        reactions: &[],
         critters: &[],
     };
     skin.paint_battle(&c, &scene, None, over, Rect::new(0, 0, 10, 4), &mut buf);

@@ -1130,7 +1130,7 @@ def
         let scene = h.map_scene().unwrap();
         let battle = h.battle().unwrap();
         assert_eq!(scene, battle.scene(h.game().ctx()));
-        assert_eq!(scene.units.len(), 8);
+        assert_eq!(scene.units.len(), 7);
         let terrains = TerrainLooks(&h.game().ctx().game.content.terrain.display);
         assert_eq!(h.map_text(), scene.to_text(&terrains));
         // `test_small` (14 × 8) centred in the glyph skin's view.
@@ -1157,7 +1157,7 @@ def
         let mut h = Harness::with_layout(RIGHT_HANDED);
         assert!(h.battle().is_none());
         h.to_quick_battle();
-        assert_eq!(h.battle().map(|b| b.state().units().len()), Some(8));
+        assert_eq!(h.battle().map(|b| b.state().units().len()), Some(7));
         h.with_map_skin("sprite").wait(FRAME_DT);
         assert_eq!(h.game().ctx().game.map_skin.name(), "sprite");
         // The test tileset's 24 px tiles at the zoom a new player has

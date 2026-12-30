@@ -58,7 +58,7 @@ fn assert_in_font(buf: &GlyphBuffer) {
 
 /// Where the Quick Battle's player units are among its units: the lord,
 /// the knight and the archer, then the mage after the enemies.
-const PLAYERS: [usize; 4] = [0, 1, 2, 7];
+const PLAYERS: [usize; 4] = [0, 1, 2, 6];
 
 /// Player unit `index` of the screen's battle waits where it stands.
 fn wait_unit(s: &mut BattleScreen, index: usize) {
@@ -219,11 +219,11 @@ fn info_opens_on_any_unit_cycles_its_faction_and_closes_on_the_last_one() {
         press(&mut s, &mut c, &[a]);
         info(&s)
     };
-    assert_eq!(visit(Action::CursorDown), Some(8));
+    assert_eq!(visit(Action::CursorDown), Some(7));
     assert_eq!(visit(Action::NextUnit), Some(2));
     assert_eq!(visit(Action::NextUnit), Some(3));
     assert_eq!(visit(Action::PrevUnit), Some(2));
-    assert_eq!(visit(Action::CursorUp), Some(8));
+    assert_eq!(visit(Action::CursorUp), Some(7));
     assert_eq!(visit(Action::CursorUp), Some(1));
     assert_eq!(visit(Action::CursorUp), Some(3));
     // Other keys do nothing; Cancel closes it on the archer.
@@ -311,31 +311,6 @@ fn info_screen_snapshot() {
     let mut s = quick();
     press(&mut s, &mut c, &[Action::Info]);
     // The info screen covers the screen: all of it but the help bar (1290).
-    assert_snapshot!(snap(&render(&s, &c), &c, ABOVE_HELP_BAR));
-}
-
-/// 1441: the Quick Battle's test mage given Water: her info screen shows
-/// it under her class's tags, and the side panel after her side.
-#[test]
-fn an_info_screen_with_an_element_snapshot() {
-    let mut c = ctx();
-    let content = &c.game.content;
-    let def = &content.battles[super::QUICK_BATTLE];
-    let lead = c.game.lead.clone();
-    let campaign = trpg_content::battle_campaign(content, def, trpg_core::GameMode::Classic, lead);
-    let mut setup = campaign.battle_setup(def, &content.tables());
-    for u in &mut setup.units {
-        if u.character.as_ref().is_some_and(|id| id.0 == "test_mage") {
-            u.element = Some(trpg_core::Element::Water);
-        }
-    }
-    let mut s = super::BattleScreen::new(trpg_core::BattleState::new(setup).0);
-    s.cursor.jump(Pos::new(3, 6));
-    press(&mut s, &mut c, &[Action::Info]);
-    let element = s.view(&c).info.and_then(|i| i.element);
-    let words = element.map(|e| (e.element, e.label, e.name));
-    let water = trpg_core::Element::Water;
-    assert_eq!(words, Some((water, "Element".into(), "Water".into())));
     assert_snapshot!(snap(&render(&s, &c), &c, ABOVE_HELP_BAR));
 }
 
@@ -670,7 +645,7 @@ fn auto_end_is_off_by_default_and_toggles_on() {
     assert_eq!(s.toast(), None);
     wait_unit(&mut s, 0);
     wait_unit(&mut s, 1);
-    wait_unit(&mut s, 7);
+    wait_unit(&mut s, 6);
     press(&mut s, &mut c, &[]);
     assert_eq!(s.state().phase(), Phase::Player);
     wait_unit(&mut s, 2);
@@ -691,7 +666,7 @@ fn auto_end_waits_for_the_combat_to_play() {
     // Only the lord is left to act.
     wait(&mut state, 1);
     wait(&mut state, 2);
-    wait(&mut state, 7);
+    wait(&mut state, 6);
     let mut s = BattleScreen::new(state);
     press(&mut s, &mut c, &[Action::ToggleAutoEnd]);
     s.apply(&Command::act(

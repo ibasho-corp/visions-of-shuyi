@@ -6,11 +6,10 @@
 //!
 //! - **Budget.** A unit has its Mov (`stats.mov`, set by its class, changed
 //!   by its timed effects: [`Unit::move_points`]) in move points per move. A
-//!   negative Mov counts as 0, and so does a rooted unit's.
+//!   negative Mov counts as 0.
 //! - **Step cost.** Entering a tile costs the terrain's `move_cost` for the
-//!   mover's class movement type (`docs/design/terrain.md`), plus what its
-//!   element state adds (oily ground: [`BattleMap::move_cost`]). `None`
-//!   means the tile can't be entered. The start tile costs nothing. Only the 4 grid
+//!   mover's class movement type (`docs/design/terrain.md`). `None` means the
+//!   tile can't be entered. The start tile costs nothing. Only the 4 grid
 //!   directions are steps.
 //! - **Units.** A unit can move *through* tiles holding units that are not
 //!   hostile to it ([`Faction::is_hostile_to`]) but never *into* a tile
@@ -349,7 +348,9 @@ fn search(
         if closed.contains(pos) {
             return None;
         }
-        let step = map.move_cost(terrain, pos, movement_type)?;
+        let step = tiles
+            .get(pos)
+            .and_then(|&t| terrain.move_cost(t, movement_type))?;
         Some(u32::from(step))
     };
     let stopping = stopping_tiles(units.iter().filter(present), unit.faction, width, height);
@@ -439,7 +440,8 @@ pub fn path_cost(
         }
         let step = Some(to)
             .filter(|&to| !map.blocks(to))
-            .and_then(|to| map.move_cost(terrain, to, movement_type))
+            .and_then(|to| map.tiles.get(to))
+            .and_then(|&t| terrain.move_cost(t, movement_type))
             .ok_or(PathError::Impassable { index })?;
         total = total.saturating_add(u32::from(step));
     }

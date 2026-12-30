@@ -9,7 +9,6 @@
             "archer": (image: "tilesets/test_units/archer.png", frame: (1, 0), walk: true),
             "brigand": (image: "tilesets/test_units/brigand.png", frame: (1, 0), walk: true),
             "exile": (image: "tilesets/test_units/exile.png", frame: (1, 0), walk: true),
-            "frost_elemental": (image: "tilesets/test_units/frost_elemental.png", frame: (1, 0), walk: true),
             "guard": (image: "tilesets/test_units/guard.png", frame: (1, 0), walk: true),
             "mage": (image: "tilesets/test_units/mage.png", frame: (1, 0), walk: true),
             "raider": (image: "tilesets/test_units/raider.png", frame: (1, 0), walk: true),

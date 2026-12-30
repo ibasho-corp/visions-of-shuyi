@@ -9,7 +9,8 @@ use crate::prelude::*;
 use alloc::collections::BTreeMap;
 use shuyi_ui::input::frame_seconds;
 
-use trpg_core::{BattleState, Element, Equipped, Event, Strike, Unit, UnitId, WeaponKind};
+use trpg_content::{SpellLook, SpellLooks};
+use trpg_core::{BattleState, Equipped, Event, Strike, Unit, UnitId, WeaponKind};
 
 use super::mode::WALK_TILES_PER_S;
 
@@ -18,27 +19,22 @@ use super::mode::WALK_TILES_PER_S;
 pub enum Attack {
     /// A weapon of this kind.
     Weapon(WeaponKind),
-    /// An attack spell of this element.
-    Spell(Element),
+    /// An attack spell of this look.
+    Spell(SpellLook),
 }
 
 /// The sound of `strike`, made with `with` (`None`: unknown):
 ///
 /// - a miss: `miss`;
-/// - an Absorb strike (the target heals from its own element): `heal`
-///   (Nick, 0424 sign-off);
 /// - a hit for 0 damage: `block`;
 /// - a weapon hit: `hit_<kind>`, or `crit_physical` on a crit;
 /// - a spell hit: `hit_magic`, or on a crit `crit_fire` / `crit_ice`
-///   (`hit_magic` for a spell with no element).
+///   (`hit_magic` for an arcane spell).
 ///
 /// A hit with an unknown attack makes no sound.
 pub fn sound_for_strike(strike: &Strike, with: Option<Attack>) -> Option<&'static str> {
     if !strike.hit {
         return Some("miss");
-    }
-    if strike.healed {
-        return Some("heal");
     }
     if strike.damage == 0 {
         return Some("block");
@@ -52,20 +48,19 @@ pub fn sound_for_strike(strike: &Strike, with: Option<Attack>) -> Option<&'stati
             WeaponKind::Bow => "hit_bow",
             WeaponKind::Gauntlet => "hit_gauntlet",
         }),
-        (Attack::Spell(Element::Fire), true) => Some("crit_fire"),
-        (Attack::Spell(Element::Ice), true) => Some("crit_ice"),
+        (Attack::Spell(SpellLook::Fire), true) => Some("crit_fire"),
+        (Attack::Spell(SpellLook::Frost), true) => Some("crit_ice"),
         (Attack::Spell(_), _) => Some("hit_magic"),
     }
 }
 
-/// The sound of a spell of `element` going off: `cast_fire`, `cast_ice`,
-/// nothing for a spell with no element or of an element with no sound yet
-/// (the new elements' sounds are ticket 1440's).
-pub fn cast_sound(element: Element) -> Option<&'static str> {
-    match element {
-        Element::Fire => Some("cast_fire"),
-        Element::Ice => Some("cast_ice"),
-        Element::Water | Element::Lightning | Element::Wind | Element::Oil | Element::None => None,
+/// The sound of a spell of `look` going off: `cast_fire`, `cast_ice`,
+/// nothing for an arcane one.
+pub fn cast_sound(look: SpellLook) -> Option<&'static str> {
+    match look {
+        SpellLook::Fire => Some("cast_fire"),
+        SpellLook::Frost => Some("cast_ice"),
+        SpellLook::Arcane => None,
     }
 }
 
@@ -91,14 +86,19 @@ pub fn unit_step_sound(state: &BattleState, unit: &Unit) -> Option<&'static str>
     step_sound(name)
 }
 
-/// What `unit` strikes with when it has `equipped` equipped.
-fn attack_of(state: &BattleState, unit: &Unit, equipped: Option<&Equipped>) -> Option<Attack> {
+/// What `unit` strikes with when it has `equipped` equipped, a spell as
+/// `looks` has it.
+fn attack_of(
+    (state, looks): (&BattleState, &SpellLooks),
+    unit: &Unit,
+    equipped: Option<&Equipped>,
+) -> Option<Attack> {
     match equipped? {
         Equipped::Weapon(slot) => {
             let copy = unit.loadout.weapon(*slot)?;
             Some(Attack::Weapon(state.items().weapon(&copy.def)?.kind))
         }
-        Equipped::Spell(spell) => Some(Attack::Spell(state.spells().get(spell)?.element)),
+        Equipped::Spell(spell) => Some(Attack::Spell(looks.of(spell))),
     }
 }
 
@@ -109,7 +109,7 @@ fn attack_of(state: &BattleState, unit: &Unit, equipped: Option<&Equipped>) -> O
 pub fn combat_attacks(
     events: &[Event],
     before: &[Unit],
-    state: &BattleState,
+    (state, looks): (&BattleState, &SpellLooks),
 ) -> Vec<[Option<Attack>; 2]> {
     let mut equipped: BTreeMap<UnitId, Option<Equipped>> = before
         .iter()
@@ -117,7 +117,7 @@ pub fn combat_attacks(
         .collect();
     let attack = |id: &UnitId, equipped: &BTreeMap<UnitId, Option<Equipped>>| {
         let unit = before.iter().find(|u| u.id == *id)?;
-        attack_of(state, unit, equipped.get(id)?.as_ref())
+        attack_of((state, looks), unit, equipped.get(id)?.as_ref())
     };
     let mut attacks = Vec::new();
     for event in events {
@@ -151,7 +151,7 @@ pub fn event_cues(
     events: &[Event],
     walked: Option<UnitId>,
     combat: bool,
-    state: &BattleState,
+    (state, looks): (&BattleState, &SpellLooks),
 ) -> Vec<(f32, &'static str)> {
     let mut cues = Vec::new();
     for event in events {
@@ -169,8 +169,7 @@ pub fn event_cues(
                 cues.extend((1..path.len()).map(|k| (k as f32 / WALK_TILES_PER_S, cue)));
             }
             Event::SpellCast { spell, .. } if !combat => {
-                let element = state.spells().get(spell).map(|s| s.element);
-                cues.extend(element.and_then(cast_sound).map(|c| (0.0, c)));
+                cues.extend(cast_sound(looks.of(spell)).map(|c| (0.0, c)));
             }
             _ => {}
         }
@@ -231,28 +230,26 @@ mod tests {
         (WeaponKind::Gauntlet, "hit_gauntlet"),
     ];
 
-    fn strike(hit: bool, crit: bool, damage: i32, healed: bool) -> Strike {
+    fn strike(hit: bool, crit: bool, damage: i32) -> Strike {
         Strike {
             by: Side::Attacker,
             hit,
             crit,
             damage,
-            healed,
             reaction: None,
             target_hp_after: 5,
         }
     }
 
-    /// The cues of a miss, a hit, a crit, a 0-damage hit, a 0-damage crit
-    /// and an Absorb strike made with `with`.
-    fn all(with: Option<Attack>) -> [Option<&'static str>; 6] {
+    /// The cues of a miss, a hit, a crit, a 0-damage hit and a 0-damage
+    /// crit made with `with`.
+    fn all(with: Option<Attack>) -> [Option<&'static str>; 5] {
         [
-            sound_for_strike(&strike(false, false, 0, false), with),
-            sound_for_strike(&strike(true, false, 7, false), with),
-            sound_for_strike(&strike(true, true, 21, false), with),
-            sound_for_strike(&strike(true, false, 0, false), with),
-            sound_for_strike(&strike(true, true, 0, false), with),
-            sound_for_strike(&strike(true, false, 7, true), with),
+            sound_for_strike(&strike(false, false, 0), with),
+            sound_for_strike(&strike(true, false, 7), with),
+            sound_for_strike(&strike(true, true, 21), with),
+            sound_for_strike(&strike(true, false, 0), with),
+            sound_for_strike(&strike(true, true, 0), with),
         ]
     }
 
@@ -266,53 +263,44 @@ mod tests {
                 Some("crit_physical"),
                 Some("block"),
                 Some("block"),
-                Some("heal"),
             ];
             assert_eq!(all(with), expected, "{kind:?}");
         }
     }
 
     #[test]
-    fn spells_land_with_hit_magic_and_crit_by_element() {
+    fn spells_land_with_hit_magic_and_crit_by_look() {
         let crit = [
-            (Element::Fire, "crit_fire"),
-            (Element::Ice, "crit_ice"),
-            (Element::None, "hit_magic"),
+            (SpellLook::Fire, "crit_fire"),
+            (SpellLook::Frost, "crit_ice"),
+            (SpellLook::Arcane, "hit_magic"),
         ];
-        for (element, crit) in crit {
-            let with = Some(Attack::Spell(element));
+        for (look, crit) in crit {
+            let with = Some(Attack::Spell(look));
             let expected = [
                 Some("miss"),
                 Some("hit_magic"),
                 Some(crit),
                 Some("block"),
                 Some("block"),
-                Some("heal"),
             ];
-            assert_eq!(all(with), expected, "{element:?}");
+            assert_eq!(all(with), expected, "{look:?}");
         }
     }
 
     #[test]
-    fn an_unknown_attack_only_misses_blocks_and_absorbs() {
+    fn an_unknown_attack_only_misses_and_blocks() {
         assert_eq!(
             all(None),
-            [
-                Some("miss"),
-                None,
-                None,
-                Some("block"),
-                Some("block"),
-                Some("heal")
-            ]
+            [Some("miss"), None, None, Some("block"), Some("block")]
         );
     }
 
     #[test]
     fn casts_and_steps() {
-        assert_eq!(cast_sound(Element::Fire), Some("cast_fire"));
-        assert_eq!(cast_sound(Element::Ice), Some("cast_ice"));
-        assert_eq!(cast_sound(Element::None), None);
+        assert_eq!(cast_sound(SpellLook::Fire), Some("cast_fire"));
+        assert_eq!(cast_sound(SpellLook::Frost), Some("cast_ice"));
+        assert_eq!(cast_sound(SpellLook::Arcane), None);
         assert_eq!(step_sound("foot"), Some("step_foot"));
         assert_eq!(step_sound("armored"), Some("step_armored"));
         assert_eq!(step_sound("mounted"), Some("step_mounted"));

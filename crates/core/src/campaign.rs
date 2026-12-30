@@ -22,10 +22,7 @@
 //!   the battle's default pack (empty in a battle with Preparations, where
 //!   the player fills it from the stock, [`crate::prep`]), the campaign's
 //!   gold, stock and mode, and the rewind charges of the battle's
-//!   [`Difficulty`]. The lead fields with its element if the battle offers
-//!   it ([`BattleDef::lead_choices`], 1441), else with the battle's first
-//!   (what the game's question starts on; Preparations and the question
-//!   change it). The roster members without a slot are the battle's
+//!   [`Difficulty`]. The roster members without a slot are the battle's
 //!   bench ([`Campaign::bench`]): Preparations may still trade their gear
 //!   ([`crate::prep`]), and [`Campaign::set_members`] puts them back.
 //! - **After a victory** ([`Campaign::apply_result`]), in this order:
@@ -112,7 +109,6 @@ use crate::delve::DelveState;
 use crate::geom::Pos;
 use crate::item::{BattlePack, ItemId, ItemTable, Stock};
 use crate::lead::{LEAD_ID, LeadProfile};
-use crate::magic::Element;
 use crate::map::BattleMap;
 use crate::progression::{EXP_PER_LEVEL, grant_exp};
 use crate::shop::{self, Gold};
@@ -277,30 +273,11 @@ pub struct BattleDef {
     pub kind: BattleKind,
     /// What plays during the battle.
     pub music: BattleMusic,
-    /// The elements the battle brings (`magic.md`, *The chapter ramp*):
-    /// the ones the lead may pick from. Empty: all six.
-    pub elements: Vec<Element>,
     /// Seed of the battle's RNG.
     pub seed: u64,
 }
 
 impl BattleDef {
-    /// The elements the lead may pick from before this battle (`magic.md`,
-    /// *The lead picks one*): the battle's, in [`Element::SIX`]'s order,
-    /// or all six if it names none.
-    pub fn lead_choices(&self) -> Vec<Element> {
-        Element::SIX
-            .into_iter()
-            .filter(|e| self.elements.is_empty() || self.elements.contains(e))
-            .collect()
-    }
-
-    /// Whether the lead must pick before this battle: it has no element,
-    /// or one this battle doesn't offer.
-    pub fn lead_must_pick(&self, lead: Option<Element>) -> bool {
-        lead.is_none_or(|e| !self.lead_choices().contains(&e))
-    }
-
     /// The unit id of player slot `index`.
     pub fn slot_id(index: usize) -> UnitId {
         UnitId(u32::try_from(index + 1).unwrap_or(u32::MAX))
@@ -526,9 +503,6 @@ impl Campaign {
             let mut unit = self.member(&slot.character)?.clone();
             unit.id = slot.id;
             unit.pos = slot.pos;
-            if slot.character.0 == LEAD_ID && def.lead_must_pick(unit.element) {
-                unit.element = def.lead_choices().first().copied();
-            }
             Some(unit)
         });
         // In id order: a slot numbered after the enemies comes after them.
@@ -756,12 +730,11 @@ impl Campaign {
 }
 
 /// Makes `unit` ready for the next battle: a player unit at full HP, not
-/// acted, with no timed effects or mark, on its horse.
+/// acted, with no timed effects, on its horse.
 pub(crate) fn rest(unit: &mut Unit) {
     unit.hp = unit.stats.hp;
     unit.acted = false;
     unit.effects.clear();
-    unit.mark = None;
     unit.mount = crate::mount::Mount::default();
 }
 

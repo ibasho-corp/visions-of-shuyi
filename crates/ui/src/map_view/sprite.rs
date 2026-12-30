@@ -23,8 +23,6 @@
 pub mod critters;
 pub mod drift;
 pub mod moving;
-pub mod reactions;
-pub mod states;
 pub mod touches;
 pub mod trees;
 pub mod units;
@@ -41,9 +39,8 @@ use super::edges::{self, Side};
 use super::glyph::units::HP_BAR_H;
 use super::glyph::{GLYPH, GlyphUnits, cell_of};
 use super::grid::Grid;
-use super::scene::{CritterView, MapScene, ReactionView, TouchView, UnitView};
+use super::scene::{CritterView, MapScene, TouchView, UnitView};
 use super::skin::{MapSkin, Units};
-use super::states::Grounds;
 use crate::color::{UiColor, to_channel};
 use crate::glyph_buffer::{GlyphBuffer, Layer, Overlay, PxRect, Rect, Sprite};
 use crate::screen::Ctx;
@@ -90,12 +87,8 @@ pub struct SpriteUnits<'a> {
     /// The effects drifting over the map, bottom first (tickets 1316,
     /// 1550).
     pub drifts: &'a [drift::Drift],
-    /// The element states on the map's tiles, if any (ticket 1535).
-    pub grounds: Option<&'a Grounds>,
     /// The small touches on the map (ticket 1334).
     pub touches: &'a [TouchView],
-    /// The reactions playing on fallen units' tiles (ticket 1548).
-    pub reactions: &'a [(trpg_core::Pos, ReactionView)],
     /// The critters on the map (ticket 1547).
     pub critters: &'a [CritterView],
 }
@@ -113,9 +106,6 @@ impl SpriteUnits<'_> {
 impl UnitPainter<UnitView> for SpriteUnits<'_> {
     fn paint_under(&self, scene: &MapScene, grid: &Grid, buf: &mut GlyphBuffer) {
         if self.tileset.terrain.is_some() {
-            if let Some(grounds) = self.grounds {
-                states::paint_ground(self.ctx, grounds, scene, grid, buf);
-            }
             trees::TreePainter {
                 ctx: self.ctx,
                 tileset: self.tileset,
@@ -147,20 +137,10 @@ impl UnitPainter<UnitView> for SpriteUnits<'_> {
     }
 
     fn paint(&self, scene: &MapScene, grid: &Grid, buf: &mut GlyphBuffer) {
-        // A reaction's burst at a unit's feet goes under it (1536), and so
-        // do the critters on the ground (1547).
-        let on = (scene, self.reactions);
-        reactions::paint(self.ctx, on, grid, true, buf);
+        // The critters on the ground go under the units (1547).
         critters::paint(self.ctx, self.critters, grid, false, buf);
         units::paint_pictures(self.ctx, self.tileset, scene, grid, buf);
-        // Steam over the units, their outlines over it, then their bars.
-        if let (Some(grounds), Some(_)) = (self.grounds, &self.tileset.terrain) {
-            let steam = states::paint_steam(self.ctx, grounds, scene, grid, buf);
-            let in_steam = (&steam, states::mask(states::IN_STEAM));
-            units::paint_outlines(self.ctx, self.tileset, (scene, grid), in_steam, buf);
-        }
         units::paint_marks(self.ctx, scene, grid, buf);
-        reactions::paint(self.ctx, on, grid, false, buf);
         // The small touches over them all, a step's splash at a wading
         // unit's feet too (1334).
         touches::paint(self.ctx, self.touches, grid, buf);
@@ -329,9 +309,6 @@ pub(crate) mod tests {
             fight: crate::map_view::scene::Fight::In,
             hp: (30, 30),
             effects: UnitEffects::default(),
-            mark: None,
-            reaction: None,
-            own_element: None,
             fade: 0.0,
             highlight: false,
             facing: Facing::Down,
@@ -526,9 +503,6 @@ pub(crate) mod tests {
                     bonus: _,
                     penalty: _,
                 },
-            mark: _, // painted from bursts.ron's sheets (1536): sprite/reactions/tests.rs
-            reaction: _,
-            own_element: _, // still, from the same sheets (1537): sprite/reactions/tests.rs
             fade: _,
             highlight: _,
             facing: _,

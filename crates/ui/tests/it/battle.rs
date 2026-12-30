@@ -77,7 +77,7 @@ fn quick_battle_opens_on_the_player_phase_banner() {
 
 /// The Quick Battle screen at the start of the battle, its `PLAYER PHASE`
 /// banner just closed: `test_small.map`
-/// centred in the viewport, four ready player units and four enemies, all
+/// centred in the viewport, four ready player units and three enemies, all
 /// at full HP, the cursor on the lord, the side panel showing the lord and
 /// its tile (its help bar is `key_caps`' look test).
 #[test]
@@ -311,66 +311,61 @@ fn info_and_danger_zone_keys() {
     let toggles = |h: &Harness| crate::unpadded(&row(h, trpg_ui::console::PC_ROWS - 2));
     assert_eq!(
         toggles(&h),
-        "w danger zone: OFF · 2 elements: ENEMIES · Shift+Space auto-end: OFF"
+        "w danger zone: OFF · Shift+Space auto-end: OFF"
     );
     h.keys("w");
-    assert_eq!(
-        toggles(&h),
-        "w danger zone: ON · 2 elements: ENEMIES · Shift+Space auto-end: OFF"
-    );
+    assert_eq!(toggles(&h), "w danger zone: ON · Shift+Space auto-end: OFF");
 }
 
-/// The Quick Battle's Frost Elemental never moves (ticket 0450): the
-/// danger zone and the range shown when it is picked are only what it
-/// reaches from its tile, not what it could reach after walking its Mov.
+/// An enemy that never moves (ticket 0450): the danger zone and the range
+/// shown when it is picked are only what it reaches from its tile, not
+/// what it could reach after walking its Mov. The Quick Battle's raider,
+/// made stationary, is the only enemy.
 #[test]
-fn the_frost_elemental_threatens_only_from_its_tile() {
+fn a_stationary_enemy_threatens_only_from_its_tile() {
     use trpg_core::ai::AiBehavior;
-    use trpg_core::{threat_area, threat_tiles};
-    let mut h = Harness::quick_battle();
-    h.keys("w");
-    let state = h.battle().unwrap().state().clone();
-    let elemental = state
-        .units()
-        .iter()
-        .find(|u| u.ai == AiBehavior::Stationary)
-        .unwrap()
-        .clone();
-    assert_eq!(elemental.pos, Pos::new(8, 7));
-    let area = |id, still: bool| {
-        let unit = state.unit(id).unwrap();
-        let ranges = state.threat_ranges(unit);
+    use trpg_core::lead::{LeadGender, LeadProfile};
+    use trpg_core::{BattleState, GameMode, Unit, threat_area, threat_tiles};
+    let raider = Pos::new(7, 1);
+    let content = trpg_content::load_embedded().unwrap_or_else(|e| panic!("{e}"));
+    let def = &content.battles["quick"];
+    let lead = LeadProfile::new("Lead", LeadGender::Male);
+    let campaign = trpg_content::battle_campaign(&content, def, GameMode::Classic, lead);
+    let mut setup = campaign.battle_setup(def, &content.tables());
+    let enemy = |u: &Unit| u.faction == Faction::Enemy;
+    setup.units.retain(|u| !enemy(u) || u.pos == raider);
+    for u in setup.units.iter_mut().filter(|u| enemy(u)) {
+        u.ai = AiBehavior::Stationary;
+    }
+    let state = BattleState::new(setup).0;
+    let mut h = Harness::with_screen(Box::new(BattleScreen::new(state.clone())));
+    h.dismiss_battle_start();
+    let unit = state.units().iter().find(|u| enemy(u)).unwrap();
+    let ranges = state.threat_ranges(unit);
+    let area = |still: bool| {
         let (map, terrain, classes) = (state.map(), state.terrain(), state.classes());
         let get = if still { threat_tiles } else { threat_area };
-        get(map, terrain, classes, state.units(), id, &ranges).unwrap()
+        get(map, terrain, classes, state.units(), unit.id, &ranges).unwrap()
     };
-    // Four tiles from it, out of every other enemy's reach, yet in what it
-    // could reach if it walked.
-    let others: Vec<_> = state
-        .units()
-        .iter()
-        .filter(|u| u.faction == Faction::Enemy && u.id != elemental.id)
-        .map(|u| area(u.id, false))
-        .collect();
-    let walked = area(elemental.id, false);
+    // What it could reach only if it walked.
+    let (still, walked) = (area(true), area(false));
     let far: Vec<Pos> = state
         .map()
         .tiles
         .positions()
-        .filter(|&t| Pos::manhattan(t, elemental.pos) == 4)
-        .filter(|&t| others.iter().all(|a| !a.contains(t)))
-        .filter(|&t| walked.contains(t))
+        .filter(|&t| walked.contains(t) && !still.contains(t))
         .collect();
-    assert_eq!(far, [Pos::new(10, 5)], "a tile of the walled fort");
-    let near = Pos::new(8, 6);
-    assert!(area(elemental.id, true).contains(near));
+    assert_ne!(far, []);
+    let near = Pos::new(7, 2);
+    assert!(still.contains(near));
+    h.keys("w");
     for &t in &far {
         assert!(!h.tints_at(t).contains(&range::DANGER), "{t:?}");
     }
     assert!(h.tints_at(near).contains(&range::DANGER));
     // Picked, its range is the same few tiles.
     h.keys("w");
-    go(&mut h, elemental.pos);
+    go(&mut h, raider);
     h.keys("f");
     assert!(h.tints_at(near).contains(&range::ATTACK));
     for &t in &far {
@@ -695,7 +690,7 @@ fn an_art_from_the_arts_menu_and_a_spell_active_from_the_spell_list() {
 
     let mut h = Harness::quick_battle();
     let state = |h: &Harness| h.battle().unwrap().state().clone();
-    let (lord, mage) = (UnitId(1), UnitId(8));
+    let (lord, mage) = (UnitId(1), UnitId(7));
     // The lord points at the brigand at (7, 4): it walks beside it and the
     // forecast opens with the iron sword, and no arts list.
     h.keys("f");

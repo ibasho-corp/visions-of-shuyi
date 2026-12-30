@@ -449,7 +449,7 @@ mod tests {
         assert_eq!(ready_players(&s), 3);
         let menu = unit_list(&s, Words::ENGLISH);
         let ids: Vec<UnitId> = menu.items().iter().map(|i| i.value).collect();
-        assert_eq!(ids, [UnitId(1), UnitId(2), UnitId(3), UnitId(8)]);
+        assert_eq!(ids, [UnitId(1), UnitId(2), UnitId(3), UnitId(7)]);
         let rows: Vec<&str> = menu.items().iter().map(|i| text_of(&i.label)).collect();
         assert_eq!(
             rows,

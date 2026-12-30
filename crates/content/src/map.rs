@@ -626,7 +626,7 @@ mod tests {
             heal_percent: 0,
         };
         TerrainTable {
-            elements: trpg_core::ElementRules::default(),
+            kegs: trpg_core::KegRules::default(),
             movement_types: vec!["foot".into(), "flying".into()],
             terrains: vec![
                 rules("Plain", Some(1)),

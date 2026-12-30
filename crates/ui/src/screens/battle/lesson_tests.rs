@@ -676,34 +676,6 @@ fn harness_ticks(h: &Harness) -> Vec<bool> {
     h.battle().map_or_default(|b| b.lesson_ticks().to_vec())
 }
 
-/// A heal aimed at an ally is no tile aimed at: only a spell on a tile
-/// ticks `TileAimed` (0457).
-#[test]
-fn a_heal_on_an_ally_is_no_tile_aimed() {
-    let c = ctx();
-    let (map, mut units) = super::testing::quick_units(&c);
-    // The archer two tiles left of the mage, hurt.
-    units[2].pos = Pos::new(1, 6);
-    units[2].hp = 5;
-    let state = super::testing::battle_with(
-        &c,
-        map,
-        units,
-        trpg_core::Objective::Rout { turn_limit: None },
-    );
-    let mut h = harness_only(state, &[DoneWhen::TileAimed, DoneWhen::Attacked]);
-    // The mage selected, pointed at the archer: the heal list, then the
-    // heal's preview on her.
-    h.keys("Down f Left Left f").wait(0.5).keys("f");
-    let battle = h.battle().expect("a battle");
-    assert!(
-        matches!(battle.mode(), Mode::CastTarget(_)),
-        "{:?}",
-        battle.mode()
-    );
-    assert_eq!(harness_ticks(&h), [false, false]);
-}
-
 /// Picking an action from the menu is no move: only leaving the selection
 /// for where the unit goes ticks `UnitMoved` (0457). The second lesson
 /// opens over the action menu, then `Attack` opens the forecast.

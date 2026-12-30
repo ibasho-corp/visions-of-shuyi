@@ -262,7 +262,7 @@ fn window_of(ctx: &Ctx, buf: &mut GlyphBuffer, rect: Rect, title: &str, lines: &
     }
 }
 
-/// Paints the heal and burn numbers a row over the units they tell of.
+/// Paints the heal numbers a row over the units they tell of.
 fn paint_numbers(ctx: &Ctx, view: &BattleView, area: Rect, buf: &mut GlyphBuffer) {
     let ink = inks(ctx);
     for p in &view.popups {

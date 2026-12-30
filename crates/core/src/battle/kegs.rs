@@ -1,60 +1,43 @@
 //! Powder kegs in a battle (`magic.md`, *Powder kegs*; the rules are in
-//! *Rules* below): the fuse, the cross blast and
-//! the kick.
+//! *Rules* below): the fuse and the cross blast.
 //!
 //! # Rules
 //!
 //! **Powder kegs** (`magic.md`, *Powder kegs*, ticket 1443; the numbers
-//! are `elements.ron`'s, [`KegRules`]): a keg
-//! ([`BattleMap::kegs`](crate::map::BattleMap::kegs), placed by the battle file) blocks its tile as a
-//! downed unit does ([`BattleMap::blocks`](crate::map::BattleMap::blocks)). It isn't a unit: nobody
-//! attacks it. *The agent's starting rules* where `magic.md` is silent
+//! are [`KegRules`]): a keg ([`BattleMap::kegs`](crate::map::BattleMap::kegs),
+//! placed by the battle file) blocks its tile as a downed unit does
+//! ([`BattleMap::blocks`](crate::map::BattleMap::blocks)). It isn't a unit:
+//! nobody attacks it. *The agent's starting rules* where `magic.md` is silent
 //! are marked (agent).
-//! - **The fuse** is lit ([`Event::KegLit`], `fuse` actions) by a tile
-//!   cast at the keg's tile of any element but Fire, or a kick, and
-//!   stays lit. Each `Act` of an **Enemy**-phase unit burns one of every
-//!   fuse lit before it began ([`Event::KegFuse`]), after its action;
-//!   the player's, beasts' and green units' don't (agent), nor one whose
-//!   unit fell before acting (an Overwatch shot, a charged tile).
-//! - **Fire sets it off at once**: a Fire tile cast at its tile, its
-//!   tile set burning (a forest, a blaze through oil), another keg's
-//!   blast reaching it.
-//! - **The blast** comes at the end of the action that set it off or
-//!   burnt its fuse to 0, before the unit's [`Event::UnitActed`] and the
-//!   outcome check: [`Event::KegBlew`] with its tiles
-//!   ([`BattleState::blast_tiles`]): its own, then up to `reach` each
-//!   way in [`Dir::ALL`] order, an arm ending before a wall (a tile no
-//!   movement type can enter, but a fire; agent) or the map's edge, and
-//!   on another keg, which goes off next. Every living unit there takes
-//!   `damage` ([`Event::ElementDamage`]), then Fire reacts with each
-//!   tile, then Oil does, by the table (forests burn, ice cracks, water
-//!   steams, oil spills on open ground, a fire burns longer), made by
-//!   the acting side. Units it felled leave the map; an acting unit that
-//!   fell has no `UnitActed`.
-//! - **Kicking** ([`UnitAction::Kick`](super::UnitAction::Kick), [`ActionKind::Kick`](super::ActionKind::Kick)): any unit
-//!   next to a keg after its move; refused with no keg there
-//!   ([`CommandError::NoKeg`]) or none next to `dest`
-//!   ([`CommandError::KegTooFar`]). The keg slides straight away from
-//!   the kicker ([`BattleState::kick_end`]) until the next tile is off
-//!   the map, holds a unit or a keg, is blocked, or is no keg ground (a
-//!   ground unit can stand there and its terrain holds no state but the
-//!   slick one: not water); rough ground (a ground unit's move cost of
-//!   2 or more) stops it on it unless it is frozen (agent), so on ice it
-//!   slides the whole lane ([`Event::KegKicked`]). Then its fuse is lit.
-//!   The AI never kicks, and keeps out of a lit keg's blast
+//! - **The fuse** is lit ([`Event::KegLit`], `fuse` actions) by any attack
+//!   spell cast at the keg ([`CastTarget::Keg`]), never set off at once,
+//!   and stays lit: a cast at a lit keg changes nothing. Each `Act` of an
+//!   **Enemy**-phase unit burns one of every fuse lit before it began
+//!   ([`Event::KegFuse`]), after its action; the player's, beasts' and
+//!   green units' don't (agent), nor one whose unit fell before acting (an
+//!   Overwatch shot).
+//! - **The blast** comes at the end of the action that burnt the fuse to
+//!   0, before the unit's [`Event::UnitActed`] and the outcome check:
+//!   [`Event::KegBlew`] with its tiles ([`BattleState::blast_tiles`]): its
+//!   own, then up to `reach` each way in [`Dir::ALL`] order, an arm ending
+//!   before a wall (a tile no movement type can enter; agent) or the map's
+//!   edge, and on another keg, which goes off next. Every living unit
+//!   there takes `damage` ([`Event::KegDamage`]); the tiles stay as they
+//!   are. Units it felled leave the map; an acting unit that fell has no
+//!   `UnitActed`.
+//! - The AI never casts at a keg, and keeps out of a lit one's blast
 //!   ([`crate::ai`]).
 
 use alloc::collections::BTreeSet;
 
-use super::elements::{Hit, onward};
-use super::{BattleState, CommandError, Event, Phase, Step};
-use crate::element::KegRules;
+use super::{BattleState, CastTarget, CommandError, Event, Phase, Step};
 use crate::geom::{Dir, Pos};
-use crate::magic::Element;
-use crate::map::Keg;
+use crate::item::Equipped;
+use crate::keg::{Keg, KegRules};
 use crate::prelude::*;
+use crate::spell::SpellId;
 use crate::terrain::MovementTypeId;
-use crate::unit::UnitId;
+use crate::unit::{Unit, UnitId};
 
 impl BattleState {
     /// The powder kegs still on the map.
@@ -63,13 +46,12 @@ impl BattleState {
     }
 
     fn keg_rules(&self) -> &KegRules {
-        &self.tables.terrain.elements.keg
+        &self.tables.terrain.kegs
     }
 
     /// The tiles a keg on `pos` would blast: its own, then each way in
     /// [`Dir::ALL`] order up to the rules' reach, an arm ending before a
-    /// wall (a tile nothing can enter, but a fire) or the map's edge, and
-    /// on a keg.
+    /// wall (a tile nothing can enter) or the map's edge, and on a keg.
     pub fn blast_tiles(&self, pos: Pos) -> Vec<Pos> {
         let reach = self.keg_rules().reach;
         let mut tiles = vec![pos];
@@ -98,97 +80,68 @@ impl BattleState {
     }
 
     /// Whether a blast stops before `pos`: off the map, or a wall (a tile
-    /// no movement type can enter, but a burning one).
+    /// no movement type can enter).
     fn stops_blast(&self, pos: Pos) -> bool {
         let table = &self.tables.terrain;
         let Some(&terrain) = self.map.tiles.get(pos) else {
             return true;
         };
-        let fire = (table.elements.burning.as_ref()).is_some_and(|b| b.terrain == terrain);
         let types = u8::try_from(table.movement_types.len()).unwrap_or(u8::MAX);
-        !fire && (0..types).all(|mt| table.move_cost(terrain, MovementTypeId(mt)).is_none())
+        (0..types).all(|mt| table.move_cost(terrain, MovementTypeId(mt)).is_none())
     }
 
-    /// The kegs next to `dest`, in [`Dir::ALL`] order: those a unit there
-    /// may kick.
-    pub fn kegs_next_to(&self, dest: Pos) -> Vec<Pos> {
-        Dir::ALL
-            .into_iter()
-            .map(|d| dest.step(d))
-            .filter(|&p| self.map.keg_at(p).is_some())
-            .collect()
-    }
-
-    /// Validates a kick of the keg on `keg` from `dest`.
-    pub(super) fn plan_kick(&self, dest: Pos, keg: Pos) -> Result<Step, CommandError> {
-        if self.map.keg_at(keg).is_none() {
-            return Err(CommandError::NoKeg(keg));
+    /// Validates `unit` casting `spell` at the keg on `pos` from `dest`.
+    pub(super) fn plan_keg_cast(
+        &self,
+        unit: &Unit,
+        dest: Pos,
+        spell: &SpellId,
+        pos: Pos,
+    ) -> Result<Step, CommandError> {
+        let def = self.castable(unit, spell)?;
+        if !def.is_attack() {
+            return Err(CommandError::NotAttackSpell(spell.clone()));
         }
-        if Pos::manhattan(dest, keg) != 1 {
-            return Err(CommandError::KegTooFar(keg));
+        if self.map.keg_at(pos).is_none() {
+            return Err(CommandError::NoKeg(pos));
         }
-        Ok(Step::Kick(keg))
-    }
-
-    /// Where the keg on `pos`, kicked from `from` next to it, stops: it
-    /// slides straight away until the next tile is off the map or no keg
-    /// ground (water), holds a unit or a keg or is blocked; rough
-    /// ground (a ground unit's move cost of 2 or more) stops it on it,
-    /// unless it holds the slick state (frozen).
-    pub fn kick_end(&self, from: Pos, pos: Pos) -> Pos {
-        let Some(dir) = onward(from, pos) else {
-            return pos;
-        };
-        let mut at = pos;
-        loop {
-            let next = at.step(dir);
-            let taken = self.map.blocks(next) || self.units.iter().any(|u| u.pos == next);
-            if taken || !self.keg_ground(next) {
-                return at;
-            }
-            at = next;
-            let slick = self.keg_rules().slick.as_ref();
-            let rough = self.ground_cost(at).is_some_and(|c| c > 1);
-            if rough && (slick.is_none() || self.tile_state(at) != slick) {
-                return at;
-            }
+        let distance = Pos::manhattan(dest, pos);
+        if !def.in_range(distance) {
+            return Err(CommandError::KegOutOfRange { pos, distance });
         }
+        Ok(Step::LightKeg {
+            spell: spell.clone(),
+            pos,
+        })
     }
 
-    /// Whether a keg can stand on `pos`
-    /// ([`ElementRules::keg_ground`](crate::element::ElementRules::keg_ground)).
-    fn keg_ground(&self, pos: Pos) -> bool {
-        let table = &self.tables.terrain;
-        (self.map.tiles.get(pos)).is_some_and(|&t| table.elements.keg_ground(table, t))
-    }
-
-    /// What it costs a ground unit to enter `pos`, if it can.
-    fn ground_cost(&self, pos: Pos) -> Option<u8> {
-        let mt = self.tables.terrain.elements.ground?;
-        self.map.move_cost(&self.tables.terrain, pos, mt)
-    }
-
-    /// Unit `id` kicks the keg on `pos` ([`Event::KegKicked`]): it slides
-    /// away from the unit ([`Self::kick_end`]) and its fuse is lit.
-    pub(super) fn kick(&mut self, id: UnitId, pos: Pos, events: &mut Vec<Event>) {
-        let Some(from) = self.unit(id).map(|u| u.pos) else {
-            return;
-        };
-        let to = self.kick_end(from, pos);
-        if let Some(keg) = self.map.kegs.iter_mut().find(|k| k.pos == pos) {
-            keg.pos = to;
+    /// Carries out unit `id`'s validated cast of `spell` at the keg on
+    /// `pos`: the spell is equipped ([`Event::Equipped`] if that changed)
+    /// and cast ([`Event::SpellCast`]), the fuse lit, a use spent.
+    pub(super) fn cast_at_keg(
+        &mut self,
+        id: UnitId,
+        spell: &SpellId,
+        pos: Pos,
+        events: &mut Vec<Event>,
+    ) {
+        let with = Equipped::Spell(spell.clone());
+        let held = |u: &Unit| u.loadout.equipped.as_ref() == Some(&with);
+        if !self.unit(id).is_some_and(held) {
+            self.equip(id, with, events);
         }
-        events.push(Event::KegKicked {
+        events.push(Event::SpellCast {
             unit: id,
-            from: pos,
-            to,
+            spell: spell.clone(),
+            target: CastTarget::Keg(pos),
         });
-        self.light_keg(to, events);
+        self.light_keg(pos, events);
+        self.spend_spell(id, spell, events);
     }
 
     /// Lights the fuse of the keg on `pos` if it isn't lit yet
     /// ([`Event::KegLit`]).
-    pub(super) fn light_keg(&mut self, pos: Pos, events: &mut Vec<Event>) {
+    fn light_keg(&mut self, pos: Pos, events: &mut Vec<Event>) {
         let fuse = self.keg_rules().fuse;
         let unlit = self
             .map
@@ -201,21 +154,11 @@ impl BattleState {
         }
     }
 
-    /// Sets off the keg on `pos`: it goes off with the next blasts
+    /// Sets off the keg on `pos`, if any: it goes off with the next blasts
     /// ([`Self::blow_kegs`]).
-    pub(super) fn set_off_keg(&mut self, pos: Pos) {
+    fn set_off_keg(&mut self, pos: Pos) {
         if let Some(keg) = self.map.kegs.iter_mut().find(|k| k.pos == pos) {
             keg.fuse = Some(0);
-        }
-    }
-
-    /// `element` met the keg on `pos` (a tile cast at it): Fire sets it
-    /// off, anything else lights its fuse.
-    pub(super) fn hit_keg(&mut self, pos: Pos, element: Element, events: &mut Vec<Event>) {
-        if element == Element::Fire {
-            self.set_off_keg(pos);
-        } else {
-            self.light_keg(pos, events);
         }
     }
 
@@ -244,11 +187,11 @@ impl BattleState {
     }
 
     /// Each keg at 0 goes off, first in the map's list first, then those
-    /// its blast set off ([`Event::KegBlew`]): every unit in the blast
-    /// takes its damage ([`Event::ElementDamage`]), Fire reacts with each
-    /// tile, then Oil does (forests burn, ice cracks, oil spills). Units it
-    /// felled leave the map at the end.
-    pub(super) fn blow_kegs(&mut self, events: &mut Vec<Event>) {
+    /// its blast set off ([`Event::KegBlew`]): every living unit in the
+    /// blast takes its damage ([`Event::KegDamage`]), in the order of its
+    /// tiles. Units it felled leave the map at the end.
+    fn blow_kegs(&mut self, events: &mut Vec<Event>) {
+        let damage = self.keg_rules().damage;
         let mut hurt = Vec::new();
         while let Some(i) = self.map.kegs.iter().position(|k| k.fuse == Some(0)) {
             let keg = self.map.kegs.remove(i);
@@ -257,20 +200,18 @@ impl BattleState {
                 pos: keg.pos,
                 tiles: tiles.clone(),
             });
-            for &pos in &tiles {
+            for pos in tiles {
                 self.set_off_keg(pos);
-            }
-            let damage = self.keg_rules().damage;
-            self.hurt_on(&tiles, damage, &mut hurt, events);
-            for element in [Element::Fire, Element::Oil] {
-                let hit = Hit {
-                    element,
-                    side: self.phase,
-                    from: keg.pos,
-                    power: damage,
-                };
-                for &pos in &tiles {
-                    hurt.extend(self.react(pos, hit, events));
+                let standing = |u: &&mut Unit| u.pos == pos && u.hp > 0;
+                if let Some(u) = self.units.iter_mut().find(standing) {
+                    let amount = damage.clamp(0, u.hp);
+                    u.hp -= amount;
+                    hurt.push(u.id);
+                    events.push(Event::KegDamage {
+                        unit: u.id,
+                        pos,
+                        amount,
+                    });
                 }
             }
         }

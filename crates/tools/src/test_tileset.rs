@@ -309,7 +309,7 @@ mod tests {
         assert_eq!(cell(8), (0, 1));
         assert_eq!(cell(19), (3, 2));
         assert_eq!((rows(0), rows(1), rows(8), rows(9)), (0, 1, 1, 2));
-        assert_eq!(initials("Fire Elemental"), ['F', 'i']);
+        assert_eq!(initials("Iron Rider"), ['I', 'r']);
         assert_eq!(initials("I"), ['I', ' ']);
         assert_eq!(initials(" X y"), ['X', 'y']);
     }

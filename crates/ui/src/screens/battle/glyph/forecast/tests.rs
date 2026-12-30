@@ -321,21 +321,6 @@ fn the_totals_go_under_a_rule_and_no_counter_beside_the_first_strike() {
 }
 
 #[test]
-fn the_affinity_markers_go_under_the_crit() {
-    let c = ctx();
-    let buf = render(&view(20, |v| {
-        v.sides[0].affinity = Some("(resist)".into());
-        v.sides[1].affinity = Some("heals 9".into());
-    }));
-    assert_eq!(text(&buf, LEFT_X, AFFINITY_ROW, 8), "(resist)");
-    assert_eq!(text(&buf, RIGHT_X, AFFINITY_ROW, 7), "heals 9");
-    let fg = buf.get(LEFT_X, AFFINITY_ROW).unwrap().fg;
-    assert_eq!(fg, c.palette.get(UiColor::TextHighlight));
-    let plain = render(&view(20, |_| {}));
-    assert_eq!(text(&plain, LEFT_X, AFFINITY_ROW, 8), "        ");
-}
-
-#[test]
 fn notes_stop_above_the_bottom_border() {
     let c = ctx();
     let blank = Cell::new(' ', Rgb::new(1, 2, 3), Rgb::new(1, 2, 3));

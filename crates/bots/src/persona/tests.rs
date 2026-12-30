@@ -857,7 +857,6 @@ fn expected_damage_counts_every_strike_by_its_hit() {
         cascade: 0,
         effective: false,
         broken: false,
-        affinity: None,
     };
     assert_eq!(expected_damage(&side), 560);
     side.strikes = 3;

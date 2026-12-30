@@ -1,6 +1,6 @@
 //! The battle map's critters on the sprite skin (ticket 1547): their
 //! sprite items over the test tileset's 16 px grass, the critters' sheets
-//! the test sheet (`assets-test/effects/test_states.png`): the bought art
+//! the test sheet (`assets-test/effects/test_sheet.png`): the bought art
 //! is never in the gates (ADR-0040).
 
 use super::*;
@@ -18,7 +18,7 @@ use crate::screen::IdleMotion;
 use crate::screen::tests::ctx;
 
 /// The test sheet the critters' sheets are.
-const TEST_SHEET: &str = "effects/test_states.png";
+const TEST_SHEET: &str = "effects/test_sheet.png";
 
 /// The context, idle motion on, every critter's sheet the test sheet.
 fn critter_ctx() -> Ctx {
@@ -62,7 +62,6 @@ fn items(c: &Ctx, critters: &[CritterView]) -> Vec<Item> {
     let over = MapOver {
         drifts: &[],
         touches: &[],
-        reactions: &[],
         critters,
     };
     skin.paint_battle(c, &scene, None, over, Rect::new(0, 0, 10, 4), &mut buf);
@@ -172,7 +171,6 @@ fn the_critters_on_the_sprite_skin_snapshot() {
     let over = MapOver {
         drifts: &[],
         touches: &[],
-        reactions: &[],
         critters: &critters,
     };
     skin.paint_battle(&c, &scene, None, over, Rect::new(0, 0, 10, 4), &mut buf);
@@ -196,7 +194,6 @@ fn the_picture_looks_critters_are_sprites_only() {
         let over = MapOver {
             drifts: &[],
             touches: &[],
-            reactions: &[],
             critters,
         };
         skin.paint_battle(&c, &scene, None, over, Rect::new(0, 0, 10, 4), &mut buf);

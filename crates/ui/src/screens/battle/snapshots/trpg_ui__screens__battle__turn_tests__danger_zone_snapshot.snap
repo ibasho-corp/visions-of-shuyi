@@ -26,7 +26,7 @@ expression: "snap(&buf, &c, MAP_VIEW)"
                                                   ....Ar····....Br..▓▓▓▓▓▓▓▓..                                                    
                                                   ..♣♣··Lo..╦╦......▓▓░░╦╦▓▓..                                                    
                                                   ♣♣♣♣··MaKn........▓▓░░░░▓▓..                                                    
-                                                  ♣♣♠♠··..........Fr▓▓▓▓▐▌▓▓..                                                    
+                                                  ♣♣♠♠··............▓▓▓▓▐▌▓▓..                                                    
                                                                                                                                   
                                                                                                                                   
                                                                                                                                   
@@ -70,7 +70,7 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaooccddeejjeeeeeeeeeeeeeeppooaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaooooqqjjjjeeeenneerrrrrrssooaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoottuuvveeppeeeeeerrwwxxssooaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattttuuyyvveeeeeeeerrwwwwssooaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattzzuuooeeeeeeeennrrrrAAssooaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattzzuuooeeeeeeeeeerrssAAssooaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -172,19 +172,15 @@ under 512,399 16x1  #6e524d
 under 530,400 16x2  #100605
 under 528,399 16x1  #6e524d
 under 546,400 16x2  #100605
+under 560,386 2x16  #100605
+under 559,384 1x16  #6e524d
 under 544,399 16x1  #6e524d
-under 562,400 16x2  #100605
-under 576,386 2x16  #100605
-under 560,384 16x1  #6e524d
-under 575,384 1x16  #6e524d
-under 560,399 16x1  #6e524d
 over  449,366 14x2  hp_high
 over  465,382 14x2  hp_high
 over  433,350 14x2  hp_high
 over  529,318 14x2  hp_high
 over  513,350 14x2  hp_high
 over  513,302 14x2  hp_high
-over  529,398 14x2  hp_high
 over  449,382 14x2  hp_high
 over  447,352 3x1  cursor sort=300,0,0
 over  447,352 1x3  cursor sort=300,0,0

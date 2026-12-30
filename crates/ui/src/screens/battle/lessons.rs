@@ -740,7 +740,6 @@ mod tests {
             DoneWhen::ForecastOpened,
             DoneWhen::ArtsOpened,
             DoneWhen::ArtAttacked,
-            DoneWhen::TileAimed,
             DoneWhen::UnitMoved,
             DoneWhen::ThreatPointed,
         ] {

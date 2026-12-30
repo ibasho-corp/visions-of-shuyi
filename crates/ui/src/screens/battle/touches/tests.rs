@@ -7,11 +7,11 @@ use trpg_content::effect::bursts::Spot;
 use trpg_content::motion::GraphicsTier;
 use trpg_core::{BattleState, Command, Objective, Pos, TerrainId, UnitAction, UnitId};
 
+use super::super::BattleScreen;
 use super::super::effects::{Blow, STEP_KEPT_S, Stepped};
 use super::super::mode::Mode;
 use super::super::progress::{PROGRESS_TIMINGS, Page};
 use super::super::testing::{battle_with, p, quick_units};
-use super::super::{BattleScreen, PopupKind};
 use crate::harness::{FRAME_DT, Harness};
 use crate::map_view::scene::{TouchKind, TouchView};
 use crate::screen::tests::ctx;
@@ -193,8 +193,8 @@ fn a_heal_plays_its_crosses_as_its_number_shows() {
         }],
         &field(),
     );
-    assert_eq!(screen.effects.popups[0].kind, PopupKind::Heal);
-    screen.effects.tick(0.25, false);
+    assert_eq!(screen.effects.popups[0].amount, 6);
+    screen.effects.tick(0.25);
     let shown = screen.touches(h.game().ctx());
     let heal: Vec<(TouchKind, &str, Pos, u64)> = shown
         .iter()
@@ -203,12 +203,12 @@ fn a_heal_plays_its_crosses_as_its_number_shows() {
     assert_eq!(heal, [(TouchKind::Heal, "heal", LORD, 250)]);
     // Still playing once its number has gone (0.6 s), all 12 frames of
     // 90 ms of it.
-    screen.effects.tick(0.75, false);
+    screen.effects.tick(0.75);
     assert_eq!(screen.effects.popups, []);
     let late = screen.touches(h.game().ctx());
     assert_eq!(late.iter().map(|t| t.ms).collect::<Vec<_>>(), [1000]);
     // Then gone.
-    screen.effects.tick(0.1, false);
+    screen.effects.tick(0.1);
     assert_eq!(screen.touches(h.game().ctx()), []);
     let _ = h.ctx_mut();
 }
@@ -440,10 +440,10 @@ fn the_screen_keeps_steps_blows_and_heals_for_three_seconds() {
     });
     fx.blows_landed(&[(WATER, 0.0), (LORD, 0.4)]);
     fx.heals.push((LORD, 0.0));
-    fx.tick(STEP_KEPT_S - 0.25, false);
+    fx.tick(STEP_KEPT_S - 0.25);
     assert_eq!((fx.steps.len(), fx.blows.len(), fx.heals.len()), (1, 2, 1));
     // The second blow pops a fifth of a second after the first.
     assert!((fx.blows[0].t - fx.blows[1].t - 0.2).abs() < 1e-6);
-    fx.tick(0.25, false);
+    fx.tick(0.25);
     assert_eq!((fx.steps.len(), fx.blows.len(), fx.heals.len()), (0, 1, 0));
 }

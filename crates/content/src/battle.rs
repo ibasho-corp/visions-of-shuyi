@@ -8,14 +8,15 @@ use alloc::collections::{BTreeMap, BTreeSet};
 use serde::Deserialize;
 use trpg_core::{
     AiBehavior, BattleDef, BattleKind, BattleMap, BattleMusic, BattleNote, CharacterId, ClassTable,
-    Defeat, Difficulty, Element, Faction, ItemDef, ItemId, ItemTable, Keg, Leftovers, Level,
-    LoadoutDef, Loot, Objective, Phase, PlayerSlot, Pos, Reinforcement, Role, StateId, TerrainId,
-    TerrainTable, TileRect, TileState, Trigger, Turn, Unit, UnitId, VillageGoal, default_map_label,
+    Defeat, Difficulty, Faction, ItemDef, ItemId, ItemTable, Keg, Leftovers, Level, LoadoutDef,
+    Loot, MovementTypeId, Objective, PlayerSlot, Pos, Reinforcement, Role, TerrainId, TerrainTable,
+    TileRect, Trigger, Turn, Unit, UnitId, VillageGoal, default_map_label,
 };
 
 use crate::audio::AudioManifest;
 use crate::bundle;
 use crate::character::{CharacterTable, character_unit, check_map_labels};
+use crate::class::ON_FOOT;
 use crate::dialogue::DialogueTable;
 use crate::effect::critters::BattleCritters;
 use crate::error::ContentError;
@@ -111,10 +112,6 @@ struct RawBattle {
     /// rewards: [...])`.
     #[serde(default, deserialize_with = "bare")]
     village: Option<RawVillage>,
-    /// Tiles in an element state from the start (ticket 1091):
-    /// `states: [((3, 4), "wet")]`, for good until a reaction changes them.
-    #[serde(default)]
-    states: Vec<((i32, i32), String)>,
     /// Powder kegs (ticket 1443): `kegs: [(3, 4)]`, at most
     /// [`MAX_KEGS`].
     #[serde(default)]
@@ -129,11 +126,6 @@ struct RawBattle {
     #[serde(default)]
     kind: BattleKind,
     music: BattleMusic,
-    /// The elements the battle brings (`magic.md`, *The chapter ramp*;
-    /// ticket 1444 fills them): the lead picks from them. All six if left
-    /// out.
-    #[serde(default)]
-    elements: Vec<Element>,
     seed: u64,
     /// The light the battle is fought in instead of its map's, written
     /// bare: `light: "dusk"`. Look data: read by [`light_of`], never put
@@ -475,7 +467,6 @@ fn build_on(
 ) -> Result<BattleDef, Vec<ContentError>> {
     let refs = v.refs;
     let file = v.file;
-    v.states(&raw.states, &mut map);
     map.dark = raw.dark;
     let slot_ids = slot_ids(&raw.player_slots, raw.enemies.len());
     let early = raw.player_slots.iter().filter(|s| !s.after_enemies).count();
@@ -536,7 +527,6 @@ fn build_on(
     let battle_notes = v.notes(&raw.battle_notes, &everyone);
     let place_name = v.place_name(raw.place_name.as_deref(), objective.as_ref());
     let village = v.village(raw.village.as_ref(), &map, &everyone);
-    v.elements(&raw.elements);
     if !v.errors.is_empty() {
         return Err(v.errors);
     }
@@ -563,14 +553,15 @@ fn build_on(
         difficulty: raw.difficulty,
         kind: raw.kind,
         music: raw.music,
-        elements: raw.elements,
         seed: raw.seed,
     })
 }
 
-/// The most powder kegs a map may hold (`magic.md`, *Powder kegs*: "2–4
-/// kegs on a map at most").
+/// The most powder kegs a map may hold (`magic.md`, *Powder kegs*).
 pub const MAX_KEGS: usize = 4;
+
+/// The terrains a keg can't stand on though a unit on foot can.
+const NO_KEGS: [&str; 2] = ["water", "sea"];
 
 fn pos((x, y): (i32, i32)) -> Pos {
     Pos::new(x, y)
@@ -755,49 +746,20 @@ impl<'a, 'r> Checker<'a, 'r> {
         Some(unit)
     }
 
-    /// Puts the starting `states` on `map`'s tiles, checking each: a state
-    /// of `elements.ron`, other than burning (a fire is a tile cast's), on
-    /// a tile of the map whose terrain holds no state of its own, once.
-    fn states(&mut self, states: &[((i32, i32), String)], map: &mut BattleMap) {
-        let rules = &self.refs.terrain.elements;
-        let burning = rules
-            .burning
-            .as_ref()
-            .and_then(|b| rules.own_state(b.terrain))
-            .cloned();
-        for (at, id) in states {
-            let at = pos(*at);
-            let state = StateId(id.clone());
-            let what = format!("state \"{id}\" at ({}, {})", at.x, at.y);
-            let problem = match map.tiles.get(at) {
-                _ if !rules.states.contains_key(&state) => Some("unknown state"),
-                _ if Some(&state) == burning.as_ref() => Some("a fire can't be a starting state"),
-                None => Some("outside the map"),
-                Some(&t) if rules.own_state(t).is_some() => {
-                    Some("its terrain holds a state of its own")
-                }
-                Some(_) if map.states.states.contains_key(&at) => Some("the tile has one already"),
-                Some(_) => None,
-            };
-            if let Some(problem) = problem {
-                self.err(format!("{what}: {problem}"));
-                continue;
-            }
-            map.states.states.insert(
-                at,
-                TileState {
-                    state,
-                    side: Phase::Player,
-                    rounds_left: None,
-                },
-            );
-        }
+    /// Whether a keg can stand on `terrain`: a unit on foot can, and it
+    /// isn't water ([`NO_KEGS`]).
+    fn keg_ground(&self, terrain: TerrainId) -> bool {
+        let table = self.refs.terrain;
+        let foot = table.movement_types.iter().position(|m| m == ON_FOOT);
+        let foot = foot.and_then(|i| u8::try_from(i).ok()).map(MovementTypeId);
+        let look = self.refs.terrain_looks.get(terrain);
+        look.is_some_and(|d| !NO_KEGS.contains(&d.id.as_str()))
+            && foot.is_some_and(|mt| table.move_cost(terrain, mt).is_some())
     }
 
     /// Puts the `kegs` on `map`, checking each: at most [`MAX_KEGS`], on a
-    /// tile of the map a keg can stand on
-    /// ([`ElementRules::keg_ground`](trpg_core::ElementRules::keg_ground)),
-    /// not on a unit's starting tile, once.
+    /// tile of the map a keg can stand on ([`Self::keg_ground`]), not on a
+    /// unit's starting tile, once.
     fn kegs(&mut self, kegs: &[(i32, i32)], map: &mut BattleMap) {
         if kegs.len() > MAX_KEGS {
             self.err(format!(
@@ -805,15 +767,12 @@ impl<'a, 'r> Checker<'a, 'r> {
                 kegs.len()
             ));
         }
-        let table = self.refs.terrain;
         for (i, &at) in kegs.iter().enumerate() {
             let at = pos(at);
             let what = format!("keg at ({}, {})", at.x, at.y);
             let problem = match map.tiles.get(at) {
                 None => Some("outside the map".to_owned()),
-                Some(&t) if !table.elements.keg_ground(table, t) => {
-                    Some("a keg can't stand there".to_owned())
-                }
+                Some(&t) if !self.keg_ground(t) => Some("a keg can't stand there".to_owned()),
                 Some(_) if map.keg_at(at).is_some() => Some("listed twice".to_owned()),
                 Some(_) => self.taken.get(&at).map(|u| format!("{u} starts there")),
             };
@@ -967,17 +926,6 @@ impl<'a, 'r> Checker<'a, 'r> {
                 self.err("objective: turn limit 0".to_owned());
             }
         })
-    }
-
-    /// The battle's elements: no `None`, none twice.
-    fn elements(&mut self, elements: &[Element]) {
-        for (i, e) in elements.iter().enumerate() {
-            if *e == Element::None {
-                self.err("elements: None is no element; leave it out".to_owned());
-            } else if elements[..i].contains(e) {
-                self.err(format!("elements: {e:?} is listed twice"));
-            }
-        }
     }
 
     /// The objective's place name, trimmed: one line, and only on an
@@ -1363,7 +1311,6 @@ pub(crate) fn floor(
         objective,
         triggers: Vec::new(),
         battle_notes: Vec::new(),
-        states: Vec::new(),
         kegs: Vec::new(),
         dark: true,
         place_name: None,
@@ -1371,7 +1318,6 @@ pub(crate) fn floor(
         difficulty: Difficulty::Normal,
         kind: BattleKind::RandomSkirmish,
         music: BattleMusic::Cue(parts.music),
-        elements: Vec::new(),
         seed: parts.seed,
         light: None,
         ambience: None,

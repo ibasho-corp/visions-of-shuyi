@@ -21,17 +21,8 @@ fn attack(id: &str, uses: u8) -> SpellDef {
             crit: 3,
             effective: vec![(UnitTag::Flying, 2)],
         },
-        element: Element::Fire,
         max_range: 2,
         uses,
-        terrain_effect: Some(TerrainEffect {
-            from: vec![TerrainId(1)],
-            to: TerrainId(2),
-            lasts: EffectDuration::UntilCastersNextPhase {
-                then: TerrainId(3),
-                damage: 5,
-            },
-        }),
         ..testing::spell(id)
     }
 }
@@ -153,7 +144,6 @@ fn an_attack_spell_fights_like_a_weightless_magical_weapon() {
             damage_type: DamageType::Magical,
             effective: vec![(UnitTag::Flying, 2)],
             broken: false,
-            element: Element::Fire,
         })
     );
     assert_eq!(heal("heal", 8).weapon_stats(), None);
@@ -287,7 +277,6 @@ fn units_are_created_knowing_their_spells() {
     assert!(generic.spells.uses_left.is_empty());
     // A character adds its personal spells at its level.
     let def = crate::unit::CharacterDef {
-        element: None,
         id: crate::unit::CharacterId("ada".into()),
         name: "Ada".into(),
         class: ClassId("mage".into()),

@@ -190,7 +190,7 @@ fn the_benched_scouts_bow_goes_to_the_archer() {
         .collect();
     assert_eq!(bows, ["iron_bow", "steel_bow"]);
     // The scout isn't in the battle, and in the army she has no bow now.
-    assert_eq!(state.units().len(), 8);
+    assert_eq!(state.units().len(), 7);
     let scout = |h: &Harness| {
         let campaign = h.flow().and_then(|f| f.campaign_now(h.game().ctx()));
         let roster = &campaign.unwrap_or_else(|| panic!("no campaign")).roster;

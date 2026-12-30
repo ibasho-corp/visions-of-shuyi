@@ -259,28 +259,45 @@ fn baseline(mode: GameMode, stage: &BattleStage) -> BattleEntrant {
     BattleEntrant::new("baseline", mode, Player::Baseline, content().ai, stage)
 }
 
-/// 0505's report of the baseline on `quick`, seeds 1–6, the same in both
-/// modes: won, who fell on which turn, items, turns.
 /// Who fell, and on which turn.
 type Falls = &'static [(&'static str, i64)];
 
-const QUICK_0505: [(bool, Falls, i64, i64); 6] = [
-    (true, &[("Test Mage", 1)], 0, 4),
+/// The baseline's tries at a battle, seeds 1–6, the same in both modes:
+/// won, who fell on which turn, items, turns.
+type Tries = [(bool, Falls, i64, i64); 6];
+
+const QUICK: Tries = [
     (true, &[], 0, 2),
     (true, &[], 0, 2),
-    (false, &[("Test Lord", 1)], 0, 1),
-    (false, &[("Test Lord", 1)], 0, 1),
+    (true, &[("Test Mage", 1), ("Test Archer", 3)], 0, 4),
+    (true, &[("Test Mage", 1)], 0, 2),
+    (true, &[("Test Mage", 1)], 0, 2),
     (true, &[], 0, 2),
 ];
 
+/// A battle the baseline mostly loses, the lord falling.
+const TOO_HARD: Tries = [
+    (false, &[("Test Lord", 2)], 0, 2),
+    (false, &[("Test Lord", 2)], 0, 2),
+    (false, &[("Test Lord", 1)], 0, 1),
+    (false, &[("Test Lord", 1)], 0, 1),
+    (false, &[("Test Lord", 1)], 0, 1),
+    (true, &[], 0, 3),
+];
+
 #[test]
-fn the_baseline_report_numbers_are_0505s() {
-    let stage = stage("quick");
+fn the_baseline_report_numbers_are_the_pinned_ones() {
+    the_baseline_reports("quick", QUICK);
+    the_baseline_reports("test_too_hard", TOO_HARD);
+}
+
+fn the_baseline_reports(battle: &str, want: Tries) {
+    let stage = stage(battle);
     for mode in [GameMode::Classic, GameMode::Casual] {
         let entrant = baseline(mode, &stage);
         assert_eq!(entrant.mode(), mode);
         let tries = play_tries(&stage, &entrant, 1..7, 60).unwrap();
-        for (t, (won, fell, items, turns)) in tries.iter().zip(QUICK_0505) {
+        for (t, (won, fell, items, turns)) in tries.iter().zip(want) {
             let m = &t.measures;
             let falls = i64::try_from(fell.len()).unwrap();
             let lord = fell.iter().any(|(name, _)| *name == "Test Lord");
@@ -307,8 +324,9 @@ fn the_baseline_report_numbers_are_0505s() {
 
 #[test]
 fn a_try_stopped_by_the_cap_counts_the_cap_as_its_turns() {
+    // Seed 3 needs four turns.
     let stage = stage("quick");
-    let tries = play_tries(&stage, &baseline(GameMode::Classic, &stage), 1..2, 2).unwrap();
+    let tries = play_tries(&stage, &baseline(GameMode::Classic, &stage), 3..4, 2).unwrap();
     assert_eq!(tries[0].outcome, None);
     assert_eq!(tries[0].turns, 3);
     assert_eq!(tries[0].measures["turns"], 2);

@@ -18,10 +18,6 @@ use trpg_ui::input::RIGHT_HANDED;
 use trpg_ui::screens::battle::mode::{MenuEntry, Mode, list_entry};
 use trpg_ui::screens::battle::rewind::RewindScreen;
 
-fn p(x: i32, y: i32) -> Pos {
-    Pos::new(x, y)
-}
-
 /// The basic-controls lessons (`Full` only).
 const BASICS: [&str; 7] = [
     "cursor",
@@ -37,7 +33,6 @@ const BASICS: [&str; 7] = [
 const LEAD: Pos = Pos::new(4, 12);
 /// The `sergeant`, a Rider: the one who can reach an enemy on turn 1.
 const SERGEANT: Pos = Pos::new(6, 11);
-const HERETIC: Pos = Pos::new(4, 13);
 /// The Brigand on the road, the nearest enemy.
 const BRIGAND: Pos = Pos::new(10, 10);
 
@@ -350,7 +345,7 @@ fn the_rewind_lesson_opens_on_turn_two_and_spends_no_charge() {
     }
     let mut h = chapter_1(
         TutorialLevel::Short,
-        &["keys", "threat_arrows", "combat_arts", "terrain_magic"],
+        &["keys", "threat_arrows", "combat_arts"],
     );
     end_turn(&mut h);
     to_turn(&mut h, 2);
@@ -507,7 +502,6 @@ fn the_arts_lesson_doesnt_open_after_the_only_unit_with_arts_attacks() {
             "weapon_swap",
             "ending_turn",
             "threat_arrows",
-            "terrain_magic",
         ],
     );
     go(&mut h, SERGEANT);
@@ -549,7 +543,6 @@ fn the_attacking_lesson_is_put_away_when_nobody_left_can_reach_an_enemy() {
             "ending_turn",
             "threat_arrows",
             "combat_arts",
-            "terrain_magic",
         ],
     );
     go(&mut h, SERGEANT);
@@ -565,29 +558,6 @@ fn the_attacking_lesson_is_put_away_when_nobody_left_can_reach_an_enemy() {
     assert!(!end_turn_refused(&mut h));
 }
 
-/// Lesson 10, `Short`: Chapter 1 can show it on turn 1. The Heretic
-/// beside the western forest opens her spells; aiming one at the forest
-/// does it.
-#[test]
-fn the_terrain_magic_lesson_opens_with_a_spell_for_a_tile_and_closes_when_one_is_aimed() {
-    if skip_without_the_game() {
-        return;
-    }
-    let mut h = chapter_1(TutorialLevel::Short, &["keys", "threat_arrows"]);
-    go(&mut h, HERETIC);
-    h.keys("f");
-    go(&mut h, p(3, 10));
-    h.keys("f").wait(1.5);
-    pick(&mut h, MenuEntry::Magic);
-    assert_eq!(shown(&h), Some("terrain_magic"));
-    assert!(matches!(
-        battle(&h).mode(),
-        Mode::List { menu, .. } if list_entry(menu) == MenuEntry::Magic
-    ));
-    h.keys("f").wait(0.1);
-    assert!(done(&h).contains(&"terrain_magic".to_owned()));
-}
-
 /// At `Short` none of the basic controls opens through turn 1 (selecting,
 /// moving, an enemy in reach, everyone done) and the turn ends; at `None`
 /// no lesson opens at all, into turn 2.
@@ -598,7 +568,7 @@ fn short_shows_no_basic_controls_and_none_shows_nothing() {
     }
     for level in [TutorialLevel::Short, TutorialLevel::None] {
         // The lessons that need the right moment have their own tests.
-        let mut h = chapter_1(level, &["threat_arrows", "combat_arts", "terrain_magic"]);
+        let mut h = chapter_1(level, &["threat_arrows", "combat_arts"]);
         let mut seen = Vec::new();
         let look = |h: &Harness, seen: &mut Vec<String>| seen.extend(shown(h).map(str::to_owned));
         look(&h, &mut seen);
@@ -743,19 +713,6 @@ fn end_box(h: &Harness) -> bool {
     battle(h).lessons_end_shown(h.game().ctx())
 }
 
-/// Backs out to the map from a unit's list or forecast, and has it wait.
-fn back_and_wait(h: &mut Harness) {
-    for _ in 0..4 {
-        if menu_entry(h).is_some() {
-            pick(h, MenuEntry::Wait);
-            h.wait(0.5);
-            return;
-        }
-        h.keys("d").wait(0.1);
-    }
-    panic!("no action menu: {:?}", battle(h).mode());
-}
-
 /// Every lesson `Short` shows, played on Chapter 1 from turn 1, the last
 /// (Rewind) on turn 2.
 fn finish_short(h: &mut Harness) {
@@ -771,14 +728,6 @@ fn finish_short(h: &mut Harness) {
     // The focused art, at the Brigand (0490).
     h.keys("f").wait(1.0);
     h.keys("f").hold("f", 4.0);
-    go(h, HERETIC);
-    h.keys("f");
-    go(h, p(3, 10));
-    h.keys("f").wait(1.5);
-    pick(h, MenuEntry::Magic);
-    assert_eq!(shown(h), Some("terrain_magic"));
-    h.keys("f").wait(0.1);
-    back_and_wait(h);
     assert!(!end_box(h), "Rewind is left");
     wait_all(h);
     h.wait(0.5);
@@ -857,21 +806,16 @@ fn the_box_comes_after_the_last_lesson_and_keep_going_closes_it() {
     assert_ne!(h.cursor_tile(), at, "the map is the player's again");
 }
 
-/// `Short` on Chapter 1 as [`finish_short`] plays it, but Rue never opens
-/// her spells by a forest: on turn 2 Rewind closes with Spells that change
-/// tiles left, and no box comes; then on to turn 3's player phase.
-fn short_to_turn_3_without_tile_spells(h: &mut Harness) {
+/// `Short` on Chapter 1 as [`finish_short`] plays it, but the Sergeant
+/// never opens a menu with an art he can use: on turn 2 Rewind closes with
+/// Combat Arts left, and no box comes; then on to turn 3's player phase.
+fn short_to_turn_3_without_an_art(h: &mut Harness) {
     assert_eq!(shown(h), Some("keys"));
     h.keys("Right Left v");
     visit_options(h);
     go(h, SERGEANT);
     assert_eq!(shown(h), Some("threat_arrows"));
     h.keys("f Left Left Down d").wait(0.1);
-    sergeant_menu_on_brigand(h);
-    assert_eq!(shown(h), Some("combat_arts"));
-    pick(h, MenuEntry::Arts);
-    h.keys("f").wait(1.0);
-    h.keys("f").hold("f", 4.0);
     wait_all(h);
     h.wait(0.5);
     end_turn(h);
@@ -880,21 +824,21 @@ fn short_to_turn_3_without_tile_spells(h: &mut Harness) {
     h.keys("r d");
     nudge(h);
     h.wait(0.1);
-    assert!(!done(h).contains(&"terrain_magic".to_owned()));
-    assert!(!end_box(h), "turn 2, Spells that change tiles left");
+    assert!(!done(h).contains(&"combat_arts".to_owned()));
+    assert!(!end_box(h), "turn 2, Combat Arts left");
     end_turn(h);
     to_turn(h, 3);
 }
 
-/// Acceptance (0485), `Short`: with Spells that change tiles never done, the
-/// box comes at the first idle moment of turn 3, and answers as ever.
+/// Acceptance (0485), `Short`: with Combat Arts never done, the box comes at
+/// the first idle moment of turn 3, and answers as ever.
 #[test]
 fn the_box_comes_on_turn_3_whatever_lessons_are_left() {
     if skip_without_the_game() {
         return;
     }
     let mut h = chapter_1(TutorialLevel::Short, &[]);
-    short_to_turn_3_without_tile_spells(&mut h);
+    short_to_turn_3_without_an_art(&mut h);
     assert_eq!(shown(&h), None);
     assert!(end_box(&h), "{}", h.snapshot());
     h.keys("f");
@@ -904,16 +848,16 @@ fn the_box_comes_on_turn_3_whatever_lessons_are_left() {
 }
 
 /// Acceptance (0485): the demo edition, which holds only Chapter 1, asks
-/// the same on turn 3 of a `Short` run that casts no tile spell.
+/// the same on turn 3 of a `Short` run that never opens an art.
 #[test]
-fn in_the_demo_the_box_comes_on_turn_3_without_a_tile_spell() {
+fn in_the_demo_the_box_comes_on_turn_3_without_an_art() {
     if skip_without_the_game() {
         return;
     }
     trpg_content::bundle::reading(crate::demo::demo(), || {
         let mut h = chapter_1(TutorialLevel::Short, &[]);
         assert!(h.game().ctx().game.demo);
-        short_to_turn_3_without_tile_spells(&mut h);
+        short_to_turn_3_without_an_art(&mut h);
         assert!(end_box(&h), "{}", h.snapshot());
     });
 }
@@ -964,12 +908,7 @@ fn at_full_the_box_waits_for_the_basic_controls_too() {
     }
     let mut h = chapter_1(
         TutorialLevel::Full,
-        &[
-            "weapon_swap",
-            "threat_arrows",
-            "combat_arts",
-            "terrain_magic",
-        ],
+        &["weapon_swap", "threat_arrows", "combat_arts"],
     );
     openers(&mut h);
     assert_eq!(shown(&h), Some("moving"));
@@ -1025,12 +964,7 @@ fn turn_one_at_full_goes_in_nicks_order() {
     assert_eq!(shown(&h), Some("cursor"));
     let mut h = chapter_1(
         TutorialLevel::Full,
-        &[
-            "weapon_swap",
-            "threat_arrows",
-            "combat_arts",
-            "terrain_magic",
-        ],
+        &["weapon_swap", "threat_arrows", "combat_arts"],
     );
     openers(&mut h);
     assert_eq!(shown(&h), Some("moving"));
@@ -1087,7 +1021,6 @@ fn the_ending_turn_lesson_never_opens_after_turn_one() {
             "rewind",
             "threat_arrows",
             "combat_arts",
-            "terrain_magic",
         ],
     );
     assert_eq!(shown(&h), None);

@@ -138,7 +138,6 @@
         "fire_bg": (fg: White),
         "ash": (fg: Black),
         "ash_bg": (fg: White),
-        "ice": (fg: Black),
         "ice_bg": (fg: White),
     },
     // What must read apart on the Playdate's map (docs/design/playdate.md):

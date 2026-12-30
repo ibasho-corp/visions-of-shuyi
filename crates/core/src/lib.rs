@@ -22,12 +22,11 @@ pub mod campaign;
 pub mod class;
 pub mod combat;
 pub mod delve;
-pub mod element;
 pub mod history;
 pub mod item;
+pub mod keg;
 pub mod lead;
 pub mod legal;
-pub mod magic;
 pub mod map;
 pub mod mount;
 pub mod movement;
@@ -54,11 +53,10 @@ pub use shuyi_core::rng;
 pub use ai::{AiBehavior, AiWeights, next_command};
 pub use art::{ArtArea, ArtDef, ArtEffect, ArtId, ArtNote, ArtStatus, ArtTable, Debuff, OnKill};
 pub use battle::{
-    ActionKind, Amount, AttackPreview, BattleNote, BattleSetup, BattleState, Burning, CastTarget,
-    Command, CommandError, Destination, Event, GameMode, HouseState, Leftovers, Objective, Outcome,
-    PendingMove, Phase, PlannedMove, ReactionPreview, Reinforcement, SellFrom, ShopTxn, StatCard,
-    StrikePreview, TileAfter, TileReactionPreview, TileRect, Trigger, TriggerWhen, Turn,
-    UnitAction, Village, VillageGoal, Who,
+    ActionKind, Amount, AttackPreview, BattleNote, BattleSetup, BattleState, CastTarget, Command,
+    CommandError, Destination, Event, GameMode, HouseState, Leftovers, Objective, Outcome,
+    PendingMove, Phase, PlannedMove, Reinforcement, SellFrom, ShopTxn, StatCard, StrikePreview,
+    TileRect, Trigger, TriggerWhen, Turn, UnitAction, Village, VillageGoal, Who,
 };
 pub use battle::{Compass, HINT_REACH, Hint, Nearness, SIGHT_RADIUS, in_sight};
 pub use camp::CampEvent;
@@ -71,19 +69,14 @@ pub use class::{
     WeaponProficiency,
 };
 pub use combat::{
-    CombatHp, CombatMods, CombatOutcome, CombatRules, CombatantInput, DamageType, Forecast,
-    MitigationStat, OneSided, PlannedStrike, PowerStat, Reactions, Side, SideForecast, Strike,
-    StrikePlan, StrikeReaction, WeaponStats, WeaponTrait, forecast, if_all_hit, resolve, roll_hit,
+    CombatMods, CombatOutcome, CombatRules, CombatantInput, DamageType, Forecast, MitigationStat,
+    OneSided, PlannedStrike, PowerStat, Reactions, Side, SideForecast, Strike, StrikePlan,
+    StrikeReaction, WeaponStats, WeaponTrait, forecast, if_all_hit, resolve, roll_hit,
     strike_order,
 };
 pub use delve::{
     Carried, DelveDef, DelveError, DelveEvent, DelveState, DelveTiles, FloorPlan, Haul,
     PlannedEnemy, RetryPoint, plan_floor,
-};
-pub use element::{
-    BurningRule, ElementRules, HitBoost, KegRules, LeadSwitch, Mark, MarkEffect, MarkRules, On,
-    PairReaction, ReactionEffect, ReactionId, StateDef, StateId, TerrainState, TileState,
-    TileStates,
 };
 pub use geom::{Dir, Grid, GridSizeError, Pos};
 pub use history::{BattleHistory, Replayed, RewindError};
@@ -92,10 +85,10 @@ pub use item::{
     ItemId, ItemTable, Loadout, LoadoutDef, LoadoutError, SealDef, SealKind, SpecialWeapon, Stock,
     WEAPON_SLOTS, WeaponDef, WeaponInstance, WeaponPassive, WeaponRules,
 };
+pub use keg::{Keg, KegRules};
 pub use lead::{LEAD_ID, LeadGender, LeadProfile, Pronouns};
 pub use legal::legal_commands;
-pub use magic::{Affinity, Element};
-pub use map::{BattleMap, Keg, TileFeature};
+pub use map::{BattleMap, TileFeature};
 pub use movement::{
     AttackRange, MoveError, PathError, Reach, ThreatAreas, ThreatPlanner, TileSet, area_tiles,
     attack_tiles, danger_zone, path_cost, reachable, threat_area, threat_tiles, threats_at,
@@ -116,10 +109,7 @@ pub use skill::{
     PassiveEffect, SkillContext, SkillCost, SkillDef, SkillId, SkillKind, SkillTable, SkillUses,
     Stance, StanceReaction, TimedEffect, TimedMods, WeaponReq, check_cost, pay_cost,
 };
-pub use spell::{
-    EffectDuration, SpellChanges, SpellDef, SpellId, SpellKind, SpellState, SpellTable,
-    TerrainEffect,
-};
+pub use spell::{SpellChanges, SpellDef, SpellId, SpellKind, SpellState, SpellTable};
 pub use stats::{GrowthValue, Growths, StatKind, StatValue, Stats};
 pub use support::{
     ByRank, PairDef, PointValues, SupportBonus, SupportBook, SupportError, SupportPair,

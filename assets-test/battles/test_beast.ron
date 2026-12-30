@@ -1,6 +1,6 @@
 // TEST FILE: a beast, the third army (ticket 1095): the test army on the
-// left, three brigands on the right and, between them at (9, 2), a frost
-// elemental of the Beast faction, hostile to both sides as they are to it.
+// left, three brigands on the right and, between them at (9, 2), a raider
+// of the Beast faction, hostile to both sides as they are to it.
 // A turn runs Player, Enemy, Beast, Other. The rout counts only the
 // brigands (Claude's starting rule): the beast needn't fall. The bots play
 // it (`cargo xtask playtest test_beast`).
@@ -16,7 +16,7 @@
         (template: "test_brigand", pos: (12, 3)),
         (template: "test_brigand", pos: (13, 4)),
         (template: "test_brigand", pos: (12, 2)),
-        (template: "test_frost_elemental", level: Some(5), pos: (9, 2), faction: Beast),
+        (template: "test_raider", level: Some(5), pos: (9, 2), faction: Beast),
     ],
     objective: Rout(),
     difficulty: Normal,

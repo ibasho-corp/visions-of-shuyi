@@ -228,7 +228,6 @@ fn exp_is_clamped_to_2_and_100() {
 #[test]
 fn other_awards() {
     assert_eq!(exp_for_heal(), 24);
-    assert_eq!(exp_for_tile_cast(), 24);
     assert_eq!(exp_for_active_skill(), 20);
     assert_eq!(cp_for_combat(false), 2);
     assert_eq!(cp_for_combat(true), 4);
@@ -811,7 +810,7 @@ proptest! {
         let high = (low + up).min(99);
         let award = |level| paced_exp(&t, level, exp_for_combat(level, target, result, boss));
         prop_assert!(award(high) <= award(low));
-        for fixed in [exp_for_heal(), exp_for_tile_cast(), exp_for_active_skill()] {
+        for fixed in [exp_for_heal(), exp_for_active_skill()] {
             prop_assert!(paced_exp(&t, high, fixed) <= paced_exp(&t, low, fixed));
         }
     }
@@ -986,11 +985,9 @@ fn spell_table() -> crate::spell::SpellTable {
         id: SpellId::new(id),
         name: id.into(),
         kind: crate::spell::SpellKind::Heal { heal_power: 1 },
-        element: crate::magic::Element::None,
         min_range: 1,
         max_range: 1,
         uses,
-        terrain_effect: None,
         no_counter: false,
     };
     let all = [spell("spark", 5), spell("frost", 10)];

@@ -1,9 +1,10 @@
 //! What the combat stage shows through a fight: read from the view
 //! (ADR-0054), never from cells.
 
+use trpg_content::SpellLook;
 use trpg_core::{
-    CharacterId, ClassId, CombatOutcome, Element, Event, Forecast, LeadGender, Pos, StatValue,
-    Unit, UnitId, WeaponKind,
+    CharacterId, ClassId, CombatOutcome, Event, Forecast, LeadGender, Pos, StatValue, Unit, UnitId,
+    WeaponKind,
 };
 
 use super::view::Place;
@@ -24,7 +25,6 @@ fn strike(by: Side, hit: bool, crit: bool, damage: StatValue, after: StatValue) 
         hit,
         crit,
         damage,
-        healed: false,
         reaction: None,
         target_hp_after: after,
     }
@@ -40,7 +40,6 @@ fn side_numbers(damage: StatValue, hit: u8, crit: u8) -> SideForecast {
         cascade: 0,
         effective: false,
         broken: false,
-        affinity: None,
     }
 }
 
@@ -135,7 +134,6 @@ fn before_the_first_strike_both_stand_still_with_their_numbers() {
         a.numbers,
         Some(Numbers {
             damage: 8,
-            heals: false,
             hit: 96,
             crit: 3
         })
@@ -144,7 +142,6 @@ fn before_the_first_strike_both_stand_still_with_their_numbers() {
         d.numbers,
         Some(Numbers {
             damage: 9,
-            heals: false,
             hit: 65,
             crit: 0
         })
@@ -375,36 +372,12 @@ fn fighters_two_tiles_apart_dont_fight_hand_to_hand() {
 }
 
 #[test]
-fn an_absorbed_strike_heals_and_moves_nobody() {
-    let before = units();
-    let healed = Strike {
-        healed: true,
-        ..strike(Side::Attacker, true, false, 4, 14)
-    };
-    let mut events = fight((LORD, Pos::new(7, 2)), BRIGAND, vec![healed], false);
-    if let Event::CombatResolved { forecast, .. } = &mut events[1] {
-        forecast.attacker.affinity = Some(Affinity::Absorb);
-    }
-    let pb = Playback::new(Words::ENGLISH, &events, &before, &[], T).unwrap();
-    let v = at(&pb, 0.65);
-    assert_eq!(v.fighters[0].numbers.map(|n| n.heals), Some(true));
-    assert_eq!(v.fighters[1].pose, Pose::default());
-    assert!(!v.veil);
-    assert_eq!(v.result, Some((1, "HEAL +4".to_owned())));
-}
-
-#[test]
 fn every_kind_of_strike_is_its_own_blow() {
-    let s = |hit, crit, healed| Strike {
-        healed,
-        ..strike(Side::Attacker, hit, crit, 1, 1)
-    };
-    assert_eq!(blow(&s(false, false, false)), Blow::Miss);
-    assert_eq!(blow(&s(false, true, true)), Blow::Miss);
-    assert_eq!(blow(&s(true, false, false)), Blow::Hit);
-    assert_eq!(blow(&s(true, true, false)), Blow::Critical);
-    assert_eq!(blow(&s(true, false, true)), Blow::Heal);
-    assert_eq!(blow(&s(true, true, true)), Blow::Heal);
+    let s = |hit, crit| strike(Side::Attacker, hit, crit, 1, 1);
+    assert_eq!(blow(&s(false, false)), Blow::Miss);
+    assert_eq!(blow(&s(false, true)), Blow::Miss);
+    assert_eq!(blow(&s(true, false)), Blow::Hit);
+    assert_eq!(blow(&s(true, true)), Blow::Critical);
 }
 
 #[test]
@@ -562,23 +535,17 @@ fn a_bows_arrow_flies_to_its_target_then_a_star_pops() {
 }
 
 #[test]
-fn a_spell_throws_its_element_and_an_absorbed_strike_heals_too() {
+fn a_spell_throws_the_burst_of_its_look() {
     let before = units();
-    let healed = Strike {
-        healed: true,
-        ..strike(Side::Attacker, true, false, 4, 14)
-    };
-    let events = fight((LORD, Pos::new(7, 2)), BRIGAND, vec![healed], false);
+    let hit = vec![strike(Side::Attacker, true, false, 4, 14)];
+    let events = fight((LORD, Pos::new(7, 2)), BRIGAND, hit, false);
     let pb = Playback::new(Words::ENGLISH, &events, &before, &[], T).unwrap();
-    let fire = armed(pb.clone(), Attack::Spell(Element::Fire), SWORD);
-    assert_eq!(
-        thrown(&at(&fire, 0.65)),
-        [("fire", 1, Place::Edge), ("heal", 1, Place::Feet)]
-    );
-    let water = armed(pb.clone(), Attack::Spell(Element::Water), SWORD);
-    assert_eq!(thrown(&at(&water, 0.65))[0].0, "arcane");
-    // Not knowing what it struck with: only the heal.
-    assert_eq!(thrown(&at(&pb, 0.65)), [("heal", 1, Place::Feet)]);
+    let fire = armed(pb.clone(), Attack::Spell(SpellLook::Fire), SWORD);
+    assert_eq!(thrown(&at(&fire, 0.65)), [("fire", 1, Place::Edge)]);
+    let arcane = armed(pb.clone(), Attack::Spell(SpellLook::Arcane), SWORD);
+    assert_eq!(thrown(&at(&arcane, 0.65))[0].0, "arcane");
+    // Not knowing what it struck with: nothing.
+    assert_eq!(thrown(&at(&pb, 0.65)), []);
 }
 
 #[test]

@@ -14,7 +14,7 @@
 use insta::assert_snapshot;
 use trpg_ui::harness::Harness;
 use trpg_ui::input::RIGHT_HANDED;
-use trpg_ui::input::{Action, Device, PadBindings, PadKind};
+use trpg_ui::input::{Action, Button, Device, PadBindings, PadKind};
 use trpg_ui::screen::KEYBINDINGS_KEY;
 use trpg_ui::screens::key_bindings::{KeyBindingsScreen, KeyBindingsView, SlotView};
 use trpg_ui::{MemoryStorage, Storage};
@@ -211,6 +211,26 @@ fn a_version_1_config_keeps_its_keys_and_gets_the_default_buttons() {
     let info = ctx.keymap.primary(Action::Info).map(|c| c.to_string());
     assert_eq!(info.as_deref(), Some("g"));
     // The default buttons work.
+    h.pad("South");
+    assert_eq!(h.screens(), ["title", "game_flow", "mode_select"]);
+}
+
+/// A config that still binds an action the game no longer has (ticket
+/// 1769) keeps every other key and button, and the action's go free.
+#[test]
+fn a_config_with_an_action_the_game_no_longer_has_keeps_the_rest() {
+    let old = "PlayerKeys(version: 2, layouts: {\"RightHanded\": {\"Info\": [Some(\"g\")], \
+               \"GoneAction\": [Some(\"2\")]}}, pad: Some({\"Info\": [Some(\"Select\")], \
+               \"GoneAction\": [Some(\"RightTrigger+West\")]}))";
+    let mut storage = MemoryStorage::new();
+    storage.write("layout", "RightHanded").ok();
+    storage.write(KEYBINDINGS_KEY, old).ok();
+    let mut h = Harness::with_storage(Box::new(storage));
+    assert_eq!(slots(&h, Action::Info), ["Select", "-", "-"]);
+    let keymap = &h.game().ctx().keymap;
+    let info = keymap.primary(Action::Info).map(|c| c.to_string());
+    assert_eq!(info.as_deref(), Some("g"));
+    assert_eq!(keymap.chords_with(Button::RightTrigger), []);
     h.pad("South");
     assert_eq!(h.screens(), ["title", "game_flow", "mode_select"]);
 }

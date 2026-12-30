@@ -144,7 +144,6 @@ fn the_lessons_conditions_load_and_say_which_need_a_unit() {
         ("ActionMenuOpened", DoneWhen::ActionMenuOpened, true),
         ("ArtsOpened", DoneWhen::ArtsOpened, true),
         ("ArtAttacked", DoneWhen::ArtAttacked, true),
-        ("TileAimed", DoneWhen::TileAimed, true),
         ("ThreatPointed", DoneWhen::ThreatPointed, true),
         ("SafePointed", DoneWhen::SafePointed, true),
         ("RewindClosed", DoneWhen::RewindClosed, false),
@@ -188,7 +187,7 @@ fn the_lessons_conditions_load_and_say_which_need_a_unit() {
 /// different here at Short, each with the trigger it starts at. A test of
 /// the content (ADR-0118).
 #[test]
-fn the_story_has_the_twelve_lessons_of_the_design() {
+fn the_story_has_the_eleven_lessons_of_the_design() {
     use LessonLevel::{Full, Short};
     use TipTrigger as T;
     if bundle::skip_without_the_game() {
@@ -214,7 +213,6 @@ fn the_story_has_the_twelve_lessons_of_the_design() {
             ("rewind", Short, T::SecondTurn),
             ("threat_arrows", Short, T::ThreatArrowsShown),
             ("combat_arts", Short, T::ArtsAvailable),
-            ("terrain_magic", Short, T::TileSpellAvailable),
         ]
     );
     // Only ending the turn's lesson lets the turn end.

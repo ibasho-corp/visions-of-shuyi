@@ -167,10 +167,7 @@ fn the_test_files_add_to_the_story_and_change_none_of_it() {
         .filter(|id| !shipped.characters.generics.contains_key(*id))
         .map(String::as_str)
         .collect();
-    assert_eq!(
-        added,
-        ["test_brigand", "test_frost_elemental", "test_raider"]
-    );
+    assert_eq!(added, ["test_brigand", "test_raider"]);
     let added: Vec<&str> = characters
         .speakers
         .iter()

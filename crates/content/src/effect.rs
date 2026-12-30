@@ -35,13 +35,11 @@ use crate::tileset::ImageRect;
 pub mod bursts;
 pub mod clouds;
 pub mod critters;
-pub mod states;
 pub mod touches;
 
 pub use bursts::Bursts;
 pub use clouds::Clouds;
 pub use critters::Critters;
-pub use states::StatePictures;
 
 /// Directory of the effect files inside the asset bundle.
 pub const EFFECTS_DIR: &str = "effects";
@@ -55,8 +53,6 @@ pub struct Effects {
     pub battles: BTreeMap<String, Vec<String>>,
     /// What each strike throws on the combat stage (ticket 1333).
     pub bursts: Bursts,
-    /// The element states' pictures on the battle map (ticket 1535).
-    pub states: StatePictures,
     /// The creatures on the battle map, and those each battle names
     /// (ticket 1547).
     pub critters: Critters,
@@ -184,7 +180,6 @@ pub fn load(
         from_source(file.path, file.text, images)
     })?;
     let bursts = bursts::load(images);
-    let states = states::load(images);
     let critters = critters::load(images, critters);
     let mut errors = Vec::new();
     for (battle, ids) in battles {
@@ -208,10 +203,6 @@ pub fn load(
         errors.extend(e);
         Bursts::default()
     });
-    let states = states.unwrap_or_else(|e| {
-        errors.extend(e);
-        StatePictures::default()
-    });
     let critters = critters.unwrap_or_else(|e| {
         errors.extend(e);
         Critters::default()
@@ -223,7 +214,6 @@ pub fn load(
         effects,
         battles: battles.clone(),
         bursts,
-        states,
         critters,
     })
 }
@@ -290,17 +280,15 @@ pub fn from_source(
     })
 }
 
-/// Every effect of `effects`, every sheet of its bursts and states and every
-/// critter, named as a
-/// message shows it, with its [`Motion`]: what the stills check reads
-/// (ADR-0131).
+/// Every effect of `effects`, every sheet of its bursts and every critter,
+/// named as a message shows it, with its [`Motion`]: what the stills check
+/// reads (ADR-0131).
 pub fn moving_rows(effects: &Effects) -> Vec<(String, &Motion)> {
     let rows = effects.effects.iter();
     let mut rows: Vec<_> = rows
         .map(|(id, effect)| (format!("effect \"{id}\""), &effect.motion))
         .collect();
     rows.extend(bursts::moving_rows(&effects.bursts));
-    rows.extend(states::moving_rows(&effects.states));
     rows.extend(critters::moving_rows(&effects.critters));
     rows
 }

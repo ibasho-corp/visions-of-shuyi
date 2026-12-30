@@ -38,7 +38,6 @@ fn fighter(name: &str, faction: Faction, picture: Battler) -> FighterView {
         lit: false,
         numbers: Some(Numbers {
             damage: 8,
-            heals: false,
             hit: 96,
             crit: 3,
         }),
@@ -452,14 +451,12 @@ fn a_long_name_and_big_numbers_are_cut_to_the_plate() {
     view.fighters[0].hp = 100;
     view.fighters[0].numbers = Some(Numbers {
         damage: 12,
-        heals: false,
         hit: 100,
         crit: 10,
     });
     // Numbers of 22 cells with two spaces would touch the frame: one.
     view.fighters[1].numbers = Some(Numbers {
         damage: 12,
-        heals: false,
         hit: 96,
         crit: 3,
     });

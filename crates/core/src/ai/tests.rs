@@ -28,7 +28,7 @@ use crate::item::{
     BattlePack, ConsumableDef, ConsumableEffect, ItemDef, ItemId, ItemTable, Loadout, Stock,
     WeaponDef, WeaponInstance,
 };
-use crate::magic::Element;
+use crate::keg::KegRules;
 use crate::map::BattleMap;
 use crate::skill::{
     Area, Condition, EffectSource, PassiveEffect, SkillDef, SkillId, SkillKind, SkillTable,
@@ -55,7 +55,7 @@ fn terrain() -> TerrainTable {
         heal_percent: 0,
     };
     TerrainTable {
-        elements: crate::element::ElementRules::default(),
+        kegs: KegRules::default(),
         movement_types: vec!["foot".into()],
         terrains: vec![
             rules("Plain", Some(1), 0, 0),
@@ -177,7 +177,6 @@ fn spells() -> SpellTable {
             crit: 0,
             effective: vec![],
         },
-        element: Element::Fire,
         max_range: 2,
         uses: 5,
         ..testing::spell("fire")
@@ -422,7 +421,6 @@ fn skills() -> SkillTable {
 
 fn unit(id: u32, faction: Faction, pos: Pos) -> Unit {
     let u = Unit {
-        element: None,
         id: UnitId(id),
         character: None,
         name: format!("u{id}"),
@@ -451,7 +449,6 @@ fn unit(id: u32, faction: Faction, pos: Pos) -> Unit {
         spells: SpellState::default(),
         learned_skills: BTreeSet::new(),
         effects: Vec::new(),
-        mark: None,
         skill_uses: crate::skill::SkillUses::default(),
         defeat: crate::Defeat::Falls,
     };
@@ -782,12 +779,8 @@ fn scores_use_the_battles_own_forecast() {
         .unwrap();
         let dests: Vec<Pos> = reach.stoppable().iter().collect();
         let (score, _) = planner.best_attack(unit, &reach, &dests).0.unwrap();
-        let hp = |u: &Unit| CombatHp {
-            current: u.hp,
-            max: u.stats.hp,
-        };
         let target = state.unit(UnitId(1)).unwrap();
-        let odds = Odds::of(&preview.forecast, hp(unit), hp(target));
+        let odds = Odds::of(&preview.forecast, unit.hp, target.hp);
         assert_eq!(score, planner.score(&odds, false, 0));
     }
 }
@@ -1542,7 +1535,7 @@ fn cascades_odds_match_the_combat_it_fights() {
             .preview_attack(UnitId(2), p(1, 0), &action)
             .unwrap()
             .forecast;
-        let odds = Odds::of(&forecast, hp(20, 20), hp(target_hp, 20));
+        let odds = Odds::of(&forecast, 20, target_hp);
         assert_eq!(odds, whole(dealt, 0, kill), "at {target_hp} HP");
         let mut fought = state.clone();
         fought.apply(&act(2, p(1, 0), action)).unwrap();
@@ -1799,12 +1792,7 @@ fn side(damage: StatValue, followup: StatValue, hit: u8, strikes: u8) -> SideFor
         cascade: 0,
         effective: false,
         broken: false,
-        affinity: None,
     }
-}
-
-fn hp(current: StatValue, max: StatValue) -> CombatHp {
-    CombatHp { current, max }
 }
 
 /// `n` hundredths of a point, of an HP or of a chance of 1.
@@ -1833,13 +1821,13 @@ fn odds_of_sure_strikes() {
         reactions: crate::combat::Reactions::default(),
         after_first_hit: None,
     };
-    let o = Odds::of(&f, hp(10, 10), hp(10, 10));
+    let o = Odds::of(&f, 10, 10);
     assert_eq!(o, whole(4, 3, 0));
     // A kill stops the counter.
-    let o = Odds::of(&f, hp(10, 10), hp(4, 10));
+    let o = Odds::of(&f, 10, 4);
     assert_eq!(o, whole(4, 0, 1));
     // Damage past 0 HP doesn't count.
-    let o = Odds::of(&f, hp(10, 10), hp(2, 10));
+    let o = Odds::of(&f, 10, 2);
     assert_eq!(o, whole(2, 0, 1));
 }
 
@@ -1856,7 +1844,7 @@ fn odds_count_a_first_hit_debuff_from_the_hit_on() {
             defender: Some(side(2, 2, 100, 1)),
         }),
     };
-    let o = Odds::of(&f, hp(20, 20), hp(20, 20));
+    let o = Odds::of(&f, 20, 20);
     // Hit then sure: 10, half the time. Miss then 50%: 4 or 0.
     assert_eq!(o.dealt, hundredths(600), "{o:?}");
     assert_eq!(o.taken, hundredths(300), "{o:?}");
@@ -1871,7 +1859,7 @@ fn odds_of_chancy_strikes() {
         reactions: crate::combat::Reactions::default(),
         after_first_hit: None,
     };
-    let o = Odds::of(&f, hp(10, 10), hp(10, 10));
+    let o = Odds::of(&f, 10, 10);
     // Dealt: 0 (both miss), 5, 6, 11 → 10 max: (0 + 5 + 6 + 10) / 4.
     assert_eq!(o.dealt, hundredths(525), "{o:?}");
     assert_eq!(o.kill, hundredths(25), "{o:?}");
@@ -1883,7 +1871,7 @@ fn odds_of_chancy_strikes() {
         reactions: crate::combat::Reactions::default(),
         after_first_hit: None,
     };
-    assert_eq!(Odds::of(&f, hp(10, 10), hp(10, 10)), Odds::default());
+    assert_eq!(Odds::of(&f, 10, 10), Odds::default());
 }
 
 #[test]
@@ -1895,42 +1883,8 @@ fn odds_stop_when_the_attacker_falls() {
         reactions: crate::combat::Reactions::default(),
         after_first_hit: None,
     };
-    let o = Odds::of(&f, hp(3, 10), hp(10, 10));
+    let o = Odds::of(&f, 3, 10);
     assert_eq!(o, whole(2, 3, 0));
-}
-
-#[test]
-fn absorbed_strikes_heal() {
-    let absorb = SideForecast {
-        affinity: Some(Affinity::Absorb),
-        ..side(3, 3, 100, 2)
-    };
-    let f = Forecast {
-        attacker: absorb,
-        defender: None,
-        reactions: crate::combat::Reactions::default(),
-        after_first_hit: None,
-    };
-    // Healed up to max: nothing dealt.
-    // A healing hit still lands (a first-hit debuff would stick).
-    let landed = Odds {
-        debuffed: CERTAIN.into(),
-        ..Odds::default()
-    };
-    assert_eq!(Odds::of(&f, hp(10, 10), hp(8, 10)), landed);
-    // It heals 3, up to max, then a first-hit debuff turns the next strike
-    // into 7 of damage.
-    let f = Forecast {
-        attacker: absorb,
-        defender: None,
-        reactions: crate::combat::Reactions::default(),
-        after_first_hit: Some(crate::combat::AfterFirstHit {
-            attacker: side(3, 7, 100, 2),
-            defender: None,
-        }),
-    };
-    assert_eq!(Odds::of(&f, hp(10, 10), hp(8, 10)), whole(5, 0, 0));
-    assert_eq!(Odds::of(&f, hp(10, 10), hp(5, 10)), whole(4, 0, 0));
 }
 
 /// [`side`] with Cascade's bonus.
@@ -1952,7 +1906,7 @@ fn alone(attacker: SideForecast) -> Forecast {
 
 #[test]
 fn cascade_adds_to_each_hit_after_the_first() {
-    let big = hp(99, 99);
+    let big = 99;
     let o = Odds::of(&alone(cascade_side(5, 5, 100, 3)), big, big);
     assert_eq!(o, whole(5 + 8 + 11, 0, 0));
     // On top of the sword's follow-up damage.
@@ -1965,7 +1919,7 @@ fn cascade_adds_to_each_hit_after_the_first() {
 
 #[test]
 fn cascade_counts_hits_and_not_strikes() {
-    let big = hp(99, 99);
+    let big = 99;
     // Two strikes at 50%: 13, 5, 5 (the miss comes first: no bonus), 0.
     let o = Odds::of(&alone(cascade_side(5, 5, 50, 2)), big, big);
     assert_eq!(o.dealt, hundredths(575), "{o:?}");
@@ -1979,23 +1933,20 @@ fn cascade_counts_hits_and_not_strikes() {
 fn cascade_stops_with_the_combat() {
     // The target falls to the second hit's 8: the third strike never comes.
     let f = alone(cascade_side(5, 5, 100, 3));
-    assert_eq!(Odds::of(&f, hp(9, 9), hp(13, 20)), whole(13, 0, 1));
+    assert_eq!(Odds::of(&f, 9, 13), whole(13, 0, 1));
     // The attacker falls to the counter after its first hit.
     let f = Forecast {
         defender: Some(side(9, 9, 100, 1)),
         ..f
     };
-    assert_eq!(Odds::of(&f, hp(9, 9), hp(99, 99)), whole(5, 9, 0));
+    assert_eq!(Odds::of(&f, 9, 99), whole(5, 9, 0));
 }
 
 /// One side's numbers, hitting half the time and never critting.
 fn any_side(strikes: u8) -> impl Strategy<Value = SideForecast> {
-    (0..12, 0..12, 0..5, any::<bool>()).prop_map(move |(damage, followup, cascade, absorb)| {
-        SideForecast {
-            cascade,
-            affinity: absorb.then_some(Affinity::Absorb),
-            ..side(damage, followup, 50, strikes)
-        }
+    (0..12, 0..12, 0..5).prop_map(move |(damage, followup, cascade)| SideForecast {
+        cascade,
+        ..side(damage, followup, 50, strikes)
     })
 }
 
@@ -2029,10 +1980,9 @@ proptest! {
     #[test]
     fn odds_are_what_resolve_does_on_average(
         forecast in any_forecast(),
-        (a_hp, a_lost) in (1..40, 0..10),
-        (d_hp, d_lost) in (1..40, 0..10),
+        attacker in 1..40,
+        defender in 1..40,
     ) {
-        let (attacker, defender) = (hp(a_hp, a_hp + a_lost), hp(d_hp, d_hp + d_lost));
         let strikes = strike_order(&forecast).len();
         let rules = items().combat_rules();
         let mut expected = Odds::default();
@@ -2051,8 +2001,8 @@ proptest! {
                 &mut crate::rng::ScriptedRng::new(rolls),
             );
             let share = Score::from(CERTAIN >> strikes);
-            expected.dealt += share * Score::from((d_hp - outcome.defender_hp).max(0));
-            expected.taken += share * Score::from((a_hp - outcome.attacker_hp).max(0));
+            expected.dealt += share * Score::from((defender - outcome.defender_hp).max(0));
+            expected.taken += share * Score::from((attacker - outcome.attacker_hp).max(0));
             if outcome.defender_hp <= 0 {
                 expected.kill += share;
             } else if outcome.strikes.iter().any(|s| s.by == Side::Attacker && s.hit) {
@@ -2115,7 +2065,7 @@ fn the_longest_combat_counts_its_chances_exactly() {
     // attacker lands strike 1, 3, 5 or 7 after all before it missed, the
     // defender strike 2, 4, 6 or 8; each term is a whole number of units.
     let term = |misses: u32| 33 * 67_i128.pow(misses) * 100_i128.pow(7 - misses);
-    let o = Odds::of(&long_combat(4), hp(1, 1), hp(1, 1));
+    let o = Odds::of(&long_combat(4), 1, 1);
     let kill: Score = [0, 2, 4, 6].map(term).iter().sum();
     let fall: Score = [1, 3, 5, 7].map(term).iter().sum();
     assert_eq!(
@@ -2133,7 +2083,7 @@ fn the_longest_combat_counts_its_chances_exactly() {
 fn a_combat_past_the_exact_length_still_adds_up() {
     // 10 strikes, more than the rules give: its last chances round down, by
     // less than a unit a branch, and no branch is lost.
-    let o = Odds::of(&long_combat(5), hp(99, 99), hp(99, 99));
+    let o = Odds::of(&long_combat(5), 99, 99);
     assert!((o.dealt - hundredths(165)).abs() < 10_000, "{o:?}");
     assert!((o.taken - hundredths(165)).abs() < 10_000, "{o:?}");
     // With nothing to round, it stays exact.
@@ -2143,7 +2093,7 @@ fn a_combat_past_the_exact_length_still_adds_up() {
         reactions: crate::combat::Reactions::default(),
         after_first_hit: None,
     };
-    assert_eq!(Odds::of(&f, hp(99, 99), hp(99, 99)), whole(5, 5, 0));
+    assert_eq!(Odds::of(&f, 99, 99), whole(5, 5, 0));
 }
 
 #[test]
@@ -2165,7 +2115,7 @@ fn an_art_that_only_pays_for_itself_ties_with_the_plain_attack() {
             reactions: crate::combat::Reactions::default(),
             after_first_hit: None,
         };
-        planner.score(&Odds::of(&f, hp(20, 20), hp(20, 20)), false, 0)
+        planner.score(&Odds::of(&f, 20, 20), false, 0)
     };
     assert_eq!(at(70), points(70));
     assert_eq!(at(80) - points(5) * 2, at(70));

@@ -154,8 +154,7 @@ impl BattleMeasures {
                 .copied()
                 .unwrap_or(after + strike.damage);
             self.hp.insert(target, after);
-            // A miss takes nothing and an Absorb strike heals: neither
-            // lowers the HP, so neither counts.
+            // A miss takes nothing, so it doesn't count.
             self.hurt(state, by, target, before - after, last_hurt_by);
         }
     }
@@ -409,7 +408,6 @@ mod tests {
                 hit: damage > 0,
                 crit: false,
                 damage,
-                healed: false,
                 reaction: None,
                 target_hp_after,
             })

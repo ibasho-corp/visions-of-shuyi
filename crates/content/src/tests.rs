@@ -158,7 +158,7 @@ fn ok_characters() -> Result<CharacterTable, Vec<ContentError>> {
 }
 
 fn ok_spells() -> Result<SpellTable, Vec<ContentError>> {
-    spell::load(Some(&ok_terrain().unwrap_or_default().display))
+    spell::load()
 }
 
 fn ok_skills() -> Result<SkillTable, Vec<ContentError>> {
@@ -280,6 +280,7 @@ fn units_failing(bad: impl Fn(&str) -> bool) -> Loaded {
         battle_lights: pick(bad("B"), "B", Ok(BTreeMap::new())),
         characters: pick(bad("u"), "u", ok_characters()),
         spells: pick(bad("s"), "s", ok_spells()),
+        spell_looks: Ok(spell::load_looks()),
         skills: pick(bad("x"), "x", ok_skills()),
         arts: pick(bad("a"), "a", art::load()),
         images: pick(bad("j"), "j", crate::image::load()),

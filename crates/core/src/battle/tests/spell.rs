@@ -689,15 +689,14 @@ fn spell_error_messages() {
 
 // ---- Worked examples ------------------------------------------------------------------
 
-/// Example M1 of `magic.md`: Fire into a Frost Elemental (weak to fire),
-/// which counters with Frost; played through [`BattleState::apply`].
+/// Example M1 of `magic.md`: Fire into an enemy caster, who counters with
+/// Frost; played through [`BattleState::apply`].
 #[test]
 fn example_m1_through_apply() {
     let mut m = mage(2, Faction::Player, p(1, 2), &["fire"]);
     m.stats = Stats::from_growable([18, 1, 9, 6, 7, 2, 6], 3);
     m.hp = 18;
     let mut e = mage(4, Faction::Enemy, p(3, 2), &["frost"]);
-    e.class = ClassId("frost_elemental".into());
     e.stats = Stats::from_growable([30, 0, 8, 4, 5, 8, 4], 3);
     e.hp = 30;
     let mut s = start(setup(vec![lord(1, p(0, 0)), m, e]));
@@ -705,27 +704,19 @@ fn example_m1_through_apply() {
     let Some(Event::CombatResolved { forecast, .. }) = events.get(1) else {
         panic!("{events:?}");
     };
-    let side = |damage, hit, crit, effective| SideForecast {
+    let side = |damage, hit, crit| SideForecast {
         damage,
         followup_damage: damage,
         hit,
         crit,
         strikes: 1,
         cascade: 0,
-        effective,
+        effective: false,
         broken: false,
-        affinity: None,
     };
-    assert_eq!(
-        forecast.attacker,
-        SideForecast {
-            affinity: Some(Affinity::Weak),
-            ..side(20, 92, 2, true)
-        }
-    );
-    assert_eq!(forecast.defender, Some(side(6, 89, 1, false)));
-    // Afterwards: mage Fire 9/10, elemental Frost 9/10 (20 damage doesn't
-    // stop the elemental's counter).
+    assert_eq!(forecast.attacker, side(10, 92, 2));
+    assert_eq!(forecast.defender, Some(side(6, 89, 1)));
+    // Afterwards: mage Fire 9/10, enemy Frost 9/10.
     assert_eq!(uses(&s, 2, "fire"), 9);
     assert_eq!(uses(&s, 4, "frost"), 9);
     assert!(events.contains(&spell_used(2, "fire", 9)));

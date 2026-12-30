@@ -5,7 +5,7 @@
 //! with no face: a generic unit that isn't an enemy, or a build without
 //! the private portraits), Mov,
 //! tags, weapon ranks (each with its kind's trait, ticket 0489),
-//! affinities and supports under it; name, class, EXP, HP with a
+//! supports under it; name, class, EXP, HP with a
 //! bar, stats, timed effects and skills in the middle; weapons, armour,
 //! accessory and spells on the right. Lists stop where the box does.
 
@@ -163,14 +163,14 @@ pub fn paint(ctx: &Ctx, view: &InfoView, buf: &mut GlyphBuffer) {
         let row = Rect::new(frame.x, frame.y + frame.h / 2, frame.w, 1);
         pen.buf.print_centered(row, &view.portrait, dim);
     }
-    paint_left(ctx, &mut pen, view);
+    paint_left(&mut pen, view);
     paint_middle(ctx, &mut pen, view);
     paint_right(&mut pen, view);
 }
 
-/// Under the portrait: Mov and movement type, class tags, the unit's
-/// element, weapon ranks, and the class's affinities if it has any.
-fn paint_left(ctx: &Ctx, pen: &mut Pen<'_>, view: &InfoView) {
+/// Under the portrait: Mov and movement type, class tags, weapon ranks,
+/// and its supports if it has any.
+fn paint_left(pen: &mut Pen<'_>, view: &InfoView) {
     let mut y = PORTRAIT.y + PORTRAIT.h + 1;
     let label = format!("{} ", view.mov_name);
     let x = pen.text(LEFT_X, y, &label, UiColor::TextDim);
@@ -181,16 +181,6 @@ fn paint_left(ctx: &Ctx, pen: &mut Pen<'_>, view: &InfoView) {
     y += 1;
     if !view.tags.is_empty() {
         pen.text(LEFT_X, y, &view.tags.join(" "), UiColor::Text);
-    }
-    // Its innate element on the row under (1441), its mark after it (1537).
-    if let Some(element) = &view.element {
-        y += 1;
-        let label = format!("{} ", element.label);
-        let x = pen.text(LEFT_X, y, &label, UiColor::TextDim);
-        // check-text: not a data name (the view's own, already in the player's language)
-        let x = pen.text(x, y, &element.name, UiColor::Text) + 1;
-        let (ox, oy) = pen.origin;
-        super::paint_element_mark(ctx, pen.buf, (ox + x, oy + y), element.element);
     }
     y += 2;
     pen.text(LEFT_X, y, &view.ranks_title, UiColor::TextHighlight);
@@ -210,15 +200,6 @@ fn paint_left(ctx: &Ctx, pen: &mut Pen<'_>, view: &InfoView) {
             y += 1;
             let room = usize::try_from(LEFT_END - LEFT_X - 2).unwrap_or(0);
             pen.cut(LEFT_X + 2, y, trait_, room, UiColor::TextDim);
-        }
-    }
-    if !view.affinities.is_empty() {
-        y += 2;
-        pen.text(LEFT_X, y, &view.affinities_title, UiColor::TextHighlight);
-        for (element, affinity) in &view.affinities {
-            y += 1;
-            let x = pen.text(LEFT_X, y, element, UiColor::Text);
-            pen.text(x.max(LEFT_X + 10), y, affinity, UiColor::Text);
         }
     }
     if view.supports.is_empty() {

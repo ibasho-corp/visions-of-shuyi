@@ -2,8 +2,8 @@
 //! list with what each spell can be cast on from where the unit stands, and
 //! the cast target mode. One cursor steps through everything the chosen
 //! spell can target (Nick): an enemy shows the attack forecast (0404's
-//! [`Targeting`]), a hurt ally the heal's `HP 10 → 25`, an empty tile the
-//! terrain change (`Forest → Burning (1 round)`). A spell active is a line
+//! [`Targeting`]), a hurt ally the heal's `HP 10 → 25`; an attack spell also
+//! steps to the powder kegs it can light (1443). A spell active is a line
 //! of the list after its spell (`Fire + Overcast`, Nick, 0442), cast at
 //! enemies only. Every target is one the core accepts
 //! ([`BattleState::check`]), so the UI never decides what is legal
@@ -11,9 +11,8 @@
 
 use crate::prelude::*;
 use trpg_core::{
-    BattleState, CastTarget, Command, CostError, EffectDuration, Element, Equipped, Pos, SkillId,
-    SpellDef, SpellId, SpellKind, StatKind, StatValue, StateId, TerrainEffect, TerrainId,
-    TerrainTable, TileAfter, UnitAction, UnitId,
+    BattleState, CastTarget, Command, CostError, Equipped, Pos, SkillId, SpellDef, SpellId,
+    SpellKind, StatKind, StatValue, UnitAction, UnitId,
 };
 
 use super::art_list::{Fit, Technique, cost_label, effective_text, fit, reason_text};
@@ -37,9 +36,8 @@ pub struct SpellChoice {
     /// The spell active it is cast with (`Fire + Overcast`), if any.
     pub active: Option<SkillId>,
     /// What it can be cast on from the destination, in `(y, x)` order of
-    /// their tiles: enemies (an attack spell), hurt allies (a heal), empty
-    /// tiles (a terrain effect); with an active, enemies only. Empty: the
-    /// line is dimmed.
+    /// their tiles: enemies and powder kegs (an attack spell), hurt allies
+    /// (a heal); with an active, enemies only. Empty: the line is dimmed.
     pub targets: Vec<CastTarget>,
     /// Why the active's cost can't be paid (`1 uses left`), if it can't.
     pub blocked: Option<CostError>,
@@ -63,17 +61,16 @@ pub fn cast(spell: &SpellId, target: CastTarget) -> UnitAction {
     }
 }
 
-/// The tile `target` is on: a unit's, or the tile itself.
+/// The tile `target` is on: a unit's, or a keg's.
 pub fn target_pos(state: &BattleState, target: CastTarget) -> Option<Pos> {
     match target {
         CastTarget::Unit(id) => state.unit(id).map(|u| u.pos),
-        CastTarget::Tile(pos) => Some(pos),
+        CastTarget::Keg(pos) => Some(pos),
     }
 }
 
 /// What the unit of `attacks` could cast `spell` on from where they are
-/// made: the units and, for a spell with a terrain effect or an element
-/// that reacts with tiles, the tiles in its range that the core accepts
+/// made: the units and the powder kegs in its range that the core accepts
 /// (with a rider's change of mount after moving, 1455), in `(y, x)` order
 /// of their tiles.
 pub fn cast_targets(attacks: &AttackFrom<'_>, spell: &SpellDef) -> Vec<CastTarget> {
@@ -84,33 +81,13 @@ pub fn cast_targets(attacks: &AttackFrom<'_>, spell: &SpellDef) -> Vec<CastTarge
         .units()
         .iter()
         .map(|u| (u.pos, CastTarget::Unit(u.id)));
-    let on_tiles = spell.terrain_effect.is_some() || state.terrain().elements.reacts(spell.element);
-    let tiles = state
-        .map()
-        .tiles
-        .positions()
-        .filter(|_| on_tiles)
-        .map(|pos| (pos, CastTarget::Tile(pos)));
+    let kegs = state.kegs().iter().map(|k| (k.pos, CastTarget::Keg(k.pos)));
     let mut found: Vec<(Pos, CastTarget)> = units
-        .chain(tiles)
+        .chain(kegs)
         .filter(|&(pos, target)| near(pos) && legal(target))
         .collect();
     found.sort_by_key(|(p, _)| (p.y, p.x));
     found.into_iter().map(|(_, target)| target).collect()
-}
-
-/// Whether a tile cast of `effect` on `pos` changes its terrain as the
-/// effect says (a tile of its `from` terrain, empty, with no stored
-/// state), rather than reacting with it.
-pub(super) fn changes(state: &BattleState, effect: &TerrainEffect, pos: Pos) -> bool {
-    let empty = !state.units().iter().any(|u| u.pos == pos)
-        && !state.map().states.states.contains_key(&pos);
-    empty
-        && state
-            .map()
-            .tiles
-            .get(pos)
-            .is_some_and(|t| effect.from.contains(t))
 }
 
 /// The spell list's lines for `unit` at `dest`: the spells it has learned,
@@ -268,11 +245,10 @@ pub fn spell_label(
 }
 
 /// A plain spell line's description (ticket 0453), built from its data:
-/// what its line's numbers don't say. An attack: its element, crit,
-/// `×3 vs Mounted`, `no counter`, what its tile cast does (`Forest →
-/// Burning`), apart by `; `. A heal: how much it restores
-/// (`restores Mag+10 HP to an ally`).
-pub fn spell_effect_text(words: Words<'_>, terrain: &TerrainTable, def: &SpellDef) -> String {
+/// what its line's numbers don't say. An attack: its crit, `×3 vs
+/// Mounted`, `no counter`, apart by `; ` (empty with none of them). A
+/// heal: how much it restores (`restores Mag+10 HP to an ally`).
+pub fn spell_effect_text(words: Words<'_>, def: &SpellDef) -> String {
     let (crit, effective) = match &def.kind {
         SpellKind::Attack {
             crit, effective, ..
@@ -285,19 +261,7 @@ pub fn spell_effect_text(words: Words<'_>, terrain: &TerrainTable, def: &SpellDe
             );
         }
     };
-    let mut parts = vec![
-        words
-            .text(match def.element {
-                Element::Fire => "battle.spell.desc.fire",
-                Element::Ice => "battle.spell.desc.ice",
-                Element::Water => "battle.spell.desc.water",
-                Element::Lightning => "battle.spell.desc.lightning",
-                Element::Wind => "battle.spell.desc.wind",
-                Element::Oil => "battle.spell.desc.oil",
-                Element::None => "battle.spell.desc.no_element",
-            })
-            .to_owned(),
-    ];
+    let mut parts = Vec::new();
     if crit != 0 {
         parts.push(words.text_with("battle.spell.desc.crit", &[("n", &crit)]));
     }
@@ -308,15 +272,6 @@ pub fn spell_effect_text(words: Words<'_>, terrain: &TerrainTable, def: &SpellDe
     );
     if def.no_counter {
         parts.push(words.text("battle.art.note.no_counter").to_owned());
-    }
-    if let Some(effect) = &def.terrain_effect {
-        let name = |id| terrain.get(id).map_or("", |t| words.terrain(t));
-        let from: Vec<&str> = effect.from.iter().map(|&id| name(id)).collect();
-        let keys = [
-            ("from", &from.join("/") as &dyn ToArg),
-            ("to", &name(effect.to)),
-        ];
-        parts.push(words.text_with("battle.spell.desc.terrain", &keys));
     }
     parts.join("; ")
 }
@@ -361,13 +316,17 @@ pub fn spell_menu(
                 }
             };
             let note = match &c.active {
-                None => spell_effect_text(words, state.terrain(), def),
+                None => spell_effect_text(words, def),
                 Some(_) => c.technique().effect_text(state, words),
             };
             let item = MenuItem::new(label)
                 .with_value(Line::Spell(c.clone()))
-                .with_enabled(!c.targets.is_empty())
-                .with_note(note);
+                .with_enabled(!c.targets.is_empty());
+            let item = if note.is_empty() {
+                item
+            } else {
+                item.with_note(note)
+            };
             match (&c.blocked, &c.active) {
                 (Some(error), _) => item.with_suffix(
                     format!(" {}", reason_text(words, error)),
@@ -410,15 +369,12 @@ pub struct CastTargeting {
     /// line's spell active, if it has one); shown while the cursor is on
     /// one of them.
     attack: Option<Targeting>,
-    /// What a cast on the tile under the cursor would leave on the map's
-    /// tiles, its reactions too (1440); empty on a unit.
-    after: Vec<TileAfter>,
 }
 
 impl CastTargeting {
     /// Targeting for `chosen`, a line of `menu`, starting on a unit (0462):
     /// the one `sel`'s path was aimed at if the spell reaches it, else the
-    /// first unit in reading order, else the first tile. `None` if it has
+    /// first unit in reading order, else the first keg. `None` if it has
     /// no target.
     pub fn new(
         state: &BattleState,
@@ -443,7 +399,7 @@ impl CastTargeting {
             .iter()
             .filter_map(|t| match t {
                 CastTarget::Unit(id) => Some(*id),
-                CastTarget::Tile(_) => None,
+                CastTarget::Keg(_) => None,
             })
             .collect();
         // No forecast can be made of a heal: its units get the HP line.
@@ -452,31 +408,13 @@ impl CastTargeting {
         if let (Some(attack), CastTarget::Unit(id)) = (&mut attack, first) {
             attack.aim(id, state);
         }
-        let mut t = Self {
+        Some(Self {
             sel,
             menu,
             chosen,
             index: start,
             attack,
-            after: Vec::new(),
-        };
-        t.after = t.tiles_after(state);
-        Some(t)
-    }
-
-    /// What a cast on the tile under the cursor would leave on the map's
-    /// tiles (a dry run of the rules); none on a unit.
-    fn tiles_after(&self, state: &BattleState) -> Vec<TileAfter> {
-        match self.target() {
-            CastTarget::Tile(_) => state.preview_tiles(&self.command()),
-            CastTarget::Unit(_) => Vec::new(),
-        }
-    }
-
-    /// What a cast on the tile under the cursor would leave on each tile it
-    /// changes: its terrain and its element state (1440).
-    pub fn after(&self) -> &[TileAfter] {
-        &self.after
+        })
     }
 
     /// The line being cast.
@@ -505,7 +443,7 @@ impl CastTargeting {
     pub fn forecast(&self) -> Option<&Targeting> {
         match self.target() {
             CastTarget::Unit(_) => self.attack.as_ref(),
-            CastTarget::Tile(_) => None,
+            CastTarget::Keg(_) => None,
         }
     }
 
@@ -516,7 +454,6 @@ impl CastTargeting {
         if let (CastTarget::Unit(id), Some(attack)) = (self.target(), &mut self.attack) {
             attack.aim(id, state);
         }
-        self.after = self.tiles_after(state);
     }
 
     /// The command that casts the spell.
@@ -532,42 +469,8 @@ impl CastTargeting {
         }
     }
 
-    /// The tiles the spell's terrain effect would change, each with the
-    /// terrain it would become; the tile under the cursor shows what the
-    /// cast would really leave, reactions too ([`Self::after`]).
-    pub fn tile_changes(&self, state: &BattleState) -> Vec<(Pos, TerrainId)> {
-        let effect = state
-            .spells()
-            .get(self.spell())
-            .and_then(|def| def.terrain_effect.as_ref());
-        let Some(effect) = effect else {
-            return vec![];
-        };
-        self.targets()
-            .iter()
-            .filter_map(|t| match t {
-                CastTarget::Tile(pos) if changes(state, effect, *pos) => Some((*pos, effect.to)),
-                CastTarget::Tile(_) | CastTarget::Unit(_) => None,
-            })
-            .collect()
-    }
-
-    /// The preview line of a cast that changes tile `pos`'s element state
-    /// rather than its terrain by the spell's own effect (1440): `Wet
-    /// ground → Frozen ground`; `None` if it changes nothing there.
-    fn state_line(&self, state: &BattleState, words: Words<'_>, pos: Pos) -> Option<String> {
-        let after = self.after.iter().find(|a| a.pos == pos)?;
-        let stored = |s: &Option<StateId>| s.as_ref().and_then(|s| state_name(words, s));
-        let terrain = |id| state.terrain().get(id).map(|t| words.terrain(t).to_owned());
-        let now = state.map().states.states.get(&pos).map(|s| s.state.clone());
-        let from = stored(&now).or_else(|| terrain(*state.map().tiles.get(pos)?))?;
-        let to = stored(&after.state).or_else(|| terrain(after.terrain))?;
-        (from != to)
-            .then(|| words.text_with("battle.spell.tile_change", &[("from", &from), ("to", &to)]))
-    }
-
     /// The unit a healing spell is aimed at and the HP it would gain;
-    /// `None` aimed at a tile or with a spell that doesn't heal.
+    /// `None` aimed at a keg or with a spell that doesn't heal.
     pub fn heal(&self, state: &BattleState) -> Option<(UnitId, StatValue)> {
         let CastTarget::Unit(id) = self.target() else {
             return None;
@@ -577,77 +480,11 @@ impl CastTargeting {
         Some((id, gain))
     }
 
-    /// The preview line of a heal (`Heal on Rex: HP 10 → 25`) or a tile
-    /// cast (`Forest → Burning (1 round)`, `Sea → Ice`); none on an enemy,
-    /// which has the forecast.
+    /// The preview line of a heal (`Heal on Rex: HP 10 → 25`); none on an
+    /// enemy, which has the forecast, or on a keg.
     pub fn preview(&self, state: &BattleState, words: Words<'_>) -> Option<String> {
+        let (id, gain) = self.heal(state)?;
         let def = state.spells().get(self.spell())?;
-        match self.target() {
-            CastTarget::Unit(id) => {
-                let target = state.unit(id)?;
-                let (_, gain) = self.heal(state)?;
-                Some(heal_preview(words, words.spell(def), target, gain))
-            }
-            CastTarget::Tile(pos) => {
-                let Some(effect) = def
-                    .terrain_effect
-                    .as_ref()
-                    .filter(|e| changes(state, e, pos))
-                else {
-                    return self.state_line(state, words, pos);
-                };
-                let name = |id| state.terrain().get(id).map(|t| words.terrain(t));
-                let from = name(*state.map().tiles.get(pos)?)?;
-                let to = name(effect.to)?;
-                let change = format!("{from} → {to}");
-                Some(match effect.lasts {
-                    EffectDuration::Permanent => change,
-                    EffectDuration::UntilCastersNextPhase { .. } => {
-                        words.text_with("battle.spell.one_round", &[("change", &change)])
-                    }
-                })
-            }
-        }
-    }
-}
-
-/// The name of tile state `id` in a tile cast's preview line (`Wet
-/// ground`), if it is one of the six.
-fn state_name(words: Words<'_>, id: &StateId) -> Option<String> {
-    let key = match id.0.as_str() {
-        "wet" => "battle.state.wet_name",
-        "burning" => "battle.state.burning_name",
-        "frozen" => "battle.state.frozen_name",
-        "steam" => "battle.state.steam_name",
-        "charged" => "battle.state.charged_name",
-        "oily" => "battle.state.oily_name",
-        _ => return None,
-    };
-    Some(words.text(key).to_owned())
-}
-
-#[cfg(test)]
-mod state_name_tests {
-    use super::*;
-
-    #[test]
-    fn each_state_has_its_own_name_in_a_casts_preview_line() {
-        let ids = ["wet", "burning", "frozen", "steam", "charged", "oily"];
-        let names: Vec<String> = ids
-            .iter()
-            .map(|id| state_name(Words::ENGLISH, &StateId::new(id)).unwrap())
-            .collect();
-        assert_eq!(
-            names,
-            [
-                "Wet ground",
-                "Fire",
-                "Frozen ground",
-                "Steam",
-                "Charged water",
-                "Oily ground"
-            ]
-        );
-        assert_eq!(state_name(Words::ENGLISH, &StateId::new("mud")), None);
+        Some(heal_preview(words, words.spell(def), state.unit(id)?, gain))
     }
 }

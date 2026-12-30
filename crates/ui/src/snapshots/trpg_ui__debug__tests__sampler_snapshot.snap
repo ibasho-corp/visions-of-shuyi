@@ -15,24 +15,24 @@ expression: snap
   ╁ ╂ ╃ ╄ ╅ ╆ ╇ ╈ ╉ ╊ ╋ ═ ║ ╒ ╓ ╔ ╕ ╖ ╗ ╘ ╙ ╚ ╛ ╜ ╝ ╞ ╟ ╠ ╡ ╢ ╣ ╤ ╥ ╦ ╧ ╨ ╩ ╪ ╫ ╬ ╭ ╮ ╯ ╰ ╱ ╲ ╳ ╴                                                               
   ╵ ╶ ╷ ╸ ╹ ╺ ╻ ╼ ╽ ╾ ╿ ▀ ▁ ▂ ▃ ▄ ▅ ▆ ▇ █ ▉ ▊ ▋ ▌ ▍ ▎ ▏ ▐ ░ ▒ ▓ ▖ ▗ ▘ ▙ ▚ ▛ ▜ ▝ ▞ ▟ ■ □ ▬ ▮ ▲ △ ▶                                                               
   ► ▼ ◀ ◄ ◆ ◊ ○ ● ◘ ◙ ◯ ☖ ☗ ☺ ☻ ☼ ♀ ♂ ♔ ♕ ♠ ♣ ♥ ♦ ♪ ♫ ⛨ ⛩ ✕                                                                                                     
- Palette (61)                                                                                                                                                   
+ Palette (60)                                                                                                                                                   
  ██ ally            ██ ash             ██ ash_bg          ██ attack_range    ██ beast                                                                           
  ██ black           ██ cursor          ██ danger_zone     ██ effect          ██ effect_bonus                                                                    
  ██ effect_penalty  ██ enemy           ██ exit_area       ██ exp_bar         ██ fire                                                                            
  ██ fire_bg         ██ floor           ██ floor_bg        ██ forest          ██ forest_bg                                                                       
  ██ fort            ██ fort_bg         ██ grass           ██ grass_bg        ██ heal_range                                                                      
- ██ hp_high         ██ hp_low          ██ hp_mid          ██ ice             ██ ice_bg                                                                          
- ██ key             ██ key_bg          ██ key_edge        ██ mountain        ██ mountain_bg                                                                     
- ██ move_range      ██ neutral         ██ panel_bg        ██ panel_border    ██ panel_border_f                                                                  
- ██ path            ██ peak            ██ peak_bg         ██ player          ██ player_outline                                                                  
- ██ road            ██ road_bg         ██ sea             ██ seize_point     ██ stone                                                                           
- ██ stone_bg        ██ text            ██ text_dim        ██ text_highlight  ██ thicket                                                                         
- ██ thicket_bg      ██ water           ██ water_bg        ██ white           ██ wood                                                                            
- ██ wood_bg                                                                                                                                                     
+ ██ hp_high         ██ hp_low          ██ hp_mid          ██ ice_bg          ██ key                                                                             
+ ██ key_bg          ██ key_edge        ██ mountain        ██ mountain_bg     ██ move_range                                                                      
+ ██ neutral         ██ panel_bg        ██ panel_border    ██ panel_border_f  ██ path                                                                            
+ ██ peak            ██ peak_bg         ██ player          ██ player_outline  ██ road                                                                            
+ ██ road_bg         ██ sea             ██ seize_point     ██ stone           ██ stone_bg                                                                        
+ ██ text            ██ text_dim        ██ text_highlight  ██ thicket         ██ thicket_bg                                                                      
+ ██ water           ██ water_bg        ██ white           ██ wood            ██ wood_bg                                                                         
  The quick brown fox jumps over the lazy dog. 0123456789 ÀÉÎÕÜ àéîõü ß ¿¡ «» ← ↑ → ↓                                                                            
  ┌─ Unit ───────────────────────────────┐  ╔═ Ranges ═════════════════════════════════════════════╗                                                             
  │ Aldo vs Brigand                      │  ║     move        attack        heal        danger     ║                                                             
  │ HP ■■■■■■■■■■  ░▒▓█▀▄▌▐              │  ║ .. ♣♣ ≈≈ ^^ ▓▓  A· Bˇ C! D• []                       ║                                                             
+ │                                      │  ║                                                      ║                                                             
  │                                      │  ║                                                      ║                                                             
  │                                      │  ║                                                      ║                                                             
  │                                      │  ║                                                      ║                                                             
@@ -67,32 +67,32 @@ aiiadddddaaaaaaaaaaajjaddddddaaaaaaaaaakkadddddddddddaaaaalladdddddaaaaaaaaaamma
 annaddddddddddddddaaooadddddaaaaaaaaaaappadddddddddaaaaaaaqqadddddddaaaaaaaaarraddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 assadddddddaaaaaaaaattadddddaaaaaaaaaaauuaddddddddaaaaaaaavvaddddddaaaaaaaaaawwadddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 axxaddddaaaaaaaaaaaayyadddddddaaaaaaaaazzadddddaaaaaaaaaaaAAaddddddddaaaaaaaaBBaddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aCCadddddddaaaaaaaaaDDaddddddaaaaaaaaaaEEaddddddaaaaaaaaaaFFadddaaaaaaaaaaaaaGGaddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaadddaaaaaaaaaaaaaHHaddddddaaaaaaaaaaIIaddddddddaaaaaaaaJJaddddddddaaaaaaaaKKadddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aLLaddddddddddaaaaaaMMadddddddaaaaaaaaaNNaddddddddaaaaaaaaOOaddddddddddddaaaaPPaddddddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aQQaddddaaaaaaaaaaaaRRaddddaaaaaaaaaaaaSSadddddddaaaaaaaaaTTaddddddaaaaaaaaaaUUaddddddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aVVaddddaaaaaaaaaaaaWWadddddddaaaaaaaaaXXadddaaaaaaaaaaaaaYYadddddddddddaaaaaZZadddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a00addddddddaaaaaaaaaaaddddaaaaaaaaaaaaddaddddddddaaaaaaaabbaddddddddddddddaa11adddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a22addddddddddaaaaaa33adddddaaaaaaaaaaa44addddddddaaaaaaaa55adddddaaaaaaaaaaa66addddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a77adddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aCCadddddddaaaaaaaaaDDaddddddaaaaaaaaaaEEaddddddaaaaaaaaaaFFaddddddaaaaaaaaaaaaadddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aGGaddddddaaaaaaaaaaHHaddddddddaaaaaaaaIIaddddddddaaaaaaaaJJadddddddddddaaaaaKKaddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aLLadddddddaaaaaaaaaMMaddddddddaaaaaaaaNNaddddddddddddaaaaOOaddddddddddddddaaPPaddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aQQaddddaaaaaaaaaaaaRRadddddddaaaaaaaaaSSaddddddaaaaaaaaaaTTaddddddddddddddaaUUaddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aVVadddddddaaaaaaaaaWWadddaaaaaaaaaaaaaXXadddddddddddaaaaaYYadddddaaaaaaaaaaaZZaddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaddddaaaaaaaaaaaaddaddddddddaaaaaaaabbaddddddddddddddaa00adddddddaaaaaaaaa11addddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a22adddddaaaaaaaaaaa33addddddddaaaaaaaa44adddddaaaaaaaaaaa55addddaaaaaaaaaaaa66adddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8899999988888888888888888888888888888888aa一一99999999一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8丁丂丂丂丂丁七七丁丄丄丄丄丄丄丄丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁8aa一丁丅丅丅丅丅丅丅丅丅丅丅丅丁丆丆丆丆丆丆丆丆丆丆丆丆丁万万万万万万万万万万万万丁丈丈丈丈丈丈丈丈丈丈丈丈丁丁一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8丁丁丁丁三三三三三三上上上下丁丁丌丌丌丌丌丌丌丌丁丁丁丁丁丁丁丁丁丁丁丁丁丁8aa一丁不不丁与与丁丏丏丁丐丐丁丑丑丁丁丂丂丁丒丒丁专专丁且且丁丕丕丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁8aa一丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁8aa一丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁8aa一丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁8aa一丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁8aa一丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁8aa一丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁8aa一丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁8aa一丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁8aa一丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁8aa一丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁8aa一丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁8aa一丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁8aa一丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a8888888888888888888888888888888888888888aa一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7788888877777777777777777777777777777777aa99888888889999999999999999999999999999999999999999999999aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一丁丁丁丁一丂丂一七七七七七七七一一一一一一一一一一一一一一一一一一一一一一7aa9一丄丄丄丄丄丄丄丄丄丄丄丄一丅丅丅丅丅丅丅丅丅丅丅丅一丆丆丆丆丆丆丆丆丆丆丆丆一万万万万万万万万万万万万一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一一一一丈丈丈丈丈丈三三三上一一下下下下下下下下一一一一一一一一一一一一一一7aa9一丌丌一不不一与与一丏丏一丐丐一一丁丁一丑丑一丒丒一专专一且且一一一一一一一一一一一一一一一一一一一一一一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一7aa9一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一7aa9一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一7aa9一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一7aa9一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一7aa9一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一7aa9一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一7aa9一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一7aa9一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一7aa9一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一7aa9一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一7aa9一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一7aa9一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一7aa9一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一7aa9一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a7777777777777777777777777777777777777777aa99999999999999999999999999999999999999999999999999999999aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 --- legend ---
 a = fg:text bg:black
 b = fg:text_highlight bg:black
@@ -125,56 +125,55 @@ B = fg:heal_range bg:black
 C = fg:hp_high bg:black
 D = fg:hp_low bg:black
 E = fg:hp_mid bg:black
-F = fg:ice bg:black
-G = fg:ice_bg bg:black
-H = fg:key_bg bg:black
-I = fg:key_edge bg:black
-J = fg:mountain bg:black
-K = fg:mountain_bg bg:black
-L = fg:move_range bg:black
-M = fg:neutral bg:black
-N = fg:panel_bg bg:black
-O = fg:panel_border bg:black
-P = fg:panel_border_focus bg:black
-Q = fg:path bg:black
-R = fg:peak bg:black
-S = fg:peak_bg bg:black
-T = fg:player bg:black
-U = fg:player_outline bg:black
-V = fg:road bg:black
-W = fg:road_bg bg:black
-X = fg:sea bg:black
-Y = fg:seize_point bg:black
-Z = fg:stone bg:black
-0 = fg:stone_bg bg:black
-1 = fg:thicket bg:black
-2 = fg:thicket_bg bg:black
-3 = fg:water bg:black
-4 = fg:water_bg bg:black
-5 = fg:white bg:black
-6 = fg:wood bg:black
-7 = fg:wood_bg bg:black
-8 = fg:panel_border bg:panel_bg
-9 = fg:text_highlight bg:panel_bg
-一 = fg:panel_border_focus bg:panel_bg
-丁 = fg:text bg:panel_bg
-丂 = fg:player bg:panel_bg
-七 = fg:text_dim bg:panel_bg
-丄 = fg:enemy bg:panel_bg
-丅 = fg:text bg:move_range
-丆 = fg:text bg:attack_range
-万 = fg:text bg:heal_range
-丈 = fg:text bg:danger_zone
-三 = fg:hp_high bg:panel_bg
-上 = fg:hp_mid bg:panel_bg
-下 = fg:hp_low bg:panel_bg
-丌 = fg:exp_bar bg:panel_bg
-不 = fg:grass bg:panel_bg
-与 = fg:forest bg:panel_bg
-丏 = fg:water bg:panel_bg
-丐 = fg:mountain bg:panel_bg
-丑 = fg:stone bg:panel_bg
-丒 = fg:#6a3528 bg:panel_bg
-专 = fg:ally bg:panel_bg
-且 = fg:neutral bg:panel_bg
-丕 = fg:cursor bg:panel_bg
+F = fg:ice_bg bg:black
+G = fg:key_bg bg:black
+H = fg:key_edge bg:black
+I = fg:mountain bg:black
+J = fg:mountain_bg bg:black
+K = fg:move_range bg:black
+L = fg:neutral bg:black
+M = fg:panel_bg bg:black
+N = fg:panel_border bg:black
+O = fg:panel_border_focus bg:black
+P = fg:path bg:black
+Q = fg:peak bg:black
+R = fg:peak_bg bg:black
+S = fg:player bg:black
+T = fg:player_outline bg:black
+U = fg:road bg:black
+V = fg:road_bg bg:black
+W = fg:sea bg:black
+X = fg:seize_point bg:black
+Y = fg:stone bg:black
+Z = fg:stone_bg bg:black
+0 = fg:thicket bg:black
+1 = fg:thicket_bg bg:black
+2 = fg:water bg:black
+3 = fg:water_bg bg:black
+4 = fg:white bg:black
+5 = fg:wood bg:black
+6 = fg:wood_bg bg:black
+7 = fg:panel_border bg:panel_bg
+8 = fg:text_highlight bg:panel_bg
+9 = fg:panel_border_focus bg:panel_bg
+一 = fg:text bg:panel_bg
+丁 = fg:player bg:panel_bg
+丂 = fg:text_dim bg:panel_bg
+七 = fg:enemy bg:panel_bg
+丄 = fg:text bg:move_range
+丅 = fg:text bg:attack_range
+丆 = fg:text bg:heal_range
+万 = fg:text bg:danger_zone
+丈 = fg:hp_high bg:panel_bg
+三 = fg:hp_mid bg:panel_bg
+上 = fg:hp_low bg:panel_bg
+下 = fg:exp_bar bg:panel_bg
+丌 = fg:grass bg:panel_bg
+不 = fg:forest bg:panel_bg
+与 = fg:water bg:panel_bg
+丏 = fg:mountain bg:panel_bg
+丐 = fg:stone bg:panel_bg
+丑 = fg:#6a3528 bg:panel_bg
+丒 = fg:ally bg:panel_bg
+专 = fg:neutral bg:panel_bg
+且 = fg:cursor bg:panel_bg

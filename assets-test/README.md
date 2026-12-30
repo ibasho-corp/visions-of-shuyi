@@ -8,7 +8,7 @@ that ships has none of them.**
 
 | Path | What |
 | ---- | ---- |
-| `data/characters.ron` | The test characters (`test_lord`, `test_knight`, `test_archer`, `test_scout`, `test_rogue`, `test_mage`), generic templates (`test_brigand`, `test_raider`, `test_frost_elemental`) and speaker (`test_voice`, who has no class) |
+| `data/characters.ron` | The test characters (`test_lord`, `test_knight`, `test_archer`, `test_scout`, `test_rogue`, `test_mage`), generic templates (`test_brigand`, `test_raider`) and speaker (`test_voice`, who has no class) |
 | `data/names.ron` | The test characters' names |
 | `data/supports.ron` | The two test support pairs |
 | `data/camp.ron`, `dialogue/test_camp.dlg` | The test camp event (`test_campfire`, ticket 1003): listed at camp once the test chapter's battle is won, with the lord and the knight in the army |
@@ -17,9 +17,9 @@ that ships has none of them.**
 | `chapters/quick.ron`, `battles/quick.ron` | The debug Quick Battle (title screen, where the debug tools are on) |
 | `battles/test_escape.ron`, `battles/test_retreat.ron`, `battles/test_hold.ron`, `chapters/test_hold.ron` | One of Act 1's battle rules each (ticket 0319): an escape map, a boss who retreats, a boss who can't be killed in a hold whose closing scene (`dialogue/test_act1.dlg`) kills the knight with `@dies`. The bots play them (`cargo xtask playtest <id>`) |
 | `battles/test_green.ron` | A green villager with two Potions of its own (ticket 0513): it drinks one when wounded. The bots play it (`cargo xtask playtest test_green`) |
-| `battles/test_beast.ron` | A beast, the third army (ticket 1095): the test army, three brigands and a frost elemental of the `Beast` faction that fights both, in its own Beast Phase after the Enemy phase. The bots play it (`cargo xtask playtest test_beast`) |
+| `battles/test_beast.ron` | A beast, the third army (ticket 1095): the test army, three brigands and a raider of the `Beast` faction that fights both, in its own Beast Phase after the Enemy phase. The bots play it (`cargo xtask playtest test_beast`) |
 | `battles/test_village.ron`, `maps/test_village.map` | Save the village (ticket 0313): five houses, save at least three, two raiders who burn them. The bots play it (`cargo xtask playtest test_village`) |
-| `battles/test_elements.ron` | Element states on tiles (ticket 1091): oil and a puddle on `test_small` from the start, a brigand in a forest for the mage's Fire. The bots play it (`cargo xtask playtest test_elements`) |
+| `battles/test_kegs.ron` | Powder kegs (ticket 1443): one beside two brigands, one on the player's way there, for the mage to light. The bots play it (`cargo xtask playtest test_kegs`) |
 | `maps/test_small.map` | The map of both battles |
 | `battles/test_wide.ron`, `maps/test_wide.map` | A map wider than the battle's map view at 2× (ticket 0267): the arrows at the map's edges as the cursor scrolls across it (`crates/ui/tests/it/map_zoom.rs`) |
 | `openings/test_opening.ron` | The test opening (ticket 0162): the lead and the test knight on the test buildings' grass (`maps/test_buildings.map`) |
@@ -29,7 +29,7 @@ that ships has none of them.**
 | `lang/test/` | The language pack the tests use: English in capitals. Never offered to players |
 | `tilesets/test*` | The generated test tilesets (`cargo xtask test-tileset`; `assets/tilesets/README.md` describes them) |
 | `effects/test_drift.*` | The test effect that drifts over the map (ticket 1316): two specks in 4 frames of 32×32 px, named by the debug Quick Battle (`battles/quick.ron`). Made once by a few lines of Python, not kept; its `.ron` says what each frame holds |
-| `effects/test_states.png` | One placeholder sheet for every element state's sheet (ticket 1535), 1280 × 96 px: a pale 4 px square in each 8 px square. The look tests lay `assets/data/states.ron` on it. Made once by a few lines of Python, not kept |
+| `effects/test_sheet.png` | One placeholder sheet, 1280 × 96 px: a pale 4 px square in each 8 px square. The look tests lay the sheets of `assets/data/bursts.ron` and `assets/data/critters.ron` on it. Made once by a few lines of Python, not kept |
 | `images/test_card.png` | The sprite test card. Generated; its tool was deleted (ticket 0191): `git show 61d537d2:crates/xtask/src/test_card.rs` |
 
 Each kind's format is described in the README of its directory under

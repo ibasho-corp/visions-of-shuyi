@@ -58,7 +58,6 @@ enum Line {
     Bar,
     Hit,
     Crit,
-    Affinity,
     Rule,
     Strike(usize),
     Total,
@@ -77,9 +76,6 @@ fn lines(view: &ForecastView, room: usize) -> Vec<Line> {
         lines.push(Line::Under);
     }
     lines.extend([Line::Hp, Line::Bar, Line::Hit, Line::Crit]);
-    if view.sides.iter().any(|s| s.affinity.is_some()) {
-        lines.push(Line::Affinity);
-    }
     lines.push(Line::Rule);
     lines.extend((0..view.strikes.len()).map(Line::Strike));
     lines.extend([Line::Rule, Line::Total]);
@@ -291,11 +287,6 @@ fn paint_side_line(
         Line::Crit => {
             pen.text(buf, 0, 4, &view.crit_name);
             pen.text(buf, 5, 3, &shown(side.crit));
-        }
-        Line::Affinity => {
-            if let Some(marker) = &side.affinity {
-                pen.text(buf, 0, COLUMN_W, marker);
-            }
         }
         _ => {}
     }

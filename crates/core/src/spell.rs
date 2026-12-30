@@ -21,7 +21,7 @@
 //!   can't counter.
 //! - **Attack spells** fight like a weapon: [`SpellDef::weapon_stats`] gives
 //!   magical damage, weight 0, no kind (so no rank speed and no weapon EXP),
-//!   no trait, never broken, and the spell's element. One can be the unit's
+//!   no trait, never broken. One can be the unit's
 //!   [equipped](crate::item::Equipped) attack, which counters.
 //! - **No counter** ([`SpellDef::no_counter`]): when a unit attacks with such
 //!   a spell, the defender doesn't strike back, whatever it holds; and a
@@ -38,9 +38,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::class::{ClassTable, UnitTag};
 use crate::combat::{DamageType, WeaponStats, WeaponTrait};
-use crate::magic::Element;
 use crate::stats::StatValue;
-use crate::terrain::TerrainId;
 use crate::unit::Unit;
 
 /// String id of a spell, e.g. `"fire"`.
@@ -52,35 +50,6 @@ impl SpellId {
     pub fn new(id: &str) -> Self {
         Self(id.to_owned())
     }
-}
-
-/// The terrain change a spell makes when cast on a tile (`magic.md`,
-/// "Terrain magic"): a tile whose terrain is in `from` becomes `to`, for as
-/// long as `lasts` says.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct TerrainEffect {
-    /// Terrains the spell can be cast on.
-    pub from: Vec<TerrainId>,
-    /// What the tile becomes at once.
-    pub to: TerrainId,
-    /// How long `to` lasts.
-    pub lasts: EffectDuration,
-}
-
-/// How long a [`TerrainEffect`]'s new terrain lasts.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum EffectDuration {
-    /// For the rest of the battle.
-    Permanent,
-    /// Until the start of the caster's side's next phase, when a unit
-    /// standing on the tile takes `damage` and the tile becomes `then` for
-    /// the rest of the battle.
-    UntilCastersNextPhase {
-        /// The terrain after that.
-        then: TerrainId,
-        /// Damage to a unit standing on the tile then (never below 1 HP).
-        damage: StatValue,
-    },
 }
 
 /// What a spell does, read as `spells.ron` writes it (ticket 1392).
@@ -115,16 +84,12 @@ pub struct SpellDef {
     pub name: String,
     /// Attack or heal, with its numbers.
     pub kind: SpellKind,
-    /// Element (affinities).
-    pub element: Element,
     /// Smallest range, in tiles (Manhattan).
     pub min_range: u32,
     /// Largest range, in tiles (Manhattan).
     pub max_range: u32,
     /// Uses per battle.
     pub uses: u8,
-    /// The terrain change of a tile cast, if the spell allows one.
-    pub terrain_effect: Option<TerrainEffect>,
     /// An attack spell the defender can't counter: when the caster attacks
     /// with it, only the caster strikes (like an art's
     /// [`no_counter`](crate::art::ArtEffect::no_counter)); and a defender
@@ -167,7 +132,6 @@ impl SpellDef {
             damage_type: DamageType::Magical,
             effective: effective.clone(),
             broken: false,
-            element: self.element,
         })
     }
 }

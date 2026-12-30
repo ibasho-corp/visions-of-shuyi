@@ -331,7 +331,7 @@ fn combat_summary(words: Words<'_>, events: &[Event]) -> Option<String> {
     let hits: Vec<_> = outcome
         .strikes
         .iter()
-        .filter(|s| s.by == Side::Attacker && s.hit && !s.healed)
+        .filter(|s| s.by == Side::Attacker && s.hit)
         .collect();
     let dmg: i32 = hits.iter().map(|s| s.damage).sum();
     let counts = [("n", &hits.len() as &dyn ToArg), ("dmg", &dmg)];
@@ -350,15 +350,6 @@ fn mount_line(on_foot: bool) -> &'static str {
     } else {
         "battle.rewind.mounted"
     }
-}
-
-/// `Ellery took Fire as an element` (1441).
-fn picked(words: Words<'_>, who: &str, element: trpg_core::Element) -> String {
-    let element = super::info::element_name(words, element);
-    words.text_with(
-        "battle.rewind.picked_element",
-        &[("who", &who), ("element", &element)],
-    )
 }
 
 /// A readable line for a past command, e.g. `Turn 2 · Ana attacked Brigand
@@ -412,7 +403,6 @@ pub fn describe(r: &Replayed, words: Words<'_>) -> String {
                 UnitAction::Shop { .. } => did("battle.rewind.shopped", who),
                 UnitAction::Open => did("battle.rewind.opened", who),
                 UnitAction::Evacuate => did("battle.rewind.evacuated", who),
-                UnitAction::Kick { .. } => did("battle.rewind.kicked", who),
                 UnitAction::Cast { spell, target, .. } => {
                     let spell = s
                         .spells()
@@ -422,7 +412,7 @@ pub fn describe(r: &Replayed, words: Words<'_>) -> String {
                         trpg_core::CastTarget::Unit(t) => {
                             fought(did_to("battle.rewind.cast_on", who, spell, name(s, *t)))
                         }
-                        trpg_core::CastTarget::Tile(_) => {
+                        trpg_core::CastTarget::Keg(_) => {
                             did_to("battle.rewind.cast", who, spell, "")
                         }
                     }
@@ -445,7 +435,6 @@ pub fn describe(r: &Replayed, words: Words<'_>) -> String {
         }
         Command::Equip { unit, .. } => did("battle.rewind.equipped", name(s, *unit)),
         Command::SetMount { unit, on_foot } => did(mount_line(*on_foot), name(s, *unit)),
-        Command::PickElement { unit, element } => picked(words, name(s, *unit), *element),
         Command::MoveAfter { unit, to } => {
             let who = name(s, *unit);
             if to.is_some() {

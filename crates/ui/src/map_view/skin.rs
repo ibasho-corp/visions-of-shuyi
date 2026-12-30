@@ -9,17 +9,14 @@ use alloc::vec::Vec;
 
 use shuyi_ui::grid::skin::{GridSkin, Looks, UnitPainter};
 use trpg_content::Tileset;
-use trpg_core::{Grid, Pos, TerrainId};
+use trpg_core::{Grid, TerrainId};
 
 use super::darkness::{InTheDark, Look, Night};
 use super::glyph::{GLYPH, GlyphUnits};
 use super::playdate::{ONE_BIT, OneBitUnits};
-use super::scene::{
-    CritterView, MapScene, ReactionView, TerrainLooks, TouchView, UnitView, dark, states,
-};
+use super::scene::{CritterView, MapScene, TerrainLooks, TouchView, UnitView, dark};
 use super::sprite::SpriteUnits;
 use super::sprite::drift::Drift;
-use super::states::{Grounds, OnTheGround};
 use crate::glyph_buffer::{GlyphBuffer, Rect};
 use crate::screen::{Ctx, IdleMotion};
 use crate::settings::{MapZoom, RangeStyle, ThreatArrows};
@@ -235,17 +232,15 @@ impl MapSkin {
         let ground_from = buf.items().len();
         let grid = self.grid_in(ctx);
         // engine-friction: engine#3286
-        // A dark floor's layers (1278) and the element states (1440) are
-        // this game's to paint.
+        // A dark floor's layers are this game's to paint (1278).
         let mut lit = None;
-        let ours = |k| dark::is_dark(k) || states::is_state(k);
-        let (night, grounds) = if scene.ranges.iter().any(|l| ours(l.kind)) {
+        let night = if scene.ranges.iter().any(|l| dark::is_dark(l.kind)) {
             let mut rest = scene.clone();
-            let taken = (Night::take(&mut rest), Grounds::take(&mut rest));
+            let night = Night::take(&mut rest);
             lit = Some(rest);
-            taken
+            night
         } else {
-            (None, None)
+            None
         };
         let scene = lit.as_ref().unwrap_or(scene);
         let look = match &self.units {
@@ -255,29 +250,17 @@ impl MapSkin {
             Units::Sprite(_) => Look::Pictures { ground_from },
         };
         with_looks(ctx, |looks| {
-            let mut paint = |units: &dyn UnitPainter<UnitView>| {
-                let on_ground = grounds.as_ref().map(|grounds| OnTheGround {
-                    units,
-                    grounds,
-                    look,
-                    palette: &ctx.palette,
-                });
-                let units: &dyn UnitPainter<UnitView> = match &on_ground {
-                    Some(g) => g,
-                    None => units,
-                };
-                match &night {
-                    Some(night) => {
-                        let dark = InTheDark {
-                            units,
-                            night,
-                            look,
-                            ctx,
-                        };
-                        grid.paint(looks, scene, area, &dark, buf);
-                    }
-                    None => grid.paint(looks, scene, area, units, buf),
+            let mut paint = |units: &dyn UnitPainter<UnitView>| match &night {
+                Some(night) => {
+                    let dark = InTheDark {
+                        units,
+                        night,
+                        look,
+                        ctx,
+                    };
+                    grid.paint(looks, scene, area, &dark, buf);
                 }
+                None => grid.paint(looks, scene, area, units, buf),
             };
             match &self.units {
                 Units::Glyph => paint(&GlyphUnits {
@@ -289,9 +272,7 @@ impl MapSkin {
                     map,
                     ground_from,
                     drifts: over.drifts,
-                    grounds: grounds.as_ref(),
                     touches: over.touches,
-                    reactions: over.reactions,
                     critters: over.critters,
                 }),
                 Units::OneBit => paint(&OneBitUnits::new(ctx, area)),
@@ -317,8 +298,6 @@ pub struct MapOver<'a> {
     pub drifts: &'a [Drift],
     /// The small touches on the map now.
     pub touches: &'a [TouchView],
-    /// The reactions playing on fallen units' tiles (ticket 1548).
-    pub reactions: &'a [(Pos, ReactionView)],
     /// The critters on the map now (ticket 1547).
     pub critters: &'a [CritterView],
 }

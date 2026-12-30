@@ -4,8 +4,7 @@
 //! [`outline_color`]), standing on its HP bar; grey and
 //! darker once it has acted, and grayed out outline and all once it is
 //! down (0319); an arrow in the top-right corner of its tile
-//! while it is under a timed effect, and the mark an element left on it in
-//! the top-left, looping at half the map's pixel size (1536). A unit whose picture is in a walking
+//! while it is under a timed effect. A unit whose picture is in a walking
 //! sheet turns the way it faces and shows its walking frame; every unit is
 //! drawn where its offset puts it, between two tiles of its walk (ticket
 //! 0440).
@@ -16,23 +15,17 @@
 //! none is under a neighbour's head.
 
 use crate::prelude::*;
-
-use alloc::collections::BTreeSet;
-
 use trpg_content::image::EFFECT_MARKS_PATH;
-use trpg_content::motion::{Drawn, Show};
-use trpg_content::{ImageId, Picture, Tileset};
-use trpg_core::{CharacterId, Element, Faction, Pos};
+use trpg_content::{Picture, Tileset};
+use trpg_core::{CharacterId, Faction, Pos};
 
 use super::super::glyph::units::{HP_BAR_H, HP_BAR_INSET, flash};
 use super::super::grid::Grid;
 use super::super::scene::{Facing, MapScene, UnitView};
 use super::{side, src_rect};
 use crate::color::{UiColor, to_channel};
-use crate::glyph_buffer::{
-    GlyphBuffer, Layer, MaskId, Masking, Overlay, Paint, PxRect, Rect, Sprite,
-};
-use crate::screen::{Ctx, IdleMotion};
+use crate::glyph_buffer::{GlyphBuffer, Layer, Overlay, Paint, PxRect, Rect, Sprite};
+use crate::screen::Ctx;
 use crate::screens::battle::units::{faction_color, hp_fill};
 
 /// The colour of the outline of a unit of `faction`: its side's, but for
@@ -69,49 +62,6 @@ pub const BOUNCE_MS: u64 = 375;
 /// before the other takes its turn, in milliseconds: one rest and one
 /// bounce. *Tunable.*
 pub const TURN_MS: u64 = 2 * BOUNCE_MS;
-
-/// The side of an element's mark on the map, in the map's pixels: its
-/// 16 px sheet at half the map's pixel size (1440's *A mark on a unit*).
-pub const ELEMENT_MARK_PX: i32 = 8;
-
-/// The frame of the mark of `element` shown at `clock_ms` on the scene's
-/// clock, and its part of the sheet: looping where the tier moves it, the
-/// first frame where it holds still or idle motion is off, none where it shows nothing or the
-/// build hasn't the sheet.
-pub fn element_mark(ctx: &Ctx, element: Element, clock_ms: u64) -> Option<(ImageId, PxRect)> {
-    let mark = ctx.game.content.effects.bursts.marks.get(&element)?;
-    let t_ms = match (mark.motion.drawn(ctx.platform.graphics), ctx.idle_motion) {
-        (Drawn::Moving, IdleMotion::On) => clock_ms,
-        (Drawn::Moving, IdleMotion::Off) | (Drawn::Still(Show::FirstFrame), _) => 0,
-        (Drawn::Still(_), _) => return None,
-    };
-    // The mark's clip loops by itself.
-    let frame = mark.book.frame_at(0, t_ms)?;
-    Some((mark.book.image?, src_rect(mark.book.rect(0, frame)?)))
-}
-
-/// Where an element's mark goes for a unit on the pixels `tile`: its
-/// top-left corner, [`ELEMENT_MARK_PX`] square.
-pub const fn element_mark_dest(tile: PxRect) -> PxRect {
-    Rect::new(tile.x, tile.y, ELEMENT_MARK_PX, ELEMENT_MARK_PX)
-}
-
-/// The still mark of `element`, a unit's own (1537): its sheet's first
-/// frame, whatever the tier and idle motion; none where the build hasn't
-/// the sheet.
-pub fn own_element_mark(ctx: &Ctx, element: Element) -> Option<(ImageId, PxRect)> {
-    let mark = ctx.game.content.effects.bursts.marks.get(&element)?;
-    let frame = mark.book.frame_at(0, 0)?;
-    Some((mark.book.image?, src_rect(mark.book.rect(0, frame)?)))
-}
-
-/// Where a unit's own element's mark goes on the pixels `tile`: its
-/// bottom-left corner, standing on the HP bar (*the agent's starting
-/// rule*: the bar stays whole), [`ELEMENT_MARK_PX`] square.
-pub const fn own_element_dest(tile: PxRect) -> PxRect {
-    let y = tile.y + tile.h - HP_BAR_H - ELEMENT_MARK_PX;
-    Rect::new(tile.x, y, ELEMENT_MARK_PX, ELEMENT_MARK_PX)
-}
 
 /// An effect arrow.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -419,44 +369,8 @@ pub fn paint_pictures(
     grid: &Grid,
     buf: &mut GlyphBuffer,
 ) {
-    paint_units(ctx, tileset, (scene, grid), None, buf);
-}
-
-/// Paints again only the outlines of the units of `scene` standing on
-/// `tiles`, as [`paint_pictures`] drew them: over what was drawn on them
-/// since (steam, ticket 1535), so the party sees who is there. Each unit's
-/// shape (its picture and outline) marks `mask`, unseen, and its outline
-/// is drawn on that mask's edge alone, an art pixel wide: the ring round
-/// the unit, not its silhouette.
-pub fn paint_outlines(
-    ctx: &Ctx,
-    tileset: &Tileset,
-    (scene, grid): (&MapScene, &Grid),
-    (tiles, mask): (&BTreeSet<Pos>, MaskId),
-    buf: &mut GlyphBuffer,
-) {
-    if !tiles.is_empty() {
-        paint_units(ctx, tileset, (scene, grid), Some((tiles, mask)), buf);
-    }
-}
-
-/// [`paint_pictures`], or with `only` the outlines of the units on those
-/// tiles alone, by that mask.
-fn paint_units(
-    ctx: &Ctx,
-    tileset: &Tileset,
-    (scene, grid): (&MapScene, &Grid),
-    only: Option<(&BTreeSet<Pos>, MaskId)>,
-    buf: &mut GlyphBuffer,
-) {
     let placed = |unit| Some((unit, place(scene, grid, unit)?));
-    let chosen = |unit: &&UnitView| only.is_none_or(|(tiles, _)| tiles.contains(&unit.pos));
-    let mut units: Vec<(&UnitView, Place)> = scene
-        .units
-        .iter()
-        .filter(chosen)
-        .filter_map(placed)
-        .collect();
+    let mut units: Vec<(&UnitView, Place)> = scene.units.iter().filter_map(placed).collect();
     units.sort_by_key(|(unit, place)| (place.row, unit.between_tiles()));
     for (unit, place) in units {
         let tile = place.tile;
@@ -473,14 +387,12 @@ fn paint_units(
         } else {
             (faction, Paint::Image)
         };
-        let mut add_as = |dest: PxRect, paint: Paint, opacity: u8, masking: Masking| {
-            let mut sprite = Sprite::new(picture.image, src_rect(picture.rect), dest, Layer::Over)
-                .masked(masking);
+        let mut add = |dest: PxRect, paint: Paint, opacity: u8| {
+            let mut sprite = Sprite::new(picture.image, src_rect(picture.rect), dest, Layer::Over);
             sprite.paint = paint;
             sprite.opacity = opacity;
             sprite.base = Some(tile);
-            // Unseen, it only marks its mask.
-            if opacity == 0 && !matches!(masking, Masking::Marks(_)) {
+            if opacity == 0 {
                 return;
             }
             // Two parts while it glides half under a unit above.
@@ -491,26 +403,6 @@ fn paint_units(
                 }
             }
         };
-        if let Some((_, mask)) = only {
-            if !unit.sided {
-                continue;
-            }
-            let shape = outline_dests(art).into_iter().map(zoomed).chain([dest]);
-            for part in shape {
-                add_as(part, Paint::Solid(color), 0, Masking::Marks(mask));
-            }
-            let edge = Masking::Edge(mask, u8::try_from(grid.zoom()).unwrap_or(1));
-            for outline in outline_dests(art) {
-                add_as(
-                    zoomed(outline),
-                    Paint::Solid(color),
-                    outline_opacity(unit),
-                    edge,
-                );
-            }
-            continue;
-        }
-        let mut add = |dest, paint, opacity| add_as(dest, paint, opacity, Masking::Free);
         if unit.sided {
             for outline in outline_dests(art) {
                 add(zoomed(outline), Paint::Solid(color), outline_opacity(unit));
@@ -551,22 +443,6 @@ pub fn paint_marks(ctx: &Ctx, scene: &MapScene, grid: &Grid, buf: &mut GlyphBuff
             let lowered = top_row || place.under;
             let dest = zoomed(mark_dest(mark, grid.art_tile(), lowered, bounced));
             let mut sprite = Sprite::new(image, mark.src(), dest, Layer::Over);
-            sprite.base = Some(tile);
-            if unit.acted {
-                sprite.paint = Paint::Dimmed;
-            }
-            if let Some(clip) = dest.intersect(&view) {
-                sprite.clip = clip;
-                buf.add_sprite(sprite);
-            }
-        }
-        let hit = unit.mark.and_then(|e| element_mark(ctx, e, scene.clock_ms));
-        let hit = hit.map(|m| (m, element_mark_dest(grid.art_tile())));
-        let own = unit.own_element.and_then(|e| own_element_mark(ctx, e));
-        let own = own.map(|m| (m, own_element_dest(grid.art_tile())));
-        for ((image, src), at) in hit.into_iter().chain(own) {
-            let dest = zoomed(at);
-            let mut sprite = Sprite::new(image, src, dest, Layer::Over);
             sprite.base = Some(tile);
             if unit.acted {
                 sprite.paint = Paint::Dimmed;

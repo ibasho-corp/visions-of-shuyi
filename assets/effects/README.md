@@ -134,7 +134,7 @@ tickets after it). The test effects are in `assets-test/effects/`:
 
 What each strike throws on the combat stage (ticket 1333,
 `docs/design/look-and-feel.md`, *Hits in the fight*): sparks, an arrow, a
-star, dust, a small explosion, a heal. Each is a **flipbook**, a sheet of
+star, dust, a small explosion. Each is a **flipbook**, a sheet of
 frames an artist drew, played once from the blow's impact; the game draws
 none of its pixels. One table, `assets/data/bursts.ron`, loaded by
 `trpg_content::effect::bursts` into `Content::effects.bursts`. The sheets
@@ -157,11 +157,10 @@ the glyph look's marks instead.
         ),
     },
     weapons: {Sword: [(sheet: "spark", at: Edge)]},   // a hit with each weapon kind
-    spells: {Fire: [(sheet: "fire", at: Edge)]},      // each element; one not here plays None's
+    spells: {Fire: [(sheet: "fire", at: Edge)]},      // each look of a spell (`look` in spells.ron)
     flights: {Bow: (sheet: "arrow", rows: (0, 4), ms: 200)}, // flies to the target first
     crit: [(sheet: "crit", at: Edge)],                // under the kind's own
     miss: [(sheet: "landdust", at: Feet)],
-    absorb: [(sheet: "heal", at: Feet)],              // over the kind's own
 )
 ```
 
@@ -188,48 +187,6 @@ the glyph look's marks instead.
 | `dust` | `4_elements/dust/small/dust_small_dust_32px` |
 | `landdust` | `6_status_and_movement/landdust/standard/landdust_standard_dust_48px` |
 | `heal` | `5_heals_buffs_and_loot/heal/small/heal_small_heal_48px` |
-
-### A pair reaction's burst and the element marks
-
-Two more tables in `bursts.ron` (ticket 1536, `docs/design/look-and-feel.md`,
-*A mark on a unit* and *When a reaction fires*):
-
-```ron
-    reactions: {"melt": [(sheet: "melt", at: Feet)]},   // by the reaction's id in elements.ron
-    marks: {
-        Fire: (
-            frames: (image: "effects/marks/fire.png", frame_px: (16, 16), ms: 80,
-                     anchor: (8, 8), rows: [8], loops: true),
-            motion: (stills: {Reduced: (show: FirstFrame), Minimal: (show: FirstFrame)}),
-        ),
-    },
-```
-
-- A reaction's bursts play on the struck unit at the strike that set it
-  off, over the strike's own: on the combat stage with combat animations
-  on, on the map with them off (the sprite skin,
-  `crates/ui/src/map_view/sprite/reactions.rs`, at the map's pixel size,
-  `Feet` under the unit and `Edge` over it at its middle; its first take).
-- A mark loops at half the map's pixel size in its unit's tile's top-left
-  corner (`crates/ui/src/map_view/sprite/units.rs`), dimmed once the unit
-  has acted; the lesser tiers hold its first frame. The glyph looks and the
-  Playdate draw their own (1440).
-- `tools/effects/reactions.py` copies both packs' files into
-  `assets-private/game/effects/bursts/` and `.../marks/` (run it after
-  `cargo shuyi private-assets --library`).
-
-| Id | From the pack |
-| -- | ------------- |
-| `melt` | `4_elements/thawcrack/standard/thawcrack_standard_ice_24px` |
-| `vaporize` | `4_elements/steam/single/steam_single_white_24px` |
-| overload | the `fire` sheet above |
-| `ignite` | `2_explosions_and_fire/emberburst/standard/emberburst_standard_fire_32px` |
-| `frozen` | `6_status_and_movement/freeze/small/freeze_small_ice_24px` |
-| `charged` | `3_magic/arc/standard/arc_standard_ice_32px` |
-| `brittle` | `4_elements/shatter/small/shatter_small_ice_16px` |
-| `washed_off` | `4_elements/splash/small/splash_small_water_24px` |
-| `swirl` | `4_elements/gust/standard/gust_standard_white_24px` |
-| marks | *Spell Circles & Runes*, `05_spells/status_marks16/`: Fire `infernal`, Ice `frost`, Lightning `storm`, Water `ether`, Wind `verdant`, Oil `earth` |
 
 ### The map's small touches
 
@@ -335,32 +292,3 @@ and nothing in the picture look.
 | `songbird` | `meadow/songbird` |
 | `duck` | `pond/duck` |
 | `butterfly` | `meadow/butterfly` |
-
-## Element states
-
-The element states' pictures on the battle map (ticket 1535,
-`docs/design/look-and-feel.md`, *The states on a tile*): one table,
-`assets/data/states.ron`, loaded by `trpg_content::effect::states` into
-`Content::effects.states`, its sheets in the bursts' `frames` format with
-their `motion` and no glyph (the glyph looks draw a state as a glyph,
-1440). The sprite skin (`crates/ui/src/map_view/sprite/states.rs`) lays
-them by the design's rules: the patch, the ripple, the mist, the steam over
-units, the oil's three layers. They move at the `Full` tier; the lesser
-tiers hold the first frame.
-
-The sheets are bought art, cut from ByteWright's *Pixel VFX & SFX Mega
-Pack* and recoloured by `tools/effects/states.py` into
-`assets-private/game/effects/states/` (run it after `cargo shuyi
-private-assets --library`); a build without them draws no state in the
-picture look.
-
-| Id | What | From the pack (`effects/`) |
-| -- | ---- | -------------------------- |
-| `puddle` | Wet ground: the thaw puddle's first frame | `4_elements/thawcrack/standard/thawcrack_standard_ice_32px` |
-| `ice` | Frozen ground: the same, pale (frame 0), and its crack (1) | the same |
-| `ripple` | The rings, no drop or splash, soft blue, each centred in 64 px | `4_elements/ripple/small/ripple_small_water_{16,24,32,48}px`, `standard/ripple_standard_water_64px` |
-| `mist` | Frozen ground's cold mist | `4_elements/coldmist/standard/coldmist_standard_ice_24px` |
-| `steam` | The smoke cloud, white | `2_explosions_and_fire/smoke/standard/smoke_standard_smoke_32px` |
-| `static` | Charged ground's big static field | `3_magic/staticfield/standard/staticfield_standard_storm_24px` |
-| `crackle` | Its crackling ring | `3_magic/electric/sparse/electric_sparse_ice_24px` |
-| `oil` | The calm pool black: its rim (row 0), a flat inside (1), its sheen (2) | `4_elements/lava/calm/lava_calm_void_32px` |

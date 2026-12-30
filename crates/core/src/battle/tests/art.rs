@@ -9,7 +9,7 @@
 
 use super::*;
 use crate::art::{ArtNote, Debuff};
-use crate::combat::{CombatHp, SideForecast, if_all_hit};
+use crate::combat::{SideForecast, if_all_hit};
 use crate::skill::{CostError, TimedEffect};
 use crate::testing;
 
@@ -1243,13 +1243,7 @@ fn the_preview_is_validated_like_the_command() {
         preview(&s, 1, p(0, 0), &art_attack(3, "guard_break")).forecast
     );
     // Its strike plan starts from both units' HP.
-    let full = |id| {
-        let u = s.unit(UnitId(id)).unwrap();
-        CombatHp {
-            current: u.hp,
-            max: u.stats.hp,
-        }
-    };
+    let full = |id| s.unit(UnitId(id)).unwrap().hp;
     assert_eq!(plain.plan, if_all_hit(&plain.forecast, full(1), full(3)));
     let mut hurt = s.clone();
     hurt.units[1].hp = 1;

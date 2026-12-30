@@ -816,17 +816,6 @@ fn spell_actives_need_two_uses_and_an_attack_spell() {
         cast_with("heal", 5, "overcast"),
         CommandError::WrongSkillKind(sk("overcast")),
     );
-    refused_act(
-        &mut s,
-        1,
-        p(1, 1),
-        UnitAction::Cast {
-            spell: SpellId::new("fire"),
-            target: CastTarget::Tile(p(2, 2)),
-            active: Some(sk("overcast")),
-        },
-        CommandError::WrongSkillKind(sk("overcast")),
-    );
     // A durability active can't ride on a spell.
     let mut s = start(setup(vec![
         with_skill(mage(lord(1, p(0, 0)), &["bolt"]), "keen"),
@@ -1515,60 +1504,6 @@ fn shove_is_refused_when_badly_aimed() {
         use_skill("shove", Some(9)),
         CommandError::UnknownUnit(UnitId(9)),
     );
-}
-
-/// Sets `pos` burning, with a burn-out damage (9) unlike Shove's collision
-/// (5).
-fn set_burning(s: &mut BattleState, pos: Pos) {
-    if let Some(t) = s.map.tiles.get_mut(pos) {
-        *t = BURNING;
-    }
-    s.burning.push(Burning {
-        pos,
-        phase: Phase::Player,
-        then: BURNT,
-        damage: 9,
-    });
-}
-
-#[test]
-fn shove_into_a_burning_tile_burns_and_lands_next_to_it() {
-    let mut s = start(setup(vec![
-        shover(p(0, 0)),
-        unit(3, Faction::Enemy, p(2, 1)),
-        unit(4, Faction::Enemy, p(4, 1)),
-    ]));
-    set_burning(&mut s, p(3, 1));
-    let events = act(&mut s, 1, p(1, 1), use_skill("shove", Some(3)));
-    // Next to (3,1) in Dir order: (4,1) is taken, (3,2) is free.
-    assert!(events.contains(&Event::Pushed {
-        unit: UnitId(3),
-        from: p(2, 1),
-        to: p(3, 2),
-        collided: Some(p(3, 1)),
-        damage: 5,
-    }));
-    assert_eq!(s.unit(UnitId(3)).map(|u| (u.pos, u.hp)), Some((p(3, 2), 5)));
-    // It may land back where it was, and the fire can kill.
-    let mut s = start(setup(vec![
-        shover(p(0, 0)),
-        Unit {
-            hp: 3,
-            ..unit(3, Faction::Enemy, p(0, 3))
-        },
-        unit(4, Faction::Enemy, p(1, 4)),
-    ]));
-    set_burning(&mut s, p(0, 4));
-    let events = act(&mut s, 1, p(0, 2), use_skill("shove", Some(3)));
-    assert!(events.contains(&Event::Pushed {
-        unit: UnitId(3),
-        from: p(0, 3),
-        to: p(0, 3),
-        collided: Some(p(0, 4)),
-        damage: 3,
-    }));
-    assert!(events.contains(&Event::UnitFell { unit: UnitId(3) }));
-    assert_eq!(s.unit(UnitId(3)), None);
 }
 
 // ---- Passives and auras in the forecast ---------------------------------------
