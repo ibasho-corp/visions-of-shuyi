@@ -87,6 +87,7 @@ None: 1768 has both answers.
   doesn't load between the two.
 - **Quick Battle** has one enemy fewer, with nothing in its place.
 - **Breaking fences** was never built: 0337 does it with the barricades.
+- GDD: updated by 1768 (Part 5 and the parts that leaned on elements).
 
 ### For the Act 1 playtest (1064)
 
