@@ -90,8 +90,6 @@ it):
 - If 1052 (selling on itch.io) is done, add the `playdate-ja` and
   `playdate-zh` builds and butler channels to its release jobs; if not,
   1052 does it.
-- Voices per language when they exist (1048 converted `en`; add the
-  others if their clips exist; otherwise silent).
 - **Too big for one PR?** If the wide glyphs and the overflow pass together
   pass about 2,000 changed lines, split the wide glyphs into a ticket of
   their own with `write-ticket` before coding. It needs only 0236 and 0239,

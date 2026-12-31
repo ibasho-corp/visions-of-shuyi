@@ -204,7 +204,7 @@ critical path).
 
 **Machine-made now, replaceable by people later** (Nick, 2026-10-03,
 [`docs/design/voices-languages-and-script.md`](design/voices-languages-and-script.md):
-AI voices with an off switch, machine-translated Japanese and Chinese
+machine-translated Japanese and Chinese
 options (Chinese added 2026-10-04), and a
 script a hired writer can take over; **not** a blocker for Chapter 1 or
 Act 1). Shared first step: **0717** every dialogue line gets an id (no
@@ -229,13 +229,14 @@ private repository's `story/zh/`; the pack itself lands with 0726)
 → **0726** Chapter 1 and the screens in Chinese (after
 0716, 0825, Nick's wife's review of the lists, and **0934**: the demo
 keeps a pack's entries for what it holds; 0719 waits for it too).
-*Voices* (ADR-0046, ADR-0107): **0043** done, Nick picked the tools, what is
+*Voices*: **the AI voices are cut** (Nick, 2026-12-30, 1770): **1771** takes
+them out of the builds; **0077**, **0755**, **0756**, **0757**, **1048** and
+**1640** are parked. What was built (ADR-0046, ADR-0107): **0043** done, Nick picked the tools, what is
 voiced and each voice by ear; **0238** playback plumbing (after 0717) →
 **0754** the voice's word for the player's name, **0720** the dialogue screen
 plays them, **0721** the generation tool, **0752** done, directions on script
 lines (ADR-0109) → **0758** Chapter 1's directions, **0826** the Options rows
-(after 0805) → **0722** Chapter 1's voices → **0755**, **0756** Japanese and Chinese,
-**0077**, **0757** later chapters; **0475** → **0476** Vix speaks; **0859**
+(after 0805) → **0722** Chapter 1's voices; **0475** → **0476** Vix speaks; **0859**
 auto-advance; **0860** a New Game options menu.
 *Script:* **0723** a scriptwriter's kit (after 0715).
 *Disclosure:* **0907** credits and store text say what is machine-made
@@ -477,7 +478,7 @@ recruit joins outside battle.
   **0482** an area skill's reach shown while chosen → **0492** the Skill list leaves it in view (asks Nick) · **0483** Vix
   explains wading · **0078** → **0484** stats easy to see in battle ·
   **0609** a spell learned in battle comes with its uses · **0762**
-  voiced lines without long pauses (→ **0757**) · **0763** the dialogue
+  voiced lines without long pauses · **0763** the dialogue
   box at the bottom · ~~**0864** the sergeant a little stronger~~ done → ~~**0531** the bots' armies don't hang on one recorded win~~ done (8 lines of the bots' own wins; **0535** one table-driven replay test and `record-wins` after it, off the path) → **0876** Chapters 3–5 back in their bands (also after 0527 and 0528, Lane I) ·
   **0865** the music dips under a voiced line (after engine#2511 →
   engine#2342 → engine#2343).
@@ -630,7 +631,7 @@ engine#2388; engine 2389 removes the inks after it);
 **0141** native/browser capture checks, **0142** cross-target game replay
 goldens, and **1202** world-map scene data for the existing CLI/MCP hook;
 languages and voices (0042, 0043, 0045, 0236, 0237, 0239,
-0718–0726, 0825, 0826, 0907, 1048, 1049); mods (0054, 1011–1024);
+0718–0726, 0825, 0826, 0907, 1049, 1771); mods (0054, 1011–1024);
 replayability decisions **0046**–**0052** and **0060** (after 1064) and
 **0053**; release work (0901, 0903, 0906, 0908, 0938, 1052–1054); **0857**
 (the battle's mode and its own data set in one place); from the
@@ -650,7 +651,7 @@ Design answers unblock most of the rules work. Suggested order:
 4. Before the Chapter 1 playtest: **0021** bought portraits and battle sprites (done: Tiny Tales) · **0035** the red captain's combat picture (done: Shironejiya's bearded axe bandit) · **0040** more packs for fighters with no fitting art (done) · **0413** how the combat scene looks · **0022** victory sting (done: Fupi's Win Jingle, a random version each win) · **0023** defeat sting (done: no sting; The Fallen plays from the banner through Game Over) · **0024** Game Over music (done: The Fallen loops, with a pause between rounds) · **0810** how battle rewards are shown
 5. Anytime, low priority: **0039** sprite units: walking, the effect mark, the glyph look as an option, face or bust · **0012** title (then **0811** title art) · **0041** the sound when a press skips the title cinematic · **0025**–**0028** world map / capital / camp / shop music · **0812** chapter card · **0813** transitions
    · **0059** Shuyi Engine: is the tactics kit open, and who may contribute (`docs/engine/feasibility.md`)
-   · **0042** Japanese: font, naming the lead, names, title · **0043** AI voices: the tool, what is voiced, each voice by ear · ~~**0045** Chinese~~ ✅ decided 2026-11-24 (the characters for "Shuyi", the Chinese title, the fonts, who checks it, and for every language how one is picked and labelled)
+   · **0042** Japanese: font, naming the lead, names, title · ~~**0043** AI voices: the tool, what is voiced, each voice by ear~~ (cut 2026-12-30, 1770) · ~~**0045** Chinese~~ ✅ decided 2026-11-24 (the characters for "Shuyi", the Chinese title, the fonts, who checks it, and for every language how one is picked and labelled)
 6. Now, for Act 1 (*Act 1 critical path*, Phase 1, re-gated 2026-10-21): **0013** number scale (done) → **0323** strike rule & ceilings, **0608** level pace · ~~**0018** higher-rank Combat Arts & special weapons~~ ✅ decided 2026-10-26 (built by 0325–0329) · **0037** more building tiles (village, gate, throne), capturing, healing tiles (done) · **0044** the Preparations shop's basic items and tiers · **0069** Act 1's battle rules · **0070** the new cast's faces → **0076** the shieldbearer's and the Hound lieutenant's · **0071** Chapters 2–8's music · **0073** four armour weights (done) → **0074** the Steel armour
    · From a friend's playtest (2026-11-07): **0078** stats easy to see in battle; asked inside their tickets: **0479**, **0480**, **0481**, **0864**
    · From Nick's playtest (2026-11-08, Lane I): **0079** who wields the Houndmaster's Axe · ~~**0080** how the army gets through armour~~ ✅ decided 2026-11-22 (bows and spears pierce) · **0081** a bigger EXP cut for a level gap · **0082** Chapter 2's houses within reach · ~~**0083** getting off and back on a horse~~ ✅ decided 2026-11-17 (how a rider on foot looks: **0089**) · **0084** Chapter 3's throne and its guards; asked inside its ticket: **0870** (**0184** puts these first, in the order the balance tickets need them). Lane J's setup: ~~**0153**~~ ✅ (picked B+: the story and the content to the private assets repository), **0156** a Dependabot secret, **0158** the restricted itch.io page, **0152** the scripts repository, **0766** the ad and the pick
@@ -792,7 +793,7 @@ early so every later PR is checked by them.
      tickets follow, after 1037 and 1040)
   10. **1052** package and sell on itch.io (after 0901 and 1064) →
       **1053** the Catalog application
-  11. When their inputs exist: **1048** voices (after 0722) · **1049** one
+  11. When their inputs exist: **1049** one
       build per language (after 0719, 0726)
 - Controller support on every build (web, Windows, Linux, macOS; needed for
   Steam Deck): 0032 decide buttons → 0219 input → 0220 button names in help

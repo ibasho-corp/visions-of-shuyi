@@ -88,12 +88,11 @@ or the content that day.
 3. `write-ticket` step 1 and `ask-nick`: point at the rule in
    `tickets/README.md`. Run `pwsh -File scripts/sync-agent-skills.ps1`.
 4. **B.** Delete the per-area table of bars and the sentence that excuses it.
-   Keep the Act 1 table (scripts, battles, side quests, fixed skirmishes,
-   voices) and set it and its date from the content folders and `cargo xtask
+   Keep the Act 1 table (scripts, battles, side quests, fixed skirmishes; 1771
+   takes the voices row out, either order) and set it and its date from the content folders and `cargo xtask
    act1-coverage`. **Check each claim in the content first:** no battle file
    named a powder keg on 2026-12-22, so kegs aren't playable yet; say so only
-   when 1444 has placed them. Ambient sound becomes "after Chapter 1", as
-   voices are. Read the other lines of *Not in yet* against `tickets/done/`.
+   when 1444 has placed them. Ambient sound becomes "after Chapter 1". Read the other lines of *Not in yet* against `tickets/done/`.
    Name no story person and no plot.
 5. **B, upkeep.** In `work-ticket`, beside the line that asks whether the GDD
    changed: a ticket that makes a line of the README's *Not in yet* false

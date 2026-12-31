@@ -42,7 +42,9 @@ His words, round by round, are in the [appendix](#appendix-nicks-words).
    versions, use the looping and no-vocal ones.
 10. **Movement sounds play for both sides.** The map cursor ticks as it moves,
    like Fire Emblem, "at a lower vol maybe": the menu move sound, quieter.
-11. **The music dips a little under a voiced line** (Nick, 2026-11-07,
+11. **The music dips a little under a voiced line** (no line is voiced since
+   the AI voices were cut on 2026-12-30; the rule is for voices people
+   record later) (Nick, 2026-11-07,
    passing on a friend's playtest; ticket 0865). While a line's voice clip
    plays, the music goes slightly quieter, and fades back to full after the
    line ends. Only when the line has a clip, voices are on and the voice

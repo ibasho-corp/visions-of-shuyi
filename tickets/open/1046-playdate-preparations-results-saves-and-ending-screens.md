@@ -43,6 +43,9 @@ same, because it checks only the screen's name and that the renderers agree.
 Amended 2026-12-22 (full audit, [report](../../docs/research/2026-12-22-full-audit.md)): the
 prompts come first, and Preparations moved to 1746.
 
+Amended 2026-12-30 (1770): the AI voices are cut, and 1771 deletes the voices question.
+Either order; skip every step and check here that names it.
+
 ## Nick input
 
 None. Nick no longer checks gameplay tickets after merge (Nick,

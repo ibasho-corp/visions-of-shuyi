@@ -193,8 +193,9 @@ agrees or submits):
      stays. (Made there too, it would collide with that folder and refuse
      the export.)
    - Because the item is optional, a forgotten copy step would ship a silent
-     demo: the desktop job fails when its package has no `music/`, as it
-     does today for `voice/`.
+     demo: the desktop job fails when its package has no `music/`.
+   - The demo has no voices: they are cut (1770), and 1771 takes `voice/`
+     out of the packages.
    - `allowed_files` is one list for every target of an edition, and the web
      demo still ships all the tracks, so it keeps them. The desktop job
      therefore compares the package's `music/` with the computed list.

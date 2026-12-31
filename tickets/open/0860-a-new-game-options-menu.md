@@ -25,7 +25,10 @@ New Game asks its questions one screen at a time, in this order
 
 1. the game mode (`mode_select.rs`, `docs/design/death-and-difficulty.md`);
 2. familiarity (`familiarity.rs`, 0835);
-3. voices, only when voice clips are installed (`voices_question.rs`, 0826);
+3. voices, only when voice clips are installed (`voices_question.rs`, 0826).
+   **Leave it out of the menu:** the AI voices are cut (1770) and 1771 deletes
+   this question, either order. Wherever this ticket names the voices
+   question, there is nothing to ask, draw, move or test;
 4. the lead's gender and name (`LeadSelectScreen`).
 
 This gathers them. 1549 (tabs for the Options screen) doesn't cover this
@@ -67,8 +70,7 @@ and never in the demo (0927).
 
 **Related, either order:** 0098 may add an easier mode, a third row here;
 0927 may add a line to the mode's explanation in the demo. If 0927 is done,
-keep its line when the mode question moves. 0940 may change the voices'
-part in the Steam build; if it is done, follow it.
+keep its line when the mode question moves.
 
 This should land before the Act 1 playtest (1064): every tester goes through
 these screens first.
@@ -188,7 +190,7 @@ the `shuyi-screen` skill: logic, a view of plain data, and a skin.
       re-entering their screen.
 - [ ] New Game to the chapter card takes only the screens Nick's answers to 4
       and 5 leave: two if he takes the recommended ones (a Harness test counts
-      them; three today, four with the voices question).
+      them; three today).
 - [ ] The mode's and familiarity's starting answers are the ones Nick picked, for
       each familiarity answer if one sets the other (test).
 - [ ] A new choice takes one data entry (a test adds one).

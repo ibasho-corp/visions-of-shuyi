@@ -3,8 +3,9 @@
 Decided: 2026-10-03 (the direction; the details are open, see below);
 Chinese added 2026-10-04; voices decided 2026-11-01 (0043); Chinese,
 picking a language and the machine-translation label decided 2026-11-24
-(0045)
-Source: Nick, in conversation; tickets 0042, 0043 and 0045 settle the details
+(0045); **the AI voices cut 2026-12-30 (1770)**
+Source: Nick, in conversation; tickets 0042, 0043, 0045 and 1770 settle the
+details
 
 ## Nick's words
 
@@ -49,12 +50,12 @@ The cues are ticket **0752**.
 
 ## What this decides
 
-One idea, three times: **ship a machine-made version now, built so that a
-paid person can replace it later without rebuilding anything.**
+One idea, for the languages and the script: **ship a machine-made version
+now, built so that a paid person can replace it later without rebuilding
+anything.** The voices began the same way and no longer do.
 
-1. **Voices.** Story lines may be spoken by AI-generated voices. The player
-   can turn them off in Options. A hired cast replaces the generated clips
-   later, line by line.
+1. **Voices.** The game ships no AI-generated voice (2026-12-30, *Voices*
+   below). Its lines are text until a human cast records them.
 2. **Japanese and Chinese.** The game gets a Japanese language option and
    a Chinese one (Mandarin, Simplified characters), each translated by
    machine first. A human translation replaces it later.
@@ -63,16 +64,78 @@ paid person can replace it later without rebuilding anything.**
    portraits, captions) included.
 4. **None of this blocks Chapter 1 or Act 1.**
 
-"AI-generated voices" is an exception Nick is making to his own rule that
-shipped art must have had a human work on it (`look-and-feel.md`, ADR-0032
-rule 2). It covers voices only; the rule for pictures is unchanged.
+AI-generated voices were the one exception to Nick's rule that shipped art
+must have had a human work on it (`look-and-feel.md`, ADR-0032 rule 2). With
+the voices cut, the rule has no exception.
 
 ## Voices
 
-Decided: 2026-11-01. Source: ticket 0043, by ear, on two listening pages
-(`assets-private/story/audio/voice-audition.html`, `assets-src/audio/voice-cast.html`).
+### The AI voices are cut (2026-12-30)
 
-### Nick's words
+Source: ticket 1770. Nick asked whether AI voices with an off switch are
+worth pursuing at all:
+
+> I am wondering if any player would even like them or if just the presence
+> of them becomes more of a dealbreaker than not having voices at all
+
+Shown what the research found (below) and the recommendation to cut them:
+
+> Cut the voices
+
+**The rules**
+
+- No build ships an AI-generated voice: not Steam, itch.io, the demo, the
+  playtest page or the Playdate, and in no language.
+- The clips made so far (Chapter 1 and Vix) leave the builds with ticket 1771.
+  No more are made: 0077, 0755, 0756, 0757, 1048 and 1640 are parked, and only
+  Nick unparks them.
+- The game keeps the part that plays a clip for a line. A line with no clip is
+  text. Voices recorded by people can be added later, line by line, with no
+  change to the game.
+
+**The agent's starting rules** (Nick can veto any of these)
+
+- New Game no longer asks about voices.
+- Options shows its voice rows (on or off, volume, and playing a line in the
+  dialogue log) only when the game has voice clips, so today it shows none.
+  Auto-advance stays: it works without voices.
+
+**What the research found** (read 2026-12-30)
+
+- A small studio in the same place asked first. Underkeep, an indie turn-based
+  RPG with no money for voices, asked its followers about AI voices in July
+  2025. By its own account most were against it "even in this minority use" and
+  preferred no voiceover, so it dropped the plan
+  ([post](https://steamcommunity.com/app/2411200/eventcomments/595155668456972993/)).
+- Among about 3,800 committed Steam players, about 31% were negative about
+  games that disclose AI and about 8% said they won't buy one; about 43% had no
+  big issue ([GameDiscoverCo, 2026-07-07](https://newsletter.gamediscover.co/p/what-do-steam-fans-really-think-about)).
+- Players who care most about story were slightly more negative about
+  generative AI than others (Quantic Foundry, late 2025, 1,799 players).
+- A typical game that discloses AI gets fewer reviews than a similar one that
+  doesn't (Game Oracle, 2026-11-17). That is a correlation, and voices were
+  one of the smaller drops.
+- No game was found that shipped AI voices with an off switch and showed that
+  the switch helped. Steam's label stays on the store page whether or not a
+  player turns the voices off.
+- Earlier evidence, with games that drew anger for AI voices:
+  [`docs/research/2026-12-20-ai-disclosed-steam-launches.md`](../research/2026-12-20-ai-disclosed-steam-launches.md).
+
+Cutting the voices doesn't by itself remove Steam's AI label: a
+machine-translated language, a script written by an AI model or AI-assisted
+art still has to be disclosed (0907).
+
+**Everything below in this section is the decision of 2026-11-01, made for AI
+voices.** It is kept as the record of what Nick chose by ear, and as the
+starting point if a human cast is hired: what is voiced, how text and voice go
+together, and directions on lines. What it says about generating voices, the
+tools, the New Game question, the "AI-generated" label and the credits' lines
+no longer applies.
+
+### Nick's words (2026-11-01)
+
+Source: ticket 0043, by ear, on two listening pages
+(`assets-private/story/audio/voice-audition.html`, `assets-src/audio/voice-cast.html`).
 
 On downloading the free tools, and on money:
 
@@ -162,7 +225,7 @@ tone and never be read aloud). On four ways to make a directed line:
 No direction was heard read aloud. In the next round he picked **B**, "Low, full
 of grief" for sadness, and "Yes, use them".
 
-### The rules
+### The rules of 2026-11-01
 
 **What is heard**
 
@@ -180,7 +243,7 @@ of grief" for sadness, and "Yes, use them".
   and what names a key or a button is silent text. She has spoken lines all
   through the tutorial (tickets 0475, 0476).
 
-**Starting a game, and saying it is AI**
+**Starting a game, and saying it is AI** (no longer applies, 2026-12-30)
 
 - New Game asks **"Play with AI-generated voices?"**, with Yes highlighted. The
   answer sets the Options switch. Nick expects a New Game options menu later,
@@ -209,11 +272,11 @@ of grief" for sadness, and "Yes, use them".
 **Other languages**
 
 - Japanese text has Japanese voices and Chinese text has Chinese voices,
-  generated with the same tools (0755, 0756). Nobody here can check spoken
+  generated with the same tools (0755, 0756; parked 2026-12-30). Nobody here can check spoken
   Japanese. Nick's wife checks the Chinese text (*Chinese (Simplified)*,
   below); whether she also listens to the voices was not asked.
 
-**The tool**
+**The tool** (no longer applies, 2026-12-30)
 
 - Free tools, chosen per character: **Qwen3-TTS** designs every voice from a
   description, and **Qwen3-TTS** or **Chatterbox** reads the lines, as the cast
@@ -232,8 +295,6 @@ Nick can veto any of these.
 
 - The word the voice says for the player's name is "the exile" for now. A
   later line takes a word that fits the lead's situation at that point (0754).
-- The New Game question comes after the familiarity question, in today's
-  new-game flow, until 0860 gathers them into a menu.
 - A voice speaks the language of the text. There is no separate voice language
   setting.
 - Vix's sexy, upbeat direction is how she sounds. Her wording stays by her
@@ -370,7 +431,7 @@ and his wife sees the list before it is used.
 built: "Latin letters for now (Recommended)".
 
 **7. Voices with Chinese text** was answered in 0043: Chinese voices
-(0756).
+(0756). Cut with the other AI voices on 2026-12-30.
 
 ### The rules
 

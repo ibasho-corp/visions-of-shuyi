@@ -1,6 +1,6 @@
 ---
 id: "1258"
-title: "Three follow-ups left in prose: the options doc, the side-quest validator and the Harness's storage"
+title: "Two follow-ups left in prose: the side-quest validator and the Harness's storage"
 type: bug
 milestone: "Engine: carve"
 model: sonnet-5 / gpt-6.1-terra
@@ -11,7 +11,7 @@ nick_input: none
 completed:
 ---
 
-# 1258 — Three follow-ups left in prose: the options doc, the side-quest validator and the Harness's storage
+# 1258 — Two follow-ups left in prose: the side-quest validator and the Harness's storage
 
 ## Context
 
@@ -19,14 +19,8 @@ The retro of 2026-11-08 found three things that PRs noted and left with
 no ticket, against `AGENTS.md`'s no-unticketed-work rule. Amended 2026-12-22 (full
 audit): item 2 says what is really missing, and item 3 is answered ([report](../../docs/research/2026-12-22-full-audit.md)).
 
-1. **`docs/design/options.md` contradicts the game.** 0826's completion
-   notes (#542) say the doc "still says the log's row 'isn't shown'
-   until the game has voices; this ticket's step 3 says the rows stay,
-   so they do". The doc's *Voices in the dialogue log* bullet still
-   says "until the game has voices there is nothing for
-   it to turn off, so it isn't shown". The game shows it: `Row::LogVoice`
-   (`crates/ui/src/screens/options.rs`) is always on the PC's screen, and
-   `PC_ONLY` there leaves it out on the Playdate.
+1. *(The options doc's line on the log's voice row left this ticket on
+   2026-12-30: 1770 rewrote it, and 1771 makes the game follow it.)*
 2. **The validator doesn't know a side quest's scenes can count on their
    character.** 1072's notes (#545) say Tamsin's and Aske's lines before
    their own battle sit in `@if` blocks like everyone else's, though the
@@ -59,9 +53,6 @@ None.
 ## Scope
 
 **In:**
-- The options doc's bullet says what the game does (0826's step 3): the
-  row is shown with the other voice options, with or without voice files,
-  and is left out on the Playdate.
 - Teach the dialogue validator a place's own character: `place_scenes`
   returns each place's `Alive` characters with its battle's scenes, and
   `Cast::with_places` makes them certain in the **intro scenes only**. A
@@ -85,7 +76,7 @@ None.
 
 ## Implementation steps
 
-1. Edit `docs/design/options.md`.
+1. *(Nothing: the options doc is 1771's.)*
 2. The validator:
    - Confirm first that the character can't be lost while the army waits on
      the place. `TravelTo` tests `WorldMap::is_open`, but
@@ -114,8 +105,6 @@ None.
 
 ## Acceptance criteria
 
-- [ ] The options doc's bullet matches the game (`grep -n "isn't shown"
-      docs/design/options.md` finds nothing).
 - [ ] A place's intro scene that names its `Alive` character without `@if`
       passes the check, and one with an `@if` for them is an error (tests).
 - [ ] The same place's victory scene still needs the `@if` (a test).

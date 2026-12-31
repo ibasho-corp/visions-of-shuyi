@@ -1,17 +1,24 @@
 ---
 id: "0757"
-title: Generate Chapters 2 to 8's voices
+title: "Parked: Generate Chapters 2 to 8's voices"
 type: content
 milestone: M6 Story & dialogue
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
-status: todo
+status: blocked
 blocked_by: ["0077", "0722", "0754", "0750", "0762", "0766", "0180"]
 nick_input: none
 completed:
 ---
 
-# 0757 — Generate Chapters 2 to 8's voices
+# 0757 — Parked: Generate Chapters 2 to 8's voices
+
+> **Parked** (2026-12-30, 1770): Nick cut the AI-generated voices, and this
+> ticket makes more of them. **Don't start it.** Only Nick unparks it, by asking for
+> AI voices again. The decision:
+> [`voices-languages-and-script.md`](../../docs/design/voices-languages-and-script.md),
+> *Voices*. Once 1771 is done, the clips and the voice cast are on the branch
+> `archive/ai-voices` of the private repository.
 
 ## Context
 

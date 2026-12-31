@@ -17,7 +17,8 @@ completed:
 
 The third engine-friction sweep (1397) found that five game screens each
 ask one question on a screen of their own:
-- the voices question;
+- the voices question (1771 deletes it, since the AI voices are cut, 1770;
+  either order: if 1771 isn't done, leave that screen to it);
 - the mode select;
 - the familiarity question;
 - the save prompt;
@@ -62,9 +63,9 @@ None.
 **In:**
 - Move the pin past engine 3257 (`engine-change` skill, §7) if it isn't
   there yet.
-- `voices_question.rs` and the save prompt in `save.rs` become the engine's
-  `QuestionScreen<bool>` with the game's keys. Cancel does nothing on the save
-  prompt (`.without_cancel()`), and backs out of the voices question.
+- The save prompt in `save.rs` becomes the engine's
+  `QuestionScreen<bool>` with the game's keys. Cancel does nothing on it
+  (`.without_cancel()`).
 - `language_list.rs` keeps `asks`, or uses the engine's if it is the
   same rule: the game's doesn't count the test pack, engine#3257's as
   written may. Its screen, `names`, `in_use` and `pick` go.
@@ -88,9 +89,8 @@ None.
   `.painted_by`. If not, 1046 writes the painter for the engine's screens.
 
 **Either order with 0860** (the New Game menu), but 0860 first is best: if
-it is done, the voices, mode and familiarity screens it took in are gone,
-so skip them. If not, move the voices question here, and 0860 deletes it
-later.
+it is done, the mode and familiarity screens it took in are gone,
+so skip them.
 
 **Out (do not do):**
 - `mode_select.rs`, `familiarity.rs` and `game_over.rs`, beyond their call

@@ -36,7 +36,7 @@ ticket and a PR each time. 0177's Context has earlier episodes.
 The run is cheap: on 2026-12-21 the playtest page's job took 12 s to check
 out the files and Rust, and 59 s to build and run these tests with no cache.
 
-Split out of 0177, which keeps the voice checks, the demo-edition job and
+Split out of 0177, which keeps the demo-edition job and
 the type-check without the art. Found by the full audit of 2026-12-22
 ([report](../../docs/research/2026-12-22-full-audit.md)).
 
@@ -54,7 +54,7 @@ None.
 - The texts that say only the playtest page runs these tests.
 
 **Out (do not do):**
-- The voice checks, the demo-edition job and the art-free type-check (0177).
+- The demo-edition job and the art-free type-check (0177).
 - Turning the feature on in any other job or in the local gates.
 - Removing the run in `playtest-itch.yml`: it guards the build it publishes.
 - `same-tree.sh` ignoring `gdd/` (1482). Either order, but `content` must

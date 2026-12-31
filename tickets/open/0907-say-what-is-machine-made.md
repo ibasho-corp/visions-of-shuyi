@@ -16,13 +16,14 @@ completed:
 ## Context
 
 By Nick's direction (`docs/design/voices-languages-and-script.md`) the
-game may ship AI-generated voices, machine-translated Japanese and Chinese options,
+game may ship machine-translated Japanese and Chinese options
 and a script written by the agent, each to be replaced by paid people later.
 Steam requires pre-generated AI content to be described in its content
 survey and shows that text on the store page; Japanese players judge
 unlabelled machine translation harshly; and Nick credits everyone
-(`audio.md` rule 3). ADR-0045 and ADR-0046 record who made each pack and
-clip (`made_by`), so the credits can be generated, and change by
+(`audio.md` rule 3). **It ships no AI-generated voices**: Nick cut them on
+2026-12-30 (1770), so neither the credits nor a store text names any.
+ADR-0045 records who made each pack (`made_by`), so the credits can be generated, and change by
 themselves when a human replaces something.
 
 **Added 2026-12-21 (the launch research, [`docs/research/2026-12-20-ai-disclosed-steam-launches.md`](../../docs/research/2026-12-20-ai-disclosed-steam-launches.md), *Themes* §7–8):**
@@ -37,19 +38,17 @@ code written with AI assistance. The report says Valve's rules of
 January 2026 don't ask about AI-written code or tools; check that on
 Steamworks' current survey before leaving the code out of the survey's
 answer (it can still be said on the page). What the Steam build ships of
-the voices and the Japanese is 0940's answer: either order; if 0940 is
+the Japanese is 0940's answer: either order; if 0940 is
 done, write only what it ships; if not, write it from today's design
 doc and add a line to 0940. The Steam page that pastes this is 0943
 (moved out of 0903).
 
-**Voices are half built.** Ticket 0722 made a Voices section
-(`rows` in `crates/ui/src/screens/credits.rs`, text in
-`assets/lang/en/ui.ron`): when the game has voice clips
-(`ctx.has_voices()`) it shows the two lines Nick settled in 0043 and the
-voice tools' credits. This ticket only adds the actors' names to it.
+**The Voices section goes with 1771** (either order): 0722's AI lines and
+the voice tools' credits in `rows` (`crates/ui/src/screens/credits.rs`). If
+people record voices one day, the ticket that adds them credits every actor.
 
 **The credits name nobody who made the game.** They list only
-third-party works: music, sounds, art, voice tools and fonts.
+third-party works: music, sounds, art, voice tools (until 1771) and fonts.
 
 **Either order with 0042** (the Japanese font, names and title). Nothing
 here needs its answers: the label is settled (0045), and a language that
@@ -98,22 +97,20 @@ All three cost about the same to build: text in a data file.
 the language row says **简体中文 (机器翻译，母语者审校)**, and the credits
 say **中文校对：姝怡** / **Chinese review: Shuyi**, first name only;
 the store pages and the credits say which languages are
-machine-translated and that the Chinese is checked) and
-0043 (question 6) already fixed the in-game labels, and the credits say "Voices generated with AI: Qwen3-TTS, Chatterbox." and "We hope to replace these with a human cast."
+machine-translated and that the Chinese is checked).
 
 ## Scope
 
 **In:** credits screen sections built from data; a store-text file; a
 line in 0901 and 0943; the "Made by" section if Nick wants one.
 
-**Out (do not do):** the in-game labels in Options (0825, 0826);
-publishing anything (0901 and 0943 do that); the wording 0043 and 0045
-settled; crediting the bought packs' artists (1756).
+**Out (do not do):** the in-game labels in Options (0825);
+publishing anything (0901 and 0943 do that); the wording 0045
+settled; anything about voices (1771); crediting the bought packs' artists (1756).
 
 Either order with the features: build each section so it shows only when
-the build has that thing (a voice manifest with `Generated` clips; a
-pack in the build, whoever translated it). If voices, Japanese or Chinese haven't landed, their section is
-simply absent.
+the build has that thing (a pack in the build, whoever translated it).
+If Japanese or Chinese hasn't landed, its section is simply absent.
 
 ## Implementation steps
 
@@ -121,9 +118,6 @@ simply absent.
    `assets/data/credits.ron`): add sections
    - **Made by** (only if Nick wants it): at the top, before Music, with
      what he chose.
-   - **Voices** (the section exists): when the voice manifest holds a
-     `Recorded` clip, name its actor, each actor once, under the same
-     heading. The two AI lines and the tools stay as they are.
    - **Translation:** per language pack, "Machine translation" or the
      translator's credit, from `lang.ron`.
    - **Story and script:** the wording Nick signs off (who directed the
@@ -131,8 +125,8 @@ simply absent.
    Put the text of "Made by" and "Story and script" in `credits.ron`, so
    a hired writer's or a playtester's name is added by a data edit.
 2. `docs/release/store-disclosure.md`: the paragraph for Steam's "AI
-   generated content" survey question (pre-generated: voices,
-   translation, script; no live generation), and the matching short
+   generated content" survey question (pre-generated: translation, script,
+   and any AI-assisted art; no voices, no live generation), and the matching short
    paragraph for the itch page, each listing only what the release
    actually contains. The Chinese store text says that the translation is
    machine-made and checked by a native reader. Add the Japanese note
@@ -146,9 +140,8 @@ simply absent.
 
 ## Acceptance criteria
 
-- [ ] With a test manifest holding one `Generated` and one `Recorded` clip, the credits show the AI lines and the actor's name; with `Generated` clips alone the Voices section is what it is today (Harness tests).
 - [ ] With a `Machine` pack the credits say so; with `Human("Name")` they show the name (test).
-- [ ] With neither voices nor packs, only the new sections (Story and script, and "Made by" if Nick wants it) differ from today's snapshot.
+- [ ] With no pack, only the new sections (Story and script, and "Made by" if Nick wants it) differ from today's snapshot.
 - [ ] Nick's answer on "Made by" is recorded in `docs/design/voices-languages-and-script.md`, and the credits follow it.
 - [ ] If 1211 is still open, it names the new rows.
 - [ ] `store-disclosure.md` exists and 0901 / 0943 point at it.

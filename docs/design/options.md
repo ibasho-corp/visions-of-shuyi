@@ -175,8 +175,10 @@ Nick's.
   *Dialogue log*): a row **Voice on hover in the log: On / Off**, starting
   **On** (*Claude's starting rule*). It comes with the voice options
   (ticket 0826), under the voice volume, and is kept in the player profile
-  like them; until the game has voices there is nothing for it to turn
-  off, so it isn't shown.
+  like them. The AI voices were cut on 2026-12-30
+  (`voices-languages-and-script.md`, *Voices*): from ticket 1771 on, the
+  voice rows (voices on or off, voice volume and this one) show only when
+  the game has voice clips, which today it hasn't (*Claude's starting rule*).
 
 ### Auto-advance
 

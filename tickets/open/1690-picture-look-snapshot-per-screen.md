@@ -44,6 +44,9 @@ unseen; don't claim otherwise.
 Rules: ADR-0038 (graphics are a skin), ADR-0040 (a snapshot names pictures,
 never holds them), ADR-0118 (snapshots of the real content are private).
 
+Amended 2026-12-30 (1770): the AI voices are cut, and 1771 deletes the voices question.
+Either order; skip every step and check here that names it.
+
 ## Nick input
 
 None. Tests only; nothing the player sees changes.

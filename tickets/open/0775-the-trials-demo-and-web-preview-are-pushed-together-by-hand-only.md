@@ -62,7 +62,7 @@ None. When the trial pages are republished is a release-process choice. It chang
 - **A pull_request dry run of story-kit.yml** (0175). Either order:
   - If 0175 is done, delete the itch steps it skips on `pull_request` along with the rest (its PR-only `if`s on them go too).
   - If not, 0175 has fewer steps to skip. Add a line to 0175 saying the itch steps are gone.
-- **Changing what the voice check of a package with the bought art checks** (0929, done; it is in demo.yml's *Check the reports* step). It only gets its condition: `matrix.edition == 'demo'`, because the `story-trial` preview ships no voices.
+- **Changing what the voice check of a package with the bought art checks** (0929, done; it is in demo.yml's *Check the reports* step). It only gets its condition: `matrix.edition == 'demo'`, because the `story-trial` preview ships no voices. **1771** deletes that check (the AI voices are cut, 1770), either order: once it is gone, there is no condition to add here, and the demo ships no voices either.
 - **The full game's itch.io pages** (0901), and the playtest page (`playtest-itch.yml`).
 - **Building the packet** (0766).
 

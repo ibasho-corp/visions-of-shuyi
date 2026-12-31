@@ -468,8 +468,11 @@ Everything Chapter 1 has on the PC, made for the device:
   license notes first.
 - **The combat picture**: a simple one-bit version.
 - **The title cinematic.**
-- **Voices**: kept (they fit: about 11 KB a second of compressed speech
-  against the Playdate's 4 GB of storage).
+- **Voices**: none. They were kept because they fit (about 11 KB a second
+  of compressed speech against the Playdate's 4 GB of storage), but the AI
+  voices were cut from the whole game on 2026-12-30
+  (`voices-languages-and-script.md`, *Voices*). If people record voices
+  later, the Playdate can have them too.
 - **Japanese and Chinese**: kept, but **each language is its own build**
   (Nick: "it is a limited device on purpose"). One purchase gets every
   language's build (*how the store hands them out*: see *Selling it*).
