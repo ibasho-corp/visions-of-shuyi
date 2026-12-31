@@ -52,7 +52,7 @@ Act 1:
   battle, more scenes. New Game asks how familiar you are with games like
   this, and in Chapter 1 a guide, Vix, teaches by doing: tips as new
   things come up, lessons to tick off, and Guides to read again from the
-  battle menu. Chapter 1's lines are voiced, and so is Vix.
+  battle menu. Nothing is voiced: every line is text.
 - **From Chapter 4** the army travels a world map: towns with an armory, a
   vendor, an alchemist, a tailor and a blacksmith; a camp; random
   skirmishes; Chapters 4 and 5's four fixed skirmishes, one of them a
@@ -83,8 +83,8 @@ In a battle you can:
 
 Around the battles: player profiles, each with its own options, keys and
 saves; saving and loading (with a suspend save in the middle of a battle);
-an options menu with color themes, the tutorial's level and voices on or
-off; rebinding for keys and controller buttons; a credits screen; music
+an options menu with color themes, the tutorial's level and
+the volumes; rebinding for keys and controller buttons; a credits screen; music
 and sound throughout. Leave the title screen alone for 15 seconds and it
 plays an intro cinematic, in time with the title music.
 
@@ -97,7 +97,7 @@ plays an intro cinematic, in time with the title music.
 - Promoting and changing class from the between-battle menu.
 - Faces and close-up pictures for some of the cast who join from Chapter 2
   on (stand-ins for now).
-- Voices after Chapter 1, and ambient sound on the battle maps.
+- Ambient sound on the battle maps.
 - Transitions between screens.
 
 ### Progress
@@ -111,7 +111,6 @@ the numbers below count finished tickets out of all tickets written so far.*
 | Chapter battles built | 5 / 8 |
 | Side quests | 2 / 5 |
 | Fixed skirmishes | 4 / 8 |
-| Chapters voiced | 1 / 8 |
 
 | Area | Progress | Done |
 | ---- | -------- | ---: |
@@ -208,9 +207,10 @@ waits for it.
   difficulty modes.
 - **Multiplayer**, after the single-player game is out.
 
-The voices and translations are machine-made at first and built so that
-people can replace them later; the game will say which parts are
-machine-made, and Options turns voices off.
+The translations are machine-made at first and built so that people can
+replace them later; the game will say which parts are machine-made. It has no
+AI-generated voices. If people record the lines one day, the game can play
+their recordings.
 
 ## How it's built
 

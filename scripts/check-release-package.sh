@@ -12,8 +12,8 @@
 # - web: the page's scripts are named in NOTICES.txt.
 #
 # Usage: bash scripts/check-release-package.sh <target> <export folder> [private-assets]
-# From the repository's root, whose `music/`, `voice/` and license folders
-# are what the package must hold.
+# From the repository's root, whose `music/`, `voice/` (when there is one) and
+# license folders are what the package must hold.
 
 set -euo pipefail
 export LC_ALL=C
@@ -36,14 +36,6 @@ field() { sed -n "s/^  \"$1\": \"\(.*\)\",\{0,1\}\r\{0,1\}$/\1/p" "$report" | he
 folder=$(field folder)
 package=$(field package)
 echo "check: $target $package"
-
-# A build with the bought art ships the voice clips beside the game
-# (ADR-0046, ticket 0929): shuyi.ron's `voice` is optional only for a build
-# without the art, so a repository without `voice/` would expect none and
-# pass a silent game.
-if [ "$art" = private-assets ] && [ ! -d voice ]; then
-  fail "no voice/ beside the repository: a build with the bought art ships the voice clips (ADR-0046)"
-fi
 
 # Every file of a folder of the repository, as the package names it.
 tree() { (cd "$1" && find . -type f | sed "s|^\./|$2/|"); }

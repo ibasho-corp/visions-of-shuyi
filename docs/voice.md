@@ -5,8 +5,13 @@ The folder sits **beside the game** (next to the executable, or next to
 `index.html` on the web) and is never embedded. Without it the game runs
 the same, silent, and says nothing about it.
 
-In this repository `voice/` is git-ignored: real clips live in the private
-assets repository, in its top-level `voice/` folder, and `cargo xtask
+**The game has no clips today, and never ships an AI-generated one**
+([ADR-0149](adr/0149-the-game-ships-no-ai-generated-voices.md)). This page is for
+clips recorded by people, and for the test tones. The AI clips made before
+that decision are on the branch `archive/ai-voices` of the private repository.
+
+In this repository `voice/` is git-ignored: real clips would live in the
+private assets repository, in its top-level `voice/` folder, and `cargo xtask
 private-assets` copies them here. The only clips in this repository are the
 test tones in `crates/app/tests/voice/`, laid out the same way.
 
@@ -79,7 +84,7 @@ voice/
 | `spoken` | The words the clip says: the line's text with every `{n:…}` name and pronoun filled in, as it was when the clip was made. |
 | `direction` | How the line was to be said when the clip was made (`assets/dialogue/README.md`, "Directions"); left out if it had none. |
 | `voice` | The cast voice that says it. |
-| `made_by` | `Generated(tool, model, date)` or `Recorded(actor)`. The credits and store pages say which voices are generated while any are. |
+| `made_by` | `Recorded(actor)`, or `Generated(tool, model, date)`, which never ships (ADR-0149). |
 
 The game refuses the whole manifest (a logged warning, no voices) when:
 
@@ -185,6 +190,11 @@ reference clip was replaced.
 
 ## Making the clips: `cargo xtask voice`
 
+**Not used for the game** since ADR-0149: a clip this tool generates never
+ships. `script` and `audit` work for recorded clips too. The tool's files for
+the old cast (`cast.ron`, `say.ron`, `sent.ron`) are on the private
+repository's `archive/ai-voices`.
+
 On a developer's machine with the voice lab (ADR-0107 rule 3:
 `D:\voice-lab`, its Python environments in `envs\qwen` and
 `envs\chatter`, its models in `hf\`; another place by `--lab` or the
@@ -269,11 +279,12 @@ scene, a test scene too; by default every scene of `assets/dialogue/`) and
 voice folder). The readers are `tools/voice/lab.py`, one command per step,
 each run in its lab environment.
 
-### Committing the clips
+### Committing recorded clips
 
-1. `cargo shuyi private-assets` (the checkout must have `voice/`).
-2. `cargo xtask voice generate`, then `cargo xtask voice status` to see
-   what is left.
+1. `cargo shuyi private-assets`, then put the recordings and their manifest
+   in `assets-private/voice/`.
+2. `cargo xtask voice status` to see what is left. Add each clip to
+   `shuyi.ron`'s disclosure lists: the export refuses a file they don't name.
 3. In `assets-private/`, on the ticket's branch there: commit `voice/`,
    push the branch and open its pull request (the `content-change` skill).
 4. Here: `cargo xtask assets-pin --add`, and commit the pin file
@@ -363,9 +374,7 @@ the battle leaves the stack it sends an empty set, letting them go.
 
 The tip box over a screen outside battle (the Load Game list, the Profile
 screen; ticket 0497) preloads its line when it opens, says it on its first
-frame and stops it when it closes. `cargo xtask`'s tests check that every
-lesson's and tip's `text` has a clip when `voice/` is here
-(`every_lesson_and_tip_the_guide_says_has_a_clip`).
+frame and stops it when it closes.
 
 ## Trying it with the test clips
 
@@ -389,5 +398,8 @@ The test clips are tones made by `cargo xtask voice-test-clips` (it needs
   `dist/web/voice/` when the folder exists.
 - `cargo shuyi export` copies `voice/` into each package when the folder
   exists (`shuyi.ron`'s `export` part).
-- CI builds get the folder from the private repository
+- CI builds get the folder from the private repository when it has one
   (`.github/actions/private-assets`). Gates never read it.
+- `cargo shuyi private-assets` leaves a `voice/` that is already here when the
+  private repository has none. Delete an old one by hand: its clips would
+  still play in a local build.

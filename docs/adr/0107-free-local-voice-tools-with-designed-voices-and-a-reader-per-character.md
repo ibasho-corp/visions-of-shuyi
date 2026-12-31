@@ -1,6 +1,6 @@
 # ADR-0107: Free local voice tools, with designed voices and a reader per character
 
-- **Status:** Accepted
+- **Status:** Accepted; no longer used for the game (ADR-0149)
 - **Date:** 2026-11-01
 - **Related tickets:** 0043, 0721, 0722, 0754, 0755, 0756, 0757, 0476
 - **Amends:** ADR-0046 rules 1, 3 and 5, for the cases below. Its other rules

@@ -1,8 +1,8 @@
 //! Voice clips through the Harness (ticket 0238, ADR-0046): a line is
 //! asked for only when it has a clip that may be played and voices are on.
 //! No game screen plays a voice yet (0720), so the "Voice test" debug tool
-//! stands in for one. The voices' settings, their Options rows and the
-//! New Game question (0826) are here too.
+//! stands in for one. The voices' settings and their Options rows (0826)
+//! are here too, and that New Game asks nothing about them (1771).
 
 use shuyi_ui::audio::loudness::{linear, loudness};
 use trpg_content::{LineId, Variant};
@@ -17,7 +17,6 @@ use trpg_ui::input::RIGHT_HANDED;
 use trpg_ui::save::{self, slot_key};
 use trpg_ui::screens::options::{Row, shown_rows};
 use trpg_ui::settings::LogVoice;
-use trpg_ui::storage::Storage;
 
 /// `(id, text)` of the test scene's first four lines, none of which has a
 /// token.
@@ -177,62 +176,39 @@ fn with_a_voice(h: &mut Harness) -> LineId {
     lines[0].0.clone()
 }
 
-/// From the title: New Game, Classic, "Not familiar".
-fn past_familiarity(h: &mut Harness) {
-    h.keys("f f f");
-}
-
-/// Acceptance (0826): with voice clips, New Game asks "Play with
-/// AI-generated voices?" after the familiarity question, `Yes`
-/// highlighted; the answer is the Voices setting, saved; Cancel goes back
-/// a question, and the lead screen's Cancel comes back to it.
+/// Acceptance (1771): New Game goes from the familiarity question to the
+/// lead and back, with voice clips and without; the voices stay on.
 #[test]
-fn the_new_game_asks_about_voices_and_the_answer_is_the_setting() {
-    let mut h = Harness::with_layout(RIGHT_HANDED);
-    with_a_voice(&mut h);
-    past_familiarity(&mut h);
-    assert_eq!(h.screens(), ["title", "game_flow", "voices_question"]);
-    insta::assert_snapshot!(h.snapshot());
-    // No: voices off, on to the lead.
-    h.keys("Down f");
-    assert_eq!(h.top_screen(), "lead_select");
-    assert!(!h.game().ctx().settings().voices);
-    let saved = h.game().ctx().storage.read(trpg_ui::settings::SETTINGS_KEY);
-    let saved = saved.ok().flatten().unwrap_or_default();
-    assert!(saved.contains("voices: Some(false),"), "{saved}");
-    // Back to the question, then Yes (the highlighted answer): on again.
-    h.keys("d");
-    assert_eq!(h.top_screen(), "voices_question");
-    h.keys("f");
-    assert_eq!(h.top_screen(), "lead_select");
-    assert!(h.game().ctx().settings().voices);
-    // Cancel on the question goes back to the familiarity question.
-    h.keys("d d");
-    assert_eq!(h.screens(), ["title", "game_flow", "familiarity"]);
+fn the_new_game_never_asks_about_voices() {
+    for clips in [false, true] {
+        let mut h = Harness::with_layout(RIGHT_HANDED);
+        if clips {
+            with_a_voice(&mut h);
+        }
+        assert_eq!(h.game().ctx().has_voices(), clips);
+        // New Game, Classic, "Not familiar".
+        h.keys("f f f");
+        assert_eq!(h.screens(), ["title", "game_flow", "lead_select"]);
+        h.keys("d");
+        assert_eq!(h.screens(), ["title", "game_flow", "familiarity"]);
+        h.keys("f");
+        assert_eq!(h.top_screen(), "lead_select");
+        assert!(h.game().ctx().settings().voices);
+    }
 }
 
-/// Acceptance (0826): with no voice clips found, New Game doesn't ask,
-/// and the lead screen's Cancel goes back to the familiarity question.
-#[test]
-fn without_voice_clips_the_new_game_doesnt_ask() {
+/// Options from the title with a voice clip found, focused on `row`, and
+/// the clip's line.
+fn options_on(row: Row) -> (Harness, LineId) {
     let mut h = Harness::with_layout(RIGHT_HANDED);
-    past_familiarity(&mut h);
-    assert_eq!(h.screens(), ["title", "game_flow", "lead_select"]);
-    h.keys("d");
-    assert_eq!(h.top_screen(), "familiarity");
-    assert!(h.game().ctx().settings().voices, "on until answered");
-}
-
-/// Options from the title, focused on `row`.
-fn options_on(row: Row) -> Harness {
-    let mut h = Harness::with_layout(RIGHT_HANDED);
+    let line = with_a_voice(&mut h);
     h.keys("Down Down f");
     assert_eq!(h.screens(), ["title", "options"]);
     let rows = shown_rows(h.game().ctx());
     let at = rows.iter().position(|&r| r == row);
     let at = at.unwrap_or_else(|| panic!("no {row:?} row in {rows:?}"));
     h.keys(&vec!["Down"; at].join(" "));
-    h
+    (h, line)
 }
 
 /// Acceptance (0826): the Voices row turns voices off (stopping the clip
@@ -241,8 +217,7 @@ fn options_on(row: Row) -> Harness {
 /// all three survive a restart.
 #[test]
 fn the_voice_rows_switch_set_the_volume_and_persist() {
-    let mut h = options_on(Row::Voices);
-    let line = with_a_voice(&mut h);
+    let (mut h, line) = options_on(Row::Voices);
     // Nick's start, the top (0879).
     assert_eq!(h.gain(VOICE), linear(100));
     // Off: the voice playing stops, and nothing plays.
@@ -484,9 +459,9 @@ fn the_opening_scenes_first_line_is_kept_before_its_box_asks_for_it() {
     });
     h.wait(0.0);
     assert_eq!(kept(&h), [keep(&intro[..3])]);
-    // New Game, Classic, "Not familiar", voices on, a lead, then the
-    // chapter's title card (0812).
-    h.keys("f f f f Up f");
+    // New Game, Classic, "Not familiar", a lead, then the chapter's title
+    // card (0812).
+    h.keys("f f f Up f");
     assert_eq!(h.top_screen(), "chapter_card");
     h.keys("f");
     assert_eq!(h.top_screen(), "dialogue");

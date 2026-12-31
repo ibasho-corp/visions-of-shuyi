@@ -8,7 +8,8 @@
 //! Enemy phase speed, Auto-end turn, Fullscreen, Cursor, (Map look and Map
 //! zoom, with the bought pictures), Threat arrows, Range look, Intro, Open towns on
 //! arrival, Colors, Music volume,
-//! Sound volume, Voices, Voice volume, Voice on hover in the log, Layout, Key bindings, (Game mode and Tutorial, with a
+//! Sound volume, (Voices, Voice volume and Voice on hover in the log, with
+//! voice clips), Auto-advance, Language, Layout, Key bindings, (Game mode and Tutorial, with a
 //! campaign), Reset tips, Restore defaults. `key_bindings_screen.rs` opens the Key bindings
 //! row.
 //!
@@ -42,7 +43,8 @@ const TO_CURSOR: &str = "Down Down Down Down Down Down";
 const TO_THEME: &str = "Down Down Down Down Down Down Down Down Down Down Down Down";
 const TO_MUSIC: &str = "Down Down Down Down Down Down Down Down Down Down Down Down Down";
 // Past the Ambience volume (1332) and Unseen enemies (1278).
-const TO_LAYOUT: &str = "Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down";
+const TO_LAYOUT: &str =
+    "Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down";
 
 /// Leaves Options with its changes kept: Cancel asks, the cursor starts on
 /// Back, two left is Keep (ticket 0839).

@@ -1057,11 +1057,9 @@ fn a_scene_over_the_battle_has_its_first_line_kept_before_it_plays() {
     );
     h.ctx_mut().set_voice_manifest(&manifest);
     assert_eq!(h.ctx_mut().take_warnings(), [] as [String; 0]);
-    // New Game, Classic, Not familiar, voices on, the default lead; the
+    // New Game, Classic, Not familiar, the default lead; the
     // intro scenes skipped; the objective's and turn 1's banners closed.
-    h.keys("f f f");
-    assert_eq!(h.top_screen(), "voices_question");
-    h.keys("f Up f");
+    h.keys("f f f Up f");
     skip_scenes(&mut h);
     assert_eq!(h.screens(), ["title", "game_flow", "battle"]);
     h.keys("f f").wait(0.5);

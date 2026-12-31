@@ -5,11 +5,11 @@ type: feature
 milestone: M6 Story & dialogue
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
-status: todo
+status: done
 blocked_by: []
 blocks: ["0901", "0943", "0945", "1064"]
 nick_input: none
-completed:
+completed: 2026-12-30
 ---
 
 # 1771 — The AI voices leave the game
@@ -117,19 +117,19 @@ hide without clips) are in the design document, and he can veto them there.
 
 ## Acceptance criteria
 
-- [ ] `git -C assets-private ls-files voice` is empty at the pinned commit, and
+- [x] `git -C assets-private ls-files voice` is empty at the pinned commit, and
       `archive/ai-voices` in both repositories has the old work.
-- [ ] `grep -nE '"[^"]*voice/en/' shuyi.ron` finds nothing.
-- [ ] A build with the bought art and no `voice/` passes
+- [x] `grep -nE '"[^"]*voice/en/' shuyi.ron` finds nothing.
+- [x] A build with the bought art and no `voice/` passes
       `check-release-package.sh` and the demo's report check.
-- [ ] New Game goes from familiarity to the lead, and back (Harness test).
-- [ ] Options shows no voice row without clips and all three with the test
+- [x] New Game goes from familiarity to the lead, and back (Harness test).
+- [x] Options shows no voice row without clips and all three with the test
       clips (test). `Auto-advance` shows either way on the PC.
-- [ ] The credits have no Voices section, with or without clips.
-- [ ] `grep -rn "AI-generated" assets/lang crates/ui/src` finds nothing about
+- [x] The credits have no Voices section, with or without clips.
+- [x] `grep -rn "AI-generated" assets/lang crates/ui/src` finds nothing about
       voices.
-- [ ] The README says nothing is voiced.
-- [ ] All gates in the `run-gates` skill pass.
+- [x] The README says nothing is voiced.
+- [x] All gates in the `run-gates` skill pass.
 
 ## Tests required
 
@@ -139,5 +139,32 @@ hide without clips) are in the design document, and he can veto them there.
 
 ## Completion notes
 
-*(Filled in by the session that completes the ticket: what was done, deviations,
-follow-up tickets created, notes for Nick.)*
+- **The clips are out.** The private repository's `voice/` held 119 clips, not
+  120 (1769 had removed one), and four `.ron` files. `shuyi.ron` lost the 369
+  lines that named them. `archive/ai-voices` is on both repositories, from the
+  commits before.
+- **The three checks** pass without a `voice/` and still check one that is
+  there. ADR-0149 records the decision and lets `voice/` be missing
+  everywhere.
+- **New Game** goes from familiarity to the lead. **Options** hides its three
+  voice rows without clips. **The credits** have no Voices section.
+- **Not in the plan:** `a_tip_with_no_clip_is_found`, and the helpers only it
+  and `every_lesson_and_tip_the_guide_says_has_a_clip` used, went with that
+  test. The key-cap snapshot of Options had cropped the wrong row since the
+  console grew to 45 rows, so it showed no key; it shows the help line again.
+- **An old `voice/` stays beside the game.** `cargo shuyi private-assets`
+  copies the folder only when the private repository has one, and leaves an
+  old copy alone. Checkouts that ran it before keep the clips in local builds
+  until someone deletes `voice/` by hand. A package can't ship them: the
+  export refuses files the disclosure lists don't name.
+- **Size:** 8 production lines added and 103 removed (25 added estimated);
+  1,267 changed lines (900 estimated: the ADR, the texts and the tests).
+- GDD: no system change (1770 already describes the game without voices).
+
+### For the Act 1 playtest (1064)
+
+- New Game no longer asks about voices (*the agent's starting rule*).
+- Options shows no voice rows while the game has no clips; Auto-advance stays
+  (*the agent's starting rule*).
+- Every line, Vix's too, is text only: do the scenes and lessons still work
+  read in silence?

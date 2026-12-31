@@ -242,7 +242,7 @@ fn the_overwrite_question_is_a_double_box_in_the_middle() {
 }
 
 /// The picture look frames the slots' panel and the save prompt's menu
-/// (1381; the language list and the voices question share the prompt).
+/// (1381; the language list shares the prompt).
 #[test]
 fn the_picture_look_frames_the_slots_and_the_prompts_menu() {
     use crate::frames::tests::{assert_framed, assert_menu_framed, framed_ctx};

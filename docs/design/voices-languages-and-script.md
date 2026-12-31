@@ -86,7 +86,7 @@ Shown what the research found (below) and the recommendation to cut them:
 
 - No build ships an AI-generated voice: not Steam, itch.io, the demo, the
   playtest page or the Playdate, and in no language.
-- The clips made so far (Chapter 1 and Vix) leave the builds with ticket 1771.
+- The clips made before (Chapter 1 and Vix) left the builds with ticket 1771.
   No more are made: 0077, 0755, 0756, 0757, 1048 and 1640 are parked, and only
   Nick unparks them.
 - The game keeps the part that plays a clip for a line. A line with no clip is

@@ -113,22 +113,19 @@ jobs:
           WITHOUT_ART: ${{ steps.private.outputs.export-flag }}
         run: cargo shuyi export "$TARGET" --release --edition demo $WITHOUT_ART
       # The reports name the edition and its content root (engine 3082).
-      # A build with the bought art ships its voices (ADR-0046, ticket 0929):
-      # the export copies `voice/` only when it is there, so the package's
-      # folder must hold its cast list. Not the report: it lists only
-      # `export.beside`'s folders, and on the web `voice/` comes with the
-      # web build.
+      # When the repository has voice clips beside the game (ADR-0046; none
+      # since ADR-0149), the package's folder must hold their cast list. Not
+      # the report: it lists only `export.beside`'s folders, and on the web
+      # `voice/` comes with the web build.
       - name: Check the reports
-        env:
-          ART: ${{ steps.private.outputs.features }}
         run: |
           set -euo pipefail
           folder="dist/export/demo/$TARGET"
           grep -q '"edition": *"demo"' "$folder/export-report.json"
           grep -q '"content_root": *"crates/content/demo"' "$folder/exposure-report.json"
-          if [ -n "$ART" ]; then
+          if [ -d voice ]; then
             if ! find "$folder" -path '*/voice/en/cast.ron' -type f | grep -q .; then
-              echo "::error::the demo built with the bought art has no voice/ beside the game: it would ship silent (ADR-0046)"
+              echo "::error::the repository has voice clips and the demo's package has none (ADR-0046)"
               exit 1
             fi
             echo "voice/ is in the package"
