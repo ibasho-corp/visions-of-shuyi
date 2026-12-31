@@ -157,7 +157,8 @@ hide without clips) are in the design document, and he can veto them there.
   old copy alone. Checkouts that ran it before keep the clips in local builds
   until someone deletes `voice/` by hand. A package can't ship them: the
   export refuses files the disclosure lists don't name.
-- **Size:** estimated at about 25 production lines added and 900 changed lines.
+- **Size:** 8 production lines added and 103 removed (25 added estimated);
+  1,267 changed lines (900 estimated: the ADR, the texts and the tests).
 - GDD: no system change (1770 already describes the game without voices).
 
 ### For the Act 1 playtest (1064)
