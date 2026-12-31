@@ -1,6 +1,6 @@
 # ADR-0113: The voice tool plans from the files and checks every take by ear
 
-- **Status:** Accepted
+- **Status:** Accepted; no longer used for the game (ADR-0149)
 - **Date:** 2026-11-03
 - **Related tickets:** 0721, 0722, 0760, 0757, 0761
 - **Extends:** ADR-0046 rule 7, ADR-0107 rules 2 and 3, ADR-0109 rule 3.

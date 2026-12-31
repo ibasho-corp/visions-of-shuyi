@@ -48,23 +48,7 @@ fn launch(storage: Box<dyn Storage>) -> Harness {
 /// rows below "Not familiar", the default lead, the intro scene skipped,
 /// the battle notes and turn 1's banner closed.
 fn to_battle(h: &mut Harness, downs: &str) {
-    h.keys("f f").keys(downs).keys("f");
-    from_the_lead(h);
-}
-
-/// From the title with voice clips found, at "Not familiar": the voices
-/// question (0826) given `answer`'s keys, then on as [`to_battle`].
-fn to_battle_answering_voices(h: &mut Harness, answer: &str) {
-    h.keys("f f f");
-    assert_eq!(h.top_screen(), "voices_question");
-    h.keys(answer);
-    from_the_lead(h);
-}
-
-/// From the lead screen: the default lead, the intro scene skipped, the
-/// battle notes, the objective's banner and turn 1's banner closed.
-fn from_the_lead(h: &mut Harness) {
-    h.keys("Up f");
+    h.keys("f f").keys(downs).keys("f Up f");
     // The chapter's title card (0812), then its scene.
     assert_eq!(h.top_screen(), "chapter_card");
     h.keys("f");
@@ -241,7 +225,7 @@ fn the_lesson_box_says_her_line_and_closing_it_stops_her() {
     h.ctx_mut().set_voice_manifest(&manifest);
     assert_eq!(h.ctx_mut().take_warnings(), [] as [String; 0]);
     let text = h.game().ctx().game.content.lessons.lessons[0].text.clone();
-    to_battle_answering_voices(&mut h, "f");
+    to_battle(&mut h, "");
     assert_eq!(battle(&h).shown_lesson(), Some(TEST_LESSON));
     let asked: Vec<AudioRequest> = voice_requests(&h)
         .into_iter()
@@ -268,7 +252,7 @@ fn a_tip_says_its_line_and_the_next_box_takes_over() {
     let tip = content.tips.for_trigger(TipTrigger::FirstBattleStart);
     let tip = tip.map_or_default(|t| t.text.clone());
     let lesson = content.lessons.lessons[0].text.clone();
-    to_battle_answering_voices(&mut h, "f");
+    to_battle(&mut h, "");
     assert_eq!(battle(&h).shown_tip(), Some(TipTrigger::FirstBattleStart));
     let asked = voice_requests(&h);
     assert_eq!(asked.last(), Some(&play(&tip)));
@@ -277,15 +261,16 @@ fn a_tip_says_its_line_and_the_next_box_takes_over() {
     assert_eq!(voice_requests(&h), [AudioRequest::StopVoice, play(&lesson)]);
 }
 
-/// Acceptance (0476): with voices off (No to the voices question), no
-/// box asks for her voice.
+/// Acceptance (0476): with voices off (in Options), no box asks for her
+/// voice.
 #[test]
 fn with_voices_off_no_box_asks_for_her() {
     let mut h = launch(Box::new(MemoryStorage::new()));
     h.with_tips();
     let manifest = guide_manifest(&h);
     h.ctx_mut().set_voice_manifest(&manifest);
-    to_battle_answering_voices(&mut h, "Down f");
+    h.ctx_mut().change_settings(|s| s.voices = false).unwrap();
+    to_battle(&mut h, "");
     assert!(!h.game().ctx().settings().voices);
     assert!(battle(&h).shown_tip().is_some());
     h.keys("f");
@@ -320,7 +305,7 @@ fn the_battle_keeps_her_lines_before_her_box_asks_for_one() {
     let line = trpg_content::voice::guide_line;
     let mut every: Vec<_> = content.tips.tips.iter().map(|t| line(&t.text)).collect();
     every.push(line(&lesson));
-    to_battle_answering_voices(&mut h, "f");
+    to_battle(&mut h, "");
     assert_eq!(battle(&h).shown_tip(), Some(TipTrigger::FirstBattleStart));
     let guide = |r: &AudioRequest| match r {
         AudioRequest::KeepVoices { lines } => {
@@ -368,7 +353,7 @@ fn leaving_the_battle_lets_her_lines_go() {
     let mut h = launch(Box::new(MemoryStorage::new()));
     let manifest = guide_manifest(&h);
     h.ctx_mut().set_voice_manifest(&manifest);
-    to_battle_answering_voices(&mut h, "f");
+    to_battle(&mut h, "");
     let kept = h
         .audio_requests()
         .into_iter()

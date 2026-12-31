@@ -229,8 +229,8 @@ private repository's `story/zh/`; the pack itself lands with 0726)
 → **0726** Chapter 1 and the screens in Chinese (after
 0716, 0825, Nick's wife's review of the lists, and **0934**: the demo
 keeps a pack's entries for what it holds; 0719 waits for it too).
-*Voices*: **the AI voices are cut** (Nick, 2026-12-30, 1770): **1771** takes
-them out of the builds; **0077**, **0755**, **0756**, **0757**, **1048** and
+*Voices*: **the AI voices are cut** (Nick, 2026-12-30, 1770), and **1771** took
+them out of the builds (ADR-0149); **0077**, **0755**, **0756**, **0757**, **1048** and
 **1640** are parked. What was built (ADR-0046, ADR-0107): **0043** done, Nick picked the tools, what is
 voiced and each voice by ear; **0238** playback plumbing (after 0717) →
 **0754** the voice's word for the player's name, **0720** the dialogue screen

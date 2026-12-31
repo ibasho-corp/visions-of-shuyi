@@ -226,7 +226,7 @@ fn options_draws_its_keys_as_caps() {
     // line every screen but the battle's draws there (1290).
     assert_snapshot!(h.snapshot_of(trpg_ui::glyph_buffer::Rect::new(
         0,
-        31,
+        trpg_ui::console::PC_ROWS - 1,
         trpg_ui::console::PC_COLS,
         1
     )));

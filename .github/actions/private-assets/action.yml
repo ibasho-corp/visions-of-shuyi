@@ -24,8 +24,8 @@ inputs:
   art:
     description: >-
       'true' checks out the bought art (game/, test/) and the voice clips
-      (voice/, copied beside the game). Every gate leaves it out (ADR-0040
-      §5).
+      when there are any (voice/, copied beside the game). Every gate leaves
+      it out (ADR-0040 §5).
     required: false
     default: "true"
   voice:
@@ -105,8 +105,8 @@ runs:
         if [ "$ART" = "true" ]; then
           # Only what the game embeds, the bought art of the test files (a
           # build with the debug tools embeds it too, ADR-0057) and the
-          # voice clips that ship beside the game (ADR-0046); the bought
-          # packs themselves stay behind.
+          # voice clips that ship beside the game (ADR-0046; none since
+          # ADR-0149); the bought packs themselves stay behind.
           folders="game test"
           if [ "$VOICE" = "true" ]; then
             folders="$folders voice"
@@ -221,11 +221,11 @@ runs:
       run: |
         set -euo pipefail
         # Not embedded (ADR-0046): the game and the packaging read voice/.
-        # A run that asked for the art with its voices ships them: without
-        # the folder the package would pass, silent (ticket 0929).
-        if [ ! -d assets-private/voice ]; then
-          echo "::error::assets-private/voice is missing: a build with the bought art ships the voice clips (ADR-0046)"
-          exit 1
-        fi
+        # The private repository has none since the AI voices were cut
+        # (ADR-0149): the game's lines are text until people record them.
         rm -rf voice
-        cp -r assets-private/voice voice
+        if [ -d assets-private/voice ]; then
+          cp -r assets-private/voice voice
+        else
+          echo "No voice clips: the build ships none"
+        fi

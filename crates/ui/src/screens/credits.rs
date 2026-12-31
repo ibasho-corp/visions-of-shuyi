@@ -98,20 +98,6 @@ fn rows(ctx: &Ctx) -> Vec<(CreditRowKind, String)> {
                 entry(ctx, &mut add, e);
             }
         }
-        // The voices' credits (ticket 0722; `docs/design/voices-languages-and-script.md`,
-        // "Starting a game, and saying it is AI"), after the art's, only
-        // when the game found voice clips: that they are AI-generated and
-        // by which tools, that we hope for a human cast, then the tools.
-        if group == CreditGroup::Art && ctx.has_voices() {
-            add(CreditRowKind::Heading, ctx.text("credits.group.voices"));
-            add(CreditRowKind::Heading, "");
-            add(CreditRowKind::Entry, ctx.text("credits.voices.ai"));
-            add(CreditRowKind::Entry, ctx.text("credits.voices.cast"));
-            add(CreditRowKind::Entry, "");
-            for e in &trpg_content::credits::voice_tools() {
-                entry(ctx, &mut add, e);
-            }
-        }
     }
     rows.pop();
     rows

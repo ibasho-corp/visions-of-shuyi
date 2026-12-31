@@ -346,17 +346,27 @@ from another seller gets its own row and credit.
 | Sound: "Wind in forest with crows" by Cinetony | https://freesound.org/s/563572/ | HQ preview; from 0:20, under 90 Hz cut; a 42 s stretch, mono, levelled like the music and mixed into its beds, cut to loop (`assets-src/audio/import.py`) | CC0-1.0 | [`assets/audio/licenses/CC0-1.0.txt`](assets/audio/licenses/CC0-1.0.txt) | `bed_crows_river` cue: after Chapter 1's battle | 1335 |
 | Sound: "AMB_Wind_Howling_empty Church close to window" by Tonmeister88 | https://freesound.org/s/557380/ | HQ preview; from 0:20; a 42 s stretch, mono, levelled like the music and mixed into its beds, cut to loop (`assets-src/audio/import.py`) | CC0-1.0 | [`assets/audio/licenses/CC0-1.0.txt`](assets/audio/licenses/CC0-1.0.txt) | `bed_hall_night` cue: a hall at night | 1335 |
 | Sound: "Kitchen Wall Clock Ticking 2" by giddster | https://freesound.org/s/434841/ | HQ preview; from 0:10.43, under 90 Hz cut; a 42 s stretch, mono, levelled like the music and mixed into its beds, cut to loop (`assets-src/audio/import.py`) | CC0-1.0 | [`assets/audio/licenses/CC0-1.0.txt`](assets/audio/licenses/CC0-1.0.txt) | `bed_hall_night` cue: a hall at night | 1335 |
-| Qwen3-TTS (code `022e286`; weights: Base `fd4b25438912`, VoiceDesign `5ecdb67327fd`, Tokenizer `7dd38ad4`), its output only: **AI-generated** voice clips **(private)** | https://github.com/QwenLM/Qwen3-TTS, https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base | code `022e286` | Apache-2.0 (code and weights): "perpetual, worldwide, non-exclusive, no-charge, royalty-free"; claims nothing over generated output | [`assets-src/audio/voice-refs/Qwen3-TTS-LICENSE.txt`](assets-src/audio/voice-refs/Qwen3-TTS-LICENSE.txt) | Designed every voice (the reference clips in `assets-src/audio/voice-refs/`) and reads most characters' lines: the voice clips of the private repository's `voice/` (Chapter 1), shipped beside the game, never embedded (ADR-0046). The tool itself doesn't ship. Credited only in a build that has clips | 0043, 0721, 0722 |
-| Chatterbox Multilingual V3 (code `5de7a54`; weights `5bb1f6ee58e5`), its output only: **AI-generated** voice clips **(private)** | https://github.com/resemble-ai/chatterbox, https://huggingface.co/ResembleAI/chatterbox | code `5de7a54` | MIT (code and weights): "to deal in the Software without restriction"; claims nothing over generated output | [`assets-src/audio/voice-refs/Chatterbox-LICENSE.txt`](assets-src/audio/voice-refs/Chatterbox-LICENSE.txt) | Reads the retainer and the poacher, and converts every directed line to its voice (ADR-0109): voice clips of the private repository's `voice/`, as above. Its clips carry an inaudible watermark, which the license doesn't require and we don't remove. The tool itself doesn't ship. Credited only in a build that has clips | 0043, 0721, 0722 |
 
 ## AI voice tools
 
 Chosen in ticket 0043 ([ADR-0107](docs/adr/0107-free-local-voice-tools-with-designed-voices-and-a-reader-per-character.md)).
-They run on a developer's machine, and neither tool ships; what they generate
-does, from ticket 0722 (Chapter 1), so each has a row in the table above and a
-credit, shown only when the game has clips. The reference clips in
-`assets-src/audio/voice-refs/` are development inputs. No voice is cloned from a
-real person (ADR-0046 rule 8). Terms read 2026-11-01.
+They run on a developer's machine, and **nothing made with them ships**: the
+game has no AI-generated voices, in any build or language
+([ADR-0149](docs/adr/0149-the-game-ships-no-ai-generated-voices.md)), so
+neither has a row in the table above or a credit. The repository keeps the
+voice tool (`cargo xtask voice`) and the reference clips it read from,
+`assets-src/audio/voice-refs/`, as development files. No voice is cloned from a
+real person (ADR-0046 rule 8). Terms read 2026-11-01:
+
+- **Qwen3-TTS**, https://github.com/QwenLM/Qwen3-TTS (code `022e286`; weights:
+  Base `fd4b25438912`, VoiceDesign `5ecdb67327fd`, Tokenizer `7dd38ad4`):
+  Apache-2.0, code and weights, which claims nothing over generated output
+  ([license](assets-src/audio/voice-refs/Qwen3-TTS-LICENSE.txt)). It made the
+  reference clips.
+- **Chatterbox Multilingual V3**, https://github.com/resemble-ai/chatterbox
+  (code `5de7a54`; weights `5bb1f6ee58e5`): MIT, code and weights, which claims
+  nothing over generated output
+  ([license](assets-src/audio/voice-refs/Chatterbox-LICENSE.txt)).
 
 ## Platform SDKs (not shipped)
 

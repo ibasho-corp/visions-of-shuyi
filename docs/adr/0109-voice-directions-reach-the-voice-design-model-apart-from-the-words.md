@@ -1,6 +1,6 @@
 # ADR-0109: Voice directions reach the voice design model, apart from the words
 
-- **Status:** Accepted
+- **Status:** Accepted; no longer used for the game (ADR-0149)
 - **Date:** 2026-11-02
 - **Related tickets:** 0752, 0721, 0722, 0043, engine#3114
 - **Amends:** ADR-0107's consequence that line directions have little effect

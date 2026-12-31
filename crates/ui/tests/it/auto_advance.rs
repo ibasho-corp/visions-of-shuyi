@@ -209,15 +209,15 @@ fn a_reply_choice_always_waits() {
     assert_eq!(page(&h), "Good.");
 }
 
-/// Acceptance: the row, under the voice rows, turns it on, and it
-/// survives a restart.
+/// Acceptance: the row, under the volumes when the game has no voice clips
+/// (1771), turns it on, and it survives a restart.
 #[test]
 fn the_row_turns_it_on_and_it_survives_a_restart() {
     let mut h = Harness::with_layout(RIGHT_HANDED);
     h.keys("Down Down f");
     let rows = shown_rows(h.game().ctx());
     let at = rows.iter().position(|&r| r == Row::AutoAdvance).unwrap();
-    assert_eq!(rows[at - 1], Row::LogVoice);
+    assert_eq!(rows[at - 1], Row::AmbienceVolume);
     h.keys(&vec!["Down"; at].join(" ")).keys("Right");
     assert_eq!(h.game().ctx().settings().game.auto_advance, AutoAdvance::On);
     // Kept (Cancel asks, two left is Keep), then a restart.

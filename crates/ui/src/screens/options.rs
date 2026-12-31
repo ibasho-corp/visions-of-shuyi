@@ -11,7 +11,7 @@
 //! opens a box to type the exact number ([`NumberBox`]). The voices
 //! (ticket 0826, `docs/design/voices-languages-and-script.md`) have a
 //! switch, a volume and whether the dialogue log's cursor plays them,
-//! shown even when no voice clips were found. `Layout` opens
+//! shown only when voice clips were found (ticket 1771). `Layout` opens
 //! the layout picker ([`layout_picker::change`]) and `Key bindings` the
 //! Key bindings screen; with a campaign loaded, `Game mode` shows its
 //! mode, and at Preparations switches Classic to Casual, never back and
@@ -101,8 +101,8 @@ fn paint(ctx: &Ctx, view: &OptionsView, buf: &mut GlyphBuffer) {
 /// zoom`: its map has one skin, which doesn't zoom, whatever the look.
 /// `Window look`: its windows are one-bit, whatever the look.
 /// `Open towns on arrival`: it has no world map yet (1007; the row comes
-/// with it). The voices' four rows: it plays no voice yet (1048 brings
-/// them back with its clips). (`Intro` is on both since the Playdate's
+/// with it). The voices' three rows and `Auto-advance`: it plays no voice
+/// (1048). (`Intro` is on both since the Playdate's
 /// title has the cinematic, ticket 1044.) `Ambience volume`: it plays no
 /// sound bed until the bench says they run well there (1332). `Cloud shade
 /// on units`: its map shows no drifting effect (0096, 1550).
@@ -181,7 +181,7 @@ pub enum Row {
     /// The ambience group's volume ([`Settings::volumes`]): the places'
     /// sound beds (ticket 1332).
     AmbienceVolume,
-    /// [`Settings::voices`]: "Voices (AI-generated)".
+    /// [`Settings::voices`]: "Voices".
     Voices,
     /// The [`VOICE`](crate::audio::groups::VOICE) group's volume
     /// ([`Settings::volumes`]).
@@ -552,7 +552,8 @@ impl From<Row> for &'static str {
 /// mode` and `Tutorial` only with a campaign loaded, `Map look` and `Cloud
 /// shade on units` only when the game has pictures and `Map zoom` only when it has them or the map
 /// skin in use can zoom; `Open towns on arrival` only when the game has a
-/// world map (not in the Chapter 1 demo, ticket 0926); `Layout` only with a keyboard, `Fullscreen`
+/// world map (not in the Chapter 1 demo, ticket 0926); the voices' three
+/// rows only when voice clips were found (1771); `Layout` only with a keyboard, `Fullscreen`
 /// only in a window, none of [`PC_ONLY`] on the Playdate and
 /// [`PLAYDATE_ONLY`] only there.
 pub fn rows(ctx: &Ctx) -> Vec<OptionRow> {
@@ -566,6 +567,7 @@ pub fn shown_rows(ctx: &Ctx) -> Vec<Row> {
     let pictures = has_pictures(&ctx.game.content);
     // No world map (the Chapter 1 demo's bundle cuts it): no towns to open.
     let world = !ctx.game.content.worldmaps.is_empty();
+    let voices = ctx.has_voices();
     // The bought frames (the side panel's), not the public portraits'
     // alone: without them every window keeps its lines (1381).
     let frames = ctx
@@ -583,6 +585,7 @@ pub fn shown_rows(ctx: &Ctx) -> Vec<Row> {
         .filter(|&r| r != Row::Tutorial || tutorial)
         .filter(|&r| !matches!(r, Row::MapLook | Row::CloudShade) || pictures)
         .filter(|&r| r != Row::Towns || world)
+        .filter(|&r| !matches!(r, Row::Voices | Row::VoiceVolume | Row::LogVoice) || voices)
         .filter(|&r| r != Row::WindowLook || frames)
         .filter(|&r| r != Row::MapZoom || zooms)
         .filter(|&r| r != Row::Layout || keyboard)

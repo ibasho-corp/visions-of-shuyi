@@ -44,6 +44,17 @@ fn pc_rows() -> Vec<Row> {
         .collect()
 }
 
+/// The voices' rows, shown only with voice clips.
+const VOICE_ROWS: [Row; 3] = [Row::Voices, Row::VoiceVolume, Row::LogVoice];
+
+/// `c` with a voice clip found.
+fn with_voices(mut c: Ctx) -> Ctx {
+    let (manifest, _) = crate::screen::tests::test_voices(&c, &[0]);
+    c.set_voice_manifest(&manifest);
+    assert!(c.has_voices());
+    c
+}
+
 fn saved(c: &Ctx) -> Settings {
     let text = c.storage.read(SETTINGS_KEY).unwrap().unwrap();
     Settings::from_ron(&text).unwrap()
@@ -58,9 +69,10 @@ fn unsaved(c: &Ctx) -> bool {
 
 #[test]
 fn game_mode_and_tutorial_show_only_with_a_campaign() {
-    let mut c = ctx();
+    let mut c = with_voices(ctx());
     let rows = shown_rows(&c);
     assert_eq!(rows.len(), Row::ALL.len() - 7);
+    assert!(VOICE_ROWS.iter().all(|r| rows.contains(r)));
     assert!(!rows.contains(&Row::GameMode) && !rows.contains(&Row::Tutorial));
     c.game.campaign_mode = Some(GameMode::Casual);
     c.game.campaign_tutorial = Some(TutorialLevel::Full);
@@ -95,12 +107,40 @@ fn game_mode_and_tutorial_show_only_with_a_campaign() {
     assert_eq!(shown_rows(&c), pc_rows());
 }
 
+/// Ticket 1771: the three voice rows show only when voice clips were found,
+/// in their places above `Auto-advance`, which always shows on the PC; none
+/// of the four on the Playdate, clips or not.
+#[test]
+fn the_voice_rows_show_only_with_voice_clips() {
+    let silent = ctx();
+    let without = shown_rows(&silent);
+    assert!(
+        !without.iter().any(|r| VOICE_ROWS.contains(r)),
+        "{without:?}"
+    );
+    assert!(without.contains(&Row::AutoAdvance));
+    let mut c = with_voices(silent);
+    let with = shown_rows(&c);
+    let at = with.iter().position(|&r| r == Row::Voices).unwrap();
+    assert_eq!(with[at..at + 3], VOICE_ROWS);
+    assert_eq!(with[at + 3], Row::AutoAdvance);
+    let rest: Vec<Row> = with
+        .into_iter()
+        .filter(|r| !VOICE_ROWS.contains(r))
+        .collect();
+    assert_eq!(rest, without);
+    c.use_playdate_skins();
+    let playdate = shown_rows(&c);
+    assert!(!playdate.iter().any(|r| VOICE_ROWS.contains(r)));
+    assert!(!playdate.contains(&Row::AutoAdvance));
+}
+
 /// Ticket 1045: with no keyboard there is no layout to pick; on the
 /// Playdate's skins the window, the colour theme and the map's look and
 /// zoom go too, even with the game's pictures. The PC keeps every row.
 #[test]
 fn the_playdate_leaves_out_the_rows_that_mean_nothing_there() {
-    let mut c = ctx();
+    let mut c = with_voices(ctx());
     c.game.campaign_mode = Some(GameMode::Casual);
     c.game.campaign_tutorial = Some(TutorialLevel::Full);
     let mut tileset = c.game.content.tilesets["test_units"].clone();
@@ -234,7 +274,7 @@ fn the_cursor_row_offers_no_tile_glow_while_the_map_is_pictures() {
 
 #[test]
 fn every_setting_row_changes_its_own_setting() {
-    let mut c = ctx();
+    let mut c = with_voices(ctx());
     // With the game's pictures, so Map look and Map zoom are rows too.
     let mut tileset = c.game.content.tilesets["test_units"].clone();
     tileset.id = crate::map_view::GAME_TILESET.to_owned();
