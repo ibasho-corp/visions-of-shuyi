@@ -1,17 +1,24 @@
 ---
 id: "0077"
-title: "Decide: the voices of the characters after Chapter 1"
+title: "Parked: Decide: the voices of the characters after Chapter 1"
 type: design-decision
 milestone: M6 Story & dialogue
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
 status: blocked
-blocked_by: ["0043", "0750", "0766", "0940"]
+blocked_by: ["0043", "0750", "0766"]
 nick_input: decision
 completed:
 ---
 
-# 0077 — Decide: the voices of the characters after Chapter 1
+# 0077 — Parked: Decide: the voices of the characters after Chapter 1
+
+> **Parked** (2026-12-30, 1770): Nick cut the AI-generated voices, and this
+> ticket makes more of them. **Don't start it.** Only Nick unparks it, by asking for
+> AI voices again. The decision:
+> [`voices-languages-and-script.md`](../../docs/design/voices-languages-and-script.md),
+> *Voices*. Once 1771 is done, the clips and the voice cast are on the branch
+> `archive/ai-voices` of the private repository.
 
 ## Context
 

@@ -69,7 +69,7 @@ None.
 - No change to which folders CI checks out.
 - No change to how a PR that changes code is classified.
 - `playtest.yml` and `playtest-itch.yml`: they don't use this classifier.
-- The jobs of 1741 and 0177 themselves. **Either order with both**, but
+- The jobs of 1741 themselves. **Either order**, but
   whichever comes second must keep the comparison right:
   - **1741** adds a CI job that reads `game/` and `test/`, run on a new
     `content` output that reuses `same_tree`'s one answer. With the two
@@ -78,9 +78,6 @@ None.
     `git init` of `$RUNNER_TEMP/pin` then runs once, before both). If 1741
     is done, do that here, with a test, and name its step as an exception
     in the `art: "false"` test; if not, 1741's step 2 already says to.
-  - **0177** makes the Linux `test` leg read `voice/`. That leg runs on
-    `code`, so `voice` then joins the default folders. If 0177 is done, do
-    that here; if not, 0177 already says to.
 
 ## Implementation steps
 

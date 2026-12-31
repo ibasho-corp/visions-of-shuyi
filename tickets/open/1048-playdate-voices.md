@@ -1,6 +1,6 @@
 ---
 id: "1048"
-title: "Playdate: Chapter 1's voices on the device"
+title: "Parked: Playdate: Chapter 1's voices on the device"
 type: feature
 milestone: Post–Chapter 1
 model: sonnet-5 / gpt-6.1-terra
@@ -11,7 +11,14 @@ nick_input: none
 completed:
 ---
 
-# 1048 — Voices on the Playdate
+# 1048 — Parked: Voices on the Playdate
+
+> **Parked** (2026-12-30, 1770): Nick cut the AI-generated voices, so there is
+> no clip to play. **Don't start it.** Only Nick unparks it, when the game has
+> voices again (recorded by people, or AI ones if he changes his mind). The
+> decision:
+> [`voices-languages-and-script.md`](../../docs/design/voices-languages-and-script.md),
+> *Voices*. The towns row moved to 1772.
 
 ## Context
 
@@ -35,14 +42,6 @@ export bakes no clip yet, and the player looks in plain `voice/`, not in
 the language's folder. engine#3078 is marked After MVP, so **starting it
 needs Nick's OK** (the `engine-change` skill). Never write a second voice
 player or clip converter in the game to get round it.
-
-**The Options row for towns is missing too.** `PC_ONLY` in
-`crates/ui/src/screens/options.rs` still leaves out `Open towns on arrival`
-(`Row::Towns`), because the Playdate had no world map when the row was
-added. It has had one since 1066, and a town opens on arrival there with no
-way to turn it off, while `docs/design/options.md` promises the row once
-there is a world map. This ticket edits the same list, so it fixes that as
-well; that part needs none of the blockers.
 
 Amended 2026-12-22 (full audit): blocked on 1170 and engine#3078; the towns
 row and the too long labels added
@@ -87,15 +86,10 @@ it):
   `Row::LogVoice` and `Row::AutoAdvance` out of `PC_ONLY` in
   `crates/ui/src/screens/options.rs` (left out while the Playdate plays no
   voice; the list's doc comment names all four as this ticket's).
-- `Row::Towns` leaves `PC_ONLY` in the same change. Update the list's doc
-  comment. `shown_rows` already drops the row when the game has no world
-  map (the demo). In `docs/design/options.md`, *Open towns on arrival*, the
-  sentence that the Playdate leaves it out becomes: the Playdate shows it
-  too.
 - The labels fit. The Playdate's Options skin
   (`screens/options/playdate.rs`) cuts a label at `LABEL_W`, 20 cells.
-  `Open towns on arrival` and `Voices (AI-generated)` take 21, and `Voice on
-  hover in the log` 25. Make room in the skin (the value starts at column
+  `Voice on hover in the log` takes 25 (1772 does the same for the towns
+  row; if it is done, keep its way). Make room in the skin (the value starts at column
   27, its left arrow at 25), or wrap the longest; never change the PC's
   text for it.
 - Builds without the private clips are silent, as on the PC.
@@ -115,8 +109,7 @@ it):
    engine#3078.
 2. Name the voice folder in the adapter and check that the manifest reaches
    the game.
-3. Take the four voice rows and `Row::Towns` out of `PC_ONLY` and make their
-   labels fit.
+3. Take the four voice rows out of `PC_ONLY` and make their labels fit.
 4. Export, and play a scene in the Simulator. Don't ask Nick to sideload:
    how the voices sound on the device is judged in his next playtest.
 
@@ -126,10 +119,7 @@ it):
 - [ ] New Game asks the voices question with the clips in the build, and
       doesn't without them.
 - [ ] The `.pdx` size with voices is in the PR.
-- [ ] `the_towns_row_shows_only_with_a_world_map`
-      (`screens/options/tests.rs`) expects the row under the Playdate's
-      skins with a world map, and not without one.
-- [ ] A look test shows the labels of the five added rows whole on the
+- [ ] A look test shows the labels of the four added rows whole on the
       Playdate, and `Ambience volume` is still not there.
 - [ ] Starting rules and anything left to judge by playing are in the
       Completion notes (they go on 1064's checklist).
@@ -139,8 +129,7 @@ it):
 
 - Unit: the adapter names the language's voice folder, and names none
   without the private clips (`crates/app/tests/voice/` has test tones).
-- Unit: the four voice rows and the towns row show in the Playdate's
-  Options.
+- Unit: the four voice rows show in the Playdate's Options.
 - Look: the Playdate's Options snapshots, read before accepting.
 - The player itself is tested in the engine (engine#3078, on its fake SDK).
 

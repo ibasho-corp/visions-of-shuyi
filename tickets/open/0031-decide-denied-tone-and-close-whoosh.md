@@ -41,10 +41,9 @@ about them:
   (`toggle_danger`), the zoom (`toggle_zoom`), and auto-end
   (`toggle_auto_end`). The menu presses around them all sound.
 - **Dialogue text types out in silence when a line has no voice**
-  (`crates/ui/src/screens/dialogue.rs`). That is every line after
-  Chapter 1 until 0757, and every line for a player who turns the voices
-  off. 0043 decided that text types out with the voice over it; the
-  unvoiced case was never asked.
+  (`crates/ui/src/screens/dialogue.rs`). Since the AI voices were cut
+  (1770, 2026-12-30) that is every line in the game. 0043 decided that text
+  types out with the voice over it; the unvoiced case was never asked.
 
 **Where candidates come from.** In-house ones, made like the menu sounds
 (0020 → 0213): recipes on the listening page
@@ -139,7 +138,7 @@ them), plus "describe your own". Expect several rounds.
 **Out (do not do):**
 - Rendering or importing the files, or wiring code: ticket 0427 and the
   text sound's build ticket.
-- Script lines, and which lines are voiced (0757).
+- Script lines.
 - Any other sound: kegs are 1666's; combat hits, arts and footsteps 1721's;
   arrivals, chests and houses 1718's.
 

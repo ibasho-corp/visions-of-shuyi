@@ -78,9 +78,8 @@ dated, in the home ticket named; the design write-up stays with that ticket.
 1. **The writer hire (0766): a date, or a playtest without it?** Facts: he
    answered 0766's six questions on 2026-11-14 and has posted the ad. What
    is left is sending the packets (0774 lands before the first one), the
-   entries that come back, and his pick. Eight open tickets list it in `blocked_by` (0077,
-   0719, 0726, 0757, 0772, 1073, 1083, 1084), and 0755 and 0756 wait through
-   0719 and 0726. 1073, 1083 and 1084 hold up the playtest, so today the
+   entries that come back, and his pick. Six open tickets wait for it (0719, 0726,
+   0772, 1073, 1083, 1084; the voice tickets that did are parked, 1770). 1073, 1083 and 1084 hold up the playtest, so today the
    playtest waits for the hire. Act 1's support pairs and camp events are
    empty tables until then. Options:
    - **Set a date** for 0766's packets and pick. Small to start; waits: yes,
@@ -92,17 +91,10 @@ dated, in the home ticket named; the design write-up stays with that ticket.
    **Askable now, whatever he says:** the questions in 1083's own *Nick
    input*. They need no writer. Depending on his answers, 1009 (recruiting
    by quests) comes before 1083. Home: 0766 (the date) or 1064 (the blockers); 1083.
-2. **Voices after Chapter 1 for the playtest?** Facts: 120 clips (96
-   Chapter 1, 24 the guide), about 8% of about 1,140 voiceable lines;
-   Chapters 2–8 and both side scripts have none, and a missing clip is
-   silence (`docs/voice.md`). Neither 0077 (the voices after Chapter 1)
-   nor 0757 (making them) is on 1064. Options:
-   - **Chapter 1 voiced, the rest silent.** Small; waits: no.
-   - **Voice Chapters 2–8 on the current script**: 0077's listening
-     round, then 0757; lines the writer rewords are made again later by
-     the same tool. Large; waits: yes.
-   - **Voice them after the writer's rewrite**: waits on question 1.
-   Home: 0077, then 0757.
+2. **Voices after Chapter 1 for the playtest?** *Answered 2026-12-30:* "Cut
+   the voices" (1770). The game has no AI voices, in the playtest or
+   anywhere; 1771 takes Chapter 1's and Vix's out. Don't ask it. The number
+   stays, because other tickets cite these numbers.
 3. **Does Act 1 have promotion, and if so where do seals come from?**
    Facts: promote and reclass are built (the rules and the screen,
    touched by 18 tickets) but open only from the debug menu. Three seals
@@ -237,7 +229,6 @@ dated, in the home ticket named; the design write-up stays with that ticket.
 | --- | --- |
 | **Question 1: a date** | 0766 gets the date and his words. Nothing leaves 1064. |
 | **Question 1: without the new scenes** | Remove `blocks: ["1064"]` from 1073, 1083, 1084 and 1067. Remove those four from 0512's `blocked_by`. 1067 stays parked behind 1073, with no stand-in content (Preparations is 1746's and doesn't wait). If Act 1 promotes (question 3) and the Playdate stays on the gate, move 1067's promote and reclass paint to a ticket of its own that blocks 1064. In 1064, replace the sentence on the writer question with his answer, and put supports, camp events and the three side quests on its "known to be unfinished" list. Check that the quests' places stay hidden on the world map (`NotBuilt`). |
-| **Question 2: Chapters 2–8 on today's script** | Take 0766 out of `blocked_by` in 0077 and 0757, and give 0757 `blocks: ["1064"]`. |
 | **Question 3: any promotion** | The answer in 0606, which builds it, and a content ticket for the seals if he wants them (`write-ticket`). |
 | **Question 3: no promotion** | 0606 and 1067 drop promotion; 1001 says so. |
 | **Question 4: web first** | File "Nick plays Act 1 on his Playdate" (type playtest): the `.pdx` build, the sideload steps, 1050's two questions (the enemy's pauses, start-up) and 1064's Playdate acceptance box, all moved out of 1064. On the 15 tickets, change `blocks` from 1064 to the new id (1746 also drops 0512). Remove 1051, 1067, 1068 and 1069 from 0512's `blocked_by`. Move 0512's Playdate run to a ticket of its own that blocks the new one, and set 0512's title and `nick_input` to match. Retitle 1064 "Nick plays Act 1 on the web; feedback becomes tickets" and reword its Nick input, build steps and criteria. Skip question 9. |

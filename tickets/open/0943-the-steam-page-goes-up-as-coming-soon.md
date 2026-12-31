@@ -84,7 +84,8 @@ agent clicks nothing that agrees, pays or submits):
 - `docs/release/steam-page.md`: every store-page field with its text
   (short description, about, the features list, the system
   requirements, tags, genres, supported languages as Interface /
-  Subtitles / Full Audio per 0940's answer), the capsule and screenshot
+  Subtitles per 0940's answer; never Full Audio, since the game has no
+  voices, 1770), the capsule and screenshot
   files (0941) and the trailer (0942) per slot.
   Store text follows `docs/design/title.md`'s trademark precautions.
 - The page's text carries the **security contact** 0938 records, if 0938 is
@@ -103,7 +104,7 @@ agent clicks nothing that agrees, pays or submits):
   Read each definition first; a name can promise more than it seems to. On
   2026-12-22 the list had about 20 features. To start from, each to be checked:
   - *Likely yes:* keyboard only, separate volume controls (music, sound,
-    ambience, voices).
+    ambience).
   - *Not today:* adjustable text size (1714 decides), color alternatives
     (1729 decides), camera comfort (0093 decides the shaking and flashes),
     narrated menus.

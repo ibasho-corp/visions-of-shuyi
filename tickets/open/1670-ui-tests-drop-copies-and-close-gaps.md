@@ -42,6 +42,9 @@ Three checks claim more than they test:
   because the part was never searched: the language tests assert that
   "Iron Sword" is not shown, and the side panel's weapon is not in the list.
 
+Amended 2026-12-30 (1770): the AI voices are cut, and 1771 deletes the voices question.
+Either order; skip every step and check here that names it.
+
 ## Nick input
 
 None.

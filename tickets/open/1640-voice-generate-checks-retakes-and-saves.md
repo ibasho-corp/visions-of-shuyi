@@ -1,18 +1,26 @@
 ---
 id: "1640"
-title: "Voice tool: catch a dropped 'not', make real retakes, and keep finished clips when a line fails"
+title: "Parked: Voice tool: catch a dropped 'not', make real retakes, and keep finished clips when a line fails"
 type: bug
 milestone: M6 Story & dialogue
 model: opus-5.5 / gpt-6.1-sol
 effort: medium
-status: todo
+status: blocked
 blocked_by: []
 blocks: ["0757"]
 nick_input: none
 completed:
 ---
 
-# 1640 — Voice tool: catch a dropped 'not', make real retakes, and keep finished clips when a line fails
+# 1640 — Parked: Voice tool: catch a dropped 'not', make real retakes, and keep finished clips when a line fails
+
+> **Parked** (2026-12-30, 1770): Nick cut the AI-generated voices, and this
+> ticket makes the tool better at
+> making them. **Don't start it.** Only Nick unparks it, by asking for
+> AI voices again. The decision:
+> [`voices-languages-and-script.md`](../../docs/design/voices-languages-and-script.md),
+> *Voices*. Once 1771 is done, the clips and the voice cast are on the branch
+> `archive/ai-voices` of the private repository.
 
 ## Context
 

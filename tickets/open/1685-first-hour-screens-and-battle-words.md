@@ -6,7 +6,7 @@ milestone: M7 Chapter 1 & game flow
 model: sonnet-5 / gpt-6.1-terra
 effort: medium
 status: todo
-blocked_by: ["1643", "1662"]
+blocked_by: ["1643", "1662", "1771"]
 blocks: ["1064"] # a new player can loop on the lead screen, and the first lesson hides the next one
 nick_input: none
 completed:
@@ -99,10 +99,9 @@ test first.
    `assets-private/content/data/tips.ron` (the `content-change` skill), name
    all three places in at most 3 lines of 60 characters, for example:
    `use an active / one from Arts (weapons), Magic (spells) or Skill (the
-   rest).` Its line id changes: make the clip again (`cargo xtask voice
-   generate --scene vix`, `docs/voice.md`) and drop the old one. A test
-   refuses a tip with no clip where `voice/` is present, so if the clip
-   can't be made in this session, leave the tip out and file a ticket for it.
+   rest).` The tip needs no voice clip: the AI voices are cut (1770). Until
+   1771 is done, a test refuses a tip with no clip where `voice/` is present,
+   so this ticket waits for it.
 
 ## Acceptance criteria
 

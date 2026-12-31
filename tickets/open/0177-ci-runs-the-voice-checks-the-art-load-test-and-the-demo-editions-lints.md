@@ -1,6 +1,6 @@
 ---
 id: "0177"
-title: CI runs the voice checks, the demo edition's lints and tests, and a type-check of the bought-art tests
+title: CI runs the demo edition's lints and tests, and a type-check of the bought-art tests
 type: infra
 milestone: M0 Foundation
 model: sonnet-5 / gpt-6.1-terra
@@ -11,7 +11,7 @@ nick_input: none
 completed:
 ---
 
-# 0177 — CI runs the voice checks, the demo edition's lints and tests, and a type-check of the bought-art tests
+# 0177 — CI runs the demo edition's lints and tests, and a type-check of the bought-art tests
 
 ## Context
 
@@ -19,13 +19,6 @@ The retrospective of PRs #616–#735
 ([report](../../docs/research/retro-2026-11-17-prs-616-735.md), T14)
 found content checks that pass in CI without checking anything:
 
-- **Voice.** `every_lesson_and_tip_the_guide_says_has_a_clip`
-  (`crates/tools/src/voice/tests.rs`) returns at once when `voice/en/` has
-  no manifest, and
-  `the_disclosure_list_names_the_music_voices_and_licenses_a_package_ships`
-  (`crates/tools/src/game_tools/tests.rs`) `continue`s past a missing
-  `voice/`. CI's test jobs never have `voice/`: each passes `art: "false"`,
-  and `.github/actions/private-assets` copies `voice/` only with the art.
 - **The bought-art tests don't compile anywhere on a PR.** The module
   `crates/content/tests/it/private_assets.rs` exists only with the
   `private-assets` feature, and `crates/content/build.rs` stops a build with
@@ -51,6 +44,9 @@ Amended 2026-12-22 (full audit): the bought-art test job moved to 1741, and
 the type-check covers every build of the playtest page
 ([report](../../docs/research/2026-12-22-full-audit.md)).
 
+Amended 2026-12-30 (1770): the voice checks left this ticket. The AI voices
+are cut, so there is no clip to check; 1771 removes the checks.
+
 ## Nick input
 
 None.
@@ -58,8 +54,6 @@ None.
 ## Scope
 
 **In:**
-- CI fetches `voice/` for the Linux `test` leg, and the two voice tests
-  fail there when it is missing.
 - A `ci.yml` job runs clippy and the tests of `trpg-content` under the
   `demo_edition` cfg on same-repo pull requests whose `content` output
   (1741) is true.
@@ -77,36 +71,14 @@ None.
 - The `skip_without_the_game()` guards and a local "N skipped" report (CI
   already fails on them).
 - The `story-trial` root (same cfg as the demo; one root is enough).
-- Fetching `voice/` in `mutants.yml` or the other `test` legs.
+- Anything about `voice/` (1771).
 - `demo.yml`'s trigger on a pin move (0172), and dry runs of
   `playtest-itch.yml` (0175).
-- The disclosure lists themselves (0180). Either order: this ticket
-  changes only the voice test's skip.
-
-**Either order with 1482** (the pins compared by folder): the Linux `test`
-leg reads `voice/` after this ticket, so `same-tree.sh` must compare `voice`
-too. If 1482 is done, add it there and name this ticket's step as the
-exception in 1482's `art: "false"` test, if it needs one.
+- The disclosure lists themselves (0180).
 
 ## Implementation steps
 
-1. **Action.** In `.github/actions/private-assets/action.yml`, add an
-   input `voice-without-art` (default `"false"`): with `art: "false"`,
-   `"true"` adds `voice` to the sparse folders and runs the existing
-   "Put the voice clips beside the game" copy (widen that step's `if:`).
-   It sets no `features` output (the art is still out).
-2. **Test helper.** In `crates/tools/src/voice.rs`, add
-   `#[cfg(test)] pub(crate) fn voice_or_skip(root: &Path, needed: bool) -> bool`:
-   `true` when `root/voice` is a folder; otherwise it panics if `needed`,
-   else prints a skip line naming `cargo shuyi private-assets` and
-   returns `false`. The two tests call it with
-   `std::env::var_os("SHUYI_NEEDS_VOICE").is_some()` (read at run time,
-   so only the job that fetched `voice/` fails), in place of the silent
-   `return` and `continue`. Fix their doc comments.
-3. **Test job.** In `ci.yml`'s `test` job, pass
-   `voice-without-art: ${{ matrix.os == 'ubuntu-latest' }}` and set
-   `SHUYI_NEEDS_VOICE` on that leg only.
-4. **Demo job.** Add `demo-edition` to `ci.yml`, with the `if:` of 1741's
+1. **Demo job.** Add `demo-edition` to `ci.yml`, with the `if:` of 1741's
    `private-assets` job (`needs.changes.outputs.content == 'true'` and not
    a fork). Its `private-assets` step passes `art: "false"`,
    `content: "true"` and `required: "true"`. Set
@@ -122,7 +94,7 @@ exception in 1482's `art: "false"` test, if it needs one.
    whichever lands later keeps the others' entries), and to `GATES` in
    `crates/xtask/src/gates.rs` with `Filter::Output("content")`, as 1741
    did, or `every_ci_job_is_a_gate_with_its_filter` fails.
-5. **Type-check without the art.** In `crates/content/build.rs`, let an env
+2. **Type-check without the art.** In `crates/content/build.rs`, let an env
    var (for example `SHUYI_TYPECHECK_ONLY`) make a build with the
    `private-assets` feature skip the assert on `assets-private/game` and
    write its art tables empty, as a build without the feature does. Add it
@@ -139,8 +111,8 @@ exception in 1482's `art: "false"` test, if it needs one.
 
    In the `engine-pin` skill's step 3, these commands replace the build with
    `--all-features` that 1507 wrote there. Add them to `run-gates` too.
-6. **Texts.** Amend ADR-0040 §6 and ADR-0117 §3 for the new job, the
-   variable and `voice/`. Add the demo commands to the `run-gates` skill
+3. **Texts.** Amend ADR-0040 §6 and ADR-0117 §3 for the new job and the
+   variable. Add the demo commands to the `run-gates` skill
    (with `SHUYI_CONTENT`). In the `content-change` skill, beside its line on
    `every_bought_file_has_a_credit`, add: after adding a bought file, run
    `cargo test -p trpg-content --locked --features private-assets --test it
@@ -149,10 +121,6 @@ exception in 1482's `art: "false"` test, if it needs one.
 
 ## Acceptance criteria
 
-- [ ] On the PR, a throwaway commit without step 3's `voice-without-art`
-      turns the Linux `test` leg red with `voice_or_skip`'s message (link
-      the run in the Completion notes, then revert it).
-- [ ] The Linux `test` log shows both voice tests ran, not skipped.
 - [ ] `demo-edition` passes on the PR, and a docs-only PR skips it.
 - [ ] The `content-change` skill names the local command, and
       `sync-agent-skills.ps1 -Check` passes.
@@ -167,10 +135,7 @@ exception in 1482's `art: "false"` test, if it needs one.
 
 ## Tests required
 
-- Unit: `voice_or_skip` on a temp dir with and without `voice/`, and its
-  panic when `needed` (`#[should_panic]`; no `set_var`, which is `unsafe`
-  in edition 2024).
-- Integration: the two voice tests and the new CI jobs themselves.
+- Integration: the new CI job and the type-check step themselves.
 
 ## Completion notes
 

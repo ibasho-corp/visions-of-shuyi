@@ -60,6 +60,10 @@ needs:
 
 **Until engine#3201 has the first, this ticket can't start.**
 
+Amended 2026-12-30 (1770): the AI voices are cut, and 1771 deletes the
+credits' Voices section and its test.
+Either order; skip every step and check here that names them.
+
 ## Nick input
 
 None. The screen must look and behave as it does now. The glyph

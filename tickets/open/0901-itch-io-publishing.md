@@ -41,8 +41,9 @@ downloads only, today's release workflow, the upload key in an environment
 of its own.
 
 **Machine-made content (added 2026-10-03, either order with 0907):** if the
-published build has AI-generated voices or a machine-translated language
-(`docs/design/voices-languages-and-script.md`), the itch page says so. If
+published build has a machine-translated language or a script written by an
+AI model (`docs/design/voices-languages-and-script.md`), the itch page says
+so. The AI voices are cut (1770), and 1771 takes them out first. If
 0907 is done, use its `docs/release/store-disclosure.md`; if not, leave a
 line in 0907 to add the paragraph to the page.
 

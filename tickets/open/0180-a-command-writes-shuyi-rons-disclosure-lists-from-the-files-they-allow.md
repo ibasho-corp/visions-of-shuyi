@@ -71,8 +71,10 @@ None.
   pack entries and baked `.pda` files become sources of steps 2–3 here;
   if not, 1170 writes its lines by hand and adds them to this module's
   sources later (1170's disclosure bullet says so).
-- The voice test's skip without `voice/` (0177). Either order: if 0177 is
-  done, keep its `voice_or_skip` call in the test that replaces it.
+- The voice clips. They are cut (1770), and 1771 takes their lines, about
+  370, out of the lists. Either order. Once 1771 is done `voice/` holds
+  nothing to list, but keep the folder as a source: clips recorded by people
+  may come later.
 
 ## Implementation steps
 

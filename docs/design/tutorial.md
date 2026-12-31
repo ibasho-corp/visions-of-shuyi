@@ -580,9 +580,13 @@ None not stopping what's queued (0841), the forecast's weapon swap (0463),
 pictures in Guides (0469), a profile nudge on the title (0842), Vix's ears
 (0468).
 
-## Vix is voiced
+## Vix's lines and the objectives
 
-Decided in 0043 (`voices-languages-and-script.md`, *Voices*). What she says and the
+Vix has no voice: the AI voices were cut on 2026-12-30
+(`voices-languages-and-script.md`, *Voices*). The split made for her voice
+stays, because it reads well as text and a human recording could use it.
+
+Decided in 0043, when she was to be voiced. What she says and the
 objectives are separate: her line is spoken and never names a key, and what names
 a key or a button is silent text. She has lines all through the tutorial. Tickets
 0475 and 0476.

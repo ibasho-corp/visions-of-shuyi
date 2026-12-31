@@ -99,7 +99,7 @@ feel, difficulty, story, looks, controls, sounds, pauses that feel long.
   - the volumes as straight percentages (0882): whether the places'
     sound beds sit well under the music at their starting numbers
     (ambience 90 against music 100, now about 1 dB apart where it was
-    6 dB), and whether music, beds and voices sit well together;
+    6 dB), and whether music and beds sit well together;
   - at the end: he exports the play records from the F2 menu, and says
     which of Casual, Normal or Hardcore he played as (0508 uses both).
 - Turn every item of his feedback into a ticket (`write-ticket` skill,

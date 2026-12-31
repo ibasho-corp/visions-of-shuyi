@@ -67,8 +67,8 @@ this ticket's PR or sooner):
 
 Not writing, but redone by any rewrite (a changed line gets a new line
 id, and its voice clip and translations are lost: `docs/story/writers-guide.md`
-§7): 0757 (Chapters 2–8's voices), 0719 and 0726 (Chapter 1 in Japanese
-and Chinese), 0755 and 0756 (their voices). This ticket's completion
+§7): 0719 and 0726 (Chapter 1 in Japanese
+and Chinese). The AI voices are cut (1770), so no clip is at stake. This ticket's completion
 notes say whether each should wait for the hired writer's script.
 
 When this ticket closes the pause does **not** end for AI sessions: the
@@ -215,7 +215,7 @@ question at a time, options plus "describe your own"):
 - When Nick has picked: `docs/design/voices-languages-and-script.md`
   gains a dated line (who was picked is recorded as "a writer" unless
   Nick wants the name in the repository), and the completion notes say
-  what happens to the pause and to 0757, 0719, 0726, 0755 and 0756.
+  what happens to the pause and to 0719 and 0726.
 
 **Out (do not do):**
 - Any writing of scenes (the pause; the trial is the applicants').

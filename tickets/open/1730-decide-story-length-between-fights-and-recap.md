@@ -30,8 +30,9 @@ taking the longest branch and the longest reply:
 | Chapter 3's win to Chapter 4's world map | 61 | 1,405 |
 | Chapter 4's win to Chapter 5's world map | 34 | 730 |
 
-Chapter 1's 34 voice clips before the first move last 218 seconds, so 1,400
-words is roughly 9 minutes if every line is heard. In between come only the
+Read aloud, Chapter 1's 34 lines before the first move took 218 seconds (its
+AI voice clips, since cut, 1770), so 1,400 words is roughly 9 minutes for
+someone who reads at a speaking pace. In between come only the
 save question and, where the battle has it, Preparations (with camp once it
 has content).
 

@@ -60,6 +60,9 @@ Whether the Playdate stays on the Act 1 playtest's gate (1064) is Nick's
 call, asked through 0184. This ticket doesn't depend on the answer: the
 table is useful either way.
 
+Amended 2026-12-30 (1770): the AI voices are cut, and 1771 deletes the voices question.
+Either order; skip every step and check here that names it.
+
 ## Nick input
 
 None. Tooling and a test; nothing the player sees changes.
