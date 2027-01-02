@@ -260,6 +260,28 @@ from another seller gets its own row and credit.
     reselling, redistributing or packing into other packs; no NFTs,
     blockchain games or AI training datasets. "No generative AI was
     used". Not chosen. `library/hypnobius/`.
+- **Kasaya, *Kasaya's Pixel Icons pack 16x16 RPG COZY*** (4 packs of 16x16
+  icons: crafting, food and plants; armors and jewelry; weapons and tools;
+  random items), <https://itch.io/s/108305/kasayas-pixel-icons-pack-16x16-rpg-cozy>.
+  Bought by Nick on **2027-01-02** for **$2.49**. *Private*:
+  `library/kasaya/`, the downloads untouched in `originals/kasaya/`.
+  - **Licence** (`library/kasaya/licences/`): "You CAN use this pack in your
+    personal and commercial projects. You CAN modify the assets files. You
+    CAN NOT resell or redistribute this asset, any part of this pack even if
+    modified. Crediting is optional, but is very much appreciated." We
+    credit Kasaya.
+  - **AI-assisted:** no ("No generative AI was used").
+  - **In the game:** nothing yet.
+- **MedievalMore, *100 Pixel Art Resource icons #5 (Hunting, Trophies)***
+  (32x32), <https://medievalmore.itch.io/100-pixel-art-resource-icons-5>.
+  Bought by Nick on **2027-01-02** for **$4.50**. *Private*:
+  `library/medievalmore/`, the download untouched in `originals/medievalmore/`.
+  - **Licence** (the store page; the zip has none): "For commercial and
+    private use for an unlimited number of projects and time". The seller's
+    replies there allow edits; passing the files on isn't mentioned, so we
+    take it as not allowed. We credit MedievalMore.
+  - **AI-assisted:** no ("No generative AI was used").
+  - **In the game:** nothing yet.
 
 ## Shipped items
 
